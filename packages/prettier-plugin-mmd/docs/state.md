@@ -1685,7 +1685,9 @@ the level of the note, as Prettier prints the lines inside a block. The
 whitespace after the id on the header line is dropped where nothing follows it
 on that line, and stays before a directive there. The spaces and tabs after a
 directive that ends that line are dropped, under the same
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), and so are those at
+the end of a comment on that line, except after a `%%` with nothing else after
+it where [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:

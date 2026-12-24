@@ -1872,6 +1872,9 @@ Prettier がブロックの中の行をそう印字するためです。
 その行がディレクティブで終わるときは、
 後ろの空白とタブを同じ [規則 1](./printed-form.ja.md#1-記号の横の空白)
 で落とします。
+その行のコメントの末尾の空白とタブも、同じ規則により落とします。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed]

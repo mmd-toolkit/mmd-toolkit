@@ -1956,8 +1956,10 @@ Align standalone comments with neighbouring statements.
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Retain the comment text except for
 spaces and tabs at the end of its line, which are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) unless only
-whitespace follows `%%` (`A %% c;  ` is printed `A %% c;`).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) unless they follow a
+`%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them
+(`A %% c;  ` is printed `A %% c;`).
 
 [fixture: comments/comments-align] [fixture: comments/comment-trailing]
 [fixture:
