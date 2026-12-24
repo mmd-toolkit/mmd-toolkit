@@ -17068,6 +17068,8 @@ title とアクセシビリティの文を除く eventmodeling 図の文が、�
 行末の空白は落とすので、
 次の行に `T` と空白がある `title%%{init: {}}%%` は `title%%{init: {}}%% T`
 と印字します。
+C4 図と venn 図の title と C4 の `accDescription` の連続する空白も、
+その行と同じに印字するので、次の行の `U   V` は `U V` と印字します。
 
 [fixture: c4/title-and-accdescription/title-after-a-directive-trimmed]
 [fixture: c4/title-and-accdescription/description-after-a-directive-trimmed]
@@ -17075,6 +17077,9 @@ title とアクセシビリティの文を除く eventmodeling 図の文が、�
 [fixture: xychart/multi-line-statements/quoted-title-after-a-directive-at-line-end]
 [fixture: requirement/names/quoted-names-after-directives]
 [fixture: state/composite-states/brace-after-comment-and-directive]
+[fixture: c4/title-and-accdescription/title-after-a-directive-runs-collapsed]
+[fixture: c4/title-and-accdescription/description-after-two-directives-runs-collapsed]
+[fixture: venn/title/title-after-a-directive-runs-collapsed]
 
 そのようなディレクティブだけを持つ波括弧は 1 行に印字し、
 `}` の前の空行も改行と一緒に落とします。
@@ -17107,7 +17112,7 @@ flowchart のリンク `A -->` と行き先の間のように、
 つないだ行で、mermaid.js が今は読む `;` を無視するようになる所も残します。
 `["a:# b;"]` を `x-axis "style" %%{x}%%`
 の行に移す形がその例です（[`;` を含む行](#-を含む行)を参照）。
-つないだ行に `direction` と向きが並ぶ所も残します。
+つないだ行に `direction` と向きが並びうる所も残します。
 mermaid.js は、その行を全体を取る direction の行として読むためです。
 次の行に ` direction LR` がある `accTitle: %%{x}%%` が、その例です。
 詳しくは [方向のテキストを含む行](#方向のテキストを含む行)を参照してください。
@@ -17117,6 +17122,24 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: state/multi-line-statements/directive-before-direction-line-kept]
 [fixture: er/multi-line-statements/directive-before-direction-line-kept]
 [fixture: requirement/multi-line-statements/directive-before-direction-line-kept]
+
+整形器は、`:` が自分の行にあるときのその後の改行のように、
+文のほかの改行もつなぎます。
+そのため、direction の行については、ブロックの `{` までの文のすべての行と、
+その前後のディレクティブが終える行を読みます。
+`accTitle%%{init: {}}%%` の次の行に `:`、
+その次の行に `direction LR` がある書き方は、最初の改行を残します。
+間に空行や 2 つ目のディレクティブがあるときや、
+`a direction TB b` のように値がその語を含むだけのときも同じです。
+ブロックの中身は自分の行に立つので、`state A %%{init: {}}%%` の後の `{` は、
+`direction LR` を含むブロックの前でもつなぎます。
+
+[fixture: class/direction-lines/title-colon-on-own-line-after-a-directive-kept]
+[fixture: state/multi-line-statements/description-colon-on-own-line-before-direction-kept]
+[fixture: er/multi-line-statements/title-colon-and-empty-line-before-direction-kept]
+[fixture: requirement/multi-line-statements/title-colon-on-own-line-before-direction-text-kept]
+[fixture: class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
+[fixture: state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

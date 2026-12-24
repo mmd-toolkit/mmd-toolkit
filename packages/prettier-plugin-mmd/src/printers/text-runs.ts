@@ -998,7 +998,6 @@ function collapseRunEditsAfterDirectives(
   source: Source,
   start: number,
   end: number,
-  joinedEnd: number = start,
 ): TextEdit[] {
   // Where a `;` that the line rule ignores ends the text, `findTextEnd` finds
   // the directives that follow it.
@@ -1009,7 +1008,7 @@ function collapseRunEditsAfterDirectives(
   // A text that reaches over lines keeps what stands at its end.
   const endsLine =
     (end === source.text.length || isLineBreak(source.text[end])) &&
-    !source.text.slice(Math.max(start, joinedEnd), end).includes("\n")
+    !source.text.slice(start, end).includes("\n")
   let textEnd = end
   for (;;) {
     let blanksStart = textEnd
@@ -1040,20 +1039,17 @@ function collapseRunEditsAfterDirectives(
  * directives that end it are one space also where the text stays as written
  * for a mark in its head (see `readRunsOfText`), and `runs` `"beforeEnd"` tells
  * that these are the only runs that are printed as one space, for a text whose
- * runs stay as written. `joinedEnd` is where the last line feed of the text
- * that the printer joins ends, so that only a line feed after it makes the text
- * reach over lines.
+ * runs stay as written.
  */
 export function collapseRunEdits(
   source: Source,
   start: number,
   end: number,
   runs: "all" | "beforeEnd" = "all",
-  joinedEnd?: number,
 ): TextEdit[] {
   const textStart = findStartAfterDirectives(source, start, end)
   if (textStart > start && runs === "all")
-    return collapseRunEditsAfterDirectives(source, textStart, end, joinedEnd)
+    return collapseRunEditsAfterDirectives(source, textStart, end)
   const { textEnd, headEnd, keeps, keepsHead } = readRunsOfText(
     source,
     start,

@@ -1371,18 +1371,16 @@ export function trimmedTextDirectiveEdits(
 }
 
 /**
- * The edit that joins the line feed after directives that start a text kept as
- * written, after `from`, the end of its keyword: the line feed is one space,
- * and so is it with the indentation of the next line unless `keepsIndentation`
- * (see `findLineFeedAfterDirective`). None where the text starts on the line of
+ * The line feed after directives that start a text kept as written, after
+ * `from`, the end of its keyword, that the printer joins (see
+ * `findLineFeedAfterDirective`). Undefined where the text starts on the line of
  * the directives.
  */
-function joinedLeadingLineFeedEdits(
+function findJoinedLeadingLineFeed(
   source: Source,
   from: number,
   to: number,
-  keepsIndentation: boolean,
-): TextEdit[] {
+): number | undefined {
   const trivia = findTriviaBetween(source, from, to)
   let textStart = from
   let index = 0
@@ -1394,9 +1392,21 @@ function joinedLeadingLineFeedEdits(
     } else if (isWhitespace(source.text[textStart])) textStart++
     else break
   }
-  if (textStart >= to) return []
-  const lineFeed = findLineFeedAfterDirective(source, from, textStart)
-  if (lineFeed === undefined) return []
+  return textStart < to
+    ? findLineFeedAfterDirective(source, from, textStart)
+    : undefined
+}
+
+/**
+ * The edit that prints the line feed at `lineFeed` as one space, with the
+ * spaces and tabs around it, those after it unless `keepsIndentation`.
+ */
+function joinedLineFeedEdit(
+  source: Source,
+  from: number,
+  lineFeed: number,
+  keepsIndentation: boolean,
+): TextEdit {
   let start = lineFeed
   while (
     start > from &&
@@ -1404,42 +1414,54 @@ function joinedLeadingLineFeedEdits(
   )
     start--
   let end = lineFeed + 1
-  if (!keepsIndentation)
-    while (end < textStart && isSpaceOrTab(source.text[end])) end++
-  return [{ range: [start, end], replacement: " " }]
+  if (!keepsIndentation) while (isSpaceOrTab(source.text[end])) end++
+  return { range: [start, end], replacement: " " }
 }
 
 /**
  * The edits of a text kept as written from `from`, the end of its keyword, to
- * `to`, that directives can start, in the statement at `statement`:
- * `afterKeyword`, the edits of the whitespace beside those directives, one
- * space for each run of the text (docs/compatibility.md, Runs of whitespace in
- * a text that are drawn the same), and, where the statement can join without
- * the directives, the joined line feed after them, after which the text is
- * edited as the text of one line is (see `joinedLeadingLineFeedEdits`).
+ * `to`, that directives can start, in the statement at `statement`: those of
+ * `afterKeyword`, the whitespace beside those directives, and one space for each
+ * run of the text (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same). Where the statement can join without the directives, the
+ * line feed after them is joined, and both are decided for the statement
+ * written on one line: `source` with a space for the line feed, so that the
+ * offsets stay (docs/compatibility.md, Line breaks after a directive).
  */
 export function keptTextEdits(
   source: Source,
   statement: Range,
   [from, to]: Range,
-  afterKeyword: readonly TextEdit[],
+  afterKeyword: (line: Source) => readonly TextEdit[],
   keepsIndentation: boolean,
 ): TextEdit[] {
   const lineFeed = spansLinesThatCannotJoin(source, ...statement, {
     ignoresTrivia: true,
   })
-    ? []
-    : joinedLeadingLineFeedEdits(source, from, to, keepsIndentation)
+    ? undefined
+    : findJoinedLeadingLineFeed(source, from, to)
+  const line =
+    lineFeed === undefined
+      ? source
+      : {
+          ...source,
+          text: `${source.text.slice(0, lineFeed)} ${source.text.slice(lineFeed + 1)}`,
+        }
+  const beside = afterKeyword(line)
   const edits = [
-    ...afterKeyword,
-    ...editsBesides(
-      afterKeyword,
-      collapseRunEdits(source, from, to, "all", lineFeed.at(0)?.range[1]),
-    ),
+    ...beside,
+    ...editsBesides(beside, collapseRunEdits(line, from, to)),
   ]
-  return [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
-    (a, b) => a.range[0] - b.range[0],
-  )
+  if (
+    lineFeed !== undefined &&
+    !edits.some(({ range }) => range[0] <= lineFeed && lineFeed < range[1])
+  ) {
+    const joined = joinedLineFeedEdit(source, from, lineFeed, keepsIndentation)
+    return [joined, ...editsBesides([joined], edits)].sort(
+      (a, b) => a.range[0] - b.range[0],
+    )
+  }
+  return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
 /**

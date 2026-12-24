@@ -621,9 +621,6 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       const drawsBlanks =
         statement.type === "C4TitleStatement" &&
         isReachedByWhiteSpace(source, ...value.range)
-      const afterKeyword = drawsBlanks
-        ? []
-        : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
       replaceInAtoms(
         source,
         atoms,
@@ -631,7 +628,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
           source,
           statement.range,
           [separator, value.range[1]],
-          afterKeyword,
+          (line) =>
+            drawsBlanks
+              ? []
+              : trimmedTextDirectiveEdits(line, [separator, value.range[1]]),
           drawsBlanks,
         ),
       )

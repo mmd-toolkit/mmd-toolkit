@@ -16956,14 +16956,19 @@ separator and the line break]
 
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the
-next line is printed `title%%{init: {}}%% T`.
+next line is printed `title%%{init: {}}%% T`, and the runs of whitespace in the
+title of a C4 or venn diagram and in a C4 `accDescription` are printed as that
+line prints them, so that `U   V` on the next line is printed `U V`.
 
 [fixture: c4/title-and-accdescription/title-after-a-directive-trimmed] [fixture:
 c4/title-and-accdescription/description-after-a-directive-trimmed] [fixture:
 venn/title/title-after-a-directive-trimmed] [fixture:
 xychart/multi-line-statements/quoted-title-after-a-directive-at-line-end]
 [fixture: requirement/names/quoted-names-after-directives] [fixture:
-state/composite-states/brace-after-comment-and-directive]
+state/composite-states/brace-after-comment-and-directive] [fixture:
+c4/title-and-accdescription/title-after-a-directive-runs-collapsed] [fixture:
+c4/title-and-accdescription/description-after-two-directives-runs-collapsed]
+[fixture: venn/title/title-after-a-directive-runs-collapsed]
 
 Braces that hold nothing but such directives are printed on one line, and the
 empty lines before their `}` are dropped with the line break: `state A {%%{x}%%`
@@ -16994,7 +16999,7 @@ runs to the end of its line; around a directive on a line of its own; where the
 line also stays without the directive, as between a flowchart link `A -->` and
 its target; where the joined line would make mermaid.js ignore a `;` that it
 reads now, as `["a:# b;"]` moved onto the line of `x-axis "style" %%{x}%%` (see
-[Lines that hold a `;`](#lines-that-hold-a-)); where the joined line would hold
+[Lines that hold a `;`](#lines-that-hold-a-)); where a joined line could hold
 `direction` and a value, which mermaid.js reads as a direction line that takes
 the whole line, as `accTitle: %%{x}%%` with ` direction LR` on the next line
 (see [Lines that hold a direction text](#lines-that-hold-a-direction-text)); and
@@ -17006,6 +17011,28 @@ or draws it differently.
 [fixture: er/multi-line-statements/directive-before-direction-line-kept]
 [fixture:
 requirement/multi-line-statements/directive-before-direction-line-kept]
+
+The formatter also joins other line breaks of a statement, such as the one after
+a `:` on a line of its own. So for the direction line it reads every line of the
+statement up to the `{` of its block, with the lines around that directives end.
+`accTitle%%{init: {}}%%`, with `:` on the next line and `direction LR` on the
+one after it, keeps the first of those line breaks, also with an empty line or a
+second directive among them, or where the value only holds such words, as
+`a direction TB b`. What a block holds stands on lines of its own, so the `{`
+after `state A %%{init: {}}%%` is joined before a block that holds
+`direction LR`.
+
+[fixture: class/direction-lines/title-colon-on-own-line-after-a-directive-kept]
+[fixture:
+state/multi-line-statements/description-colon-on-own-line-before-direction-kept]
+[fixture:
+er/multi-line-statements/title-colon-and-empty-line-before-direction-kept]
+[fixture:
+requirement/multi-line-statements/title-colon-on-own-line-before-direction-text-kept]
+[fixture:
+class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
+[fixture:
+state/composite-states/brace-after-a-directive-before-a-direction-joined]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

@@ -148,19 +148,17 @@ export function layoutVennStatement(
     const atoms: Atom[] = [{ start, end }]
     const textFrom = expectToken(findStructuralToken(source, start), "`title`")
       .range[1]
-    const afterKeyword = spaceAfterLeadingDirectivesEdits(source, [
-      textFrom,
-      statement.value.range[1],
-    ])
+    const { value } = statement
     replaceInAtoms(
       source,
       atoms,
       keptTextEdits(
         source,
         statement.range,
-        [textFrom, statement.value.range[1]],
-        afterKeyword,
-        isReachedByWhiteSpace(source, ...statement.value.range),
+        [textFrom, value.range[1]],
+        (line) =>
+          spaceAfterLeadingDirectivesEdits(line, [textFrom, value.range[1]]),
+        isReachedByWhiteSpace(source, ...value.range),
       ),
     )
     return { ...keptAsWritten(start, end), atoms }

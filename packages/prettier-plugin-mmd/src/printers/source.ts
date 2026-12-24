@@ -1628,6 +1628,11 @@ export function findClosedDirectiveRangeEndingAt(
   )?.range
 }
 
+/** Whether `item` is a directive that ends with `}%%`. */
+export function isClosedDirective(item: Trivia | undefined): boolean {
+  return item?.type === "Directive" && item.closed
+}
+
 /** The directive that ends at `offset`, if there is one. */
 export function findDirectiveEndingAt(
   source: Source,

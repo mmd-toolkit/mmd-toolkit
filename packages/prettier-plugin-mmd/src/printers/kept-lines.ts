@@ -17,6 +17,7 @@ import {
   findTriviaBetween,
   indexOutsideDirectives,
   isAtLineEnd,
+  isClosedDirective,
   isCssWhitespace,
   isSeparatorGapReadAsSpaces,
   isInlineWhitespace,
@@ -276,7 +277,11 @@ function visitOwnSemicolons(
   for (const token of findTokensBetween(source, range[0], range[1])) {
     // mermaid.js removes a closed directive before the line rule reads the
     // text, so no `;` of one counts.
-    if (token.type === "Directive" && token.value.endsWith("}%%")) continue
+    if (
+      token.type === "Directive" &&
+      isClosedDirective(findDirectiveEndingAt(source, token.range[1]))
+    )
+      continue
     if (token.value !== ";") {
       visitSemicolonsIn(token.range[0], token.range[1])
     } else if (
@@ -896,6 +901,25 @@ function nodesOf(source: Source): readonly Node[] {
   return nodes
 }
 
+/** The innermost statement that holds `offset`, if one does. */
+function findHoldingStatement(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  let holder: Node | undefined
+  for (const node of nodesOf(source)) {
+    if (
+      node.type.endsWith("Statement") &&
+      node.range[0] <= offset &&
+      offset < node.range[1] &&
+      (holder === undefined ||
+        node.range[1] - node.range[0] < holder.range[1] - holder.range[0])
+    )
+      holder = node
+  }
+  return holder
+}
+
 /**
  * Whether the statement that holds the `;` at `offset` goes on after the end
  * of its line, with a value of its own: a value that stands on a later line,
@@ -907,18 +931,7 @@ function nodesOf(source: Source): readonly Node[] {
  * that closes the statement (`end`), which are no values of the statement.
  */
 function statementContinuesAfter(source: Source, offset: number): boolean {
-  const nodes = nodesOf(source)
-  let holder: Node | undefined
-  for (const node of nodes) {
-    if (
-      node.type.endsWith("Statement") &&
-      node.range[0] <= offset &&
-      offset < node.range[1] &&
-      (holder === undefined ||
-        node.range[1] - node.range[0] < holder.range[1] - holder.range[0])
-    )
-      holder = node
-  }
+  const holder = findHoldingStatement(source, offset)
   if (holder === undefined) return false
   const lineEnd = lineEndOf(source, offset)
   if (holder.range[1] <= lineEnd) return false
@@ -935,7 +948,7 @@ function statementContinuesAfter(source: Source, offset: number): boolean {
   // A statement of its own, or a divider of a block (`else`, `and`, `option`),
   // that holds the next text is no value of the holder.
   if (
-    nodes.some(
+    nodesOf(source).some(
       (node) =>
         node !== holder &&
         isLineItem(node) &&
@@ -948,7 +961,7 @@ function statementContinuesAfter(source: Source, offset: number): boolean {
     return false
   // A value of the holder that starts on a later line and reaches the text:
   // its range may begin with the whitespace before the text.
-  return nodes.some(
+  return nodesOf(source).some(
     (node) =>
       node !== holder &&
       lineEnd <= node.range[0] &&
@@ -2845,11 +2858,7 @@ export function findLineFeedAfterDirective(
       }
     }
     if (item === undefined) break
-    if (
-      item.type !== "Directive" ||
-      !source.text.startsWith("}%%", item.range[1] - 3)
-    )
-      return undefined
+    if (!isClosedDirective(item)) return undefined
     position = item.range[1]
   }
   return lineFeed === undefined ||
@@ -3280,16 +3289,19 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the line that joining the line feed at `lineFeed` makes holds a
+ * Whether a line that joining the line feed at `lineFeed` makes can hold a
  * `direction` and a value, which mermaid.js reads as a direction line that
  * takes the whole line, with the statements that stand on it
- * (docs/compatibility.md, Line breaks after a directive). The joined line is
- * made of the lines around the line feed that closed directives end.
+ * (docs/compatibility.md, Line breaks after a directive). The printer joins
+ * other line breaks of a statement too, such as the one after a `:` on a line
+ * of its own, so every line of the statement is read (see
+ * `findJoinableRange`), with the lines around that closed directives end.
  */
 function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return false
-  let line = lineStartOf(source, lineFeed)
+  const [from, to] = findJoinableRange(source, lineFeed)
+  let line = lineStartOf(source, from)
   while (line > 0 && endsWithClosedDirective(source, line - 1))
     line = lineStartOf(source, line - 1)
   for (;;) {
@@ -3308,11 +3320,27 @@ function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
     }
     if (
       end >= source.text.length ||
-      (end > lineFeed && !endsWithClosedDirective(source, end))
+      (end >= to && !endsWithClosedDirective(source, end))
     )
       return false
     line = end + 1
   }
+}
+
+/**
+ * The part of the statement around the line feed at `lineFeed` whose lines the
+ * printer can put on one line: the innermost statement that holds it, up to the
+ * `{` of its block where one follows the line feed, since the statements of a
+ * block stand on lines of their own. The line feed alone where no statement
+ * holds it.
+ */
+function findJoinableRange(source: Source, lineFeed: number): Range {
+  const found = findHoldingStatement(source, lineFeed)?.range
+  if (found === undefined) return [lineFeed, lineFeed + 1]
+  const opening = findTokensBetween(source, lineFeed, found[1]).find(
+    (token) => token.type === "Punctuator" && token.value === "{",
+  )
+  return [found[0], opening?.range[0] ?? found[1]]
 }
 
 /**
@@ -3326,10 +3354,7 @@ function endsWithClosedDirective(source: Source, offset: number): boolean {
     (isSpaceOrTab(source.text[end - 1]) || source.text[end - 1] === "\r")
   )
     end--
-  return (
-    source.text.startsWith("}%%", end - 3) &&
-    findTriviaAt(source, end - 1)?.type === "Directive"
-  )
+  return isClosedDirective(findDirectiveEndingAt(source, end))
 }
 
 /**
