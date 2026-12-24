@@ -5442,7 +5442,8 @@ mermaid.js は、その文字をコメントの一部として読む場所があ
 [corpus fixture: sequence/div-comment-after-text-colon]
 [corpus fixture: sequence/div-comment-after-one-character-id]
 
-このプラグインは、コメントの印の前に空白が書かれているかどうかを保ちます。
+このプラグインは、`autonumber` の番号に続くコメントでは、
+印の前に空白が書かれているかどうかを保ちます。
 `autonumber 5%% c` のコメントの印の前に空白を足すと、図が変わるためです。
 
 [fixture: sequence/comments/compat-comment-touching-number-kept]
@@ -14811,7 +14812,7 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 行に文が続かないとき、除いた radar のコロンは、まわりを何も変えません。
 cynefin のコロンも同じです。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
-`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c`、
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%% %% c`、
 `cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%`、
@@ -15478,17 +15479,13 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
-architecture、info、packet、radar、railroad、Wardley の図では、
-原文で `}` と `%%` の間に空白かタブがあれば、
-cynefin の図では `%%` が `}` に接していても、
+architecture、cynefin、info、packet、radar、railroad、treemap、treeView、
+Wardley の図では、`%%` が `}` に接していても、
 コメントは本文の後に空白 1 つを置いて立ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 Prettier が行の中で何かの後にあるコメントを印字するのと同じく、
 これを与えます（`x = 1;   // c` は `x = 1; // c` に印字されます）。
-`accDescr {a} %% c` と `accDescr {a}   %% c` は `accDescr: a %% c`
-に印字されます。
-treemap と treeView の図は、
-コメントを本文に接して `accDescr: a%% c` と印字します。
+`accDescr {a}%% c` と `accDescr {a} %% c` は `accDescr: a %% c` に印字されます。
 同じ本文をコロンで書くと、`accDescr: a %% c` と空白を残します。
 同じ行でブロックの後に続く文は、その行が文を同じ行に保つ行でなければ、
 ほかの文と同じく独立した行に移します。

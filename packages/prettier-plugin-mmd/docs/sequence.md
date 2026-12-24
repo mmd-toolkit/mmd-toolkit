@@ -2401,7 +2401,7 @@ statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
 U+2028 or U+2029, and the text after the character is a line of its own. A
 directive and a comment on that line are printed as on a line after a line feed,
-with one space between them where the source has whitespace there. For spaces
+with one space between them, also where they were written touching. For spaces
 and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:

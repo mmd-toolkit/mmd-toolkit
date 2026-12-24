@@ -136,8 +136,9 @@ printed `f(a)[0];`). [Block](./block.md#shapes) and
 (`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
 icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. A directive in such a gap is placed as under
-[Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
-form keeps its contact. A hidden form that stands before the `(` of an icon
+[Directives](./flowchart.md#directives). A gap that holds a hidden form keeps
+its contact. A comment ends its line and has one space before it (see
+[Comments](#comments)). A hidden form that stands before the `(` of an icon
 keeps whether whitespace stands after it: in `service a %%{!x}%% (cloud)[A]`, a
 `(` that touches the hidden form draws the node without its label `A` in every
 version that counts (see

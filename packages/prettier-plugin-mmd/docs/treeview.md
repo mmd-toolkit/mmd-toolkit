@@ -2063,7 +2063,7 @@ the other `\u` forms are the characters of that number.
 | `T  %%{x}%%  `            | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%` | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%` |
 | `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
-| `T  %%{x}%%%% c`          | `T %%{x}%%%% c`     | `T %%{x}%%%% c`       | `T %%{x}%%%% c`     |
+| `T  %%{x}%%%% c`          | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
 | `T %%{x}%%  U  %%{y}%%  ` | as written          | as written            | as written          |
 | `T %%{x}%% U  `           | as written          | as written            | as written          |
 | `T %%{x}%%\u00a0`         | as written          | as written            | as written          |
@@ -2168,18 +2168,18 @@ a U+0085, which is no whitespace of the specification. A dash marks a form that
 the first pass prints one way and the second pass another, which has no form
 here.
 
-| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085           |
-| ------------------------- | ------------------- | ----------------------------- | ------------------ | ---------------- |
-| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | as written       |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%` |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%` |
-| `T{w}%%{x}%%%% c`         | `T %%{x}%%%% c`     | `T %%{x}%%%% c`               | as written         | as written       |
-| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written       |
-| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | as written       |
-| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | as written       |
-| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written       |
-| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written       |
-| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written       |
+| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                |
+| ------------------------- | ------------------- | ----------------------------- | ------------------ | --------------------- |
+| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | as written            |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%`      |
+| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c` |
+| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
+| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | as written            |
+| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | as written            |
+| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written            |
+| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written            |
+| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
 
 A U+2028 or a U+2029 before the last directive, or between it and a comment,
 ends the line for what follows the title where a comment follows it: the line
@@ -2198,20 +2198,21 @@ three lines), while a U+2028 or a U+2029 between the directive and the comment
 alone, with none before the directive, stays with them as written, and, with
 nothing after the line, the whitespace after it is printed as the paragraph on
 that run says. A U+0085 after the first U+2028 or U+2029, outside the directives
-and up to the comment, keeps the line as written (with nothing after the line,
-the run between the directive and the comment is printed as that paragraph
-says). For a title line with a directive and a comment after it, with a
-statement directly after the title or after a comment line, with a line of
-spaces after it (with nothing after the line of spaces, or then a statement),
-with a line of a directive with nothing after it, or with a line of a directive
-after a space (with nothing after it, or then a statement), the title stays as
-written, the whitespace between the directive and the comment included. Where an
-empty line, or a line of a directive that stands alone at the first column, lies
-between the next statement and a title, an `accTitle:` line, or an `accDescr:`
-line that holds a U+2028 or a U+2029 with a directive and a comment, the
-whitespace around the separators and between the directive and the comment is
-printed in forms that depend on each character beside each separator, and an
-`accDescr:` line differs from the other two.
+and up to the comment, keeps the line as written but for the one space that a
+comment touching the directive gets (with nothing after the line, the run
+between the directive and the comment is printed as that paragraph says). For a
+title line with a directive and a comment after it, with a statement directly
+after the title or after a comment line, with a line of spaces after it (with
+nothing after the line of spaces, or then a statement), with a line of a
+directive with nothing after it, or with a line of a directive after a space
+(with nothing after it, or then a statement), the title stays as written, the
+whitespace between the directive and the comment included. Where an empty line,
+or a line of a directive that stands alone at the first column, lies between the
+next statement and a title, an `accTitle:` line, or an `accDescr:` line that
+holds a U+2028 or a U+2029 with a directive and a comment, the whitespace around
+the separators and between the directive and the comment is printed in forms
+that depend on each character beside each separator, and an `accDescr:` line
+differs from the other two.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with
@@ -2224,7 +2225,7 @@ A run of several whitespace characters before the last directive follows the
 column of the characters in it that are no space or tab, and a run of spaces and
 tabs only follows the first column, for a run whose other characters are all of
 one column (`T`, a space, a no-break space, and `%%{x}%%%% c` are printed
-`T %%{x}%%%% c`, and `T`, a space, a U+2028, and `%%{x}%%` are printed
+`T %%{x}%% %% c`, and `T`, a space, a U+2028, and `%%{x}%%` are printed
 `T %%{x}%%`). In the row with a second directive after a space, a tab right
 before the first directive in a run with a U+2028 or a U+2029 is printed as one
 space, as the spaces between the two directives are, and the U+2028 or U+2029
