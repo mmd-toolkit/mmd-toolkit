@@ -248,13 +248,17 @@ strings of the ten diagram types that read both quotes in `"`), and
 `singleQuote` is not read. The `\'` of such a string is written `'`: between `"`
 it needs no escape. A string stays between `'` where its text holds a `"`, which
 would need an escape between `"`, as Prettier writes such a string between `'`
-in JavaScript. It also stays where its text ends with `=`: mermaid.js rewrites a
-`="` inside what it reads as an HTML tag, so the form between `"` can draw
-another name, or be rejected. The label of a link (`+'moving'>`) stays between
-`'`, the only quote that mermaid.js reads there.
+in JavaScript. mermaid.js rewrites a `="…"` inside what it reads as an HTML tag,
+from a `<` to a `>`, to `='…'`, also across statements, so another quote there
+can draw another map, or make it rejected. So a string whose text ends with `=`
+stays between `'`, and every string after the first `="` that follows a `<`
+keeps its quotes. The label of a link (`+'moving'>`) stays between `'`, the only
+quote that mermaid.js reads there.
 
 [fixture: names-and-quotes/single-quote-sensitive-kept] [fixture:
-names-and-quotes/single-quote-names-with-marks]
+names-and-quotes/single-quote-names-with-marks] [fixture:
+names-and-quotes/single-quote-after-tag-attribute-kept] [fixture:
+names-and-quotes/single-quote-equals-end-kept]
 
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]

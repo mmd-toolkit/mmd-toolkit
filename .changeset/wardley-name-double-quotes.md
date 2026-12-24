@@ -9,3 +9,9 @@ such as `&`, `#`, `<`, a backslash, or a line break:
 because mermaid.js reads the character in a second way in some texts; it does
 not in a name, so the names of one map stood in two kinds of quotes. A name
 whose text holds a `"` still stays between `'`.
+
+Keep the quotes of a string of a Wardley map where another quote could change
+what the map draws: after a `="` that follows a `<`, and for a string that ends
+with `=`. Since 0.6.0, a name after a note such as `"<b ="` was printed between
+`"`, which drew another name, since mermaid.js rewrites what it reads as an HTML
+tag across statements.

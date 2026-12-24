@@ -276,14 +276,18 @@ Db は書かれたとおりの空白を持つ id を保ち、mermaid.js は、
 テキストに `"` がある文字列は `'` のままにします。
 `"` の間ではエスケープが必要になるからで、
 Prettier も JavaScript ではそういう文字列を `'` で囲みます。
-テキストが `=` で終わる文字列も `'` のままにします。
-mermaid.js は HTML のタグと読む範囲の `="` を書き換えるので、
-`"` の形は別の名前を描くか、拒否されることがあります。
+mermaid.js は、`<` から `>` までの HTML のタグと読む範囲の `="…"` を、
+文をまたいでいても `='…'` に書き換えます。
+そこで引用符を変えると、別の図が描かれるか、拒否されることがあります。
+そのため、テキストが `=` で終わる文字列は `'` のままにし、
+`<` の後で最初に現れる `="` より後の文字列は、引用符を変えません。
 link のラベル（`+'moving'>`）は `'` で囲んだままにします。
 mermaid.js がその場所で読む引用符は、それだけだからです。
 
 [fixture: names-and-quotes/single-quote-sensitive-kept]
 [fixture: names-and-quotes/single-quote-names-with-marks]
+[fixture: names-and-quotes/single-quote-after-tag-attribute-kept]
+[fixture: names-and-quotes/single-quote-equals-end-kept]
 
 [corpus fixture: wardley/space-name-values]
 [corpus fixture: wardley/gram-reference-same-whitespace]
