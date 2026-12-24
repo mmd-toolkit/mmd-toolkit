@@ -1077,11 +1077,12 @@ U+2028 の付いた `classDef zz fill: red` になります。
 
 行の規則が無視する `;` の後ろの空白、タブ、改ページは style に属するので、
 これも消します。
-ただし、別の `;` が残るために行が書かれたまま残るときは、
-行といっしょに残ります。
+別の `;` が残るために行が書かれたまま残るときも同じです。
 
 [fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
-[test: keeps the whitespace after the last `;` of a line that holds another `;` that stays]
+[fixture:
+semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays]
 
 文がテキストの末尾で終わっていても同じです。
 

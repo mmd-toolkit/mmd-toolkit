@@ -816,15 +816,19 @@ so multiline calls end their last argument without a trailing comma.
 [corpus fixture: railroad/ir-choice-trailing-comma]
 
 Keep `terminal`, `nonterminal` and `special` together with their quoted value as
-a compact unit. An inline block comment between the constructor and `(` or
-between the value and `)` makes the leaf call multiline. The unit has no
-whitespace before its `(` or inside its parentheses, a line break included, as
-rule 1 prints the `(` and the parentheses of a call that fits on its line:
+a compact unit. A block comment written on the line between the constructor and
+`(`, between `(` and the value, or between the value and `)` stays on that line,
+since a comment does not break a call that fits on its line:
+`terminal/* call */("x")` is printed `terminal /* call */ ("x")`. The unit has
+no whitespace before its `(` or inside its parentheses, a line break included,
+as rule 1 prints the `(` and the parentheses of a call that fits on its line:
 `f (a)` and `f( a )` are printed `f(a);`, and so is a call written with a line
-break before its `(`, after it, and before its `)`. A comment, global directive
-or native hidden form at any boundary between the constructor, opening
-parenthesis, value and closing parenthesis makes that leaf call multiline too.
-String contents retain their physical newlines and written continuation columns.
+break before its `(`, after it, and before its `)`. A comment that a line break
+stands beside, a block comment that holds a line break, a `%%` comment, a global
+directive, or a native hidden form at any boundary between the constructor,
+opening parenthesis, value and closing parenthesis makes that leaf call
+multiline. String contents retain their physical newlines and written
+continuation columns.
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -1576,9 +1580,7 @@ Output
 
 ```mmd
 railroad-beta
-  leaf = terminal /* call */ (
-    /* before */ "x" /* close */
-  );
+  leaf = terminal /* call */ (/* before */ "x" /* close */);
   list = sequence(
     terminal("a") /* comma */,
     /* next */ terminal("b")

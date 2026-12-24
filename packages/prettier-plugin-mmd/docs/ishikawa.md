@@ -771,15 +771,14 @@ a directive between its words, or a U+2028 or U+2029, stays as written, with the
 spaces and tabs after the last directive left out, as does one whose last
 directive a space or a tab separates from the directive before it:
 `A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
-that holds a `;` stays as written, because it holds a `<` too, which may start
-an HTML tag that keeps whitespace, or the diagram declares
+that holds a `;` stays as written, because the diagram declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
-spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
-`A;  <b  %%{z}%%`. After a `;` that the line rule ignores and that ends the
-literal, the gaps before and between the directives are printed as
+spaces and tabs after the directive: with that declaration, `A;  b  %%{z}%%  `
+is printed `A;  b  %%{z}%%`. After a `;` that the line rule ignores and that
+ends the literal, the gaps before and between the directives are printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
 written: `A style:#x;  %%{x}%%  %%{z}%%  ` is printed
 `A style:#x; %%{x}%% %%{z}%%`. A directive after that `;` that holds a line
@@ -798,31 +797,36 @@ ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropp
 [fixture:
 ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
-[fixture:
-ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-kept]
+
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
 [test: ishikawa: U+2028 in the literal before the last directive] [test:
 ishikawa: U+2029 in the literal before the last directive]
 
-Without a `;`, a literal that stays as written, because it holds a `<` or the
-diagram declares
+Without a `;`, a literal that stays as written because the diagram declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives, prints the gap before its last directive as
 written where no whitespace follows that directive, and as one space where
-whitespace follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  `
-is printed `A  <b %%{z}%%`. The same holds after a directive that precedes the
-literal: `%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is
-printed `%%{x}%% A  <b %%{z}%%`.
+whitespace follows it: with that declaration, `A  b  %%{z}%%` stays as it is,
+and `A  b  %%{z}%%  ` is printed `A  b %%{z}%%`. The same holds after a
+directive that precedes the literal: `%%{x}%% A  b  %%{z}%%` stays, and
+`%%{x}%% A  b  %%{z}%%  ` is printed `%%{x}%% A  b %%{z}%%`.
 
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture:
-ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-kept]
+
+A `<` in a literal keeps nothing, since the literal is not HTML:
+`A  <b  %%{z}%%` is printed `A <b %%{z}%%`.
+
+[fixture:
+ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture:
+ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
+[fixture:
+ishikawa/trailing-whitespace/directive-before-angle-text-gap-one-space]
 [fixture:
 ishikawa/trailing-whitespace/directive-before-angle-text-blanks-gap-one-space]
 
