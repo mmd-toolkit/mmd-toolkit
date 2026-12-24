@@ -21330,7 +21330,8 @@ mermaid.js は `A --order` の `--o` を矢印、`rder` をその端点として
 変えるのは構造の空白と、キーとスカラーの引用符だけです。
 引用符は [Quotes](./usecase.ja.md#quotes) のとおりに印字し、
 `'icon' : 'person'` は `icon: "person"` になります。
-書かれた区切り、空行、順序、重複は、すべて保ちます。
+書かれた区切り、順序、重複は、すべて保ちます。
+空行は [Native metadata](./usecase.ja.md#native-metadata) のとおりに印字します。
 繰り返した `icon` を持つ `U@{icon:'x',icon:''}` を入れ替えると、図が変わります。
 JSON の表データは不透明で、数とエスケープの綴り、プロパティの順序も含みますが、
 先頭部分の `{` は `@` に接し、
@@ -21345,7 +21346,7 @@ CSS 宣言の最初のコロンの前後の空白は、
 usecase の CSS 宣言の単語間の連なりは、空白 1 つにします。
 
 [fixture: usecase/native-metadata/metadata-inline]
-[fixture: usecase/native-metadata/metadata-blank-lines-kept]
+[fixture: usecase/native-metadata/metadata-blank-line-runs]
 [fixture: usecase/json-tables/json-opaque]
 [fixture: usecase/classes-and-styles/css-colon-padding]
 [fixture: usecase/classes-and-styles/css-custom-gap-run-collapsed]
