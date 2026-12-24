@@ -124,10 +124,12 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 [fixture: composite-states/divider-on-own-line] [fixture:
 composite-states/split-directive-in-body]
 
-The `}` stays on the line of the last statement where a `;` that the line rule
-ignores follows it on the line (`state "style:#x" as S { B --> C };`).
+A `;` that the line rule ignores right after the `}`, where it is the only `;`
+of its line, is dropped, and the `}` goes to a line of its own:
+`state "style:#x" as S { B --> C };` is printed without the `;`. Every version
+that counts draws both texts the same.
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 Input
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -2310,7 +2312,8 @@ the drawing in every version that counts (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 

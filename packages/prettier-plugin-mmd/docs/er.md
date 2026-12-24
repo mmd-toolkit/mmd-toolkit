@@ -800,11 +800,13 @@ were on the same line (see [Directives](#directives)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-An ignored `;` keeps the line that makes the line rule ignore it: in
-`"style:#x" end;`, the `end` stays with the entity before it, also in upper
-case. An ignored `;` between `class` or `subgraph` and its first name keeps the
-complete gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep
-their contacts after the `;` is removed by the line rule. This also applies when
+An `end` that closes a subgraph, followed by a `;` that the line rule ignores
+and that is the only `;` of its line, loses the `;` and goes to a line of its
+own, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
+next line, `end`. Every version that counts draws both texts the same. An
+ignored `;` between `class` or `subgraph` and its first name keeps the complete
+gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep their
+contacts after the `;` is removed by the line rule. This also applies when
 U+2028 or U+2029 precedes the subgraph name. mermaid.js removes the `;` before
 it reads the text, so the keyword and the name touch there, and the text with a
 space between them is rejected or drawn differently by some versions that count
@@ -812,10 +814,11 @@ space between them is rejected or drawn differently by some versions that count
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: an end; on a line of its own in a subgraph of an ER diagram] [fixture:
-statements-one-per-line/closing-end-ignored-semicolon-kept] [fixture:
-statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept] [fixture:
-statements-one-per-line/class-ignored-semicolon-before-dash-kept] [fixture:
-statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept] [fixture:
+statements-one-per-line/closing-end-ignored-semicolon-dropped] [fixture:
+statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
+[fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
+[fixture:
 statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept] [test:
 er/statements-one-per-line/R44-er-subgraph-LS-c-before] [test:
 er/statements-one-per-line/R44-er-subgraph-PS-c-before]
@@ -1160,15 +1163,13 @@ The `}` of an attribute block or the `end` of a subgraph on such a line, with a
 statement after it on the line, would go to a line of its own and leave the
 statement on a line without the `;`, so it stays on the line, which is printed
 with the whitespace between its tokens as usual. Where no statement follows it,
-it stands on a line of its own, as in any block, unless a `;` that the line rule
-ignores follows it on the line (`"Alpha" { int x "style:#x" };`): that `;` is
-ignored because of the text before it on its line, so the `}` stays with it, and
-a line break before the `}` would leave the `;` on a line without that text,
-where it is a syntax error.
+it stands on a line of its own, as in any block, and a `;` that the line rule
+ignores right after it, where it is the only `;` of its line, is dropped
+(`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
-statements-one-per-line/semicolon-after-block-closing-kept]
+statements-one-per-line/semicolon-after-block-closing-dropped]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

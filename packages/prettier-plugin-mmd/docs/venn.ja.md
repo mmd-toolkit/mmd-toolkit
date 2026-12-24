@@ -942,11 +942,13 @@ Prettier は行末の外側の空白とタブを除き、
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-同じ行でコメントが続く場合も保ちます。
+同じ行でコメントが続く場合も、同じようにその `;` を消します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 

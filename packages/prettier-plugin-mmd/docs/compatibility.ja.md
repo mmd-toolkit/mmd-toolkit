@@ -18613,16 +18613,12 @@ mermaid.js が行をどう読むかを決めないかぎり、通常どおり整
 [test: an empty attribute block over several lines after a name in quotes and U+2028]
 [test: an attribute block over several lines of an entity after a statement that starts with U+2028 and a comment line]
 
-- 閉じる `end` の後に無視される `;` があるときは、`"style:#x" end;` のように、
-  行規則の根拠を持つ行に残します。
-  `class` や `subgraph` の後にある無視される `;` は、
+- `class` や `subgraph` の後にある無視される `;` は、
   最初の名前までの隙間全体を残します。
   `class;-A a`、`subgraph;-x`、`subgraph;é` のように、
   取り除いた後のキーワードの境界を保つためです。
   subgraph の名前の前に U+2028 や U+2029 があるときも同じです。
 
-  [fixture: er/statements-one-per-line/closing-end-ignored-semicolon-kept]
-  [fixture: er/statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept]
   [fixture: er/statements-one-per-line/class-ignored-semicolon-before-dash-kept]
   [fixture: er/statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
   [fixture: er/statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]

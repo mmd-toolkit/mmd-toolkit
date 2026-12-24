@@ -922,7 +922,13 @@ function toRun(
         .every((following) => following.item.type === "Comment")
     if (
       part.separates &&
-      !(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment)
+      !(
+        keepsSeparatorsBeforeItems &&
+        index < lastItem &&
+        !beforeComment &&
+        // mermaid.js reads the text without a `;` that the line rule ignores.
+        part.item.type !== "IgnoredSemicolon"
+      )
     ) {
       spacePending = true
       continue

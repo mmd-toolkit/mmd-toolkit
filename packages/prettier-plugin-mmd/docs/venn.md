@@ -866,11 +866,12 @@ it.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A following comment on the same line also keeps it.
+The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 

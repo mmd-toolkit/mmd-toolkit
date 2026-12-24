@@ -177,19 +177,18 @@ version that counts (see
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-The `}` of a body, and of a namespace, stays on the line of the member before it
-where a `;` that the line rule ignores follows it on the line
-(`class Alpha { +style:#x };`): the `;` is ignored because of the text before
-it, which a line break before the `}` would part from it. The `}` that closes a
-namespace does not keep the `}` of a class body inside it on the line, since it
-stands on a line of its own: `namespace Alpha { class Beta { +style:#x; } }` is
-printed with each `}` on a line of its own.
+A `;` that the line rule ignores right after the `}` of a body or of a
+namespace, where it is the only `;` of its line, is dropped, and the `}` goes to
+a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
+Every version that counts draws both texts the same. A `}` stays on the line of
+the member before it where that line holds another `;` as well.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
 `}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
-[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/namespace-closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
+[fixture:
+member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
+[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -2315,11 +2314,12 @@ semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-bef
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-blocks-terminator-dropped]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture:
-semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-kept]
+semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.

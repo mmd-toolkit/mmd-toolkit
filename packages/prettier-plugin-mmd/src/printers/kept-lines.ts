@@ -203,7 +203,9 @@ export function findLinesWithOwnSemicolons(
   visitOwnSemicolons(
     source,
     [0, source.text.length],
-    (offset) => isLastOnItsLine(source, offset),
+    (offset) =>
+      isLastOnItsLine(source, offset) ||
+      isDroppedSemicolon(source, offset, ignored),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
   )
@@ -1092,6 +1094,23 @@ function findSeparatorBeforeCommentTerminator(
 }
 
 /**
+ * Whether only hidden text, closed directives or a `%%` comment, follows the
+ * ignored `;` at `offset`, the only `;` of its line, which ends a `classDef` or
+ * `style` statement: without it mermaid.js reads the same text (common.md, The
+ * `style` and `classDef` lines).
+ */
+function precedesOnlyHiddenText(source: Source, offset: number): boolean {
+  const start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const rest = source.text.slice(offset + 1, end).trim()
+  return (
+    rest.startsWith("%%") &&
+    source.text.slice(start, end).split(";").length === 2 &&
+    endsStyleStatement(source, offset)
+  )
+}
+
+/**
  * Keep the style terminator when removing it would change what mermaid.js
  * reads after a removed comment line (see
  * `findSeparatorBeforeCommentTerminator`), with the characters before it kept
@@ -1265,7 +1284,10 @@ export function isDroppedSemicolon(
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
   if (
-    !isLastOnItsLine(source, offset) ||
+    !(
+      isLastOnItsLine(source, offset) ||
+      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
+    ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)
@@ -1276,10 +1298,41 @@ export function isDroppedSemicolon(
   if (ignored.has(offset)) {
     return (
       kind === "separators" ||
-      (kind === "text" && endsStyleStatement(source, offset))
+      (kind === "text" &&
+        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
+ * token of its line and follows the `}` or the `end` that closes a block, so
+ * that dropping it makes the line rule ignore no other `;` (docs/state.md,
+ * Composite states; docs/er.md, Statements one per line). The `}` of an
+ * `accDescr` block closes no block: the `;` after it stays.
+ */
+function closesBlock(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  const semicolons = findTokensBetween(
+    source,
+    line,
+    lineEndOf(source, offset),
+  ).filter((token) => token.value.includes(";"))
+  if (semicolons.length !== 1) return false
+  const closer = findTokenEndingBefore(source, offset)
+  return (
+    closer !== undefined &&
+    !nodesOf(source).some(
+      (node) =>
+        node.type.endsWith("AccDescrBlockStatement") &&
+        node.range[0] < closer.range[0] &&
+        closer.range[1] <= node.range[1],
+    ) &&
+    closer.range[0] >= line &&
+    ((closer.type === "Punctuator" && closer.value === "}") ||
+      (closer.type === "Keyword" && closer.value.toLowerCase() === "end"))
+  )
 }
 
 /**

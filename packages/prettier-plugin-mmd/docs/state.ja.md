@@ -127,10 +127,12 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
-最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
+`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` を消し、`}` は単独の行に置きます。
+`state "style:#x" as S { B --> C };` は `;` なしで印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -2522,7 +2524,9 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 

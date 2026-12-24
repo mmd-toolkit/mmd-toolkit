@@ -748,8 +748,11 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-無視される `;` は、行規則がそれを無視する根拠となる行に残します。
-`"style:#x" end;` の `end` は、前の実体と同じ行に、大文字でも残します。
+subgraph を閉じる `end` の後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
+その `;` を消し、`end` は単独の行に置きます。
+`"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -763,8 +766,8 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 を参照してください。
 
 [test: an end; on a line of its own in a subgraph of an ER diagram]
-[fixture: statements-one-per-line/closing-end-ignored-semicolon-kept]
-[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
@@ -1107,15 +1110,13 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 行の上で後ろに文を従えているときは、`}` や `end` が単独の行に移り、
 文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
-後ろに文がなければ、ほかのブロックと同じく単独の行に置きますが、
-同じ行の後ろに行の規則が無視する `;` が続く場合は例外です。
-`"Alpha" { int x "style:#x" };` のように、
-その `;` は同じ行の前のテキストによって無視されるので、`}` もその行に残します。
-`}` の前で改行すると、`;` がそのテキストのない行に残り、構文エラーになります。
+後ろに文がなければ、ほかのブロックと同じく単独の行に置き、その直後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` は消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
-[fixture: statements-one-per-line/semicolon-after-block-closing-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

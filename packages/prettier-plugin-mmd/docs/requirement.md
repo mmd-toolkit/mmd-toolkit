@@ -1736,7 +1736,8 @@ in some of the versions that count (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
