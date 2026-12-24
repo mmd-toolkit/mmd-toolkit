@@ -48781,6 +48781,41 @@ describe("titles of one directive at line boundaries", () => {
 describe("title and composite-head boundaries beside hidden forms", () => {
   it.each([
     [
+      "gantt title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "gantt\ntitle \u2028 %%{init: {\u2028}}%%%% c\nsection S\nT : a1, 2024-01-01, 1d\n",
+      "gantt\n  title \u2028 %%{init: {\u2028}}%%%% c\n  section S\n    T : a1, 2024-01-01, 1d\n",
+    ],
+    [
+      "journey title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "journey\ntitle \u2028 %%{init: {\u2028}}%%%% c\nsection S\nT: 5: Me\n",
+      "journey\n  title \u2028 %%{init: {\u2028}}%%%% c\n  section S\n    T: 5: Me\n",
+    ],
+    [
+      "timeline title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "timeline\ntitle \u2028 %%{init: {\u2028}}%%%% c\n2020 : e\n",
+      "timeline\n  title \u2028 %%{init: {\u2028}}%%%% c\n  2020 : e\n",
+    ],
+    [
+      "sequence title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "sequenceDiagram\ntitle \u2028 %%{init: {\u2028}}%%%% c\nA->>B: x\n",
+      "sequenceDiagram\n  title \u2028 %%{init: {\u2028}}%%%% c\n  A ->> B: x\n",
+    ],
+    [
+      "c4 title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      'C4Context\ntitle \u2028 %%{init: {\u2028}}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{init: {\u2028}}%%%% c\n  Person(a, "A")\n',
+    ],
+    [
+      "venn title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "venn-beta\ntitle \u2028 %%{init: {\u2028}}%%%% c\nset A\n",
+      "venn-beta\n  title \u2028 %%{init: {\u2028}}%%%% c\n  set A\n",
+    ],
+    [
+      "treeview: an empty accDescr, U+2028, a comment, and an indented name",
+      'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
+      'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
+    ],
+    [
       "pie title: a U+2028 before a directive containing LF and a touching comment",
       "pie\ntitle \u2028 %%{init: {\na: 1}}%%%% c\n",
       "pie\n  title\n  %%{init: {\na: 1}}%%%% c\n",
