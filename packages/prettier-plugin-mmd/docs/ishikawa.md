@@ -354,7 +354,8 @@ ishikawa/comments/comment-header-touch]
 
 Marks and contents remain whole; spaces and tabs at the end of a comment line
 are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-except where only whitespace follows `%%`.
+except after a `%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [fixture: ishikawa/comments/comment-spaces] [fixture:
 ishikawa/comments/comments-bare-braces] [fixture:
