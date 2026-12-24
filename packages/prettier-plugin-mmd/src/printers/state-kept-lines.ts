@@ -180,15 +180,16 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
 /**
  * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
  * printed as spaces and tabs are, and no text of the line can read the
- * character differently. The character stands in no token, comment, or
- * directive, and the line rule does not read the line segment by segment
- * (`separatorsDecideLineRule`). The gap
+ * character differently. The line rule does not read the line segment by segment
+ * (`separatorsDecideLineRule`), and the gap
  *
- * - ends its line, with no `%` as the next character of the text, which could
- *   start a comment line that joins the lines; or
  * - stands before a mark (`isSeparatorGapBeforeMark`), with no direction line
- *   that can start after it (`holdsDirectionLine`); or
- * - stands before a word, with no direction line on the line.
+ *   that can start after it (`holdsDirectionLine`). A character inside a text
+ *   that stands so stays with the text, and the other gaps of its line are
+ *   printed as spaces and tabs are; or
+ * - ends its line, outside a text, with no `%` as the next character, which
+ *   could start a comment line that joins the lines; or
+ * - stands before a word, outside a text, with no direction line on the line.
  *
  * Before a mark or a word, no text may end at the separator for the lexer
  * (`readsAcrossGap`).
@@ -208,8 +209,7 @@ function separatorGapReadAsSpacesEnd(
     offset + 1,
     line,
   )
-  if (standsInText(source, offset) || separatorsDecideLineRule(source, end))
-    return undefined
+  if (separatorsDecideLineRule(source, end)) return undefined
   const next = source.text.charAt(end)
   const before = source.text.slice(line, start).trim()
   if (isSeparatorGapBeforeMark(source, start, end)) {
@@ -219,7 +219,7 @@ function separatorGapReadAsSpacesEnd(
       ? undefined
       : end
   }
-  if (isStyleLine) return undefined
+  if (isStyleLine || standsInText(source, offset)) return undefined
   if (next === "" || next === "\n") {
     return source.text.slice(end).trimStart().startsWith("%") ? undefined : end
   }

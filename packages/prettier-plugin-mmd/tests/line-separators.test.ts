@@ -683,7 +683,7 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
     [
       "U+2028 after a closing brace that follows a directive on its line",
       "stateDiagram-v2\nstate A {\nB\n%%{init: {}}%% }\u2028\nC\n",
-      "stateDiagram-v2\n  state A {\n    B\n  %%{init: {}}%% }\n  C\n",
+      "stateDiagram-v2\n  state A {\n    B\n    %%{init: {}}%%\n  }\n  C\n",
     ],
     [
       "a line that starts with U+2029",
