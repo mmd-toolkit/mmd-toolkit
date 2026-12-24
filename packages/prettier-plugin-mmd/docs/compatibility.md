@@ -8379,7 +8379,7 @@ is no space or tab before the directive of a title of a directive and a comment
 only, in each group] [test: a whitespace character that is no space or tab
 before the directive of a title of a directive and a comment only, with spaces
 around the comment, in each group] [test: an accessibility line of directives
-only stays as written in each type of the Langium grammar] [fixture:
+only loses the blanks at its end in each type of the Langium grammar] [fixture:
 pie/accessibility-lines/acc-title-percent-gap-kept] [fixture:
 gitgraph/title-and-common-values/acc-title-percent-gap-kept] [test: U+2003
 before a directive that is not closed in a title, at the end of the text] [test:

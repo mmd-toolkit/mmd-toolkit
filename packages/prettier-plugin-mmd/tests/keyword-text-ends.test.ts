@@ -3463,7 +3463,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "spaced",
+    "without",
     "without",
     "without",
     "without",
