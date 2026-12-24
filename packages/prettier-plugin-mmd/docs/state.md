@@ -2838,8 +2838,8 @@ the source has whitespace there, and none where the source has none: `# c`,
 U+2028, `%%{x}%%`, two spaces, and `%% c` print `# c` and `%%{x}%% %% c` on two
 lines. Where a statement stands on the next lines, after any comment lines, with
 no empty line between, the line stays as written: mermaid.js removes the `%%`
-comment with its line break, so the statement goes on in the `#` comment and is
-not read, while with the line split in two it is read and drawn (see
+comment with its line break, so the statement is a part of the `#` comment, and
+on a line of its own it would be a statement that mermaid.js reads (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,

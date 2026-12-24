@@ -168,8 +168,15 @@ spaces and tabs after `actor`, as Prettier prints `return  x` as `return x;`.
 Reuse [ER's compact entity layout](./er.md#entities) for tight id/shape
 delimiters, no exterior ASCII label padding, and comma-space between actor
 items, which shows the separate actor occurrences that one `actor` keyword
-introduces. Metadata/class suffixes are printed tight. Stereotype spacing
-follows [its class-based rule](#stereotypes). Keep explicit ids,
+introduces. Metadata/class suffixes are printed tight. The `@{` of metadata
+touches what stands before it:
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+the form of a flowchart, whose `@{` touches its node since mermaid.js rejects
+`A @{` (see
+[Whitespace between tokens](./flowchart.md#whitespace-between-tokens)). A class
+after `:::` is a part of how the statement names one thing
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Stereotype
+spacing follows [its class-based rule](#stereotypes). Keep explicit ids,
 ellipse/rectangle spelling, markdown labels, suffix order and every
 declaration/reference occurrence; a name and a label are printed in the form
 that the examples use (see [Quotes](#quotes)). Parentheses and square brackets
