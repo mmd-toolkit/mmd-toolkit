@@ -1134,9 +1134,11 @@ Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The spaces and tabs after the last directive of a title stand at the end of the
-line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-them.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment. The spaces and tabs after the last directive of a title
+stand at the end of the line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 [fixture: railroad/title/ir-rule-on-next-line]
 
@@ -1252,8 +1254,10 @@ Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The spaces and tabs after the last directive of an accessibility value stand at
-the end of the line, where
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment. The spaces and tabs after the last directive of an
+accessibility value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 [fixture: railroad/accessibility-lines/ir-acc-title-before-rule]

@@ -552,6 +552,10 @@ mermaid.js は題の行にある文のようなテキストも題として読む
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/gram-title-inline-domain]
 
@@ -624,6 +628,10 @@ mermaid.js は `accDescr: {A}` を説明 `{A}` と読み、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/common-colon-block-priority]
 
