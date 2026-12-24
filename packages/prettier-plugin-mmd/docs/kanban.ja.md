@@ -1727,6 +1727,7 @@ kanban
 大文字小文字は何も変えません。
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
+[fixture: keyword-case/icon-case-padding-dropped]
 [fixture: keyword-case/lower-case-header]
 [fixture: keyword-case/keywords-ordinary]
 [fixture: keyword-case/lex-c4-c4container-id]

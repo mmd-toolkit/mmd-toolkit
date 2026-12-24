@@ -1570,8 +1570,9 @@ Words that are statements in other diagram types, `title`, `accTitle`,
 is changed in their case.
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
-[fixture: keyword-case/lower-case-header] [fixture:
-keyword-case/keywords-ordinary] [fixture: keyword-case/lex-c4-c4container-id]
+[fixture: keyword-case/icon-case-padding-dropped] [fixture:
+keyword-case/lower-case-header] [fixture: keyword-case/keywords-ordinary]
+[fixture: keyword-case/lex-c4-c4container-id]
 
 Input
 ([keyword-case/icon-case-input.mmd](../tests/fixtures/kanban/keyword-case/icon-case-input.mmd)):
