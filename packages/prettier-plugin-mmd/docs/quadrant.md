@@ -953,7 +953,9 @@ lines as part of the same statement. In some places another rule also keeps the
 layout as written (where moving a line changes what mermaid.js draws, where it
 makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
 and only the Db holds the text with its whitespace, the layout is kept as
-written unless a kind of exception covers the change.
+written unless a kind of exception covers the change. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]
@@ -1178,13 +1180,19 @@ comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]
 A comment after a statement stays on the line of the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching: mermaid.js reads a `%%` that touches a unit of one character together
-with that character (the known divergence `comment-takes-character`):
-`x-axis L%% c` is rejected, and `quadrant-1 a b%% c` has the text `a`.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too. mermaid.js reads a `%%` that touches a
+unit of one character together with that character (the known divergence
+`comment-takes-character`), so a `%%` stays touching after a label of a quadrant
+or of an axis that ends with such a unit: `x-axis L%% c` is rejected,
+`quadrant-1 a b%% c` has the text `a`, and `quadrant-1 High%% c` is printed
+`quadrant-1 High %% c`. A run of letters or of digits, an arrow, and a string
+are longer units. A `%%` also stays touching after an `accDescr` block, where a
+space before it is rejected.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:
+comments/comment-after-a-longer-unit-touching] [fixture:
 comments/comment-glued-to-a-one-character-word-kept] [fixture:
 comments/comment-glued-to-a-style-kept] [fixture:
 comments/comment-takes-a-character-kept] [fixture:

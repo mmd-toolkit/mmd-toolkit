@@ -1166,6 +1166,15 @@ kanban
   %%{init: {}}%%  A
 ```
 
+The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
+
+[fixture: directives/directive-star-interior-moved]
+
 ### Line rule and kept lines
 
 mermaid.js ignores the last `;` of a line that holds the word `style` (in lower
