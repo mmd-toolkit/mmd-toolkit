@@ -916,7 +916,8 @@ mermaid.js の文書は、`rect` の色をこの形で書いています（例�
 読まないブラウザーがあります。
 3 つ目の例外は、`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）で、
 browser-compat-data はその最初の版を記録していません。
-整形ツールは、これらにも手を入れます。
+題を持たない `rect` では、整形ツールはこれらにも手を入れます。
+`box` では、書かれたまま残します。
 `box rgb(33,66,99) Team (x)` は、
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
@@ -953,6 +954,7 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 [fixture: colors/box-close-paren-padding-dropped]
 [fixture: colors/box-comma-padding-dropped]
 [fixture: colors/functions-as-written]
+[fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
 [fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。

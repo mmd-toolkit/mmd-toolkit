@@ -889,7 +889,8 @@ the third a percentage, all in lower case. The exceptions are a number that ends
 in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a channel of an
 `rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a percentage as the
 alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
-browser-compat-data records no first version; the printer touches these as well.
+browser-compat-data records no first version. In a `rect`, which has no title,
+the printer touches these as well, and in a `box` they stay as written.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
 `box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
@@ -921,6 +922,7 @@ colors/rect-close-paren-padding-dropped] [fixture:
 colors/box-open-paren-padding-dropped] [fixture:
 colors/box-close-paren-padding-dropped] [fixture:
 colors/box-comma-padding-dropped] [fixture: colors/functions-as-written]
+[fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
 [fixture: colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
