@@ -27,24 +27,20 @@ import {
   spaceDescriptionOpening,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
-import {
-  collapseRunEdits,
-  editsBesides,
-  isReachedByWhiteSpace,
-} from "./text-runs.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
-  findLineFeedAfterDirective,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   isLineSeparator,
@@ -54,7 +50,7 @@ import {
 } from "./source.ts"
 import {
   accessibilityRules,
-  joinedLeadingLineFeedEdits,
+  keptTextEdits,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -628,33 +624,15 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       const afterKeyword = drawsBlanks
         ? []
         : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
-      // The runs of the text after the directives at its start are one space,
-      // as without the directives (docs/compatibility.md, Runs of whitespace
-      // in a text that are drawn the same).
-      const edits = [
-        ...afterKeyword,
-        ...editsBesides(
-          afterKeyword,
-          collapseRunEdits(source, separator, value.range[1]),
-        ),
-      ]
-      // The line feed after the directives is joined where the line can join
-      // without them.
-      const lineFeed = spansLinesThatCannotJoin(source, start, end, {
-        ignoresTrivia: true,
-      })
-        ? []
-        : joinedLeadingLineFeedEdits(
-            source,
-            separator,
-            value.range[1],
-            drawsBlanks,
-          )
       replaceInAtoms(
         source,
         atoms,
-        [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
-          (a, b) => a.range[0] - b.range[0],
+        keptTextEdits(
+          source,
+          statement.range,
+          [separator, value.range[1]],
+          afterKeyword,
+          drawsBlanks,
         ),
       )
     }

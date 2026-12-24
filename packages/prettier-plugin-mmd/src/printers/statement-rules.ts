@@ -9,6 +9,7 @@ import {
   expectValue,
   keptAsWritten,
   replaceInAtoms,
+  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
@@ -25,6 +26,7 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
+  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -33,6 +35,7 @@ import {
   lineStartOf,
   endingSemicolonOf,
   isDroppedSemicolon,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -42,7 +45,6 @@ import {
   findStructuralTokenEndingBefore,
   findTokensBetween,
   findTriviaAt,
-  findLineFeedAfterDirective,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   holdsRemoved,
@@ -1375,7 +1377,7 @@ export function trimmedTextDirectiveEdits(
  * (see `findLineFeedAfterDirective`). None where the text starts on the line of
  * the directives.
  */
-export function joinedLeadingLineFeedEdits(
+function joinedLeadingLineFeedEdits(
   source: Source,
   from: number,
   to: number,
@@ -1405,6 +1407,39 @@ export function joinedLeadingLineFeedEdits(
   if (!keepsIndentation)
     while (end < textStart && isSpaceOrTab(source.text[end])) end++
   return [{ range: [start, end], replacement: " " }]
+}
+
+/**
+ * The edits of a text kept as written from `from`, the end of its keyword, to
+ * `to`, that directives can start, in the statement at `statement`:
+ * `afterKeyword`, the edits of the whitespace beside those directives, one
+ * space for each run of the text (docs/compatibility.md, Runs of whitespace in
+ * a text that are drawn the same), and, where the statement can join without
+ * the directives, the joined line feed after them, after which the text is
+ * edited as the text of one line is (see `joinedLeadingLineFeedEdits`).
+ */
+export function keptTextEdits(
+  source: Source,
+  statement: Range,
+  [from, to]: Range,
+  afterKeyword: readonly TextEdit[],
+  keepsIndentation: boolean,
+): TextEdit[] {
+  const lineFeed = spansLinesThatCannotJoin(source, ...statement, {
+    ignoresTrivia: true,
+  })
+    ? []
+    : joinedLeadingLineFeedEdits(source, from, to, keepsIndentation)
+  const edits = [
+    ...afterKeyword,
+    ...editsBesides(
+      afterKeyword,
+      collapseRunEdits(source, from, to, "all", lineFeed.at(0)?.range[1]),
+    ),
+  ]
+  return [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
+    (a, b) => a.range[0] - b.range[0],
+  )
 }
 
 /**

@@ -389,7 +389,8 @@ after it.
 
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
-[fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/name-in-quotes-before-a-direction-line-kept] [fixture:
+names/quoted-name-with-directive-before-next-line]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.

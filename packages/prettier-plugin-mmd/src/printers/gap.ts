@@ -805,7 +805,8 @@ function scanLines(
         break
       }
       case "lineTerminator":
-        if (offset === joinedLineFeed) spacePending = true
+        if (joinedLineFeed !== undefined && offset >= joinedLineFeed)
+          spacePending = true
         else breakLine(true)
         break
       case "whitespace":

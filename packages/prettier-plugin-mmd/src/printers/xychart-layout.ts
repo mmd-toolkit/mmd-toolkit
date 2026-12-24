@@ -27,6 +27,7 @@ import {
   keptAsWritten,
   layoutDescriptionBlock,
 } from "./layout.ts"
+import { findRespellings } from "./spelling.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
@@ -193,8 +194,8 @@ function statementRules(
 
 /**
  * The rules of an axis statement: its title, its categories, and its range
- * stand after one space, except a range after a title without quotes, which
- * touches the title where it was written touching, since the title and the
+ * stand after one space, except a range after a title printed without quotes,
+ * which touches the title where it was written touching, since the title and the
  * number are read apart only where they touch or not (docs/xychart.md, Text
  * units and Ranges).
  */
@@ -211,7 +212,12 @@ function addAxisRules(
     addBandRules(source, data, rules)
     return
   }
-  if (title === null || title.type === "StringLiteral") {
+  // A title that the printer writes in quotes is a string in what it prints.
+  if (
+    title === null ||
+    title.type === "StringLiteral" ||
+    findRespellings(source).has(title.range[0])
+  ) {
     rules.set(data.range[0], "space")
   }
   addRangeRules(source, data, rules)

@@ -9,16 +9,11 @@ import {
   protectSemicolonPrefixes,
   replaceInAtoms,
   trimBracketedText,
-  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
-  collapseRunEdits,
-  editsBesides,
-  isReachedByWhiteSpace,
-} from "./text-runs.ts"
-import {
-  joinedLeadingLineFeedEdits,
+  keptTextEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
   titleGapRule,
@@ -153,37 +148,19 @@ export function layoutVennStatement(
     const atoms: Atom[] = [{ start, end }]
     const textFrom = expectToken(findStructuralToken(source, start), "`title`")
       .range[1]
-    // The runs of the text after the directives at its start are one space, as
-    // without the directives (docs/compatibility.md, Runs of whitespace in a
-    // text that are drawn the same).
     const afterKeyword = spaceAfterLeadingDirectivesEdits(source, [
       textFrom,
       statement.value.range[1],
     ])
-    const edits = [
-      ...afterKeyword,
-      ...editsBesides(
-        afterKeyword,
-        collapseRunEdits(source, textFrom, statement.value.range[1]),
-      ),
-    ]
-    // The line feed after the directives is joined where the line can join
-    // without them.
-    const lineFeed = spansLinesThatCannotJoin(source, start, end, {
-      ignoresTrivia: true,
-    })
-      ? []
-      : joinedLeadingLineFeedEdits(
-          source,
-          textFrom,
-          statement.value.range[1],
-          isReachedByWhiteSpace(source, ...statement.value.range),
-        )
     replaceInAtoms(
       source,
       atoms,
-      [...lineFeed, ...editsBesides(lineFeed, edits)].sort(
-        (a, b) => a.range[0] - b.range[0],
+      keptTextEdits(
+        source,
+        statement.range,
+        [textFrom, statement.value.range[1]],
+        afterKeyword,
+        isReachedByWhiteSpace(source, ...statement.value.range),
       ),
     )
     return { ...keptAsWritten(start, end), atoms }

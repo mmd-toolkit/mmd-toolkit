@@ -15601,7 +15601,9 @@ block holds, or would not be read as the block is:
   A block that holds only directives stays a block. Where no line break stands
   inside its braces outside the directives, it has no space inside them:
   `accDescr { %%{init: {}}%% }` is printed `accDescr {%%{init: {}}%%}`, and
-  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}`.
+  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}`. A `}` on
+  the next line after a directive is joined, as under
+  [Line breaks after a directive](#line-breaks-after-a-directive).
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a
   directive is the same kind of mark as a block comment (`/* c */`), and
   Prettier prints `x = {  /* c */  };` as `x = {/* c */};` and
@@ -15634,7 +15636,7 @@ flowchart/accessibility-lines/empty-block-touching-directives-one-space]
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
 [fixture:
-flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-joined]
 [fixture:
 flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
 [fixture: state/multi-line-values/empty-description-directive-then-comment]
@@ -16777,6 +16779,7 @@ the space is rejected, or is read otherwise and drawn otherwise.
 | timeline                          | the name of a section                                                                                                                                                                                                | is read into the name, and the section is drawn apart from a section of the same name without the space                                                                                                             | [fixture: timeline/directives/line-end-value-touching-kept]                                                                                                                                                                                                                      |
 | timeline                          | `title` and `section` with no text on their line, before another line                                                                                                                                                | makes that line a period, which the figure draws, where without the space the next line is the text                                                                                                                 | [fixture: timeline/directives/keyword-before-next-line-joined]                                                                                                                                                                                                                   |
 | timeline                          | a line that holds only the `:` of an event, before another line                                                                                                                                                      | is rejected                                                                                                                                                                                                         | [fixture: timeline/directives/event-colon-only-touching-kept]                                                                                                                                                                                                                    |
+| timeline                          | a `title` line, where the next line starts with `#`                                                                                                                                                                  | makes 10.9.8 stop drawing `title` as a period                                                                                                                                                                       | [fixture: timeline/titles-and-sections/title-before-hash-line-kept]                                                                                                                                                                                                              |
 | treemap                           | the header, before a `title`, `accTitle`, or `accDescr` line, and at the end of the text                                                                                                                             | is rejected                                                                                                                                                                                                         | [fixture: treemap/directives/header-touching-kept] [fixture: treemap/directives/header-only-touching-kept]                                                                                                                                                                       |
 | treemap, treeView                 | a section, a leaf, a class, the `;` that ends a `classDef`, and the `}` that ends a description block (treemap); a node name in quotes, a class annotation, and an icon annotation (treeView)                        | is a run of whitespace that indents the next row (see Carried indentation in [treemap](./treemap.md#carried-indentation) and [treeView](./treeview.md#carried-indentation)), and is rejected at the end of the text | [fixture: treemap/directives/carried] [fixture: treemap/directives/line-end-value-touching-kept] [fixture: treemap/directives/description-block-closer-touching-kept] [fixture: treeview/directives/line-end-annotation-touching-kept]                                           |
 | treemap                           | the `:::` of a class whose name stands on the next line                                                                                                                                                              | is rejected                                                                                                                                                                                                         | [fixture: treemap/directives/class-selector-next-line-touching-kept]                                                                                                                                                                                                             |
@@ -16851,6 +16854,27 @@ brace of a C4 boundary] [test: an eventmodeling frame] [test: a requirement
 header keeps the separator and the line break] [test: an er direction keeps the
 separator and the line break]
 
+The line that results is printed as a statement written on one line: the blanks
+at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the
+next line is printed `title%%{init: {}}%% T`.
+
+[fixture: c4/title-and-accdescription/title-after-a-directive-trimmed] [fixture:
+c4/title-and-accdescription/description-after-a-directive-trimmed] [fixture:
+venn/title/title-after-a-directive-trimmed] [fixture:
+xychart/multi-line-statements/quoted-title-after-a-directive-at-line-end]
+[fixture: requirement/names/quoted-names-after-directives] [fixture:
+state/composite-states/brace-after-comment-and-directive]
+
+Braces that hold nothing but such directives are printed on one line, and the
+empty lines before their `}` are dropped with the line break: `state A {%%{x}%%`
+with `}` on the next line is printed `state A {%%{x}%%}`.
+
+[fixture: state/composite-states/empty-body-after-a-directive-at-line-end]
+[fixture: er/attribute-blocks/empty-block-after-a-directive-at-line-end]
+[fixture: class/member-bodies/empty-body-after-a-directive-at-line-end]
+[fixture:
+gantt/empty-description-blocks/empty-block-after-a-directive-at-line-end]
+
 The `{` of an `accDescr` block on the line after such a directive is joined onto
 it where, without the directive, the block is written on the line of its
 keyword, or is empty. A block whose braces stand on one line is then written
@@ -16870,8 +16894,18 @@ runs to the end of its line; around a directive on a line of its own; where the
 line also stays without the directive, as between a flowchart link `A -->` and
 its target; where the joined line would make mermaid.js ignore a `;` that it
 reads now, as `["a:# b;"]` moved onto the line of `x-axis "style" %%{x}%%` (see
-[Lines that hold a `;`](#lines-that-hold-a-)); and in the places of this table,
-where a version that counts rejects the joined line or draws it differently.
+[Lines that hold a `;`](#lines-that-hold-a-)); where the joined line would hold
+`direction` and a value, which mermaid.js reads as a direction line that takes
+the whole line, as `accTitle: %%{x}%%` with ` direction LR` on the next line
+(see [Lines that hold a direction text](#lines-that-hold-a-direction-text)); and
+in the places of this table, where a version that counts rejects the joined line
+or draws it differently.
+
+[fixture: class/direction-lines/title-after-a-directive-at-line-end-kept]
+[fixture: state/multi-line-statements/directive-before-direction-line-kept]
+[fixture: er/multi-line-statements/directive-before-direction-line-kept]
+[fixture:
+requirement/multi-line-statements/directive-before-direction-line-kept]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]

@@ -674,6 +674,7 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/keywords-and-markup-in-strings]
 [fixture: quotes/comment-mark-in-a-string]
 [fixture: quotes/empty-strings-where-the-grammar-takes-them]
+[fixture: quotes/quoted-title-with-a-directive-before-range]
 
 入力
 ([quotes/titles-in-quotes-input.mmd](../tests/fixtures/xychart/quotes/titles-in-quotes-input.mmd)):

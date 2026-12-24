@@ -470,12 +470,22 @@ definition, because
 the one-space gap before a style, as in
 [flowchart](./flowchart.md#whitespace-between-tokens) and
 [ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
-style. Keep the line breaks in separator gaps containing comments/directives and
-align their standalone trivia and style continuation one level inside
-`classDef`, so the style remains visibly attached to its definition. The maximal
-separator discards this indentation; the style value itself is unchanged. Inline
-native comments that already supply an indentation run and semicolon-protected
-segments of a statement over several lines retain their existing columns.
+style. Keep the line breaks in separator gaps containing comments, and around a
+directive on a line of its own, and align their standalone trivia and style
+continuation one level inside `classDef`, so the style remains visibly attached
+to its definition. The maximal separator discards this indentation; the style
+value itself is unchanged. Inline native comments that already supply an
+indentation run and semicolon-protected segments of a statement over several
+lines retain their existing columns.
+
+The line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`classDef %%{x}%%` with `zz fill:#f00` on the next line is printed
+`classDef %%{x}%% zz fill: #f00`. It stays where mermaid.js would ignore in the
+joined line a `;` that it reads now, as with `fill:#f00;` on the next line.
+
+[fixture: treemap/style-gaps/directive-at-line-end-joined] [fixture:
+treemap/style-gaps/directive-at-line-end-semicolon-kept]
 
 [fixture: treemap/style-gaps/spaces]
 

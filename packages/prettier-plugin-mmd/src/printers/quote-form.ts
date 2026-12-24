@@ -20,6 +20,7 @@ import {
   joinsNextLine,
   lineEndOf,
   lineStartOf,
+  findKeptBreaks,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -99,8 +100,10 @@ function withoutClosedDirectives(
  * closed directives, as it is written without its quotes: a directive at an end
  * of the text is then one that stands between two units, so it has a space
  * where the gap beside the string has one, which is before it after other text
- * on the line, except after `:::`, and after it where `followed` says that more
- * than a `,` or a `:::` follows the string (docs/requirement.md, Directives).
+ * on the printed line, except after `:::`, and after it where more than a `,`
+ * or a `:::` follows the string on that line (docs/requirement.md, Directives).
+ * `node` is the statement that holds the string, and `after` the offset where
+ * the string ends.
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
  * inside a name, which the specification rejects without the quotes
  * (directive-as-token-boundary).
@@ -111,7 +114,7 @@ function directiveTextWithoutQuotes(
   start: number,
   from: number,
   to: number,
-  followed: boolean,
+  after: number,
 ): string | undefined {
   const ranges = closedDirectivesBetween(source, from, to)
   let leadingEnd = from
@@ -127,8 +130,12 @@ function directiveTextWithoutQuotes(
     ranges.some(([at, end]) => at >= leadingEnd && end <= trailingStart)
   )
     return undefined
-  const before = textRead(source, lineStartOf(source, start), start).trimEnd()
+  const [lineFrom, lineTo] = findPrintedLine(source, node, start, after)
+  const before = textRead(source, lineFrom, start).trimEnd()
   const spaceBefore = before !== "" && !before.endsWith(":::")
+  const rest = textRead(source, after, lineTo).trimStart()
+  const followed =
+    rest !== "" && !rest.startsWith(",") && !rest.startsWith(":::")
   return [
     source.text.slice(from, leadingEnd),
     spaceBefore && leadingEnd > from ? " " : "",
@@ -136,6 +143,26 @@ function directiveTextWithoutQuotes(
     followed && trailingStart < to ? " " : "",
     source.text.slice(trailingStart, to),
   ].join("")
+}
+
+/**
+ * The range of the printed line that holds the text from `start` to `end` of
+ * the requirement statement `node`: the statement joins its lines, but for the
+ * line breaks that it keeps (see `findKeptBreaks`).
+ */
+function findPrintedLine(
+  source: Source,
+  node: Node,
+  start: number,
+  end: number,
+): Range {
+  let from = lineStartOf(source, node.range[0])
+  let to = lineEndOf(source, node.range[1] - 1)
+  for (const lineFeed of findKeptBreaks(source, ...node.range)) {
+    if (lineFeed < start) from = Math.max(from, lineFeed + 1)
+    else if (lineFeed >= end) to = Math.min(to, lineFeed)
+  }
+  return [from, to]
 }
 
 /**
@@ -1909,9 +1936,7 @@ function respell(
       start,
       start + 1,
       stringEnd - 1,
-      after !== undefined &&
-        after !== "," &&
-        !source.text.startsWith(":::", next),
+      stringEnd,
     )
   }
   if (

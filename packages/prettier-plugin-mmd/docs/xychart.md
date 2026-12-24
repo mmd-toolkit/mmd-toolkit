@@ -627,7 +627,8 @@ quotes/categories-without-quotes] [fixture: quotes/categories-that-need-quotes]
 text-units/hyphen-and-number-touching-kept] [fixture:
 quotes/keywords-and-markup-in-strings] [fixture:
 quotes/comment-mark-in-a-string] [fixture:
-quotes/empty-strings-where-the-grammar-takes-them]
+quotes/empty-strings-where-the-grammar-takes-them] [fixture:
+quotes/quoted-title-with-a-directive-before-range]
 
 Input
 ([quotes/titles-in-quotes-input.mmd](../tests/fixtures/xychart/quotes/titles-in-quotes-input.mmd)):

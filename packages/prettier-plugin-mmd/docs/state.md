@@ -85,7 +85,8 @@ includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
 changes the drawing; internal margins stay as written.
 
-[corpus fixture: state/lex-string-line-separator-then-comment-line]
+[corpus fixture: state/lex-string-line-separator-then-comment-line] [fixture:
+composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment] [fixture:
 composite-states/multiline-alias-label-kept]
@@ -275,7 +276,8 @@ state/lex-state-keyword-alone]
 A body with nothing but a directive stays on the line of its `{` when it is
 written there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `state X { %%{init: {}}%% }` is
-printed `state X {%%{init: {}}%%}` (see
+printed `state X {%%{init: {}}%%}`, also where the `}` stands on the next line
+(see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A comment stands on a line of its own, so a body with only a comment is printed
 as a body.

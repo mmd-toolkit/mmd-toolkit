@@ -24,6 +24,7 @@ import {
   collectValueNodes,
   findLayoutEnd,
   protectSemicolonPrefixes,
+  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -32,6 +33,7 @@ import {
   keepsStyleEndCharacter,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -478,7 +480,17 @@ export function layoutTreemapStatement(
             ? token?.value !== ";"
             : before?.value === ":" || before?.value === ","
         rules.set(atom.start, space ? "space" : "none")
-        if (findTriviaBetween(source, previous.end, atom.start).length === 0)
+        // In a `classDef`, a gap with directives joins only the line feed
+        // after them (docs/treemap.md, Style gaps).
+        if (
+          findTriviaBetween(source, previous.end, atom.start).length === 0 ||
+          (statement.type === "TreemapClassDefStatement" &&
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined &&
+            !spansLinesThatCannotJoin(source, start, end, {
+              ignoresTrivia: true,
+            }))
+        )
           joinedBefore.add(atom.start)
       }
       layout = {

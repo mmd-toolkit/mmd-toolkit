@@ -5,14 +5,10 @@ import {
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findLineFeedAfterDirective,
-  findTriviaBetween,
-  isWhitespace,
-  textRead,
-} from "./source.ts"
+import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
 import {
   findStatementAfter,
   holdsStatementAfter,

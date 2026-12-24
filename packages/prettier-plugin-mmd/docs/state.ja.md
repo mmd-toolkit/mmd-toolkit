@@ -88,6 +88,7 @@ Prettier がブロックの中の行をそう印字するためです。
 内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
+[fixture: composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment]
 [fixture: composite-states/multiline-alias-label-kept]
@@ -292,6 +293,7 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 波括弧の中に空白を置きません。
 1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
+`}` が次の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 

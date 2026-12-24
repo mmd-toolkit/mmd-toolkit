@@ -1,12 +1,9 @@
 import type { Node, Token } from "@mmd-toolkit/ast"
 import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findLineFeedAfterDirective,
-  findTokensBetween,
-  isSpaceOrTab,
-} from "./source.ts"
+import { findTokensBetween, isSpaceOrTab } from "./source.ts"
 
 /**
  * The text with each U+2028 and U+2029 written as a space where it stands in a

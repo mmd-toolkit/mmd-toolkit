@@ -7,6 +7,7 @@ import {
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
   printsSeparatorGapAsSpaces,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -18,7 +19,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findLineFeedAfterDirective, isSpaceOrTab } from "./source.ts"
+import { isSpaceOrTab } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
@@ -353,10 +354,12 @@ export function printAtoms(
         continue
       }
       // The line feed after directives at the end of a line is joined where the
-      // layout joins the line break without them.
+      // layout joins the line break without them, as it does before the `}` of
+      // braces that hold only directives.
       const joins =
         layout.lineBreaks === "joined" ||
-        layout.joinedBefore?.has(atom.start) === true
+        layout.joinedBefore?.has(atom.start) === true ||
+        layout.rules.get(atom.start) === "braced-directives"
       const lineFeed = joins
         ? findLineFeedAfterDirective(source, previous.end, atom.start)
         : undefined

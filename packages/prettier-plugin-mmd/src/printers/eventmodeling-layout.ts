@@ -35,13 +35,13 @@ import {
   walk,
 } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
-  findLineFeedAfterDirective,
   findTriviaBetween,
   isWhitespace,
 } from "./source.ts"

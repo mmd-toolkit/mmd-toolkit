@@ -32,6 +32,7 @@ import {
   holdsNoStatement,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import {
   accessibilityRules,
@@ -46,7 +47,6 @@ import {
   findStructuralTokenEndingBefore,
   findTokenStartingAt,
   findTokenEndingBefore,
-  findLineFeedAfterDirective,
   findTriviaBetween,
   isWhitespace,
   skipBlanksAndRemoved,

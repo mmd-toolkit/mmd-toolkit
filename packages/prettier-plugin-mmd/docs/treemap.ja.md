@@ -506,12 +506,24 @@ treemap
 [ER](./er.ja.md#スタイルとクラス) の図と同じく、
 style の前に空白 1 つの隙間を与えるためです。
 AST が既に style として所有しているためです。
-コメントやディレクティブを含む区切りは改行を保ち、
+コメントを含む区切りと、それだけで 1 行に立つディレクティブの周りは改行を保ち、
 独立した注釈と style の継続行を `classDef` より 1 段深くそろえます。
 style がその定義に属することを見分けやすくするためです。
 最大区切りはこの字下げを取り除き、style 値そのものは変えません。
 すでに字下げの連なりを供給する、図種固有の行内コメントと、
 複数行にわたる文のセミコロンで保護する区間は、従来の列を保ちます。
+
+行の終わりに立つディレクティブの後の改行は、つなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+次の行に `zz fill:#f00` がある `classDef %%{x}%%` は
+`classDef %%{x}%% zz fill: #f00` と印字します。
+つないだ行で mermaid.js が今は読む `;` を無視するようになる所は、残します。
+次の行が `fill:#f00;` のときがその例です。
+
+[fixture: treemap/style-gaps/directive-at-line-end-joined]
+[fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept]
 
 [fixture: treemap/style-gaps/spaces]
 

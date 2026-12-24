@@ -337,7 +337,8 @@ a comment line]
 A block without attributes that holds only directives on the line of its braces
 keeps them there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `A { %%{init: {}}%% }` is printed
-`A {%%{init: {}}%%}` (see
+`A {%%{init: {}}%%}`, also where the `}` stands on a later line with only empty
+lines between (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A block that holds a comment line or a directive on a line of its own is printed
 as a block.

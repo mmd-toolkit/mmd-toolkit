@@ -408,6 +408,7 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/quoted-name-with-directive-before-next-line]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、

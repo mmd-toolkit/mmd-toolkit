@@ -29,6 +29,7 @@ import {
   printedEndOf,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
+  keepsBreakBetweenBraces,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -188,7 +189,7 @@ export function hasBodyBlock(
   if (statement.body.length > 0) return true
   if (isEmptyBody(source, statement)) return false
   const { opening, closing } = findBodyBraces(source, statement)
-  return source.text.slice(opening.range[1], closing.range[0]).includes("\n")
+  return keepsBreakBetweenBraces(source, opening, closing)
 }
 
 /**

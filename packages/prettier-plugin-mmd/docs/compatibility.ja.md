@@ -15562,6 +15562,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   波括弧の内側の、ディレクティブの外に改行がなければ、内側に空白を置きません。
   `accDescr { %%{init: {}}%% }` は `accDescr {%%{init: {}}%%}` に、
   `accDescr {%%{x}%%%%{y}%%}` は `accDescr {%%{x}%% %%{y}%%}` に印字します。
+  ディレクティブの次の行の `}` は、
+  [ディレクティブの後の改行](#ディレクティブの後の改行)のとおりつなぎます。
   どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
   ディレクティブはブロックコメント（`/* c */`）と同じ種類の記号で、
   Prettier は `x = {  /* c */  };` を `x = {/* c */};` に、
@@ -15592,7 +15594,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: flowchart/accessibility-lines/empty-block-touching-directives-one-space]
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-statement]
 [fixture: flowchart/accessibility-lines/empty-block-directive-then-semicolon]
-[fixture: flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-kept]
+[fixture: flowchart/accessibility-lines/empty-block-directive-closer-on-later-line-joined]
 [fixture: flowchart/accessibility-lines/empty-block-directive-with-line-break-space-removed]
 [fixture: state/multi-line-values/empty-description-directive-then-comment]
 [test: graph accessibility: flowchart directive-block-unicode-spaces]
@@ -16946,6 +16948,27 @@ title とアクセシビリティの文を除く eventmodeling 図の文が、�
 [test: a requirement header keeps the separator and the line break]
 [test: an er direction keeps the separator and the line break]
 
+つないでできた行は、1 行に書いた文と同じに印字します。
+行末の空白は落とすので、
+次の行に `T` と空白がある `title%%{init: {}}%%` は `title%%{init: {}}%% T`
+と印字します。
+
+[fixture: c4/title-and-accdescription/title-after-a-directive-trimmed]
+[fixture: c4/title-and-accdescription/description-after-a-directive-trimmed]
+[fixture: venn/title/title-after-a-directive-trimmed]
+[fixture: xychart/multi-line-statements/quoted-title-after-a-directive-at-line-end]
+[fixture: requirement/names/quoted-names-after-directives]
+[fixture: state/composite-states/brace-after-comment-and-directive]
+
+そのようなディレクティブだけを持つ波括弧は 1 行に印字し、
+`}` の前の空行も改行と一緒に落とします。
+次の行に `}` がある `state A {%%{x}%%` は `state A {%%{x}%%}` と印字します。
+
+[fixture: state/composite-states/empty-body-after-a-directive-at-line-end]
+[fixture: er/attribute-blocks/empty-block-after-a-directive-at-line-end]
+[fixture: class/member-bodies/empty-body-after-a-directive-at-line-end]
+[fixture: gantt/empty-description-blocks/empty-block-after-a-directive-at-line-end]
+
 そのようなディレクティブの次の行にある `accDescr` ブロックの `{` は、
 ディレクティブがなければブロックをキーワードの行に書くときと、
 ブロックが空のときに、その行につなぎます。
@@ -16968,19 +16991,29 @@ flowchart のリンク `A -->` と行き先の間のように、
 つないだ行で、mermaid.js が今は読む `;` を無視するようになる所も残します。
 `["a:# b;"]` を `x-axis "style" %%{x}%%`
 の行に移す形がその例です（[`;` を含む行](#-を含む行)を参照）。
+つないだ行に `direction` と向きが並ぶ所も残します。
+mermaid.js は、その行を全体を取る direction の行として読むためです。
+次の行に ` direction LR` がある `accTitle: %%{x}%%` が、その例です。
+詳しくは [方向のテキストを含む行](#方向のテキストを含む行)を参照してください。
 対象の版の一部が、つないだ行を拒否するか違う図を描く次の表の所も残します。
+
+[fixture: class/direction-lines/title-after-a-directive-at-line-end-kept]
+[fixture: state/multi-line-statements/directive-before-direction-line-kept]
+[fixture: er/multi-line-statements/directive-before-direction-line-kept]
+[fixture: requirement/multi-line-statements/directive-before-direction-line-kept]
 
 [fixture: flowchart/multi-line-statements/link-end-directive-line-kept]
 [fixture: state/composite-states/brace-comment-after-directive-line-kept]
 [fixture: c4/boundary-bodies/brace-comment-after-directive-line-kept]
 [fixture: xychart/multi-line-statements/directive-before-semicolon-line-kept]
 
-| 図種     | ディレクティブが終える行                                     | つないだ行                     | fixture                                                                         |
-| -------- | ------------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------- |
-| timeline | event の `:` だけがある行                                    | 拒否される                     | [fixture: timeline/directives/event-colon-only-touching-kept]                   |
-| treemap  | 名前が次の行にある class の `:::`                            | 拒否される                     | [fixture: treemap/directives/class-selector-next-line-touching-kept]            |
-| treeView | `accDescr` ブロックの `{` の前の行で、`─` だけがある行       | 拒否される                     | [fixture: treeview/decorations/review159-sole-opener-selector-inline-directive] |
-| treeView | 箱の図のノードの名前がある行（次の行に次のノードの行がある） | ノードの名前に `└─` が描かれる | [fixture: treeview/annotation-lines/box-redraw-keep-inline-directive-between]   |
+| 図種     | ディレクティブが終える行                                     | つないだ行                                 | fixture                                                                         |
+| -------- | ------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| timeline | event の `:` だけがある行                                    | 拒否される                                 | [fixture: timeline/directives/event-colon-only-touching-kept]                   |
+| timeline | 次の行が `#` で始まる `title` の行                           | 10.9.8 が `title` を期間として描かなくなる | [fixture: timeline/titles-and-sections/title-before-hash-line-kept]             |
+| treemap  | 名前が次の行にある class の `:::`                            | 拒否される                                 | [fixture: treemap/directives/class-selector-next-line-touching-kept]            |
+| treeView | `accDescr` ブロックの `{` の前の行で、`─` だけがある行       | 拒否される                                 | [fixture: treeview/decorations/review159-sole-opener-selector-inline-directive] |
+| treeView | 箱の図のノードの名前がある行（次の行に次のノードの行がある） | ノードの名前に `└─` が描かれる             | [fixture: treeview/annotation-lines/box-redraw-keep-inline-directive-between]   |
 
 ## コメントやディレクティブの前後の構造の継続行
 

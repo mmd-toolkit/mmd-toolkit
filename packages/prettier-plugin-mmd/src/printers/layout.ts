@@ -13,6 +13,9 @@ import {
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
+  findLineFeedAfterDirective,
+  findKeptBreaks,
+  gapKeepsLineBreak,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -20,7 +23,6 @@ import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveRangeAt,
   findFirstIndex,
-  findLineFeedAfterDirective,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -201,16 +203,33 @@ export function keptAsWritten(start: number, end: number): AtomLayout {
 }
 
 /**
- * The physical line that completes a block header aligns with its statement,
+ * The printed line that completes a block header aligns with its statement,
  * so the body remains one level deeper. A value spanning that line stays whole
- * (docs/state.md, Composite states; docs/requirement.md, Bodies).
+ * (docs/state.md, Composite states; docs/requirement.md, Bodies). Where the
+ * layout joins the line break before a line, the two are one printed line.
  */
 export function alignBlockOpeningLine(
   source: Source,
   layout: AtomLayout,
   opening: number,
 ): AtomLayout {
-  const start = lineStartOf(source, opening)
+  let start = lineStartOf(source, opening)
+  const kept =
+    layout.lineBreaks === "joined" && layout.atoms.length > 0
+      ? findKeptBreaks(source, layout.atoms[0].start, layout.atoms.at(-1)!.end)
+      : undefined
+  for (let index = layout.atoms.length - 1; index > 0; index--) {
+    const previous = layout.atoms[index - 1]
+    const next = layout.atoms[index]
+    // Only the first atom of the printed line may be joined to one before it.
+    if (previous.start >= start || next.start < start) continue
+    const joins =
+      kept === undefined
+        ? layout.joinedBefore?.has(next.start) === true
+        : !gapKeepsLineBreak(source, kept, previous.end, next.start)
+    if (!joins) break
+    start = lineStartOf(source, previous.start)
+  }
   if (layout.atoms.some((atom) => atom.start < start && start < atom.end))
     return layout
   const first = layout.atoms.find(
@@ -522,7 +541,8 @@ export function descriptionBraceRules(
   )
   // The tree of some diagram types holds a text between the braces, which is
   // empty or of whitespace where the braces hold no other. The braces are on one
-  // line where no line break stands outside the directives.
+  // line where no line break stands outside the directives, or only the line
+  // feed that is joined after a directive.
   let holdsDirective = false
   let previousEnd = brace.range[1]
   let holdsLineBreak = false
@@ -543,9 +563,14 @@ export function descriptionBraceRules(
   const next = tokens[index]
   if (
     holdsDirective &&
-    !holdsLineBreak &&
     next?.value === "}" &&
-    !source.text.slice(previousEnd, next.range[0]).includes("\n")
+    ((!holdsLineBreak &&
+      !source.text.slice(previousEnd, next.range[0]).includes("\n")) ||
+      (findLineFeedAfterDirective(source, brace.range[1], next.range[0]) !==
+        undefined &&
+        !spansLinesThatCannotJoin(source, start, next.range[1], {
+          ignoresTrivia: true,
+        })))
   )
     rules.set(next.range[0], "braced-directives")
   return rules

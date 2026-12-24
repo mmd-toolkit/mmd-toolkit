@@ -1,6 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
-import { toAsciiLowerCase } from "./layout.ts"
+import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
@@ -14,8 +14,6 @@ import {
   findDirectiveRangeEndingAt,
   findDirectiveRangesBetween,
   findTokensBetween,
-  findLineFeedAfterDirective,
-  isInGapJoinedAfterDirective,
   findTriviaBetween,
   indexOutsideDirectives,
   isAtLineEnd,
@@ -2623,6 +2621,128 @@ function isNextToTrivia(
 }
 
 /**
+ * The line feed between `from` and `to`, two units of a statement, that the
+ * directive before it does not keep: the only line feed of the gap, or the
+ * first of those before a `}`, after a closed directive on the line of the
+ * first unit, in a gap of closed directives and whitespace. A directive within a line is a mark like a block
+ * comment, so the line feed after it is joined where it would be joined
+ * without the directive (docs/compatibility.md, Line breaks after a
+ * directive). Undefined for every other gap: a directive on a line of its own,
+ * a `%%` comment, a `;`, or a U+2028 or a U+2029, which is printed as written
+ * (but see `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would
+ * not read the joined line the same (see `joinsIntoDirectionLine` and
+ * `joinsTimelineComment`). `isBlank` says which characters may stand beside
+ * the line feed and the directives.
+ */
+export function findLineFeedAfterDirective(
+  source: Source,
+  from: number,
+  to: number,
+  isBlank: (character: string) => boolean = (character) =>
+    isSpaceOrTab(character) || character === "\r",
+): number | undefined {
+  let lineFeed: number | undefined
+  let position = from
+  const trivia = findTriviaBetween(source, from, to)
+  for (let index = 0; index <= trivia.length; index++) {
+    const item = trivia.at(index)
+    const itemStart = item?.range[0] ?? to
+    for (let offset = position; offset < itemStart; offset++) {
+      const character = source.text[offset]
+      if (character === "\n") {
+        // Empty lines before a `}` are dropped however the braces are printed,
+        // so their line feeds are joined with the first one.
+        const emptyLineBeforeClosing =
+          lineFeed !== undefined &&
+          lineFeed >= position &&
+          index === trivia.length &&
+          source.text[to] === "}"
+        if (index === 0 || (lineFeed !== undefined && !emptyLineBeforeClosing))
+          return undefined
+        lineFeed ??= offset
+      } else if (!isBlank(character)) {
+        return undefined
+      }
+    }
+    if (item === undefined) break
+    if (
+      item.type !== "Directive" ||
+      !source.text.startsWith("}%%", item.range[1] - 3)
+    )
+      return undefined
+    position = item.range[1]
+  }
+  return lineFeed === undefined ||
+    joinsIntoDirectionLine(source, lineFeed) ||
+    joinsTimelineComment(source, lineFeed)
+    ? undefined
+    : lineFeed
+}
+
+/**
+ * Whether `offset`, a line feed or the start of a comment or a directive in the
+ * statement from `start` to `end`, lies in a gap whose line feed a directive
+ * does not keep (see `findLineFeedAfterDirective`).
+ */
+export function isInGapJoinedAfterDirective(
+  source: Source,
+  offset: number,
+  start: number,
+  end: number,
+): boolean {
+  // Every whitespace character is walked over, so that the gap is judged whole.
+  const { trivia } = source
+  let from = offset
+  while (from > start) {
+    if (isWhitespace(source.text[from - 1])) from--
+    else {
+      const edge = from
+      const item =
+        trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
+      if (item?.range[1] !== edge) break
+      from = item.range[0]
+    }
+  }
+  let to = offset
+  while (to < end) {
+    if (isWhitespace(source.text[to])) to++
+    else {
+      const edge = to
+      const item =
+        trivia[findFirstIndex(trivia, (other) => other.range[0] >= edge)]
+      if (item?.range[0] !== edge) break
+      to = item.range[1]
+    }
+  }
+  return (
+    from > start &&
+    to < end &&
+    findLineFeedAfterDirective(source, from, to) !== undefined
+  )
+}
+
+/**
+ * Whether a line break stays between `opening` and `closing`, two braces that
+ * hold no statement: there is one, and it is not the line feed that the
+ * printer joins after a directive (see `findLineFeedAfterDirective`).
+ */
+export function keepsBreakBetweenBraces(
+  source: Source,
+  opening: Token,
+  closing: Token,
+): boolean {
+  const from = opening.range[1]
+  const to = closing.range[0]
+  return (
+    source.text.slice(from, to).includes("\n") &&
+    (findLineFeedAfterDirective(source, from, to) === undefined ||
+      spansLinesThatCannotJoin(source, opening.range[0], closing.range[1], {
+        ignoresTrivia: true,
+      }))
+  )
+}
+
+/**
  * Whether the statement from `start` to `end` lies on several lines and has a
  * line break that stays: a line feed of `kept` (see `findKeptBreaks`), or a
  * comment or a directive in the statement, other than one in a gap whose line
@@ -2977,6 +3097,74 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
   const stretches = directionStretchesOf(source, offset)
   const stretch = stretches[findFirstIndex(stretches, ([, to]) => to >= offset)]
   return stretch !== undefined && stretch[0] <= offset
+}
+
+/**
+ * Whether the line that joining the line feed at `lineFeed` makes holds a
+ * `direction` and a value, which mermaid.js reads as a direction line that
+ * takes the whole line, with the statements that stand on it
+ * (docs/compatibility.md, Line breaks after a directive). The joined line is
+ * made of the lines around the line feed that closed directives end.
+ */
+function joinsIntoDirectionLine(source: Source, lineFeed: number): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  let line = lineStartOf(source, lineFeed)
+  while (line > 0 && endsWithClosedDirective(source, line - 1))
+    line = lineStartOf(source, line - 1)
+  for (;;) {
+    const end = lineEndOf(source, line)
+    for (const { text, offsets } of readSegments(source, line, end)) {
+      const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+      for (
+        let at = read.indexOf("direction");
+        at !== -1;
+        at = read.indexOf("direction", at + 1)
+      ) {
+        const after = offsets[at + "direction".length - 1] + 1
+        if (findDirectionValueEnd(source, after, rule) !== undefined)
+          return true
+      }
+    }
+    if (
+      end >= source.text.length ||
+      (end > lineFeed && !endsWithClosedDirective(source, end))
+    )
+      return false
+    line = end + 1
+  }
+}
+
+/**
+ * Whether only spaces and tabs stand between a closed directive and `offset`,
+ * a line feed.
+ */
+function endsWithClosedDirective(source: Source, offset: number): boolean {
+  let end = offset
+  while (
+    end > 0 &&
+    (isSpaceOrTab(source.text[end - 1]) || source.text[end - 1] === "\r")
+  )
+    end--
+  return (
+    source.text.startsWith("}%%", end - 3) &&
+    findTriviaAt(source, end - 1)?.type === "Directive"
+  )
+}
+
+/**
+ * Whether the line feed at `lineFeed` stands before a line of a timeline that
+ * starts with `#`. A version of mermaid.js that counts reads the keyword before
+ * it otherwise once the two are on one line (docs/compatibility.md, Line breaks
+ * after a directive).
+ */
+function joinsTimelineComment(source: Source, lineFeed: number): boolean {
+  return (
+    source.root.body.type === "TimelineDiagram" &&
+    textRead(source, lineFeed + 1, lineEndOf(source, lineFeed + 1))
+      .trimStart()
+      .startsWith("#")
+  )
 }
 
 /**
