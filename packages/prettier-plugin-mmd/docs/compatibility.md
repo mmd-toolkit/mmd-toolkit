@@ -22428,11 +22428,13 @@ railroad/source-order/peg-duplicates] [fixture: railroad/title/ir-trim]
 Ordinary composite IR calls always use nested argument lines, independently of
 `printWidth` and authored padding line breaks. Values remain whole and trailing
 commas are not added. Plain `terminal`, `nonterminal` and `special` calls keep
-their quoted values compact; a comment, global directive or native hidden form
-at a call boundary makes a leaf call multiline too. Call gaps use canonical
-outside spaces while preserving trivia contents, internal contacts and written
-trivia line breaks. Native hidden forms remain complete opaque items, including
-global directives inside them, while the grammar around them receives structural
+their quoted values compact; a block comment on one line stays on the line of
+the call, while a block comment that holds a line break, a comment that a line
+break stands beside, a `%%` comment, a global directive, or a native hidden form
+at a call boundary makes a leaf call multiline. Call gaps use canonical outside
+spaces while preserving trivia contents, internal contacts and written trivia
+line breaks. Native hidden forms remain complete opaque items, including global
+directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
