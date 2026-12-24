@@ -1352,6 +1352,10 @@
   use in one form, or that changes what mermaid.js reads, stays as written, and so
   do the `direction` statements. The option `singleQuote` has no effect on these
   strings.
+
+  > **NOTE:**\
+  > Overturned in the next release: in a `wardley-beta` diagram, a string stays
+  > between `'` where a `"` would change what the map draws.
   
   > **NOTE:**\
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and

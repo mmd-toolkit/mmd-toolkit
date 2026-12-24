@@ -14163,8 +14163,10 @@ wardley/names-and-quotes/name-quotes-empty]
 A string whose text holds a `'`, a `"`, a backslash, a line break, U+2028,
 U+2029, a backquote, `&`, `#`, or `<` stays as written: it would need an escape
 between `"`, or it holds a character that mermaid.js reads in a second way (an
-entity such as `#35;`, HTML, a Markdown string). The label of a Wardley flow
-(`+'moving'>`) stays between `'`. Every version that counts rejects
+entity such as `#35;`, HTML, a Markdown string). The names of a Wardley map stay
+between `'` in fewer cases, which
+[Names and quotes](./wardley.md#names-and-quotes) gives. The label of a Wardley
+flow (`+'moving'>`) stays between `'`. Every version that counts rejects
 `+"moving">`, the form that [rule 3](./printed-form.md#3-a-spelling) would print
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

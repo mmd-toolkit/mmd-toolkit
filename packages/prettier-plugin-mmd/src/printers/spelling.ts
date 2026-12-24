@@ -269,6 +269,66 @@ function doubleQuoted(text: string): string | undefined {
     : `"${content}"`
 }
 
+/** The fields of the statements of a Wardley map that hold a name. */
+const wardleyNameFields: readonly string[] = [
+  "component",
+  "from",
+  "name",
+  "parent",
+  "secondName",
+  "to",
+]
+
+/**
+ * A name of a Wardley map between `'`, printed between `"`: unless its text
+ * holds a `"`, which would need an escape. The `\'` of the text needs no escape
+ * between `"` (docs/wardley.md, Names and quotes).
+ */
+function doubleQuotedName(text: string): string | undefined {
+  if (text.length < 2 || !text.startsWith("'") || !text.endsWith("'")) {
+    return undefined
+  }
+  const content = text.slice(1, -1)
+  if (content.includes('"')) return undefined
+  let printed = ""
+  for (let index = 0; index < content.length; index++) {
+    if (content[index] !== "\\") {
+      printed += content[index]
+      continue
+    }
+    index++
+    printed += content[index] === "'" ? "'" : `\\${content[index]}`
+  }
+  return `"${printed}"`
+}
+
+/**
+ * The offset after which the strings of a Wardley map keep their quotes: the
+ * first `="` after a `<`, or the end of the text. mermaid.js rewrites a `="…"`
+ * between a `<` and a `>` to `='…'`, also across statements, so another quote
+ * after it can change what a map draws (docs/wardley.md, Names and quotes).
+ */
+function quotesKeptAfter(text: string): number {
+  const tag = text.indexOf("<")
+  const attribute = tag < 0 ? -1 : text.indexOf('="', tag)
+  return attribute < 0 ? text.length : attribute
+}
+
+/** Records the starts of the strings below `node` that are a name of a map. */
+function collectWardleyNames(node: Node, found: Set<number>): void {
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child === null || child === undefined) continue
+      const item = child as Node
+      if (item.type === "StringLiteral" && wardleyNameFields.includes(key)) {
+        found.add(item.range[0])
+      }
+      collectWardleyNames(item, found)
+    }
+  }
+}
+
 /** Records the ranges of the outermost nodes below `node` of a wanted type. */
 function collectRanges(
   node: Node,
@@ -398,6 +458,11 @@ function findTokenRespellings(
       ? -1
       : afterHeader
 
+  const names = new Set<number>()
+  if (type === "wardley") collectWardleyNames(source.root, names)
+  const keptAfter =
+    type === "wardley" ? quotesKeptAfter(source.text) : source.text.length
+
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
   collectRanges(source.root, (name) => name === "WardleyArrow", arrows)
@@ -439,11 +504,17 @@ function findTokenRespellings(
     } else if (
       token.type === "String" &&
       singleQuoteTypes.has(type) &&
+      token.range[0] < keptAfter &&
+      // Between `"`, a `=` at the end of a string of a Wardley map would make a
+      // `="` of its own.
+      !(type === "wardley" && text.endsWith("='")) &&
       !arrows.some(
         ([from, to]) => from <= token.range[0] && token.range[1] <= to,
       )
     ) {
-      respelled = doubleQuoted(text)
+      respelled = names.has(token.range[0])
+        ? doubleQuotedName(text)
+        : doubleQuoted(text)
     }
     if (respelled !== undefined && respelled !== text) {
       found.set(token.range[0], { end: token.range[1], text: respelled })

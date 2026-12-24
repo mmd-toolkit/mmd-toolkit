@@ -266,18 +266,28 @@ component の名前は Db の id で、pipeline は同じ id で component を�
 そのため、空白の連なりが違う名前は別の名前です。
 Db は書かれたとおりの空白を持つ id を保ち、mermaid.js は、
 名前の空白がタブかスペースかで component と違う pipeline を拒否します。
-名前の文字列が `'` で囲まれていれば、`"` で囲んで印字しますが、内容に `'`、`"`、
-バックスラッシュ、改行、U+2028、U+2029、バッククォート、`&`、`#`、
-`<` が含まれる場合は書かれたままにします。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+`'` で囲んだ名前の文字列は、`"` で囲んで印字します。
+[規則 3](./printed-form.ja.md#3-綴り)が `"` を与えるからです（mermaid.js
+の文書の例は、両方の引用符を読む 10 の図種の文字列 409 個のうち、
+408 個を `"` で書いています）。
 `singleQuote` は読みません。
-[規則 3](./printed-form.ja.md#3-綴り)は `"` を選びます。
-mermaid.js の文書の例は、両方の引用符を読む 10 の図種の文字列 409 個のうち、
-408 個を `"` で書いています。
+その文字列の `\'` は `'` と書きます。
+`"` の間ではエスケープが要らないからです。
+テキストに `"` がある文字列は `'` のままにします。
+`"` の間ではエスケープが必要になるからで、
+Prettier も JavaScript ではそういう文字列を `'` で囲みます。
+mermaid.js は、`<` から `>` までの HTML のタグと読む範囲の `="…"` を、
+文をまたいでいても `='…'` に書き換えます。
+そこで引用符を変えると、別の図が描かれるか、拒否されることがあります。
+そのため、テキストが `=` で終わる文字列は `'` のままにし、
+`<` の後で最初に現れる `="` より後の文字列は、引用符を変えません。
 link のラベル（`+'moving'>`）は `'` で囲んだままにします。
 mermaid.js がその場所で読む引用符は、それだけだからです。
 
 [fixture: names-and-quotes/single-quote-sensitive-kept]
+[fixture: names-and-quotes/single-quote-names-with-marks]
+[fixture: names-and-quotes/single-quote-after-tag-attribute-kept]
+[fixture: names-and-quotes/single-quote-equals-end-kept]
 
 [corpus fixture: wardley/space-name-values]
 [corpus fixture: wardley/gram-reference-same-whitespace]
