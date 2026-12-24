@@ -688,6 +688,75 @@ export function trimLineEndsAfterWordArguments(
 }
 
 /**
+ * The types of the title and accessibility lines of the diagram types that the
+ * Langium grammar reads.
+ */
+const langiumLineTypes: ReadonlySet<string> = new Set(
+  [
+    "Architecture",
+    "Cynefin",
+    "Gitgraph",
+    "Info",
+    "Packet",
+    "Pie",
+    "Radar",
+    "Railroad",
+    "Treemap",
+    "Treeview",
+    "Wardley",
+  ].flatMap((diagram) =>
+    ["Title", "AccTitle", "AccDescr"].map(
+      (line) => `${diagram}${line}Statement`,
+    ),
+  ),
+)
+
+/**
+ * The text without the spaces and tabs at the end of each title or
+ * accessibility line that holds a directive, in the diagram types of the
+ * Langium grammar, or undefined where there is none. No drawing shows them. The
+ * line is read without them before it is printed, so that it is printed the
+ * same with and without them: the tree keeps a directive that ends such a line
+ * inside the statement only where something follows it (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
+ */
+export function trimLineEndsAfterDirectives(
+  text: string,
+  root: Root,
+): string | undefined {
+  const directiveEnds = new Map(
+    root.directives.map(({ range }) => [range[0], range[1]]),
+  )
+  const removed: Range[] = []
+  traverseNodes(root, {
+    enterNode(node) {
+      if (!langiumLineTypes.has(node.type)) return
+      let end = node.range[0]
+      let holdsDirective = false
+      while (end < text.length && text[end] !== "\n" && text[end] !== "\r") {
+        const directiveEnd = directiveEnds.get(end)
+        holdsDirective ||= directiveEnd !== undefined
+        end = directiveEnd ?? end + 1
+      }
+      let start = end
+      while (text[start - 1] === " " || text[start - 1] === "\t") start--
+      if (holdsDirective && start < end) removed.push([start, end])
+    },
+    leaveNode() {
+      // Nothing to do on the way up.
+    },
+  })
+  if (removed.length === 0) return undefined
+  let result = ""
+  let copied = 0
+  for (const [start, end] of removed) {
+    result += text.slice(copied, start)
+    copied = end
+  }
+  return result + text.slice(copied)
+}
+
+/**
  * Makes the directive as the printers read it. The whitespace that a directive
  * that is not closed takes, line breaks included, is part of it: mermaid.js
  * removes it with the directive (common.md, Where a directive is), so what

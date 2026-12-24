@@ -203,15 +203,15 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "T %%{x}%%  U  %%{y}%%  ",
-    title: "T %%{x}%%  U  %%{y}%%  ",
-    accTitle: "T %%{x}%%  U  %%{y}%%  ",
-    accDescr: "T %%{x}%%  U  %%{y}%%  ",
+    title: "T %%{x}%%  U  %%{y}%%",
+    accTitle: "T %%{x}%%  U  %%{y}%%",
+    accDescr: "T %%{x}%%  U  %%{y}%%",
   },
   {
     written: "T %%{x}%% U  ",
-    title: "T %%{x}%% U  ",
-    accTitle: "T %%{x}%% U  ",
-    accDescr: "T %%{x}%% U  ",
+    title: "T %%{x}%% U",
+    accTitle: "T %%{x}%% U",
+    accDescr: "T %%{x}%% U",
   },
   {
     written: "T %%{x}%%\u00a0",
@@ -275,15 +275,15 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "T\u2028%%{x}%%  ",
-    title: "T\u2028%%{x}%%  ",
-    accTitle: "T\u2028%%{x}%%  ",
-    accDescr: "T\u2028%%{x}%%  ",
+    title: "T %%{x}%%",
+    accTitle: "T %%{x}%%",
+    accDescr: "T %%{x}%%",
   },
   {
     written: "T\u2029%%{x}%%  ",
-    title: "T\u2029%%{x}%%  ",
-    accTitle: "T\u2029%%{x}%%  ",
-    accDescr: "T\u2029%%{x}%%  ",
+    title: "T %%{x}%%",
+    accTitle: "T %%{x}%%",
+    accDescr: "T %%{x}%%",
   },
   {
     written: "T\u0085%%{x}%%  ",
@@ -306,7 +306,7 @@ const directiveBesideTextRows: readonly {
   {
     written: "%%{x}%%  T  ",
     title: "%%{x}%% T",
-    accTitle: "%%{x}%% T  ",
+    accTitle: "%%{x}%% T",
     accDescr: "%%{x}%% T",
   },
   {
@@ -378,7 +378,7 @@ const directiveBesideTextRows: readonly {
   {
     written: "%%{x}%%  %%{y}%%  T  ",
     title: "%%{x}%% %%{y}%% T",
-    accTitle: "%%{x}%% %%{y}%% T  ",
+    accTitle: "%%{x}%% %%{y}%% T",
     accDescr: "%%{x}%% %%{y}%% T",
   },
   {
@@ -390,13 +390,13 @@ const directiveBesideTextRows: readonly {
   {
     written: "%%{x}%%%%{y}%%  T  ",
     title: "%%{x}%% %%{y}%% T",
-    accTitle: "%%{x}%% %%{y}%% T  ",
+    accTitle: "%%{x}%% %%{y}%% T",
     accDescr: "%%{x}%% %%{y}%% T",
   },
   {
     written: "%%{x}%%  %%{y}%%T  ",
     title: "%%{x}%% %%{y}%% T",
-    accTitle: "%%{x}%% %%{y}%% T  ",
+    accTitle: "%%{x}%% %%{y}%% T",
     accDescr: "%%{x}%% %%{y}%% T",
   },
   {
@@ -413,21 +413,21 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "%%{x}%%  ",
-    title: "%%{x}%%  ",
-    accTitle: "%%{x}%%  ",
-    accDescr: "%%{x}%%  ",
+    title: "%%{x}%%",
+    accTitle: "%%{x}%%",
+    accDescr: "%%{x}%%",
   },
   {
     written: "%%{x}%%\t",
-    title: "%%{x}%%\t",
-    accTitle: "%%{x}%%\t",
-    accDescr: "%%{x}%%\t",
+    title: "%%{x}%%",
+    accTitle: "%%{x}%%",
+    accDescr: "%%{x}%%",
   },
   {
     written: "%%{x}%%  %%{y}%%  ",
-    title: "%%{x}%%  %%{y}%%  ",
-    accTitle: "%%{x}%%  %%{y}%%  ",
-    accDescr: "%%{x}%%  %%{y}%%  ",
+    title: "%%{x}%%  %%{y}%%",
+    accTitle: "%%{x}%%  %%{y}%%",
+    accDescr: "%%{x}%%  %%{y}%%",
   },
   {
     written: "T\u3000%%{x}%%",
@@ -636,7 +636,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       written: "T{w}%%{x}%%  ",
       tab: "T %%{x}%%",
       like: null,
-      separator: "as written",
+      separator: "T %%{x}%%",
       nel: "T{w}%%{x}%%",
     },
     {
@@ -644,7 +644,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       written: "T{w}%%{x}%%\t",
       tab: "T %%{x}%%",
       like: null,
-      separator: "as written",
+      separator: "T %%{x}%%",
       nel: "T{w}%%{x}%%",
     },
     {
