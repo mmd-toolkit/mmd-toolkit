@@ -17043,8 +17043,8 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 `;` の後ろにテキストがある行と同じに印字し、
 空白とタブの連なりは空白 1 つにします。
 timeline 図と Gantt 図の `title` と、
-その文字の後ろにディレクティブがあるときの ishikawa 図の `title` がそれに当たり、
-timeline 図の `title a   b style:#x  ;` と no-break space は、
+その文字の後ろにディレクティブがあるときの ishikawa 図の `title`
+がそれに当たり、timeline 図の `title a   b style:#x  ;` と no-break space は、
 `title a b style:#x ;` と no-break space と印字します。
 user journey 図の `title` もその文字を残します。
 この図では `#` がコメントを始めるので、`;` の前の空白は残り、
