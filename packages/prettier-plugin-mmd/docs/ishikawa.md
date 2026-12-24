@@ -597,6 +597,10 @@ ishikawa/inline-directives/directive-middle-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-leading-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-then-comment-mark-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-two-then-text-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-two-touching-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-three-touching-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-two-touching-description-runs-collapsed]
+[fixture:
 ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-collapsed]
 [test: ishikawa: directive-last-then-u3000-collapsed] [fixture:
 ishikawa/inline-directives/directive-then-touching-comment-mark-runs-collapsed]

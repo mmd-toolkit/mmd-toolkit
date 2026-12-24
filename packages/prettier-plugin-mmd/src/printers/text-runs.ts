@@ -991,8 +991,10 @@ export function collapseRunsAroundDirectives(
     ...directives.map((directive) => directive.range),
     [end, end],
   ]) {
-    // A removed character outside the directives is an ignored `;`.
-    if (holdsRemoved(source, position, from)) return []
+    // A removed character outside the directives is an ignored `;`. Directives
+    // that touch one another are one removed range, so only a stretch between
+    // them is looked at.
+    if (position < from && holdsRemoved(source, position, from)) return []
     while (position < from) {
       if (!isSpaceOrTab(source.text[position])) {
         position++

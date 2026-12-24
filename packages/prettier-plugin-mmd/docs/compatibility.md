@@ -12179,7 +12179,7 @@ at their start.
 | the `accDescr:` line of a use case diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | as written              | `%%{init: {a;b}}%% A b`  |
 | the `title` of a sequence diagram and of a Venn diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `title` and the `accDescription` of a C4 diagram                                                                                                                                                                                                                                                                                                                     | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
-| the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | as written          | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
+| the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the link text of a Wardley map                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | as written              | `%%{init: {a;b}}%% A b`  |
 | the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the text of a card of a kanban board                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | as written              | as written              | as written               |
@@ -12240,94 +12240,105 @@ quadrant chart] [test: runs after a directive at the start of the accDescr line
 of an XY chart] [test: runs after a directive at the start of the accDescr line
 of a C4 diagram] [test: runs after a directive at the start of the accDescr line
 of an agentflow diagram] [test: runs after a directive at the start of the
-accDescr line of an ishikawa diagram] [test: runs after a directive at the start
-of the accDescr line of a use case diagram] [test: runs after a directive at the
-start of a message of a sequence diagram] [test: runs after a directive at the
-start of a note of a sequence diagram] [test: runs after a directive at the
-start of the label of a loop of a sequence diagram] [test: runs after a
-directive at the start of the label of an alt and an else of a sequence diagram]
-[test: runs after a directive at the start of the label of an opt of a sequence
-diagram] [test: runs after a directive at the start of the label of a par and an
-and of a sequence diagram] [test: runs after a directive at the start of the
-label of a critical of a sequence diagram] [test: runs after a directive at the
-start of the label of an option of a sequence diagram] [test: runs after a
-directive at the start of the label of a break of a sequence diagram] [test:
-runs after a directive at the start of the label of a rect of a sequence
-diagram] [test: runs after a directive at the start of the label of a box of a
-sequence diagram] [test: runs after a directive at the start of the name after
-as of a participant of a sequence diagram] [test: runs after a directive at the
-start of the text field of a requirement diagram] [test: runs after a directive
-at the start of the type field of a requirement diagram] [test: runs after a
-directive at the start of the docRef field of a requirement diagram] [test: runs
-after a directive at the start of the link text of a Wardley map] [test: runs
-after a directive at the start of the label of a quadrant of a quadrant chart]
-[test: runs after a directive at the start of the label of an axis of a quadrant
-chart] [test: runs after a directive at the start of the right label of an axis
-of a quadrant chart] [test: runs after a directive at the start of a member of a
-class diagram] [test: runs after a directive at the start of a member line of a
-class diagram] [test: runs after a directive at the start of the title of a
-subgraph of a flowchart] [test: runs after a directive at the start of the label
-of a relation of a class diagram] [test: two spaces after a directive at the
-start of the text of a pie chart] [test: a tab after a directive at the start of
-the text of a pie chart] [test: a no-break space after a directive at the start
-of the text of a pie chart] [test: a U+2028 after a directive at the start of
-the text of a pie chart] [test: a U+2029 after a directive at the start of the
-text of a pie chart] [test: no whitespace after a directive at the start of the
-text of a pie chart] [test: two directives with a space between them at the
-start of the text of a pie chart] [test: two directives that touch at the start
-of the text of a pie chart] [test: a directive that holds a line break at the
-start of the text of a pie chart] [test: a directive that holds a semicolon at
-the start of the text of a pie chart] [test: two spaces after a directive at the
-start of the text of a Wardley map] [test: a tab after a directive at the start
-of the text of a Wardley map] [test: a no-break space after a directive at the
-start of the text of a Wardley map] [test: a U+2028 after a directive at the
-start of the text of a Wardley map] [test: a U+2029 after a directive at the
-start of the text of a Wardley map] [test: no whitespace after a directive at
-the start of the text of a Wardley map] [test: two directives with a space
-between them at the start of the text of a Wardley map] [test: two directives
-that touch at the start of the text of a Wardley map] [test: a directive that
-holds a line break at the start of the text of a Wardley map] [test: a directive
-that holds a semicolon at the start of the text of a Wardley map] [test: two
-spaces after a directive at the start of the text of a quadrant chart] [test: a
-tab after a directive at the start of the text of a quadrant chart] [test: a
-no-break space after a directive at the start of the text of a quadrant chart]
-[test: a U+2028 after a directive at the start of the text of a quadrant chart]
-[test: a U+2029 after a directive at the start of the text of a quadrant chart]
-[test: no whitespace after a directive at the start of the text of a quadrant
+accDescr line of an ishikawa diagram] [test: runs after a directive and two
+spaces in the accDescr line of an ishikawa diagram] [test: runs after a
+directive and a tab in the accDescr line of an ishikawa diagram] [test: runs
+after a directive and a no-break space in the accDescr line of an ishikawa
+diagram] [test: runs after a directive and U+2028 in the accDescr line of an
+ishikawa diagram] [test: runs after a directive and nothing in the accDescr line
+of an ishikawa diagram] [test: runs after a directive and a second directive
+after a space in the accDescr line of an ishikawa diagram] [test: runs after a
+directive and a second directive that touches it in the accDescr line of an
+ishikawa diagram] [test: runs after a directive with a line break at the start
+of the accDescr line of an ishikawa diagram] [test: runs after a directive with
+a `;` at the start of the accDescr line of an ishikawa diagram] [test: runs
+after a directive at the start of the accDescr line of a use case diagram]
+[test: runs after a directive at the start of a message of a sequence diagram]
+[test: runs after a directive at the start of a note of a sequence diagram]
+[test: runs after a directive at the start of the label of a loop of a sequence
+diagram] [test: runs after a directive at the start of the label of an alt and
+an else of a sequence diagram] [test: runs after a directive at the start of the
+label of an opt of a sequence diagram] [test: runs after a directive at the
+start of the label of a par and an and of a sequence diagram] [test: runs after
+a directive at the start of the label of a critical of a sequence diagram]
+[test: runs after a directive at the start of the label of an option of a
+sequence diagram] [test: runs after a directive at the start of the label of a
+break of a sequence diagram] [test: runs after a directive at the start of the
+label of a rect of a sequence diagram] [test: runs after a directive at the
+start of the label of a box of a sequence diagram] [test: runs after a directive
+at the start of the name after as of a participant of a sequence diagram] [test:
+runs after a directive at the start of the text field of a requirement diagram]
+[test: runs after a directive at the start of the type field of a requirement
+diagram] [test: runs after a directive at the start of the docRef field of a
+requirement diagram] [test: runs after a directive at the start of the link text
+of a Wardley map] [test: runs after a directive at the start of the label of a
+quadrant of a quadrant chart] [test: runs after a directive at the start of the
+label of an axis of a quadrant chart] [test: runs after a directive at the start
+of the right label of an axis of a quadrant chart] [test: runs after a directive
+at the start of a member of a class diagram] [test: runs after a directive at
+the start of a member line of a class diagram] [test: runs after a directive at
+the start of the title of a subgraph of a flowchart] [test: runs after a
+directive at the start of the label of a relation of a class diagram] [test: two
+spaces after a directive at the start of the text of a pie chart] [test: a tab
+after a directive at the start of the text of a pie chart] [test: a no-break
+space after a directive at the start of the text of a pie chart] [test: a U+2028
+after a directive at the start of the text of a pie chart] [test: a U+2029 after
+a directive at the start of the text of a pie chart] [test: no whitespace after
+a directive at the start of the text of a pie chart] [test: two directives with
+a space between them at the start of the text of a pie chart] [test: two
+directives that touch at the start of the text of a pie chart] [test: a
+directive that holds a line break at the start of the text of a pie chart]
+[test: a directive that holds a semicolon at the start of the text of a pie
+chart] [test: two spaces after a directive at the start of the text of a Wardley
+map] [test: a tab after a directive at the start of the text of a Wardley map]
+[test: a no-break space after a directive at the start of the text of a Wardley
+map] [test: a U+2028 after a directive at the start of the text of a Wardley
+map] [test: a U+2029 after a directive at the start of the text of a Wardley
+map] [test: no whitespace after a directive at the start of the text of a
+Wardley map] [test: two directives with a space between them at the start of the
+text of a Wardley map] [test: two directives that touch at the start of the text
+of a Wardley map] [test: a directive that holds a line break at the start of the
+text of a Wardley map] [test: a directive that holds a semicolon at the start of
+the text of a Wardley map] [test: two spaces after a directive at the start of
+the text of a quadrant chart] [test: a tab after a directive at the start of the
+text of a quadrant chart] [test: a no-break space after a directive at the start
+of the text of a quadrant chart] [test: a U+2028 after a directive at the start
+of the text of a quadrant chart] [test: a U+2029 after a directive at the start
+of the text of a quadrant chart] [test: no whitespace after a directive at the
+start of the text of a quadrant chart] [test: two directives with a space
+between them at the start of the text of a quadrant chart] [test: two directives
+that touch at the start of the text of a quadrant chart] [test: a directive that
+holds a line break at the start of the text of a quadrant chart] [test: a
+directive that holds a semicolon at the start of the text of a quadrant chart]
+[test: two spaces after a directive at the start of the text of a Gantt chart]
+[test: a tab after a directive at the start of the text of a Gantt chart] [test:
+a no-break space after a directive at the start of the text of a Gantt chart]
+[test: a U+2028 after a directive at the start of the text of a Gantt chart]
+[test: a U+2029 after a directive at the start of the text of a Gantt chart]
+[test: no whitespace after a directive at the start of the text of a Gantt
 chart] [test: two directives with a space between them at the start of the text
-of a quadrant chart] [test: two directives that touch at the start of the text
-of a quadrant chart] [test: a directive that holds a line break at the start of
-the text of a quadrant chart] [test: a directive that holds a semicolon at the
-start of the text of a quadrant chart] [test: two spaces after a directive at
-the start of the text of a Gantt chart] [test: a tab after a directive at the
-start of the text of a Gantt chart] [test: a no-break space after a directive at
-the start of the text of a Gantt chart] [test: a U+2028 after a directive at the
-start of the text of a Gantt chart] [test: a U+2029 after a directive at the
-start of the text of a Gantt chart] [test: no whitespace after a directive at
-the start of the text of a Gantt chart] [test: two directives with a space
-between them at the start of the text of a Gantt chart] [test: two directives
-that touch at the start of the text of a Gantt chart] [test: a directive that
-holds a line break at the start of the text of a Gantt chart] [test: a directive
-that holds a semicolon at the start of the text of a Gantt chart] [test: two
-spaces after a directive at the start of the text of a sequence diagram] [test:
-a tab after a directive at the start of the text of a sequence diagram] [test: a
-no-break space after a directive at the start of the text of a sequence diagram]
-[test: a U+2028 after a directive at the start of the text of a sequence
-diagram] [test: a U+2029 after a directive at the start of the text of a
-sequence diagram] [test: no whitespace after a directive at the start of the
-text of a sequence diagram] [test: two directives with a space between them at
-the start of the text of a sequence diagram] [test: two directives that touch at
-the start of the text of a sequence diagram] [test: a directive that holds a
-line break at the start of the text of a sequence diagram] [test: a directive
-that holds a semicolon at the start of the text of a sequence diagram] [test:
-two spaces after a directive at the start of the text of a Venn diagram] [test:
-a tab after a directive at the start of the text of a Venn diagram] [test: a
-no-break space after a directive at the start of the text of a Venn diagram]
-[test: a U+2028 after a directive at the start of the text of a Venn diagram]
-[test: a U+2029 after a directive at the start of the text of a Venn diagram]
-[test: no whitespace after a directive at the start of the text of a Venn
-diagram] [test: two directives with a space between them at the start of the
-text of a Venn diagram] [test: two directives that touch at the start of the
+of a Gantt chart] [test: two directives that touch at the start of the text of a
+Gantt chart] [test: a directive that holds a line break at the start of the text
+of a Gantt chart] [test: a directive that holds a semicolon at the start of the
+text of a Gantt chart] [test: two spaces after a directive at the start of the
+text of a sequence diagram] [test: a tab after a directive at the start of the
+text of a sequence diagram] [test: a no-break space after a directive at the
+start of the text of a sequence diagram] [test: a U+2028 after a directive at
+the start of the text of a sequence diagram] [test: a U+2029 after a directive
+at the start of the text of a sequence diagram] [test: no whitespace after a
+directive at the start of the text of a sequence diagram] [test: two directives
+with a space between them at the start of the text of a sequence diagram] [test:
+two directives that touch at the start of the text of a sequence diagram] [test:
+a directive that holds a line break at the start of the text of a sequence
+diagram] [test: a directive that holds a semicolon at the start of the text of a
+sequence diagram] [test: two spaces after a directive at the start of the text
+of a Venn diagram] [test: a tab after a directive at the start of the text of a
+Venn diagram] [test: a no-break space after a directive at the start of the text
+of a Venn diagram] [test: a U+2028 after a directive at the start of the text of
+a Venn diagram] [test: a U+2029 after a directive at the start of the text of a
+Venn diagram] [test: no whitespace after a directive at the start of the text of
+a Venn diagram] [test: two directives with a space between them at the start of
+the text of a Venn diagram] [test: two directives that touch at the start of the
 text of a Venn diagram] [test: a directive that holds a line break at the start
 of the text of a Venn diagram] [test: a directive that holds a semicolon at the
 start of the text of a Venn diagram] [test: two spaces after a directive at the

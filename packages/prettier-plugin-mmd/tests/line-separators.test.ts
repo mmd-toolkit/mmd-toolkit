@@ -46117,6 +46117,51 @@ const directiveAtTheStartExamples: readonly (readonly [
     "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
   ],
   [
+    "runs after a directive and two spaces in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a tab in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a no-break space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u00a0A b\n    R\n",
+  ],
+  [
+    "runs after a directive and U+2028 in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u2028A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u2028A  b\n    R\n",
+  ],
+  [
+    "runs after a directive and nothing in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a line break at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {\n}}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a `;` at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {a;b}}%% A b\n    R\n",
+  ],
+  [
     "runs after a directive at the start of the accDescr line of a use case diagram",
     "usecase-beta\naccDescr: %%{x}%% A  b\nactor A\n",
     "usecase-beta\n  accDescr: %%{x}%% A b\n  actor A\n",
