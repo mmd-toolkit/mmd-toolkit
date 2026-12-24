@@ -2498,12 +2498,17 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. So do the lines of a description
+that keeps its columns, in a `flow` or the `global` body. The formatter drops
+the other whitespace at the end of the last line of text, such as a no-break
+space; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:

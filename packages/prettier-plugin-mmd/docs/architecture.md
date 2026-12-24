@@ -3947,27 +3947,31 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-The whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Rule 1 gives the level of the description text and
-comment lines: the Db holds no indentation of them, so they are lines inside a
-block and stand one level inside the line that holds the `{`. Rule 1 keeps the
-line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. Directives and shared removed
-comment regions keep their complete source. The interior of a directive stays as
-written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written, except where the
-interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. A separate closer aligns with the line
-that holds the `{`; the first closing brace still ends the value.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Rule 1
+gives the level of the description text and comment lines: the Db holds no
+indentation of them, so they are lines inside a block and stand one level inside
+the line that holds the `{`. Rule 1 keeps the line breaks between the lines of
+text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. Directives and
+shared removed comment regions keep their complete source. The interior of a
+directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. A separate closer aligns with the line that holds the `{`; the
+first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

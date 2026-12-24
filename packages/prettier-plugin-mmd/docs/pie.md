@@ -526,14 +526,18 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-With a space in place of a no-break space at the end of a line that is not the
-last, some of the versions that count give the figure another description of the
-diagram, so the character stays (see
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. With a space in place of a
+no-break space at the end of a line that is not the last, some of the versions
+that count give the figure another description of the diagram, so the character
+stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

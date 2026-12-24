@@ -5577,19 +5577,32 @@ er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 
 The spaces and tabs in the places below meet another rule. The table gives each
 place, what is written there, and what is printed: the spaces and tabs at the
-end of the line are dropped, and those before a directive, a `;` that the line
-rule ignores, or a U+2028 or a U+2029 are not at the end of a line and stay as
-written.
+end of the line are dropped. A run of them before a closed directive that only
+other directives or the `}` of the block follow on its line becomes one space,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line: mermaid.js removes the directive,
+so the run is whitespace at the end of a line of the description, and the figure
+and the accessible text are the same with one space. A directive that touches
+the text stays touching it. Those before a `;` that the line rule ignores, or
+before a U+2028 or a U+2029, are not at the end of a line and stay as written. A
+line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
+do. The lines of a description that keeps its columns, in a `subgraph`, a
+`flow`, or the `global` body, stay as written before a directive too.
 
 | Place                                                             | Written                                                     | Printed                |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | as written             |
+| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
 | After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
 | After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
 | Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | as written             |
 | At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
 | Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
 
+[fixture: er/accessibility-statements/block-opening-text-run-before-directive]
+[test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]
+[fixture: er/accessibility-statements/block-run-before-directive-cases]
+[fixture:
+flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
 [fixture:
 architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
@@ -16666,10 +16679,13 @@ row and the `linkStyle` rows above name the places where the space does more.
 Inside a value written over several lines, such as the text of a description
 block or of a note, a string, the arguments of a call, a label, the direction of
 a block arrow, or the icon of a mindmap node, the space before a directive at
-the end of a line is text of the value, as a space at the end of the line is,
-and such a value stays as written (see
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). In the YAML of a
-frontmatter, `%%{wrap}%%` is text of the YAML value, and no directive.
+the end of a line is text of the value, as a space at the end of the line is. No
+space is added where the directive touches the text, and such a value stays as
+written (see [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), except
+for the spaces and tabs that
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
+leaves out of a description block. In the YAML of a frontmatter, `%%{wrap}%%` is
+text of the YAML value, and no directive.
 
 Two places leave the printed form, so that the space is no part of any place
 above. The formatter leaves out the `:` that follows the closing `---` of a
