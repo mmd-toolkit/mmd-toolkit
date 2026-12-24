@@ -369,7 +369,9 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 [fixture: ishikawa/comments/comments-align]
 [fixture: ishikawa/comments/comment-on-separate-line]
 
-本物の見出し末尾コメントが接していれば接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -516,7 +518,7 @@ U+2028、U+2029、そのほかの仕様の空白文字）。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接する 2 つのディレクティブは接したままです。
-ディレクティブに接するコメントは接したままです。
+ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 例外はヘッダーの行だけです。
 隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、
 行全体が書かれたまま残ります（`ishikawa %%{x}%%`、空白 3 つ、`%%{y}%%`、U+2029、
@@ -534,7 +536,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: ishikawa: comment-line-after-a-directive-kept]
 [test: ishikawa: comment-line-after-a-directive-gap-collapsed]
 [test: ishikawa: comment-line-after-a-directive-tab-gap-collapsed]
-[test: ishikawa: comment-line-touching-a-directive-kept]
+[test: ishikawa: comment-line-touching-a-directive-spaced]
 [test: a whitespace character between a directive and the comment on a line of a directive of an ishikawa diagram]
 [test: spaces and tabs between a directive and the comment on a line of a directive of an ishikawa diagram, and a comment that touches the directive]
 [test: a whitespace character between two directives on a line of an ishikawa diagram with no text]
