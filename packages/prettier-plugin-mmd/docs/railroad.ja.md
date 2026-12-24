@@ -77,7 +77,8 @@ railroad-beta%% heading
 
 ```mmd
 railroad-ebnf-beta
-  %%{wrap}%% r = "x";
+  %%{wrap}%%
+  r = "x";
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta%%{!heading}%%\nr=\"x\";"`。

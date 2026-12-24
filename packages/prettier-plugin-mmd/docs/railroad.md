@@ -73,7 +73,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  %%{wrap}%% r = "x";
+  %%{wrap}%%
+  r = "x";
 ```
 
 Input (escaped): `"railroad-abnf-beta%%{!heading}%%\nr=\"x\";"`.
