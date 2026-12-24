@@ -712,8 +712,11 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 閉じたディレクティブを含む点のテキストも、引用符を外します。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
 `"x%%{init: {}}%%y"` は `x%%{init: {}}%%y` と印字します。
+テキストの末尾のディレクティブは、文字列の中と同じく名前に付けたまま印字します。
+`"A%%{init: {}}%%"` は `A%%{init: {}}%%` と印字します。
 
 [fixture: quotes/point-with-a-closed-directive]
+[fixture: quotes/point-with-a-directive-at-its-end]
 
 それ以外の文字列と markdown 文字列は、引用符とテキストを残し、
 中の空白とタブの連なりは空白 1 つにして、書かれたまま印字します。

@@ -664,9 +664,11 @@ quotes as it does without the `;`: `quadrant-1 "A";` is printed `quadrant-1 A`.
 
 The text of a point that holds a closed directive loses its quotes too, since
 mermaid.js removes the directive before it reads the text: `"x%%{init: {}}%%y"`
-is printed `x%%{init: {}}%%y`.
+is printed `x%%{init: {}}%%y`. A directive at the end of the text touches the
+name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 
-[fixture: quotes/point-with-a-closed-directive]
+[fixture: quotes/point-with-a-closed-directive] [fixture:
+quotes/point-with-a-directive-at-its-end]
 
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,

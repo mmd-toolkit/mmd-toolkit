@@ -100,7 +100,8 @@ function withoutClosedDirectives(
  * of the text is then one that stands between two units, so it has a space
  * where the gap beside the string has one, which is before it after other text
  * on the line, except after `:::`, and after it where `followed` says that more
- * than a `,` or a `:::` follows the string (docs/requirement.md, Directives).
+ * than a `,`, a `:::`, or the `:` of a point of a quadrant chart follows the
+ * string (docs/requirement.md, Directives; docs/quadrant.md, Quotes).
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
  * inside a name, which the specification rejects without the quotes
  * (directive-as-token-boundary).
@@ -1908,9 +1909,7 @@ function respell(
       start,
       start + 1,
       stringEnd - 1,
-      after !== undefined &&
-        after !== "," &&
-        !source.text.startsWith(":::", next),
+      after !== undefined && after !== "," && after !== ":",
     )
   }
   if (
