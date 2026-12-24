@@ -612,6 +612,11 @@
   direction and not as the title, and is now printed `accTitle: direction LR` at
   the start of its line.
 
+  > **NOTE:**\
+  > Overturned in the next release: in an `erDiagram` and a
+  > `requirementDiagram`, such an `accTitle:` that follows another statement on
+  > its line is printed on a line of its own.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when
   formatted again, in another: `flow F%% style:#x %%{init: {}}%%;` followed by two
@@ -1234,6 +1239,11 @@
   > that holds only directives has no space inside its braces, as in
   > `accDescr {%%{init: {}}%%}`.
 
+  > **NOTE:**\
+  > Overturned in the next release: a directive that ends the header line of a
+  > `state` note over lines keeps the space before it, as in
+  > `note right of A %%{init: {}}%%`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the directives that end a text in one form, whatever the whitespace at the
   end of the line: `title T  %%{init: {}}%%  %%{init: {}}%%  ` becomes
   `title T %%{init: {}}%% %%{init: {}}%%`. This holds for the `title`, the
@@ -1347,6 +1357,10 @@
   use in one form, or that changes what mermaid.js reads, stays as written, and so
   do the `direction` statements. The option `singleQuote` has no effect on these
   strings.
+
+  > **NOTE:**\
+  > Overturned in the next release: in a `wardley-beta` diagram, a string stays
+  > between `'` where a `"` would change what the map draws.
   
   > **NOTE:**\
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and
@@ -1595,6 +1609,11 @@
   inline `<br/>`, while preserving blank rows at their edges and margins that
   affect block rendering.
 
+  > **NOTE:**\
+  > Overturned in the next release: each line of an `eventmodeling` `data` or
+  > `note` body keeps its depth beside the others, and the body moves as a
+  > whole.
+
 ### Patch Changes
 
 - Updated dependencies:
@@ -1608,6 +1627,11 @@
   quoted leaves compact and comments readable. Improve `eventmodeling` top-level
   layouts and block-body indentation where rendering is preserved, and align
   `timeline` continuation events and description blocks.
+
+  > **NOTE:**\
+  > Overturned in the next release: a `terminal`, `nonterminal`, or `special`
+  > call of a `railroad` diagram stays on one line around a block comment, as in
+  > `terminal("x" /* c */)`.
 
 ## 0.1.0
 

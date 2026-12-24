@@ -15,27 +15,22 @@ describe("eventmodeling's permitted data margins", () => {
     {
       name: "a first line at zero and a later positive margin",
       before: "{\nx\n  y\n}\n",
-      after: "{\n  x\n  y\n}\n",
+      after: "{\n  x\n    y\n}\n",
     },
     {
-      name: "different positive leading margins",
+      name: "a margin removed from every row",
       before: "{\n    x\n      y\n}",
-      after: "{\n  x\n  y\n}",
+      after: "{\n  x\n    y\n}",
     },
     {
       name: "a smaller margin following the first row",
-      before: "{\n    x\n  y\n}",
-      after: "{\n  x\n  y\n}",
-    },
-    {
-      name: "a larger leading margin between equal margins",
-      before: "{\n  x\n    y\n  z\n}",
-      after: "{\n  x\n  y\n  z\n}",
+      before: "{\n      x\n    y\n}",
+      after: "{\n    x\n  y\n}",
     },
     {
       name: "blank rows and trailing whitespace retained byte for byte",
       before: "{\nx \t\n \t\n  y\t\n}",
-      after: "{\n  x \t\n \t\n  y\t\n}",
+      after: "{\n  x \t\n \t\n    y\t\n}",
     },
     {
       name: "an interior tab retained as content",
@@ -78,6 +73,11 @@ describe("eventmodeling's permitted data margins", () => {
       name: "different positive output margins",
       before: "{\n  x\n    y\n}",
       after: "{\n    x\n     y\n}",
+    },
+    {
+      name: "rows brought to one depth",
+      before: "{\n  x\n    y\n  z\n}",
+      after: "{\n  x\n  y\n  z\n}",
     },
     {
       name: "a zero output margin",

@@ -369,7 +369,9 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 [fixture: ishikawa/comments/comments-align]
 [fixture: ishikawa/comments/comment-on-separate-line]
 
-本物の見出し末尾コメントが接していれば接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -516,7 +518,7 @@ U+2028、U+2029、そのほかの仕様の空白文字）。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接する 2 つのディレクティブは接したままです。
-ディレクティブに接するコメントは接したままです。
+ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 例外はヘッダーの行だけです。
 隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、
 行全体が書かれたまま残ります（`ishikawa %%{x}%%`、空白 3 つ、`%%{y}%%`、U+2029、
@@ -534,7 +536,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: ishikawa: comment-line-after-a-directive-kept]
 [test: ishikawa: comment-line-after-a-directive-gap-collapsed]
 [test: ishikawa: comment-line-after-a-directive-tab-gap-collapsed]
-[test: ishikawa: comment-line-touching-a-directive-kept]
+[test: ishikawa: comment-line-touching-a-directive-spaced]
 [test: a whitespace character between a directive and the comment on a line of a directive of an ishikawa diagram]
 [test: spaces and tabs between a directive and the comment on a line of a directive of an ishikawa diagram, and a comment that touches the directive]
 [test: a whitespace character between two directives on a line of an ishikawa diagram with no text]
@@ -802,13 +804,12 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 空白かタブで前のディレクティブから隔てられているリテラルも同じです。
 `A;b  %%{x}%%  %%{z}%%  ` は `A;b  %%{x}%%  %%{z}%%` と印字します。
 `;` を含むリテラルが書かれたままになるとき、
-つまり HTML タグが空白を保つかもしれない `<` も含むときと、
-図のフロントマターかディレクティブが
+つまり図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言するときは、最後のディレクティブの前の空白とタブも書かれたままにします。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ディレクティブの後に空白とタブがない同じ行と同じ形です。
-`A;  <b  %%{z}%%  ` は `A;  <b  %%{z}%%` と印字します。
+その宣言があるとき、`A;  b  %%{z}%%  ` は `A;  b  %%{z}%%` と印字します。
 行の規則が無視して、リテラルを終わらせる `;` の後ろでは、
 ディレクティブの前と間の隙間を、書かれたままにせず、
 [`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
@@ -825,28 +826,32 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
-[fixture: ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-kept]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
 [test: ishikawa: U+2028 in the literal before the last directive]
 [test: ishikawa: U+2029 in the literal before the last directive]
 
-`;` を含まず書かれたままになるリテラル、つまり `<` を含むか、
-図のフロントマターかディレクティブが
+`;` を含まず書かれたままになるリテラル、
+つまり図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言するリテラルは、最後のディレクティブの後に空白が続かないとき、
 その前の隙間を書かれたままにし、空白が続くとき、
 その前の隙間を空白 1 つにします。
-`A  <b  %%{z}%%` はそのままで、
-`A  <b  %%{z}%%  ` は `A  <b %%{z}%%` と印字します。
+その宣言があるとき、`A  b  %%{z}%%` はそのままで、
+`A  b  %%{z}%%  ` は `A  b %%{z}%%` と印字します。
 リテラルの前にディレクティブがあるときも同じです。
-`%%{x}%% A  <b  %%{z}%%` はそのままで、
-`%%{x}%% A  <b  %%{z}%%  ` は `%%{x}%% A  <b %%{z}%%` と印字します。
+`%%{x}%% A  b  %%{z}%%` はそのままで、
+`%%{x}%% A  b  %%{z}%%  ` は `%%{x}%% A  b %%{z}%%` と印字します。
 
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-kept]
+
+リテラルは HTML ではないので、`<` は何も残しません。
+`A  <b  %%{z}%%` は `A <b %%{z}%%` と印字します。
+
+[fixture: ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-before-angle-text-blanks-gap-one-space]
 
 [ヘッダー](#header) と [空行](#blank-lines) の規則で除くのは、
