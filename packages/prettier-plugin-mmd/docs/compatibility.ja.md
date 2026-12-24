@@ -14648,6 +14648,10 @@ packet 図の範囲の始まりと終わりが同じ位置のときは、その�
 `4-4` は `4` と印字します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+eventmodeling は、フレームキーワードと 4 つの実体の種類に 2 つの綴りがあり、
+短い方を印字します（詳しくは
+[Authored spellings](./eventmodeling.ja.md#authored-spellings)を参照）。
+
 [fixture: gitgraph/checkout-aliases/alias-one-form]
 [fixture: c4/argument-forms/relationship-direction-long-forms]
 [fixture: railroad/assignment/ebnf-assignment-equals]

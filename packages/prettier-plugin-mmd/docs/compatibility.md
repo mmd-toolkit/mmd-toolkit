@@ -14544,6 +14544,10 @@ times and the range with equal ends never, so `4-4` is printed `4`, unless
 something other than whitespace and the `-` lies between the ends (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+Eventmodeling has two spellings of a frame keyword and of four entity types, and
+prints the short one (see
+[Authored spellings](./eventmodeling.md#authored-spellings)).
+
 [fixture: gitgraph/checkout-aliases/alias-one-form] [fixture:
 c4/argument-forms/relationship-direction-long-forms] [fixture:
 railroad/assignment/ebnf-assignment-equals] [fixture:
