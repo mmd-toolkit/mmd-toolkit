@@ -165,8 +165,10 @@ stateDiagram-v2
   }
 ```
 
-括弧の間に空白しかない空の本体は、どう書かれていても、
-class 図と同じく `{ }` と印字します。
+括弧の間に空白しかない空の本体は、どう書かれていても、`{}` と印字します。
+Prettier が `x = { }` を `x = {}` と印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+何もない波括弧の中に空白を置きません。
 
 [fixture: composite-states/empty-unified]
 [fixture: composite-states/empty-unified-lines]
@@ -188,10 +190,10 @@ state "d" as E {}
 
 ```mmd
 stateDiagram-v2
-  state A { }
-  state B { }
-  state C { }
-  state "d" as E { }
+  state A {}
+  state B {}
+  state C {}
+  state "d" as E {}
 ```
 
 `{` の直前の `%%` は、`{` まで書かれたまま残します。
@@ -230,8 +232,11 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 [fixture: composite-states/state-keyword-alone]
 [corpus fixture: state/lex-state-keyword-alone]
 
-ディレクティブだけの本体は、
-`{` の行に書かれていればその行に残します（`state X { %%{init: {}}%% }`）。
+ディレクティブだけの本体は、`{` の行に書かれていればその行に残し、
+波括弧の中に空白を置きません。
+1 行の、ディレクティブだけを持つ説明ブロックと同じです。
+`state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 
 [fixture: composite-states/empty-body-directive-and-comment]
@@ -1756,6 +1761,10 @@ Prettier がブロックの中の行をそう印字するためです。
 
 本文のない複数行のノートは、`note right of A` の次の行が `end note` の形で、
 空の本文として受理され、2 行を印字します。
+同じノートを 1 行で書くと `note right of A : ` になります。
+mermaid.js は、行の終わりの空白がないその形を拒否します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+行の終わりに空白を置きません。
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -2169,6 +2178,10 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/style-read-as-description-kept-v1]
 
 16 進数の色の直後に行規則が無視しない `;` がある場合、大文字と小文字を保ちます。
+小文字にすると 11.7.0、11.17.2、12.0.0、
+12.3.0 が図を違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `classDef k fill: #F9F;` と `classDef k fill:#F9F;;` は `#F9F` を保ちます。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
@@ -2539,6 +2552,11 @@ mermaid.js は、その `;` のない行を読むからです。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
+`classDef c fill:#f00;;` と `style A fill:#f00;;`
+とは違う図になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

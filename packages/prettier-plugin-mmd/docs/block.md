@@ -1496,7 +1496,10 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept.
+An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
+`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
+`style A fill: #f00`, the form without them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -2181,56 +2184,56 @@ on those lines are kept as written. What follows the comment line decides the
 rest. After `style a fill:#F00`, a U+2028, `%% c`, and a line break, block
 prints:
 
-| What follows the comment line                                                                  | The U+2028 or U+2029 and the lines                                                                                                       | The color |
-| ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Nothing, to the end of the text                                                                | dropped; the comment line on a line of its own, as on a plain line                                                                       | `#f00`    |
-| Comment lines, to the end of the text                                                          | dropped; each comment line on a line of its own, as on a plain line                                                                      | `#f00`    |
-| An empty line, to the end of the text                                                          | dropped; the comment line on a line of its own, as on a plain line                                                                       | `#f00`    |
-| A whitespace-only line, to the end of the text                                                 | dropped; the comment line on a line of its own, as on a plain line                                                                       | `#f00`    |
-| An empty line and a comment line, to the end of the text                                       | dropped; every line on a line of its own, as on a plain line, the empty line kept                                                        | `#f00`    |
-| A statement at once, touching (`b`) or after whitespace (` y`)                                 | kept; the statement stays on the line after the comment line, as written                                                                 | `#F00`    |
-| Two comment lines, and a statement                                                             | kept; the statement stays on the line after the comment lines, as written                                                                | `#F00`    |
-| An empty line, and a statement                                                                 | kept; the statement stands apart, at the level of the statements                                                                         | `#f00`    |
-| A comment line, an empty line, and a statement                                                 | kept; the statement stands apart, at the level of the statements                                                                         | `#f00`    |
-| A whitespace-only line, and a statement                                                        | kept; the statement stands apart, at the level of the statements                                                                         | `#f00`    |
-| A directive line, to the end of the text                                                       | kept                                                                                                                                     | `#f00`    |
-| A directive line, and a statement                                                              | kept; the statement stands apart, at the level of the statements                                                                         | `#f00`    |
-| A directive line and a comment line, to the end of the text                                    | dropped; every line on a line of its own, as on a plain line                                                                             | `#f00`    |
-| A comment line, a directive line, and a comment line, to the end of the text                   | dropped; every line on a line of its own, as on a plain line                                                                             | `#f00`    |
-| An empty line, a directive line, and a comment line, to the end of the text                    | dropped; every line on a line of its own, as on a plain line, the empty line kept                                                        | `#f00`    |
-| A directive line, an empty line, and a comment line, to the end of the text                    | dropped; every line on a line of its own, as on a plain line, the empty line kept                                                        | `#f00`    |
-| Two directive lines and a comment line, to the end of the text                                 | dropped; every line on a line of its own, as on a plain line                                                                             | `#f00`    |
-| A directive line, a comment line, and a statement                                              | kept; the statement stays on the line after the comment line, as written                                                                 | `#F00`    |
-| A directive line, a comment line, and a directive line, to the end                             | kept                                                                                                                                     | `#f00`    |
-| Two comment lines, and a directive line, to the end of the text                                | kept                                                                                                                                     | `#f00`    |
-| An empty line, and a directive line, to the end of the text                                    | kept; the directive line stands apart; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts it at the level of the statements | `#f00`    |
-| A directive line and an empty line, to the end of the text                                     | kept; the empty line at the end is dropped                                                                                               | `#f00`    |
-| A directive and a comment on one line, to the end of the text (`%%{y}%%%% d`, `%%{y}%%  %% d`) | dropped; the line on a line of its own, as on a plain line                                                                               | `#f00`    |
-| A comment line that holds a directive (`%% d%%{y}%%`), to the end of the text                  | dropped; the line on a line of its own, as on a plain line                                                                               | `#f00`    |
-| A comment line, a directive line, and a statement                                              | kept; the statement stands apart, at the level of the statements                                                                         | `#f00`    |
-| An empty line, a comment line, and a statement                                                 | kept; the statement stays on the line after the comment line, as written                                                                 | `#F00`    |
-| A line that holds only a `;` (also `;b` and `%%{y}%%;`)                                        | kept; the line stays on the line after the comment line, as written                                                                      | `#F00`    |
-| An empty line, and a line that holds only a `;`                                                | kept; the line stands apart, at the level of the statements                                                                              | `#f00`    |
+| What follows the comment line                                                                  | The U+2028 or U+2029 and the lines                                                                 | The color |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------- |
+| Nothing, to the end of the text                                                                | dropped; the comment line on a line of its own, as on a plain line                                 | `#f00`    |
+| Comment lines, to the end of the text                                                          | dropped; each comment line on a line of its own, as on a plain line                                | `#f00`    |
+| An empty line, to the end of the text                                                          | dropped; the comment line on a line of its own, as on a plain line                                 | `#f00`    |
+| A whitespace-only line, to the end of the text                                                 | dropped; the comment line on a line of its own, as on a plain line                                 | `#f00`    |
+| An empty line and a comment line, to the end of the text                                       | dropped; every line on a line of its own, as on a plain line, the empty line kept                  | `#f00`    |
+| A statement at once, touching (`b`) or after whitespace (` y`)                                 | kept; the statement stays on the line after the comment line, as written                           | `#F00`    |
+| Two comment lines, and a statement                                                             | kept; the statement stays on the line after the comment lines, as written                          | `#F00`    |
+| An empty line, and a statement                                                                 | dropped; the comment line on a line of its own, the statement apart, as on plain lines             | `#f00`    |
+| A comment line, an empty line, and a statement                                                 | dropped; every line on a line of its own, as on plain lines, the empty line kept                   | `#f00`    |
+| A whitespace-only line, and a statement                                                        | dropped; the comment line on a line of its own, the statement apart, as on plain lines             | `#f00`    |
+| A directive line, to the end of the text                                                       | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| A directive line, and a statement                                                              | kept; the statement stands apart, at the level of the statements                                   | `#f00`    |
+| A directive line and a comment line, to the end of the text                                    | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| A comment line, a directive line, and a comment line, to the end of the text                   | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| An empty line, a directive line, and a comment line, to the end of the text                    | dropped; every line on a line of its own, as on a plain line, the empty line kept                  | `#f00`    |
+| A directive line, an empty line, and a comment line, to the end of the text                    | dropped; every line on a line of its own, as on a plain line, the empty line kept                  | `#f00`    |
+| Two directive lines and a comment line, to the end of the text                                 | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| A directive line, a comment line, and a statement                                              | kept; the statement stays on the line after the comment line, as written                           | `#F00`    |
+| A directive line, a comment line, and a directive line, to the end                             | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| Two comment lines, and a directive line, to the end of the text                                | dropped; every line on a line of its own, as on a plain line                                       | `#f00`    |
+| An empty line, and a directive line, to the end of the text                                    | dropped; every line on a line of its own, as on a plain line, the empty line kept                  | `#f00`    |
+| A directive line and an empty line, to the end of the text                                     | dropped; every line on a line of its own, as on a plain line; the empty line at the end is dropped | `#f00`    |
+| A directive and a comment on one line, to the end of the text (`%%{y}%%%% d`, `%%{y}%%  %% d`) | dropped; the line on a line of its own, as on a plain line                                         | `#f00`    |
+| A comment line that holds a directive (`%% d%%{y}%%`), to the end of the text                  | dropped; the line on a line of its own, as on a plain line                                         | `#f00`    |
+| A comment line, a directive line, and a statement                                              | kept; the statement stands apart, at the level of the statements                                   | `#f00`    |
+| An empty line, a comment line, and a statement                                                 | kept; the statement stays on the line after the comment line, as written                           | `#F00`    |
+| A line that holds only a `;` (also `;b` and `%%{y}%%;`)                                        | kept; the line stays on the line after the comment line, as written                                | `#F00`    |
+| An empty line, and a line that holds only a `;`                                                | dropped; the comment line on a line of its own, the line of `;` apart, as on plain lines           | `#f00`    |
 
-The U+2028 or U+2029 is dropped where no statement follows and the last line
-that is not blank holds a comment (a comment line, also one that holds a
-directive, or a directive and a comment on one line), and the line before it
-holds no `;`, and it stays where a `;` stands in the line before it, a statement
-follows, or the last line that is not blank holds directives only. A `;` alone
-on a line, a `;` and a character, and a directive and a `;` are statements here.
-This holds for every statement of a block diagram, not only for `style` and
-`classDef`: `b`, `b["x"]`, `b-->c`, and `columns 2` lose the U+2028 or U+2029
-before a comment line at the end of the text, and `b;`, `b["x;y"]`, `b-->c;`,
-and `columns 2;` keep it. A `;` counts wherever it stands in the line, also
-inside a label or a directive, and after the `%%` text of a style
-(`style a fill:#F00 %%{x;y}%%`, and `style a fill:#F00 %% x;`, U+2028, and
-`%% c` keep the U+2028 and print `#f00`). A `style`, a `classDef`, and a `class`
-statement lose the U+2028 or U+2029 whatever stands between the statement and
-it: nothing, `%%` text, a directive, or both (`style a fill:#F00 %% x`,
-`classDef k fill:#F00%% x`, `class a k %%{x}%% %% x`), unless a `;` stands in
-the line. Every other statement loses it where nothing, or only a directive,
-stands between (`b`, `b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a `%%`
-follows after whitespace, a space, a run of spaces, or one of the
+The U+2028 or U+2029 is dropped where the line before the comment line holds no
+`;` and no statement follows, or an empty line or a line of whitespace stands
+between the comment line and what follows it. It stays where a `;` stands in
+that line, or a statement follows with no such line between. A directive line is
+no statement, since mermaid.js removes it. A `;` alone on a line, a `;` and a
+character, and a directive and a `;` are statements here. This holds for every
+statement of a block diagram, not only for `style` and `classDef`: `b`,
+`b["x"]`, `b-->c`, and `columns 2` lose the U+2028 or U+2029 before a comment
+line at the end of the text, and `b;`, `b["x;y"]`, `b-->c;`, and `columns 2;`
+keep it. A `;` counts wherever it stands in the line, also inside a label or a
+directive, and after the `%%` text of a style (`style a fill:#F00 %%{x;y}%%`,
+and `style a fill:#F00 %% x;`, U+2028, and `%% c` keep the U+2028 and print
+`#f00`). A `style`, a `classDef`, and a `class` statement lose the U+2028 or
+U+2029 whatever stands between the statement and it: nothing, `%%` text, a
+directive, or both (`style a fill:#F00 %% x`, `classDef k fill:#F00%% x`,
+`class a k %%{x}%% %% x`), unless a `;` stands in the line. Every other
+statement loses it where nothing, or only a directive, stands between (`b`,
+`b-->c %%{x}%%`, `b-->c%%{x}%%`), and keeps it where a `%%` follows after
+whitespace, a space, a run of spaces, or one of the
 [whitespace characters](#whitespace-characters) (`b %% x`, `columns 2 %% x`,
 `b:2 %% x`, and `b`, a tab, and `%% x`), also after a directive, which the `%%`
 may touch (`b %%{x}%% %% x`, `b %%{x}%%%% x`). Where the `%%` touches the
@@ -2243,24 +2246,25 @@ it (`b["x"]%% x`, `b("x")%% x`, `b:2%% x`, `b-->c["x"]%% x`, `b:2-->c["x"]%% x`,
 puts the following comment on a visible line of its own instead of after an
 invisible separator. The end of a composite block is a statement like the
 others: where it keeps the U+2028 (`end;`, `end%% x`, `end %% x`, or a statement
-after the comment line), the whole composite stays as written, its head and its
-body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and where it
-loses it (`end`, `end %%{x}%%`) the composite is formatted as usual. The head of
-a composite block always has a statement after it (`end` at least), so it keeps
-the U+2028 or U+2029 also with a `%%` before it, whether the `%%` touches the
-head or follows it after whitespace, and is formatted as usual (`block:G%% x`,
-U+2028, and `%% c` print `block: G%% x`, U+2028, and `%% c`, and `block:G %% x`
-prints `block: G %% x`). A second U+2028 or U+2029 on the comment line (`b`,
-U+2028, `%% c`, U+2028, and `%% d`) is part of the comment, which runs to the
-next line feed, so it stays as written, whatever follows it on the line:
-nothing, a comment, or the text of a statement. The first one is dropped or
-stays as the rules above say, and where it is dropped the comment line stands on
-a line of its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`,
-U+2028, `%% d`, U+2028, and `%% d` are not changed). Two of them in a row before
-the comment (`b`, U+2028, U+2028, and `%% c`) follow the rules above, as one
-does, and so do two U+2029: they are both dropped where the first would be
-dropped, and one line break remains, and both stay where it stays (`b %% x`,
-`b;`, and `b` with a statement after the comment line). Where a statement
+on the line after the comment line), the whole composite stays as written, its
+head and its body unindented (`block:G`, `  b`, `end;`, U+2028, and `%% c`), and
+where it loses it (`end`, `end %%{x}%%`) the composite is formatted as usual.
+The head of a composite block always has a statement after it (`end` at least),
+so it keeps the U+2028 or U+2029, also where an empty line follows the comment
+line and with a `%%` before it, whether the `%%` touches the head or follows it
+after whitespace, and is formatted as usual (`block:G%% x`, U+2028, and `%% c`
+print `block: G%% x`, U+2028, and `%% c`, and `block:G %% x` prints
+`block: G %% x`). A second U+2028 or U+2029 on the comment line (`b`, U+2028,
+`%% c`, U+2028, and `%% d`) is part of the comment, which runs to the next line
+feed, so it stays as written, whatever follows it on the line: nothing, a
+comment, or the text of a statement. The first one is dropped or stays as the
+rules above say, and where it is dropped the comment line stands on a line of
+its own (`b`, a line break, `%% c`, U+2028, and `%% d`; `b %% c`, U+2028,
+`%% d`, U+2028, and `%% d` are not changed). Two of them in a row before the
+comment (`b`, U+2028, U+2028, and `%% c`) follow the rules above, as one does,
+and so do two U+2029: they are both dropped where the first would be dropped,
+and one line break remains, and both stay where it stays (`b %% x`, `b;`, and
+`b` with a statement on the line after the comment line). Where a statement
 follows, the color stays as written if the statement is on the line right after
 a comment line, and is in lower case if an empty line, a line of whitespace, or
 a directive line stands right before it. The case of every color in these rows
@@ -2354,16 +2358,11 @@ block:
 color-before-a-semicolon-that-the-line-rule-ignores-in-a-classdef-that-whitespace-and-a-line-break-join]
 [test: block:
 color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef]
-[test: block:
-style-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color]
-[test: block:
-style-ps-before-a-comment-and-a-directive-line-keeps-the-ps-and-lowers-the-color]
-[test: block:
-classdef-ls-before-a-comment-and-a-directive-line-keeps-the-ls-and-lowers-the-color]
-[test: block:
+[test: block: style-ls-before-a-comment-and-a-directive-line-is-dropped] [test:
+block: style-ps-before-a-comment-and-a-directive-line-is-dropped] [test: block:
+classdef-ls-before-a-comment-and-a-directive-line-is-dropped] [test: block:
 style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped] [test:
-block:
-style-ls-before-a-comment-line-an-empty-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
+block: style-ls-before-a-comment-line-an-empty-line-and-a-statement-is-dropped]
 [test: block:
 style-ls-before-a-comment-line-a-directive-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
 [test: block:
@@ -2371,12 +2370,12 @@ style-ls-before-a-comment-line-a-directive-line-and-a-comment-line-at-the-end-is
 [test: block:
 style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-statement-keeps-the-lines]
 [test: block:
-style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-keeps-the-ls]
+style-ls-before-a-comment-line-a-directive-line-a-comment-line-and-a-directive-line-is-dropped]
 [test: block: style-ls-before-two-comment-lines-and-a-statement-keeps-the-lines]
 [test: block:
-style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-keeps-the-ls-and-lowers-the-color]
+style-ls-before-a-comment-line-an-empty-line-after-it-and-a-statement-is-dropped]
 [test: block:
-style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-keeps-the-ls-and-lowers-the-color]
+style-ls-before-a-comment-line-a-whitespace-only-line-and-a-statement-is-dropped]
 [test: block:
 style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped] [test:
 block:
@@ -2412,11 +2411,12 @@ and a comment line in a style statement, nothing after the comment line] [test:
 a color that a semicolon touches before a U+2028 and a comment line in a style
 statement, and a second style statement after the comment line] [test: a
 directive line after two comment lines, to the end of the text, after a style
-statement and a U+2028] [test: a directive line after an empty line, to the end
-of the text, after a style statement and a U+2028] [test: a directive line and
-an empty line, to the end of the text, after a style statement and a U+2028]
-[test: a no-break space between a color and the semicolon in a class definition
-that a line break joins stays as written] [test: U+3000 between a color and the
+statement and a U+2028: the U+2028 is dropped] [test: a directive line after an
+empty line, to the end of the text, after a style statement and a U+2028: the
+U+2028 is dropped] [test: a directive line and an empty line, to the end of the
+text, after a style statement and a U+2028: the U+2028 is dropped] [test: a
+no-break space between a color and the semicolon in a class definition that a
+line break joins stays as written] [test: U+3000 between a color and the
 semicolon in a class definition that a line break joins stays as written] [test:
 U+3000 and a character after a color in a class definition that a line break
 joins stays as written] [test: a space between a color and the semicolon in a
@@ -2551,13 +2551,14 @@ statement and a U+2028: the U+2028 stays and the color is as written] [test: a
 directive and a semicolon on a line after the comment line, after a style
 statement and a U+2028: the U+2028 stays and the color is as written] [test: an
 empty line and a line that holds only a semicolon after the comment line, after
-a style statement and a U+2028: the U+2028 stays and the color is in lower case]
-[test: a directive line and a line that holds only a semicolon after the comment
-line, after a style statement and a U+2028: the U+2028 stays and the color is in
-lower case] [test: a comment line and a line that holds only a semicolon after
-the comment line, after a style statement and a U+2028: the U+2028 stays and the
-color is as written] [test: a node and no semicolon, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a node with a label and no
+a style statement and a U+2028: the U+2028 is dropped] [test: a directive line
+and a line that holds only a semicolon after the comment line, after a style
+statement and a U+2028: the U+2028 stays and the color is in lower case] [test:
+a comment line and a line that holds only a semicolon after the comment line,
+after a style statement and a U+2028: the U+2028 stays and the color is as
+written] [test: a node and no semicolon, to the end of the text, after a U+2028:
+the U+2028 is dropped] [test: a node with a label and no semicolon, to the end
+of the text, after a U+2028: the U+2028 is dropped] [test: an edge and no
 semicolon, to the end of the text, after a U+2028: the U+2028 is dropped] [test:
 an edge and no semicolon, to the end of the text, after a U+2028: the U+2028 is
 dropped] [test: a width and no semicolon, to the end of the text, after a

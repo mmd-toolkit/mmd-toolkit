@@ -485,6 +485,16 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/string-names]
 
 矢印の向きは書かれたまま残します。
+`b <- copies - a` は `a - copies -> b` と印字しません。
+後者は、同じ関係で 2 つの名前の順が逆になるからです。
+先に立つものは、著者が先に見せたいものかもしれません。
+これは、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が文と項目の順について述べることと同じです。
+
+[fixture: relationship-spacing/spaces-and-touching]
+[fixture: relationship-spacing/one-space-between-units]
+
 関係の語は、mermaid.js の文書の例と同じく、小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 
@@ -616,7 +626,9 @@ mermaid.js は、
 [fixture: class-lists/class-statement-class-runs-kept]
 [fixture: class-lists/class-statement-class-tabs-kept]
 [fixture: class-lists/classdef-name-runs-kept]
-[fixture: class-lists/string-classes] [fixture: class-lists/classes-with-spaces]
+[fixture: class-lists/string-classes]
+[fixture: class-lists/quoted-names-and-classes]
+[fixture: class-lists/classes-with-spaces]
 [fixture: class-lists/element-classes-with-spaces]
 [fixture: class-lists/element-classes-with-tabs]
 [fixture: class-lists/element-string-classes-with-spaces]
@@ -629,6 +641,11 @@ mermaid.js は、
 [fixture: class-lists/white-space-style-element-class-runs-kept]
 [fixture: class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
+
+引用符で囲まれたクラスが平易な 1 語なら、[名前](#名前) の名前と同じく、
+引用符なしで印字します。
+
+[fixture: class-lists/quoted-names-and-classes]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -737,7 +754,7 @@ r ::: "d"
 requirementDiagram
   requirement r:::"a b", c {
   }
-  r:::"d"
+  r:::d
 ```
 
 入力
@@ -1250,13 +1267,13 @@ requirementDiagram
     id: 1
   }
   style r fill: red
-  "r":::c
+  r:::c
   classDef c fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
   class r c
-  "r":::d
+  r:::d
 ```
 
 入力
@@ -1962,7 +1979,7 @@ class r c "r"
 ```mmd
 requirementDiagram
   style r fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
 ```
@@ -2111,7 +2128,12 @@ requirementdiagram
 コメントは、単位の始まる所の `%%`、`#`、`%` で始まり、行末まで続きます。
 単独の行のコメントは、後ろの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
-テキストと印は書かれたまま残します。
+テキストと印は、テキストの中の空白の連なりを含めて、書かれたまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は YAML の `#    spaced   text` を書かれたまま印字します。
+
+[fixture: comments/runs-inside-kept]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のコメント行は、そのブロックを開く行より 1 段深く置きます。
 Prettier がブロックの中のコメント行をそう印字するためです。
@@ -2263,15 +2285,61 @@ Prettier がブロックの中の行をそう印字するためです。
 テキストの中のディレクティブは、テキストの一部です。
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
-[fixture: directives/inside-values-kept]
+[fixture: directives/inside-values]
 
-閉じたディレクティブを含む `text` の値は、引用符を保ちます。
-`id`、名前、`type`、`docRef` の値も、閉じたディレクティブを含めば同じです。
+引用符の中に閉じたディレクティブを持つ `id`、`text`、名前、`type`、`docRef`、
+クラスは、ディレクティブを除いた文字列が [フィールド](#フィールド)、
+[名前](#名前)、[クラスの並び](#クラスの並び) で引用符なしになる場合は、
+引用符なしで印字します。
+mermaid.js は文字列を読む前にディレクティブを除くので、
+両方の形は同じに読まれます
+([テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照)。
+`text: "x%%{init: {}}%%y"` は `text: x%%{init: {}}%%y` と印字します。
+文字列の端のディレクティブは、引用符を外すと 2 つの単位の間に立ちます。
+そのため、同じ行の前に文字があれば後ろに空白を置きます (`:::` の後は除きます)。
+後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
+`requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
+と印字し、行末の `id: "1%%{x}%%"` は `id: 1%%{x}%%` と印字します。
 
-[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
-[fixture: directives/name-in-quotes-kept]
-[fixture: directives/type-in-quotes-kept]
-[fixture: directives/docref-in-quotes-kept]
+[fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
+[fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
+[fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
+[fixture: directives/at-ends-of-quoted-names]
+[fixture: directives/at-ends-of-classes]
+[fixture: directives/at-ends-of-style-names]
+[fixture: directives/multiline-and-two-in-quotes]
+
+閉じたディレクティブの中の `;` は、
+その行や文字列の引用符を残す理由になりません。
+mermaid.js は行を読む前にディレクティブを除くので、
+その行にそのような `;` はありません。
+`text: "a%%{x;y}%%b"` は `text: a%%{x;y}%%b` と印字します。
+
+[fixture: directives/semicolon-directive-in-quotes]
+
+次の場合は引用符を残します。
+
+- 閉じていないディレクティブを持つ文字列。
+  そのようなディレクティブは書かれたままにします。
+  引用符を外すと、ディレクティブが後の空白を取り込み、
+  後の文字が同じ行に続きます。
+  `}` の前の行の `text: "x%%{init y"` は拒否され、
+  `style "r%%{init y" fill:#f00` は別の名前に様式を付けます。
+
+  [fixture: directives/unclosed-in-quotes-kept]
+  [fixture: directives/unclosed-name-in-quotes-kept]
+
+- `style`、`classDef`、`class` 文で、中にディレクティブがある名前やクラス。
+  引用符なしの形を仕様が拒否します (相違
+  [directive-as-token-boundary](../../spec/docs/known-divergences/directive-as-token-boundary.ja.md))。
+
+  [fixture: directives/style-names-in-quotes-kept]
+
+- 末尾のディレクティブの前に空白がある文字列。
+  引用符の中の値は端の空白を保ちます ([フィールド](#フィールド)を参照)。
+  引用符を外すと、`text: "a %%{x}%%"` の空白は落ちます。
+
+  [fixture: directives/space-before-directive-in-quotes-kept]
 
 引用符つきの `id`、`text`、名前、`type`、`docRef` の値が、
 先頭の文字より後に `%%` を持つときは、引用符を保ちます。
@@ -2472,9 +2540,13 @@ Prettier が YAML を読めないときは、書かれたまま残します。
 [fixture: frontmatter-yaml/malformed-kept]
 
 Prettier は整形するテキストのコメントを消さないので、
-フロントマターとヘッダーの間のコメント行は書かれたまま残します。
+フロントマターとヘッダーの間のコメント行は書かれたまま残しますが、
+行末の空白とタブは除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+どの行の末尾でも取り除くからです。
 
 [fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
+[fixture: frontmatter-yaml/comment-before-header-trailing-spaces]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/requirement/frontmatter-yaml/formatted-input.mmd)):
