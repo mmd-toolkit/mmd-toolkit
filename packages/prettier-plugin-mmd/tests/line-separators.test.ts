@@ -43117,12 +43117,12 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: a directive that holds a U+2028 after two spaces",
       "radar-beta\ntitle T  %%{init: {\u2028}}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T  %%{init: {\u2028}}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2028}}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "radar title: a directive that holds a U+2029 after two spaces, with two spaces after it",
       "radar-beta\ntitle T  %%{init: {\u2029}}%%  \naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T  %%{init: {\u2029}}%%  \n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}%%  \n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "radar title: a directive that holds a line break after U+00A0, with two spaces after it",
@@ -43142,7 +43142,7 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "radar title: a directive that holds a U+2028 and a directive after it, a space between them",
       "radar-beta\ntitle T  %%{init: {\u2028}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T  %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
       "pie title: a directive that holds a semicolon after U+00A0",
