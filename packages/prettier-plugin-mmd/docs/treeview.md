@@ -3374,15 +3374,16 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 The spaces and tabs at the end of a line are left out where the line ends with a
 bare name or a description: mermaid.js trims the name and the description of a
 node, so the Db and the figure are the same without them. So a description of
-spaces and tabs only that ends its line is left out, and the `##` stands alone.
+spaces and tabs only that ends its line is left out, and the `##` ends the line.
 The whitespace inside a quoted name and every other whitespace character stay as
 written; the text of a standalone comment follows [Comments](#comments). The gap
 before a directive that follows a name or a description is one space in the
 indented form and in the form with branch characters: mermaid.js removes the
 directive before it reads the value and drops the spaces and tabs at the end of
 the value, so the gap is in neither the Db nor the figure, and `R   %%{x}%%` is
-printed `R %%{x}%%`, the form of a title. Several directives are printed as at
-the end of a title (see
+printed `R %%{x}%%`, the form of a title. A description of spaces and tabs only
+before a directive is such a gap: `R ##   %%{x}%%` is printed `R ## %%{x}%%`.
+Several directives are printed as at the end of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `R   %%{x}%%   %%{y}%%  ` is printed `R %%{x}%% %%{y}%%`.
 
@@ -3468,6 +3469,8 @@ tails are not shown in code blocks.
 [fixture: treeview/trailing-whitespace/trailing-description-blank-dropped]
 
 [fixture: treeview/trailing-whitespace/trailing-directive-gap-one-space]
+
+[fixture: treeview/trailing-whitespace/blank-description-directive-gap]
 
 [fixture: treeview/carried-indentation/box-redraw-carried-run-directive-gap]
 

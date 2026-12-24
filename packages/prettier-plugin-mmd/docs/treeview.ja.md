@@ -3427,6 +3427,8 @@ mermaid.js は節点の名前と description の両端の空白を除くので�
 mermaid.js は値を読む前にディレクティブを取り除き、
 値の末尾の空白とタブを落とすので、この隙間は Db にも図にもありません。
 `R   %%{x}%%` は title と同じ形の `R %%{x}%%` と印字します。
+ディレクティブの前の、空白とタブだけの description もこの隙間で、
+`R ##   %%{x}%%` は `R ## %%{x}%%` と印字します。
 複数のディレクティブも title の末尾と同じように印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `R   %%{x}%%   %%{y}%%  ` は `R %%{x}%% %%{y}%%` と印字します。
@@ -3522,6 +3524,8 @@ U+3000 でも同じです。
 [fixture: treeview/trailing-whitespace/trailing-description-blank-dropped]
 
 [fixture: treeview/trailing-whitespace/trailing-directive-gap-one-space]
+
+[fixture: treeview/trailing-whitespace/blank-description-directive-gap]
 
 [fixture: treeview/carried-indentation/box-redraw-carried-run-directive-gap]
 
