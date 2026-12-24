@@ -517,17 +517,19 @@ words of the class is one space, on both sides of a directive between them too
 (`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
 line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
-printed `::: hot %%{x}%%`. The runs between words are one space on an icon line
-with a directive and on an icon or a class line with a comment too:
-`::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
-and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
-or a U+3000 included, is printed as one space, as under
-[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
-every version that counts draws the same board: `:::` followed by spaces and a
-U+00A0 is printed `:::` and one space.
+printed `::: hot %%{x}%%`. Where a directive stands between two words of the
+class, the spaces and tabs that end the line are dropped too. The runs between
+words are one space on an icon line with a directive and on an icon or a class
+line with a comment too: `::icon(a  b) %% c` with two spaces is printed
+`::icon(a b) %% c`. Only spaces and tabs are dropped beside a word. A class of
+nothing but whitespace, a U+00A0 or a U+3000 included, is printed as one space,
+as under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form),
+since every version that counts draws the same board: `:::` followed by spaces
+and a U+00A0 is printed `:::` and one space.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
+icons-and-classes/class-directive-between-words-end-blanks-dropped] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
 class-of-spaces-and-a-no-break-space] [test: kanban:
 class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
@@ -843,9 +845,10 @@ blank-lines/native-then-common-comment] [test: kanban: separator line before a
 comment line is dropped, one empty line stays] [test: kanban: separator line
 before a comment line after the header leaves no empty line]
 
-A gap of this kind at the end of the board is kept whole too, with nothing after
-it to indent: `kanban`, ` S`, `%%`, and two empty lines print `  S`, `%%`, and
-the same two empty lines.
+At the end of the board such a gap is kept only up to its last line that holds
+more than whitespace (see [Final newline](#final-newline)), so a gap there that
+holds one comment line is printed as any gap: `kanban`, ` S`, `%%`, and two
+empty lines print `  S` and an aligned `%%`.
 
 [fixture: blank-lines/div-between-comment-blank] [fixture:
 blank-lines/div-comment-blank-before-icon] [fixture:
@@ -1614,16 +1617,15 @@ Prettier does for YAML anywhere
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. The YAML stays
-as written where it is not valid YAML, where the `---` lines are indented, where
-it holds a `<` which may start an HTML tag, and where the formatted YAML would
-hold a `---` line. A comment or a directive between the frontmatter and the
-header stays, at the first column; the board after it is formatted as usual.
-YAML formatting does not reach a data block; only its eligible margins move (see
-[Data blocks](#data-blocks)).
+as written where it is not valid YAML, where it holds a `<` which may start an
+HTML tag, and where the formatted YAML would hold a `---` line. A comment or a
+directive between the frontmatter and the header stays, at the first column; the
+board after it is formatted as usual. YAML formatting does not reach a data
+block; only its eligible margins move (see [Data blocks](#data-blocks)).
 
 [fixture: frontmatter-yaml/formatted] [fixture:
 frontmatter-yaml/frontmatter-malformed] [fixture:
-frontmatter-yaml/frontmatter-indented-kept] [fixture:
+frontmatter-yaml/frontmatter-indented] [fixture:
 frontmatter-yaml/frontmatter-html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [test: kanban:
 closing-delimiter-whitespace] [fixture: frontmatter-yaml/comment-and-directive]
@@ -1725,26 +1727,24 @@ The output ends with one line break, the one of the `endOfLine` option, after
 the last line: `kanban`, a line break, and ` S` without a final line break print
 `  S` and a line break. Prettier ends a text with one line break and no blank
 line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-board that ending. An empty board is `kanban` and a line break. The exception is
-a gap that stays whole under [Blank lines](#blank-lines) at the end of the
-board: the output then ends with that gap, and the printer adds a line break
-after it only where it does not end with one: `kanban`, ` S`, a line of `%%`, an
-empty line, and a line of one space print `  S`, `%%`, the empty line, and the
-line of one space with a line break after it. Prettier ends a file with one line
-break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-line break after a final comment too, which the printer adds where the text ends
-without one. The printer adds it also where the text ends with a U+2028 or a
-U+2029. The spaces at the end of a last bare id are part of the id and stay
-(`S   ` prints with its spaces, then the line break). When a directive that is
-not closed reaches the end of the text, it takes the rest up to its last
-character that is no whitespace; U+2028, U+2029, U+0085, U+180E, and U+200B are
-no whitespace here. On a line of its own, the whitespace after that character is
-dropped: U+0009 to U+000D (the tab, the line breaks, the vertical tab, and the
-form feed), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
-and U+FEFF, and with them the empty lines; one line break ends the text, also
-where the text ended right after that character. Prettier ends a text with one
-line break. When terminal spaces and tabs are removed from an unfinished
-directive on a line of its own,
+board that ending. An empty board is `kanban` and a line break. Blank lines at
+the end of the board are dropped, after a diagram comment too, and so are the
+lines there that hold only whitespace, U+2028 and U+2029 included: `kanban`,
+` S`, a line of `%%`, and two empty lines print `  S` and `%%`, each followed by
+a line break, and mermaid.js draws both texts alike. Prettier ends a file with
+one line break, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the line break after a final comment too, which the printer adds where the
+text ends without one. The spaces at the end of a last bare id are part of the
+id and stay (`S   ` prints with its spaces, then the line break). When a
+directive that is not closed reaches the end of the text, it takes the rest up
+to its last character that is no whitespace; U+2028, U+2029, U+0085, U+180E, and
+U+200B are no whitespace here. On a line of its own, the whitespace after that
+character is dropped: U+0009 to U+000D (the tab, the line breaks, the vertical
+tab, and the form feed), U+0020, U+00A0, U+1680, U+2000 to U+200A, U+202F,
+U+205F, U+3000, and U+FEFF, and with them the empty lines; one line break ends
+the text, also where the text ended right after that character. Prettier ends a
+text with one line break. When terminal spaces and tabs are removed from an
+unfinished directive on a line of its own,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
 break. `%%{unfinished` and two spaces, or U+2028, print `%%{unfinished` and a
 line break. Where no argument follows the name, as there, or the argument is a
@@ -1766,39 +1766,12 @@ Prettier ends a text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line break
 after the spaces. A card or a column with a bare id keeps the free text of such
 a directive and what follows it on its line as written: `A`, two spaces,
-`%%{init: {`, and two spaces print as written, with a line break after them.
-After the comment of a statement or of the header line, a last line of
-whitespace that holds no U+2028 or U+2029, that has no line break after it and
-no empty line before it is left out (`S[x] %% c`, a line break, and a line of
-two spaces print `S[x] %% c` and a line break), while one that a line break
-follows stays, and so does one after an empty line, with a line break added
-after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
-print `S[x] %% c`, the empty line, and the line of two spaces with a line break
-after it). Prettier omits blank lines at the end of a text and leaves one final
-line break. For the line of spaces and tabs with no U+2028 or U+2029, no
-following line break, and no preceding empty line,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
-omission and the line break after the comment. A last line that holds a U+2028
-or a U+2029, alone or beside whitespace, stays after the comment of the header
-line and of a statement, a column or a card, with a line break added after it
-where none follows (`S[x] %% c`, a line break, and a U+2028 print the comment,
-the line of the U+2028, and a line break). A last line that holds only U+2028 or
-U+2029 stays as written there. For a retained last line that holds U+2028 or
-U+2029 after a header or statement comment, the printer adds the missing final
-line break without replacing the retained character. After a comment line with
-text, every last line of whitespace is left out, one that holds a U+2028 or a
-U+2029 too (`S[x]`, a line break, `%% c`, a line break, and a U+2028 print
-`S[x]` and `%% c`, each followed by a line break), and after a line of `%%`
-only, a last line that holds a U+2028 or a U+2029, alone or beside whitespace,
-stays as written with the gap before it, and so does a last line of whitespace
-that a line break follows or an empty line precedes (the gap stays whole, see
-[Blank lines](#blank-lines)), while a last line of whitespace with neither is
-left out and the `%%` is aligned (`S[x]`, a line of `%%`, a line break, and one
-space print `S[x]`, the `%%` aligned, and a line break). On the header line, an
-open directive that reaches the end of the text takes the rest as on a line of
-its own: `kanban %%{unfinished` and two spaces print `kanban %%{unfinished` and
-a line break. In Markdown, the indentation of the code fence or of its list item
-is the indentation of the host, and is not part of the indentation of the board.
+`%%{init: {`, and two spaces print as written, with a line break after them. On
+the header line, an open directive that reaches the end of the text takes the
+rest as on a line of its own: `kanban %%{unfinished` and two spaces print
+`kanban %%{unfinished` and a line break. In Markdown, the indentation of the
+code fence or of its list item is the indentation of the host, and is not part
+of the indentation of the board.
 
 [fixture: final-newline/accepted] [fixture: final-newline/no-final-lf] [fixture:
 final-newline/empty-board] [fixture: final-newline/open-directive-at-eof]

@@ -29,6 +29,7 @@ import {
   findDirectiveEndingAt,
   findTriviaBetween,
   holdsRemoved,
+  isLineSeparator,
   isSpaceOrTab,
   skipBlanks,
 } from "./source.ts"
@@ -312,6 +313,8 @@ export function collapsedRunsAtom(
       ? collapsedTextOfAtom(source, atom, textEnd, options)
       : atom
   }
+  if (readRunsOfText(source, atom.start, atom.end).cut.length > 0)
+    return collapsedTextOfAtom(source, atom, textEnd, options)
   const doc = collapseDoc(atom.doc ?? text, findCollapse(options))
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
 }
@@ -741,6 +744,7 @@ function readRunsOfText(
   readonly headEnd: number
   readonly keeps: boolean
   readonly keepsHead: boolean
+  readonly cut: readonly Range[]
 } {
   const { end: textEnd, semicolon } = findTextEnd(source, start, end)
   const headEnd =
@@ -759,11 +763,13 @@ function readRunsOfText(
         character === "\u2028" ||
         character === "\u2029",
     )
+  const cut = findCutDirectives(source, start, textEnd, apartFromWhiteSpace)
   return {
     textEnd,
     headEnd,
-    keeps: keepsCharacters || keepsHead,
-    keepsHead: !keepsCharacters && keepsHead,
+    keeps: cut.length === 0 && (keepsCharacters || keepsHead),
+    keepsHead: cut.length === 0 && !keepsCharacters && keepsHead,
+    cut,
   }
 }
 
@@ -1031,6 +1037,55 @@ function collapseRunEditsAfterDirectives(
 }
 
 /**
+ * The edits that print as one space each run of spaces and tabs that stands
+ * outside the directives of the text at `[start, end)`, which holds some. None
+ * where something else keeps the text as written: a comment, a directive that
+ * is not closed, a `;` that the line rule ignores, a U+2028 or U+2029, or a
+ * declared `white-space`. mermaid.js removes the directives before it reads the
+ * text, so the runs beside them are drawn as one space, as the other runs are
+ * (docs/ishikawa.md, Trailing whitespace).
+ */
+export function collapseRunsAroundDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const directives = findTriviaBetween(source, start, end)
+  const text = source.text.slice(start, end)
+  if (
+    directives.length === 0 ||
+    directives.some((item) => item.type !== "Directive" || !item.closed) ||
+    text.includes("\u2028") ||
+    text.includes("\u2029") ||
+    isReachedByWhiteSpace(source, start, end)
+  )
+    return []
+  const edits: TextEdit[] = []
+  let position = start
+  for (const [from, to] of [
+    ...directives.map((directive) => directive.range),
+    [end, end],
+  ]) {
+    // A removed character outside the directives is an ignored `;`. Directives
+    // that touch one another are one removed range, so only a stretch between
+    // them is looked at.
+    if (position < from && holdsRemoved(source, position, from)) return []
+    while (position < from) {
+      if (!isSpaceOrTab(source.text[position])) {
+        position++
+        continue
+      }
+      let runEnd = position
+      while (runEnd < from && isSpaceOrTab(source.text[runEnd])) runEnd++
+      edits.push({ range: [position, runEnd], replacement: " " })
+      position = runEnd
+    }
+    position = to
+  }
+  return edits
+}
+
+/**
  * The edits that print each run of spaces and tabs at `[start, end)` as one
  * space, or none where the text stays as written (see `collapsedRunsAtom`). A
  * layout that makes its own edits to a text uses them for the part of the text
@@ -1050,25 +1105,122 @@ export function collapseRunEdits(
   const textStart = findStartAfterDirectives(source, start, end)
   if (textStart > start && runs === "all")
     return collapseRunEditsAfterDirectives(source, textStart, end)
-  const { textEnd, headEnd, keeps, keepsHead } = readRunsOfText(
+  const { textEnd, headEnd, keeps, keepsHead, cut } = readRunsOfText(
     source,
     start,
     end,
   )
   if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
-  let position = keeps || runs === "beforeEnd" ? headEnd : start
+  const directiveEnds = new Map(cut)
+  let position =
+    cut.length === 0 && (keeps || runs === "beforeEnd") ? headEnd : start
   while (position < textEnd) {
+    const directiveEnd = directiveEnds.get(position)
+    if (directiveEnd !== undefined) {
+      position = directiveEnd
+      continue
+    }
     if (!isSpaceOrTab(source.text[position])) {
       position++
       continue
     }
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
-    edits.push({ range: [position, runEnd], replacement: " " })
+    // The tree holds the blanks at the end of the line in a text that a cut
+    // directive stands in, and the line is printed without them.
+    const endsLine =
+      cut.length > 0 &&
+      (runEnd === source.text.length || isLineBreak(source.text[runEnd]))
+    edits.push({
+      range: [position, runEnd],
+      replacement: endsLine ? "" : " ",
+    })
     position = runEnd
   }
   return edits
+}
+
+const titlesOfSource = new WeakMap<Source, readonly Range[]>()
+
+/** The ranges of the values of the `title` statements, in source order. */
+function findTitles(source: Source): readonly Range[] {
+  let titles = titlesOfSource.get(source)
+  if (titles === undefined) {
+    const found: Range[] = []
+    traverseNodes(source.root, {
+      enterNode(node) {
+        const { type } = node
+        if (
+          !type.endsWith("TitleStatement") ||
+          type.endsWith("AccTitleStatement")
+        )
+          return
+        const { value } = node as { readonly value?: Node | null }
+        if (value != null) found.push(value.range)
+      },
+      leaveNode() {
+        // The titles are collected on the way down.
+      },
+    })
+    titles = found
+    titlesOfSource.set(source, titles)
+  }
+  return titles
+}
+
+/**
+ * The ranges of the directives of a text that a U+2028 or a U+2029 cuts, with
+ * that character, and of its other closed directives, where nothing else in the
+ * text keeps its runs; otherwise none. A cut directive is not removed whole, so
+ * what follows the character is drawn as text; the runs around it are drawn as
+ * one space, as with a space in the place of the character
+ * (docs/compatibility.md, Directives that hold a line break or a semicolon).
+ */
+function findCutDirectives(
+  source: Source,
+  start: number,
+  end: number,
+  apartFromWhiteSpace: boolean,
+): readonly Range[] {
+  // A U+2028 or a U+2029 may stand right after the last directive.
+  if (![...source.text.slice(start, end + 1)].some(isLineSeparator)) return []
+  // Only the value of a `title` statement: the other texts that hold such a
+  // directive keep their runs (docs/compatibility.md).
+  // The text may start before the value, with the space after the keyword.
+  const isTitle = findTitles(source).some(
+    ([from, to]) => from < end && start < to,
+  )
+  if (!isTitle) return []
+  const ranges: Range[] = []
+  let cuts = false
+  let outside = ""
+  let from = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Directive" || !("closed" in item)) return []
+    // The character is in the range of the directive, or follows it.
+    const follows = isLineSeparator(source.text[item.range[1]])
+    const cut =
+      !item.closed &&
+      (follows || [...source.text.slice(...item.range)].some(isLineSeparator))
+    if (!cut && !item.closed) return []
+    cuts ||= cut
+    const range: Range = [
+      item.range[0],
+      item.range[1] + (cut && follows ? 1 : 0),
+    ]
+    ranges.push(range)
+    outside += source.text.slice(from, range[0])
+    from = range[1]
+  }
+  if (!cuts) return []
+  outside += source.text.slice(from, end)
+  return ["<", ";", "\n", "\r", "\u2028", "\u2029"].some((character) =>
+    outside.includes(character),
+  ) ||
+    (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, end))
+    ? []
+    : ranges
 }
 
 /**

@@ -1,3 +1,4 @@
+import { quadrantNumberDbForFormattingComparison } from "./quadrant-number-differences.ts"
 import { isDeepStrictEqual } from "node:util"
 import type { DbSummary } from "@mmd-toolkit/tests"
 import type { MermaidOutcome } from "@mmd-toolkit/tests/mermaid"
@@ -21,6 +22,10 @@ import {
   labelTypeDbForFormattingComparison,
   labelTypeDiagramTypes,
 } from "./label-type-differences.ts"
+import {
+  lineEndDirectiveDbForFormattingComparison,
+  lineEndDirectiveDiagramTypes,
+} from "./line-end-directive-margins.ts"
 import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
@@ -188,6 +193,13 @@ function restoreDifferences(
       "state.md#keyword-case",
       stateNotePositionDbForFormattingComparison(before, compared),
     )
+  // The space before a directive comes first: the other functions compare the
+  // text without it.
+  if (lineEndDirectiveDiagramTypes.has(type))
+    restored(
+      "compatibility.md#directives-at-the-end-of-a-line",
+      lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
+    )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.
   restored(
@@ -247,6 +259,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#mindmap-texts-that-are-drawn-the-same",
       kanbanDbForFormattingComparison(before, compared),
+    )
+  if (type === "quadrantChart")
+    restored(
+      "compatibility.md#numbers-in-the-shortest-form",
+      quadrantNumberDbForFormattingComparison(before, compared),
     )
   if (labelTypeDiagramTypes.has(type))
     restored(

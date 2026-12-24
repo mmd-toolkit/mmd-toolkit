@@ -106,9 +106,10 @@ Db は mermaid.js から読みません。
 1 行のブロックの空白の整形の範囲内で、整形の前後で一致することを確かめます。
 行終端はすべて改行として読み、未使用の native block と note も対象にします。
 フロントマターは別の例外です。
-printer は、安全なら、その YAML を Prettier の YAML 整形で整形するので、
-`describeFrontmatterChange` は、書かれたままか、その整形の出力かを受理し、
-YAML の値を保つことはその整形に頼ります。
+printer は、安全なら、`---` の行の字下げを除き、
+その YAML を Prettier の YAML 整形で整形するので、
+`describeFrontmatterChange` は、書かれたままか、その字下げを除いた形か、
+その整形の出力かを受理し、YAML の値を保つことはその整形に頼ります。
 テストは値を読みません。
 データブロックを持つテキストで効果が与えられていないときは、
 `dbOfText` は Db を返しません。

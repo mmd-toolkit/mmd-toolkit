@@ -101,6 +101,7 @@ export function layoutPacketStatement(
       )
   }
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),

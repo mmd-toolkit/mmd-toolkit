@@ -54,6 +54,7 @@ export const keywordSpellings: Readonly<
   quadrantChart: {
     accdescr: "accDescr",
     acctitle: "accTitle",
+    classdef: "classDef",
     "quadrant-1": "quadrant-1",
     "quadrant-2": "quadrant-2",
     "quadrant-3": "quadrant-3",

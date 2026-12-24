@@ -79,11 +79,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\ncynefin-beta\ncomplex-->clear%%{!fenced-gap}%% \nchaotic "FencedFollowing"\n```\n',
     output:
-      '```mermaid\ncynefin-beta\n  complex --> clear%%{!fenced-gap}%% \n  chaotic\n    "FencedFollowing"\n```\n',
+      '```mermaid\ncynefin-beta\n  complex --> clear %%{!fenced-gap}%% \n  chaotic\n    "FencedFollowing"\n```\n',
     payloadInput:
       'cynefin-beta\ncomplex-->clear%%{!fenced-gap}%% \nchaotic "FencedFollowing"',
     payloadOutput:
-      'cynefin-beta\n  complex --> clear%%{!fenced-gap}%% \n  chaotic\n    "FencedFollowing"\n',
+      'cynefin-beta\n  complex --> clear %%{!fenced-gap}%% \n  chaotic\n    "FencedFollowing"\n',
     options: {},
   },
   {
@@ -91,10 +91,10 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\ncynefin-beta:%%{!host-header}%%\ncomplex "HostHidden"\n```\n',
     output:
-      '```mermaid\ncynefin-beta%%{!host-header}%%\n  complex\n    "HostHidden"\n```\n',
+      '```mermaid\ncynefin-beta %%{!host-header}%%\n  complex\n    "HostHidden"\n```\n',
     payloadInput: 'cynefin-beta:%%{!host-header}%%\ncomplex "HostHidden"',
     payloadOutput:
-      'cynefin-beta%%{!host-header}%%\n  complex\n    "HostHidden"\n',
+      'cynefin-beta %%{!host-header}%%\n  complex\n    "HostHidden"\n',
     options: {},
   },
   {
@@ -126,9 +126,9 @@ const cases: readonly MarkdownCase[] = [
     input:
       "```mermaid\ncynefin-beta\ncomplex-->clear%%{!fenced-final}%% \t\n```\n",
     output:
-      "```mermaid\ncynefin-beta\n  complex --> clear%%{!fenced-final}%%\n```\n",
+      "```mermaid\ncynefin-beta\n  complex --> clear %%{!fenced-final}%%\n```\n",
     payloadInput: "cynefin-beta\ncomplex-->clear%%{!fenced-final}%% \t",
-    payloadOutput: "cynefin-beta\n  complex --> clear%%{!fenced-final}%%\n",
+    payloadOutput: "cynefin-beta\n  complex --> clear %%{!fenced-final}%%\n",
     options: {},
     hostTrims: true,
   },

@@ -28,20 +28,22 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 （[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)を参照）。
 コロンと語の間に閉じたディレクティブ（隠れた形を含む）があっても、
 コロンを除きます。
-`radar-beta%%{wrap}%%:axis North` は、`radar-beta%%{wrap}%%` と、
+そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
+`radar-beta%%{wrap}%%:axis North` は、`radar-beta %%{wrap}%%` と、
 次の行の文として印字します。
 `;`、隠れた YAML ブロックの `---`、
 閉じていないディレクティブがコロンに接するときは、コロンを残します。
-閉じたディレクティブの前、コロンの前、またはその両側にある空白とタブは、
-印字から除きます。
+閉じたディレクティブの前、コロンの前、またはその両側に空白かタブがあっても、
+印字は同じです。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
-`radar-beta %%{x}%% :` は `radar-beta%%{x}%%` と印字し、
+`radar-beta %%{x}%% :` は `radar-beta %%{x}%%` と印字し、
 空白の代わりにタブがあっても同じです。
-`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%` と印字します。
+`radar-beta %%{x}%% %%{y}%% :` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 2 つのディレクティブの間の空白かタブも同じです。
-`radar-beta%%{x}%% %%{y}%%:` は `radar-beta%%{x}%%%%{y}%%` と印字します。
+`radar-beta%%{x}%% %%{y}%%:` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンがなければ空白は残ります。
-`radar-beta %%{x}%%` と `radar-beta%%{x}%% %%{y}%%` は変えません。
+`radar-beta %%{x}%%` は変えません。
+`radar-beta%%{x}%% %%{y}%%` は `radar-beta %%{x}%% %%{y}%%` と印字します。
 隙間は、[ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じく印字します。
 mermaid.js はディレクティブを読む前に取り除くので、
 隙間はディレクティブがないときの通常の規則どおりに印字し、
@@ -49,13 +51,26 @@ mermaid.js はディレクティブを読む前に取り除くので、
 見出しの後のコロンの種類については、
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 を参照してください。
-見出しの語、ディレクティブ、コロンの間には何も印字しません。
 2 つのディレクティブは、コロンがあれば互いに接し、コロンがなければ、
 空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
 `radar-beta:%%{x y`、改行、`axis North` は書かれたまま残します。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
+
+コロンの前の 2 つのディレクティブの間の空白と、コロンの直前の空白を除けば、
+行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
+コロンの両側に空白かタブがあれば、空白 1 つが残ります。
+`radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
+
+[fixture: radar/header/colon-between-touching-directives-dropped]
+[fixture: radar/header/colon-before-comment-dropped]
+[fixture: radar/header/colon-spaced-both-sides-before-comment]
+[fixture: radar/header/colon-spaced-both-sides-before-directive]
 
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
@@ -3095,9 +3110,9 @@ radar-beta
 
 ```mmd
 radar-beta
-  axis North%%{!open}%%
+  axis North %%{!open}%%
 [%%{!value}%%
-"N"%%{!close}%%
+"N" %%{!close}%%
 ]
 ```
 
@@ -3165,7 +3180,7 @@ axis・curve・options は EOL が不要なので、
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A%%{}%%
+radar-beta%%{}%% axis A %%{}%%
 
   curve c{1}
 ```
@@ -3378,11 +3393,10 @@ radar-beta
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な YAML、字下げされた囲み記号、HTML の危険、
-整形で囲み記号が生じる本文は保ちます。
+不正な YAML、HTML の危険、整形で囲み記号が生じる本文は保ちます。
 `tabWidth` 0 でも YAML の入れ子とブロックスカラーは共有の正の最小幅を使います。
 Prettier は不正な YAML を読めません。
-字下げされた囲み記号、整形で生じる囲み記号、HTML の危険、最小幅の理由は、
+整形で生じる囲み記号、HTML の危険、最小幅の理由は、
 [フロントマター](./compatibility.ja.md#フロントマター)にあります。
 HTML の危険は、
 [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
@@ -3398,7 +3412,7 @@ HTML の危険は、
 
 [fixture: radar/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: radar/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: radar/frontmatter-yaml/frontmatter-indented]
 
 [fixture: radar/frontmatter-yaml/frontmatter-positive-minimum]
 
@@ -3508,7 +3522,7 @@ Prettier はファイルを 1 つの改行で終え、その前に空行を置�
 
 ```mmd
 radar-beta
-  accDescr { Detail }%%{!suffix}%%
+  accDescr { Detail } %%{!suffix}%%
 ```
 
 ### Specified readings
