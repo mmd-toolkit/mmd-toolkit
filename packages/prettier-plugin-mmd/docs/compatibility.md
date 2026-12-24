@@ -20988,7 +20988,7 @@ line endings] [test: venn: unicode-role-whitespace]
 ## Ishikawa nesting and literal lines
 
 Ishikawa uses the nested AST, not written indentation widths or temporary Db
-levels, where the written indentation shows the tree by nesting alone: the root
+levels, where 11.13.0 reads the same tree from the written whitespace: the root
 stands one configured positive step below the header, each child one deeper,
 with a one-character minimum at `tabWidth: 0`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these

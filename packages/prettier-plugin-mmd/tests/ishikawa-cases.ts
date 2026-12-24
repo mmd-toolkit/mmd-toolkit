@@ -264,7 +264,7 @@ export const ishikawaCases: readonly IshikawaCase[] = [
     rule: "whitespace-characters",
     name: "ishikawa: nel-zero-width-text",
     input: "ishikawa\nR\n\u0085\n\u200b",
-    output: "ishikawa\nR\n\u0085\n\u200b\n",
+    output: "ishikawa\n  R\n    \u0085\n    \u200b\n",
     options: {},
     rejected: false,
   },
