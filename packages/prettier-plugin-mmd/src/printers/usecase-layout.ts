@@ -11,7 +11,7 @@ import type {
   UsecaseSystemBoundaryStatement,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { semicolonSegmentEnd } from "./kept-lines.ts"
 import {
@@ -23,10 +23,14 @@ import {
   findLayoutEnd,
   walk,
   protectSemicolonPrefixes,
+  printWithEdits,
   replaceInAtoms,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
+import {
+  cutDirectiveGapEdits,
+  layoutDescriptionBlockEndingInSemicolon,
+} from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -53,6 +57,7 @@ import {
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import {
+  collapseRunEdits,
   editsBesides,
   isTextLine,
   semicolonEndedTextEdits,
@@ -166,6 +171,7 @@ export function layoutUsecaseStatement(
   const outdented = new Set<number>()
   const joinedBefore = new Set<number>()
   const keptBreaksBefore = new Set<number>()
+  const blankLineLimits = new Map<number, BlankLineLimit>()
   const kept: Atom[] = []
   const stereotypes: StereotypeLayout[] = []
   const titlePads: Range[] = []
@@ -182,7 +188,14 @@ export function layoutUsecaseStatement(
         kept.push({ start: node.range[0], end: node.range[1] })
         break
       case "UsecaseMetadata":
-        addMetadataRules(source, node, rules, outdented, keptBreaksBefore)
+        addMetadataRules(
+          source,
+          node,
+          rules,
+          outdented,
+          keptBreaksBefore,
+          blankLineLimits,
+        )
         break
       default:
         break
@@ -368,6 +381,7 @@ export function layoutUsecaseStatement(
     outdented,
     joinedBefore,
     keptBreaksBefore,
+    blankLineLimits,
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
@@ -474,6 +488,27 @@ function layoutUsecaseAccessibility(
   end: number,
 ): AtomLayout {
   const start = statement.range[0]
+
+  /** `atom` with the runs before the `;` that ends it printed as one space. */
+  function collapseRunsBeforeSemicolon(atom: Atom): Atom {
+    if (atom.end === atom.start || source.text[atom.end - 1] !== ";")
+      return atom
+    const edits = atom.edits ?? []
+    if (atom.doc !== undefined && atom.edits === undefined) return atom
+    const all = [
+      ...edits,
+      ...editsBesides(
+        edits,
+        collapseRunEdits(source, atom.start, atom.end - 1),
+      ),
+    ].sort((a, b) => a.range[0] - b.range[0])
+    return {
+      ...atom,
+      doc: printWithEdits(source, [atom.start, atom.end], all),
+      edits: all,
+    }
+  }
+
   if (statement.type === "UsecaseAccDescrBlockStatement") {
     const layout = layoutDescriptionBlockEndingInSemicolon(
       source,
@@ -485,10 +520,18 @@ function layoutUsecaseAccessibility(
         keepsTrailingTrivia: true,
       },
     )
-    return {
-      ...layout,
-      atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
-    }
+    const atoms = protectSemicolonPrefixes(source, start, end, layout.atoms)
+    // The runs of a text of one line are printed as one space also where a
+    // `;` that stays ends it, as the blocks of the other diagram types print
+    // them (docs/compatibility.md, Runs of whitespace in a text that are drawn
+    // the same).
+    return statement.value === null ||
+      source.text
+        .slice(...statement.value.range)
+        .trim()
+        .includes("\n")
+      ? { ...layout, atoms }
+      : { ...layout, atoms: atoms.map(collapseRunsBeforeSemicolon) }
   }
   const keyword = expectToken(
     findStructuralToken(source, start),
@@ -550,6 +593,11 @@ function layoutUsecaseAccessibility(
         trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
       ),
     )
+    if (statement.type === "UsecaseAccDescrStatement")
+      appendItems(
+        edits,
+        editsBesides(edits, cutDirectiveGapEdits(source, valueRange)),
+      )
     if (statement.type === "UsecaseAccTitleStatement")
       appendItems(
         edits,
@@ -758,6 +806,7 @@ function addMetadataRules(
   rules: Map<number, GapRule>,
   outdented: Set<number>,
   keptBreaksBefore: Set<number>,
+  blankLineLimits: Map<number, BlankLineLimit>,
 ): void {
   rules.set(metadata.range[0], "none")
   const tokens = findTokensBetween(source, ...metadata.range).filter((token) =>
@@ -780,8 +829,14 @@ function addMetadataRules(
     )
     rules.set(colon.range[0], "none")
   }
-  for (const token of tokens) {
+  for (const [index, token] of tokens.entries()) {
     keptBreaksBefore.add(token.range[0])
+    // As inside any block: a run of empty lines is one empty line, and none
+    // stands after the `{` or before the `}`.
+    blankLineLimits.set(token.range[0], {
+      first: index === 1 ? 0 : 1,
+      last: index === tokens.length - 1 ? 0 : 1,
+    })
     if (token.value === ",") rules.set(token.range[0], "none")
   }
 }

@@ -10,6 +10,7 @@ import {
   findLinesWithOwnSemicolons,
   directionStretchesOf,
   holdsDirectionLine,
+  keepsDirectionReading,
   lineEndOf,
   lineStartOf,
   separatorsDecideLineRule,
@@ -244,7 +245,8 @@ function separatorGapReadAsSpacesEnd(
       : undefined
   }
   if (isSeparatorGapBeforeMark(source, start, end)) {
-    return holdsDirectionLine(source, end) ||
+    return (holdsDirectionLine(source, end) &&
+      !keepsDirectionReading(source, start, end)) ||
       readsAcrossGap(source, before, end)
       ? undefined
       : end

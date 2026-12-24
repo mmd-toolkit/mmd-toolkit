@@ -764,11 +764,6 @@ function vennLabel(written: string): string | undefined {
     : undefined
 }
 
-/** Whether the text of a venn diagram has no explicit targets. */
-function isImplicitText(node: Node): boolean {
-  return (node as Node & { targets?: unknown }).targets === null
-}
-
 /**
  * The words of a use case diagram that its lexer reads as a unit of its own,
  * written in these cases: a name of the same letters is read as the unit.
@@ -971,11 +966,6 @@ function shapeText(text: string): string | undefined {
  */
 function dashFollows(_before: string, after: string): boolean {
   return after.startsWith("-")
-}
-
-/** Whether a plot of an XY chart is a line. */
-function isLine(node: Node): boolean {
-  return (node as Node & { kind?: string }).kind === "line"
 }
 
 /** Whether a link of a Wardley map has an arrow between its names. */
@@ -1412,15 +1402,12 @@ const quoteRules: Readonly<
     sets: bare(vennName),
   },
   VennTextStatement: {
-    id: bare(vennName, { when: isImplicitText }),
-    label: quoted(vennLabel, {
-      when: isImplicitText,
-      wrapped: ["[", "]"],
-      standsAlone: true,
-    }),
+    targets: bare(vennName),
+    id: bare(vennName),
+    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
   },
   XychartBand: { categories: bare(xychartCategory) },
-  XychartPlotStatement: { title: quoted(xychartText, { when: isLine }) },
+  XychartPlotStatement: { title: quoted(xychartText) },
   XychartTitleStatement: { value: quoted(xychartText) },
   XychartXAxisStatement: { title: quoted(xychartText) },
   XychartYAxisStatement: { title: quoted(xychartText) },

@@ -287,6 +287,45 @@ function isClassOfLeafNumber(name: string, suffix: "" | "x"): boolean {
   return true
 }
 
+const stateWhiteSpaceBySource = new WeakMap<Source, boolean>()
+
+/**
+ * Whether a `classDef` or a `style` statement of a state diagram names
+ * `white-space` or `white-space-collapse` in one of its styles. Which states it
+ * reaches is not read: mermaid.js gives the elements of a state classes of its
+ * own, which a `classDef` can name (docs/state.md, Aliases).
+ */
+export function declaresWhiteSpaceInStateStyles(source: Source): boolean {
+  let found = stateWhiteSpaceBySource.get(source)
+  if (found === undefined) {
+    let declares = false
+    traverseNodes(source.root, {
+      enterNode(node) {
+        if (
+          node.type === "StateClassDefStatement" ||
+          node.type === "StateStyleStatement"
+        ) {
+          declares ||=
+            namesPropertyInAttributeOf(source, node.styles) ||
+            declaresInOneRule(
+              readAsRule(source, node.styles, {
+                trims: false,
+                dropsFirstSemicolon: false,
+                compilesOneSheet: false,
+              }),
+            )
+        }
+      },
+      leaveNode() {
+        // The statements are read on the way down.
+      },
+    })
+    found = declares
+    stateWhiteSpaceBySource.set(source, found)
+  }
+  return found
+}
+
 /** Records that the statements give the class to the id. */
 function giveClass(facts: StyleFacts, id: string, name: string): void {
   const names = facts.classesById.get(id) ?? new Set<string>()

@@ -1,6 +1,7 @@
 import type {
   Identifier,
   Node,
+  Range,
   StateAliasDefinitionStatement,
   StateCompositeStatement,
   StateLiteral,
@@ -27,6 +28,7 @@ import {
   lineStartOf,
   printedEndOf,
   spansKeptBreaks,
+  isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -73,9 +75,12 @@ import {
   findEndOfStylesBefore,
   printStylesTail,
   styleUnitsCanCompact,
+  trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription, readStyles } from "./style-text.ts"
+import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
+import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -463,11 +468,7 @@ export function layoutStateStatement(
     ),
     kept,
   )
-  replaceInAtoms(
-    source,
-    atoms,
-    secondDescriptionEndEdits(source, statement, end),
-  )
+  replaceInAtoms(source, atoms, secondDescriptionEdits(source, statement, end))
   if (
     printedStyled !== undefined &&
     !spansKeptBreaks(source, keptBreaks, start, readEnd)
@@ -730,15 +731,16 @@ function findSecondDescriptionStretches(
 }
 
 /**
- * The edits that print the end of the second description of an alias
- * definition without a body, unless the text is whitespace only or holds a `;`
- * outside its directives: the whitespace at the end of the line is part of
- * what mermaid.js reads and draws the same without it, and so is the
- * whitespace around the directives there (docs/compatibility.md, Texts after a
- * keyword that are drawn the same). A `;` there is read by the line rule,
- * which the end of the line decides.
+ * The edits that print the second description of an alias definition without a
+ * body one space after its `:` and without the whitespace at the end of its
+ * line, around the directives at both places too: that whitespace is part of
+ * what mermaid.js reads and draws the same without it (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same). Nothing changes in a text of
+ * whitespace only, in one that holds a `;` outside its directives, which the
+ * line rule reads and the end of the line decides, or where a declared
+ * `white-space` draws the blanks.
  */
-function secondDescriptionEndEdits(
+function secondDescriptionEdits(
   source: Source,
   statement: StateStatement,
   end: number,
@@ -760,11 +762,58 @@ function secondDescriptionEndEdits(
   }
   if (
     contentEnd === colon.range[1] ||
-    indexOutsideDirectives(source, ";", colon.range[0]) < contentEnd
+    indexOutsideDirectives(source, ";", colon.range[0]) < contentEnd ||
+    isReachedByWhiteSpace(source, colon.range[1], end) ||
+    declaresWhiteSpaceInStateStyles(source)
   ) {
     return []
   }
-  return collectTextEndEdits(source, colon.range[1], end, "kept")
+  return [
+    ...secondDescriptionStartEdits(source, [colon.range[1], end]),
+    ...collectTextEndEdits(source, colon.range[1], end, "kept"),
+  ]
+}
+
+/**
+ * The edits that print one space between the `:` and the second description at
+ * `range`, and around the directives that start it. A text of directives only,
+ * one that starts with another whitespace character, one that starts with a
+ * `:`, and one that touches the `:` where a space would change what the line
+ * rule of mermaid.js reads (see `isInsideStyleRuleStretch`) keep what is written
+ * after the `:`.
+ */
+function secondDescriptionStartEdits(source: Source, range: Range): TextEdit[] {
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  const first = source.text.charAt(textStart.start)
+  if (
+    textStart.start >= range[1] ||
+    first === ":" ||
+    isWhitespace(first) ||
+    (textRead(source, range[0], textStart.start) === "" &&
+      isInsideStyleRuleStretch(source, range[0], textStart.start))
+  ) {
+    return []
+  }
+  return textStart.skipsDirective
+    ? trimmedTextDirectiveEdits(source, range)
+    : [{ range: [range[0], textStart.start], replacement: " " }]
+}
+
+/**
+ * The replacements of `secondDescriptionEdits` for a line that is printed as
+ * written because it holds U+2028 or U+2029 (docs/state.md, Line separators).
+ */
+export function findStateLineReplacements(
+  source: Source,
+  statement: StateStatement,
+): { range: Range; text: string }[] {
+  if (statement.type !== "StateAliasDefinitionStatement") return []
+  const [start, end] = statement.range
+  const line = source.text.slice(start, lineEndOf(source, start))
+  if (!line.includes("\u2028") && !line.includes("\u2029")) return []
+  return secondDescriptionEdits(source, statement, end)
+    .map(({ range, replacement }) => ({ range, text: replacement }))
+    .sort((a, b) => a.range[0] - b.range[0])
 }
 
 /**
@@ -954,14 +1003,22 @@ function printNoteColonAndText(
   const spaceFirst = isSpaceOrTab(text[0] ?? "") && text[1] === ":"
   if (
     (!colonFirst && !spaceFirst) ||
-    text.includes("%%") ||
+    // mermaid.js trims the text of every whitespace character, and rule 1
+    // covers only spaces and tabs, so a text with another one, or with a
+    // control character, stays as written.
     [...text].some(
-      (character) => character > "~" || (character < " " && character !== "\t"),
+      (character) =>
+        character !== " " &&
+        character !== "\t" &&
+        (character.trim() === "" ||
+          character < " " ||
+          (character >= "\u007F" && character <= "\u009F")),
     )
   )
     return undefined
-  const body = text.slice(2).trim()
-  return body === "" ? undefined : ` : ${body}`
+  // Without text the space after the `:` stays: mermaid.js rejects the line
+  // without it.
+  return ` : ${text.slice(2).trim()}`
 }
 
 /**
