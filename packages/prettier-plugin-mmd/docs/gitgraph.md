@@ -812,7 +812,9 @@ Align ordinary standalone comments one body step down, or at column one before
 the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments stay on the same line. A comment that
-touches stays touching.
+touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks and content. The
@@ -836,6 +838,13 @@ gitgraph/comments/comment-in-values] [corpus fixture: gitgraph/comment-string]
 [corpus fixture: gitgraph/comment-between-mark-characters] [corpus fixture:
 gitgraph/comment-native-ls-content]
 
+On an `accTitle:` or an `accDescr:` line, a comment that touches the text stays
+touching: 10.9.8 reads the line to its end, so a space before the `%%` would be
+a part of the text that it draws (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 Input (escaped):
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`.
 
@@ -845,7 +854,7 @@ Output
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```

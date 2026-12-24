@@ -846,7 +846,9 @@ gitGraph
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -872,6 +874,15 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [corpus fixture: gitgraph/comment-between-mark-characters]
 [corpus fixture: gitgraph/comment-native-ls-content]
 
+`accTitle:` と `accDescr:` の行のテキストに接するコメントは、
+接したままにします。
+10.9.8 が行の終わりまでを読むので、`%%` の前の空白は、
+その版が描くテキストの一部になるためです（詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照）。
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`
 
@@ -881,7 +892,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```

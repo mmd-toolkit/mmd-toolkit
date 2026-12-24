@@ -1852,8 +1852,10 @@ written, as Prettier prints `//    spaced   text` as written.
 [fixture: comments/kept] [fixture: comments/text-kept] [fixture:
 comments/before-closing-brace]
 
-A comment after a statement stays on its line. A comment that touches a
-statement stays touching.
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -1891,7 +1893,7 @@ Output
 stateDiagram-v2
   %% a comment line
   A --> B %% after a transition
-  A --> C%%touching
+  A --> C %%touching
   # a hash comment
   state D {
     %% in a body
@@ -2927,6 +2929,21 @@ that counts (see
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-A comment that touches a statement stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
+
+A comment stays touching where it touches a state declared by its name alone, a
+state named with `as`, a transition that ends with `;`, a transition in the
+braces of a composite state that does not end at `[*]`, or a `click`: a version
+that counts reads the `%%` as a part of the statement (10.9.8 and 11.7.0 draw no
+state `T` for `T%% c`, and draw a state `c` for `A --> B;%% c` and a state `B%%`
+for `A --> B%% c` in the braces), so a space before it would change what that
+version draws (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: comments/touching-after-state-kept] [fixture:
+comments/touching-after-transition-kept] [fixture:
+comments/touching-in-composite-kept]
 
 [fixture: comments/mark-run-one-space]
