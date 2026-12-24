@@ -393,6 +393,12 @@ export interface StyleListUse {
    */
   readonly trimsEnd?: boolean
   /**
+   * Whether the spaces and tabs before the first style are left out: set where
+   * they are text of that style and the figure is drawn the same without them.
+   * `keepsSpaceBeforeFill` and `isLinkStyle` hold for them too.
+   */
+  readonly trimsStart?: boolean
+  /**
    * mermaid.js puts the styles of the statement in the style sheet of the
    * figure, where a style whose first `:` ends the selector of a rule is a
    * rule, and the text before the `{` is its selector: the `classDef` of a
@@ -559,7 +565,9 @@ function keepsLabelStyleGap(
  *
  * Where `collapsesWordGaps` is set, a run of spaces and tabs between the words
  * of a style is printed as one space, whether the style has a `:` or not
- * (`addWordGapEdits`). Where `trimsEnd` is set, the whitespace after the last
+ * (`addWordGapEdits`). Where `trimsStart` is set, the spaces and tabs before
+ * the first style are left out, except where mermaid.js reads them
+ * (`readsSpaceBefore`). Where `trimsEnd` is set, the whitespace after the last
  * style is left out.
  *
  * Where `escapesComma` is set, a `,` after a backslash is part of a style, and
@@ -589,6 +597,7 @@ export function normalizeStyleList(
     collapsesWordGaps = false,
     joinsFormFeeds = false,
     keepsParenthesisPadding = false,
+    trimsStart = false,
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
@@ -673,6 +682,13 @@ export function normalizeStyleList(
         )
       }
     }
+    if (
+      trimsStart &&
+      previousEnd === -1 &&
+      !readsSpaceBefore(source, core[0], { keepsSpaceBeforeFill, isLinkStyle })
+    ) {
+      edits.push({ range: [start, core[0]], replacement: "" })
+    }
     if (trimsEnd && comma === to && core[1] < comma) {
       // A directive right after the whitespace keeps whether whitespace stands
       // before it, a run becoming one space, as at the end of any line.
@@ -694,8 +710,10 @@ export function normalizeStyleList(
       } else {
         const touchesWord =
           core[0] === start &&
-          ((keepsSpaceBeforeFill && source.text.startsWith("fill", core[0])) ||
-            (isLinkStyle && source.text.startsWith("stroke:", core[0])) ||
+          (readsSpaceBefore(source, core[0], {
+            keepsSpaceBeforeFill,
+            isLinkStyle,
+          }) ||
             labelStyleNames.some((name) =>
               source.text.startsWith(`${name}:`, core[0]),
             ))
@@ -720,6 +738,27 @@ export function normalizeStyleList(
           : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
       ),
     ),
+  )
+}
+
+/**
+ * Whether mermaid.js draws another figure with whitespace before the style that
+ * starts at `offset` than without it: before a `fill` where
+ * `keepsSpaceBeforeFill` is set, and before a `stroke:` of a link style
+ * (docs/flowchart.md, Whitespace between tokens; docs/agentflow.md, Single
+ * space gaps).
+ */
+export function readsSpaceBefore(
+  source: Source,
+  offset: number,
+  {
+    keepsSpaceBeforeFill,
+    isLinkStyle,
+  }: { keepsSpaceBeforeFill: boolean; isLinkStyle: boolean },
+): boolean {
+  return (
+    (keepsSpaceBeforeFill && source.text.startsWith("fill", offset)) ||
+    (isLinkStyle && source.text.startsWith("stroke:", offset))
   )
 }
 
