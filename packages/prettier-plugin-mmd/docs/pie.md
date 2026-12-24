@@ -773,7 +773,7 @@ Output
 
 ```mmd
 pie
-  "Hidden":%%{}%%
+  "Hidden": %%{}%%
 7
 ```
 
@@ -1138,11 +1138,11 @@ Prettier does for YAML anywhere
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented, HTML-hazard and delimiter-producing bodies as written. YAML
-uses at least one indentation character at tabWidth zero. Preserving hidden
-preheader text is shared by diagram types whose specified lexical rules retain
-these hidden forms before the header; pie is the first printer to apply it. Keep
-the prefix, laid out as
+malformed, HTML-hazard and delimiter-producing bodies as written. YAML uses at
+least one indentation character at tabWidth zero. Preserving hidden preheader
+text is shared by diagram types whose specified lexical rules retain these
+hidden forms before the header; pie is the first printer to apply it. Keep the
+prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, second-scan forms,
 bare-line trivia and fence order: removing or moving that prefix can promote

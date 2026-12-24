@@ -4393,17 +4393,36 @@ mermaid.js の行の規則が空白を読む可能性のある隙間では、
 
 [fixture: directives/in-line-rule-stretch]
 
-印字する行の初めや終わりのディレクティブは、
-隣の単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。
-反対側には単位がなく、隙間に固有の規則は要らないからです。
-空白とタブの連続を空白 1 つにするのは、
+印字する行の終わりのディレクティブは、前の単位に接している場合も、
+前に空白 1 つを置きます。
+`A --> B%%{x}%%` は `A --> B %%{x}%%` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+Prettier は、行の中で何かの後ろに続くブロックコメントの前に、
+空白を 1 つ置くからです（`x = 1;/* c */` は `x = 1; /* c */` と印字されます）。
+行の終わりで `;` に接するディレクティブは、接したままにします。
+mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を描く所でも、
+題のない subgraph の id の後ろのように、接したままにします。
+詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照してください。
+
+[fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-swimlane-touching-spaced]
+[fixture: directives/line-end-semicolon-touching-kept]
+[fixture: directives/line-end-subgraph-touching-kept]
+
+印字する行の初めのディレクティブは、
+後ろの単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。
+前には単位がなく、隙間に固有の規則は要らないからです。
+空白とタブの連続は、行のどちらの端でも空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の中の何かの後ろのコメントの前に空白を 1 つ置き（`x = a;   /*c*/` は
 `x = a; /*c*/` と印字されます）、
 ブロックコメントどうしの間にも 1 つ置く（`x = a   /*c*/   /*d*/` は
 `x = a; /*c*/ /*d*/` と印字されます）ためです。
 そのためディレクティブの隣の単位は、別のディレクティブでもかまいません。
-`A   %%{x}%%   %%{y}%%` は `A %%{x}%% %%{y}%%` と印字します。
+`A   %%{x}%%   %%{y}%%` は `A %%{x}%% %%{y}%%` と印字し、
+互いに接するディレクティブは接したままにします。
 U+2028 か U+2029 を含む連なりも、単位の隣でも別のディレクティブの隣でも、
 空白 1 つにします。
 Db も描画も同じです。
@@ -4931,7 +4950,7 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるもので、
 独立した行に置いたブロックの後では subgraph の文になります。
 `subgraph "S"accDescr {};%%{x}%%` は、`subgraph S` と、
-次の行の `accDescr {}%%{x}%%` になります。
+次の行の `accDescr {} %%{x}%%` になります。
 行の規則がその `;` を無視するときは、
 `end` が独立した行に移ると `;` が行の末尾になるので、
 `;` は行を保つ理由にもなりません。
@@ -5594,10 +5613,9 @@ frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
 frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
 frontmatter-yaml/padded-delimiters-before-kept-text]
 
-Prettier が YAML として読めないときと、`---` の行が字下げされているときは、
-YAML を書かれたまま残します。
-`---` の行の字下げは残すので、
-字下げされた `---` の行の間で本文だけが 1 桁目にあると、崩れて見えるからです。
+`---` の行の字下げは印字しません（詳しくは
+[フロントマター](./compatibility.ja.md#フロントマター)を参照してください）。
+Prettier が YAML として読めないときは、YAML を書かれたまま残します。
 整形した YAML の行に `---` の行があって、
 フロントマターを途中で終わらせるときも、書かれたまま残します。
 Prettier は、
@@ -5733,7 +5751,7 @@ flowchart LR
 ```
 
 入力
-([frontmatter-yaml/indented-delimiters-kept-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-input.mmd)):
+([frontmatter-yaml/indented-delimiters-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-input.mmd)):
 
 ```mmd
   ---
@@ -5745,13 +5763,13 @@ A
 ```
 
 出力
-([frontmatter-yaml/indented-delimiters-kept-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-output.mmd)):
+([frontmatter-yaml/indented-delimiters-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-output.mmd)):
 
 ```mmd
+---
+title: |
   ---
-  title: |
-      ---
-  ---
+---
 flowchart LR
   A
 ```

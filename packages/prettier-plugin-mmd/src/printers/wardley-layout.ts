@@ -120,7 +120,7 @@ export function layoutWardleyStatement(
           layout.atoms,
           grammaticalSemicolonsOf(source),
         )
-  return protectHiddenGaps({ ...layout, atoms }, hidden)
+  return protectHiddenGaps(source, { ...layout, atoms }, hidden)
 }
 
 /**
@@ -230,6 +230,7 @@ function layoutPipeline(
   const hidden = [...statement.textBeforeParent, ...statement.textBeforeBody]
   return {
     header: protectHiddenGaps(
+      source,
       {
         ...header,
         atoms: protectSemicolonPrefixes(
@@ -244,6 +245,7 @@ function layoutPipeline(
     ),
     body: [...statement.textAfterOpen, ...statement.body],
     closing: protectHiddenGaps(
+      source,
       {
         ...keptAsWritten(close.range[0], close.range[1]),
         atoms: [
