@@ -19,6 +19,7 @@ import {
   isAtLineEnd,
   isCssWhitespace,
   isSeparatorGapReadAsSpaces,
+  isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -197,7 +198,8 @@ export function findLinesWithOwnSemicolons(
     [0, source.text.length],
     (offset) =>
       isLastOnItsLine(source, offset) ||
-      isDroppedBeforeSeparator(source, offset),
+      isDroppedBeforeSeparator(source, offset) ||
+      isDroppedSemicolon(source, offset, ignored),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
   )
@@ -1114,6 +1116,25 @@ function findSeparatorBeforeCommentTerminator(
 }
 
 /**
+ * Whether only hidden text, closed directives or a `%%` comment, follows the
+ * ignored `;` at `offset`, the only `;` of its line, which ends a `classDef` or
+ * `style` statement: without it mermaid.js reads the same text (common.md, The
+ * `style` and `classDef` lines). Not in an ER diagram, where the style goes on
+ * over the next line without the `;` (docs/er.md).
+ */
+function precedesOnlyHiddenText(source: Source, offset: number): boolean {
+  const start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const rest = source.text.slice(offset + 1, end).trim()
+  return (
+    source.root.body.type !== "ErDiagram" &&
+    rest.startsWith("%%") &&
+    source.text.slice(start, end).split(";").length === 2 &&
+    endsStyleStatement(source, offset)
+  )
+}
+
+/**
  * Keep the style terminator when removing it would change what mermaid.js
  * reads after a removed comment line (see
  * `findSeparatorBeforeCommentTerminator`), with the characters before it kept
@@ -1190,8 +1211,8 @@ function findSeparatorBeforeTerminator(source: Source, offset: number): number {
  * written where dropping the character could change what mermaid.js reads: the
  * style takes text after the line feed (a comment line with a statement after
  * it, or whitespace between the character and the line feed, joins the next
- * line to the style), and where a comment or a directive follows the character
- * on its line, since the SVG that mermaid.js draws holds the character there.
+ * line to the style), and where a directive, or a comment other than one that
+ * `leavesNoTextOfTheStyleAfter` names, follows the character on its line.
  * Other whitespace, such as a no-break space, is text of the style, and so is a
  * `;` that the style holds: the line rule may read it (docs/er.md, Semicolons
  * at the end of a style statement).
@@ -1212,19 +1233,84 @@ export function findSeparatorEndingStyle(
 }
 
 /**
- * Whether what stands from `end` to the end of the line at `lineEnd` leaves no
- * text of the style: whitespace only. A comment or a directive after the
- * character stays where it is written, with the character: mermaid.js keeps
- * the character in the text of the style, and the style attribute of the
- * figure holds it, which no whitespace of CSS is (docs/er.md, Semicolons at the
- * end of a style statement).
+ * Whether the character can be dropped from a style that text follows on its
+ * line, from `end` to the end of the line at `lineEnd`: whitespace only, or one
+ * character followed by a comment that only comment lines and blank lines
+ * follow, in a statement that names no entity with attributes. Any other
+ * comment or a directive stays where it is written, with the character:
+ * mermaid.js keeps the character in the text of the style, and the style
+ * attribute of the figure can hold it (docs/er.md, Semicolons at the end of a
+ * style statement).
  */
 function leavesNoTextOfTheStyleAfter(
   source: Source,
   end: number,
   lineEnd: number,
 ): boolean {
-  return source.text.slice(end, lineEnd).trim() === ""
+  if (source.text.slice(end, lineEnd).trim() === "") return true
+  return (
+    source.joiningRegions.some(
+      (region) =>
+        !region.hasTextAfter &&
+        end <= region.comment.range[0] &&
+        source.text.slice(end, region.comment.range[0]).trim() === "" &&
+        holdsOneSeparator(source, end, region.comment.range[0]),
+    ) &&
+    !findStylesOfEntitiesWithAttributes(source).some(
+      ([from, to]) => from < end && end <= to,
+    )
+  )
+}
+
+/**
+ * Whether one U+2028 or U+2029, not two, stands in the whitespace that runs
+ * from before `end` to the comment at `comment`.
+ */
+function holdsOneSeparator(
+  source: Source,
+  end: number,
+  comment: number,
+): boolean {
+  const first = findSeparatorRunStart(source, 0, end)
+  if (first < 0) return false
+  const run = source.text.slice(first, comment)
+  const rest = run.slice(1)
+  return !rest.includes("\u2028") && !rest.includes("\u2029")
+}
+
+/** The ranges of `findStylesOfEntitiesWithAttributes` of each source. */
+const stylesOfAttributesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The ranges of the `style` statements of an ER diagram that name an entity
+ * with attributes. mermaid.js holds a U+2028 or U+2029 that ends such a style
+ * in the style of the groups around the box of the entity, also where the text
+ * ends after it, so the character changes what the SVG holds (docs/er.md,
+ * Semicolons at the end of a style statement).
+ */
+function findStylesOfEntitiesWithAttributes(source: Source): readonly Range[] {
+  const cached = stylesOfAttributesBySource.get(source)
+  if (cached !== undefined) return cached
+  const names = new Set<string>()
+  for (const node of nodesOf(source)) {
+    if (
+      node.type === "ErEntityStatement" &&
+      node.attributes?.some((item) => item.type === "ErAttribute") === true
+    ) {
+      names.add(
+        node.name.type === "ErIdentifier" ? node.name.name : node.name.value,
+      )
+    }
+  }
+  const ranges = nodesOf(source)
+    .filter(
+      (node) =>
+        node.type === "ErStyleStatement" &&
+        node.entities.some((entity) => names.has(entity.name)),
+    )
+    .map((node) => node.range)
+  stylesOfAttributesBySource.set(source, ranges)
+  return ranges
 }
 
 /**
@@ -1290,7 +1376,8 @@ export function isDroppedSemicolon(
   if (
     !(
       isLastOnItsLine(source, offset) ||
-      isDroppedBeforeSeparator(source, offset)
+      isDroppedBeforeSeparator(source, offset) ||
+      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
@@ -1302,10 +1389,52 @@ export function isDroppedSemicolon(
   if (ignored.has(offset)) {
     return (
       kind === "separators" ||
-      (kind === "text" && endsStyleStatement(source, offset))
+      (kind === "text" &&
+        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+const accDescrBlocks = new WeakMap<Source, readonly Node[]>()
+
+/** The `accDescr` blocks, found once per source. */
+function accDescrBlocksOf(source: Source): readonly Node[] {
+  let blocks = accDescrBlocks.get(source)
+  if (blocks === undefined) {
+    blocks = nodesOf(source).filter((node) =>
+      node.type.endsWith("AccDescrBlockStatement"),
+    )
+    accDescrBlocks.set(source, blocks)
+  }
+  return blocks
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
+ * token of its line and follows the `}` or the `end` that closes a block, so
+ * that dropping it makes the line rule ignore no other `;` (docs/state.md,
+ * Composite states; docs/er.md, Statements one per line). The `}` of an
+ * `accDescr` block closes no block: the `;` after it stays.
+ */
+function closesBlock(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  const semicolons = findTokensBetween(
+    source,
+    line,
+    lineEndOf(source, offset),
+  ).filter((token) => token.value.includes(";"))
+  if (semicolons.length !== 1) return false
+  const closer = findTokenEndingBefore(source, offset)
+  return (
+    closer !== undefined &&
+    !accDescrBlocksOf(source).some(
+      ({ range }) => range[0] < closer.range[0] && closer.range[1] <= range[1],
+    ) &&
+    closer.range[0] >= line &&
+    ((closer.type === "Punctuator" && closer.value === "}") ||
+      (closer.type === "Keyword" && closer.value.toLowerCase() === "end"))
+  )
 }
 
 /**
@@ -2973,6 +3102,144 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to` leaves which direction line a state diagram reads (the specification's
+ * state.md, The direction line), though a `direction` follows the gap. Either
+ * the gap stands before or in the text after the value of a direction line, and
+ * no value that the lexer tries before that value follows the gap, nor, where
+ * the gap ends at the text, the same value right before another U+2028 or U+2029
+ * (`repeatsDirectionBeforeSeparator`); or it stands before the quoted name of a
+ * `state` statement that only spaces, tabs, and directives precede on its line
+ * in the body of a composite state, where the lexer reads `state` first.
+ */
+export function keepsDirectionReading(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (source.root.body.type !== "StateDiagram") return false
+  const values = directionLineRules.get("StateDiagram")!.values
+  const nodes = nodesOf(source)
+  for (const node of nodes) {
+    if (node.range[0] > from || node.range[1] < to) continue
+    if (node.type === "StateDirectionStatement") {
+      const statement = node
+      return (
+        statement.textAfter !== null &&
+        to >= statement.textAfter.range[0] &&
+        (statement.textBefore?.range[1] ?? node.range[0]) <= from &&
+        !holdsDirectionWithValue(source, to, {
+          values: values.slice(0, values.indexOf(statement.direction)),
+          ignoresCase: true,
+          readBeforeMarks: true,
+        }) &&
+        !(
+          to === statement.textAfter.range[0] &&
+          repeatsDirectionBeforeSeparator(source, to, statement.direction)
+        )
+      )
+    }
+    if (node.type === "StateAliasDefinitionStatement") {
+      const statement = node
+      return (
+        statement.description.range[0] === to &&
+        standsFirstOnLine(source, node.range[0]) &&
+        nodes.some(
+          (outer) =>
+            outer.type === "StateCompositeStatement" &&
+            outer.range[0] < node.range[0] &&
+            outer.range[1] >= node.range[1],
+        )
+      )
+    }
+  }
+  return false
+}
+
+/**
+ * Whether only spaces, tabs, and directives lie between the line feed before
+ * `offset`, or the start of the text, and `offset`. A U+2028 or U+2029 does not
+ * end the line here: a direction line takes the statements before it with it.
+ */
+function standsFirstOnLine(source: Source, offset: number): boolean {
+  let position = offset
+  while (position > 0) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      position = directive.range[0]
+      continue
+    }
+    const character = source.text[position - 1]
+    if (character === "\n" && !source.removedLineFeeds.has(position - 1))
+      return true
+    if (!isSpaceOrTab(character)) return false
+    position--
+  }
+  return true
+}
+
+/**
+ * Whether the last `direction` with `value` that starts between `offset` and the
+ * next U+2028 or U+2029 has such a character right after its value, whitespace
+ * that ends no line and directives aside. With a space before `offset`, the
+ * direction line takes that keyword, and a second formatting would print the
+ * character after its value as a space as well.
+ */
+function repeatsDirectionBeforeSeparator(
+  source: Source,
+  offset: number,
+  value: string,
+): boolean {
+  const [segment] = readSegments(source, offset, lineEndOf(source, offset))
+  if (segment === undefined) return false
+  const read = toAsciiLowerCase(segment.text)
+  const rule = {
+    values: [value],
+    ignoresCase: true,
+    readBeforeMarks: true,
+  }
+  let at = read.lastIndexOf("direction")
+  while (at !== -1) {
+    const after = segment.offsets[at + "direction".length - 1] + 1
+    let end = findDirectionValueEnd(source, after, rule)
+    if (end !== undefined) {
+      end = skipRemoved(source, end)
+      while (isInlineWhitespace(source.text[end]))
+        end = skipRemoved(source, end + 1)
+      return isLineSeparator(source.text[end])
+    }
+    at = at === 0 ? -1 : read.lastIndexOf("direction", at - 1)
+  }
+  return false
+}
+
+/**
+ * Whether a `direction` with a value of `rule` follows `offset` on its line,
+ * also past a U+2028 or U+2029.
+ */
+function holdsDirectionWithValue(
+  source: Source,
+  offset: number,
+  rule: DirectionLineRule,
+): boolean {
+  return readSegments(source, offset, lineEndOf(source, offset)).some(
+    ({ text, offsets }) => {
+      const read = toAsciiLowerCase(text)
+      for (
+        let at = read.indexOf("direction");
+        at !== -1;
+        at = read.indexOf("direction", at + 1)
+      ) {
+        const after = offsets[at + "direction".length - 1] + 1
+        if (findDirectionValueEnd(source, after, rule) !== undefined)
+          return true
+      }
+      return false
+    },
+  )
+}
+
+/**
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
@@ -3006,7 +3273,7 @@ function findDirectionStretches(
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
       const after = offsets[from + "direction".length - 1] + 1
-      if (holdsDirectionValueAfter(source, after, rule)) {
+      if (findDirectionValueEnd(source, after, rule) !== undefined) {
         stretches.push([offsets[0], offsets[from]])
         break
       }
@@ -3017,35 +3284,36 @@ function findDirectionStretches(
 }
 
 /**
- * Whether the text that follows `offset`, the end of a `direction` that the
- * lexer reads, starts with whitespace (line feeds included, and the comment
- * lines and directives that the lexer does not read stand in it) and then one
- * of the direction values of the rule, not necessarily ending at a word
- * boundary.
+ * Where the direction value ends, when the text that follows `offset`, the end
+ * of a `direction` that the lexer reads, starts with whitespace (line feeds
+ * included, and the comment lines and directives that the lexer does not read
+ * stand in it) and then one of the direction values of the rule, not necessarily
+ * ending at a word boundary.
  */
-function holdsDirectionValueAfter(
+function findDirectionValueEnd(
   source: Source,
   offset: number,
   rule: DirectionLineRule,
-): boolean {
+): number | undefined {
   let position = skipRemoved(source, offset)
   let separated = false
   while (position < source.text.length && isWhitespace(source.text[position])) {
     separated = true
     position = skipRemoved(source, position + 1)
   }
-  if (!separated) return false
+  if (!separated) return undefined
   const second = skipRemoved(source, position + 1)
   const value = textRead(
     source,
     position,
     Math.min(second + 1, source.text.length),
   )
-  return rule.values.some((candidate) =>
+  const holds = rule.values.some((candidate) =>
     rule.ignoresCase
       ? toAsciiLowerCase(value) === toAsciiLowerCase(candidate)
       : value === candidate,
   )
+  return holds ? second + 1 : undefined
 }
 
 /** What `separatorsDecideLineRule` found for each line, of each source. */
@@ -3108,8 +3376,9 @@ export function printsSeparatorGapAsSpaces(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
-    !(startsMark(printedFirst)
+    (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
-      : directionStretchesOf(source, to).length > 0)
+      : directionStretchesOf(source, to).length > 0) ||
+      keepsDirectionReading(source, from, to))
   )
 }

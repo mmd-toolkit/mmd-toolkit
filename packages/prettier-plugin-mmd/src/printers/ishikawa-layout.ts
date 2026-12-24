@@ -181,38 +181,39 @@ export function layoutIshikawaLine(
 }
 
 /**
- * Whether the whitespace written before the nodes shows the tree by nesting
- * alone: each node is deeper than the nearest node before it that is less
- * deep, and so on up to the root, with a root on the line of the header
- * standing before any column. A version that counts reads a node that is not
- * deeper than the node before it, or deeper by less than the nodes in
- * between, as other than the specification does (a node that clamps to the
- * root, or a root deeper than its causes), so the printer keeps the written
- * indentation then (docs/ishikawa.md, Indentation; docs/compatibility.md,
- * Forms kept for versions of mermaid.js that count). A node that follows a
- * comment-ending separator on its line is left to the ordinary rules: the
- * separator is a whitespace character in the count of one reading and not in
- * the other. A root that follows one leaves the whole diagram to them, because
- * no version that counts draws such a diagram.
+ * Whether 11.13.0, the one version that counts that takes the levels from the
+ * column of the root, reads the tree of the specification from the whitespace
+ * written before the nodes: a node stands as many columns deep as it is right
+ * of the root, one at least, under the nearest node before it that is less
+ * deep. A root on the line of the header has the whitespace between the header
+ * and its text as its column. Where the version reads another tree, printing
+ * the nodes by depth would change what it draws, so the printer keeps the
+ * written indentation then (docs/ishikawa.md, Indentation;
+ * docs/compatibility.md, Forms kept for versions of mermaid.js that count). A
+ * node that follows a comment-ending separator on its line is left to the
+ * ordinary rules: the separator is a whitespace character in the count of one
+ * reading and not in the other. A root that follows one leaves the whole
+ * diagram to them, because no version that counts draws such a diagram.
  */
 export function indentationShowsTree(lines: readonly IshikawaLine[]): boolean {
   // Every version that counts rejects a root that follows a comment-ending
   // separator, so the indentation of such a diagram decides no drawing.
   if (lines.some((line) => line.depth === 1 && line.separatorWidth !== 0))
     return true
-  const columns: number[] = []
-  for (const line of lines) {
-    const { column } = line
-    while (columns.length > 0 && columns[columns.length - 1] >= column) {
-      columns.pop()
+  const [root, ...nodes] = lines
+  const levels = [0]
+  for (const line of nodes) {
+    const level = Math.max(line.column - root.column, 1)
+    while (levels.length > 1 && levels[levels.length - 1] >= level) {
+      levels.pop()
     }
     if (line.separatorWidth !== 0) {
       // Left to the ordinary rules: it stands at its depth for the lines
       // after it, and decides nothing about the lines before it.
-      columns.length = Math.min(columns.length, line.depth - 1)
-      while (columns.length < line.depth - 1) columns.push(columns.at(-1) ?? -1)
-    } else if (columns.length + 1 !== line.depth) return false
-    columns.push(column)
+      levels.length = Math.min(levels.length, line.depth - 1)
+      while (levels.length < line.depth - 1) levels.push(levels.at(-1) ?? 0)
+    } else if (levels.length + 1 !== line.depth) return false
+    levels.push(level)
   }
   return true
 }

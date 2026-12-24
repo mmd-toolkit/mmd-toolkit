@@ -950,7 +950,7 @@ function toRun(
   let firstPrinted: Part | undefined, printed: Part | undefined
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
-    const space =
+    const space: boolean =
       spacePending || part.spaceBefore || isTouchingComment(source, part.item)
     const beforeComment =
       dropsSeparatorsBeforeComments &&
@@ -960,10 +960,19 @@ function toRun(
         .every((following) => following.item.type === "Comment")
     if (
       part.separates &&
-      (!(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment) ||
-        isDroppedBeforeSeparator(source, part.item.range[0]))
+      !(
+        keepsSeparatorsBeforeItems &&
+        index < lastItem &&
+        !beforeComment &&
+        // mermaid.js reads the text without a `;` that the line rule ignores.
+        part.item.type !== "IgnoredSemicolon" &&
+        !isDroppedBeforeSeparator(source, part.item.range[0])
+      )
     ) {
-      spacePending = true
+      // A dropped `;` that the line rule ignores is no whitespace: what touches
+      // it, as a directive does, stays touching.
+      if (part.item.type === "IgnoredSemicolon") spacePending = space
+      else spacePending = true
       continue
     }
     if (printed === undefined) spaceBefore = space

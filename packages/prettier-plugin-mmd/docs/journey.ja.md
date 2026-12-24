@@ -418,11 +418,10 @@ holds a line break or a semicolon] [fixture: task-data/column-tab-in-name-kept]
 [fixture: task-data/keywords-inside]
 
 score と人は、コロンの後でも `,` の後でも、空白 1 つの後に置き、
-コロンと `,` は前の値に接します。
+コロンと `,` は、前に score や人があれば、それに接します。
 Prettier は、`,` の前に空白を置かず、後ろに空白 1 つを置きます。
 人の名前の間の `,` も、空白とタブについて同じに印字する形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-空白は値の前にだけ置きます。
 スコアの後のコロンは、前に空白を置きません。
 mermaid.js の文書の例で、コロンの後に空白を置いて書かれたコロン 10 件のうち、
 前に空白を置くものはありません（手順 3 です）。
@@ -433,12 +432,17 @@ mermaid.js の文書の例で、コロンの後に空白を置いて書かれた
 
 [fixture: task-data/colon-spacing] [fixture: task-data/people-comma-spacing]
 
-空の score や空の人は何も印字しないので、その前に空白を置きません。
-`A: : Me` は `A:: Me` に、`A: 3: a, ,b` は `A: 3: a,, b` になります。
+空の score や空の人は何も印字せず、
+その前後のコロンや `,` の間には空白 1 つを置きます。
+Prettier は JavaScript の配列 `[a,,b]` を `[a, , b]` と印字するので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+`A::Me` は `A: : Me` に、`A: 3: a,,b` は `A: 3: a, , b` に、
+`A: 3: a,,` は `A: 3: a, ,` になります。
 空の人は、mermaid.js が名前として読むので残します。
 
 [fixture: task-data/empty-score] [fixture: task-data/empty-people]
 [fixture: task-data/no-people-no-score]
+[fixture: task-data/empty-people-before-people]
 
 score は書かれたまま印字します。
 人の名前の中の空白は、変えると図が変わるため、残します。
@@ -536,8 +540,8 @@ B:  : Me, You
 
 ```mmd
 journey
-  A:: Me
-  B:: Me, You
+  A: : Me
+  B: : Me, You
 ```
 
 入力
@@ -570,6 +574,8 @@ journey
 [fixture: ignored-data/text-as-written] [fixture: ignored-data/four-colons]
 
 空のスコアや空の人の後でも同じです。
+空の人の後では、そのコロンは、ほかのコロンと同じく、
+前のコロンや `,` の後に空白 1 つを置きます。
 
 [fixture: ignored-data/after-empty-people]
 
