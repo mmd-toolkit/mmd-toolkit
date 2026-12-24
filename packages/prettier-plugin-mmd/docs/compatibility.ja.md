@@ -5687,18 +5687,36 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 
 行末の空白とタブが他の規則と出会う次の場所を、表に示します。
 表は、場所ごとに、書かれた形と印字した形を示します。
-行末の空白とタブは落とし、指令、行の規則が無視する `;`、
-U+2028 や U+2029 の前の空白は、行末にないので書かれたまま残します。
+行末の空白とタブは落とします。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+mermaid.js はディレクティブを除くので、その連なりは説明の行の行末の空白で、
+空白 1 つでも図とアクセシビリティのテキストは同じです。
+テキストに接するディレクティブは接したままです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白は、
+行末にないので書かれたまま残します。
+U+2028 か U+2029 を含む行は、行末の空白と同じく、書かれたままです。
+`subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
+ディレクティブの前も書かれたままです。
 
-| 場所                                   | 書かれた形                                        | 印字した形    |
-| -------------------------------------- | ------------------------------------------------- | ------------- |
-| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 書かれたまま  |
-| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし |
-| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし |
-| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | 書かれたまま  |
-| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | `accDescr {x` |
-| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま  |
+| 場所                                   | 書かれた形                                        | 印字した形         |
+| -------------------------------------- | ------------------------------------------------- | ------------------ |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%` |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし      |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし      |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | 書かれたまま       |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | `accDescr {x`      |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま       |
 
+[fixture:
+er/accessibility-statements/block-opening-text-run-before-directive]
+[test: accessibility blocks: er
+run-before-directive-on-a-separator-line-kept]
+[fixture: er/accessibility-statements/block-run-before-directive-cases]
+[fixture: flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
 [fixture: architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
 [fixture: info/description-blocks/block-trailing-before-closed-directive]
@@ -16917,8 +16935,11 @@ ER の行と `linkStyle` の行が、その所です。
 呼び出しの引数、ラベル、ブロックの矢印の向き、
 mindmap のノードのアイコン）の中では、行末のディレクティブの前の空白は、
 行末の空白と同じく、値のテキストです。
-そのような値は、
+ディレクティブがテキストに接する所には空白を足さず、そのような値は、
 書かれたまま残します（[規則 1](./printed-form.ja.md#1-記号の横の空白)を参照）。
+ただし、説明ブロックから落とす空白とタブは除きます。
+詳しくは [説明ブロックの行末の空白](#説明ブロックの行末の空白)
+を参照してください。
 frontmatter の YAML の中では、`%%{wrap}%%` は YAML の値のテキストで、
 ディレクティブではありません。
 
@@ -17957,17 +17978,23 @@ ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 flowchart、swimlane、agentflow、sequence、state、xychart は、
 説明が空のブロックとして読み、
 treeView は `accDescr {` をノードの名前として読み、ほかの図種は拒否します。
-整形器は、`}` がディレクティブの行に乗るときは、
-開く行より後のブロックの行をすべて書かれたまま残します。
-ディレクティブが `}` を取り込むときは、ディレクティブの行を文の段に印字し、
-agentflow はブロックを書かれたまま残します。
+`}` がディレクティブの行に乗るとき、ブロックの行は、ディレクティブの行も含めて、
+ほかのブロックの行と同じく印字し、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により文より 1 段深く置きます。
+Prettier がブロック内の各行をその深さに置くためです。
+その行に乗るものは書かれたまま残します。
+その行の `}` の後に別の文が続くときは、
+開く行より後の行をすべて書かれたまま残します。
+ディレクティブが `}` を取り込むときは、ブロックは閉じず、
+文章の末尾まで続くので、ディレクティブの行もブロックの行です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、文より 1 段深く置きます。
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: xychart/directives/compat-unclosed-directive-takes-the-closer]
@@ -18504,6 +18531,27 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
+
+行の `}` の前にディレクティブだけがある場合は、
+それをブロックの 1 行としてその段に置き、`}` は次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、行に単独で印字します。
+
+[fixture: er/accessibility-statements/block-directive-line-with-closer]
+[fixture:
+requirement/empty-description-blocks/block-directive-line-with-closer]
+[fixture: state/descriptions-and-labels/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-directive-line-with-closer]
+[fixture: treemap/description-blocks/block-directive-line-with-closer]
+[fixture: treeview/description-blocks/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture: sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer]
+[fixture: wardley/accessibility/directive-before-block-closer]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
@@ -18540,12 +18588,14 @@ timeline で `accDescr {` がヘッダーの行の向きの後にあるときは
 
 class 図では、コメントとディレクティブだけを持つブロックを、
 見出しの行に書けます（`classDiagram accDescr {`）。
-その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
-見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+本文行は見出しの行より 1 段深く印字し、独立した `}` は見出しと同じ段に置きます。
+その行で開くブロックには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 詳しくは[複数行の値](./class.ja.md#複数行の値)を参照してください。
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
+[fixture: class/multi-line-values/block-directive-line-with-closer-on-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 

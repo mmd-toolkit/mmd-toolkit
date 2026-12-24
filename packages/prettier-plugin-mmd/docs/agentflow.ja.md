@@ -2600,7 +2600,7 @@ flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく�
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
 flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、テキストの行の間では、
 書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
@@ -2611,7 +2611,8 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/global-description-membership-kept]
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
-[fixture: accessibility/flow-description-unclosed-directive-line-kept]
+[fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/flow-description-directive-line-with-closer]
 [fixture: accessibility/global-description-blank-lines-kept]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
@@ -2640,12 +2641,15 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-zero-width]
 
-未閉鎖ブロックの内容と EOF の末尾は原文どおり保ち、括弧や改行を足しません。
-未閉鎖の説明ブロックは、`}` を足すと、
-どちらの配置でもアクセシブルなテキストが変わるため、未閉鎖の形を保ちます。
+未閉鎖の説明ブロックの行は、閉じたブロックと同じく、開始行より 1 段深く置き、
+その後は[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+そこに書かれた空白、タブ、空行を落として、改行 1 つで文章を終えます。
+どちらの配置でも `}` は足しません。
+mermaid.js は閉じていないブロックのアクセシビリティの説明を描かず、
+閉じたブロックの説明は描くためです。
 flowchart と異なり、コメントに見える説明行も値であり、
 字下げは同じブロックの文脈の規則に従います。
-トップレベルの閉じた説明ブロックでは、コメントに見えるテキスト行も、
+トップレベルの説明ブロックでは、コメントに見えるテキスト行も、
 開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロック内の各行をその深さに置くためです。
@@ -2662,7 +2666,12 @@ Prettier がブロック内の各行をその深さに置くためです。
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
-[fixture: accessibility/accessibility-open-eof]
+[fixture: accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 入力（エスケープ表記）:
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`。
@@ -2726,9 +2735,16 @@ agentflow-beta TB
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
+`flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3204,7 +3220,9 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続く値、およびサイズ保護された末尾は保ちます。
+未閉鎖の説明ブロックの中で終わるテキストも同じです
+([Accessibility](#accessibility) を参照)。
+ほかの EOF まで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 null の style に必要な空白は改行の前に保ち、
 コメントの文字は [Comments](#comments) に従います。

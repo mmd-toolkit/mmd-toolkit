@@ -1842,10 +1842,57 @@ export function withJoinedLines(
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
     .filter((line) => kept.unjoined?.has(line) !== true)
+  const printedByBlocks = findLinesPrintedByDescriptionBlocks(
+    source,
+    joinedLines,
+  )
   return {
     ...kept,
-    verbatim: new Set([...kept.verbatim, ...joinedLines]),
+    verbatim: new Set([
+      ...kept.verbatim,
+      ...joinedLines.filter((line) => !printedByBlocks.has(line)),
+    ]),
   }
+}
+
+/**
+ * The lines among `joinedLines` that the layout of an `accDescr {` block
+ * prints: those that a directive joins after the line where the block starts,
+ * where nothing but whitespace follows the block on its last line. The layout
+ * keeps what such a directive joins, so the other lines of the block are
+ * indented as in any block (docs/compatibility.md, A line that a directive
+ * that is not closed joins).
+ */
+function findLinesPrintedByDescriptionBlocks(
+  source: Source,
+  joinedLines: readonly number[],
+): ReadonlySet<number> {
+  const printed = new Set<number>()
+  if (joinedLines.length === 0) return printed
+  const blocks = findNodes(source.root, (node) =>
+    node.type.endsWith("AccDescrBlockStatement"),
+  )
+  const joinedByRegions = new Set(
+    [...source.removedLineFeeds]
+      .filter((lineFeed) =>
+        source.joiningRegions.some(
+          (region) => region.start <= lineFeed && lineFeed < region.end,
+        ),
+      )
+      .map((lineFeed) => lineStartOf(source, lineFeed)),
+  )
+  for (const block of blocks) {
+    const [start, end] = block.range
+    let offset = end
+    while (offset < source.text.length && isSpaceOrTab(source.text[offset]))
+      offset++
+    if (!isAtLineEnd(source, offset)) continue
+    const openingLine = lineStartOf(source, start)
+    for (const line of joinedLines)
+      if (openingLine < line && line < end && !joinedByRegions.has(line))
+        printed.add(line)
+  }
+  return printed
 }
 
 /**

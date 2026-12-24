@@ -5631,19 +5631,32 @@ er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 
 The spaces and tabs in the places below meet another rule. The table gives each
 place, what is written there, and what is printed: the spaces and tabs at the
-end of the line are dropped, and those before a directive, a `;` that the line
-rule ignores, or a U+2028 or a U+2029 are not at the end of a line and stay as
-written.
+end of the line are dropped. A run of them before a closed directive that only
+other directives or the `}` of the block follow on its line becomes one space,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line: mermaid.js removes the directive,
+so the run is whitespace at the end of a line of the description, and the figure
+and the accessible text are the same with one space. A directive that touches
+the text stays touching it. Those before a `;` that the line rule ignores, or
+before a U+2028 or a U+2029, are not at the end of a line and stay as written. A
+line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
+do. The lines of a description that keeps its columns, in a `subgraph`, a
+`flow`, or the `global` body, stay as written before a directive too.
 
 | Place                                                             | Written                                                     | Printed                |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | as written             |
+| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
 | After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
 | After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
 | Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | as written             |
 | At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
 | Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
 
+[fixture: er/accessibility-statements/block-opening-text-run-before-directive]
+[test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]
+[fixture: er/accessibility-statements/block-run-before-directive-cases]
+[fixture:
+flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
 [fixture:
 architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
@@ -16826,10 +16839,13 @@ row and the `linkStyle` rows above name the places where the space does more.
 Inside a value written over several lines, such as the text of a description
 block or of a note, a string, the arguments of a call, a label, the direction of
 a block arrow, or the icon of a mindmap node, the space before a directive at
-the end of a line is text of the value, as a space at the end of the line is,
-and such a value stays as written (see
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). In the YAML of a
-frontmatter, `%%{wrap}%%` is text of the YAML value, and no directive.
+the end of a line is text of the value, as a space at the end of the line is. No
+space is added where the directive touches the text, and such a value stays as
+written (see [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), except
+for the spaces and tabs that
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
+leaves out of a description block. In the YAML of a frontmatter, `%%{wrap}%%` is
+text of the YAML value, and no directive.
 
 Two places leave the printed form, so that the space is no part of any place
 above. The formatter leaves out the `:` that follows the closing `---` of a
@@ -17980,21 +17996,27 @@ the argument is free text that takes the `}` and the text after it up to the
 next U+2028 or U+2029, or else the rest of the text, and the block is not
 closed: flowchart, swimlane, agentflow, sequence, state, and xychart read it as
 a block with an empty description, treeView reads `accDescr {` as the name of a
-node, and the other diagram types reject it. The formatter keeps every line of
-the block after the opening line as written where the `}` goes on the line of
-the directive. There too, the whitespace that the directive takes after a word
-argument at the end of a line is left out. Where the directive takes the `}`, it
-prints the line of the directive at the level of the statement, and agentflow
-keeps the block as written.
+node, and the other diagram types reject it. Where the `}` goes on the line of
+the directive, the lines of the block are printed as the lines of any block, the
+line of the directive among them, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one level deeper
+than the statement, as Prettier prints the lines inside a block; what goes on
+that line stays as written. Where another statement follows the `}` on that
+line, every line of the block after the opening line is kept as written. There
+too, the whitespace that the directive takes after a word argument at the end of
+a line is left out. Where the directive takes the `}`, the block is not closed
+and runs to the end of the text, so the line of the directive is one of its
+lines, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one
+level deeper than the statement.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture:
 flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer] [fixture:
 xychart/directives/compat-unclosed-directive-takes-the-closer]
@@ -18530,6 +18552,27 @@ do in a block that holds nothing else.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
+
+Where only directives stand before the `}` on its line, they make a line of the
+block at that level, and the `}` goes to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints a comment before a closing `}` on a line of its own.
+
+[fixture: er/accessibility-statements/block-directive-line-with-closer]
+[fixture: requirement/empty-description-blocks/block-directive-line-with-closer]
+[fixture: state/descriptions-and-labels/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-directive-line-with-closer]
+[fixture: treemap/description-blocks/block-directive-line-with-closer] [fixture:
+treeview/description-blocks/block-directive-line-with-closer] [fixture:
+flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture:
+sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer] [fixture:
+wardley/accessibility/directive-before-block-closer]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -18564,13 +18607,15 @@ timeline/header-and-direction/description-block-over-lines-on-the-header-line-fo
 timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
 In a class diagram, a block that holds only comments and directives can stand on
-the header line (`classDiagram accDescr {`): its lines are printed at 4 columns
-and its `}` at 2, as if the statement stood on a line of its own. This is one
-level deeper than the 2 and 0 that rule 1 gives for a block that opens on the
-header line (see [Multi-line values](./class.md#multi-line-values)).
+the header line (`classDiagram accDescr {`): its lines are printed one level
+inside that line and a separate `}` at the level of the header, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a block
+that opens on that line (see [Multi-line values](./class.md#multi-line-values)).
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
+[fixture:
+class/multi-line-values/block-directive-line-with-closer-on-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 

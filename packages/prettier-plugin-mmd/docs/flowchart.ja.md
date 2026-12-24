@@ -2988,9 +2988,16 @@ flowchart LR
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
+`subgraph` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3901,11 +3908,9 @@ Prettier が関数本体の文の頭と終わりに空行を印字しない形�
 ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
 subgraph の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
-書かれたまま残します。
-また、閉じ括弧がディレクティブの行に乗るときは、
-トップレベルでも subgraph の中でも、
-開く行より後のブロックの行をすべて書かれたまま残します。
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
+閉じ括弧が乗るディレクティブの行は、ブロックの終わりの行です。
 
 [fixture: multi-line-values/accdescr-block-subgraph-raw-membership-kept]
 [fixture: multi-line-values/accdescr-block-subgraph-blank-line-run-kept]
@@ -3915,7 +3920,8 @@ subgraph の中では、その行はほかの同じ種類の行と同じ所に�
 multi-line-values/accdescr-block-subgraph-two-directives-line-aligned]
 [fixture: multi-line-values/accdescr-block-subgraph-edge-blank-lines-dropped]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
-[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-kept]
+[fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-before-the-closer-aligned]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-line-with-closer]
 [fixture: multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture: multi-line-values/accdescr-block-unclosed-directive-free-text-argument]
 [corpus fixture: flowchart/db-subgraph-member-acc-descr-block-blank-lines]
@@ -3987,6 +3993,12 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 
 [fixture: multi-line-values/accdescr-block-comment-only-several-comments]
 [fixture: multi-line-values/accdescr-block-comment-only-in-subgraph]
+
+閉じていないブロックは文章の末尾まで続くので、
+テキストの後のコメントの行やディレクティブの行もブロックの行で、
+`{` のある行より 1 段深く置きます。
+
+[fixture: multi-line-values/accdescr-block-unclosed-comment-and-directive-lines]
 
 入力
 ([multi-line-values/string-kept-input.mmd](../tests/fixtures/flowchart/multi-line-values/string-kept-input.mmd)):

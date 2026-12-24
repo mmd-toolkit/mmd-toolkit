@@ -2412,18 +2412,19 @@ directive that is not closed is read and printed as in
 [Multi-line values](./flowchart.md#multi-line-values) of flowchart: what follows
 it goes on its line and stays as written, the line of the directive is printed
 as any other directive line of the block, and in a flow it stands where the
-other lines of its kind do: at the start of the block one level inside the
-block, and among the lines of text as written. In a global body, the text of
-such a block decides the members of a later flow (a text `X` leaves the node `X`
-out of a later flow that holds it). The formatter keeps the columns of its later
-lines and the empty lines among them as written, and aligns its first line of
-text and drops the empty lines at its start and at its end, which the text of
-the members does not hold.
+other lines of its kind do: at the start and at the end of the block one level
+inside the block, and among the lines of text as written. In a global body, the
+text of such a block decides the members of a later flow (a text `X` leaves the
+node `X` out of a later flow that holds it). The formatter keeps the columns of
+its later lines and the empty lines among them as written, and aligns its first
+line of text and drops the empty lines at its start and at its end, which the
+text of the members does not hold.
 
 [fixture: accessibility/global-description-membership-kept] [fixture:
 accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
 accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
-accessibility/flow-description-unclosed-directive-line-kept] [fixture:
+accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/flow-description-directive-line-with-closer] [fixture:
 accessibility/global-description-blank-lines-kept] [fixture:
 accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
 accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
@@ -2455,15 +2456,18 @@ The same empty-block and closer rules apply with the minimum body step at
 
 [fixture: accessibility/block-zero-width]
 
-Keep unclosed block contents and EOF ending as written, without adding a brace
-or newline. An unclosed description block stays open because adding `}` changes
-the accessible text, with either layout. Unlike flowchart, comment-looking
-description lines are real values; their indentation follows the same
-block-context rule. In a closed top-level description block,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these text lines
-one level deeper than the line that opens it, as Prettier prints the lines
-inside a block. Closed empty descriptions stay separate statements where the
-grammar places them; Name/click placements stay IgnoredText, and style
+The lines of an unclosed description block stand one level deeper than the line
+that opens it, as in a closed block, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) ends the text with
+one line break after them, without the spaces, tabs, and empty lines written
+there. No `}` is added, with either layout: mermaid.js draws no accessibility
+description for a block that is not closed, and draws one for the closed block.
+Unlike flowchart, comment-looking description lines are real values; their
+indentation follows the same block-context rule. In a top-level description
+block, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these
+text lines one level deeper than the line that opens it, as Prettier prints the
+lines inside a block. Closed empty descriptions stay separate statements where
+the grammar places them; Name/click placements stay IgnoredText, and style
 statements with a final empty style stay with following empty description blocks
 under Kept lines. An erased empty string, empty markdown string or empty call
 where a statement starts is not a statement: it is rejected as
@@ -2477,7 +2481,12 @@ accessibility/accessibility-comment-looking-line-indent-alternative] [fixture:
 accessibility/accessibility-comment-is-value] [fixture:
 accessibility/accessibility-empty-block] [fixture:
 accessibility/accessibility-lines] [fixture:
-accessibility/accessibility-open-eof]
+accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 Input (escaped):
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`.
@@ -2537,12 +2546,17 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. So do the lines of a description
+that keeps its columns, in a `flow` or the `global` body. The formatter drops
+the other whitespace at the end of the last line of text, such as a no-break
+space; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
@@ -2987,12 +3001,14 @@ agentflow-beta TB
 
 Reuse [Blank lines](./flowchart.md#blank-lines) and
 [Directives](./flowchart.md#directives): ordinary accepted files, including
-header-only input, end with one configured newline. Preserve EOF-reaching value
-endings and size-retained endings, since adding a value character or crossing
-the size branch changes the reading. Whitespace required for an empty style
-stays before the newline; comment text follows [Comments](#comments). At EOF,
-`style A` with two trailing spaces stays, since every version of mermaid.js that
-counts rejects `style A` without them (see
+header-only input, end with one configured newline, and so does a text that ends
+inside an unclosed description block (see [Accessibility](#accessibility)).
+Preserve other EOF-reaching value endings and size-retained endings, since
+adding a value character or crossing the size branch changes the reading.
+Whitespace required for an empty style stays before the newline; comment text
+follows [Comments](#comments). At EOF, `style A` with two trailing spaces stays,
+since every version of mermaid.js that counts rejects `style A` without them
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 One line break ends the text after a directive that is not closed too, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, also where
