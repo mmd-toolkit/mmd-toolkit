@@ -17636,9 +17636,9 @@ written only where an item below says so. That is the case on a line that holds
   ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture:
   ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
-  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept] [test:
-  ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
-  two-semicolons-u2029-after-the-last-kept] [fixture:
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-dropped] [test:
+  ishikawa: two-semicolons-u2028-after-the-last-dropped] [test: ishikawa:
+  two-semicolons-u2029-after-the-last-dropped] [fixture:
   usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
   [fixture:
   usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]

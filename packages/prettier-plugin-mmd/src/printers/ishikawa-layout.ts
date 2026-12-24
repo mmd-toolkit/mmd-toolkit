@@ -11,7 +11,7 @@ import {
   isCommentEnd,
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
-import { keptAsWritten, replaceInAtoms } from "./layout.ts"
+import { isLineBreak, keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import { appendSemicolonTail, findSemicolonTail } from "./text-runs.ts"
@@ -131,7 +131,24 @@ export function layoutIshikawaLine(
   // that the line is printed the same with and without the whitespace at its end
   // (docs/compatibility.md, Lines that hold a `;`).
   const tail = findSemicolonTail(source, [start, line.range[1]])
-  const textRangeEnd = tail?.semicolon ?? line.range[1]
+  // Any whitespace at the end of the text goes, since mermaid.js trims a
+  // literal, but for a U+2028 or U+2029 that a comment follows: it starts the
+  // comment. The line is laid out as it is without them.
+  let textRangeEnd = tail?.semicolon ?? line.range[1]
+  // The gap before a directive that follows is that of the directive.
+  const commented = source.text.startsWith("%%", textRangeEnd)
+  const directiveStarts = source.root.directives.some(
+    (directive) => directive.range[0] === textRangeEnd,
+  )
+
+  /** Whether a character at the end of the text is left out. */
+  function goes(character: string): boolean {
+    return isWhitespace(character) && !(commented && isLineBreak(character))
+  }
+
+  const floor = directiveStarts ? textRangeEnd : start + 1
+  while (textRangeEnd > floor && goes(source.text[textRangeEnd - 1]))
+    textRangeEnd--
   const textEnd = trimmedTextEnd(source, start, textRangeEnd, isSpaceOrTab)
   let end = textEnd.end
   const atoms: Atom[] = []
