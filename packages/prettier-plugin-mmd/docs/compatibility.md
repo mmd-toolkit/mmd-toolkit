@@ -8076,18 +8076,19 @@ The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
 of the first table are. A line of directives only is not in the table: the
-Langium types print it as written, mermaid.js rejects it in a Gantt chart, a
-user journey, and a timeline, and in a quadrant chart, a sequence diagram, and a
-C4 diagram the next line is its value. In a C4 diagram, an `accTitle:` line of
-directives only leaves an empty `accTitle` and the next line is the title of the
-diagram (`accTitle:` sets the title of a C4 diagram), and the next line of an
-`accDescr:` line is the `accDescr`. In the three types of that sentence, the
-formatter puts the next line on the line of the keyword, after the directives
-(see [Line breaks after a directive](#line-breaks-after-a-directive)). A line of
-a directive and a `%%` with no other text is in the last rows of the table: the
-types of the last column print `%%{x}%%%% c`, and the Langium types keep the
-line as written, the written and the printed forms being drawn the same in every
-version that counts in the recorded quadrant and radar pairs (see
+Langium types print it as written. In a Gantt chart, a user journey, a timeline,
+a quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
+text is its value, and where no such line follows, mermaid.js rejects it in all
+of them but a sequence diagram. The formatter puts that next line on the line of
+the keyword, after the directives (see
+[Line breaks after a directive](#line-breaks-after-a-directive)), and where an
+empty line or a comment line stands between the two, it keeps the lines apart
+and prints the value one level deeper. In a C4 diagram, that value of an
+`accTitle:` line is the title of the diagram. A line of a directive and a `%%`
+with no other text is in the last rows of the table: the types of the last
+column print `%%{x}%%%% c`, and the Langium types keep the line as written, the
+written and the printed forms being drawn the same in every version that counts
+in the recorded quadrant and radar pairs (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In the recorded pairs, the Db of the pinned version and the drawing are the same
 with and without a no-break space at the start or at the end of the value of the
@@ -8120,7 +8121,21 @@ the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
-[corpus fixture: quadrant/db-grid-ideographic-acc-title] [corpus fixture:
+[fixture:
+gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture:
+journey/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture:
+timeline/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture:
+quadrant/titles-and-accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture: sequence/colons/accessibility-directives-only-value-on-next-line]
+[fixture:
+c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
+[fixture:
+sequence/colons/accessibility-directives-only-value-after-comment-line]
+[fixture: sequence/colons/accessibility-directives-only-at-the-end] [corpus
+fixture: quadrant/db-grid-ideographic-acc-title] [corpus fixture:
 quadrant/db-grid-ideographic-acc-descr] [corpus fixture:
 quadrant/db-grid-tab-acc-title] [corpus fixture:
 quadrant/db-acc-title-comment-kept] [corpus fixture:

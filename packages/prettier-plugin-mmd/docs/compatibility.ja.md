@@ -8245,15 +8245,15 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 そこでテキストが終わるときについてのもので、最初の表の同じ行と同じです。
 ディレクティブだけの行は表にありません。
 Langium の型は書かれたまま印字します。
-mermaid.js は、Gantt、user journey、timeline では拒否し、quadrant、sequence、
-C4 では次の行を値として読みます。
-C4 では、ディレクティブだけの `accTitle:` の行は `accTitle` を空にし、
-次の行が図の title になり（C4 では `accTitle:` が図の title を設定します）、
-`accDescr:` の行では次の行が `accDescr` になります。
-前の文の 3 つの図種では、整形器は次の行を、ディレクティブの後で、
-キーワードの行に置きます。
+Gantt、user journey、timeline、quadrant、sequence、C4 では、
+テキストのある次の行がその値になります。
+そのような行が後ろにないとき、mermaid.js は sequence だけで受け入れ、
+ほかの 5 つでは拒否します。
+整形器はその次の行を、ディレクティブの後で、キーワードの行に置きます。
 詳しくは [ディレクティブの後の改行](#ディレクティブの後の改行)
 を参照してください。
+2 つの間に空行かコメント行があるときは、行を分けたまま、値を 1 段深く置きます。
+C4 では、`accTitle:` の行のその値が図の title になります。
 ディレクティブと `%%` だけで、ほかのテキストのない行は、表の最後の行にあります。
 最後の列の型は `%%{x}%%%% c` と印字し、Langium の型は書かれたままにします。
 書かれた形も印字した形も、記録した quadrant と radar 図の対では、
@@ -8292,6 +8292,14 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 の pie と gitGraph の行を参照してください。
 [Accessibility lines](./pie.ja.md#accessibility-lines)も参照してください。
 
+[fixture: gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture: journey/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture: timeline/accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture: quadrant/titles-and-accessibility-statements/accessibility-directives-only-value-on-next-line]
+[fixture: sequence/colons/accessibility-directives-only-value-on-next-line]
+[fixture: c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
+[fixture: sequence/colons/accessibility-directives-only-value-after-comment-line]
+[fixture: sequence/colons/accessibility-directives-only-at-the-end]
 [corpus fixture: quadrant/db-grid-ideographic-acc-title]
 [corpus fixture: quadrant/db-grid-ideographic-acc-descr]
 [corpus fixture: quadrant/db-grid-tab-acc-title]
