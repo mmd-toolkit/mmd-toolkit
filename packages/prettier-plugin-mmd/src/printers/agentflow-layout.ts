@@ -1,3 +1,4 @@
+import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   AgentflowFlowStatement,
@@ -654,6 +655,43 @@ function dropsSeparatorAt(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether mermaid.js reads nothing at the `;` at `offset` in the printed text,
+ * where only spaces, tabs, `;`, and directives stand between it and a comment
+ * on its line, so that the decision of the space before the comment reads past
+ * it.
+ *
+ * One that the line rule ignores is removed before mermaid.js reads the line,
+ * also where the printer keeps it. One that separates statements is read unless
+ * the printer drops it: the gap drops it before a comment unless a directive
+ * follows it, its line is kept, or a `;` that the line rule ignores and that
+ * stays follows the comment (see `toRun`), and one that is an empty statement
+ * of a `flow` or a `global` is printed as a statement. `dropsSeparatorAt` reads
+ * the gap for that answer, which this decision cannot ask of the gap that it is
+ * a part of.
+ */
+export function isUnreadBeforeComment(
+  source: Source,
+  offset: number,
+  directiveFollows: boolean,
+): boolean {
+  if (source.ignoredSemicolons.has(offset)) return true
+  if (
+    directiveFollows ||
+    isOnKeptLine(source, offset) ||
+    isEmptyStatementInBlock(source, [offset, offset + 1])
+  ) {
+    return false
+  }
+  const lineEnd = lineEndOf(source, offset)
+  return ![...source.ignoredSemicolons].some(
+    (ignored) =>
+      offset < ignored &&
+      ignored < lineEnd &&
+      !isDroppedSemicolon(source, ignored),
+  )
+}
+
+/**
  * Whether the line that holds `offset` is kept: printed as written, or with
  * its statements together (see `findAgentflowKeptLines`).
  */
@@ -855,7 +893,7 @@ function findNamePrintedEnd(source: Source, name: AgentflowName): number {
  * whitespace character (agentflow reads one space unit for each). The text ends
  * with the keyword as a unit when the units before it end where it starts.
  */
-function endsWithSpaceTakingKeyword(text: string): boolean {
+export function endsWithSpaceTakingKeyword(text: string): boolean {
   const spaceTakingKeyword = ["end", "global"].find((word) =>
     text.endsWith(word),
   )
