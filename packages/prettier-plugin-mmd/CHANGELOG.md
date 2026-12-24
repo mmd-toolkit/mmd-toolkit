@@ -1062,6 +1062,10 @@
   same, so a text stays as written where the other form would be read differently,
   such as one with a comma.
 
+  > **NOTE:**\
+  > Overturned in the next release: more names, titles, and link labels stand
+  > with or without quotes as the examples write them, as in `subgraph a-`.
+
 ### Patch Changes
 
 - [#76](https://github.com/mmd-toolkit/mmd-toolkit/pull/76) [`c7830a9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7830a99f39f4984c6742f2161ea227f1d94240f) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix the formatter changing the tags of `Enterprise_Boundary`, `System_Boundary`,
