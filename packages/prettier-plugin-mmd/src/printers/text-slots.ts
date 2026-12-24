@@ -183,18 +183,66 @@ export const unreachedTextSlots: TextSlots = {
 }
 
 /**
- * The fields, by the type of the node that has the field, whose texts
- * mermaid.js can draw as HTML, where a tag such as `<pre>` keeps the runs: a
- * text of them that holds a tag stays as written (docs/compatibility.md, Runs
- * of whitespace in a text that are drawn the same). The titles of a subgraph of
- * a flowchart and of a flow of an agentflow diagram are such texts too (see
+ * The tags of a text that keep its runs: a tag of one of `names`, and, with
+ * `whiteSpace`, a tag that declares `white-space`.
+ */
+export interface KeepingTags {
+  readonly names: readonly string[]
+  readonly whiteSpace: boolean
+}
+
+/** The tags that keep the runs of a label that is drawn as HTML. */
+const labelTags: KeepingTags = {
+  names: ["pre", "textarea"],
+  whiteSpace: true,
+}
+
+/**
+ * The tags that keep the runs of a text icon and of a text with a formula,
+ * where some version that counts keeps the other tags of preformatted text too.
+ */
+const preformattedTags: KeepingTags = {
+  names: ["pre", "textarea", "listing", "xmp", "plaintext"],
+  whiteSpace: true,
+}
+
+/**
+ * The tag that keeps the runs beside it in a text that mermaid.js draws as SVG
+ * text and breaks at `<br>`.
+ */
+const lineBreakTags: KeepingTags = { names: ["br"], whiteSpace: false }
+
+type TagSlots = Readonly<Record<string, Readonly<Record<string, KeepingTags>>>>
+
+/**
+ * The fields, by the type of the node that has the field, whose texts some tag
+ * keeps runs in, with those tags (docs/compatibility.md, Runs of whitespace in
+ * a text that are drawn the same). The titles of a subgraph of a flowchart and
+ * of a flow of an agentflow diagram are such labels too (see
  * `collectSubgraphTexts`).
  */
-export const htmlTextSlots: TextSlots = {
-  ArchitectureGroupStatement: ["title"],
-  ArchitectureServiceStatement: ["icon", "title"],
-  BlockShape: ["label"],
+export const tagTextSlots: TagSlots = {
+  ArchitectureGroupStatement: { title: lineBreakTags },
+  ArchitectureServiceStatement: {
+    icon: preformattedTags,
+    title: lineBreakTags,
+  },
+  BlockShape: { label: labelTags },
 }
+
+/**
+ * The fields whose texts mermaid.js draws as HTML where they hold a `$$…$$`
+ * formula, with the tags that keep runs then: the text of a message and of a
+ * note of a sequence diagram, and the name after `as`.
+ */
+export const formulaTextSlots: TagSlots = {
+  SequenceMessageStatement: { text: preformattedTags },
+  SequenceNoteStatement: { text: preformattedTags },
+  SequenceParticipantStatement: { alias: preformattedTags },
+}
+
+/** The tags that keep the runs of the title of a subgraph or of a flow. */
+export const subgraphTitleTags: KeepingTags = labelTags
 
 /**
  * The diagram types whose texts all are reached by a declaration of
