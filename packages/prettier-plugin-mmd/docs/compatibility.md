@@ -8077,19 +8077,17 @@ title of directives only, and print one space before the first one, but where
 whitespace stands between two directives, they keep the whitespace before the
 last directive as written. Where the first directive touches the colon, a
 gitGraph, a railroad diagram, a treemap, and a treeView diagram print no space
-there (`accTitle:%%{x}%%`). In a Gantt chart, a user journey, a timeline, a
-quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds
-text is the value of such a line, and where no line follows, mermaid.js rejects
-it in all of them but a sequence diagram. The formatter prints that next line
-one level deeper, and its text as a value on the line of the keyword: as written
-after `accTitle:`, and with one space for a run of spaces after `accDescr:` (see
-[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-In a C4 diagram, that value of an `accTitle:` line is the title of the diagram
-(`accTitle:` sets the title of a C4 diagram). A line of a directive and a `%%`
-with no other text is in the last rows of the table: the types of the last
-column print `%%{x}%%%% c`, and the Langium types keep the line as written, the
-written and the printed forms being drawn the same in every version that counts
-in the recorded quadrant and radar pairs (see
+there (`accTitle:%%{x}%%`). mermaid.js rejects such a line in a Gantt chart, a
+user journey, and a timeline, and in a quadrant chart, a sequence diagram, and a
+C4 diagram the next line is its value. In a C4 diagram, an `accTitle:` line of
+directives only leaves an empty `accTitle` and the next line is the title of the
+diagram (`accTitle:` sets the title of a C4 diagram), and the next line of an
+`accDescr:` line is the `accDescr`; the formatter prints the next line as
+written, one level deeper. A line of a directive and a `%%` with no other text
+is in the last rows of the table: the types of the last column print
+`%%{x}%%%% c`, and the Langium types keep the line as written, the written and
+the printed forms being drawn the same in every version that counts in the
+recorded quadrant and radar pairs (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In the recorded pairs, the Db of the pinned version and the drawing are the same
 with and without a no-break space at the start or at the end of the value of the
@@ -8124,17 +8122,6 @@ and [Accessibility lines](./pie.md#accessibility-lines)).
 
 [fixture: pie/accessibility-lines/directives-only-blanks-dropped] [fixture:
 pie/accessibility-lines/directives-only-blanks-between-kept] [fixture:
-gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture:
-journey/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture:
-timeline/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture:
-quadrant/titles-and-accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture: sequence/colons/accessibility-directives-only-value-on-next-line]
-[fixture:
-c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
-[fixture: sequence/colons/accessibility-directives-only-at-the-end] [fixture:
 gitgraph/title-and-common-values/accessibility-directive-touching-colon-kept]
 [fixture:
 railroad/accessibility-lines/accessibility-directive-touching-colon-kept]

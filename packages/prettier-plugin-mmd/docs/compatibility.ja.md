@@ -8248,19 +8248,12 @@ Langium の型は、ディレクティブだけのタイトルと同じく、
 gitGraph、railroad、treemap、treeView は、
 最初のディレクティブがコロンに接するとき、その前に空白を置きません。
 その形は `accTitle:%%{x}%%` です。
-Gantt、user journey、timeline、quadrant、sequence、C4 では、
-テキストのある次の行が、そのような行の値になります。
-後ろに行がないとき、mermaid.js は sequence だけで受け入れ、
-ほかの 5 つでは拒否します。
-整形は、その次の行を 1 段深く置き、
-テキストはキーワードと同じ行にある値と同じに印字します。
-`accTitle:` の後は書かれたまま、
-`accDescr:` の後は空白の連なりを空白 1 つにします（詳しくは
-[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
-を参照）。
-C4 では、
-`accTitle:` の行のその値が図の title になります（C4 では `accTitle:` が図の
-title を設定します）。
+そのような行を mermaid.js は、Gantt、user journey、timeline では拒否し、
+quadrant、sequence、C4 では次の行を値として読みます。
+C4 では、ディレクティブだけの `accTitle:` の行は `accTitle` を空にし、
+次の行が図の title になり（C4 では `accTitle:` が図の title を設定します）、
+`accDescr:` の行では次の行が `accDescr` になります。
+整形は、次の行を書かれたまま、1 段深く置いて印字します。
 ディレクティブと `%%` だけで、ほかのテキストのない行は、表の最後の行にあります。
 最後の列の型は `%%{x}%%%% c` と印字し、Langium の型は書かれたままにします。
 書かれた形も印字した形も、記録した quadrant と radar 図の対では、
@@ -8301,13 +8294,6 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 
 [fixture: pie/accessibility-lines/directives-only-blanks-dropped]
 [fixture: pie/accessibility-lines/directives-only-blanks-between-kept]
-[fixture: gantt/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture: journey/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture: timeline/accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture: quadrant/titles-and-accessibility-statements/accessibility-directives-only-value-on-next-line]
-[fixture: sequence/colons/accessibility-directives-only-value-on-next-line]
-[fixture: c4/accessibility-lines/accessibility-directives-only-value-on-next-line]
-[fixture: sequence/colons/accessibility-directives-only-at-the-end]
 [fixture: gitgraph/title-and-common-values/accessibility-directive-touching-colon-kept]
 [fixture: railroad/accessibility-lines/accessibility-directive-touching-colon-kept]
 [fixture: treemap/accessibility-lines/accessibility-directive-touching-colon-kept]
