@@ -252,8 +252,9 @@ function hasPlainEdges(
 }
 
 /**
- * Whether the body stays as written: the note holds a semicolon, a comment, or a
- * directive after its header line.
+ * Whether the body stays as written: the header line holds a semicolon, the body
+ * holds one and more than one line with content, or the note holds a comment or
+ * a directive after its header line.
  */
 function isKeptAsWritten(
   source: string,
@@ -261,8 +262,11 @@ function isKeptAsWritten(
   note: StateNoteStatement,
 ): boolean {
   const headerEnd = source.indexOf("\n", note.range[0])
+  const range = bodyRange(source, note, closingTokens(root, note))
+  const body = range === null ? "" : source.slice(...range)
   return (
-    source.slice(...note.range).includes(";") ||
+    source.slice(note.range[0], headerEnd).includes(";") ||
+    (body.includes(";") && body.trim().includes("\n")) ||
     [
       ...root.comments,
       ...root.directives.filter((directive) => directive.range[1] > headerEnd),

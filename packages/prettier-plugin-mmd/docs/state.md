@@ -1388,15 +1388,15 @@ notes/markdown-unordered-list-kept]
 mermaid.js trims the text of a note over lines, so the spaces and tabs of the
 blank lines before and after the text, and those at the end of its last line,
 draw nothing. Where the body starts after a single-line header, `end note`
-starts its own line, and the note holds no `;`, no comment, and no directive but
-on its header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-drops them: those blank lines print as empty lines, and the last line ends at
-its last character.
+starts its own line, and the note holds no comment, no directive but on its
+header line, and no `;` other than in a body of one line with content,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them: those
+blank lines print as empty lines, and the last line ends at its last character.
 
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
 [fixture: notes/whitespace-only-body] [fixture: notes/later-tab-margin-kept]
-[fixture: notes/over-lines-semicolon-text-ends-kept] [fixture:
+[fixture: notes/over-lines-semicolon-text-ends-trimmed] [fixture:
 notes/over-lines-comment-text-ends-kept] [fixture:
 notes/over-lines-directive-text-ends-kept] [fixture:
 notes/over-lines-directive-on-header-line]
@@ -1556,15 +1556,22 @@ paragraph alignment.
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-Notes containing comments, semicolons or protected joining regions, or a
-directive after their header line, keep their complete bodies as written. This
-includes semicolon-terminated entities. The first line of such a body keeps its
-margin as written. A directive on the header line does not keep the body as
-written: mermaid.js removes it before it reads the note.
+Notes containing comments or protected joining regions, or a directive after
+their header line, keep their complete bodies as written, and so does a note
+with a `;` on the line of its header. A directive on the header line does not:
+mermaid.js removes it before it reads the note. A body of one line that holds a
+`;` is aligned as any other: `x;y` with any margin is printed one level inside
+the header. A body of several lines that holds a `;` keeps its lines as written,
+since 10.9.8 draws it differently with its lines aligned. This includes
+semicolon-terminated entities. The first line of a kept body keeps its margin as
+written.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
-notes/over-lines-directive-on-header-line-end-spaces] [corpus fixture:
+notes/over-lines-directive-on-header-line-end-spaces] [fixture:
+notes/one-line-body-with-semicolon-aligned] [fixture:
+notes/several-line-body-with-semicolon-kept] [fixture:
+notes/header-line-semicolon-kept] [corpus fixture:
 state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block

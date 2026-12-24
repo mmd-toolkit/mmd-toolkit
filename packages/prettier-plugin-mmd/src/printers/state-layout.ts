@@ -1025,7 +1025,8 @@ function noteTextLines(
   if (
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
-    source.text.slice(...statement.range).includes(";") ||
+    source.text.slice(statement.range[0], text.start).includes(";") ||
+    holdsSemicolonInSeveralLines(source.text.slice(text.start, text.end)) ||
     // mermaid.js removes a directive on the header line, so the body is read
     // as without it.
     findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
@@ -1086,6 +1087,14 @@ function withoutOuterNoteSpaces(
     return [{ ...atom, start, end, writtenIndentation: "" }]
   })
   return [...before, ...content, ...after]
+}
+
+/**
+ * Whether a note body holds a `;` and more than one line with content: such a
+ * body keeps its lines as written (docs/state.md, Notes).
+ */
+function holdsSemicolonInSeveralLines(body: string): boolean {
+  return body.includes(";") && body.trim().includes("\n")
 }
 
 /**
