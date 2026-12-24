@@ -3232,9 +3232,10 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
-ディレクティブの後の改行は、最後の style の末尾に空白があるときと同じく、
-style の続きになります。
+同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
+`;` を保ちます。
+ディレクティブの前に空白があると、ディレクティブの後の改行は、
+最後の style の末尾に空白があるときと同じく、style の続きになります。
 詳しくは [スタイルとクラス](#スタイルとクラス) を参照してください。
 次の行は書かれた桁に残り、その行の中身は最後の style に属します。
 そのため `classDef c fill:#f00; %%{init: {}}%%` の次の `B` は、
@@ -3243,6 +3244,7 @@ style の続きになります。
 を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-kept]
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 

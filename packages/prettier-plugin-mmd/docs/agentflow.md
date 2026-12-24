@@ -1681,6 +1681,11 @@ this form.
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
 kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
 
+A `;` before a directive is treated as in a flowchart (see
+[Semicolons](./flowchart.md#semicolons)).
+
+[fixture: semicolons/touching-directive-dropped]
+
 Where the `end` of a `flow`, or of `global`, stands on such a line and only `;`,
 whitespace, comments, and directives follow it, the `end` goes to a line of its
 own, and a `;` that stands alone at the top level after it is dropped there, as

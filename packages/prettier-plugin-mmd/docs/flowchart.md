@@ -679,9 +679,12 @@ flowchart]
 
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
-part of the statement.
+part of the statement. Not so the `;` after a `style` or `classDef` statement
+that is the only `;` of its line: mermaid.js reads the line without it, so it is
+dropped, and the directive stays, touching the style where it touched the `;`.
 
-[fixture: semicolons/kept-before-trailing-directive]
+[fixture: semicolons/kept-before-trailing-directive] [fixture:
+semicolons/touching-directive-dropped]
 
 A `;` after a directive that is not closed is printed as written, in a flowchart
 and in a swimlane diagram (see

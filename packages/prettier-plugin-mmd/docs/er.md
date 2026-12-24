@@ -3253,7 +3253,8 @@ is an entity, so removing its terminator changes the drawing.
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 
-A directive after the semicolon on the same line keeps the `;`. The line break
+A directive after the semicolon on the same line keeps the `;`, also where it
+touches the `;`. Where whitespace stands before the directive, the line break
 after the directive goes on in the style, as it does after whitespace at the end
 of the last style (see [Styles and classes](#styles-and-classes)): the next line
 stays at its written column, and what it holds belongs to the last style. So the
@@ -3263,6 +3264,7 @@ color (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-kept]
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 

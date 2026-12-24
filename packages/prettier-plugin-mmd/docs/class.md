@@ -2315,9 +2315,12 @@ semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-bef
 semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-blocks-terminator-dropped]
 
 Where the only `;` of a line stands before a directive, it is dropped and the
-directive stays: mermaid.js reads the line without that `;`.
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 

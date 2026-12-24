@@ -1484,9 +1484,12 @@ that count, and in the others only an empty declaration is left out (see
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
 Where the only `;` of a line stands before a directive, it is dropped and the
-directive stays: mermaid.js reads the line without that `;`.
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.

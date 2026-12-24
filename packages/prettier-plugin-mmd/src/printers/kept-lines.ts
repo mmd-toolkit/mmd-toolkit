@@ -1097,13 +1097,15 @@ function findSeparatorBeforeCommentTerminator(
  * Whether only hidden text, closed directives or a `%%` comment, follows the
  * ignored `;` at `offset`, the only `;` of its line, which ends a `classDef` or
  * `style` statement: without it mermaid.js reads the same text (common.md, The
- * `style` and `classDef` lines).
+ * `style` and `classDef` lines). Not in an ER diagram, where the style goes on
+ * over the next line without the `;` (docs/er.md).
  */
 function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
   const rest = source.text.slice(offset + 1, end).trim()
   return (
+    source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
     source.text.slice(start, end).split(";").length === 2 &&
     endsStyleStatement(source, offset)
@@ -1305,6 +1307,20 @@ export function isDroppedSemicolon(
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
 }
 
+const accDescrBlocks = new WeakMap<Source, readonly Node[]>()
+
+/** The `accDescr` blocks, found once per source. */
+function accDescrBlocksOf(source: Source): readonly Node[] {
+  let blocks = accDescrBlocks.get(source)
+  if (blocks === undefined) {
+    blocks = nodesOf(source).filter((node) =>
+      node.type.endsWith("AccDescrBlockStatement"),
+    )
+    accDescrBlocks.set(source, blocks)
+  }
+  return blocks
+}
+
 /**
  * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
  * token of its line and follows the `}` or the `end` that closes a block, so
@@ -1323,11 +1339,8 @@ function closesBlock(source: Source, offset: number): boolean {
   const closer = findTokenEndingBefore(source, offset)
   return (
     closer !== undefined &&
-    !nodesOf(source).some(
-      (node) =>
-        node.type.endsWith("AccDescrBlockStatement") &&
-        node.range[0] < closer.range[0] &&
-        closer.range[1] <= node.range[1],
+    !accDescrBlocksOf(source).some(
+      ({ range }) => range[0] < closer.range[0] && closer.range[1] <= range[1],
     ) &&
     closer.range[0] >= line &&
     ((closer.type === "Punctuator" && closer.value === "}") ||

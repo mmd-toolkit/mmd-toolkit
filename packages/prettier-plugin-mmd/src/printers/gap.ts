@@ -913,7 +913,7 @@ function toRun(
   let firstPrinted: Part | undefined, printed: Part | undefined
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
-    const space = spacePending || part.spaceBefore
+    const space: boolean = spacePending || part.spaceBefore
     const beforeComment =
       dropsSeparatorsBeforeComments &&
       parts
@@ -930,7 +930,10 @@ function toRun(
         part.item.type !== "IgnoredSemicolon"
       )
     ) {
-      spacePending = true
+      // A dropped `;` that the line rule ignores is no whitespace: what touches
+      // it, as a directive does, stays touching.
+      if (part.item.type === "IgnoredSemicolon") spacePending = space
+      else spacePending = true
       continue
     }
     if (printed === undefined) spaceBefore = space
