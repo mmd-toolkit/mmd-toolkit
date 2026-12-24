@@ -4550,8 +4550,9 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 - [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
 
 treemap や treeView が書かれたまま残す本体は、これに含みません。
-本体を残すのは行の字下げと枝の文字のためで、
-ディレクティブの中の行はそのどちらでもないので、そこでも動きます。
+mermaid.js はこのディレクティブを丸ごと除いてから本体を読むので、
+中の行を動かしても、本体を残す理由には触れません。
+そこでも中の行は動きます。
 
 [fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
 [fixture: treeview/directives/directive-star-interior-in-kept-body-moved]

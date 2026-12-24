@@ -4323,9 +4323,10 @@ Nothing moves in the following four, which are printed as written:
 - what follows a
   [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
 
-The body that a treemap or a treeView keeps as written is not among them: it is
-kept for the indentation of its lines and the characters of its branches, and
-the lines inside a directive are neither, so they move there too.
+The body that a treemap or a treeView keeps as written is not among them.
+mermaid.js takes such a directive out whole before it reads the body, so moving
+the lines inside it changes nothing that the body is kept for, and they move
+there too.
 
 [fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
 [fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
