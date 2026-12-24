@@ -1116,7 +1116,8 @@ printed line; moving them can change ownership.
 
 [fixture: cynefin/comments/comment-domain-header]
 
-[fixture: cynefin/comments/comment-touching-item]
+[fixture: cynefin/comments/comment-touching-item] [fixture:
+cynefin/comments/comment-touching-directive-after-unclosed-directive]
 
 [fixture: cynefin/comments/comment-separated-item] [fixture:
 cynefin/comments/inline-gap-run-before-comment]

@@ -14578,9 +14578,12 @@ comment that holds a U+2028 or a U+2029, with the directives that are not closed
 left out: 11.16.1 and 11.17.2 reject that header without the colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So before another comment or a closed directive it is removed, as after a header
-without a directive. A directive that is closed between the keyword and the
-colon does not keep it. Where only directives follow, the directive then ends
-the line, so one space stands before it
+without a directive. In a cynefin diagram a comment that touches that closed
+directive gets one space before it, as [Comments](./cynefin.md#comments) says:
+`cynefin-beta%%{x y:%%{a}%%%% c` is printed `cynefin-beta%%{x y%%{a}%% %% c`. A
+directive that is closed between the keyword and the colon does not keep it.
+Where only directives follow, the directive then ends the line, so one space
+stands before it
 ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
 `radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. Where nothing but blank
@@ -14619,7 +14622,14 @@ radar/header/colon-after-unclosed-directive-before-directive-removed] [fixture:
 cynefin/header/colon-after-unclosed-directive-before-comment-removed] [fixture:
 cynefin/header/colon-after-unclosed-directive-before-touching-comment-removed]
 [fixture:
-cynefin/header/colon-after-unclosed-directive-before-directive-removed] [test: a
+cynefin/header/colon-after-unclosed-directive-before-directive-removed]
+[fixture:
+cynefin/header/colon-after-unclosed-directive-before-directive-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a closed
+directive and a comment with U+2028 in a cynefin diagram] [test: a header colon
+after a directive that is not closed, before a closed directive and a comment
+with U+2029 in a cynefin diagram] [test: a header colon between two directives
+that are not closed, before a comment with U+2028 in a cynefin diagram] [test: a
 header colon after a directive that is not closed and U+2028] [test: a header
 colon after a directive that is not closed and a no-break space before a
 comment] [test: a header colon after a directive that is not closed, before a

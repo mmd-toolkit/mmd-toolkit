@@ -14698,6 +14698,10 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 を参照）。
 そのため、ほかのコメントや閉じたディレクティブが先に来る場合は、
 ディレクティブのない見出しと同じく除きます。
+cynefin では、その閉じたディレクティブに触れるコメントの前に、
+[コメント](./cynefin.ja.md#comments)の節のとおり空白を 1 つ置きます。
+`cynefin-beta%%{x y:%%{a}%%%% c` は `cynefin-beta%%{x y%%{a}%% %% c`
+になります。
 閉じたディレクティブがキーワードとコロンの間にあっても残しません。
 後ろがディレクティブだけなら、そのディレクティブが行の終わりになるので、
 前に空白を 1 つ置きます。
@@ -14748,6 +14752,10 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [fixture: cynefin/header/colon-after-unclosed-directive-before-comment-removed]
 [fixture: cynefin/header/colon-after-unclosed-directive-before-touching-comment-removed]
 [fixture: cynefin/header/colon-after-unclosed-directive-before-directive-removed]
+[fixture: cynefin/header/colon-after-unclosed-directive-before-directive-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a closed directive and a comment with U+2028 in a cynefin diagram]
+[test: a header colon after a directive that is not closed, before a closed directive and a comment with U+2029 in a cynefin diagram]
+[test: a header colon between two directives that are not closed, before a comment with U+2028 in a cynefin diagram]
 [test: a header colon after a directive that is not closed and U+2028]
 [test: a header colon after a directive that is not closed and a no-break space before a comment]
 [test: a header colon after a directive that is not closed, before a comment with U+2028 in a cynefin diagram]

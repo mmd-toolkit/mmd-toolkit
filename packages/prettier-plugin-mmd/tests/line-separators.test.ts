@@ -50138,6 +50138,27 @@ describe("a header colon after a directive that is not closed", () => {
     )
   })
 
+  it("a header colon after a directive that is not closed, before a closed directive and a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a}%%%% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y%%{a}%% %% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a closed directive and a comment with U+2029 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a}%%%% c\u2029\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y%%{a}%% %% c\u2029\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon between two directives that are not closed, before a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a b %% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:%%{a b %% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram", async () => {
     await expectKept(
       "radar-beta%%{x y:\n%% c\u2028\naxis a\n",
