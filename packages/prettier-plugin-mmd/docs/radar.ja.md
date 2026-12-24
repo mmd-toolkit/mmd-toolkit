@@ -2968,6 +2968,10 @@ JSON 整形や集約はしません。
 
 [fixture: radar/global-directives/header-to-body]
 
+[fixture: radar/global-directives/two-between-statements-own-line]
+
+[fixture: radar/global-directives/line-break-between-statements-own-line]
+
 [fixture: radar/global-directives/global-components]
 
 [fixture: radar/global-directives/global-named-gaps]
