@@ -885,7 +885,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: swimlane classDef with a class on a node, U+2028 at the end of the text]
   [test: style semicolons: swimlane classDef with a class on a node, U+2029 at the end of the text]
 
-U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 
@@ -2641,14 +2645,16 @@ swimlane 図の辺のラベルは、`|` の間に印字します。
 mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は使わず、
 例で 2 倍以上使う綴りを選ぶ[規則 3](./printed-form.ja.md#3-綴り)が、
 この形を与えるためです。
-通常のテキスト（文字、数字、空白、`_`、`,`、`?`、`!`）のラベルと、
+通常のテキスト（文字、数字、空白、`_`、`,`、`?`、`!`、`%%`）のラベルと、
 8 つの矢印 `-->`、`---`、`--o`、`--x`、`-.->`、`-.-`、`==>`、`===` が対象です。
 `A -- text --> B` は `A -->|text| B` と印字します。
-`|` や `%%` を含むラベル、文字列、
+`|` を含むラベル、文字列、
 Markdown ラベルは flowchart では書かれた辺の形式を残します。
-`%%` を含む swimlane のラベルも書かれた辺の形式を残します。
-swimlane の Markdown ラベルも書かれた辺の形式を残し、
-``A -- "`text`" --> B`` と ``A -->|"`text`"| B`` は書かれたまま印字します。
+`%%` はラベルの中でコメントを始めないので、
+`%%` を含む swimlane のラベルも `|` の間に印字し、
+`A -- a%%b --> B` は `A -->|a%%b| B` になります。
+swimlane の Markdown ラベルも同じで、
+``A -- "`text`" --> B`` は ``A -->|"`text`"| B`` と印字します。
 引用符を除ける swimlane のラベルは、同じ規則 3 により `|` の間に印字し、
 `A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
@@ -2658,7 +2664,8 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 を参照してください。
 
 [fixture: link-label-form/swimlane-arrows-to-pipes]
-[fixture: link-label-form/swimlane-markdown-label-kept]
+[fixture: link-label-form/swimlane-markdown-label-to-pipes]
+[fixture: link-label-form/swimlane-percent-labels-to-pipes]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -5134,14 +5141,15 @@ flowchart LR
 mermaid.js はどちらの形の名前も同じテキストとして読み、
 複数の語からなる名前の id はどちらでも生成されます。
 名前が ASCII の英字、数字、`_` からなる語を空白 1 つで区切ったもので、
-語の部分同士を 1 つの `-` でつないでもよく（`my-group`）、どの語も `_blank`、
-`_parent`、`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、
-`href`、`interpolate` でない場合に、引用符なしで印字します。
+語の部分同士を 1 つの `-` でつないでもよく（`my-group`）、
+語は 1 つの `-` で終わってもよく（`a-`）、どの語も `_blank`、`_parent`、
+`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、`href`、
+`interpolate` でない場合に、引用符なしで印字します。
 これらの語は、字句解析器がそれぞれ独立した単位として読むためです。
 `-` はキーワードを終わらせるので、最初の `-` より前の部分で比較します。
 `end-x` は `end` と `-x` です。
 そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
-先頭か末尾に `-` があるか、2 つ続く名前（`"-a"`、`"a-"`、`"a--b"`）、
+先頭に `-` があるか、2 つ続く名前（`"-a"`、`"a--b"`）、
 `.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
 ほかの文を始める語（`class`、`classDef`、`style`、`linkStyle`、`subgraph`、
 `graph`、`flowchart`、`accTitle`、`accDescr`）は、これらの語ではありません。
@@ -5209,10 +5217,13 @@ mermaid.js はどちらの形も同じ名前として読みます。
 [fixture: quotes/swimlane-names-with-dots]
 
 `direction` で終わる名前（`"xdirection"`、`"my xdirection"`）は、
-後に何が続いても引用符を残します。
+後ろに方向の名前が続くとき、引用符を残します。
+間に空白、改行、`;`、ディレクティブがあっても同じです。
 字句解析器は、`direction`、空白（改行も含みます）、`TB`、`BT`、`RL`、`LR`、
 `TD` を 1 行として読みます。
 `subgraph xdirection` と次の行の `TB --> C` が、この 1 行になるためです。
+それ以外では引用符を外します。
+次の行が `A` の `subgraph "xdirection"` がその例です。
 この一覧の語が、より長い語の一部であるか、`-`、`_`、数字の後にある場合は、
 名前の引用符を残す理由になりません。
 対象にする mermaid.js の版は、`x-end`、`x_end`、`x1click`、`x_self` を、
@@ -5226,13 +5237,15 @@ mermaid.js はどちらの形も同じ名前として読みます。
 タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
 そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-一部だけが引用符の中にある名前は、書かれたまま印字します。
-`subgraph "A" B` の名前は `A B`、
-`subgraph "C" %% note` の名前は `C %% note` で、
-この `%% note` はコメントではなく名前の一部です。
-mermaid.js は引用符がなくても同じ名前を読むので、
-[規則 3](./printed-form.ja.md#3-綴り)は `subgraph A B` と `subgraph C %% note`
-を与えます。
+先頭の部分が引用符の中にあり、その後に空白かタブがある名前は、
+その部分と後の語が上の名前の語であるか、
+後ろが `%%` で始まる場合に引用符を外します。
+後者の `%%` 以降はコメントではなく名前の一部です。
+`subgraph "A" B` は `subgraph A B` に、
+`subgraph "C" %% note` は `subgraph C %% note` に印字します。
+mermaid.js は引用符がなくても同じ名前を読むためで、
+[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
+`"A"B` のような、ほかの一部だけが引用符の中にある名前は、書かれたままです。
 名前の後の `;` やディレクティブは何も取り込まないので、
 引用符なしで印字する名前は、そこでは引用符を失います。
 `subgraph "D"%%{init: {}}%%` は `subgraph D%%{init: {}}%%` と印字します。
@@ -5247,7 +5260,10 @@ mermaid.js は引用符がなくても同じ名前を読むので、
 [fixture: quotes/subgraph-names-that-are-keywords-elsewhere]
 [fixture: quotes/swimlane-names-that-are-keywords-elsewhere]
 [fixture: quotes/subgraph-names-next-to-a-direction-line]
+[fixture: quotes/direction-name-before-semicolon-kept]
+[fixture: quotes/direction-name-before-other-line]
 [fixture: quotes/subgraph-names-before-a-comment-mark]
+[fixture: quotes/partly-quoted-names-kept]
 [fixture: quotes/subgraph-names-with-dots]
 [fixture: quotes/swimlane-names-with-dots]
 [fixture: subgraph-header/whitespace-before-block-kept]
@@ -5284,6 +5300,8 @@ mermaid.js の行の規則が丸ごと読む行など、
 プリンタが書かれたまま印字する行のラベルも同じです。
 （[`;` を含む行](./compatibility.ja.md#-を含む行)）。
 引用符なしで書かれたラベルは、引用符なしのままにします。
+リンクのラベルの `%%` はコメントを始めないので、引用符を残す理由にならず、
+`A -- "x%%y" --> B` は `A -- x%%y --> B` と印字します。
 
 [fixture: quotes/shape-labels-without-quotes]
 [fixture: quotes/link-labels-without-quotes]
@@ -5294,6 +5312,7 @@ mermaid.js の行の規則が丸ごと読む行など、
 [fixture: quotes/labels-with-two-dashes-between-arrows]
 [fixture: quotes/swimlane-labels-with-two-dashes-between-arrows]
 [fixture: quotes/swimlane-labels-without-quotes]
+[fixture: quotes/link-labels-with-percent]
 
 入力
 ([quotes/subgraph-names-without-quotes-input.mmd](../tests/fixtures/flowchart/quotes/subgraph-names-without-quotes-input.mmd)):

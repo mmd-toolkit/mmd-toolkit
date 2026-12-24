@@ -118,6 +118,9 @@ level of the class, as Prettier prints the lines inside a block, and a comment
 before the closing `}` on a line of its own.
 
 [fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
+member-bodies/comment-and-directives-before-closing-brace] [fixture:
+member-bodies/directive-only-before-closing-brace] [fixture:
+member-bodies/one-line-body-directive-before-closing-brace] [fixture:
 member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
 
@@ -2421,8 +2424,10 @@ of the text.
 semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-A `;` before U+2028 and U+2029 is printed as written too; see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
+A `;` that the line rule ignores and that ends the statement right before the
+U+2028 or U+2029 is dropped where no comment line follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
+there is printed as written.
 
 [test: style semicolons: class before U+2028] [test: style semicolons: class
 before U+2029]
