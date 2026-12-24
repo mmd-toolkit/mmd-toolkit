@@ -782,7 +782,7 @@ lines of a directive stay as written. Native hidden header forms retain their
 boundary columns and use the ordinary one-step body rule. Use spaces even with
 `useTabs`: mermaid.js splits the body at spaces alone (see below), so a tab in
 the margin stays in the text that it measures, and every version that counts
-draws the box of a frame that reads the block wider (see
+draws the box of a frame that reads the block at another width (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A note and a `data` block that no frame reads draw nothing; they take spaces
 too, so that a body is printed alike whether a frame reads it or not. At
