@@ -1580,7 +1580,10 @@ form names (see
   or a `;` on the same line] [test: style semicolons: block, a `;` and U+2028 or
   U+2029 after a `style`, before a `;`]
 
-A `;` before U+2028 and U+2029 is printed as written in any other form too.
+A `;` that the line rule ignores and that ends the statement right before the
+U+2028 or U+2029 is dropped where no comment line follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
+there is printed as written.
 
 [test: style semicolons: block before U+2028] [test: style semicolons: block
 before U+2029]

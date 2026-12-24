@@ -438,6 +438,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "text after a directive and spaces at the end of a title",
     written: "T %%{x}%% U  ",
     printed: {
+      langium: "T %%{x}%% U",
       quadrant: "T %%{x}%% U",
       gantt: "T %%{x}%% U",
     },
@@ -446,6 +447,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a no-break space after a directive and spaces at the end of a title",
     written: "T %%{x}%%\u00a0U  ",
     printed: {
+      langium: "T %%{x}%%\u00a0U",
       quadrant: "T %%{x}%%\u00a0U",
       gantt: "T %%{x}%%\u00a0U",
     },
@@ -454,6 +456,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "text between two directives and spaces at the end of a title",
     written: "T %%{x}%%  U  %%{y}%%  ",
     printed: {
+      langium: "T %%{x}%%  U  %%{y}%%",
       quadrant: "T %%{x}%%  U %%{y}%%",
       gantt: "T %%{x}%%  U %%{y}%%",
     },
@@ -539,23 +542,17 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "a directive and spaces only as a title",
     written: "%%{x}%%  ",
-    printed: {
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "a directive and a tab only as a title",
     written: "%%{x}%%\t",
-    printed: {
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "two directives and spaces only as a title",
     written: "%%{x}%%  %%{y}%%  ",
-    printed: {
-      quadrant: "%%{x}%% %%{y}%%",
-    },
+    printed: { langium: "%%{x}%%  %%{y}%%", quadrant: "%%{x}%% %%{y}%%" },
   },
   {
     name: "two directives after the text of a title and spaces",
@@ -594,6 +591,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "U+2028 and spaces after the last directive of a title",
     written: "T %%{x}%%\u2028  ",
     printed: {
+      langium: "T %%{x}%%\u2028",
       quadrant: "T %%{x}%%",
       gantt: "T %%{x}%%\u2028",
     },
@@ -602,6 +600,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "U+2029 and spaces after the last directive of a title",
     written: "T %%{x}%%\u2029  ",
     printed: {
+      langium: "T %%{x}%%\u2029",
       quadrant: "T %%{x}%%",
       gantt: "T %%{x}%%\u2029",
     },
@@ -692,6 +691,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a no-break space before the directive and spaces after it in a title of directives only",
     written: "\u00a0%%{x}%%  ",
     printed: {
+      langium: "%%{x}%%",
       quadrant: "%%{x}%%",
       gantt: "\u00a0%%{x}%%",
       venn: "\u00a0%%{x}%%",
@@ -2380,23 +2380,25 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     written: "%%{x}%%  T  ",
     otherAccTitle: "%%{x}%% T",
     otherAccDescr: "%%{x}%% T",
-    langium: "%%{x}%% T  ",
-    langiumAccDescr: "%%{x}%% T",
+    langium: "%%{x}%% T",
   },
   {
     name: "text after a directive and spaces at the end of an accessibility line",
+    langium: "T %%{x}%% U",
     written: "T %%{x}%% U  ",
     otherAccTitle: "T %%{x}%% U",
     otherAccDescr: "T %%{x}%% U",
   },
   {
     name: "a no-break space after a directive and spaces at the end of an accessibility line",
+    langium: "T %%{x}%%\u00a0U",
     written: "T %%{x}%%\u00a0U  ",
     otherAccTitle: "T %%{x}%%\u00a0U",
     otherAccDescr: "T %%{x}%%\u00a0U",
   },
   {
     name: "text between two directives and spaces at the end of an accessibility line",
+    langium: "T %%{x}%%  U  %%{y}%%",
     written: "T %%{x}%%  U  %%{y}%%  ",
     otherAccTitle: "T %%{x}%%  U %%{y}%%",
     otherAccDescr: "T %%{x}%%  U %%{y}%%",
@@ -2455,12 +2457,14 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   },
   {
     name: "U+2028 and spaces after the last directive of an accessibility line",
+    langium: "T %%{x}%%\u2028",
     written: "T %%{x}%%\u2028  ",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
   {
     name: "U+2029 and spaces after the last directive of an accessibility line",
+    langium: "T %%{x}%%\u2029",
     written: "T %%{x}%%\u2029  ",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
@@ -2806,14 +2810,14 @@ describe("a whitespace character that is no space or tab beside the text of a ti
 })
 
 describe("an accessibility line of directives only", () => {
-  it("an accessibility line of directives only stays as written in each type of the Langium grammar", async () => {
+  it("an accessibility line of directives only loses the blanks at its end in each type of the Langium grammar", async () => {
     for (const type of accessibilityLineTypes.filter(
       ({ isLangium }) => isLangium,
     )) {
       for (const line of accessibilityLines) {
         await expectKept(
           type.input.replace("{line}", line).replace("{title}", "%%{x}%%  "),
-          type.output.replace("{line}", line).replace("{title}", "%%{x}%%  "),
+          type.output.replace("{line}", line).replace("{title}", "%%{x}%%"),
         )
       }
     }
@@ -3151,7 +3155,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "written",
+    "trimmed",
     "without",
     "without",
     "without",
@@ -3169,7 +3173,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "written",
+    "trimmed",
     "without",
     "without",
     "without",
@@ -3187,7 +3191,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "written",
+    "trimmed",
     "without",
     "without",
     "without",
@@ -3458,7 +3462,7 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "without",
-    "spaced",
+    "without",
     "without",
     "without",
     "without",
@@ -3523,10 +3527,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3574,10 +3578,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3625,10 +3629,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3676,10 +3680,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3727,10 +3731,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c",
       "T  %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3778,10 +3782,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%% %% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3829,10 +3833,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3880,10 +3884,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3931,10 +3935,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -3999,10 +4003,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4033,10 +4037,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%% T  ",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -5406,10 +5410,15 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     type.group === "other" &&
                     !isC4 &&
                     row.oneSpace
+                  // The Langium types leave out the blanks at the end of the line.
+                  const kept =
+                    type.group === "langium" || type.group === "treeView"
+                      ? withoutSpacesAndTabsAtTheEnd(written)
+                      : written
                   const printedTail = tail
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
                     .replace("{S}", type.printedStatement)
-                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : written}\n${
+                  expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : kept}\n${
                     type.name === "a timeline" && row.oneSpace
                       ? printedTail.replace("%%%% d", "%% %% d")
                       : printedTail
@@ -5515,12 +5524,12 @@ const radarEndRows: readonly {
   {
     name: "a radar chart: a U+2028 and spaces after the last directive of a line, with the text ending after it",
     written: "T %%{x}%%\u2028  ",
-    printed: "T %%{x}%%\u2028  ",
+    printed: "T %%{x}%%\u2028",
   },
   {
     name: "a radar chart: a U+2029 and spaces after the last directive of a line, with the text ending after it",
     written: "T %%{x}%%\u2029  ",
-    printed: "T %%{x}%%\u2029  ",
+    printed: "T %%{x}%%\u2029",
   },
   {
     name: "a radar chart: a U+2028 after the text of a line, with the text ending after it",

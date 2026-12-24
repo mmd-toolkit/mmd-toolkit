@@ -188,12 +188,14 @@ interface QuoteRule {
    * Whether the text before and after the field on its line, which the printer
    * does not separate from it, would join a text without quotes into a longer
    * name, or make the field another unit in the form that it would be given.
+   * `end` is where the field ends.
    */
   readonly joins?: (
     before: string,
     after: string,
     source: Source,
     start: number,
+    end: number,
   ) => boolean
   /**
    * The characters that stand at the two ends of the range of the field and
@@ -222,6 +224,16 @@ interface QuoteRule {
    * such option.
    */
   readonly keepsQuotesForTab?: boolean
+  /**
+   * Whether a text of which only the first words are in quotes (`"A" B`,
+   * `"C" %% note`) loses those quotes: the rest of the text stands as written.
+   */
+  readonly partlyQuoted?: boolean
+  /**
+   * Whether a text without quotes can stand before a comment that a space or a
+   * tab comes before.
+   */
+  readonly beforeSpacedComment?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -233,6 +245,8 @@ type QuoteOptions = Pick<
   | "standsAlone"
   | "afterTextOnItsLine"
   | "keepsQuotesForTab"
+  | "partlyQuoted"
+  | "beforeSpacedComment"
 >
 
 /** A field that the examples write without quotes. */
@@ -1100,24 +1114,49 @@ const headingNameReserved: ReadonlySet<string> = new Set([
 /**
  * The name of a subgraph, a flow, or a connector that every version of
  * mermaid.js reads the same without quotes: words of ASCII letters, digits, and
- * `_` with one space between them, whose parts may be joined by a single `-`,
- * none of them a word of `headingNameReserved` (compared by the part before
- * the first `-`, which ends a keyword) and the last not ending with
- * `direction`, which the line after the name would join (a name stands after a
- * keyword, so no line before it can). The names of the same kind with other
- * characters are not read the same in every position: `end`, `~~~`, `--`, and a
- * `"` in a name differ.
+ * `_` with one space between them, whose parts may be joined by a single `-`
+ * and which may end with one, none of them a word of `headingNameReserved`
+ * (compared by the part before the first `-`, which ends a keyword). The names
+ * of the same kind with other characters are not read the same in every
+ * position: `end`, `~~~`, `--`, and a `"` in a name differ.
  */
 function headingName(text: string): string | undefined {
   return text.split(" ").every((word) => {
-    const parts = word.split("-")
+    const parts = (word.endsWith("-") ? word.slice(0, -1) : word).split("-")
     return (
       parts.every((part) => part !== "" && [...part].every(isWordCharacter)) &&
       !headingNameReserved.has(parts[0])
     )
-  }) && !joinsDirectionLine(text, { starts: [] })
+  })
     ? text
     : undefined
+}
+
+/**
+ * Whether a name of a subgraph, a flow, or a connector without quotes would
+ * take in what follows it: a word that touches it, or, where it ends with
+ * `direction`, the name of a direction after it, which the lexer reads with it
+ * as one line across whitespace and line breaks (see `joinsDirectionLine`). The
+ * `;` between them does not count, since the printer may put the statements on
+ * lines of their own.
+ */
+function joinsHeadingName(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  if (wordFollows(before, after)) return true
+  if (!source.text.slice(start, end - 1).endsWith("direction")) return false
+  let position = skipRemoved(source, end)
+  while (
+    position < source.text.length &&
+    (isWhitespace(source.text[position]) || source.text[position] === ";")
+  )
+    position = skipRemoved(source, position + 1)
+  const next = textRead(source, position, lineEndOf(source, position))
+  return [...directionNames, "TD"].some((name) => next.startsWith(name))
 }
 
 /**
@@ -1144,6 +1183,41 @@ function labelText(text: string): string | undefined {
 }
 
 /**
+ * The title or the label of an agentflow diagram, which the examples write in
+ * quotes: any text that a string holds with the same reading, so one that is
+ * not only whitespace, with no space, tab, or line terminator at its ends,
+ * without a `"`, and not starting with a backquote, which would start a
+ * markdown string.
+ */
+function agentflowText(text: string): string | undefined {
+  return text.trim() !== "" &&
+    !isSpaceTabOrLineTerminator(text[0]) &&
+    !isSpaceTabOrLineTerminator(text[text.length - 1]) &&
+    !text.includes('"') &&
+    !text.startsWith("`")
+    ? text
+    : undefined
+}
+
+/** Whether a character is a space, a tab, or one that ends a line. */
+function isSpaceTabOrLineTerminator(character: string): boolean {
+  return (
+    isSpaceOrTab(character) ||
+    isLineSeparator(character) ||
+    character === "\n" ||
+    character === "\r"
+  )
+}
+
+/**
+ * The label of a link: a text of `labelText` in which `%%` counts as nothing,
+ * since it starts no comment there.
+ */
+function linkLabelText(text: string): string | undefined {
+  return labelText(text.replaceAll("%%", "")) === undefined ? undefined : text
+}
+
+/**
  * The title of a subgraph between brackets: a text of `labelText` in which a
  * tab counts as a space. The brackets show where the title starts and where it
  * ends, so a tab between its words needs no quotes, and the versions that count
@@ -1161,12 +1235,12 @@ function bracketedTitleText(text: string): string | undefined {
  * (`go--on` has the arrow `--o`): a text of `labelText` without a `--`.
  */
 function solidLinkLabelText(text: string): string | undefined {
-  return text.includes("--") ? undefined : labelText(text)
+  return text.includes("--") ? undefined : linkLabelText(text)
 }
 
 /** The text of a label of a flowchart between the arrows of a dotted link. */
 function dottedLinkLabelText(text: string): string | undefined {
-  return text.includes(".") ? undefined : labelText(text)
+  return text.includes(".") ? undefined : linkLabelText(text)
 }
 
 /** The line of the opening arrow of a link, or undefined for a label between `|`. */
@@ -1368,22 +1442,35 @@ const quoteRules: Readonly<
     title: bare(architectureLabel, { wrapped: ["[", "]"] }),
   },
   AgentflowConnectorStatement: {
-    title: quoted(labelText, { standsAlone: true, afterTextOnItsLine: true }),
+    title: quoted(agentflowText, {
+      standsAlone: true,
+      afterTextOnItsLine: true,
+    }),
   },
   AgentflowFlowStatement: {
-    title: quoted(labelText, { standsAlone: true, afterTextOnItsLine: true }),
+    title: quoted(agentflowText, {
+      standsAlone: true,
+      afterTextOnItsLine: true,
+    }),
   },
   AgentflowLink: {
     label: [
-      bare(labelText, { when: isPipedLabel }),
+      bare(linkLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
   AgentflowName: {
-    parts: bare(headingName, { when: hasOnePart, joins: wordFollows }),
+    parts: bare(headingName, {
+      when: hasOnePart,
+      joins: joinsHeadingName,
+      beforeSpacedComment: true,
+    }),
   },
   AgentflowShape: {
-    label: quoted(labelText, { standsAlone: true, afterTextOnItsLine: true }),
+    label: quoted(agentflowText, {
+      standsAlone: true,
+      afterTextOnItsLine: true,
+    }),
   },
   C4BoundaryStatement: { arguments: c4Arguments },
   ClassName: { name: bare(className) },
@@ -1393,14 +1480,18 @@ const quoteRules: Readonly<
   C4UpdateStatement: { arguments: c4Arguments },
   FlowchartLink: {
     label: [
-      bare(labelText, { when: isPipedOrThickLabel }),
+      bare(linkLabelText, { when: isPipedOrThickLabel }),
       bare(dottedLinkLabelText, { when: isDottedArrowLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
   FlowchartShape: { label: bare(labelText) },
   FlowchartSubgraphStatement: {
-    name: bare(headingName, { joins: wordFollows, keepsQuotesForTab: true }),
+    name: bare(headingName, {
+      joins: joinsHeadingName,
+      keepsQuotesForTab: true,
+      partlyQuoted: true,
+    }),
     title: bare(bracketedTitleText),
   },
   KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
@@ -1879,6 +1970,8 @@ function respell(
   // Whether the string holds directives that the text read leaves out; the
   // text is then printed as written (docs/requirement.md, Directives).
   let holdsDirective = false
+  // The part of a partly quoted text that decides whether it loses its quotes.
+  let partly: string | undefined
   if (isString) {
     // A directive or a comment region inside the string, or a text that
     // follows it, is no part of the content. A string between `'` is the
@@ -1898,6 +1991,13 @@ function respell(
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
       holdsDirective = read !== inner
+      const rest = tail.trimStart()
+      const isPartly =
+        rule.partlyQuoted === true &&
+        written.startsWith('"') &&
+        !inner.includes('"') &&
+        isSpaceOrTab(tail[0] ?? "") &&
+        rest !== ""
       if (
         !(
           written.startsWith('"') ||
@@ -1906,14 +2006,21 @@ function respell(
         ) ||
         closing < 1 ||
         !(
+          isPartly ||
           [...tail].every(isSpaceOrTab) ||
           printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
         content !== read + tail
       )
         return
-      text = inner
-      stringEnd = start + closing + 1
+      if (isPartly) {
+        text = inner + tail
+        // The words after a `%%` are part of the name, but of no other kind.
+        partly = rest.startsWith("%%") ? inner : text
+      } else {
+        text = inner
+        stringEnd = start + closing + 1
+      }
     }
   } else if (typeof content === "string" && written !== content) {
     // A directive or a comment region inside the text is no part of its
@@ -1930,7 +2037,7 @@ function respell(
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
-    : text
+    : (partly ?? text)
   const read = rule.text(
     readsAsWritten
       ? judged
@@ -1939,7 +2046,10 @@ function respell(
         : collapseRuns(judged),
   )
   let printed =
-    (runs === "kept" || holdsDirective) && read !== undefined ? text : read
+    (runs === "kept" || holdsDirective || partly !== undefined) &&
+    read !== undefined
+      ? text
+      : read
   // What follows is the first character after blanks and removed text,
   // including the terminal whitespace taken by an unclosed directive.
   const textEnd = rule.wrapped === undefined ? stringEnd : end
@@ -1983,7 +2093,12 @@ function respell(
       ? rule.standsAlone === true ||
         (!touchesToken(source, start, true) &&
           !touchesToken(source, end, false))
-      : (!"#%".includes(after ?? "\n") || startsCommentAfterLineBreak) &&
+      : (!"#%".includes(after ?? "\n") ||
+          startsCommentAfterLineBreak ||
+          (rule.beforeSpacedComment === true &&
+            after === "%" &&
+            isSpaceOrTab(source.text[next - 1]) &&
+            findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     rule.joins?.(
       textBeforeAsPrinted(
@@ -1995,6 +2110,7 @@ function respell(
       textRead(source, textEnd, lineEndOf(source, textEnd)),
       source,
       start,
+      stringEnd,
     ) !== true &&
     !isKept(source, start) &&
     !(

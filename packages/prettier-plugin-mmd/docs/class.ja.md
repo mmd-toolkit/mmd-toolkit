@@ -130,6 +130,9 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 Prettier は、閉じる `}` の前のコメントも、行に単独で印字します。
 
 [fixture: member-bodies/directive-before-closing-brace-own-line]
+[fixture: member-bodies/comment-and-directives-before-closing-brace]
+[fixture: member-bodies/directive-only-before-closing-brace]
+[fixture: member-bodies/one-line-body-directive-before-closing-brace]
 [fixture: member-bodies/split]
 [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
@@ -2658,9 +2661,11 @@ mermaid.js は、その `;` のない行を読むからです。
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [test: style semicolons: class before U+2028]
 [test: style semicolons: class before U+2029]
