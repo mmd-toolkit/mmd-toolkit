@@ -6,6 +6,7 @@ import {
   findLinesWithOwnSemicolons,
   directionStretchesOf,
   holdsDirectionLine,
+  keepsDirectionReading,
   lineEndOf,
   lineStartOf,
   separatorsDecideLineRule,
@@ -212,7 +213,8 @@ function separatorGapReadAsSpacesEnd(
   const next = source.text.charAt(end)
   const before = source.text.slice(line, start).trim()
   if (isSeparatorGapBeforeMark(source, start, end)) {
-    return holdsDirectionLine(source, end) ||
+    return (holdsDirectionLine(source, end) &&
+      !keepsDirectionReading(source, start, end)) ||
       readsAcrossGap(source, before, end)
       ? undefined
       : end
