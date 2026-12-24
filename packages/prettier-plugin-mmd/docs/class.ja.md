@@ -125,10 +125,13 @@ classDiagram
 独立した閉じる `}` はクラスの行と同じ段に置きます。
 Prettier がブロックの中の行と閉じる行をその深さに印字するためです。
 `{` の前の空白 1 つは、mermaid.js の文書の書き方です。
-ただし、行の `}` の前にディレクティブがあるときは、
-書かれたまま残します（`%%{init: {}}%% }`）。
+行の `}` の前にあるディレクティブは、
+Prettier がブロックの `}` の前のコメントを印字するのと同じく、
+メンバーの行の段の自分の行に置きます。
 
-[fixture: member-bodies/directive-on-closing-brace-line-kept]
+[fixture: member-bodies/directive-on-closing-brace-line-own-line]
+[fixture: member-bodies/comment-and-directives-before-closing-brace]
+[fixture: member-bodies/directive-only-before-closing-brace]
 [fixture: member-bodies/split]
 [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]

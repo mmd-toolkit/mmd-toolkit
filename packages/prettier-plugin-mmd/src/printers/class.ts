@@ -266,7 +266,34 @@ function printMemberBlock(
     block,
     false,
   )
-  return printClosedBlock(header, block, closing.value, depth, options)
+  // The directives before the `}` on its line stand on a line of their own,
+  // as a comment before the `}` of a block does (docs/class.md, Member bodies).
+  const { endLeading } = block
+  const directives =
+    block.closingJoin === null &&
+    block.writtenEnd === undefined &&
+    endLeading?.absentItems?.every((item) => !item.isSemicolon) === true &&
+    source.text.slice(opening.range[1], closing.range[0]).includes("\n")
+  return printClosedBlock(
+    header,
+    directives
+      ? {
+          ...block,
+          lines: [
+            ...block.lines,
+            {
+              doc: endLeading.doc,
+              blankBefore: block.lines.length > 0 && block.endBlank,
+              endsWithWhitespace: false,
+            },
+          ],
+          endLeading: null,
+        }
+      : block,
+    closing.value,
+    depth,
+    options,
+  )
 }
 
 /**

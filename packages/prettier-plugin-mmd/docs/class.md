@@ -110,13 +110,16 @@ classDiagram
 The `{` of a class's member body stays on the line of the class, after one
 space, as the documentation of mermaid.js writes it; each member line stands on
 a line of its own, one level deeper; and the `}` stands on a line of its own at
-the level of the class, unless a directive stands before it on its line:
-`%%{init: {}}%% }` stays as it is written.
+the level of the class. A directive that stands before the `}` on its line
+stands on a line of its own at the level of the member lines, as Prettier prints
+a comment before the `}` of a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the member lines
 one level deeper than the line of the class and the separate closing `}` at the
 level of the class, as Prettier prints the lines inside a block.
 
-[fixture: member-bodies/directive-on-closing-brace-line-kept] [fixture:
+[fixture: member-bodies/directive-on-closing-brace-line-own-line] [fixture:
+member-bodies/comment-and-directives-before-closing-brace] [fixture:
+member-bodies/directive-only-before-closing-brace] [fixture:
 member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
 
