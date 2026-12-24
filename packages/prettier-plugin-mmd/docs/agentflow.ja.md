@@ -298,19 +298,31 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 [fixture: names-and-headings/name-heading-touches-title-kinds]
 
 複数の部分からなる名前（消された `click` や空の文字列を含む名前）は、
-最初の部分から最後の部分まで、タイトルの前の空白を含めて、書かれたまま残します。
-`click` の後では、その空白が click の id を終わらせるので、
+最初の部分から最後の部分まで、書かれたまま残します。
+`click` の後の空白は click の読み取りの一部なので、
 `flow F click [T]` を `flow F click[T]` に変えると、対象にするどの版でも、
 既定の配置 `elk` では図が変わります。
-詳しくは
+`flow F click G [T]` のように、
+click の id を終わらせるタイトルの前の空白を除いても、
+同じように変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-空の文字列の後では、名前を書かれたまま残します。
+を参照）。
+名前がそれ以外の形で終わる場合は、部分が 1 つの名前と同じく、
+タイトルの `[` とデータブロックの `@{` を名前に接して印字します。
+mermaid.js がそこの空白を trim するからです。
+`flow F "" G [T]` は `flow F "" G["T"]` に、
+`flow F "" [T]` は `flow F ""["T"]` に、
+`connector I "" J @{ a: 1 }` は `connector I "" J@{ a: 1 }` になります。
+ディレクティブやコメントを持つ名前は、[ディレクティブ](#directives)のとおり、
+その空白を残します。
+名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
 12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: names-and-headings/name-heading-multi-part-suffix-touches]
+[fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
 名前をディレクティブかコメントが終わらせるときは、その後ろに書かれた空白を、

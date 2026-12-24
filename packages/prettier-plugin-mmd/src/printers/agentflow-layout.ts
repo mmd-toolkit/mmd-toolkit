@@ -144,12 +144,7 @@ export function layoutContainerHeader(
       node.title === null && node.data.length > 0 && holdsNoTrivia
     if (node.title !== null || touchesData) {
       if (holdsNoTrivia) {
-        for (;;) {
-          const previous = previousRead(source, nameEnd)
-          if (previous < nameStart || !isWhitespace(source.text[previous]))
-            break
-          nameEnd = previous
-        }
+        nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
         // A name with trivia keeps its authored gap before the last item;
         // only its written trailing padding is exterior to that item.
@@ -219,10 +214,6 @@ export function layoutContainerHeader(
       }
     }
   } else if (name.parts.length > 1) {
-    // A click-context exit is outside the last Name fragment. Preserve its
-    // exact character before a title/data suffix, including a physical LF;
-    // it is not an ordinary title gap (diagrams/agentflow.md, Names, strings,
-    // and click text; docs/agentflow.md, Names and headings).
     const suffixStart =
       node.title === null
         ? node.data[0]?.range[0]
@@ -231,6 +222,20 @@ export function layoutContainerHeader(
             "the heading title opener",
           ).range[0]
     nameEnd = suffixStart ?? findNamePrintedEnd(source, name)
+    // A click-context exit is outside the last Name fragment. Preserve its
+    // exact character before a title/data suffix, including a physical LF;
+    // it is no ordinary title gap. The whitespace before the suffix of
+    // another name is trimmed by mermaid.js, so the `[` or `@{` touches the
+    // name, unless it holds a directive or a comment (diagrams/agentflow.md,
+    // Names, strings, and click text; docs/agentflow.md, Names and headings).
+    if (
+      suffixStart !== undefined &&
+      !endsWithClickFragment(source, name) &&
+      findTriviaBetween(source, name.range[0], name.range[1]).length === 0
+    ) {
+      nameEnd = findNameTextEnd(source, nameStart, suffixStart)
+      rules.set(suffixStart, "none")
+    }
   }
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
@@ -256,6 +261,24 @@ export function layoutContainerHeader(
         atom.start >= name.range[1],
     ),
   }
+}
+
+/**
+ * Where the text of the name from `nameStart` ends before the whitespace that
+ * stands last before `end`.
+ */
+function findNameTextEnd(
+  source: Source,
+  nameStart: number,
+  end: number,
+): number {
+  let textEnd = end
+  for (;;) {
+    const previous = previousRead(source, textEnd)
+    if (previous < nameStart || !isWhitespace(source.text[previous])) break
+    textEnd = previous
+  }
+  return textEnd
 }
 
 /**

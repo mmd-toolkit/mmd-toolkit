@@ -279,16 +279,25 @@ names-and-headings/name-heading-touches-title] [fixture:
 names-and-headings/name-heading-touches-title-kinds]
 
 A name of several parts, with an erased `click` or an empty string in it, is
-kept as written from its first part to its last, the whitespace before the title
-included, as under the rules below. After `click`, that whitespace ends the
-click id, so changing `flow F click [T]` to `flow F click[T]` changes the
-drawing in every version that counts with the default layout `elk` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-after an empty string, the name stays as written: without the string, or, in a
-flow heading, with another run of spaces before or after it, 12.0.0 and 12.3.0
-draw another figure (see
+kept as written from its first part to its last, as under the rules below. After
+`click`, whitespace belongs to the reading of the click, so changing
+`flow F click [T]` to `flow F click[T]` changes the drawing in every version
+that counts with the default layout `elk`, and so does leaving out the space
+before the title that ends a click id, as in `flow F click G [T]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the name ends otherwise, the `[` of the title and the `@{` of a data block
+touch it, as they touch a name of one part, since mermaid.js trims the
+whitespace there: `flow F "" G [T]` is printed `flow F "" G["T"]`,
+`flow F "" [T]` is printed `flow F ""["T"]`, and `connector I "" J @{ a: 1 }` is
+printed `connector I "" J@{ a: 1 }`. A name that holds a directive or a comment
+keeps that whitespace, as under [Directives](#directives). Between the texts of
+a name, an empty string stays as written: without the string, or, in a flow
+heading, with another run of spaces before or after it, 12.0.0 and 12.3.0 draw
+another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
+[fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
+names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 
 A directive or a comment that ends the name keeps the whitespace written after
