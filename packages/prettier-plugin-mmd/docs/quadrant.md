@@ -431,10 +431,11 @@ after the `:::`, so none is written. See
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives there,
 `A ::: c1: [0.3, 0.6]`, is rejected. The `:` touches the class name, whatever
 whitespace was written before it, as the following sentences say. The
-coordinates are kept as written (`0.30` stays `0.30`), apart from the whitespace
-at their ends, which is dropped. The name before the `:` is a text like any
-other: the whitespace at its ends is dropped, and a run of spaces and tabs
-inside it is printed as one space (see
+coordinates are printed in the shortest form (`0.30` is printed `0.3`, see
+[Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)),
+and the whitespace at their ends is dropped. The name before the `:` is a text
+like any other: the whitespace at its ends is dropped, and a run of spaces and
+tabs inside it is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Each line adds a point, so the colon is not the colon of a key, and the examples
 in the documentation of mermaid.js decide the whitespace before it (step 3 of
@@ -448,7 +449,7 @@ as in `Campaign A: [0.3, 0.6]` and `Campaign B:::class1: [0.8, 0.1]`.
 points/colon-touches-the-name] [fixture: points/spaces-inside-the-brackets]
 [fixture: points/name-whitespace-at-the-ends-dropped] [fixture:
 points/name-inner-runs-collapsed] [fixture: points/string-names] [fixture:
-points/class-name] [fixture: points/coordinates-as-written] [fixture:
+points/class-name] [fixture: points/coordinates-shortest-form] [fixture:
 points/trailing-whitespace-dropped]
 
 mermaid.js reads the line breaks inside a point as whitespace, around the `:`,
@@ -515,12 +516,14 @@ separated by a comma with no space before it and one after it
 (`radius: 9, color: #f00`), and the whitespace at the ends of the last one is
 dropped. In an ordinary style, the first `:` touches its name and has one space
 before the value: `radius :  10` becomes `radius: 10`. Replace only ASCII spaces
-and tabs next to that colon; keep the value's spelling, including leading zeros,
-and print a color as under [Colors](#colors). This gives point and class styles
-the form that Prettier prints after a key, without changing their Db. A number
-with a zero at the start of its integer part (`radius :  0010`) is printed as
-written. A value that is no plain number (`002px` in `stroke-width:002px`) stays
-as written.
+and tabs next to that colon; keep the value's spelling, and print a color as
+under [Colors](#colors). This gives point and class styles the form that
+Prettier prints after a key, without changing their Db. The number of `radius`
+has no zero at the start of its integer part (`radius :  0010` is printed
+`radius: 10`, see
+[Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)).
+A value that is no plain number (`002px` in `stroke-width:002px`) stays as
+written.
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 
@@ -551,8 +554,8 @@ the same in every version that counts (see
 [fixture: styles/class-definition-tabs] [fixture:
 styles/class-definition-name-with-a-dash] [fixture:
 styles/class-definition-three-styles] [fixture:
-styles/class-definition-keyword-case-kept] [fixture:
-styles/class-definition-semicolons-case-kept] [fixture:
+styles/class-definition-keyword-case-one-form] [fixture:
+styles/class-definition-semicolons-case-one-form] [fixture:
 styles/class-definition-with-an-ignored-semicolon] [fixture:
 styles/class-definition-space-before-the-comma-dropped]
 
@@ -649,17 +652,19 @@ them where it is plain, as the examples in the documentation of mermaid.js write
 it (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `quadrant-1 "A"` is printed `quadrant-1 A`. A text is plain where it is words of
 ASCII letters, ending in digits, with one space between them, whose parts may be
-joined by a single `-` (`"high-value"` is printed `high-value`), and none of the
-parts is one that the lexer reads as a unit of its own, nor is `x-axis` or
-`y-axis` in the text: the lexer reads a `-` as the end of a word, so a part
-after it starts a word (`"my-title"` and `"my-x-axis"` stay in quotes). A `;`
-that follows the text on its line is dropped with the line break that replaces
-it, and the text loses its quotes as it does without the `;`: `quadrant-1 "A";`
-is printed `quadrant-1 A`.
+joined by a single `-` or `_` (`"high-value"` is printed `high-value`, and
+`"A_B"` is printed `A_B`), and none of the parts is one that the lexer reads as
+a unit of its own, nor is `x-axis` or `y-axis` in the text: the lexer reads a
+`-` and a `_` as the end of a word, so a part after it starts a word
+(`"my-title"` and `"my-x-axis"` stay in quotes). A `;` that follows the text on
+its line is dropped with the line break that replaces it, and the text loses its
+quotes as it does without the `;`: `quadrant-1 "A";` is printed `quadrant-1 A`.
 
 [fixture: quotes/texts-before-a-semicolon]
 
-The text of a point keeps its quotes where it holds a closed directive.
+The text of a point that holds a closed directive loses its quotes too, since
+mermaid.js removes the directive before it reads the text: `"x%%{init: {}}%%y"`
+is printed `x%%{init: {}}%%y`.
 
 [fixture: quotes/point-with-a-closed-directive]
 

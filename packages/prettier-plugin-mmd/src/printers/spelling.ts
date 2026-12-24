@@ -195,6 +195,7 @@ const singleQuoteTypes: ReadonlySet<string> = new Set([
  */
 const numberFields: Readonly<Record<string, readonly string[]>> = {
   PieSectionStatement: ["value"],
+  QuadrantPointStatement: ["x", "y"],
   RadarMaxOption: ["value"],
   RadarMinOption: ["value"],
   RadarNumberEntry: ["value"],
@@ -213,6 +214,7 @@ const numberFields: Readonly<Record<string, readonly string[]>> = {
  */
 const numberLiteralTypes: ReadonlySet<string> = new Set([
   "NumericLiteral",
+  "QuadrantLiteral",
   "SankeyLiteral",
 ])
 
@@ -292,7 +294,9 @@ function collectNumbers(
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
-      if (!numberLiteralTypes.has(item.type)) {
+      if (key === "styles" && item.type === "QuadrantLiteral") {
+        addRadiusForm(source, item, found)
+      } else if (!numberLiteralTypes.has(item.type)) {
         collectNumbers(source, item, found)
       } else {
         const text = source.text.slice(...item.range)
@@ -303,6 +307,26 @@ function collectNumbers(
       }
     }
   }
+}
+
+/**
+ * Records the respelling of the number of the `radius` style of a quadrant
+ * chart, without the zeros at the start of its integer part: the style is one
+ * literal, and only the number after its `:` changes.
+ */
+function addRadiusForm(
+  source: Source,
+  style: Node,
+  found: Map<number, Respelling>,
+): void {
+  const text = source.text.slice(...style.range)
+  const colon = text.indexOf(":")
+  if (colon < 0 || text.slice(0, colon).trim() !== "radius") return
+  const value = text.slice(colon + 1).trim()
+  const printed = numberWithoutLeadingZeros(value)
+  if (printed === undefined || printed === value) return
+  const end = style.range[0] + text.trimEnd().length
+  found.set(end - value.length, { end, text: printed })
 }
 
 /**

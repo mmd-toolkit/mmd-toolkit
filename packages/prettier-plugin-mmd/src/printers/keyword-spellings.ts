@@ -40,6 +40,7 @@ export const keywordSpellings: Readonly<
     "::icon(": "::icon(",
   },
   quadrantChart: {
+    classdef: "classDef",
     "quadrant-1": "quadrant-1",
     "quadrant-2": "quadrant-2",
     "quadrant-3": "quadrant-3",

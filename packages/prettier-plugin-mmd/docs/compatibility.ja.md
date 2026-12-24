@@ -14045,8 +14045,8 @@ cynefin 図と radar 図の見出しのコロン、
   `section`、`tickInterval`、`title`、`weekday`、`weekend`。
 - ユーザージャーニー: `section`、`title`。
 - マインドマップ: `::icon(`。
-- 象限図: `quadrant-1`、`quadrant-2`、`quadrant-3`、`quadrant-4`、`title`、
-  `x-axis`、`y-axis`。
+- 象限図: `classDef`、`quadrant-1`、`quadrant-2`、`quadrant-3`、`quadrant-4`、
+  `title`、`x-axis`、`y-axis`。
 - 要件図: `analysis`、`class`、`contains`、`copies`、`demonstration`、
   `derives`、`designConstraint`、`direction`、`docRef`、`element`、
   `functionalRequirement`、`high`、`id`、`inspection`、`interfaceRequirement`、
@@ -14171,8 +14171,8 @@ Venn 図の `STYLE A fill:#f00;` と `STYLE A fill:#f00 ;` は、
 [fixture: requirement/styles-and-classes/keyword-case-space-before-semicolon-kept]
 [fixture: state/keyword-case/classdef-semicolon-line-kept]
 [fixture: venn/keyword-case-and-order/style-semicolon-line-kept]
-[fixture: quadrant/styles/class-definition-keyword-case-kept]
-[fixture: quadrant/styles/class-definition-semicolons-case-kept]
+[fixture: quadrant/styles/class-definition-keyword-case-one-form]
+[fixture: quadrant/styles/class-definition-semicolons-case-one-form]
 
 ER のサブグラフの本文で `CLASS` を `class` にすると、
 対象にする版の一部で図が変わります。
@@ -14253,7 +14253,11 @@ XY チャートの `bar` と `line`
 radar チャートの `max`、`min`、`ticks` と曲線の値、
 sankey 図のリンクの値（引用符で囲まれた値や、
 後ろにテキストがある値は含みません）、
-Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）です。
+Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）、
+quadrant 図の点の 2 つの座標と `radius` のスタイルの数です。
+`radius` の数は、整数部の先頭のゼロだけを除きます。
+Db は座標をテキストとして持つので、座標の綴りを変えると Db は変わりますが、
+図は変わりません。
 例にあるこれらの場所の数 300 個のうち 297 個はこの形で、
 3 個（すべて XY チャートの `49.0`、`103.0`、`177.0`）は、
 小数部の末尾にゼロがあります。
@@ -14286,7 +14290,8 @@ sankey のリンクの値は、図を読むときに `parseFloat` で数にさ�
 （[文法のアクション](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sankey/parser/sankey.jison#L55)）。
 値を示すラベルは、書かれたテキストではなく、その数から作られます。
 （[レンダラー](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts#L178)）。
-mermaid.js がテキストとして読む数（Venn 図の `text A 1.50`、style の値、
+mermaid.js がテキストとして読む数（Venn 図の `text A 1.50`、
+quadrant 図の `radius` を除く style の値、
 XY チャートの x 軸の分類 `007` や `1.50`）、ゼロでない指数のある数（`1e3`）、
 単純な十進表記でない値（sankey のリンクの値の `abc`、`1_0`、`0x1`）、
 この節にない図種の数は、書かれたまま残します。
@@ -14307,7 +14312,7 @@ Wardley マップの座標は、小数 162 個のうち 76 個で小数部の末
 
 整形ツールは、次の綴りを書かれたまま印字します。
 整数部の先頭のゼロ（`007`）は、ユーザージャーニーのタスクの点数、
-quadrant 図の `radius`、railroad の ABNF の繰り返しの回数にあるときです。
+railroad の ABNF の繰り返しの回数にあるときです。
 
 [fixture: journey/task-data/score-forms-kept]
 [fixture: railroad/repeats/abnf-spellings]
@@ -19628,11 +19633,6 @@ mermaid.js は sankey 図を CSV として読みます。
   `title1: [0.3, 0.6]` は名前 `title1` の点で、空白を置くと title になります。
 
   [fixture: keywords-and-texts/word-after-title-keyword-is-a-point-name]
-
-- 点の座標はテキストです。
-  `0.30` は `0.3` ではありません。
-
-  [fixture: points/coordinates-as-written]
 
 - 後ろにテキストのない軸の矢印は、削除すると描画が変わるため、
   書かれたまま残します。
