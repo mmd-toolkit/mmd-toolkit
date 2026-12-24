@@ -902,8 +902,11 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
 空白だけのスタイルがあるとき、スタイルに改行があるか、
 行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+ただし、[複数行の文](#複数行の文)のとおりに行をつなぐ文は除きます。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+その隙間に改行が残るときは、そこのディレクティブを理由に、
+スタイルを書かれたままにはしません（[複数行の文](#複数行の文)を参照）。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
 それを含むスタイルの一部で、そのスタイルの中の空白は、
@@ -2920,11 +2923,16 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 を参照してください。
 `accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
 ノートのテキストの中の連なりは、書かれたまま残します。
-コメントかディレクティブの改行の後の行にある style の中の空白は、
-書かれたまま残します。
-1 行に書いたときは、
-style の語と語の間の連なりを空白 1
-つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
+コメントかディレクティブの改行の後の行にある style は、
+1 行に書いたときと同じに印字します。
+そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
+です（[トークンの間の空白](#トークンの間の空白)を参照）。
+文の行に残る `;` があるときは、書かれたまま残します。
+削除する `;` は数えません。
+削除する条件は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
+`classDef c`、コメント行、`fill:red;` は、
+最後の行を `fill: red` として印字します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
@@ -2933,10 +2941,17 @@ style の語と語の間の連なりを空白 1
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/classdef-runs-after-comment-line-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-comment-line-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-formatted]
+[fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-runs-after-directive-formatted]
+[fixture: multi-line-statements/style-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-commas-after-comment-line-formatted]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
@@ -3009,8 +3024,19 @@ stateDiagram-v2
 [corpus fixture: state/db-style-semicolons]
 [corpus fixture: state/db-classdef-semicolons]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
-[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
-[fixture: multi-line-statements/semicolon-kept]
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-joined]
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+
+`classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
+印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
+行の規則はその行のどの `;` も無視しないので、
+書かれた行で `;` が 1 つも無視されなければ行をつなぎ、図は同じです。
+このようにつないだ文のスタイルは、`;` のない 1 行の文と同じに整形します。
+ただし、`;` が接する色は書かれたまま残します（[色](#色)を参照）。
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+[fixture: multi-line-statements/colon-in-value-kept]
+[fixture: multi-line-statements/semicolon-joined-styles-formatted]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -3022,13 +3048,14 @@ mermaid.js の行の規則は、
 `classDef`、改行、`c fill:#f00;` では、
 規則は 2 行目に当たらないので `#f00;` はエンティティですが、
 `classDef c fill:#f00;` と 1 行に書くと規則が当たり、`;` が無視されます。
-行を結ぶと、スタイルが変わるからです。
+つないだ行は `classDef c fill: #f00;` と印字し、この形には規則が当たらないので、
+行をつないでもスタイルは変わりません。
 1 行に書かれた無視される終端は、
 [スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)
 に従って削除します。
 
 入力
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -3037,12 +3064,11 @@ stateDiagram-v2
 ```
 
 出力
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### 行区切り文字

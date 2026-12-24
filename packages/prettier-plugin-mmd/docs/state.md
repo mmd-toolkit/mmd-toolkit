@@ -825,13 +825,17 @@ whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
 The styles of a statement stay as written where a directive stands inside the
 statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A directive in
-the gap before the first style is placed as under
-[Directives](./flowchart.md#directives). A directive after the last style is no
-part of the statement, which is formatted as usual. A `%%` that starts no
-directive and stands before any U+2028 or U+2029 is part of the style that holds
-it, and the whitespace inside that style is printed as in any other style:
-`style A fill:green   %%   note` is printed `style A fill: green %% note`, and
+where a style holds a line break or its line holds a kept `;`, unless its lines
+are joined as [Multi-line statements](#multi-line-statements) says. A directive
+in the gap before the first style is placed as under
+[Directives](./flowchart.md#directives), and where that gap keeps a line break,
+it does not keep the styles as written (see
+[Multi-line statements](#multi-line-statements)). A directive after the last
+style is no part of the statement, which is formatted as usual. A `%%` that
+starts no directive and stands before any U+2028 or U+2029 is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style A fill:green   %%   note` is printed
+`style A fill: green %% note`, and
 `classDef c fill:blue %%   note,   stroke:red` is printed
 `classDef c fill: blue %% note, stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -2672,11 +2676,16 @@ text, here as on one line: a run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
-gives), of a transition label, and of a note stays as written. The whitespace
-inside a style on a line after the line break of a comment or a directive stays
-as written, where on one line a run between two words of a style is printed as
-one space (see [Whitespace between tokens](#whitespace-between-tokens)).
-Multiline note paragraph margins follow the limited [Notes](#notes) rule.
+gives), of a transition label, and of a note stays as written. The styles on a
+line after the line break of a comment or a directive are printed as on one
+line, so `fill:red,font-family:A   B` there is `fill: red, font-family: A B`
+(see [Whitespace between tokens](#whitespace-between-tokens)). Where a line of
+the statement holds a `;` that is kept, they stay as written. A `;` that is
+dropped does not count (see
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
+`classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
+the last line. Multiline note paragraph margins follow the limited
+[Notes](#notes) rule.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
@@ -2684,10 +2693,20 @@ multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:
 multi-line-statements/note-text-runs-kept] [fixture:
 multi-line-statements/quoted-name-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-kept] [fixture:
-multi-line-statements/classdef-runs-after-comment-line-kept] [fixture:
-multi-line-statements/style-runs-after-directive-kept] [fixture:
-multi-line-statements/style-runs-after-comment-line-kept]
+multi-line-statements/classdef-runs-after-directive-formatted] [fixture:
+multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
+multi-line-statements/style-runs-after-directive-formatted] [fixture:
+multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
+multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
+[fixture:
+multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
@@ -2759,8 +2778,20 @@ other line break is joined as usual, also in a statement that holds a `;`.
 [corpus fixture: state/db-style-semicolons] [corpus fixture:
 state/db-classdef-semicolons] [fixture:
 multi-line-statements/breaks-decided-one-by-one] [fixture:
-multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
-multi-line-statements/semicolon-kept]
+multi-line-statements/line-rule-first-hash-after-colon-joined] [fixture:
+multi-line-statements/semicolon-spaced-colon-joined]
+
+Where every `:` of a `classDef` or a `style` statement is the `:` of one of its
+styles, the joined line is read as it is printed, with a space after each of
+those `:`. The line rule ignores no `;` of it, so lines of which the rule
+ignores none as written are joined, and the figure is the same. The styles of a
+statement so joined are formatted as those of a statement of one line that holds
+no `;`, except that a color that the `;` touches stays as written (see
+[Colors](#colors)).
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
+multi-line-statements/colon-in-value-kept] [fixture:
+multi-line-statements/semicolon-joined-styles-formatted]
 
 A `;` alone does not prevent joining.
 
@@ -2770,12 +2801,14 @@ The line rule of mermaid.js (the specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines))
 reads the text of one line: in `classDef`, a line break, and `c fill:#f00;` it
 does not match the second line, so `#f00;` is an entity, while on one line, as
-`classDef c fill:#f00;`, it matches and ignores the `;`. Joining the lines would
-change the style. On a single line the ignored terminator is dropped under
+`classDef c fill:#f00;`, it matches and ignores the `;`. The joined line is
+printed `classDef c fill: #f00;`, which the rule does not match, so the lines
+are joined and the style stays. On a single line the ignored terminator is
+dropped under
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
 
 Input
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -2784,12 +2817,11 @@ stateDiagram-v2
 ```
 
 Output
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### Line separators
