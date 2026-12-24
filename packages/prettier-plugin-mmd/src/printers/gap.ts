@@ -7,7 +7,6 @@ import type {
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
-  isDroppedBeforeSeparator,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
@@ -926,9 +925,7 @@ function isAbsentItem(part: Part): boolean {
  * (`keepsSeparatorsBeforeItems`), where a `;` with an item after it is kept.
  * Without it, the whitespace before that item would be read with the
  * statement: `class A c; %%{init: {}}%%` is accepted, and
- * `class A c %%{init: {}}%%` is rejected. The `;` of a style right before a
- * U+2028 or U+2029 is dropped there too, as at the end of a line (see
- * `isDroppedBeforeSeparator`).
+ * `class A c %%{init: {}}%%` is rejected.
  */
 function toRun(
   source: Source,
@@ -965,8 +962,7 @@ function toRun(
         index < lastItem &&
         !beforeComment &&
         // mermaid.js reads the text without a `;` that the line rule ignores.
-        part.item.type !== "IgnoredSemicolon" &&
-        !isDroppedBeforeSeparator(source, part.item.range[0])
+        part.item.type !== "IgnoredSemicolon"
       )
     ) {
       // A dropped `;` that the line rule ignores is no whitespace: what touches
