@@ -851,7 +851,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 ```mmd
 cynefin-beta
-  complex%%{!name-owner}%%
+  complex %%{!name-owner}%%
     "NameChild"
 ```
 
@@ -1008,7 +1008,7 @@ cynefin-beta complex "A" %%{{x}}%%
 
 ```mmd
 cynefin-beta
-  complex --> clear%%{!spare}%%
+  complex --> clear %%{!spare}%%
 
   chaotic
     "Spare"

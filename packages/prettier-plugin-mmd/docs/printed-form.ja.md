@@ -1432,7 +1432,8 @@ Db を変えても描くものを変えない整形は、例外とする。
 固定した mermaid.js を更新するときは、例外ごとに、描いて確かめ直す。
 種類は、次のとおりである。
 
-- eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更。
+- eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更と、
+  data ブロックの閉じる `}` の後ろの改行。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
 - 対象になる state の note の段落の、余白の変更。
   [ノート](./state.ja.md#ノート) が定める。

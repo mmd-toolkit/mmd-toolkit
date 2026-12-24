@@ -34,12 +34,12 @@ sides are printed away: `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and
 with a tab, and `radar-beta %%{x}%% %%{y}%% :` is printed
 `radar-beta%%{x}%%%%{y}%%:`. A space or a tab between two directives goes the
 same way: `radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%:`.
-With no colon the spaces stay: `radar-beta %%{x}%%` and
-`radar-beta%%{x}%% %%{y}%%` are not changed. The gaps are printed as under
-[Directives](./flowchart.md#directives): mermaid.js removes a directive before
-it reads the text, so a gap is printed as its ordinary rule prints it without
-the directive, and the directive stands after the space of that rule. For the
-kind of the colon after a header, see
+With no colon the spaces stay: `radar-beta %%{x}%%` is not changed, and
+`radar-beta%%{x}%% %%{y}%%` is printed `radar-beta %%{x}%% %%{y}%%`. The gaps
+are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
+a directive before it reads the text, so a gap is printed as its ordinary rule
+prints it without the directive, and the directive stands after the space of
+that rule. For the kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
 printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates
@@ -3814,9 +3814,9 @@ Output
 
 ```mmd
 radar-beta
-  axis North%%{!open}%%
+  axis North %%{!open}%%
 [%%{!value}%%
-"N"%%{!close}%%
+"N" %%{!close}%%
 ]
 ```
 
@@ -3879,7 +3879,7 @@ Output
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A%%{}%%
+radar-beta%%{}%% axis A %%{}%%
 
   curve c{1}
 ```
@@ -4214,7 +4214,7 @@ Output
 
 ```mmd
 radar-beta
-  accDescr { Detail }%%{!suffix}%%
+  accDescr { Detail } %%{!suffix}%%
 ```
 
 ### Specified readings

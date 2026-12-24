@@ -4043,7 +4043,7 @@ Output
 
 ```mmd
 wardley-beta
-  component Spare [0.3, 0.6]%%{!end}%%
+  component Spare [0.3, 0.6] %%{!end}%%
 
   component After [0.4, 0.7]
 ```

@@ -11,6 +11,7 @@ import {
   printWithEdits,
   replaceInAtoms,
 } from "./layout.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
@@ -1199,8 +1200,11 @@ export function spaceDirectivesEndingText(
     position = directive[0]
   if (
     position === endOfDirectives ||
-    // Another whitespace character stays as written.
-    source.text[position - 1].trim() === "" ||
+    !takesSpaceAtLineEnd(
+      source,
+      { range: [position, endOfDirectives] },
+      { statement: undefined, opensBlock: false },
+    ) ||
     source.text.slice(from, position).trim() === ""
   )
     return
@@ -1254,6 +1258,7 @@ export function trimTextAfterKeyword(
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   drawnBlanks?: WhiteSpaceBlanks,
+  besides: readonly TextEdit[] = [],
 ): void {
   if (text === null) return
   const [from, to] = text
@@ -1271,6 +1276,7 @@ export function trimTextAfterKeyword(
       collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
     )
   }
+  appendItems(edits, besides)
   replaceInAtoms(source, atoms, edits)
 }
 

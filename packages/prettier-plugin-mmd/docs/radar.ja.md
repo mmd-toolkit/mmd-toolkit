@@ -40,7 +40,8 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 2 つのディレクティブの間の空白かタブも同じです。
 `radar-beta%%{x}%% %%{y}%%:` は `radar-beta%%{x}%%%%{y}%%:` と印字します。
 コロンがなければ空白は残ります。
-`radar-beta %%{x}%%` と `radar-beta%%{x}%% %%{y}%%` は変えません。
+`radar-beta %%{x}%%` は変えません。
+`radar-beta%%{x}%% %%{y}%%` は `radar-beta %%{x}%% %%{y}%%` と印字します。
 隙間は、[ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じく印字します。
 mermaid.js はディレクティブを読む前に取り除くので、
 隙間はディレクティブがないときの通常の規則どおりに印字し、
@@ -3074,9 +3075,9 @@ radar-beta
 
 ```mmd
 radar-beta
-  axis North%%{!open}%%
+  axis North %%{!open}%%
 [%%{!value}%%
-"N"%%{!close}%%
+"N" %%{!close}%%
 ]
 ```
 
@@ -3144,7 +3145,7 @@ axis・curve・options は EOL が不要なので、
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A%%{}%%
+radar-beta%%{}%% axis A %%{}%%
 
   curve c{1}
 ```
@@ -3484,7 +3485,7 @@ Prettier はファイルを 1 つの改行で終え、その前に空行を置�
 
 ```mmd
 radar-beta
-  accDescr { Detail }%%{!suffix}%%
+  accDescr { Detail } %%{!suffix}%%
 ```
 
 ### Specified readings

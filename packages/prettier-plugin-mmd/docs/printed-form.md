@@ -1273,8 +1273,9 @@ differences of that kind restored, one function for each kind, which
 mermaid.js is updated, each exception is checked again by drawing. The kinds
 are:
 
-- the limited ASCII space margin changes to eventmodeling block bodies, defined
-  in [Data blocks](./eventmodeling.md#data-blocks);
+- the limited ASCII space margin changes to eventmodeling block bodies, and the
+  line break after the closing `}` of a data block, defined in
+  [Data blocks](./eventmodeling.md#data-blocks);
 - the margin changes to eligible state note paragraphs, defined in
   [Notes](./state.md#notes);
 - the whitespace around the colon of a key and the `,` of styles, the runs of

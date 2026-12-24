@@ -153,6 +153,7 @@ export function layoutRailroadStatement(
       )
   }
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: wrapsCalls

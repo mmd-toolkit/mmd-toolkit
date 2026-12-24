@@ -170,12 +170,7 @@ function printSubgraph(
     },
     {
       ...flowchartBlockRules(source, options),
-      // The id of a subgraph without a title and the `]` of a title take no
-      // space (docs/compatibility.md, Directives at the end of a line). A name
-      // of several words is no id that another line can refer to.
-      spacesOpeningLineDirectives:
-        subgraph.title === null &&
-        subgraph.name?.value.trim().includes(" ") === true,
+      openingStatement: subgraph,
     },
   )
   const headerDoc = printAtoms(
@@ -228,24 +223,6 @@ function flowchartStatements(source: Source): DiagramStatements {
 }
 
 /**
- * Whether one space before a directive after the statement draws the same
- * (docs/compatibility.md, Directives at the end of a line).
- */
-function spacesLineEndDirectives(statement: FlowchartStatement): boolean {
-  switch (statement.type) {
-    case "FlowchartClassStatement":
-    case "FlowchartClickCallbackStatement":
-    case "FlowchartClickUrlStatement":
-      return false
-    case "FlowchartLinkStyleStatement":
-    case "FlowchartDefaultLinkStyleStatement":
-      return statement.interpolate === null || statement.styles.length > 0
-    default:
-      return true
-  }
-}
-
-/**
  * The block rules of a flowchart (see `BlockRules`): a subgraph holds
  * statements, and a `;` of its own is dropped at the top level, where the
  * Db does not list it.
@@ -256,8 +233,7 @@ function flowchartBlockRules(
 ): BlockRules<FlowchartStatement> {
   return {
     kept: findFlowchartKeptLines(source),
-    spacesLineEndDirectives,
-    spacesOpeningLineDirectives: true,
+    lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(

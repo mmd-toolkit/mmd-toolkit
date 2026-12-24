@@ -19,7 +19,6 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
   statementsOf: (node) => (node.type === "GanttDiagram" ? node.body : null),
   isSection: (statement) => statement.type === "GanttSectionStatement",
   keptLines: findGanttKeptLines,
-  spacesLineEndDirectives,
   printedEnd: findGanttPrintedEnd,
   layoutHeader: layoutKeywordHeader,
   layoutStatement: (source, statement, end, options, stays) =>
@@ -36,31 +35,6 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
       ),
     ),
   readsCommentsByWhitespaceBefore: true,
-}
-
-/**
- * Whether one space before a directive after the statement draws the same
- * (docs/compatibility.md, Directives at the end of a line).
- */
-function spacesLineEndDirectives(statement: GanttStatement): boolean {
-  switch (statement.type) {
-    case "GanttSectionStatement":
-    case "GanttTickIntervalStatement":
-      return false
-    case "GanttTodayMarkerStatement":
-      return !["", "off"].includes(statement.value.value.trim())
-    case "GanttDateFormatStatement":
-      // `D ` is read as another format than `D`, which draws another axis.
-      return !["", "D"].includes(statement.value.value.trim())
-    case "GanttTitleStatement":
-    case "GanttAxisFormatStatement":
-      return statement.value.value.trim() !== ""
-    case "GanttIncludesStatement":
-    case "GanttExcludesStatement":
-      return statement.items.length > 0
-    default:
-      return true
-  }
 }
 
 /**

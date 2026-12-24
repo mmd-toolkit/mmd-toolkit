@@ -806,7 +806,7 @@ Output
 
 ```mmd
 cynefin-beta
-  complex%%{!name-owner}%%
+  complex %%{!name-owner}%%
     "NameChild"
 ```
 
@@ -957,7 +957,7 @@ Output
 
 ```mmd
 cynefin-beta
-  complex --> clear%%{!spare}%%
+  complex --> clear %%{!spare}%%
 
   chaotic
     "Spare"

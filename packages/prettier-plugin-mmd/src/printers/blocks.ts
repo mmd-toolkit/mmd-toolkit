@@ -1,6 +1,6 @@
 import type { Doc, ParserOptions } from "prettier"
 import { builders, utils } from "prettier/doc"
-import type { Range } from "@mmd-toolkit/ast"
+import type { Node, Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
@@ -9,6 +9,8 @@ import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
   includesLineSeparator,
+  takesSpaceAtLineEnd,
+  type LineEndPlace,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
   printAbsentItems,
@@ -86,13 +88,14 @@ export interface OnlyStatement {
  */
 export interface BlockRules<Statement extends Positioned> {
   /**
-   * Whether the directives after the statement at the end of its line stand one
-   * space after it (docs/compatibility.md, Directives at the end of a line).
-   * Without it, they stay as the source has them.
+   * The statement that the printed line of a unit ends with. With it, the
+   * directives at the end of a line stand one space after what precedes them
+   * where `takesSpaceAtLineEnd` says so; without it, they stay as the source
+   * has them.
    */
-  readonly spacesLineEndDirectives?: (statement: Statement) => boolean
-  /** The same for the directives at the end of the line that opens the block. */
-  readonly spacesOpeningLineDirectives?: boolean
+  readonly lineEndStatementOf?: (statement: Statement) => Node
+  /** The statement whose line opens the block, where it is one. */
+  readonly openingStatement?: Node
   /**
    * Disjoint source-ordered structure ranges replaced by the docs, excluding
    * trivia.
@@ -969,44 +972,28 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * The items after a statement at the end of its line, with one space before
-   * them where they are directives that the rules set apart (see
-   * `BlockRules.spacesLineEndDirectives`).
-   */
-  function atLineEnd(
-    run: ItemRun | null,
-    previous: Statement | undefined,
-  ): ItemRun | null {
-    if (previous === undefined) return run
-    return spaced(
-      run,
-      rules.printedEnd(previous),
-      rules.spacesLineEndDirectives?.(previous) === true,
-    )
-  }
-
-  /**
    * The items at the end of the line that `end` stands on, with one space
-   * before them where `setsApart` and they are directives: a directive is read
-   * as a block comment there (docs/printed-form.md, rule 1).
+   * before them where they are directives that `takesSpaceAtLineEnd` sets
+   * apart from the statement, or from the line that opens the block.
    */
   function spaced(
     run: ItemRun | null,
     end: number,
-    setsApart: boolean,
+    after: LineEndPlace,
   ): ItemRun | null {
     if (
-      !setsApart ||
+      rules.lineEndStatementOf === undefined ||
       run === null ||
       !run.printsOnlyAbsentItems ||
       run.startsWithIgnoredSemicolon ||
-      // A directive that is not closed stays as written.
-      findClosedDirectiveRangeStartingAt(source, run.range[0]) === undefined ||
-      // A space that the value before them holds is printed with it, and
-      // another whitespace character stays as written.
-      source.text[run.range[0] - 1].trim() === "" ||
       isKept(end - 1) ||
       includesLineSeparator(source.text.slice(end, run.range[0]))
+    )
+      return run
+    const directive = findClosedDirectiveRangeStartingAt(source, run.range[0])
+    if (
+      directive === undefined ||
+      !takesSpaceAtLineEnd(source, { range: directive }, after)
     )
       return run
     return { ...run, spaceBefore: true }
@@ -1031,12 +1018,19 @@ export function printBlock<Statement extends Positioned>(
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
     if (lines.length === 0)
-      headerTrailing = spaced(
-        gap.trailing,
-        bounds.start,
-        rules.spacesOpeningLineDirectives === true,
+      headerTrailing = spaced(gap.trailing, bounds.start, {
+        statement: rules.openingStatement,
+        opensBlock: true,
+      })
+    else if (previous === undefined) appendTrailing(lines, gap.trailing)
+    else
+      appendTrailing(
+        lines,
+        spaced(gap.trailing, rules.printedEnd(previous), {
+          statement: rules.lineEndStatementOf?.(previous),
+          opensBlock: false,
+        }),
       )
-    else appendTrailing(lines, atLineEnd(gap.trailing, previous))
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&

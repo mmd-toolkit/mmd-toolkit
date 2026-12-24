@@ -58,6 +58,9 @@ export function eventmodelingEmbeddedForFormattingComparison(
  */
 function isAllowedMarginChange(before: string, after: string): boolean {
   if (before === after) return true
+  // A directive that touches the closing `}` leaves a line break after it in the
+  // value, which the one space before the directive takes away.
+  if (before === `${after}\n` && after.endsWith("}")) return true
   if (
     !before.startsWith("{\n") ||
     !after.startsWith("{\n") ||

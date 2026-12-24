@@ -12,28 +12,12 @@ import { printSectionedDiagram } from "./sectioned.ts"
 import type { Source } from "./source.ts"
 import type { JourneyStatement } from "@mmd-toolkit/ast"
 
-/**
- * Whether one space before a directive after the statement draws the same
- * (docs/compatibility.md, Directives at the end of a line).
- */
-function spacesLineEndDirectives(statement: JourneyStatement): boolean {
-  switch (statement.type) {
-    case "JourneySectionStatement":
-      return false
-    case "JourneyTitleStatement":
-      return statement.value.value.trim() !== ""
-    default:
-      return true
-  }
-}
-
 /** The user journey as a diagram that a `section` groups. */
 const journeyDiagram: SectionedDiagram<JourneyStatement> = {
   name: "user journey",
   statementsOf: (node) => (node.type === "JourneyDiagram" ? node.body : null),
   isSection: (statement) => statement.type === "JourneySectionStatement",
   keptLines: findJourneyKeptLines,
-  spacesLineEndDirectives,
   printedEnd: findJourneyPrintedEnd,
   layoutHeader: layoutKeywordHeader,
   layoutStatement: (source, statement, end, options, stays) =>

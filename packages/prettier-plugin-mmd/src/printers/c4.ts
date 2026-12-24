@@ -187,17 +187,7 @@ function blockRules(
   return {
     kept: findC4KeptLines(source),
     printedEnd: (unit) => unit.range[1],
-    spacesOpeningLineDirectives: true,
-    spacesLineEndDirectives: (unit) => {
-      // docs/compatibility.md, Directives at the end of a line: `title` and
-      // `accDescription` with no text on their line.
-      const last = unit.statements[unit.statements.length - 1]
-      return !(
-        (last.type === "C4TitleStatement" ||
-          last.type === "C4AccDescriptionStatement") &&
-        last.value.value.trim() === ""
-      )
-    },
+    lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
       unit.statements.some(
         (statement) => classifyC4Statement(statement).kind === "boundary",
