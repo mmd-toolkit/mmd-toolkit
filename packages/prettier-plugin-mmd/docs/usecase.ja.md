@@ -988,8 +988,13 @@ usecase-beta
 
 固有のメタデータは解析と検証を行う構文です。
 構造の空白だけを整え、対象と `@{` は詰め、プロパティのコロンの前は詰め、
-後は空白 1 個、同じ行のコンマの後と波括弧の内側も空白 1 個にします。
-空の場合は `@{ }` です。
+後は空白 1 個、同じ行のコンマの後と、
+プロパティを持つ波括弧の内側も空白 1 個にします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+何も持たない波括弧の内側には空白を置きません（Prettier が `x = { }` を `x = {}`
+と印字するのと同じです）。
+そのため、半角空白とタブしか含まないブロックや何も含まないブロックは、
+`@{}` と印字し、ディレクティブだけを持つブロックも内側に空白を置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 値を持つプロパティの空白を与えます。
 キーのコロンの前は詰め、
@@ -1078,6 +1083,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [corpus fixture: usecase/gram-metadata-property-comma-three-newlines]
 [fixture: native-metadata/metadata-inline]
 [fixture: native-metadata/metadata-newline]
+[fixture: native-metadata/metadata-empty-inline]
 [fixture: native-metadata/metadata-empty]
 [fixture: native-metadata/metadata-duplicate-order]
 [fixture: native-metadata/metadata-quote-spelling]
@@ -2174,7 +2180,7 @@ Unicode 文字を自動的に外側の水平空白とせず、空の CSS style �
 usecase-beta
   actor U
   A --> B
-  A@{ }
+  A@{}
   style A fill: red
 ```
 
