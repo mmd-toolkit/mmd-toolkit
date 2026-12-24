@@ -3732,19 +3732,27 @@ radar-beta
 Keep Root directive content, order and ownership, including
 component/value-internal directives. Swapping two `init` directives that set the
 same option changes the drawing. Within a printed line, place a directive as
-under [Directives](./flowchart.md#directives). When formatting splits units that
-were on the same line, a directive in their gap moves with the following unit:
-its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone starts use one body step; multiline interiors and
-the content of unfinished directives remain written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
-inside a block. Never format these as JSON or gather them elsewhere: removal
-joins surrounding text, so deleting a component-boundary space can reject an
-accepted keyword/value pair. Native RadarIgnoredText directives are separate
-authored nodes.
+under [Directives](./flowchart.md#directives). A closed directive that stands on
+one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `radar-beta %%{wrap}%% axis a`, `%%{wrap}%%` is printed on a line between
+`radar-beta` and `axis a`. A directive that is not closed, or that stands with a
+comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone starts use one
+body step; multiline interiors and the content of unfinished directives remain
+written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+depth of a standalone directive line inside the diagram body, as Prettier prints
+the lines inside a block. Never format these as JSON or gather them elsewhere:
+removal joins surrounding text, so deleting a component-boundary space can
+reject an accepted keyword/value pair. Native RadarIgnoredText directives are
+separate authored nodes.
 
 [fixture: radar/global-directives/header-to-body]
+
+[fixture: radar/global-directives/two-between-statements-own-line]
+
+[fixture: radar/global-directives/line-break-between-statements-own-line]
 
 [fixture: radar/global-directives/global-components]
 
@@ -4136,11 +4144,11 @@ Use the shared guarded YAML formatter only for safe real frontmatter. The `---`
 lines are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep malformed
-YAML, indented fences, HTML hazards and bodies whose formatting would create a
-fence. At tabWidth zero YAML nesting/block scalars use the shared positive
-minimum indentation. Prettier cannot read malformed YAML, and the reasons for
-the indented fences, the fence that formatting would create, the HTML hazards,
-and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
+YAML, HTML hazards and bodies whose formatting would create a fence. At tabWidth
+zero YAML nesting/block scalars use the shared positive minimum indentation.
+Prettier cannot read malformed YAML, and the reasons for the fence that
+formatting would create, the HTML hazards, and the minimum are under
+[Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
 Hidden YAML stays opaque. This keeps effective data separate from ignored text;
 do not move drawing settings into statement options or remove empty body titles
@@ -4152,7 +4160,7 @@ that restore the frontmatter fallback.
 
 [fixture: radar/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: radar/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: radar/frontmatter-yaml/frontmatter-indented]
 
 [fixture: radar/frontmatter-yaml/frontmatter-positive-minimum]
 

@@ -694,14 +694,14 @@ packet
 Use shared Root directive attachment and preserve opaque content, order,
 component boundaries and value-internal text. Swapping two `init` directives
 that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches the header, leaving it
-there, as in `packet%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `packet %%{wrap}%%accDescr {}`, `%%{wrap}%%` is printed on a line between
+`packet` and `accDescr {}`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken.
 
 [fixture: packet/global-directives/header-to-body]
 
@@ -1065,11 +1065,10 @@ Use shared guarded YAML formatting only for safe real frontmatter. The `---`
 lines are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented-delimiter, HTML-hazard or delimiter-producing bodies as
-written. Equivalent YAML quoting can otherwise become invalid after Mermaid HTML
-conversion. YAML uses a positive indentation minimum even at tabWidth zero
-because nested values and block scalars need indentation. Hidden YAML never
-enters this formatter.
+malformed, HTML-hazard or delimiter-producing bodies as written. Equivalent YAML
+quoting can otherwise become invalid after Mermaid HTML conversion. YAML uses a
+positive indentation minimum even at tabWidth zero because nested values and
+block scalars need indentation. Hidden YAML never enters this formatter.
 
 [fixture: packet/frontmatter-yaml/frontmatter-safe]
 

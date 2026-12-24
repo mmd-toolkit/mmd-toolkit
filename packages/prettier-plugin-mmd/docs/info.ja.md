@@ -670,14 +670,14 @@ info
 mermaid.js は別の図を描きます。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
-書かれたディレクティブが見出しの語に接している場合は、
-`info%%{wrap}%%` のように接したまま残すと、
-その記号が見出しの語に直結するためです。
-ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、
-ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`info %%{wrap}%%accDescr {}` の `%%{wrap}%%` は、
+`info` と `accDescr {}` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: info/global-directives/header-to-body]
 
@@ -894,8 +894,7 @@ info showInfo
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な本文、字下げされた区切りの本文、HTML による問題がある本文、
-区切りを生む本文は保ちます。
+不正な本文、HTML による問題がある本文、区切りを生む本文は保ちます。
 等価な YAML の引用符変更も Mermaid の HTML 変換で不正になりうるためです。
 幅0でも YAML は共有の正の最小値を保ちます。
 空の info Db とは別に埋め込まれた設定と `title` を確認します。
@@ -905,7 +904,7 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 
 [fixture: info/frontmatter-yaml/frontmatter-delimiter-padding]
 
-[fixture: info/frontmatter-yaml/frontmatter-indent-kept]
+[fixture: info/frontmatter-yaml/frontmatter-indent]
 
 [fixture: info/frontmatter-yaml/frontmatter-html-kept]
 

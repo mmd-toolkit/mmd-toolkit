@@ -1,3 +1,4 @@
+import { quadrantNumberDbForFormattingComparison } from "./quadrant-number-differences.ts"
 import { isDeepStrictEqual } from "node:util"
 import type { DbSummary } from "@mmd-toolkit/tests"
 import type { MermaidOutcome } from "@mmd-toolkit/tests/mermaid"
@@ -258,6 +259,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#mindmap-texts-that-are-drawn-the-same",
       kanbanDbForFormattingComparison(before, compared),
+    )
+  if (type === "quadrantChart")
+    restored(
+      "compatibility.md#numbers-in-the-shortest-form",
+      quadrantNumberDbForFormattingComparison(before, compared),
     )
   if (labelTypeDiagramTypes.has(type))
     restored(

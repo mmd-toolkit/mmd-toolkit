@@ -65,6 +65,23 @@ const { indent } = builders
 const { replaceEndOfLine } = utils
 
 /**
+ * The diagram types that print a directive between two statements, or between
+ * the header and a statement, on a line of its own.
+ */
+const directiveOwnLineBodies: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "EventmodelingDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "WardleyDiagram",
+])
+
+/**
  * What the printing of a block needs of a statement: where it lies in the
  * source. A statement of the tree has it, and so has a unit that a diagram
  * printer makes of several statements that stay on one line.
@@ -114,6 +131,13 @@ export interface BlockRules<Statement extends Positioned> {
    * line is printed so too.
    */
   readonly textGapBefore?: (statement: Statement) => boolean
+  /**
+   * Whether the text from `from`, the start of a stretch, to `to`, where the
+   * statement that opens the block of the stretch starts, is printed as
+   * written while the block is printed as any other: the statements that stand
+   * before that statement on a kept line (docs/state.md, Line separators).
+   */
+  readonly writtenBeforeBlock?: (from: number, to: number) => boolean
   /**
    * A statement that follows a stretch printed as written on its line and
    * that is printed on its own, as the block that it holds: the stretch ends
@@ -1126,6 +1150,23 @@ export function printBlock<Statement extends Positioned>(
     spaceLinePending = keepsWhitespaceLines && gap.whitespaceLineAfter
   }
 
+  /**
+   * Whether the items before a statement are directives that stand between it
+   * and the header or a statement on one line, where they are printed on a line
+   * of their own (docs/printed-form.md, Forms decided under rule 4).
+   */
+  function standsBetweenStatements(gap: Gap): boolean {
+    return (
+      directiveOwnLineBodies.has(source.root.body.type) &&
+      !gap.breaksLine &&
+      gap.leading !== null &&
+      gap.leading.printsOnlyAbsentItems &&
+      !gap.leading.startsWithIgnoredSemicolon &&
+      findClosedDirectiveRangeStartingAt(source, gap.leading.range[0]) !==
+        undefined
+    )
+  }
+
   /** Whether a comment ends the text of a stretch that ends at `end`. */
   function endsWithComment(end: number): boolean {
     let trimmed = end
@@ -1515,7 +1556,24 @@ export function printBlock<Statement extends Positioned>(
     }
     const parts: Doc[] = []
     let position = stretch.start
-    for (const [index, statement] of covered.entries()) {
+    // Where the statements before the block of the stretch stay as written,
+    // they are one part, which ends where the block starts.
+    const block = covered.at(-1)
+    const isWrittenBeforeBlock =
+      covered.length > 1 &&
+      block !== undefined &&
+      rules.holdsStatements(block) &&
+      rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true
+    if (isWrittenBeforeBlock) {
+      parts.push(
+        printAsWritten(source, position, printedStartOf(block)),
+        docs[stretch.after - 1],
+      )
+      position = rules.printedEnd(block)
+    }
+    for (const [index, statement] of isWrittenBeforeBlock
+      ? []
+      : covered.entries()) {
       const textGap =
         rules.textGapBefore?.(statement) === true
           ? printTextGap(source, position, printedStartOf(statement))
@@ -1749,17 +1807,27 @@ export function printBlock<Statement extends Positioned>(
       const writtenIndentation = atFirstColumn
         ? ""
         : rules.writtenIndentationOf?.(statement)
+      const directiveLine = standsBetweenStatements(gap) ? gap.leading : null
+      const blankBefore =
+        rules.blankBeforeStatement?.(statement, gap) ??
+        (hasBodyLines() && gap.blankAfter)
+      if (directiveLine !== null) {
+        pushLine({
+          doc: directiveLine.doc,
+          ...writtenBreak,
+          blankBefore,
+          endsWithWhitespace: false,
+        })
+      }
       pushLine({
         doc: withLeading(
-          gap.leading,
+          directiveLine === null ? gap.leading : null,
           accessibilityLineOf(statement, statement.range[0], false) ??
             docs[index],
         ),
-        ...writtenBreak,
+        ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
-        blankBefore:
-          rules.blankBeforeStatement?.(statement, gap) ??
-          (hasBodyLines() && gap.blankAfter),
+        blankBefore: directiveLine === null && blankBefore,
         endsWithWhitespace:
           rules.endsWithPrintedSpace?.(statement) === true ||
           endsWithSpaceOrTab(source.text.slice(printedStartOf(statement), end)),

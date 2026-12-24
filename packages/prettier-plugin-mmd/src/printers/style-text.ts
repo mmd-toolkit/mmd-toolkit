@@ -5,6 +5,7 @@ import type { Source } from "./source.ts"
 import {
   findTriviaAt,
   isCssWhitespace,
+  isLineSeparator,
   isSpaceOrTab,
   previousRead,
   skipRemoved,
@@ -246,6 +247,34 @@ export function findStyleColon(
     else position = endOfStyleRegion(source, position, end) ?? position + 1
   }
   return -1
+}
+
+/**
+ * Whether each U+2028 and U+2029 of the style at `[start, end)` stands in the
+ * whitespace beside its `:`. mermaid.js takes the whitespace beside the `:` of
+ * a style of a state diagram away, so those characters draw as spaces do
+ * (docs/state.md, Line separators).
+ */
+export function holdsSeparatorsBesideColonOnly(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  const { text } = source
+  const colon = findStyleColon(source, start, end)
+  for (let offset = start; offset < end; offset++) {
+    if (!isLineSeparator(text[offset])) continue
+    if (colon === -1) return false
+    const step = offset < colon ? 1 : -1
+    let position = offset + step
+    while (isColonGapCharacter(text.charAt(position))) position += step
+    if (position !== colon) return false
+  }
+  return true
+}
+
+/** Whether a character is a space, a tab, U+2028, or U+2029. */
+export function isColonGapCharacter(character: string): boolean {
+  return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
 /**

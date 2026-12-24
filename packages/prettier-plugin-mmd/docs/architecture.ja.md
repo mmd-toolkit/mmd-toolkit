@@ -3178,13 +3178,14 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
-書かれたディレクティブが見出し行の `architecture-beta` に接している場合は、
-接したまま残すと、そのキーワードの一部に見えるためです。
-ディレクティブが前の見出しの語と空白で離れている場合と、`}` の後にある場合は、
-ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`architecture-beta %%{wrap}%% service a(server)[A]` の `%%{wrap}%%` は、
+`architecture-beta` と `service a(server)[A]` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: architecture/global-directives/header-to-body]
 [fixture: architecture/global-directives/directive-star-interior-moved]
@@ -3506,7 +3507,7 @@ architecture-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけを、共有の保護条件付きの YAML 整形で整えます。
-不正な YAML、字下げした囲み、HTML の危険、整形で囲みができる本文は保ちます。
+不正な YAML、HTML の危険、整形で囲みができる本文は保ちます。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
@@ -3532,7 +3533,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: architecture/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: architecture/frontmatter-yaml/frontmatter-indented]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-safe]
 

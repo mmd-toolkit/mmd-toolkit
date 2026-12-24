@@ -1044,18 +1044,23 @@ Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
 closing mark included, starts with `*`. There the lines move as
 [Directives](./flowchart.md#directives) says. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone lines align with their body, including
-item depth between items. Ordinary standalone directives stand at the depth of
-their surrounding body, including the additional body level between domain
-items. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone directive line inside a block one level deeper than the line that
-opens it, as Prettier prints the lines inside a block. Multiline interiors and
-the content of an unfinished directive remain written. Reordering directives or
-editing their JSON can change the text that common removal joins; native hidden
-directives remain separate forms.
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `cynefin-beta %%{wrap}%% clear`, `%%{wrap}%%` is printed on a line between
+`cynefin-beta` and `clear`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone lines align
+with their body, including item depth between items. Ordinary standalone
+directives stand at the depth of their surrounding body, including the
+additional body level between domain items.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+directive line inside a block one level deeper than the line that opens it, as
+Prettier prints the lines inside a block. Multiline interiors and the content of
+an unfinished directive remain written. Reordering directives or editing their
+JSON can change the text that common removal joins; native hidden directives
+remain separate forms.
 
 [fixture: cynefin/global-directives/header-to-body] [fixture:
 cynefin/global-directives/directive-star-interior-moved]
@@ -1390,10 +1395,10 @@ cynefin-beta
 ### Frontmatter yaml
 
 Use shared guarded YAML formatting only for safe real frontmatter, choosing the
-Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences, HTML
-hazards and bodies whose formatting could create a fence under the shared
-guards. The `---` lines are printed without the spaces and tabs at their ends,
-as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+Db-equal YAML that Prettier prints. Keep malformed YAML, HTML hazards and bodies
+whose formatting could create a fence under the shared guards. The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. YAML
 nesting/block scalars use a positive minimum at tabWidth zero. Retained/native
 YAML remains source text; preserve the empty title reset to the frontmatter

@@ -1,21 +1,40 @@
 import { appendItems } from "./collections.ts"
-import type { Range, StateStatement } from "@mmd-toolkit/ast"
+import type {
+  Range,
+  StateStatement,
+  StateStyleStatement,
+} from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  directionStretchesOf,
   holdsDirectionLine,
   keepsDirectionReading,
+  lineEndOf,
   lineStartOf,
   separatorsDecideLineRule,
 } from "./kept-lines.ts"
-import { layoutCompactEmptyDescriptionBlock, walk } from "./layout.ts"
-import type { Source } from "./source.ts"
 import {
+  layoutCompactEmptyDescriptionBlock,
+  toAsciiLowerCase,
+  walk,
+} from "./layout.ts"
+import type { Source } from "./source.ts"
+import { styleUnitsCanCompact } from "./statement-rules.ts"
+import {
+  holdsSeparatorsBesideColonOnly,
+  readsStyleAsDescription,
+  readStyles,
+} from "./style-text.ts"
+import {
+  findFirstIndex,
   findSeparatorGapAround,
   findStructuralToken,
   findTokenStartingAt,
+  findTriviaAt,
   isSeparatorGapBeforeMark,
+  isSeparatorGapReadAsSpaces,
   isWhitespace,
   skipRemoved,
   textRead,
@@ -26,6 +45,16 @@ const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/** The marks of a pseudostate, which the state context looks for. */
+const pseudostateMarks = [
+  "<<fork>>",
+  "<<join>>",
+  "<<choice>>",
+  "[[fork]]",
+  "[[join]]",
+  "[[choice]]",
+]
 
 /**
  * The lines of a state diagram that hold a `;` (see
@@ -77,23 +106,27 @@ export function findStateKeptLines(source: Source): KeptLines {
  * the printer reads them as whitespace: `state a`, U+2028, and
  * `b <<fork>>` is the state name `a` and the fork `b`, and with a space in
  * place of the U+2028, the fork `a b` (diagrams/state.md, The state
- * context). Such a line is printed as written (docs/state.md, Line
- * separators), except a line whose every such character stands in a gap that
- * is printed as spaces and tabs are (see `separatorGapBeforeMarkEnd`), and
- * which is no `classDef` line. A U+2028 or U+2029 before a comment line that
- * nothing but comments, directives, and whitespace follow is left out, and the
- * comment line stands on a line of its own (see `findSeparatorsBeforeLastComments`).
+ * context). A line is printed as written where it holds such a character
+ * that is not printed as spaces and tabs are (see
+ * `separatorGapReadAsSpacesEnd`), and so is a `classDef` line that holds one
+ * (docs/state.md, Line separators). A U+2028 or U+2029 before a comment line
+ * that nothing but comments, directives, and whitespace follow is left out,
+ * and the comment line stands on a line of its own (see
+ * `findSeparatorsBeforeLastComments`).
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   const compactedInteriors: Range[] = []
   const classDefLines = new Set<number>()
+  const styleLines = new Map<number, StateStyleStatement>()
   // Empty descriptions have no text whose reading a separator can change.
   // Keep other separators on the same line protected (docs/state.md,
   // Line separators and Multi-line values).
   walk(source.root.body, (node) => {
     if (node.type === "StateClassDefStatement")
       classDefLines.add(lineStartOf(source, node.range[0]))
+    if (node.type === "StateStyleStatement")
+      styleLines.set(lineStartOf(source, node.range[0]), node)
     if (
       node.type !== "StateAccDescrBlockStatement" ||
       node.value !== null ||
@@ -121,7 +154,12 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
       )
     ) {
       const line = lineStartOf(source, offset)
-      const gapEnd = separatorGapBeforeMarkEnd(source, line, offset)
+      const gapEnd = separatorGapReadAsSpacesEnd(
+        source,
+        line,
+        offset,
+        styleLines.get(line),
+      )
       if (gapEnd === undefined || classDefLines.has(line)) lines.add(line)
       else offset = gapEnd
     }
@@ -152,15 +190,32 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
 /**
  * Where the gap of the U+2028 or U+2029 at `offset` ends, when the gap is
  * printed as spaces and tabs are, and no text of the line can read the
- * character differently: the gap stands after a token of the line, before a
- * mark (`isSeparatorGapBeforeMark`), no direction line can start after it
- * (`holdsDirectionLine`), and the line rule does not read the line segment by
- * segment (`separatorsDecideLineRule`; docs/state.md, Line separators).
+ * character differently. The line rule does not read the line segment by segment
+ * (`separatorsDecideLineRule`), and the gap
+ *
+ * - stands beside the `:` of a style, in a `style` statement
+ *   (`holdsSeparatorsBesideColonOnly`), or before a `,` between two styles
+ *   (`standsBeforeStyleComma`), outside a text, with no direction line that can
+ *   start after it; or
+ * - stands before a mark (`isSeparatorGapBeforeMark`), with no direction line
+ *   that can start after it (`holdsDirectionLine`). A character inside a text
+ *   that stands so stays with the text, and the other gaps of its line are
+ *   printed as spaces and tabs are; or
+ * - ends its line, outside a text, with no `%` as the next character, which
+ *   could start a comment line that joins the lines; or
+ * - stands before a word, outside a text, with no direction line on the line,
+ *   and, in a `style` statement, not where 10.9.8 draws what follows it.
+ *
+ * Before a mark or a word, no text may end at the separator for the lexer
+ * (`readsAcrossGap`).
+ *
+ * See docs/state.md, Line separators.
  */
-function separatorGapBeforeMarkEnd(
+function separatorGapReadAsSpacesEnd(
   source: Source,
   line: number,
   offset: number,
+  style: StateStyleStatement | undefined,
 ): number | undefined {
   const { start, end } = findSeparatorGapAround(
     source,
@@ -168,14 +223,132 @@ function separatorGapBeforeMarkEnd(
     offset + 1,
     line,
   )
-  return start > line &&
-    source.text.slice(line, start).trim() !== "" &&
-    isSeparatorGapBeforeMark(source, start, end) &&
-    (!holdsDirectionLine(source, end) ||
-      keepsDirectionReading(source, start, end)) &&
-    !separatorsDecideLineRule(source, end)
+  if (separatorsDecideLineRule(source, end)) return undefined
+  const next = source.text.charAt(end)
+  const before = source.text.slice(line, start).trim()
+  const value = style?.styles.find(
+    (item) =>
+      item !== null && item.range[0] <= offset && offset < item.range[1],
+  )
+  if (value) {
+    return holdsSeparatorsBesideColonOnly(source, value.range) &&
+      !holdsDirectionLine(source, end) &&
+      !readsAcrossGap(source, before, end)
+      ? offset
+      : undefined
+  }
+  if (next === "," && style !== undefined) {
+    return !standsInText(source, offset) &&
+      standsBeforeStyleComma(source, style, end) &&
+      !holdsDirectionLine(source, end) &&
+      !readsAcrossGap(source, before, end)
+      ? end
+      : undefined
+  }
+  if (isSeparatorGapBeforeMark(source, start, end)) {
+    return (holdsDirectionLine(source, end) &&
+      !keepsDirectionReading(source, start, end)) ||
+      readsAcrossGap(source, before, end)
+      ? undefined
+      : end
+  }
+  if (standsInText(source, offset)) return undefined
+  if (next === "" || next === "\n") {
+    return source.text.slice(end).trimStart().startsWith("%") ? undefined : end
+  }
+  // mermaid.js 10.9.8 draws a `style` whose styles after the first hold no
+  // `:` as a state with a description (see `readsStyleAsDescription`), so what
+  // stands after the first `:` of such a line is drawn.
+  if (
+    style !== undefined &&
+    before.includes(":") &&
+    !source.text.slice(end, lineEndOf(source, end)).includes(":")
+  )
+    return undefined
+  return isSeparatorGapReadAsSpaces(source, start, end) &&
+    directionStretchesOf(source, end).length === 0 &&
+    !readsAcrossGap(source, before, end)
     ? end
     : undefined
+}
+
+/**
+ * Whether the `,` at `comma` stands between two styles of `style` where the
+ * printer removes the whitespace before it: every style is there, the line
+ * holds two `:` at least (see `readsStyleAsDescription`), and no string,
+ * comment, or `url(` holds the `,`.
+ */
+export function standsBeforeStyleComma(
+  source: Source,
+  style: StateStyleStatement,
+  comma: number,
+): boolean {
+  const styles = style.styles.filter((item) => item !== null)
+  const first = styles.at(0)
+  const last = styles.at(-1)
+  if (
+    styles.length !== style.styles.length ||
+    first === undefined ||
+    last === undefined ||
+    !styleUnitsCanCompact(
+      source,
+      style.range[0],
+      style.range[1],
+      styles,
+      false,
+      true,
+    ) ||
+    readsStyleAsDescription(source, styles)
+  )
+    return false
+  const next = styles.findIndex((item) => item.range[0] > comma)
+  const reading = readStyles(source, first.range[0], last.range[1])[next]
+  return (
+    reading !== undefined &&
+    !reading.startsInString &&
+    !reading.startsInKeptRegion
+  )
+}
+
+/** Whether a token, a comment, or a directive holds the character at `offset`. */
+function standsInText(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, (item) => item.range[1] > offset)]
+  return (
+    (token !== undefined && token.range[0] <= offset) ||
+    findTriviaAt(source, offset) !== undefined
+  )
+}
+
+/**
+ * Whether a text that the state context looks for ends at the separator of
+ * the gap that ends at `end`, so that a space there would let it go on: a
+ * pseudostate mark after the gap, or a `{` after it where two names or more
+ * stand before it on the line. `before` is the text of the line before the
+ * gap; where it is empty, nothing stands to be read with the mark.
+ */
+function readsAcrossGap(source: Source, before: string, end: number): boolean {
+  if (before === "") return false
+  const rest = toAsciiLowerCase(source.text.slice(end, lineEndOf(source, end)))
+  return (
+    pseudostateMarks.some((mark) => rest.includes(mark)) ||
+    (rest.includes("{") && countNames(before) >= 2)
+  )
+}
+
+/** The number of words of `text`, a `state` keyword that starts it left out. */
+function countNames(text: string): number {
+  let count = 0
+  let start = 0
+  for (let offset = 0; offset <= text.length; offset++) {
+    if (offset < text.length && !isWhitespace(text[offset])) continue
+    const word = text.slice(start, offset)
+    start = offset + 1
+    if (word === "" || (count === 0 && toAsciiLowerCase(word) === "state"))
+      continue
+    count++
+  }
+  return count
 }
 
 /**

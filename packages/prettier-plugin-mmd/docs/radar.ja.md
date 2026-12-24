@@ -2987,9 +2987,14 @@ radar-beta
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`radar-beta %%{wrap}%% axis a` の `%%{wrap}%%` は、
+`radar-beta` と `axis a` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 普通の独立した開始位置は本文 1 段です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -3000,6 +3005,10 @@ JSON 整形や集約はしません。
 図固有の `RadarIgnoredText` ディレクティブは別の原文ノードです。
 
 [fixture: radar/global-directives/header-to-body]
+
+[fixture: radar/global-directives/two-between-statements-own-line]
+
+[fixture: radar/global-directives/line-break-between-statements-own-line]
 
 [fixture: radar/global-directives/global-components]
 
@@ -3402,11 +3411,10 @@ radar-beta
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な YAML、字下げされた囲み記号、HTML の危険、
-整形で囲み記号が生じる本文は保ちます。
+不正な YAML、HTML の危険、整形で囲み記号が生じる本文は保ちます。
 `tabWidth` 0 でも YAML の入れ子とブロックスカラーは共有の正の最小幅を使います。
 Prettier は不正な YAML を読めません。
-字下げされた囲み記号、整形で生じる囲み記号、HTML の危険、最小幅の理由は、
+整形で生じる囲み記号、HTML の危険、最小幅の理由は、
 [フロントマター](./compatibility.ja.md#フロントマター)にあります。
 HTML の危険は、
 [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
@@ -3422,7 +3430,7 @@ HTML の危険は、
 
 [fixture: radar/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: radar/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: radar/frontmatter-yaml/frontmatter-indented]
 
 [fixture: radar/frontmatter-yaml/frontmatter-positive-minimum]
 

@@ -401,29 +401,9 @@ const examples: readonly (readonly [string, string, string])[] = [
     "treeView-beta\n  style fill:#f00 ; \u2029\n",
   ],
   [
-    "a state line starting with a directive before U+2028",
-    "stateDiagram-v2\n%%{wrap foo}%%\u2028A",
-    "stateDiagram-v2\n%%{wrap foo}%%\u2028A\n",
-  ],
-  [
     "style trailing NBSP taken by an unclosed directive",
     "flowchart TD\nstyle A fill:red%%{x y\u00a0",
     "flowchart TD\n  style A fill: red%%{x y\n",
-  ],
-  [
-    "U+2029 after the `:::` of a state",
-    "stateDiagram-v2\nA:::\u2029c\n",
-    "stateDiagram-v2\n  A:::\u2029c\n",
-  ],
-  [
-    "U+2028 after the comma of a state class statement",
-    "stateDiagram-v2\nA --> B\nclass A,\u2028B c\nclassDef c fill:#f00\n",
-    "stateDiagram-v2\n  A --> B\n  class A,\u2028B c\n  classDef c fill: #f00\n",
-  ],
-  [
-    "U+2029 after the comma of a state class statement",
-    "stateDiagram-v2\nA --> B\nclass A, \u2029 B c\nclassDef c fill:#f00\n",
-    "stateDiagram-v2\n  A --> B\n  class A, \u2029 B c\n  classDef c fill: #f00\n",
   ],
   [
     "U+00A0 at the start of a later note row",
@@ -459,16 +439,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "a direction line after U+2028",
     "stateDiagram-v2\nA --> B\u2028direction LR\n",
     "stateDiagram-v2\n  A --> B\u2028direction LR\n",
-  ],
-  [
-    "a line that starts with U+2028",
-    "stateDiagram-v2\nstate a\n\u2028b <<fork>>\n",
-    "stateDiagram-v2\n  state a\n\u2028b <<fork>>\n",
-  ],
-  [
-    "a transition line with U+2028",
-    "stateDiagram-v2\nA   -->   B \u2028 C\n",
-    "stateDiagram-v2\n  A   -->   B \u2028 C\n",
   ],
   [
     "a direction line after U+2029",
@@ -536,11 +506,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "block-beta\n  A\n  classDef c fill:red,\u2029:b\n",
   ],
   [
-    "U+2028 at the start of a line before the bracket of a state stays",
-    "stateDiagram-v2\n\u2028[*] --> A\n",
-    "stateDiagram-v2\n\u2028[*] --> A\n",
-  ],
-  [
     "U+2028 before a mark and U+2028 before a word on a line of a state stays",
     "stateDiagram-v2\nA\u2028: a\u2028 b\n",
     "stateDiagram-v2\n  A\u2028: a\u2028 b\n",
@@ -551,59 +516,19 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state a b\u2028{\n    C\n  }\n",
   ],
   [
-    "U+2028 on the closing line of a composite statement",
-    "stateDiagram-v2\nstate A {\nB\n}\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\n    B\n  }\u2028\n  C\n",
+    "U+2028 before a colon on the opening line of a composite statement",
+    "stateDiagram-v2\nstate a b\u2028: x {\nC\n}\n",
+    "stateDiagram-v2\n  state a b\u2028: x {\n    C\n  }\n",
   ],
   [
-    "U+2029 and whitespace before it on the closing line of a composite statement",
-    "stateDiagram-v2\nstate A {\nB\n}  \u2029\nC\n",
-    "stateDiagram-v2\n  state A {\n    B\n  }  \u2029\n  C\n",
+    "U+2029 before a class annotation on the opening line of a composite statement",
+    "stateDiagram-v2\nstate a b\u2029:::c {\nC\n}\n",
+    "stateDiagram-v2\n  state a b\u2029:::c {\n    C\n  }\n",
   ],
   [
-    "U+2028 on the closing line of a composite statement in a body",
-    "stateDiagram-v2\nstate A {\nB\nstate D {\nE\n}\u2028\n}\nC\n",
-    "stateDiagram-v2\n  state A {\n    B\n    state D {\n      E\n    }\u2028\n  }\n  C\n",
-  ],
-  [
-    "U+2028 after the closing brace at the end of the text",
-    "stateDiagram-v2\nstate A {\nB\n}\u2028",
-    "stateDiagram-v2\n  state A {\n    B\n  }\u2028\n",
-  ],
-  [
-    "U+2028 on the opening and on the closing line of a composite statement",
-    "stateDiagram-v2\nstate   a   b\u2028{\nC\n}\u2028\nD\n",
-    "stateDiagram-v2\n  state a b\u2028{\n    C\n  }\u2028\n  D\n",
-  ],
-  [
-    "U+2028 on a line of the body of a composite statement",
-    "stateDiagram-v2\nstate A {\nB\u2028\n}\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\nB\u2028\n}\u2028\n  C\n",
-  ],
-  [
-    "U+2028 on the closing lines of a composite statement and of one in its body",
-    "stateDiagram-v2\nstate A {\nstate D {\nE\n}\u2028\nB\n}\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\n    state D {\n      E\n    }\u2028\n    B\n  }\u2028\n  C\n",
-  ],
-  [
-    "U+2028 on the closing lines of three nested composite statements",
-    "stateDiagram-v2\nstate A {\nstate D {\nstate F {\nG\n}\u2028\n}\u2028\n}\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\n    state D {\n      state F {\n        G\n      }\u2028\n    }\u2028\n  }\u2028\n  C\n",
-  ],
-  [
-    "U+2028 on the closing line of a composite statement with an empty body",
-    "stateDiagram-v2\nstate A {\n   }\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\n   }\u2028\n  C\n",
-  ],
-  [
-    "U+2028 after a closing brace that follows a statement on its line",
-    "stateDiagram-v2\nstate A {\nB }\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\nB }\u2028\n  C\n",
-  ],
-  [
-    "U+2028 after a closing brace that follows a directive on its line",
-    "stateDiagram-v2\nstate A {\nB\n%%{init: {}}%% }\u2028\nC\n",
-    "stateDiagram-v2\n  state A {\nB\n%%{init: {}}%% }\u2028\n  C\n",
+    "U+2028 before a word of an alias definition that opens a body",
+    'stateDiagram-v2\nstate "x" as\u2028a {\nC\n}\n',
+    'stateDiagram-v2\n  state "x" as\u2028a {\n    C\n  }\n',
   ],
   [
     "a `;` after U+2029 on the closing line of a composite statement",
@@ -624,26 +549,6 @@ const examples: readonly (readonly [string, string, string])[] = [
     "a pseudostate mark after U+2028 in a body",
     "stateDiagram-v2\nstate A {\nstate a\u2028b   <<fork>>\n}\n",
     "stateDiagram-v2\n  state A {\n    state a\u2028b   <<fork>>\n  }\n",
-  ],
-  [
-    "a line that starts with U+2029",
-    "stateDiagram-v2\nstate a\n\u2029b <<fork>>\n",
-    "stateDiagram-v2\n  state a\n\u2029b <<fork>>\n",
-  ],
-  [
-    "a line that starts with whitespace and U+2028",
-    "stateDiagram-v2\nstate a\n  \u2028b <<fork>>\n",
-    "stateDiagram-v2\n  state a\n  \u2028b <<fork>>\n",
-  ],
-  [
-    "U+2028 before the `as` of a floating note",
-    'stateDiagram-v2\nstate A\nnote "x"\u2028as N1\n',
-    'stateDiagram-v2\n  state A\n  note "x"\u2028as N1\n',
-  ],
-  [
-    "U+2029 between the `as` and the id of a floating note",
-    'stateDiagram-v2\nstate A\nnote "x" as\u2029N1\n',
-    'stateDiagram-v2\n  state A\n  note "x" as\u2029N1\n',
   ],
   [
     "U+2028 before the comma of a state classDef statement",
@@ -680,7 +585,172 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\nstate "d" as A :  \u2028x\nB\n',
     'stateDiagram-v2\n  state "d" as A :  \u2028x\n  B\n',
   ],
+  [
+    "U+2028 before a fork mark in brackets stays",
+    "stateDiagram-v2\nstate a\u2028[[fork]]\n",
+    "stateDiagram-v2\n  state a\u2028[[fork]]\n",
+  ],
+  [
+    "U+2028 before a choice mark in brackets stays",
+    "stateDiagram-v2\nstate a\u2028[[choice]]\n",
+    "stateDiagram-v2\n  state a\u2028[[choice]]\n",
+  ],
+  [
+    "U+2029 before a word of a style statement that a version draws as a description",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029direction\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029direction\n",
+  ],
+  [
+    "U+2028 before an arrow of a state",
+    "stateDiagram-v2\nA\u2028--> B\n",
+    "stateDiagram-v2\n  A\u2028--> B\n",
+  ],
 ]
+
+/**
+ * Each example is a statement with a line separator that is printed as spaces
+ * and tabs are, and its formatted form: the character stands before a mark or
+ * a word, or ends its line, and no text of the line reads it otherwise than a
+ * space or a line break (docs/state.md, Line separators).
+ */
+const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "U+2028 at the end of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00\u2028\nB\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n  B\n",
+    ],
+    [
+      "U+2029 after the comma of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f, stroke-width: 4px\n",
+    ],
+    [
+      "U+2029 before the first style of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "a state line starting with a directive before U+2028",
+      "stateDiagram-v2\n%%{wrap foo}%%\u2028A",
+      "stateDiagram-v2\n  %%{wrap foo}%% A\n",
+    ],
+    [
+      "U+2029 after the `:::` of a state",
+      "stateDiagram-v2\nA:::\u2029c\n",
+      "stateDiagram-v2\n  A:::c\n",
+    ],
+    [
+      "U+2028 after the comma of a state class statement",
+      "stateDiagram-v2\nA --> B\nclass A,\u2028B c\nclassDef c fill:#f00\n",
+      "stateDiagram-v2\n  A --> B\n  class A, B c\n  classDef c fill: #f00\n",
+    ],
+    [
+      "U+2029 after the comma of a state class statement",
+      "stateDiagram-v2\nA --> B\nclass A, \u2029 B c\nclassDef c fill:#f00\n",
+      "stateDiagram-v2\n  A --> B\n  class A, B c\n  classDef c fill: #f00\n",
+    ],
+    [
+      "a line that starts with U+2028",
+      "stateDiagram-v2\nstate a\n\u2028b <<fork>>\n",
+      "stateDiagram-v2\n  state a\n  b\n  <<fork>>\n",
+    ],
+    [
+      "a transition line with U+2028",
+      "stateDiagram-v2\nA   -->   B \u2028 C\n",
+      "stateDiagram-v2\n  A --> B\n  C\n",
+    ],
+    [
+      "U+2028 at the start of a line before the bracket of a state",
+      "stateDiagram-v2\n\u2028[*] --> A\n",
+      "stateDiagram-v2\n  [*] --> A\n",
+    ],
+    [
+      "U+2028 on the closing line of a composite statement",
+      "stateDiagram-v2\nstate A {\nB\n}\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
+    ],
+    [
+      "U+2029 and whitespace before it on the closing line of a composite statement",
+      "stateDiagram-v2\nstate A {\nB\n}  \u2029\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
+    ],
+    [
+      "U+2028 on the closing line of a composite statement in a body",
+      "stateDiagram-v2\nstate A {\nB\nstate D {\nE\n}\u2028\n}\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n    state D {\n      E\n    }\n  }\n  C\n",
+    ],
+    [
+      "U+2028 after the closing brace at the end of the text",
+      "stateDiagram-v2\nstate A {\nB\n}\u2028",
+      "stateDiagram-v2\n  state A {\n    B\n  }\n",
+    ],
+    [
+      "U+2028 on the opening and on the closing line of a composite statement",
+      "stateDiagram-v2\nstate   a   b\u2028{\nC\n}\u2028\nD\n",
+      "stateDiagram-v2\n  state a b\u2028{\n    C\n  }\n  D\n",
+    ],
+    [
+      "U+2028 on a line of the body of a composite statement",
+      "stateDiagram-v2\nstate A {\nB\u2028\n}\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
+    ],
+    [
+      "U+2028 on the closing lines of a composite statement and of one in its body",
+      "stateDiagram-v2\nstate A {\nstate D {\nE\n}\u2028\nB\n}\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    state D {\n      E\n    }\n    B\n  }\n  C\n",
+    ],
+    [
+      "U+2028 on the closing lines of three nested composite statements",
+      "stateDiagram-v2\nstate A {\nstate D {\nstate F {\nG\n}\u2028\n}\u2028\n}\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    state D {\n      state F {\n        G\n      }\n    }\n  }\n  C\n",
+    ],
+    [
+      "U+2028 on the closing line of a composite statement with an empty body",
+      "stateDiagram-v2\nstate A {\n   }\u2028\nC\n",
+      "stateDiagram-v2\n  state A {}\n  C\n",
+    ],
+    [
+      "U+2028 after a closing brace that follows a statement on its line",
+      "stateDiagram-v2\nstate A {\nB }\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
+    ],
+    [
+      "U+2028 after a closing brace that follows a directive on its line",
+      "stateDiagram-v2\nstate A {\nB\n%%{init: {}}%% }\u2028\nC\n",
+      "stateDiagram-v2\n  state A {\n    B\n    %%{init: {}}%%\n  }\n  C\n",
+    ],
+    [
+      "a line that starts with U+2029",
+      "stateDiagram-v2\nstate a\n\u2029b <<fork>>\n",
+      "stateDiagram-v2\n  state a\n  b\n  <<fork>>\n",
+    ],
+    [
+      "a line that starts with whitespace and U+2028",
+      "stateDiagram-v2\nstate a\n  \u2028b <<fork>>\n",
+      "stateDiagram-v2\n  state a\n  b\n  <<fork>>\n",
+    ],
+    [
+      "U+2028 before the `as` of a floating note",
+      'stateDiagram-v2\nstate A\nnote "x"\u2028as N1\n',
+      'stateDiagram-v2\n  state A\n  note "x" as N1\n',
+    ],
+    [
+      "U+2029 between the `as` and the id of a floating note",
+      'stateDiagram-v2\nstate A\nnote "x" as\u2029N1\n',
+      'stateDiagram-v2\n  state A\n  note "x" as N1\n',
+    ],
+    [
+      "a line that holds only U+2028",
+      "stateDiagram-v2\n  A --> B\n\u2028\n  B --> C\n",
+      "stateDiagram-v2\n  A --> B\n\n  B --> C\n",
+    ],
+    [
+      "U+2028 at the start of a line before a mark after a transition",
+      "stateDiagram-v2\n  A --> B\n\u2028[*] --> A\n",
+      "stateDiagram-v2\n  A --> B\n  [*] --> A\n",
+    ],
+  ]
 
 /**
  * Each example is a state diagram with a semicolon that a line keeps, because
@@ -723,6 +793,11 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
     "an ignored semicolon before U+2029",
     "stateDiagram-v2\nA   -->   B   style:#f00;\u2029\nC   -->   D\n",
     "stateDiagram-v2\n  A   -->   B   style:#f00;\u2029\n  C --> D\n",
+  ],
+  [
+    "U+2029 at the start of a line before the bracket of a state",
+    "stateDiagram-v2\n\u2029[*] --> A\n",
+    "stateDiagram-v2\n  [*] --> A\n",
   ],
 ]
 
@@ -8890,6 +8965,13 @@ describe("a state diagram with a line separator", () => {
   it.each(examples)("keeps %s as written", async (_name, input, output) => {
     await expectKept(input, output)
   })
+
+  it.each(stateSeparatorsAsSpaces)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
 
 describe("a state diagram with a semicolon that a line keeps", () => {
@@ -9581,6 +9663,46 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A:::c: a\n",
   ],
   [
+    "U+2028 before a colon of a state is a space, and one before a colon in the text after it stays",
+    "stateDiagram-v2\nA\u2028: b\u2028: c\n",
+    "stateDiagram-v2\n  A: b\u2028: c\n",
+  ],
+  [
+    "U+2028 before a word in the text of a state keeps the U+2028 before its colon",
+    "stateDiagram-v2\nA\u2028: b\u2028c\n",
+    "stateDiagram-v2\n  A\u2028: b\u2028c\n",
+  ],
+  [
+    "U+2028 before a colon in a comment after the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b %% c\u2028: d\n",
+    "stateDiagram-v2\n  A: b %% c\u2028: d\n",
+  ],
+  [
+    "U+2028 before a colon in a directive in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b %%{x\u2028: y}%%\n",
+    "stateDiagram-v2\n  A: b %%{x\u2028: y}%%\n",
+  ],
+  [
+    "U+2028 before a word in a directive in the text of a state keeps the U+2028 before its colon",
+    "stateDiagram-v2\nA\u2028: b %%{x\u2028y}%%\n",
+    "stateDiagram-v2\n  A\u2028: b %%{x\u2028y}%%\n",
+  ],
+  [
+    "U+2028 before a bracket in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b\u2028[x]\n",
+    "stateDiagram-v2\n  A: b\u2028[x]\n",
+  ],
+  [
+    "U+2028 before a quote in the text of a state stays",
+    'stateDiagram-v2\nA\u2028: b\u2028"x"\n',
+    'stateDiagram-v2\n  A: b\u2028"x"\n',
+  ],
+  [
+    "U+2029 before a colon in the text of a state stays",
+    "stateDiagram-v2\nA\u2028: b\u2029: c\n",
+    "stateDiagram-v2\n  A: b\u2029: c\n",
+  ],
+  [
     "U+2028 before the colon of a state with a word that ends in direction",
     "stateDiagram-v2\nA\u2028: redirection\n",
     "stateDiagram-v2\n  A: redirection\n",
@@ -10201,11 +10323,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\u2028: direction TBX\n",
   ],
   [
-    "U+2029 at the start of a line before the bracket of a state",
-    "stateDiagram-v2\n\u2029[*] --> A\n",
-    "stateDiagram-v2\n\u2029[*] --> A\n",
-  ],
-  [
     "U+2028 before the colon of a state with direction and its value on the next line",
     "stateDiagram-v2\nA\u2028: x direction\nLR\n",
     "stateDiagram-v2\n  A\u2028: x direction\nLR\n",
@@ -10236,39 +10353,54 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\n  classDef c fill:\u2029#f00\n  class A c\n",
   ],
   [
-    "U+2029 after the comma of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-  ],
-  [
     "U+2029 after the colon of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:\u2029#f00\n",
-    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00\n",
   ],
   [
     "U+2029 before the colon of the second style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:#f00,stroke\u2029:#00f\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00,stroke\u2029:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f\n",
   ],
   [
     "U+2029 before the colon of the first style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill\u2029:#f00\n",
-    "stateDiagram-v2\n  A\n  style A fill\u2029:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00\n",
   ],
   [
-    "U+2029 inside the value of a style statement of a state",
+    "U+2029 after the colon of the second style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A stroke:#00f,stroke-width:\u20294px\n",
-    "stateDiagram-v2\n  A\n  style A stroke:#00f,stroke-width:\u20294px\n",
+    "stateDiagram-v2\n  A\n  style A stroke: #00f, stroke-width: 4px\n",
+  ],
+  [
+    "U+2029 between two words of a value of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A font-family:Times\u2029New,fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A font-family:Times\u2029New,fill:#f00\n",
+  ],
+  [
+    "U+2029 before a comma inside a string of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A content:'a\u2029,b',fill:red\n",
+    "stateDiagram-v2\n  A\n  style A content:'a\u2029,b',fill:red\n",
+  ],
+  [
+    "U+2029 before the comma of a style statement of a state with one colon",
+    "stateDiagram-v2\nA\nstyle A fill:red\u2029,b\n",
+    "stateDiagram-v2\n  A\n  style A fill:red\u2029,b\n",
+  ],
+  [
+    "U+2029 after the colon of a style statement of a state with a directive",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00 %%{init: {}}%%\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00 %%{init: {}}%%\n",
+  ],
+  [
+    "U+2029 beside the colon of a style on a line with a semicolon of a state",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00;\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00;\n",
   ],
   [
     "U+2029 before the comma of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:#f00\u2029,stroke:#00f\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00\u2029,stroke:#00f\n",
-  ],
-  [
-    "U+2029 before the first style of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
-    "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f\n",
   ],
   [
     "U+2029 between an arrow and an id",
@@ -41625,12 +41757,12 @@ describe("style semicolons", () => {
     [
       "style semicolons: state before U+2028",
       "stateDiagram-v2\nstyle A fill:#f00;\u2028\n",
-      "stateDiagram-v2\n  style A fill:#f00\u2028\n",
+      "stateDiagram-v2\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: state before U+2029",
       "stateDiagram-v2\nstyle A fill:#f00;\u2029\n",
-      "stateDiagram-v2\n  style A fill:#f00\u2029\n",
+      "stateDiagram-v2\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: er before U+2028",
@@ -43528,6 +43660,31 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "radar title: a directive that holds a U+2028 and a directive after it, a space between them",
       "radar-beta\ntitle T  %%{init: {\u2028}}%% %%{x}%%\naxis a, b\ncurve c{1, 2}\n",
       "radar-beta\n  title T %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "pie title: a directive that a U+2028 cuts, with three spaces after it",
+      'pie\ntitle T  %%{init: {\u2028}}   \n"a" : 1\n',
+      'pie\n  title T %%{init: {\u2028}}\n  "a": 1\n',
+    ],
+    [
+      "radar title: a directive that a U+2029 cuts, with two tabs after it",
+      "radar-beta\ntitle T  %%{init: {\u2029}}\t\t\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "venn title: text after a directive that a U+2028 cuts, with three spaces after it",
+      "venn-beta\ntitle T  %%{init: {}}\u2028x   \nset A\n",
+      "venn-beta\n  title T %%{init: {}}\u2028x\n  set A\n",
+    ],
+    [
+      "c4 title: a directive that a U+2028 cuts, with three spaces after it",
+      'C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, "b")\n',
+      'C4Context\n  title T %%{init: {\u2028}}\n  Person(a, "b")\n',
+    ],
+    [
+      "the message of a participant whose name starts with title: a directive that holds a U+2028 after two spaces",
+      "sequenceDiagram\ntitleA->>B: M  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  titleA ->> B: M  %%{init: {\u2028}}%%\n",
     ],
     [
       "pie title: a directive that holds a semicolon after U+00A0",
@@ -47701,12 +47858,12 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "a U+2028 after a directive at the start of the accDescr line of a state diagram",
     "stateDiagram-v2\naccDescr: %%{x}%%\u2028A  b\nA-->B\n",
-    "stateDiagram-v2\n  accDescr: %%{x}%%\u2028A  b\n  A --> B\n",
+    "stateDiagram-v2\n  accDescr: %%{x}%%\u2028A b\n  A --> B\n",
   ],
   [
     "a U+2029 after a directive at the start of the accDescr line of a state diagram",
     "stateDiagram-v2\naccDescr: %%{x}%%\u2029A  b\nA-->B\n",
-    "stateDiagram-v2\n  accDescr: %%{x}%%\u2029A  b\n  A --> B\n",
+    "stateDiagram-v2\n  accDescr: %%{x}%%\u2029A b\n  A --> B\n",
   ],
   [
     "no whitespace after a directive at the start of the accDescr line of a state diagram",

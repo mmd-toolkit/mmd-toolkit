@@ -1121,8 +1121,8 @@ The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
 
 - In every diagram type, a directive between two statements on one line, or
-  between the header and a statement after it, stands on a line of its own:
-  `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
+  between the header and a statement after it on its line, stands on a line of
+  its own: `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
   `%%{init: {}}%%`, and `D`. In a mindmap, a kanban board, and an ishikawa
   diagram, mermaid.js rejects such a line before the first node, so the
   directive stands at the start of the line of that node:
@@ -1132,7 +1132,9 @@ Until it does, the document of the diagram type says what it prints.
   there. A directive sets options of the whole diagram, and on the line of a
   statement it reads as a note on that statement. Rule 1 gives no form: Prettier
   prints a block comment between two statements before the second in JavaScript
-  and after the first in CSS.
+  and after the first in CSS. The formatter prints it so in architecture,
+  cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, and
+  Wardley diagrams.
 - In the list of a `class` statement of an agentflow diagram and of `includes`
   and `excludes` in a Gantt chart, an empty item is left out with its comma:
   `class ,A,,B, c` is `class A,B c`, and `includes ,a,` is `includes a`. Such a
