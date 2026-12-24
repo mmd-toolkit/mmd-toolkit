@@ -86,28 +86,24 @@ ishikawa
 
 Indentation is AST depth times one configured step: the header has depth zero,
 the root depth one, and each child one greater than its parent. This holds where
-the written indentation shows the tree by nesting alone: each node is deeper
-than the nearest node before it that is less deep, up to the root, and a root on
-the line of the header has the whitespace between the header and its text as its
-indentation. Such an indentation reproduces the same ordered tree without
-importing written widths.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these depths:
-the header opens a block with no closing line, as the key of a YAML mapping
-does, and so does each node that has children, so each line stands one level
-deeper than the line that opens its block, as Prettier prints the lines of a
-nested mapping in YAML.
+11.13.0 reads the same tree from the written whitespace: that version takes the
+level of a node from how far right of the root it stands, one column at least,
+with the whitespace between the header and its text as the column of a root on
+the line of the header. Such an indentation is written again by depth without
+moving a node. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+these depths: the header opens a block with no closing line, as the key of a
+YAML mapping does, and so does each node that has children, so each line stands
+one level deeper than the line that opens its block, as Prettier prints the
+lines of a nested mapping in YAML.
 
 [fixture: ishikawa/indentation/indent-flatten-unsafe] [fixture:
 ishikawa/indentation/indent-sibling-causes] [fixture:
+ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-zero-unclamped-unsafe]
 
-Where it does not, the nodes keep the whitespace written before them, and a root
-on the line of the header stays there: a cause that is clamped to the root, a
-cause at the column of the root, or of the whitespace after the header, a cause
-not deeper than the nearest node before it that it follows, and a root deeper
-than its causes. The specification reads them as children of the root, while
-some of the versions that count draw the text printed by depth differently from
-the written text, and the others draw both the same (see
+Where it reads another tree, the nodes keep the whitespace written before them,
+and a root on the line of the header stays there: printed by depth, 11.13.0
+would draw the diagram differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every
@@ -119,7 +115,6 @@ version that counts rejects such a root, so the indentation decides no drawing
 ishikawa/indentation/indent-clamped] [fixture:
 ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-relative-zero] [fixture:
-ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-tabs-irregular-kept] [fixture:
 ishikawa/root-indentation/root-deeper] [fixture:
 ishikawa/root-indentation/root-zero-alternative] [fixture:
@@ -177,10 +172,8 @@ R
 
 An ordinary header-line root moves whole to its own depth-one line, including
 glued punctuation, fallback suffixes, percent text and semicolons, where the
-written indentation shows the tree by nesting alone (see
-[Indentation](#indentation)); where a cause is not deeper than the whitespace
-between the header and the root, the root stays on the line of the header and
-the causes keep their indentation.
+nodes are printed by depth (see [Indentation](#indentation)); where they keep
+their indentation, the root stays on the line of the header.
 
 [fixture: ishikawa/root-on-header-line/header-root-irregular-kept] [fixture:
 ishikawa/root-on-header-line/header-root-directive-irregular-kept]
@@ -220,9 +213,9 @@ ishikawa
 ### Root indentation
 
 An ordinary root stands one configured positive step below the header where the
-written indentation shows the tree by nesting alone, as when it is shallower
-than all causes or has none. A root deeper than its causes keeps the whitespace
-written before it, and so do the causes (see [Indentation](#indentation)).
+nodes are printed by depth, as when it is shallower than all causes or has none.
+Where the nodes keep their indentation, the root keeps the whitespace written
+before it too (see [Indentation](#indentation)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
 header opens a block with no closing line, and the root, a line inside it,
 stands one level deeper, as Prettier prints the lines inside a block.
@@ -606,7 +599,7 @@ ishikawa/inline-directives/directive-leading-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-then-comment-mark-runs-kept] [fixture:
 ishikawa/inline-directives/directive-two-then-text-runs-kept] [fixture:
 ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept] [test:
-ishikawa: directive-last-then-u3000-runs-kept] [fixture:
+ishikawa: directive-last-then-u3000-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
 [fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
@@ -617,9 +610,9 @@ ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept] [test:
-ishikawa: directive-last-then-nbsp-runs-kept] [test: ishikawa:
-directive-last-then-u2028-runs-kept] [test: ishikawa:
-directive-last-then-u2029-runs-kept] [test: ishikawa:
+ishikawa: directive-last-then-nbsp-runs-collapsed] [test: ishikawa:
+directive-last-then-u2028-runs-collapsed] [test: ishikawa:
+directive-last-then-u2029-runs-collapsed] [test: ishikawa:
 directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
 directive-start-then-nbsp-runs-collapsed] [fixture:
 ishikawa/inline-directives/joined-line-spaces] [fixture:
@@ -663,16 +656,24 @@ and kept lines alike, after a colon, and at the end of the input: Mermaid trims
 the literal, so the Db and the figure are the same without them. Prettier omits
 spaces and tabs at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-omission at literal line ends, on ordinary and kept lines alike. Any other
+omission at literal line ends, on ordinary and kept lines alike. Every other
 whitespace character at the end, such as a no-break space, a byte order mark, a
-Unicode separator, or an ideographic space, stays as written.
+Unicode separator, or an ideographic space, is left out too, since
+[a whitespace character that is no space or tab](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+reads better printed as the text is with a space in its place, and the figure is
+the same. A U+2028 or U+2029 that a comment follows, also after other
+whitespace, stays: it starts the line of the comment.
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-kept-semicolon] [fixture:
 ishikawa/trailing-whitespace/trailing-value-dropped] [fixture:
 ishikawa/trailing-whitespace/unpadded-values] [test: ishikawa: trailing-nbsp]
 [test: ishikawa: trailing-unicode-separators] [test: ishikawa:
-trailing-unicode-kept-line]
+trailing-unicode-kept-line] [test: ishikawa:
+separator-before-spaced-comment-kept] [test: ishikawa:
+separator-before-tab-and-comment-kept] [test: ishikawa:
+separator-of-root-before-spaced-comment-kept] [test: ishikawa:
+two-separators-before-last-comment]
 
 A run of spaces and tabs inside a literal is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
@@ -699,14 +700,15 @@ ishikawa/inline-directives/directive-text-between-then-end-runs-kept]
 
 A whitespace character that is no space or tab (U+000B, U+000C, a no-break
 space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or
-U+FEFF) beside a directive that has text before it stays, since mermaid.js draws
-other text without it, with the spaces and tabs after the last directive left
-out: `A %%{x}%%`, a U+3000, and two spaces are printed `A %%{x}%%` and the
-U+3000, and so are `A`, a no-break space, `%%{x}%%`, and two spaces (`A`, the
-no-break space, and `%%{x}%%`), and a character between two directives. A run of
-spaces and tabs inside a `%%` and the text after it, at the end of a literal, is
-printed as one space too, except in a literal in which a directive has text
-before it, where every run stays as written (see
+U+FEFF) beside a directive that has text before it stays where a character that
+is no whitespace, or a directive, follows it on the line, since mermaid.js draws
+other text without it: `A`, a no-break space, `%%{x}%%`, and two spaces are
+printed `A`, the no-break space, and `%%{x}%%`, and a character between two
+directives stays too. One at the end of the literal is left out like every
+whitespace character there: `A %%{x}%%`, a U+3000, and two spaces are printed
+`A %%{x}%%`. A run of spaces and tabs inside a `%%` and the text after it, at
+the end of a literal, is printed as one space too, except in a literal in which
+a directive has text before it, where every run stays as written (see
 [Inline directives](#inline-directives)): `A %% c  d` is printed `A %% c d`, and
 so is `A %% c`, two tabs, and `d`, also before a no-break space (`A %% c`, two
 spaces, a no-break space, and `d` print `A %% c`, a space, the no-break space,
@@ -740,8 +742,8 @@ them, since mermaid.js removes a directive before it reads the lines. A space or
 a tab that separates such a directive from a directive after it makes it part of
 the literal, which keeps its runs as written: `A  b %%{init: {`, a line break,
 `}}%%`, a space, and `%%{x}%%` is printed as it is, without the spaces and tabs
-after the last directive. A no-break space after such a directive stays as
-written, as at the end of any literal.
+after the last directive. A no-break space after such a directive is left out,
+as at the end of any literal.
 
 [fixture: trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
 trailing-whitespace/directive-lines-end-of-text-blanks-dropped] [fixture:
@@ -759,7 +761,7 @@ ishikawa/trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture:
 ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
-[test: ishikawa: U+00A0 after a directive over lines stays] [fixture:
+[test: ishikawa: U+00A0 after a directive over lines goes] [fixture:
 ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 A `;` in the literal before the directives that end it changes nothing:
@@ -963,29 +965,32 @@ end of a literal have (see [Trailing whitespace](#trailing-whitespace)):
 `title a b style:#x ; %%{x}%%;`, and `c   d style:#x;;` in a node is printed
 `c d style:#x;;`. The `accTitle:` and `accDescr:` lines of the same forms, which
 an ishikawa diagram reads as nodes, are printed so too. A no-break space between
-the two `;` is a character of the text, which stays: `title a   b style:#x  ;`,
-a no-break space, and `;` is printed `title a b style:#x ;`, the no-break space,
-and `;`. Where a directive has text before it and anything but spaces, tabs, and
-directives follows it, the runs of the literal stay as written (see
-[Inline directives](#inline-directives)): `title a   b style:#x  %%{x}%%  ;  ;`
-is printed `title a   b style:#x  %%{x}%%  ;;`. A directive between the two `;`
-that a space or a tab separates from the directive before it is part of the
-literal, which keeps its runs as written, as the last directive of a literal
-that holds a `;` does (see [Trailing whitespace](#trailing-whitespace)):
+the two `;` ends the text before the second one, so it is left out:
+`title a   b style:#x  ;`, a no-break space, and `;` is printed
+`title a b style:#x ;;`. Where a directive has text before it and anything but
+spaces, tabs, and directives follows it, the runs of the literal stay as written
+(see [Inline directives](#inline-directives)):
+`title a   b style:#x  %%{x}%%  ;  ;` is printed
+`title a   b style:#x  %%{x}%%  ;;`. A directive between the two `;` that a
+space or a tab separates from the directive before it is part of the literal,
+which keeps its runs as written, as the last directive of a literal that holds a
+`;` does (see [Trailing whitespace](#trailing-whitespace)):
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
-`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment or a no-break
-space follows the last `;`, or a U+2028 or U+2029 stands in the line, the line
-stays as written: `a   b style:#x  ;  ;  %% c` is not changed. A `;` that the
-line rule ignores and that stands after a directive that holds a line break or a
-`;` is printed right after the directive, with the spaces and tabs between them
-left out: `title a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;`
-is printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
-`title a   b style:#x  %%{x;}%%  ;` is printed `title a b style:#x %%{x;}%%;`. A
-directive that is not closed is one of these directives where its argument stops
-before a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
-`a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is, as a line with a `;`
-after a directive that is not closed does in every diagram type. The spaces and
-tabs after the last `;` are left out, as they are at the end of any literal (see
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment follows the last
+`;`, the text does not end before it, and each run is printed as one space:
+`a   b style:#x  ;  ;  %% c` is printed `a b style:#x ; ; %% c`. Where a U+2028
+or U+2029 stands before the last `;` in the line, the line stays as written. A
+`;` that the line rule ignores and that stands after a directive that holds a
+line break or a `;` is printed right after the directive, with the spaces and
+tabs between them left out: `title a   b style:#x  %%{x`, a line break, `}%%`,
+two spaces, and `;` is printed `title a b style:#x %%{x`, a line break, and
+`}%%;`, and `title a   b style:#x  %%{x;}%%  ;` is printed
+`title a b style:#x %%{x;}%%;`. A directive that is not closed is one of these
+directives where its argument stops before a U+2028 or U+2029, which it takes as
+whitespace, and a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;`
+stays as it is, as a line with a `;` after a directive that is not closed does
+in every diagram type. The spaces and tabs after the last `;` are left out, as
+they are at the end of any literal (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
@@ -1022,9 +1027,9 @@ ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-next-to-semicolon-
 ishikawa/line-rule-and-kept-lines/title-directive-line-break-before-ignored-semicolon-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-directive-semicolon-before-ignored-semicolon-runs-collapsed]
-[test: ishikawa: two-semicolons-no-break-space-after-the-last-kept] [test:
-ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
-two-semicolons-u2029-after-the-last-kept] [test: ishikawa:
+[test: ishikawa: two-semicolons-no-break-space-after-the-last-dropped] [test:
+ishikawa: two-semicolons-u2028-after-the-last-dropped] [test: ishikawa:
+two-semicolons-u2029-after-the-last-dropped] [test: ishikawa:
 two-semicolons-u2028-between-kept] [test: ishikawa:
 two-semicolons-u2029-between-kept] [test: ishikawa:
 two-semicolons-u2028-before-the-first-kept] [test: ishikawa:
@@ -1150,8 +1155,8 @@ Input and output (escaped):
 ### Line separators
 
 LS (`\u2028`) and PS (`\u2029`) inside literals and directives remain
-characters, also at the end of a literal, where the spaces and tabs after one
-are left out and those before it stay.
+characters. At the end of a literal they are left out with the other whitespace,
+unless a comment follows (see [Trailing whitespace](#trailing-whitespace)).
 
 [test: ishikawa: spaces after a trailing line separator]
 
@@ -1264,11 +1269,11 @@ ishikawa/lex-thin-space-positions] [corpus fixture:
 ishikawa/lex-three-per-em-positions] [corpus fixture: ishikawa/lex-vt-positions]
 [test: ishikawa: unicode-indentation]
 
-The characters of a literal that are no spaces or tabs stay as written values,
-inside the literal and at its end (a run of spaces and tabs inside a literal is
-printed as one space, as [Trailing whitespace](#trailing-whitespace) says). NEL,
-zero-width space, NUL and supplementary text remain literal text. A character
-inside a literal stays since
+The characters of a literal that are no spaces or tabs stay as written values
+inside the literal (a run of spaces and tabs inside a literal is printed as one
+space, as [Trailing whitespace](#trailing-whitespace) says). NEL, zero-width
+space, NUL and supplementary text remain literal text. A character inside a
+literal stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
 is printed as written.
 
@@ -1381,10 +1386,12 @@ adds where the gap does not end with one. After a final comment with text,
 spaces and tabs at the end of its line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); every other
 whitespace character of the specification (a no-break space, U+3000, U+2028, and
-U+2029 among them), U+0085, U+180E, and U+200B stay, on a line of its own and on
-the line of a node; the empty lines are dropped, and one line break ends the
-text. A directive that is not closed whose argument is a word takes only that
-word and the whitespace after it, so the text after it goes on its line (see
+U+2029 among them), U+0085, U+180E, and U+200B stay on a comment line, and on
+the line of a node, where they are the end of its literal, the whitespace
+characters are left out (see [Trailing whitespace](#trailing-whitespace)); the
+empty lines are dropped, and one line break ends the text. A directive that is
+not closed whose argument is a word takes only that word and the whitespace
+after it, so the text after it goes on its line (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
 `A`, `%%{x`, `y`, `B`, and `C` keep `A`, `B`, and `C`. When a directive that is
 not closed reaches the end of the text, as one whose argument does not start

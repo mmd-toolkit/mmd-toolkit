@@ -920,13 +920,36 @@ function keepWithSeparatorGaps(
   kept.push({ start, end: stretch.end })
 }
 
+/**
+ * A description block that no `}` closes, ending where its printed text does:
+ * the block around the statement prints the comments and the directives that
+ * its range holds after that (`findOpenDescriptionEnd`).
+ */
+function endingAt(statement: SimpleStatement, end: number): SimpleStatement {
+  if (statement.type !== "AgentflowAccDescrBlockStatement" || statement.closed)
+    return statement
+  const { value } = statement
+  return {
+    ...statement,
+    range: [statement.range[0], end],
+    value:
+      value === null || value.range[0] >= end
+        ? null
+        : {
+            ...value,
+            range: [value.range[0], Math.min(value.range[1], end)],
+          },
+  }
+}
+
 /** Agentflow statements use flowchart's shared graph spacing and atom printer. */
 export function layoutStatement(
   source: Source,
-  statement: SimpleStatement,
+  written: SimpleStatement,
   end: number,
   preservesDescriptionColumns: boolean,
 ): AtomLayout {
+  const statement = endingAt(written, end)
   const start = statement.range[0]
   if (statement.type === "AgentflowConnectorStatement")
     return layoutContainerHeader(source, statement, end)
@@ -1013,7 +1036,6 @@ export function layoutStatement(
       break
     case "AgentflowAccDescrBlockStatement":
       appendItems(kept, findAccDescrBlockStretches(source, statement))
-      if (!statement.closed) return keptAsWritten(start, end)
       for (const [position, rule] of descriptionBraceRules(source, start))
         rules.set(position, rule)
       break

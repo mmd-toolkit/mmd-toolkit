@@ -632,7 +632,8 @@ becomes `participant A@{ "type":"queue" }`.
 inside each end, as it gives for braces that hold names with their values:
 Prettier prints `x = {a:1}` as `x = { a: 1 };`.
 
-[fixture: whitespace-between-tokens/data-block-padded]
+[fixture: whitespace-between-tokens/data-block-padded] [fixture:
+whitespace-between-tokens/data-block-directive-padded]
 
 A long block is not split over lines, since mermaid.js rejects the lines of a
 block mapping there.
@@ -641,12 +642,12 @@ block mapping there.
 
 The block stays as written where that rule says so.
 
-[fixture: whitespace-between-tokens/data-block-directive-kept] [fixture:
-whitespace-between-tokens/data-block-kept-line-kept] [test: data blocks:
-sequence one line with U+2028 inside] [test: data blocks: sequence one line with
-U+2029 inside] [test: data blocks: sequence one line with no-break spaces at the
-ends] [fixture: whitespace-between-tokens/data-block-padded-zero-width]
-[fixture: whitespace-between-tokens/data-block-surrounding-trivia] [fixture:
+[fixture: whitespace-between-tokens/data-block-kept-line-kept] [test: data
+blocks: sequence one line with U+2028 inside] [test: data blocks: sequence one
+line with U+2029 inside] [test: data blocks: sequence one line with no-break
+spaces at the ends] [fixture:
+whitespace-between-tokens/data-block-padded-zero-width] [fixture:
+whitespace-between-tokens/data-block-surrounding-trivia] [fixture:
 whitespace-between-tokens/data-block-and-ignored-line-kept] [fixture:
 whitespace-between-tokens/actor-data-block-kept]
 
@@ -2706,7 +2707,8 @@ sequence/db-acc-descr-block-after-message]
 For participant and actor data blocks, apply
 [Data blocks](./flowchart.md#data-blocks) only when exactly one body line holds
 text. Move that line one level inside the statement and align a separate `}`
-with the statement; a closer after text stays with that line.
+with the statement, and a `}` after the text of the block is printed on a line
+of its own, as [Data blocks](./flowchart.md#data-blocks) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 separate closing `}` when the block opens on the statement's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
@@ -2822,12 +2824,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

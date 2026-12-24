@@ -1,4 +1,8 @@
 import type {
+  AgentflowDiagram,
+  AgentflowFlowStatement,
+  AgentflowName,
+  AgentflowStatement,
   FlowchartDiagram,
   FlowchartStatement,
   FlowchartSubgraphStatement,
@@ -7,11 +11,12 @@ import { appendItems } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
-/** A subgraph as the dagre layout meets it: its id and its members. */
+/** A subgraph or a flow as the dagre layout meets it: its id and its members. */
 interface Cluster {
   readonly id: string
   readonly members: string[]
-  readonly hasDirection: boolean
+  /** The offsets at which its own direction statements start. */
+  readonly directions: number[]
 }
 
 /** What the statements of a diagram say about its subgraphs and its links. */
@@ -53,17 +58,11 @@ export function hasSubgraphWithoutOuterLink(
   diagram: FlowchartDiagram,
 ): boolean {
   const facts = factsOf(source, diagram)
-  const kept = withMembersLeftOut(facts.clusters)
-  // A member that is no vertex and no subgraph, such as the value of an
-  // accessibility statement or a `;`, is no node of the figure.
-  const known = new Set([...facts.vertices, ...kept.map((item) => item.id)])
-  const clusters = kept.map((item) => ({
-    ...item,
-    members: item.members.filter((member) => known.has(member)),
-  }))
+  const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   return clusters.some((cluster) => {
-    if (cluster.members.length === 0 || cluster.hasDirection) return false
+    if (cluster.members.length === 0 || cluster.directions.length > 0)
+      return false
     const inside = descendantsOf(cluster.id, children)
     return !facts.links.some(
       ([from, to]) =>
@@ -74,11 +73,75 @@ export function hasSubgraphWithoutOuterLink(
   })
 }
 
+/**
+ * The offsets of the direction statements of the subgraphs and the flows whose
+ * `TD` is drawn otherwise than `TB` by some versions that count: those of a
+ * subgraph that no link joins to the outside and that holds, at any depth, one
+ * without a direction of its own, with a member, and that no link joins to the
+ * outside either. Here a link between the id of a subgraph and a member of it
+ * joins it to the outside (docs/flowchart.md, Direction).
+ */
+export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
+  const { body } = source.root
+  const found = new Set<number>()
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return found
+  const facts = factsOf(source, body)
+  const clusters = figureClusters(facts)
+  const children = new Map(clusters.map((item) => [item.id, item.members]))
+  const insides = new Map(
+    clusters.map((item) => [item.id, descendantsOf(item.id, children)]),
+  )
+
+  /** Whether no link joins a subgraph, or something in it, to the outside. */
+  function isUnlinked(id: string): boolean {
+    const inside = insides.get(id) ?? new Set()
+    return !facts.links.some(
+      ([from, to]) => inside.has(from) !== inside.has(to),
+    )
+  }
+
+  const laidOutAlone = new Set(
+    clusters
+      .filter(
+        (item) =>
+          item.members.length > 0 &&
+          item.directions.length === 0 &&
+          isUnlinked(item.id),
+      )
+      .map((item) => item.id),
+  )
+  for (const cluster of clusters) {
+    const inside = [...(insides.get(cluster.id) ?? [])]
+    if (!inside.some((id) => laidOutAlone.has(id))) continue
+    if (!isUnlinked(cluster.id)) continue
+    for (const offset of cluster.directions) found.add(offset)
+  }
+  return found
+}
+
+/**
+ * The subgraphs with the members that are nodes of the figure: a member that is
+ * no vertex and no subgraph, such as the value of an accessibility statement or
+ * a `;`, is left out.
+ */
+function figureClusters(facts: Facts): Cluster[] {
+  const kept = withMembersLeftOut(facts.clusters)
+  const known = new Set([...facts.vertices, ...kept.map((item) => item.id)])
+  return kept.map((item) => ({
+    ...item,
+    members: item.members.filter((member) => known.has(member)),
+  }))
+}
+
 /** The facts of each diagram, found once per source. */
 const factsBySource = new WeakMap<Source, Facts>()
 
 /** The facts of a diagram, which its statements give. */
-function factsOf(source: Source, diagram: FlowchartDiagram): Facts {
+function factsOf(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+): Facts {
   const cached = factsBySource.get(source)
   if (cached !== undefined) return cached
   const facts: Facts = {
@@ -88,7 +151,19 @@ function factsOf(source: Source, diagram: FlowchartDiagram): Facts {
     clicked: new Set(),
     names: new Map(),
   }
-  collectMembers(source, diagram.body, facts)
+  if (diagram.type === "FlowchartDiagram") {
+    collectMembers(source, diagram.body, facts)
+  } else {
+    const global = new Set<string>()
+    collectFlowMembers(diagram.body, facts, global)
+    // mermaid.js takes the members of a `global` block out of every flow.
+    for (const [index, cluster] of facts.clusters.entries()) {
+      facts.clusters[index] = {
+        ...cluster,
+        members: cluster.members.filter((member) => !global.has(member)),
+      }
+    }
+  }
   factsBySource.set(source, facts)
   return facts
 }
@@ -207,6 +282,89 @@ function collectMembers(
   return members
 }
 
+/**
+ * Walks the statements of an agentflow diagram as `collectMembers` walks those
+ * of a flowchart: a flow is a cluster, and the members of a `global` block go
+ * to `global`.
+ */
+function collectFlowMembers(
+  statements: readonly AgentflowStatement[],
+  facts: Facts,
+  global: Set<string>,
+): string[] {
+  const members: string[] = []
+  for (const statement of statements) {
+    switch (statement.type) {
+      case "AgentflowVertexStatement": {
+        const groups = [
+          statement.first,
+          ...statement.links.map((link) => link.target),
+        ].map((group) => group.vertices.map((vertex) => vertex.id.name))
+        for (const group of groups) {
+          for (const id of group) facts.vertices.add(id)
+        }
+        for (const [index, group] of groups.entries()) {
+          const next = groups[index + 1]
+          if (next === undefined) continue
+          for (const from of group) {
+            for (const to of next) facts.links.push([from, to])
+          }
+        }
+        for (const group of groups.reverse()) appendItems(members, group)
+        break
+      }
+      case "AgentflowFlowStatement":
+        members.push(collectFlow(statement, facts, global))
+        break
+      case "AgentflowConnectorStatement": {
+        const id = nameText(statement.name)
+        facts.vertices.add(id)
+        members.push(id)
+        break
+      }
+      case "AgentflowGlobalStatement":
+        for (const id of collectFlowMembers(statement.body, facts, global))
+          global.add(id)
+        break
+      case "AgentflowStyleStatement":
+        facts.vertices.add(statement.id.name)
+        break
+      default:
+        break
+    }
+  }
+  return members
+}
+
+/** Records a flow after its body, and returns its id. */
+function collectFlow(
+  statement: AgentflowFlowStatement,
+  facts: Facts,
+  global: Set<string>,
+): string {
+  const members = collectFlowMembers(statement.body, facts, global)
+  const id =
+    statement.name === null
+      ? `subGraph${facts.clusters.length}`
+      : nameText(statement.name)
+  facts.clusters.push({
+    id,
+    members,
+    directions: statement.body
+      .filter((item) => item.type === "AgentflowDirectionStatement")
+      .map((item) => item.range[0]),
+  })
+  return id
+}
+
+/** The text of the name of a flow or a connector, without the whitespace at its ends. */
+function nameText(name: AgentflowName): string {
+  return name.parts
+    .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
+    .join("")
+    .trim()
+}
+
 /** Records a subgraph after its body, and returns its id. */
 function collectSubgraph(
   source: Source,
@@ -220,9 +378,9 @@ function collectSubgraph(
   facts.clusters.push({
     id,
     members,
-    hasDirection: statement.body.some(
-      (item) => item.type === "FlowchartDirectionStatement",
-    ),
+    directions: statement.body
+      .filter((item) => item.type === "FlowchartDirectionStatement")
+      .map((item) => item.range[0]),
   })
   return id
 }
@@ -263,9 +421,14 @@ function withMembersLeftOut(clusters: readonly Cluster[]): Cluster[] {
     for (const member of members) taken.add(member)
     const earlier = kept.get(cluster.id)
     if (earlier === undefined) {
-      kept.set(cluster.id, { ...cluster, members })
+      kept.set(cluster.id, {
+        ...cluster,
+        members,
+        directions: [...cluster.directions],
+      })
     } else {
       appendItems(earlier.members, members)
+      appendItems(earlier.directions, cluster.directions)
     }
   }
   return [...kept.values()]

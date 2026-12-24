@@ -11,7 +11,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import { isSpaceOrTab, isWhitespace } from "./source.ts"
 
 /**
  * A diagram's constraint on the completed layout, before it is applied.
@@ -66,7 +66,7 @@ export function printRoot(
   if (keepsPrefix) {
     return [
       frontmatterDoc ?? "",
-      printAsWritten(source, offset, root.body.range[0]),
+      printRetainedPrefix(source, offset, root.body.range[0]),
       printBody(),
     ]
   }
@@ -115,6 +115,54 @@ export function printRoot(
   return planText === undefined
     ? print()
     : planText(print, offset, frontmatterDoc)
+}
+
+/**
+ * The prefix of a diagram whose text before the header holds a hidden form: as
+ * written, but with the lines around the hidden forms laid out as those around
+ * any comment (docs/compatibility.md, Lines before a header with a hidden
+ * form). A run of blank lines is one blank line, a comment stands at column
+ * one, and no blank line starts the text unless the next line starts with
+ * `---`, which would then be read as frontmatter. The lines of a hidden form
+ * and of a directive stay as written.
+ */
+function printRetainedPrefix(source: Source, start: number, end: number): Doc {
+  const { root, text } = source
+  const kept = [
+    ...("textBeforeHeader" in root.body ? root.body.textBeforeHeader : []),
+    ...root.directives,
+  ].map((item) => item.range)
+  const commentStarts = new Set(root.comments.map((item) => item.range[0]))
+  /** The ranges of the source that are not printed, in order. */
+  const leftOut: [number, number][] = []
+  let previousIsBlank = false
+  let line = start
+  while (line < end) {
+    const lineFeed = text.indexOf("\n", line)
+    const next = lineFeed === -1 || lineFeed >= end ? end : lineFeed + 1
+    let content = line
+    while (content < next && isWhitespace(text[content])) content++
+    const lineStart = line
+    const isKept = kept.some(([from, to]) => from < lineStart && lineStart < to)
+    // The rest of the closing line of a frontmatter is no line of its own.
+    const isRest = line === start && start > 0
+    if (!isKept && !isRest) {
+      const isBlank = content === next && text[next - 1] === "\n"
+      if (isBlank) {
+        let following = next
+        while (following < end && isWhitespace(text[following])) following++
+        const startsText = line === 0 && !text.startsWith("---", following)
+        if (startsText || previousIsBlank) leftOut.push([line, next])
+      } else if (content > line && commentStarts.has(content)) {
+        leftOut.push([line, content])
+      }
+      previousIsBlank = isBlank
+    }
+    line = next
+  }
+  return [[start, start] as const, ...leftOut].map(([, from], index) =>
+    printAsWritten(source, from, leftOut[index]?.[0] ?? end),
+  )
 }
 
 /**

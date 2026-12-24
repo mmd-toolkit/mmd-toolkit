@@ -34,15 +34,18 @@ import {
   spansLinesThatCannotJoin,
   walk,
 } from "./layout.ts"
+import { isLineBreak } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
+import { collapseRunEdits } from "./text-runs.ts"
 import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
+  isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
 
@@ -164,6 +167,34 @@ function layoutCommonStatement(
       atoms,
       touchingDirectiveEdits(source, [token.range[1], end]),
     )
+    // No drawing shows the text of a `title`, and a description is read with
+    // its runs as one space (docs/eventmodeling.md, Title).
+    if (
+      findTriviaBetween(source, start, end).every(
+        (item) => item.type !== "Directive",
+      )
+    ) {
+      // Blanks before a comment on the line are one gap, which the collapsing
+      // of runs prints as one space.
+      let textEnd = end
+      if (end === source.text.length || isLineBreak(source.text[end]))
+        while (
+          textEnd > token.range[1] &&
+          isSpaceOrTab(source.text[textEnd - 1])
+        )
+          textEnd--
+      replaceInAtoms(source, atoms, [
+        ...collapseRunEdits(source, token.range[1], textEnd),
+        ...(textEnd < end
+          ? [
+              {
+                range: [textEnd, end] satisfies [number, number],
+                replacement: "",
+              },
+            ]
+          : []),
+      ])
+    }
   }
   return { ...keptAsWritten(start, end), atoms }
 }

@@ -110,13 +110,14 @@ classDiagram
 The `{` of a class's member body stays on the line of the class, after one
 space, as the documentation of mermaid.js writes it; each member line stands on
 a line of its own, one level deeper; and the `}` stands on a line of its own at
-the level of the class, unless a directive stands before it on its line:
-`%%{init: {}}%% }` stays as it is written.
+the level of the class. A directive that stands before the `}` on its line, as
+in `%%{init: {}}%% }`, goes to a line of its own as a member line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the member lines
 one level deeper than the line of the class and the separate closing `}` at the
-level of the class, as Prettier prints the lines inside a block.
+level of the class, as Prettier prints the lines inside a block, and a comment
+before the closing `}` on a line of its own.
 
-[fixture: member-bodies/directive-on-closing-brace-line-kept] [fixture:
+[fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
 member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
 
@@ -181,19 +182,18 @@ version that counts (see
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-The `}` of a body, and of a namespace, stays on the line of the member before it
-where a `;` that the line rule ignores follows it on the line
-(`class Alpha { +style:#x };`): the `;` is ignored because of the text before
-it, which a line break before the `}` would part from it. The `}` that closes a
-namespace does not keep the `}` of a class body inside it on the line, since it
-stands on a line of its own: `namespace Alpha { class Beta { +style:#x; } }` is
-printed with each `}` on a line of its own.
+A `;` that the line rule ignores right after the `}` of a body or of a
+namespace, where it is the only `;` of its line, is dropped, and the `}` goes to
+a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
+Every version that counts draws both texts the same. A `}` stays on the line of
+the member before it where that line holds another `;` as well.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
 `}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
-[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/namespace-closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
+[fixture:
+member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
+[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -1119,8 +1119,10 @@ it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. The
-function gets the whitespace inside quotes as part of its argument:
+An empty part keeps the space after the `,` before it, except at the end of the
+arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
+`f(x, )` is printed `f(x,)`. The whitespace inside quotes stays. The function
+gets the whitespace inside quotes as part of its argument:
 `click A call f(" a , b ", c)` gives `f` an argument with a space at each end
 and a space before the `,`, where `click A call f("a, b", c)` gives it an
 argument without them, and `click A call f("Alpha  Beta")` gives it the argument
@@ -2165,16 +2167,15 @@ lines inside a block, one level deeper than the line that opens it. A separate
 the statement stands on a line of its own: it puts the closing line at the level
 of the opening line, as Prettier prints the closing line of a block. A block
 that holds only comments and directives can stand on the header line
-(`classDiagram accDescr {`): its lines are printed at 4 columns and its `}` at
-2, as if the statement stood on a line of its own, which is one level deeper
-than the 2 and 0 that rule 1 gives for a block that opens on the header line.
-Mermaid discards this indentation from the description. A string, a backquoted
-name, and a generic type written over several lines are kept as written. Line
-feeds inside a note string stay as written because joining the lines changes the
-drawing; indentation inside a backquoted class name stays as written, since the
-name, its line breaks and indentation included, identifies the class: two
-classes whose names differ only there are drawn as two classes, in every version
-that counts (see
+(`classDiagram accDescr {`): its lines are printed one level inside that line
+and its `}` at the level of the header, as rule 1 gives for any block. Mermaid
+discards this indentation from the description. A string, a backquoted name, and
+a generic type written over several lines are kept as written. Line feeds inside
+a note string stay as written because joining the lines changes the drawing;
+indentation inside a backquoted class name stays as written, since the name, its
+line breaks and indentation included, identifies the class: two classes whose
+names differ only there are drawn as two classes, in every version that counts
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: class/lex-string-multi-line]
@@ -2183,7 +2184,9 @@ that counts (see
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/block-on-header-line-directive-indented] [fixture:
+multi-line-values/block-directive-line-with-closer-on-header-line] [fixture:
 multi-line-values/block-on-header-line-comment-indented] [fixture:
+multi-line-values/block-on-header-line-after-directive-over-lines] [fixture:
 multi-line-values/block-text-on-opening-line-spaced] [fixture:
 multi-line-values/block-comment-line-kept] [fixture:
 multi-line-values/block-empty-line-kept] [fixture:
@@ -2234,12 +2237,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2322,11 +2329,15 @@ semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-bef
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-blocks-terminator-dropped]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 [fixture:
-semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-kept]
+semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.

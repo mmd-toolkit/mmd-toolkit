@@ -21,7 +21,9 @@ import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangeAt,
+  findDirectiveRangesBetween,
   findFirstIndex,
   findStructuralToken,
   findTokenEndingBefore,
@@ -741,21 +743,155 @@ export function formatDescriptionBlock(
   preservesBodyColumns = false,
   keepsFirstLineColumn = false,
 ): AtomLayout {
-  return padOneLineDescription(
+  const described = padOneLineDescription(
     source,
     block,
     dropOpeningLineWhitespace(
       source,
       block,
-      indentDescriptionLines(
+      spaceBeforeLineEndDirectives(
         source,
         block,
-        joinBlockOpening(source, block, layout),
+        indentDescriptionLines(
+          source,
+          block,
+          joinBlockOpening(source, block, layout),
+          preservesBodyColumns,
+          keepsFirstLineColumn,
+        ),
         preservesBodyColumns,
-        keepsFirstLineColumn,
       ),
     ),
   )
+  return breakBeforeClosingAfterDirectives(source, block, described)
+}
+
+/**
+ * Puts the `}` of an `accDescr` block on the line after directives that stand
+ * before it with no text on their line, as where the block holds no text: they
+ * are a line of the block (docs/compatibility.md, Description block
+ * indentation). Not where the braces hold only directives and their line is
+ * joined to the line of the `{` (see `descriptionBraceRules`).
+ */
+function breakBeforeClosingAfterDirectives(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  const closing = findAccDescrBlockClosing(source, block)
+  if (closing === null || layout.rules.get(closing) === "braced-directives")
+    return layout
+  const directives = findDirectiveRangesBetween(source, block.range[0], closing)
+  const startsByEnd = new Map(directives.map(([start, end]) => [end, start]))
+  let position = closing
+  for (;;) {
+    while (isSpaceOrTab(source.text[position - 1])) position--
+    const start = startsByEnd.get(position)
+    if (start === undefined) break
+    position = start
+  }
+  const followsDirectivesOnly =
+    source.text[position - 1] === "\n" &&
+    directives.some(([start, end]) => start >= position && end <= closing)
+  return followsDirectivesOnly
+    ? { ...layout, breaksBefore: new Set([closing]) }
+    : layout
+}
+
+/**
+ * Sets the spaces and tabs before each directive that ends a line of text of an
+ * `accDescr` block to one space: mermaid.js removes the directive, so they are
+ * whitespace at the end of a line of the description, which it draws the same
+ * (docs/compatibility.md, Whitespace at the end of a line of a description
+ * block). A directive that touches the text stays touching it, and the lines
+ * that keep their columns stay as written.
+ */
+function spaceBeforeLineEndDirectives(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+  preservesBodyColumns: boolean,
+): AtomLayout {
+  if (preservesBodyColumns) return layout
+  const keyword = expectToken(
+    findTokenStartingAt(source, block.range[0]),
+    "the description keyword",
+  )
+  const opening = expectToken(
+    findDescriptionOpening(source, keyword, block.opening),
+    "the description opener",
+  )
+  const bodyEnd = findAccDescrBlockClosing(source, block) ?? block.range[1]
+  // A block on one line is laid out as a whole (docs/compatibility.md, A
+  // description block on one line).
+  const openingLineEnd = source.text.indexOf("\n", opening.range[1])
+  if (openingLineEnd === -1 || openingLineEnd >= bodyEnd) return layout
+  // `dropOpeningLineWhitespace` sets the gaps of the comments and directives
+  // that follow the `{`.
+  let textStart = opening.range[1]
+  for (;;) {
+    let position = textStart
+    while (isSpaceOrTab(source.text[position])) position++
+    const item = findTriviaAt(source, position)
+    if (item === undefined) break
+    textStart = item.range[1]
+  }
+  const edits: TextEdit[] = []
+  for (const [offset] of findDirectiveRangesBetween(
+    source,
+    textStart,
+    bodyEnd,
+  )) {
+    let from = offset
+    while (isSpaceOrTab(source.text[from - 1])) from--
+    if (
+      from === offset ||
+      // Indentation is set by the alignment of the lines.
+      source.text[from - 1] === "\n" ||
+      source.text.slice(from, offset) === " " ||
+      !endsLineWithDirectives(source, offset, bodyEnd) ||
+      // As where blanks end a line (`endWithoutSpacesAndTabs`).
+      holdsLineSeparator(source, offset)
+    )
+      continue
+    edits.push({ range: [from, offset], replacement: " " })
+  }
+  const inAtoms = edits.filter((edit) =>
+    layout.atoms.some(
+      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    ),
+  )
+  if (inAtoms.length === 0) return layout
+  const atoms = [...layout.atoms]
+  replaceInAtoms(source, atoms, inAtoms)
+  return { ...layout, atoms }
+}
+
+/** Whether the line that holds `offset` holds a U+2028 or a U+2029. */
+function holdsLineSeparator(source: Source, offset: number): boolean {
+  const start = source.text.lastIndexOf("\n", offset) + 1
+  const end = source.text.indexOf("\n", offset)
+  const line = source.text.slice(start, end === -1 ? undefined : end)
+  return line.includes("\u2028") || line.includes("\u2029")
+}
+
+/**
+ * Whether closed directives, with spaces and tabs between them, fill the line
+ * from `offset` to its end or to `bodyEnd`.
+ */
+function endsLineWithDirectives(
+  source: Source,
+  offset: number,
+  bodyEnd: number,
+): boolean {
+  let position = offset
+  for (;;) {
+    const range = findClosedDirectiveRangeStartingAt(source, position)
+    if (range === undefined) return false
+    position = range[1]
+    while (isSpaceOrTab(source.text[position])) position++
+    if (position >= bodyEnd || source.text[position] === "\n") return true
+  }
 }
 
 /**

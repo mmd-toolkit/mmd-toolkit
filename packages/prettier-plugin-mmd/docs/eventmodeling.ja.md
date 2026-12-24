@@ -532,32 +532,46 @@ entity Root.Child
 
 ### Authored spellings
 
-短形・長形のフレームキーワード、全 9 種の実体の種類、
-数字の名前の綴りを保ちます。
-フレームキーワードの別名は、変えても比較 Db が等しい場合にも保ちます。
-`01` から `09` のフレーム番号は、書かれたまま印字します。
+2 つの綴りがあるフレームキーワードと実体の種類は短い方で、
+フレーム番号は 2 桁で印字します。
 [規則 3](./printed-form.ja.md#3-綴り) が、
 mermaid.js の文書の例が使う形を与えるためです。
-例が `tf`、`timeframe`、`rf`、`resetframe` の後ろに書く 50 個の番号は、
-すべて `01` から `07` と数字の前に 0 を付けた形で、
-ほかの形のものは 1 つもありません。
-数字の前に 0 のないフレーム番号（`tf 1`）は、書かれたまま印字します。
+例は `tf` を 35 回と `timeframe` を 18 回、`rf` を 8 回と `resetframe` を 1 回、
+`evt` を 19 回と `event` を 7 回、`cmd` を 9 回と `command` を 6 回、
+`pcr` を 3 回と `processor` を 2 回、`rmo` を 4 回書き、
+`readmodel` は 1 度も書きません。
+フレームキーワードの後ろに書く 62 個の番号は、すべて 2 桁です。
+eventmodeling を読む対象の版のすべてが、2 つの綴りを同じに描きます。
+そのため `timeframe 001 event` は `tf 01 evt` と印字し、
+参照元（`->> 1`）と `note` や `gwt` の番号も、
+指すフレームの番号と同じ形にします。
+Db は実体の種類と番号を書かれた綴りで持つので、
+これは Db を変えて図を変えない変更で、この節が定める種類の例外です。
+固定した mermaid.js は、実体の種類の 2 つの語を、同じ場合として読みます。
+（[スイムレーン](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L233-L288)、
+[色](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L290-L328)）。
+フレーム番号は、フレームの区別と、参照元を探すことに使います。
+（[区別](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L139-L151)、
+[参照元](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L104-L112)）。
+
 同じ数を別の個数のゼロで書く、別のフレーム番号か参照元（`->> 02`）が、
-テキストにあるときも、フレーム番号は書かれたまま残します。
+テキストにあるときは、フレーム番号は書かれたまま残します。
 mermaid.js は 2 つの綴りを 2 つの名前として読むからです。
 `tf 01` と `tf 1` は、同じ名前の 2 つのフレームになり、
-数える版のすべてが拒否するか違って描きます。
+対象の版のすべてが拒否するか違って描きます。
 `tf 2` と `->> 02`、または `tf 02` と `->> 2` は、
 参照元がそのフレームを見つけるようになり、
-参照元を持つのが `tf` のフレームのときは数える版のすべてが、
+参照元を持つのが `tf` のフレームのときは対象の版のすべてが、
 `rf` のフレームのときは固定した mermaid.js が、違って描きます。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
-[fixture: eventmodeling/authored-spellings/alias-retained]
+[fixture: eventmodeling/authored-spellings/alias-short-spelling]
 
-[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+[fixture: eventmodeling/authored-spellings/frame-number-padded]
+
+[fixture: eventmodeling/authored-spellings/frame-number-references-padded]
 
 [fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
 
@@ -573,18 +587,18 @@ mermaid.js は 2 つの綴りを 2 つの名前として読むからです。
 
 [fixture: eventmodeling/authored-spellings/numeric-identity-zeroes]
 
-[fixture: eventmodeling/authored-spellings/nine-entity-types-preserved]
+[fixture: eventmodeling/authored-spellings/nine-entity-types-short-spelling]
 
 入力（エスケープ表記）:
 `"eventmodeling timeframe 001 event Alpha resetframe 02 command Beta"`
 
 出力
-([authored-spellings/alias-retained-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-retained-output.mmd)):
+([authored-spellings/alias-short-spelling-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-short-spelling-output.mmd)):
 
 ```mmd
 eventmodeling
-timeframe 001 event Alpha
-resetframe 02 command Beta
+tf 01 evt Alpha
+rf 02 cmd Beta
 ```
 
 ### Declarations and notes
@@ -748,7 +762,7 @@ gwt 99
     evt Alpha
     cmd Beta
   when
-    command Buy
+    cmd Buy
   then
     ui Screen
     rmo View
@@ -1115,7 +1129,7 @@ tf 01 evt Alpha 	%%{init:{}}%%  accDescr: D
 
 ### Title
 
-title の前置空白、1 個の区切り、本文、末尾テキストを原文どおり保ちます。
+title の本文と末尾テキストは、下で述べる空白とタブを除いて、原文どおり保ちます。
 引用符、空の title、上書きされた出現も含みます。
 次の物理行から値を取りません。
 
@@ -1159,48 +1173,59 @@ eventmodeling/title/header-line-accdescr-directive-touching-colon-kept]
 [fixture: eventmodeling/title/header-line-acctitle-directive-kept]
 [fixture: eventmodeling/title/header-line-title-directive-before-comment-kept]
 
-`title`、`accDescr:`、`accDescr { }` ブロックのテキストの中の、
-空白とタブの連なりは、その文がどこにあっても書かれたまま印字します。
-ヘッダー行、フレーム文の行、エンティティ文の行、`gwt` 文の行、
-`note` 文か `data` 文を閉じる `}` の行のどれでも同じです。
-`eventmodeling title A   B` は、そのまま印字します。
-`note` 文か `data` 文の本文の後の `} title A   B` も、そのまま印字します。
-複数行にわたる `accDescr` ブロックの各行も、そのまま印字します。
+`title` と `accDescr:` の行のテキストの前と中の空白とタブの連なりは、
+空白 1 つで印字し、行末の空白とタブは省きます。
+文がどこにあっても同じで、
+`eventmodeling title A   B` は `eventmodeling title A B` と印字します。
+eventmodeling はタイトルを描かず、
+ブラウザが計算する説明は空白の連なりを 1 つとして読むので、
+決まり 1 がこの形を与えます（詳しくは
+[同じに描かれるテキストの中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+mermaid.js が読む `accDescr:` の行の説明は、書かれたテキストとともに変わります。
+これは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+が定める種類の Db の違いです。
+`accDescr { }` ブロックの各行は、書かれたまま印字します。
+ディレクティブを含む文の空白の連なりも、書かれたまま印字します。
 
-[fixture: eventmodeling/title/header-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/header-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/frame-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/frame-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/header-line-accdescr-inner-tabs-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
+[fixture:
+eventmodeling/title/header-line-directive-inner-runs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+[fixture: eventmodeling/title/header-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/frame-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/frame-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-inner-tabs-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-kept]
 [fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/entity-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/entity-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/entity-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/entity-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/entity-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/entity-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/entity-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/gwt-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/gwt-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/gwt-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/gwt-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/gwt-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/note-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/note-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/note-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/note-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/note-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/note-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/note-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/data-line-title-inner-spaces-kept]
-[fixture: eventmodeling/title/data-line-title-inner-tabs-kept]
-[fixture: eventmodeling/title/data-line-accdescr-inner-spaces-kept]
-[fixture: eventmodeling/title/data-line-accdescr-inner-tabs-kept]
+[fixture: eventmodeling/title/data-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/data-line-title-inner-tabs-one-space]
+[fixture: eventmodeling/title/data-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/data-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-kept]
 [fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-kept]
 [fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
@@ -1221,14 +1246,13 @@ U+2029 も値に属するので、書かれたまま残します。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-整形器は、`title T  %% c`、`title T  // c`、`title T  /* c */`、
-`accDescr: T  %% c`、`accDescr: T  // c`、`accDescr: T  /* c */` を、
-書かれたまま残します。
+`title` と `accDescr:` の行では、印の前の連なりを空白 1 つで印字します。
+`title T  // c` は `title T // c` と印字します。
 
-[fixture: eventmodeling/title/header-line-title-run-before-percent-comment-kept]
+[fixture: eventmodeling/title/header-line-title-run-before-percent-comment-one-space]
 [fixture: eventmodeling/title/header-line-acctitle-run-before-percent-comment-kept]
-[fixture: eventmodeling/title/header-line-accdescr-run-before-percent-comment-kept]
-[fixture: eventmodeling/title/frame-line-titles-run-before-percent-comment-kept]
+[fixture: eventmodeling/title/header-line-accdescr-run-before-percent-comment-one-space]
+[fixture: eventmodeling/title/frame-line-titles-run-before-percent-comment]
 [fixture: eventmodeling/title/header-line-title-slash-comment-mark-is-text]
 [fixture: eventmodeling/title/header-line-accdescr-block-comment-mark-is-text]
 [fixture: eventmodeling/title/frame-line-titles-slash-comment-marks-are-text]
@@ -1282,8 +1306,8 @@ tf 01 evt Alpha
 
 アクセシビリティの行形式は前置空白、キーワードとコロンの間、
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
-例外は、`accDescr:` のテキストの先頭のディレクティブの後ろに足す空白だけで、
-[Title](#title) が述べます。
+例外は、`accDescr:` のテキストの先頭のディレクティブの後ろに足す空白と、
+そのテキストの前、中、行末の空白とタブで、[Title](#title) が述べます。
 見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
 `accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
 書かれたまま残します。
@@ -1293,7 +1317,6 @@ tf 01 evt Alpha
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`accDescr` のコロンの後と行末の空白も、書かれたまま残します。
 `accTitle` の行末の空白は値の一部です。
 その有無で、対象にするどの版でもアクセシブルな名前が違うので、残します。
 詳しくは
@@ -2097,7 +2120,7 @@ eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-sem
 
 ```mmd
 eventmodeling
-tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDataName]] `text` {a very long authored payload}
+tf 01 evt VeryLongNamespace.VeryLongEventName ->> 02 ->> 03 ->> 04 [[LongDataName]] `text` {a very long authored payload}
 ```
 
 ### Quotes
@@ -2153,7 +2176,10 @@ data D {
 Prettier も Markdown と CSS のフロントマターをこう印字します。
 YAML の入れ子は幅 0 でも正の最小字下げを使います。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)にあります。
-`textBeforeHeader` があれば見出しまでの前置部分全体を保ちます。
+`textBeforeHeader` があれば見出しまでの前置部分を保ちます。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
 図固有の YAML や `DIRECTIVE` を本物のフロントマター・設定へ昇格させると、
 受理が変わる場合があるためです。
 

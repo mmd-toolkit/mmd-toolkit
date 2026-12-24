@@ -651,6 +651,7 @@ id と `@{` の間のディレクティブは、
 Prettier は `x = {a:1}` を `x = { a: 1 };` と印字します。
 
 [fixture: whitespace-between-tokens/data-block-padded]
+[fixture: whitespace-between-tokens/data-block-directive-padded]
 
 長いブロックも複数行には分けません。
 mermaid.js がその位置でブロック形式のマッピングの行を拒否するためです。
@@ -659,7 +660,6 @@ mermaid.js がその位置でブロック形式のマッピングの行を拒否
 
 その規則が書かれたままにする場合は、このブロックも書かれたままにします。
 
-[fixture: whitespace-between-tokens/data-block-directive-kept]
 [fixture: whitespace-between-tokens/data-block-kept-line-kept]
 [test: data blocks: sequence one line with U+2028 inside]
 [test: data blocks: sequence one line with U+2029 inside]
@@ -2809,7 +2809,9 @@ participant と actor のデータブロックには、
 文字のある本文行がちょうど 1 行の場合だけ、
 [データブロック](./flowchart.ja.md#データブロック)を適用します。
 その行を文の 1 段内側に動かし、単独行の `}` は文の段に揃えます。
-本文の後の閉じ括弧はその行と一緒に動かします。
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
@@ -2938,9 +2940,15 @@ sequenceDiagram
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、

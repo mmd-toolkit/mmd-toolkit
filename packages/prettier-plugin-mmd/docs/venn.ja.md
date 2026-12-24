@@ -438,7 +438,7 @@ venn-beta
   set A
   set B
   union A, B, A
-text A, "B" item
+text A, B item
   style A, B fill: red
 ```
 
@@ -692,8 +692,11 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 
-対象のある text は、文書の例にないため、対象、id、ラベルを書かれたまま保ちます。
-ほかのラベルと同じく、ラベルの括弧に接する空白だけは除きます。
+対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
+同じ形で印字します。
+`text "A", B "item"[Note]` は `text A, B item["Note"]`
+と印字します（[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照）。
 名前の後に `%` が続く場合は引用符を保ちます。
 ここで後に続く文字とは、名前の後の空白、タブ、
 ディレクティブを除いた最初の文字です。
@@ -945,11 +948,16 @@ Prettier は行末の外側の空白とタブを除き、
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
-同じ行でコメントが続く場合も保ちます。
+同じ行でコメントが続く場合も、同じようにその `;` を消します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
@@ -1533,8 +1541,8 @@ venn-beta
  B"["L
   M"]
 text A "x
- y"[N
- O]
+ y"["N
+ O"]
   style A fill: "red
  blue", stroke: rgb(1,
   2,3)

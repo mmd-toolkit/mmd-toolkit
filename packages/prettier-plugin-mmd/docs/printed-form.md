@@ -1098,6 +1098,23 @@ and where it does not.
   The label of an element stands in quotes already, so without quotes on the
   rest, whether a text of a call has quotes would depend on how it was written;
   in quotes, every text of a call reads as one kind of thing.
+- In an XY chart, the title of a bar that is one word stands in quotes, as the
+  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
+- In a Venn diagram, a text that names its sets has quotes where the same parts
+  have them in the other statements: `text "A", B "item"[Note]` is
+  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
+  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
+  are the same parts there, and a spelling of their own in this one statement
+  would make a reader look for a difference that is not there.
+- In a Gantt chart and a state diagram, the keywords `includes`,
+  `inclusiveEndDates`, `scale`, `width`, and `hide empty description`, which no
+  example of the documentation writes, are printed as the grammar spells them,
+  in lower case, with a capital at the start of each later word of a compound
+  name: `INCLUSIVEENDDATES` is `inclusiveEndDates`. Every version that counts
+  draws the written and the printed form the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The other keywords of these two diagram types stand in this case, so a keyword
+  in another one reads as if it were a name or meant something more.
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1121,14 +1138,6 @@ Until it does, the document of the diagram type says what it prints.
   comma separates nothing, and Prettier leaves it out of the arguments of
   GraphQL, where it means nothing either. A list of commas alone is one comma,
   since the statement needs a list.
-- In an XY chart, the title of a bar that is one word stands in quotes, as the
-  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
-- In a Venn diagram, a text that names its sets has quotes where the same parts
-  have them in the other statements: `text "A", B "item"[Note]` is
-  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
-  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
-  are the same parts there, and a spelling of their own in this one statement
-  would make a reader look for a difference that is not there.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as
@@ -1149,15 +1158,6 @@ Until it does, the document of the diagram type says what it prints.
     line of its `{`, which mermaid.js removes as a comment once it stands on a
     line of its own (see
     [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-- In a Gantt chart and a state diagram, the keywords `todayMarker`, `includes`,
-  `inclusiveEndDates`, `scale`, and `hide empty description`, which no example
-  of the documentation writes, are printed as the grammar spells them, in lower
-  case, with a capital at the start of each later word of a compound name:
-  `TODAYMARKER off` is `todayMarker off`. Every version that counts draws the
-  written and the printed form the same (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The other keywords of these two diagram types stand in this case, so a keyword
-  in another one reads as if it were a name or meant something more.
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
@@ -1278,8 +1278,13 @@ are:
 
 - the limited ASCII space margin changes to eventmodeling block bodies, defined
   in [Data blocks](./eventmodeling.md#data-blocks);
+- the short spellings of the entity types of eventmodeling and its frame numbers
+  with two digits, defined in
+  [Authored spellings](./eventmodeling.md#authored-spellings);
 - the margin changes to eligible state note paragraphs, defined in
   [Notes](./state.md#notes);
+- the case of the position `RIGHT OF` of a note of a state diagram, which is
+  printed `right of`, defined in [Keyword case](./state.md#keyword-case);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in

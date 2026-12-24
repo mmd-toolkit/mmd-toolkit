@@ -1628,10 +1628,12 @@ export function collectTextEndEdits(
  * takes a part in quotes without them, so it calls the function with the same
  * arguments whatever the whitespace around the parts. The Db keeps the text,
  * so it changes (see `clickCallDbForFormattingComparison`). A `,` inside
- * quotes is no part of the split, and the whitespace beside it stays. Arguments
- * with a line break, a comment or a directive, with an empty part, or with
- * nothing but whitespace stay as written (docs/compatibility.md, Call arguments
- * that are drawn the same).
+ * quotes is no part of the split, and the whitespace beside it stays. An empty
+ * part keeps the space after the `,` before it, except at the end of the
+ * arguments. Arguments with a line break, a comment or a directive, with a part
+ * of which mermaid.js reads nothing but whitespace, or with nothing but
+ * whitespace stay as written (docs/compatibility.md, Call arguments that are
+ * drawn the same).
  */
 export function normalizeCallArguments(
   source: Source,
@@ -1670,9 +1672,16 @@ export function normalizeCallArguments(
     while (to > from && isSpaceOrTab(text[to - 1])) to--
     return [from, to]
   })
+  // A single empty part is no list: `f( )` passes a blank argument, and `f()`
+  // the id.
+  if (trimmed.length === 1 && trimmed[0][0] === trimmed[0][1]) return
   if (
-    trimmed.some(([from, to]) =>
-      [...textRead(source, range[0] + from, range[0] + to)].every(isSpaceOrTab),
+    trimmed.some(
+      ([from, to]) =>
+        from < to &&
+        [...textRead(source, range[0] + from, range[0] + to)].every(
+          isSpaceOrTab,
+        ),
     )
   )
     return
@@ -1680,14 +1689,12 @@ export function normalizeCallArguments(
   const [offset] = range
   for (const [index, [from, to]] of trimmed.entries()) {
     const [start, end] = parts[index]
-    edits.push(
-      callArgumentsGap(
-        source,
-        [offset + start, offset + from],
-        index === 0 ? "" : " ",
-      ),
-      callArgumentsGap(source, [offset + to, offset + end], ""),
-    )
+    const isLast = index === trimmed.length - 1
+    const space = index === 0 || (from === to && isLast) ? "" : " "
+    edits.push(callArgumentsGap(source, [offset + start, offset + from], space))
+    // The gap after an empty part is empty: the one before it holds the part.
+    if (from < to)
+      edits.push(callArgumentsGap(source, [offset + to, offset + end], ""))
   }
   replaceInAtoms(source, atoms, edits)
 }

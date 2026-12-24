@@ -232,9 +232,11 @@ xychart
 
 ### Header and orientation
 
-The header is printed as written: `xychart` or `xychart-beta`, in the case
-written. mermaid.js reads them as the same diagram type, but some versions that
-count detect `xychart-beta` only, so the spelling stays (see
+The header is printed `xychart` or `xychart-beta`, as written. mermaid.js reads
+them as the same diagram type, but some versions that count detect
+`xychart-beta` only, so the name stays. `xychart-beta` in another case is
+printed in lower case: every version that counts that reads it reads it the
+same, and some reject the other case (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A header after the first stands on a line of its own, and none is dropped: a
@@ -584,16 +586,16 @@ lexer would read part of the text as a unit of its own: a keyword (`title`,
 digit, or `_` follows it) or an orientation (`vertical`, `horizontal`) that
 starts the text or follows a digit, a `_`, or a `-`, in any case. So `"line"`
 and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
-title of a bar stays as written, since the examples write none, and so does a
+title of a bar is printed in quotes as the title of a line is (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
-writes as it is. The quotes of a bar title written in quotes stay: it then has
-the form of the title of a line, and the lines of the plots read alike. Any
-other string and a markdown string are printed as written: their quotes, their
-text, the line breaks inside them, and the runs of spaces and tabs inside them
-stay. The title of a chart is the exception: a run of spaces and tabs inside it,
-in a string or in a markdown string, is printed as one space, as in the `title`
-of other diagram types, unless the title is one of the texts that
+writes as it is, stay as written. Any other string and a markdown string are
+printed as written: their quotes, their text, the line breaks inside them, and
+the runs of spaces and tabs inside them stay. The title of a chart is the
+exception: a run of spaces and tabs inside it, in a string or in a markdown
+string, is printed as one space, as in the `title` of other diagram types,
+unless the title is one of the texts that
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps as written: then the whole title stays as written. The text of the title
 is what stands between its quotes. A directive inside the quotes keeps the title
@@ -856,12 +858,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -1111,12 +1117,12 @@ The keywords `title`, `x-axis`, `y-axis`, `line`, and `bar` are printed in the
 case that the examples in the documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 mermaid.js reads them in any case (`Title` and `LINE` start statements), and the
-Db is the same. `accTitle` and `accDescr` are printed in the case written, which
-the examples do not use. The Db holds the kind of a plot, `line` or `bar`, in
-lower case whatever the case written.
+Db is the same. `accTitle` and `accDescr` are printed in this case too. The Db
+holds the kind of a plot, `line` or `bar`, in lower case whatever the case
+written.
 
 [fixture: keyword-case/statement-keywords-one-form] [fixture:
-keyword-case/accessibility-keywords-kept] [fixture:
+keyword-case/accessibility-keywords-one-form] [fixture:
 keyword-case/header-spelling-kept]
 
 Input
