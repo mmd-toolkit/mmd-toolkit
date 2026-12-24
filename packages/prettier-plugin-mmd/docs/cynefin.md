@@ -23,9 +23,14 @@ a `;`, the `---` of a hidden YAML block, or a directive that is not closed
 touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
 unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
-stay as written.
+stay as written. The colon after a directive that is not closed also stays where
+a statement is what comes first after it, as in `cynefin-beta%%{x y:` before a
+`complex` line, since without it the directive would take the line break, and
+where the whitespace before it holds a character other than a space or a tab
+(see [The colon after a header](./compatibility.md#the-colon-after-a-header)).
 
-[fixture: cynefin/header/colon-removed] [fixture:
+[fixture: cynefin/header/colon-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-removed] [fixture:
 cynefin/header/colon-after-directive-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
@@ -702,16 +707,17 @@ The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Comments/directives inside empty blocks retain their shared
-layout. A block that holds a directive keeps it, as Prettier keeps a comment
-inside braces: `accDescr {%%{wrap}%%}` is not printed `accDescr {}`.
-Native-looking text inside a value remains value text.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Comments/directives inside empty blocks retain their shared layout. A
+block that holds a directive keeps it, as Prettier keeps a comment inside
+braces: `accDescr {%%{wrap}%%}` is not printed `accDescr {}`. Native-looking
+text inside a value remains value text.
 
 [fixture: cynefin/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-line-run-collapsed] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
 description-blocks/blank-lines-at-the-end-dropped] [fixture:
-cynefin/description-blocks/directive-star-interior-kept] [fixture:
+cynefin/description-blocks/directive-star-interior-moved] [fixture:
 cynefin/description-blocks/description-directive-only]
 
 [corpus fixture: cynefin/line-block-values]
@@ -772,9 +778,11 @@ that opens a hidden form stands at the level of the lines around it, as every
 line inside a block does, whatever it holds, and its later lines keep their
 columns, as Prettier keeps the later lines of a block comment as written where
 they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). Item-leading
-forms and the following label align at item depth after retained LF. Keep whole
-matches, later qualifying closers, separate matches and fallback comments.
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
+[Directives](./flowchart.md#directives) says. Item-leading forms and the
+following label align at item depth after retained LF. Keep whole matches, later
+qualifying closers, separate matches and fallback comments.
 
 [fixture: cynefin/hidden-forms/hidden-domain-name]
 
@@ -786,7 +794,7 @@ matches, later qualifying closers, separate matches and fallback comments.
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
 
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -1039,10 +1047,11 @@ Keep Root directive source and order. The interior of a directive stays as
 written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. Within a printed line, place a directive
-as under [Directives](./flowchart.md#directives). A closed directive that stands
-on one line between the header and a statement, or between two statements, is
-printed on a line of its own, as
+closing mark included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. Within a printed line, place a
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
 in `cynefin-beta %%{wrap}%% clear`, `%%{wrap}%%` is printed on a line between
 `cynefin-beta` and `clear`. A directive that is not closed, or that stands with
@@ -1059,7 +1068,7 @@ JSON can change the text that common removal joins; native hidden directives
 remain separate forms.
 
 [fixture: cynefin/global-directives/header-to-body] [fixture:
-cynefin/global-directives/directive-star-interior-kept]
+cynefin/global-directives/directive-star-interior-moved]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 
@@ -1118,7 +1127,8 @@ ownership.
 
 [fixture: cynefin/comments/comment-domain-header]
 
-[fixture: cynefin/comments/comment-touching-item]
+[fixture: cynefin/comments/comment-touching-item] [fixture:
+cynefin/comments/comment-touching-directive-after-unclosed-directive]
 
 [fixture: cynefin/comments/comment-separated-item] [fixture:
 cynefin/comments/inline-gap-run-before-comment]
@@ -1155,7 +1165,9 @@ line and removes blank lines at block and text edges.
 to ordinary blank lines between statements, items or trivia and at document/body
 edges. Values, descriptions, hidden/directive interiors, retained prefixes,
 joining regions, semicolon protection and required hidden LF keep their own
-rules.
+rules. A directive whose lines after the first start with `*` is the exception:
+the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: cynefin/blank-lines/blanks-between-items]
 
@@ -1189,7 +1201,9 @@ exterior spaces and tabs after completed structural units. Preserve value
 continuations, directive/hidden interiors, required closer padding and protected
 text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
-end of a line inside a multiline quoted item stay as written.
+end of a line inside a multiline quoted item stay as written. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 

@@ -1401,8 +1401,9 @@ interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. A line break next to a comment or a directive stays, and so does the
+whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1414,7 +1415,7 @@ unless a kind of exception covers the change. Joining comment regions keep their
 original layout; semicolon protection follows the joining decision below.
 
 [fixture: multi-line-statements/accessibility-trivia-continuations] [fixture:
-timeline/multi-line-statements/directive-star-interior-kept]
+timeline/multi-line-statements/directive-star-interior-moved]
 
 Titles and sections, and event-text continuations, keep their original multiline
 trivia layout.
@@ -1605,10 +1606,11 @@ interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
 
 [fixture: multi-line-values/description-directive-lines] [fixture:
-timeline/multi-line-values/directive-star-interior-kept]
+timeline/multi-line-values/directive-star-interior-moved]
 
 A block holding only comments or directives stands as
 [Description block indentation](./compatibility.md#description-block-indentation)
@@ -1757,9 +1759,9 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. A comment that touches the
-direction of a header stays touching: 10.9.8 and 11.7.0 read the direction as
-the text of a period, so that a space before the `%%` would change the text they
-draw (see
+direction of a header stays touching, also with directives between the two:
+10.9.8 and 11.7.0 read the direction as the text of a period, so that a space
+before the `%%` would change the text they draw (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After a period, whitespace written before the `#` is part of the period, and
 stays as it is (see [Periods and events](#periods-and-events)).
@@ -1768,7 +1770,9 @@ stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section] [fixture:
-comments/after-direction-kept]
+comments/after-direction-kept] [fixture:
+comments/after-direction-and-directive-kept] [fixture:
+comments/after-direction-and-open-directive-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 

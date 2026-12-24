@@ -1113,6 +1113,7 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 `A[y]%% d` は `A[y] %% d` になります。
 ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 `A[a] %%{x: 1}%%%% d` は `A[a] %%{x: 1}%% %% d` になります。
+そのディレクティブの前に閉じていないディレクティブがあっても同じです。
 裸の id の後、ラベルの中、クラスの中の `%%` はテキストの文字で（`S %% x`、
 `A[%% y]`、`:::c %% z`）、`#` や 1 つの `%` で始まる行はノードのテキストです。
 印字はこれらに触りません。
@@ -1125,6 +1126,7 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: comments/comment-after-icon-gap] [fixture: comments/percent-values]
 [fixture: comments/touching-directive]
 [fixture: comments/touching-directive-after-data]
+[fixture: comments/touching-directive-after-unclosed-directive]
 [test: kanban: comment-line-ls-taken]
 
 入力
@@ -1276,6 +1278,15 @@ kanban
   S
   %%{init: {}}%%  A
 ```
+
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
+ただし、内部が複数行で、2 行目以降が、
+閉じる記号の行も含めてすべて `*` で始まるものは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
+
+[fixture: directives/directive-star-interior-moved]
 
 ### 行の規則と保つ行
 

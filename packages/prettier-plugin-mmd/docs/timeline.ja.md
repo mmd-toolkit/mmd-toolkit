@@ -1439,6 +1439,8 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -1453,7 +1455,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 セミコロンの保護は、後述の行をつなぐ判定に従います。
 
 [fixture: multi-line-statements/accessibility-trivia-continuations]
-[fixture: timeline/multi-line-statements/directive-star-interior-kept]
+[fixture: timeline/multi-line-statements/directive-star-interior-moved]
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
@@ -1655,9 +1657,11 @@ Prettier がコメント行をその周りの行と同じ段に印字する形�
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 
 [fixture: multi-line-values/description-directive-lines]
-[fixture: timeline/multi-line-values/directive-star-interior-kept]
+[fixture: timeline/multi-line-values/directive-star-interior-moved]
 
 コメントか指令だけのブロックも同じ字下げを使い、
 閉じる括弧は `{` のある行と同じ段に置きます。
@@ -1813,7 +1817,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
-ヘッダーの方向に接するコメントは、接したままにします。
+ヘッダーの方向に接するコメントは、間にディレクティブがあるときも、
+接したままにします。
 10.9.8 と 11.7.0 は方向を period のテキストとして読むので、
 `%%` の前に空白を置くと、
 その版の描くテキストが変わるためです（詳しくは
@@ -1827,6 +1832,8 @@ period の後ろでは、`#` の前に書かれた空白は period の一部な�
 [fixture: comments/after-description-block]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/after-direction-kept]
+[fixture: comments/after-direction-and-directive-kept]
+[fixture: comments/after-direction-and-open-directive-kept]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
 

@@ -1008,17 +1008,19 @@ A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. `A[y]%% d` prints `A[y] %% d`. A
 comment that touches a directive has one space before it too:
-`A[a] %%{x: 1}%%%% d` prints `A[a] %%{x: 1}%% %% d`. After a bare id, in a
-label, and in a class, `%%` is a character of the text (`S %% x`, `A[%% y]`,
-`:::c %% z`), and a line that starts with `#` or with a single `%` is node text;
-the printer does not touch these. A comment line is removed with the text up to
-the line feed, and a U+2028 or a U+2029 on it does not end it: the text after
-the separator is part of the removed comment, and the printer keeps it there.
+`A[a] %%{x: 1}%%%% d` prints `A[a] %%{x: 1}%% %% d`, also where a directive that
+is not closed stands before that directive. After a bare id, in a label, and in
+a class, `%%` is a character of the text (`S %% x`, `A[%% y]`, `:::c %% z`), and
+a line that starts with `#` or with a single `%` is node text; the printer does
+not touch these. A comment line is removed with the text up to the line feed,
+and a U+2028 or a U+2029 on it does not end it: the text after the separator is
+part of the removed comment, and the printer keeps it there.
 
 [fixture: comments/inline] [fixture: comments/header-comment-gap] [fixture:
 comments/comment-after-data-gap] [fixture: comments/comment-after-icon-gap]
 [fixture: comments/percent-values] [fixture: comments/touching-directive]
-[fixture: comments/touching-directive-after-data] [test: kanban:
+[fixture: comments/touching-directive-after-data] [fixture:
+comments/touching-directive-after-unclosed-directive] [test: kanban:
 comment-line-ls-taken]
 
 Input
@@ -1163,6 +1165,15 @@ kanban
   S
   %%{init: {}}%%  A
 ```
+
+The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
+
+[fixture: directives/directive-star-interior-moved]
 
 ### Line rule and kept lines
 
