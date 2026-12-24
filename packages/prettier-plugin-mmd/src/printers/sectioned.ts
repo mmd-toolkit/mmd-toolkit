@@ -65,7 +65,10 @@ export interface SectionedDiagram<Statement extends Node> {
    * `BlockRules.readsDirectiveLineWhitespaceAfter`). Without it, no statement
    * is.
    */
-  readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
+  readonly readsDirectiveLineWhitespaceAfter?: (
+    source: Source,
+    statement: Statement,
+  ) => boolean
   /**
    * Whether a statement stays on a line of the header, which a version of
    * mermaid.js draws as a text, instead of going to a line of its own: its gap
@@ -219,8 +222,8 @@ function statementBlockRules<Statement extends Node>(
     keepsDirectiveLinesUnindented: false,
     extraIndentationOf: (statement) =>
       deeper.has(statement) ? indentationOf(options, 1) : "",
-    readsDirectiveLineWhitespaceAfter:
-      diagram.readsDirectiveLineWhitespaceAfter,
+    readsDirectiveLineWhitespaceAfter: (statement) =>
+      diagram.readsDirectiveLineWhitespaceAfter?.(source, statement) === true,
     textGapBefore: (statement) =>
       diagram.staysOnHeaderLine?.(source, statement) === true,
     onlyStatementOf: (statement) =>

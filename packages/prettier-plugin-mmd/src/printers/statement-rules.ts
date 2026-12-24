@@ -1322,12 +1322,18 @@ export function spaceDirectivesEndingText(
   let position = end
   while (position > from && isSpaceOrTab(source.text[position - 1])) position--
   const endOfDirectives = position
+  // The first of the directives that end the text, with spaces and tabs
+  // between them or not.
+  let before = position
   for (
-    let directive = findClosedDirectiveRangeEndingAt(source, position);
+    let directive = findClosedDirectiveRangeEndingAt(source, before);
     directive !== undefined && directive[0] >= from;
-    directive = findClosedDirectiveRangeEndingAt(source, position)
-  )
+    directive = findClosedDirectiveRangeEndingAt(source, before)
+  ) {
     position = directive[0]
+    before = position
+    while (before > from && isSpaceOrTab(source.text[before - 1])) before--
+  }
   if (
     position === endOfDirectives ||
     !takesSpaceAtLineEnd(
