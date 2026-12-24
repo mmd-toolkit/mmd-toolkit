@@ -8,4 +8,5 @@ stayed as written, since mermaid.js removes a comment line only where something
 follows the `%%`, so the formatted text kept whitespace at the end of a line
 that a reader cannot see and that changes nothing in most diagrams. Each such
 line now loses it, and it still stays where mermaid.js would read the line of
-`%%` alone otherwise, such as in an ER diagram.
+`%%` alone otherwise, such as in an ER diagram or inside the braces of an
+`accDescr {` block.

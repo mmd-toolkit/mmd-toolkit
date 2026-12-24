@@ -15,6 +15,7 @@ import {
   findCommentEndingAt,
   findDirectiveEndingAt,
   findFirstIndex,
+  findTriviaAt,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
@@ -1163,16 +1164,18 @@ const findFirstNodeStart = readOnce((diagram) => {
 })
 
 /**
- * The braces of the classes and namespaces of the diagram that no other such
- * braces hold, in source order.
+ * The braces of the diagram whose lines of `%%` alone are read: those of the
+ * classes, namespaces, and accessibility descriptions that no other such braces
+ * hold, in source order.
  */
-const findClassBraces = readOnce((diagram) => {
+const findReadingBraces = readOnce((diagram) => {
   const ranges: Range[] = []
   traverseNodes(diagram, {
     enterNode(node) {
       if (
         (node.type === "ClassDeclaration" && node.members !== null) ||
-        node.type === "ClassNamespaceStatement"
+        node.type === "ClassNamespaceStatement" ||
+        node.type.endsWith("AccDescrBlockStatement")
       ) {
         const last = ranges.at(-1)
         if (last === undefined || node.range[0] >= last[1])
@@ -1220,6 +1223,7 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
   if (before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
+  if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
@@ -1234,41 +1238,59 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "TimelineDiagram":
     case "UsecaseDiagram":
       return offset < body.range[0]
-    case "ArchitectureDiagram":
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
       // A blank line before the first node is not printed.
       return (
         offset > findFirstNodeStart(body) &&
-        isFollowedByBlankLineAndText(source.text, offset)
+        isFollowedByBlankLineAndText(source, offset)
       )
-    case "ClassDiagram":
-      return isInClassBraces(body, offset)
     default:
       return false
   }
 }
 
 /**
- * Whether a line of only whitespace follows the line of the `%%` at the offset,
- * and a line with anything else follows later.
+ * Whether an empty line follows the line of the `%%` at the offset, and a line
+ * with anything else follows later, in the text that mermaid.js reads: it
+ * removes each directive, which leaves the line break after it, and then each
+ * comment line with the empty lines before it (docs/compatibility.md, A line of
+ * `%%` alone).
  */
-function isFollowedByBlankLineAndText(text: string, offset: number): boolean {
+function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
+  const { text } = source
   let lineFeeds = 0
   for (let at = offset + "%%".length; at < text.length; at++) {
-    if (text[at] === "\n") lineFeeds++
-    else if (text[at].trim() !== "") return lineFeeds > 1
+    if (text[at] === "\n") {
+      lineFeeds++
+      continue
+    }
+    if (text[at].trim() === "") continue
+    const trivia = findTriviaAt(source, at)
+    if (trivia?.type === "Directive") {
+      at = trivia.range[1] - 1
+    } else if (
+      trivia?.type === "Comment" &&
+      trivia.range[0] === at &&
+      text[at + "%%".length] !== "\n" &&
+      isCommentLine(text, source.root, trivia)
+    ) {
+      at = trivia.range[1]
+      lineFeeds = 1
+    } else {
+      return lineFeeds > 1
+    }
   }
   return false
 }
 
 /**
- * Whether the offset is inside the braces of a class or a namespace of the
- * diagram.
+ * Whether the offset is inside braces of the diagram whose lines of `%%` alone
+ * are read.
  */
-function isInClassBraces(diagram: Node, offset: number): boolean {
-  const ranges = findClassBraces(diagram)
+function isInReadingBraces(diagram: Node, offset: number): boolean {
+  const ranges = findReadingBraces(diagram)
   const after = findFirstIndex(ranges, (range) => range[0] >= offset)
   return after > 0 && offset < ranges[after - 1][1]
 }
