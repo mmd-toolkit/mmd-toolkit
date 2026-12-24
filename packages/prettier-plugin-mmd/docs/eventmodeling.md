@@ -748,20 +748,24 @@ body and of both lines of a plain-text body (see
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body one
 level deeper than the line that opens the block. The body of a note, and of a
 `data` block that no frame reads, is in no field of the Db, and mermaid.js draws
-nothing of it. It takes the same form, so that one rule gives the body of every
-block. In a `data` block that a frame reads, the move changes the Db in the kind
-that the exception below defines. Use `2 * tabWidth` spaces when an ordinary
-header continuation remains, putting the body one further step inside its
-opening line, as [sequence](./sequence.md#indentation) and
-[state](./state.md#indentation) stand the body of a block one level deeper than
-the line that opens it, and the continued line is that line. An authored LF that
-joins into the header, or an LF inside an inline directive, does not add this
-step: the step stands for a continuation line that the printer indents, a joined
-LF leaves none, and the lines of a directive stay as written. Native hidden
-header forms retain their boundary columns and use the ordinary one-step body
-rule. Use spaces even with `useTabs`. At `tabWidth: 0`, keep the body as
-written, since the margin there is none, and removing the margin of a later line
-draws a different diagram in every version that counts (see
+nothing of it, so rule 1 puts it at the same depth, as
+[pie](./pie.md#description-blocks), [radar](./radar.md#description-blocks), and
+[cynefin](./cynefin.md#description-blocks) put the lines of a description block.
+The formatter moves the body of a `data` block that a frame reads, a change of
+the Db of the kind that the exception below defines, and keeps the body of a
+note or of a `data` block that no frame reads as written where the rules below
+keep a body. Use `2 * tabWidth` spaces when an ordinary header continuation
+remains, putting the body one further step inside its opening line, as
+[sequence](./sequence.md#indentation) and [state](./state.md#indentation) stand
+the body of a block one level deeper than the line that opens it, and the
+continued line is that line. An authored LF that joins into the header, or an LF
+inside an inline directive, does not add this step: the step stands for a
+continuation line that the printer indents, a joined LF leaves none, and the
+lines of a directive stay as written. Native hidden header forms retain their
+boundary columns and use the ordinary one-step body rule. Use spaces even with
+`useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
+none, and removing the margin of a later line draws a different diagram in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). A body of one line, and a
 body none of whose later lines has a margin, is kept as written. This does not
@@ -806,9 +810,9 @@ margin on every line would add the first space to a later line, which can change
 the rendered label: every version that counts draws different text and geometry
 for it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A note and a `data` block that no frame reads keep such a body too, although
-nothing draws them, so that one rule gives the body of every block. A leading
-empty line does not make the next line the first physical line.
+A note and a `data` block that no frame reads draw nothing, so this reason does
+not hold for them (above). A leading empty line does not make the next line the
+first physical line.
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
 

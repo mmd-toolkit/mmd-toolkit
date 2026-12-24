@@ -807,9 +807,15 @@ JSON の本文と平文の本文のそれぞれで、両方の行の余白を変
 本文をブロックを開く行より 1 段深く置きます。
 ノートの本文と、フレームが読まない `data` ブロックの本文は、
 Db のどの欄にもなく、mermaid.js はそのどこも描きません。
-ブロックの本文を 1 つの決まりで扱えるように、同じ形にします。
-フレームが読む `data` ブロックでは、この移動は Db を変え、
-下の例外が定める種類に当たります。
+そのため、規則 1 は、それを同じ深さに置きます。
+[pie](./pie.ja.md#description-blocks)、
+[radar](./radar.ja.md#description-blocks)、
+[cynefin](./cynefin.ja.md#description-blocks)
+が説明ブロックの行を置くのと同じです。
+整形器は、フレームが読む `data` ブロックの本文をずらします。
+これは、下の例外が定める種類の Db の変化です。
+また、ノートと、フレームが読まない `data` ブロックの本文は、
+下の決まりが本文を残す所で、書かれたまま残します。
 通常の見出しの継続行が残る場合は `2 * tabWidth` 個にして、
 本文をその開始行よりさらに 1 段深くします。
 [sequence](./sequence.ja.md#字下げ)と [state](./state.ja.md#字下げ)も、
@@ -869,8 +875,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ノートと、フレームが読まない `data` ブロックは何も描きませんが、
-ブロックの本文を 1 つの決まりで扱えるように、同じ本文を残します。
+ノートと、フレームが読まない `data` ブロックは何も描かないので、
+この理由はそれらには当たりません（上を参照）。
 先頭が空行でも、その次の行が第 1 物理行になるわけではありません。
 
 [fixture: eventmodeling/data-blocks/body-first-line-zero-margin]
