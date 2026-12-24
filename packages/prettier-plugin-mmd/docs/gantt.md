@@ -1202,15 +1202,17 @@ gantt
 ### Keyword case
 
 The keywords `axisFormat`, `dateFormat`, `excludes`, `section`, `tickInterval`,
-`title`, `weekday`, and `weekend` are printed in the case that the examples in
-the documentation of mermaid.js use (see
+`title`, `todayMarker`, `weekday`, `weekend`, `click`, `call`, `href`,
+`accTitle`, and `accDescr` are printed in the case that the examples in the
+documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same. Any other keyword
-keeps the case in which it is written (`TodayMarker`, `Includes`,
-`INCLUSIVEENDDATES`, and the accessibility keywords).
+`includes` and `inclusiveEndDates`, which no example writes, are printed as the
+grammar spells them (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+mermaid.js reads them in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form] [fixture:
-keyword-case/click-keywords-kept]
+keyword-case/click-keywords-one-form]
 
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
@@ -1249,17 +1251,17 @@ gantt
   dateFormat YYYY
   axisFormat %m
   tickInterval 1week
-  TodayMarker off
+  todayMarker off
   title T
   section S
     excludes weekends
-    Includes monday
-    INCLUSIVEENDDATES
+    includes monday
+    inclusiveEndDates
     weekday monday
     weekend friday
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### Click statements
@@ -1838,12 +1840,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

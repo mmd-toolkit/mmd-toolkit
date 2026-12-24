@@ -908,12 +908,11 @@ timeline
 
 ### Keyword case
 
-The keywords `section` and `title` are printed in lower case, as the examples in
-the documentation of mermaid.js write them (see
+The keywords `section`, `title`, `accTitle`, and `accDescr` are printed in the
+case that the examples in the documentation of mermaid.js write them in (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same; the accessibility
-keywords keep the case in which they are written. The header `timeline` is
-detected in lower case only.
+mermaid.js reads them in any case and the Db is the same. The header `timeline`
+is detected in lower case only.
 
 [fixture: keyword-case/keywords-one-form]
 
@@ -936,9 +935,9 @@ Output
 timeline
   title T
   section S
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### Header and direction
@@ -1536,12 +1535,16 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, it stays as
-written. Rule 1 keeps the line breaks between the lines of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, it stays as written. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as

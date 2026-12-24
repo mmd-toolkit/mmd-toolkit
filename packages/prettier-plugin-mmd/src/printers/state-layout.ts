@@ -1143,7 +1143,7 @@ function noteTextLines(
   if (
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
-    source.text.slice(...statement.range).includes(";") ||
+    source.text.slice(statement.range[0], text.start).includes(";") ||
     // mermaid.js removes a directive on the header line, so the body is read
     // as without it.
     findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||

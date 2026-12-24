@@ -48,7 +48,7 @@ mermaid.js がエラーを出すので、この規則は報告しない。
 agentflow-beta TB
   A --> B
   accDescr { x
-  B --> C
+    B --> C
 ```
 
 ```mmd
