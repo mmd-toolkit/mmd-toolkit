@@ -975,12 +975,13 @@ treemap style terminators dropped and U+2028 and U+2029 kept before statements]
 removes]
 
 Spaces, tabs, and form feeds after a `;` that the line rule ignores belong to
-the style and are dropped too, except in a line that stays as written because
-another `;` of it stays: they stay with the line.
+the style and are dropped too, also in a line that stays as written because
+another `;` of it stays.
 
-[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped] [test:
-keeps the whitespace after the last `;` of a line that holds another `;` that
-stays]
+[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
+[fixture: semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds
+another `;` that stays]
 
 The statement can end the text.
 

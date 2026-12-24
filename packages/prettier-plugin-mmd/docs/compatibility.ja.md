@@ -5864,12 +5864,14 @@ mermaid.js の line rule は、`style` と `classDef` の行の最後の `;` を
 `style A fill:#f00;` の後にノーブレークスペースがある形と、
 `style A fill:red %%{init: {}}%%` の後にそれがある形は、
 上と同じ文で書かれたまま残します。
-そうした `;` や指令の後の空白とタブは落としますが、
-行が書かれたまま残るときは別です。
-書かれたまま残るのは、class 図、flowchart、agentflow 図で上の文字を含む行、
+そうした `;` や指令の後の空白とタブは、
+別の `;` が残るために行が書かれたまま残るときも落とします。
+次の行は別です。
+class 図、flowchart、agentflow 図で上の文字を含み、書かれたまま残る行、
 treemap でその文字が `;` の後にある行と、
 スタイル末尾の空白の中で指令の前か後にある行、
-残る別の `;` を含む行です（[`;` を含む行](#-を含む行)を参照）。
+class 図で別の `;` が残る行です（[`;` を含む行](#-を含む行)を参照）。
+class 図では、mermaid.js がその空白をスタイルの値に残して描くためです。
 treemap でその文字が `;` の後にあるときは、それがない形と、
 スタイルシートのクラスの規則が違い、
 画素は同じです（[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）。
@@ -5883,6 +5885,7 @@ treemap でも、`classDef` の末尾にある指令の後の空白、タブ、�
 [test: keeps the whitespace after a `;` and after a directive that the line rule removes]
 [test: keeps the whitespace after the character in a line that stays as written]
 [test: keeps the whitespace after the last `;` of a line that holds another `;` that stays]
+[test: leaves out the whitespace after the last `;` of a flowchart line that holds another `;` that stays]
 [test: keeps a form feed beside a character that CSS does not read as whitespace in a line that stays as written]
 [test: leaves out the whitespace after a directive at the end of the classDef of a treemap]
 [test: keeps the whitespace after a directive at the end of the classDef of a treemap where a character that CSS does not read as whitespace is among it or before the directive]
