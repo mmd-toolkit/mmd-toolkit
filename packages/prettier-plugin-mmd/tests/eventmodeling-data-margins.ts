@@ -51,8 +51,8 @@ export function eventmodelingEmbeddedForFormattingComparison(
 }
 
 /**
- * Checks that nonblank rows share one positive ASCII-space margin,
- * independently of how the printer plans their leading spaces.
+ * Checks that the nonblank rows are shifted by one number of ASCII spaces and
+ * that each keeps a margin, independently of how the printer plans them.
  * Content and the renderer's ASCII-space-separated words stay the same.
  * Protected semicolons also exclude Mermaid's native entity spellings.
  */
@@ -81,7 +81,7 @@ function isAllowedMarginChange(before: string, after: string): boolean {
   const rowsBefore = before.slice(0, beforeClose).split("\n").slice(1)
   const rowsAfter = after.slice(0, afterClose).split("\n").slice(1)
   if (rowsBefore.length !== rowsAfter.length) return false
-  let printedMargin: number | undefined
+  let shift: number | undefined
   for (const [index, row] of rowsBefore.entries()) {
     const printed = rowsAfter[index]
     if (row.trim() === "" || printed.trim() === "") {
@@ -94,8 +94,8 @@ function isAllowedMarginChange(before: string, after: string): boolean {
     if (content[0].trim() === "" || content !== printed.slice(printedSpaces))
       return false
     if (printedSpaces === 0) return false
-    printedMargin ??= printedSpaces
-    if (printedSpaces !== printedMargin) return false
+    shift ??= printedSpaces - writtenSpaces
+    if (printedSpaces - writtenSpaces !== shift) return false
   }
   const beforeWords = rowsBefore.join("\n").split(" ").filter(Boolean)
   const afterWords = rowsAfter.join("\n").split(" ").filter(Boolean)

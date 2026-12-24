@@ -1600,6 +1600,11 @@
   inline `<br/>`, while preserving blank rows at their edges and margins that
   affect block rendering.
 
+  > **NOTE:**\
+  > Overturned in the next release: each line of an `eventmodeling` `data` or
+  > `note` body keeps its depth beside the others, and the body moves as a
+  > whole.
+
 ### Patch Changes
 
 - Updated dependencies:
