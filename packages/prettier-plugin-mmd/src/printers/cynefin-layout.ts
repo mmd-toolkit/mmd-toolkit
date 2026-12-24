@@ -46,7 +46,7 @@ export function layoutCynefinHeader(
   const atoms = collectAtoms(source, keyword.range[0], end, [], [])
   return {
     atoms: protectSemicolonPrefixes(source, keyword.range[0], end, atoms),
-    rules: headerColonRules(source, keyword, next),
+    rules: headerColonRules(next),
     outdented: new Set(),
     lineBreaks: "kept",
   }

@@ -14571,8 +14571,9 @@ on the line goes to the next line as it does after a header without the colon.
 The colon stays where a `;` or the `---` of a hidden YAML block touches it, and
 where a directive that is not closed touches it and a line with a statement or a
 comment follows. A directive that is closed between the keyword and the colon
-does not keep it. The directive then ends the line, so one space stands before
-it ([Directives at the end of a line](#directives-at-the-end-of-a-line)):
+does not keep it. Where only directives follow, the directive then ends the
+line, so one space stands before it
+([Directives at the end of a line](#directives-at-the-end-of-a-line)):
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%` and
 `radar-beta%%{x}%%:` is printed `radar-beta %%{x}%%`. Where nothing but blank
 lines follows a directive that is not closed, or the text ends, the colon is
@@ -14625,6 +14626,21 @@ cynefin/header/directive-no-colon-space-kept] [test: a space before a directive
 between the header and the colon of a cynefin diagram] [test: a space before the
 colon after a directive of a cynefin diagram] [test: a space before the colon of
 a cynefin diagram]
+
+Apart from the whitespace between directives before it, a radar colon that is
+left out changes nothing around it where no statement follows on the line, and
+neither does a cynefin one: the directives and comments beside it are printed as
+on the line that never had the colon. So `radar-beta%%{x}%%:%% c` is printed
+`radar-beta%%{x}%%%% c` and `cynefin-beta%%{x}%%:%% c` is printed
+`cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
+end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
+`radar-beta %%{x}%%%%{y}%%`, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
+`cynefin-beta %%{x}%%%%{y}%%`.
+
+[fixture: radar/header/colon-before-comment-dropped] [fixture:
+cynefin/header/colon-before-comment-dropped] [fixture:
+radar/header/colon-between-touching-directives-dropped] [fixture:
+cynefin/header/colon-between-touching-directives-dropped]
 
 A treemap header takes no colon: every version that counts rejects `treemap:`
 and `treemap-beta:` and reads and draws the header without the colon (see
@@ -16857,6 +16873,7 @@ journey/directives/line-end-touching-spaced] [fixture:
 timeline/directives/line-end-touching-spaced] [fixture:
 sequence/directives/line-end-touching-spaced] [fixture:
 c4/directives/line-end-touching-spaced] [fixture:
+c4/directives/line-end-description-block-spaced] [fixture:
 timeline/directives/line-end-period-blanks-kept] [fixture:
 gantt/directives/line-end-today-marker-other-value-run-kept] [fixture:
 architecture/hidden-boundaries/suffix-space] [fixture:

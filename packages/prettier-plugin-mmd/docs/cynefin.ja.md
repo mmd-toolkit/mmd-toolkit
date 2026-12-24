@@ -34,6 +34,15 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: cynefin/header/colon-directive-before-hidden-yaml-kept]
 
+行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+
+[fixture: cynefin/header/colon-between-touching-directives-dropped]
+[fixture: cynefin/header/colon-before-comment-dropped]
+
 普通の最初の文は次の行へ移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)

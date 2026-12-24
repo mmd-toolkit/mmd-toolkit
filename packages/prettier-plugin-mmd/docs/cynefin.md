@@ -31,6 +31,16 @@ cynefin/header/colon-semicolon-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 cynefin/header/colon-directive-before-hidden-yaml-kept]
 
+Where no statement follows on the line, a colon that is left out changes nothing
+around it: the directives and comments beside it are printed as on the line that
+never had the colon. So `cynefin-beta%%{x}%%:%% c` is printed
+`cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
+end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
+`cynefin-beta %%{x}%%%%{y}%%`.
+
+[fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
+cynefin/header/colon-before-comment-dropped]
+
 Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 a [flowchart](./flowchart.md#statements-one-per-line) and an

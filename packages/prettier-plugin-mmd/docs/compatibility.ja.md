@@ -14678,7 +14678,8 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 閉じていないディレクティブが接するコロンも、
 後ろの行に文かコメントがあるときは残します。
 閉じたディレクティブがキーワードとコロンの間にあっても残しません。
-そのディレクティブが行の終わりになるので、前に空白を 1 つ置きます。
+後ろがディレクティブだけなら、そのディレクティブが行の終わりになるので、
+前に空白を 1 つ置きます。
 詳しくは[行の終わりのディレクティブ](#行の終わりのディレクティブ)
 を参照してください。
 `cynefin-beta%%{x}%%:` は `cynefin-beta %%{x}%%` と、
@@ -14741,6 +14742,21 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [test: a space before a directive between the header and the colon of a cynefin diagram]
 [test: a space before the colon after a directive of a cynefin diagram]
 [test: a space before the colon of a cynefin diagram]
+
+コロンの前のディレクティブの間の空白を除けば、行に文が続かないとき、
+除いた radar のコロンは、まわりを何も変えません。
+cynefin のコロンも同じです。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c`、
+`cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%`、
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+
+[fixture: radar/header/colon-before-comment-dropped]
+[fixture: cynefin/header/colon-before-comment-dropped]
+[fixture: radar/header/colon-between-touching-directives-dropped]
+[fixture: cynefin/header/colon-between-touching-directives-dropped]
 
 treemap の見出しにはコロンを付けません。
 対象にするどの版も `treemap:` と `treemap-beta:` を拒否し、
@@ -16959,6 +16975,7 @@ subgraph の id と題の `]` には接したままにし、
 [fixture: timeline/directives/line-end-touching-spaced]
 [fixture: sequence/directives/line-end-touching-spaced]
 [fixture: c4/directives/line-end-touching-spaced]
+[fixture: c4/directives/line-end-description-block-spaced]
 [fixture: timeline/directives/line-end-period-blanks-kept]
 [fixture: gantt/directives/line-end-today-marker-other-value-run-kept]
 [fixture: architecture/hidden-boundaries/suffix-space]

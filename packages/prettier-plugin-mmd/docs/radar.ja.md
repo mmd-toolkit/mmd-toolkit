@@ -58,6 +58,15 @@ mermaid.js はディレクティブを読む前に取り除くので、
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
+その空白を除けば、行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
+
+[fixture: radar/header/colon-between-touching-directives-dropped]
+[fixture: radar/header/colon-before-comment-dropped]
+
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-yaml-kept]

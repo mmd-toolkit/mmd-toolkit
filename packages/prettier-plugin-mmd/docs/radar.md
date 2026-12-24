@@ -49,6 +49,16 @@ directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
 written. Hidden forms, global trivia and protected semicolon segments keep their
 source boundaries instead. Empty bodies remain empty.
 
+Apart from that whitespace, where no statement follows on the line, a colon that
+is left out changes nothing around it: the directives and comments beside it are
+printed as on the line that never had the colon. So `radar-beta%%{x}%%:%% c` is
+printed `radar-beta%%{x}%%%% c`, with no space before the directive, which does
+not end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
+`radar-beta %%{x}%%%%{y}%%`.
+
+[fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
+radar/header/colon-before-comment-dropped]
+
 [fixture: radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-yaml-kept] [fixture:

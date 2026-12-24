@@ -61,7 +61,7 @@ export function layoutRadarHeader(
     source,
     {
       atoms,
-      rules: headerColonRules(source, keyword, colon),
+      rules: headerColonRules(colon),
       outdented: new Set(),
       lineBreaks: "kept",
     },
