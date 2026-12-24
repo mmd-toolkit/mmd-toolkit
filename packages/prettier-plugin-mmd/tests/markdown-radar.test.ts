@@ -131,9 +131,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "radar Markdown: final-comment",
     input: "```mermaid\nradar-beta\naxis comment_host%% final  \n```\n",
-    output: "```mermaid\nradar-beta\n  axis comment_host%% final\n```\n",
+    output: "```mermaid\nradar-beta\n  axis comment_host %% final\n```\n",
     payloadInput: "radar-beta\naxis comment_host%% final  ",
-    payloadOutput: "radar-beta\n  axis comment_host%% final\n",
+    payloadOutput: "radar-beta\n  axis comment_host %% final\n",
     options: {},
     hostTrims: true,
   },

@@ -190,14 +190,17 @@ breaks, its empty lines, the columns of its lines, and the spaces and tabs at
 the ends of its lines. Where an interior has several lines and every line after
 the first, the line of the closing mark included, starts with `*`, JavaScript
 aligns the lines and CSS prints them as written, so this row gives no form for
-that interior. It stays as written for another reason. In a comment of
-JavaScript such a `*` is a margin, and the text of the line begins after it. In
-a directive nothing makes it a margin: it can be the mark of a list, whose
-column says the level of the item. The alignment takes the levels away: Prettier
-prints `  * a` and `      * b` in a comment of JavaScript as ` * a` and ` * b`,
-and keeps their columns in a comment of CSS, Markdown, and HTML. A comment that
-another tool reads as configuration stays as written in JavaScript too:
-`/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
+that interior. In a directive,
+[rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) gives it (see
+[Directives](./flowchart.md#directives)): the lines move together and keep their
+depth beside each other. They are not aligned as JavaScript aligns a comment. In
+a comment of JavaScript such a `*` is a margin, and the text of the line begins
+after it. In a directive nothing makes it a margin: it can be the mark of a
+list, whose column says the level of the item. The alignment takes the levels
+away: Prettier prints `  * a` and `      * b` in a comment of JavaScript as
+` * a` and ` * b`, and keeps their columns in a comment of CSS, Markdown, and
+HTML. A comment that another tool reads as configuration stays as written in
+JavaScript too: `/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
 `/* global   a,   b */`, which ESLint reads as settings, are printed as they
 stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
 reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
@@ -246,7 +249,7 @@ only whitespace are not among them: the Db gives such a call no arguments, as it
 gives `f()`.
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved] [fixture:
 er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
 a Gantt date format with a run on each side]
 

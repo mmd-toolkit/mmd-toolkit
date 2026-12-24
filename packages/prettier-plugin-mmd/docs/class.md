@@ -2804,7 +2804,10 @@ unclosed-backquoted-names/in-relation-kept]
 
 Apart from description-body indentation under
 [Multi-line values](#multi-line-values), the following text is kept as written
-because changing it would change the diagram or the input would be rejected:
+because changing it would change the diagram or the input would be rejected. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 - the text of a value: a string, a backquoted name, the text of a label, a
   style, apart from the whitespace around its first `:` and its `,`, and the

@@ -179,11 +179,12 @@ to source values or lexical roles. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
 several lines and every line after the first, the line of the closing mark
-included, starts with `*`. After a hidden form consumes LF, keep one spare LF
-only when a following statement needs it: removing it between statements is
-rejected. At the document end use one configured final newline; directly after
-the header remove blank lines, since the header needs no EOL before its first
-statement. The blank-line and text-end rows of
+included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. After a hidden form consumes LF,
+keep one spare LF only when a following statement needs it: removing it between
+statements is rejected. At the document end use one configured final newline;
+directly after the header remove blank lines, since the header needs no EOL
+before its first statement. The blank-line and text-end rows of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
 Prettier drops the empty lines at the start and the end of a block and ends the
 text with one line break. Elsewhere apply the ordinary blank-line rules after
@@ -195,7 +196,7 @@ line; the gap after that statement's hidden suffix still lies between
 statements.
 
 [fixture: gitgraph/blank-lines/hidden-following-blanks] [fixture:
-gitgraph/blank-lines/directive-star-interior-kept]
+gitgraph/blank-lines/directive-star-interior-moved]
 
 [fixture: gitgraph/blank-lines/header-statement-hidden]
 
@@ -656,7 +657,9 @@ interiors print `{}` because there is no text for interior whitespace to
 surround; tabs, line breaks and Unicode whitespace follow the same rule.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `{}` for an
 interior of spaces and tabs: Prettier prints braces that hold nothing with
-nothing inside (`x = { }` is printed `x = {};`).
+nothing inside (`x = { }` is printed `x = {};`). A directive whose lines after
+the first start with `*` is the exception: the spaces at the start of those
+lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line] [fixture:
@@ -931,10 +934,12 @@ line that opens a hidden form stands at the level of the lines around it, as
 every line inside a block does, whatever it holds, and its later lines keep
 their columns, as Prettier keeps the later lines of a block comment as written
 where they do not all, the line of the closing mark included, start with `*` (in
-a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). Empty
-bodies, three fences, later qualifying closers and multiple forms remain opaque.
-Earlier strings/blocks/line values retain ownership. Moving or trimming these
-boundaries can reject an accepted history.
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
+[Directives](./flowchart.md#directives) says. Empty bodies, three fences, later
+qualifying closers and multiple forms remain opaque. Earlier strings/blocks/line
+values retain ownership. Moving or trimming these boundaries can reject an
+accepted history.
 
 [corpus fixture: gitgraph/lex-yaml-invalid-body] [corpus fixture:
 gitgraph/lex-hidden-yaml-before-option-value] [fixture:
@@ -1006,11 +1011,13 @@ This native form is distinct from a global directive. Keep
 empty/punctuation/multiline contents and earlier string/block ownership. A
 nonqualifying closer can remain inside the form until a later closer, or fall
 back to a native comment; do not insert a boundary that changes that
-classification. Required missing components still reject.
+classification. Required missing components still reject. Where every line of
+one after the first starts with `*`, its lines move as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: gitgraph/hidden-directives/hidden-directive-body]
 
-[fixture: gitgraph/hidden-directives/body-star-interior-kept] [corpus fixture:
+[fixture: gitgraph/hidden-directives/body-star-interior-moved] [corpus fixture:
 gitgraph/lex-option-before-type-value-hidden] [corpus fixture:
 gitgraph/lex-hidden-directive-commit-closing-space] [corpus fixture:
 gitgraph/lex-hidden-directive-commit-spare-lf] [corpus fixture:
@@ -1117,10 +1124,12 @@ gitGraph title style:#a;b
 
 Remove harmless exterior ASCII padding after ordinary headers and completed
 options, names, numbers and blocks. Common line values use their outer-edge
-rules. Keep trailing source inside strings, directive/hidden interiors,
-protected segments and continuation lines; comments follow
-[Comments](#comments). Spaces and tabs after a hidden form stay only where a
-statement needs them (see
+rules. A directive whose lines after the first start with `*` is the exception:
+the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says. Keep trailing source inside
+strings, directive/hidden interiors, protected segments and continuation lines;
+comments follow [Comments](#comments). Spaces and tabs after a hidden form stay
+only where a statement needs them (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe] [fixture:

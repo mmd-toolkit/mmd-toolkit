@@ -2817,6 +2817,9 @@ mermaid.js は、
 行を動かす形は、mermaid.js は拒否するため、その行を元の位置に残します。
 flowchartはコロンの後のコメントを読み飛ばして後の値を読みます。
 通常の結合が使えない場合も、従来の継続行の規則を保つためです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
 [fixture: accessibility-lines/next-line-comment-kept]
 [fixture: accessibility-lines/description-comment-continuation]
@@ -3550,6 +3553,9 @@ YAML は、普通のスカラーと引用符のスカラーの末尾の改行と
 
 - ブロックに `%%{` がないこと。
   ディレクティブのテキストと桁は書かれたまま保ちます。
+  ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+  その行の先頭の空白が変わります。
+  詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
   [fixture: data-blocks/directive-inside-kept]
 
@@ -4458,7 +4464,122 @@ Db も描画も同じです。
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
-ディレクティブの中身は書かれたまま残します。
+ディレクティブの 2 行目以降がどれも空白かタブの後に `*` で始まるときは、
+ブロックコメントの閉じる行と同じく `}%%` だけの行もそう数えて、
+規則 1 は形を与えません。
+JavaScript はこの行を揃え、CSS は書かれたまま印字するためです。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が、
+データブロックの形を与えます（[データブロック](#データブロック)を参照）。
+行をまとめて動かし、最も浅い行が、
+印字した `%%{` の行の 1 段内側に立つようにして、行どうしの深さの差は保ちます。
+どの行にも共通する先頭の空白とタブをその段に置き換え、
+それより先にあるものは後に続けます。
+`}%%` だけの行は `%%{` の行の段に立ち、テキストの後の `}%%` は、
+その行と一緒に動きます。
+1 段は `tabWidth` 個の空白 (`tabWidth` が 0 なら 1 個) で、
+`useTabs` ではタブです。
+mermaid.js はこの行から値を読みません。
+JSON は文字列の外に `*` を持たず、文字列の中に改行を持たないので、
+この行を持つ引数は読めず、`*` の前の空白は読まれるものの一部ではありません。
+flowchart では、対象にする版のすべてが、動かしたディレクティブを、
+書かれたままのものと同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[fixture: directives/directive-star-interior-moved]
+[fixture: directives/directive-interior-closer-only-moved]
+[fixture: directives/directive-star-interior-moved-inward]
+[fixture: directives/directive-star-interior-attached-closer-moved]
+[fixture: directives/directive-star-interior-after-argument-moved]
+[fixture: directives/directive-star-interior-in-statement-moved]
+[fixture: directives/directive-star-interior-zero-width-moved]
+[fixture: directives/directive-star-interior-use-tabs-moved]
+[fixture: directives/directive-star-interior-tab-margin-moved]
+[fixture: directives/directive-star-interior-tab-indented-moved]
+[fixture: directives/directive-star-interior-tab-closer-moved]
+
+段は、`%%{` の行がどこにあっても、印字したその行の段です。
+複数行の値の後に続く行、見出しの後、別のディレクティブの `}%%` の後、
+独自の桁に立つ行でも同じです。
+
+[fixture: directives/directive-star-interior-in-multiline-string-moved]
+[fixture: directives/directive-star-interior-after-multiline-label-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-header-moved]
+[fixture: info/global-directives/directive-star-interior-after-title-moved]
+[fixture: gitgraph/global-directives/directive-star-interior-after-commit-moved]
+[fixture:
+cynefin/global-directives/directive-star-interior-in-deeper-line-moved]
+[fixture: timeline/directives/directive-star-interior-in-event-column-moved]
+[fixture: treemap/directives/directive-star-interior-under-class-def-moved]
+[fixture: treemap/directives/directive-star-interior-before-description-moved]
+[fixture:
+treeview/directives/directive-star-interior-in-description-block-moved]
+[fixture: journey/directives/directive-star-interior-before-closing-brace-moved]
+[fixture:
+eventmodeling/global-directives/directive-star-interior-after-frame-name-moved]
+[fixture: mindmap/directives/directive-star-interior-before-node-moved]
+[fixture: sequence/directives/directive-star-interior-after-closer-moved]
+
+Gantt の節のコロンを揃えるとき、このディレクティブが複数行に広げる名前の幅は、
+印字した最後の行の幅です。
+
+[fixture: gantt/directives/directive-star-interior-in-name-aligned]
+[fixture: gantt/directives/directive-star-interior-in-name-before-text-aligned]
+[fixture: gantt/directives/directive-star-interior-tab-in-name-aligned]
+[fixture: gantt/directives/directive-star-interior-two-in-name-aligned]
+
+[fixture: directives/directive-star-interior-in-style-line-moved]
+[fixture: directives/directive-star-interior-in-kept-line-moved]
+[fixture: state/directives/directive-star-interior-in-style-line-moved]
+[fixture: sequence/directives/directive-star-interior-in-kept-message-moved]
+[fixture: directives/directive-star-interior-in-kept-description-block-moved]
+[fixture: gantt/directives/directive-star-interior-in-task-data-moved]
+[fixture: class/directives/directive-star-interior-in-style-line-moved]
+
+2 行目以降（`}%%` だけの行を除く）に、
+空白とタブの直後が `*` でない行が 1 つでもあるときは、行の桁を保ちます。
+空の行もこれに当たります。
+どの行も `*` で始まるのでない内部の形は、規則 1 が与えるためです。
+`}%%` で閉じないときも、桁を保ちます。
+U+2028 か U+2029 が引数を終え、その後にテキストが続くときは閉じません。
+U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保ちます。
+そこから始まるテキストが、動かずに残るためです。
+
+[fixture: directives/directive-star-interior-empty-line-kept]
+[fixture: directives/directive-interior-not-all-stars-kept]
+
+[fixture: directives/directive-star-interior-unclosed-kept]
+[test: U+2028 in a directive whose lines start with `*`]
+[test: moves a line of a directive with the U+2029 before its closer]
+
+次の 4 つは書かれたまま印字するので、そこでは何も動きません。
+4 つ目は、その後のテキストです。
+
+- [エラーの疑似的な図](./compatibility.ja.md#error-擬似図)
+- [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+- [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
+- [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
+
+treemap や treeView が書かれたまま残す本体は、これに含みません。
+mermaid.js はこのディレクティブを丸ごと除いてから本体を読むので、
+中の行を動かしても、本体を残す理由には触れません。
+そこでも中の行は動きます。
+
+[fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
+[fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
+
+フロントマターの中の同じ文字はディレクティブではないので、動きません。
+残すディレクティブを、同じ文字の動くディレクティブと取り違えることもありません。
+
+[fixture: error/as-written/directive-star-interior-kept]
+[fixture: packet/retained-prefix/prefix-directive-star-interior-kept]
+[fixture: eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
+[fixture: frontmatter-yaml/directive-star-interior-after-tag-kept]
+[fixture: frontmatter-yaml/directive-star-interior-in-title-kept]
+[fixture: directives/directive-star-interior-same-text-inside-kept-moved]
+
+行の先頭の空白を除けば、ディレクティブの中身は書かれたまま残します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
@@ -4467,7 +4588,6 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
-[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

@@ -199,6 +199,8 @@ Prettier は、空白とタブだけの行を空行として扱い、項目の�
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 隠れた形が LF を消費した後は、次の文に必要なときだけ予備の LF 1 つを保ちます。
 文と文の間の予備の LF を除いた形は、拒否されます。
 文書の終わりは設定の終端改行1つにし、見出しの直後の空行は削除します。
@@ -214,7 +216,7 @@ Prettier はブロックの先頭と末尾の空行を除き、本文の終わ�
 その文の後置隠れた形の後は文と文の間として扱います。
 
 [fixture: gitgraph/blank-lines/hidden-following-blanks]
-[fixture: gitgraph/blank-lines/directive-star-interior-kept]
+[fixture: gitgraph/blank-lines/directive-star-interior-moved]
 
 [fixture: gitgraph/blank-lines/header-statement-hidden]
 
@@ -717,6 +719,9 @@ Prettier が関数本体の文を印字する形です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が `{}` を与えます。
 Prettier は、何も入っていない波括弧を、
 中に何も置かずに印字します（`x = { }` は `x = {};` と印字します）。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
@@ -988,6 +993,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
 書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
+行がすべて `*` で始まるディレクティブは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
 空の本文・3 本の区切り行・後の有効な閉じ記号・複数の形も、中身を解析しません。
 先に始まった文字列・ブロック・行値の所有も変えません。
 境界の移動や両端の空白の除去は受理を失わせるためです。
@@ -1067,10 +1074,12 @@ opaque
 不成立の閉じ記号は後の閉じ記号まで内容になるか、図固有のコメントとして扱います。
 分類を変える境界は足しません。
 必須部品が欠けた入力は拒否します。
+2 行目以降がすべて `*` で始まるものは、
+行を[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
 
 [fixture: gitgraph/hidden-directives/hidden-directive-body]
 
-[fixture: gitgraph/hidden-directives/body-star-interior-kept]
+[fixture: gitgraph/hidden-directives/body-star-interior-moved]
 [corpus fixture: gitgraph/lex-option-before-type-value-hidden]
 [corpus fixture: gitgraph/lex-hidden-directive-commit-closing-space]
 [corpus fixture: gitgraph/lex-hidden-directive-commit-spare-lf]
@@ -1187,6 +1196,9 @@ gitGraph title style:#a;b
 文に必要なときだけ残します（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
 を参照）。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: gitgraph/trailing-whitespace/trailing-safe]
 [fixture: gitgraph/trailing-whitespace/trailing-string-kept]

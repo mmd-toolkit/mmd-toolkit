@@ -307,7 +307,24 @@ venn-beta
 
 Standalone comments align with the next statement, or the last statement at EOF.
 [Indentation](#indentation) gives the reason for their level. A trailing comment
-that touches stays touching.
+that touches what precedes it has one space before it too, except after a `;`
+that stays on the line. A `;` that the formatter drops, as the one that ends a
+`style` statement, is not printed, so the comment has one space after the value:
+`style A fill:#abc;%% c` is printed `style A fill: #abc %% c`. A comment after
+the word `title`, in any case, stays touching too, also with a directive between
+them: whitespace there would make a title line of the word and the comment,
+which every version that counts rejects (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so `set title%% c` is not changed. A name that ends with it, as `A-title`, is
+another word and has the space.
+
+[fixture: venn/comments/comment-touching-after-dropped-semicolon] [fixture:
+venn/comments/title-word-touching-comment-kept] [fixture:
+venn/comments/title-word-upper-case-touching-comment-kept] [fixture:
+venn/comments/title-word-as-a-label-touching-comment-kept] [fixture:
+venn/comments/title-word-directive-touching-comment-kept] [fixture:
+venn/comments/name-ending-with-title-touching-comment-spaced]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText`
@@ -1344,9 +1361,10 @@ stay as written. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. The spaces inside a name stay because trimming them changes the
-SVG (`set " A "` is the set whose name has a space before and after `A`); the
-spaces inside a style string stay as written.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. The spaces inside a name stay because trimming them changes the SVG
+(`set " A "` is the set whose name has a space before and after `A`); the spaces
+inside a style string stay as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form:
 Prettier prints the inside of a string in CSS as written. A run of spaces and
 tabs inside a label other than that of a `text` statement, or inside a title
@@ -1362,7 +1380,7 @@ venn/trailing-whitespace/trailing-comment] [fixture:
 venn/trailing-whitespace/trailing-exterior] [fixture:
 venn/trailing-whitespace/trailing-in-values] [corpus fixture:
 venn/db-quoted-padding] [fixture:
-venn/trailing-whitespace/directive-star-interior-kept]
+venn/trailing-whitespace/directive-star-interior-moved]
 
 Input `"venn-beta \nset A \n"` prints `"venn-beta\nset A\n"`; `title T  ` prints
 `title T`.

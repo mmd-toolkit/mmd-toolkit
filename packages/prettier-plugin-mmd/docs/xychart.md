@@ -1001,10 +1001,11 @@ Directive interiors stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
 several lines and every line after the first, the line of the closing mark
-included, starts with `*`.
+included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail] [fixture:
-xychart/multi-line-statements/directive-star-interior-kept]
+xychart/multi-line-statements/directive-star-interior-moved]
 
 A comment line takes the rest of the line it stands on, so the joined
 `title A %% c B` has the title `A`, where the statement with the comment line
@@ -1175,16 +1176,22 @@ A comment after a statement stays on the line of the statement. Where whitespace
 was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching, since mermaid.js reads a `%%` that touches a unit of one character
-together with that character (the known divergence `comment-takes-character`):
-`title T%% c` is rejected, and `title A B%% c` has the title `A`.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too. mermaid.js reads a `%%` that touches a
+unit of one character together with that character (the known divergence
+`comment-takes-character`), so a `%%` stays touching after a `title`, or after
+an axis statement that has only its title, that ends with such a unit:
+`title T%% c` is rejected, `title A B%% c` has the title `A`, and
+`title Sales%% c` is printed `title "Sales" %% c`. A run of letters or of digits
+and a string are longer units.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:
+comments/comment-after-a-longer-unit-touching] [fixture:
 comments/comment-glued-to-a-one-character-word-kept] [fixture:
 comments/comment-glued-to-a-bracket-kept] [fixture:
 comments/comment-takes-a-character-kept] [fixture:
+comments/comment-after-axis-words-kept] [fixture:
 comments/comment-after-a-description-block]
 
 Input
@@ -1358,9 +1365,9 @@ end of the text]
 
 A line of only a `;` ends at a U+2028 or U+2029, and the text after the
 character is a line of its own. A directive and a comment on that line are
-printed as on a line after a line feed, with one space between them where the
-source has whitespace there. For spaces and tabs, the space between the
-directive and the following comment follows
+printed as on a line after a line feed, with one space between them, also where
+they were written touching. For spaces and tabs, the space between the directive
+and the following comment follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints
 JavaScript `x = a; /*c*/  /*d*/` as `x = a; /*c*/ /*d*/`, and CSS uses the same
 single space between the comments. The `;` is dropped, as on a line of its own.

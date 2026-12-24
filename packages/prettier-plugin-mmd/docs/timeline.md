@@ -1404,8 +1404,9 @@ interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. A line break next to a comment or a directive stays, and so
-does the whitespace before it, as
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. A line break next to a comment or a directive stays, and so does the
+whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1417,7 +1418,7 @@ unless a kind of exception covers the change. Joining comment regions keep their
 original layout; semicolon protection follows the joining decision below.
 
 [fixture: multi-line-statements/accessibility-trivia-continuations] [fixture:
-timeline/multi-line-statements/directive-star-interior-kept]
+timeline/multi-line-statements/directive-star-interior-moved]
 
 Titles and sections, and event-text continuations, keep their original multiline
 trivia layout.
@@ -1608,10 +1609,11 @@ interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
 
 [fixture: multi-line-values/description-directive-lines] [fixture:
-timeline/multi-line-values/directive-star-interior-kept]
+timeline/multi-line-values/directive-star-interior-moved]
 
 A block holding only comments or directives stands as
 [Description block indentation](./compatibility.md#description-block-indentation)

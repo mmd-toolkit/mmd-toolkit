@@ -464,7 +464,7 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
  * on the line of the description block: an empty statement of the body of the
  * diagram is dropped, and the `;` stays with the line.
  */
-function isEmptyStatementInBlock(source: Source, range: Range): boolean {
+export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
   let found = false
 
   /** Looks for the empty statement below `node`, whose depth is `depth`. */

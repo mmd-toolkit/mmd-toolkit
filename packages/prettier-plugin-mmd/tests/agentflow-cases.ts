@@ -741,14 +741,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a directive, a `;`, and a comment ending with a `;`, after an erased click statement and a space",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a line that starts with a `;` and has spaced directives, then an empty line, after an erased click statement",
@@ -769,14 +769,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a directive, a `;`, and a comment ending with a `;`, after an erased click statement and a space",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n%%{init: {}}%%;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a line that starts with a `;` and has spaced directives, then an empty line, after an erased click statement",
@@ -811,14 +811,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\n;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  ;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  ; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a line of `;` and a comment ending with a `;`, after an erased click statement, a space, and a line of only a `;`",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;\n;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a directive, a `;`, and a comment ending with a `;`, right after an erased click statement",
@@ -832,14 +832,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\n%%{init: {}}%%;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  %%{init: {}}%%;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  %%{init: {}}%%; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a directive, a `;`, and a comment ending with a `;`, after an erased click statement, a space, and a line of only a `;`",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;\n%%{init: {}}%%;%% c;\u2028\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%;%% c;\u2028\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%; %% c;\u2028\n  B\n',
   },
   {
     name: "agentflow: U+2028 after a directive, a `;`, a space, and a comment ending with a `;`, right after an erased click statement",
@@ -909,14 +909,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\n;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  ;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  ; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a line of `;` and a comment ending with a `;`, after an erased click statement, a space, and a line of only a `;`",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;\n;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  ; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a directive, a `;`, and a comment ending with a `;`, right after an erased click statement",
@@ -930,14 +930,14 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u"\n;\n%%{init: {}}%%;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  %%{init: {}}%%;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u"\n;\n  %%{init: {}}%%; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a directive, a `;`, and a comment ending with a `;`, after an erased click statement, a space, and a line of only a `;`",
     input:
       'agentflow-beta TB\nA\nB\nclick A href click "/u" \n;\n%%{init: {}}%%;%% c;\u2029\nB\n',
     output:
-      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%;%% c;\u2029\n  B\n',
+      'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%%; %% c;\u2029\n  B\n',
   },
   {
     name: "agentflow: U+2029 after a directive, a `;`, a space, and a comment ending with a `;`, right after an erased click statement",

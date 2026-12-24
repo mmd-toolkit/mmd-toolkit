@@ -1808,6 +1808,24 @@ a comment and its surrounding statements alike inside `if (a) { … }`.
 [fixture: treemap/comments/aligned-empty-description] [fixture:
 treemap/comments/aligned-protected-title]
 
+A comment that touches the text of a `title`, `accTitle:`, or `accDescr:` line
+has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`,
+and so does one that touches a description block that is
+[printed as a line](./compatibility.md#a-description-block-on-one-line) with a
+`:`. Elsewhere a comment that touches stays touching, since mermaid.js reads
+whitespace there as indentation. So after the `}` of a description block that
+keeps its braces, a comment stands against the `}`, also where the written text
+has whitespace there.
+
+[fixture: treemap/comments/kept-empty-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-empty-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-lines-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-lines-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-commented-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-commented-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-block-spaced-comment-joined] [fixture:
+treemap/comments/semicolon-block-line-comment-spaced]
+
 Keep inline comments on their line and preserve content, marks, order and
 ownership; spaces and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
@@ -1973,10 +1991,12 @@ comment regions as owned text. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
 several lines and every line after the first, the line of the closing mark
-included, starts with `*`. Blank lines inside a quoted name stay.
+included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. Blank lines inside a quoted name
+stay.
 
 [corpus fixture: treemap/lex-string-multiline] [fixture:
-treemap/blank-lines/directive-star-interior-kept]
+treemap/blank-lines/directive-star-interior-moved]
 
 Blank lines between a comment line and its following statement do not change the
 comment's target column.
@@ -2010,7 +2030,8 @@ stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. The whitespace at the end of a style is dropped, as
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. The whitespace at the end of a style is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops the spaces and
 tabs at the end of a line, as Prettier prints `a = 1;   ` as `a = 1;`; common
 line values use their shared exterior trimming. A multiline name keeps the
@@ -2024,7 +2045,7 @@ contain significant trailing whitespace that code blocks cannot display
 reliably.
 
 [corpus fixture: treemap/lex-string-multiline] [fixture:
-treemap/trailing-whitespace/directive-star-interior-kept]
+treemap/trailing-whitespace/directive-star-interior-moved]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

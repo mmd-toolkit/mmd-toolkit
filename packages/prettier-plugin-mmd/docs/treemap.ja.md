@@ -1954,6 +1954,26 @@ Prettier は `if (a) { … }` の中のコメントと周りの文を同じ段�
 [fixture: treemap/comments/aligned-empty-description]
 [fixture: treemap/comments/aligned-protected-title]
 
+`title`、`accTitle:`、`accDescr:` の行のテキストに接するコメントの前にも、
+空白 1 つを置きます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字する形です。
+`:` の行に印字する説明ブロックに接するコメントにも、
+同じように置きます（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
+ほかの場所の接するコメントは接したまま残します。
+mermaid.js がそこの空白をインデントとして読むためです。
+そのため、波かっこのまま残る説明ブロックの `}` の後のコメントは、
+書かれたテキストに空白があっても、`}` に接して印字します。
+
+[fixture: treemap/comments/kept-empty-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-empty-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-lines-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-lines-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-commented-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-commented-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-block-spaced-comment-joined]
+[fixture: treemap/comments/semicolon-block-line-comment-spaced]
+
 行内のコメントは同じ行に残し、内容、印、順序、所有位置を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
@@ -2129,10 +2149,12 @@ Prettier は、空行の連続を 1 行にし、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 引用符で囲んだ名前の中の空行は保ちます。
 
 [corpus fixture: treemap/lex-string-multiline]
-[fixture: treemap/blank-lines/directive-star-interior-kept]
+[fixture: treemap/blank-lines/directive-star-interior-moved]
 
 コメント行と次の文の間に空行があっても、コメントをそろえる桁は変わりません。
 
@@ -2167,6 +2189,8 @@ treemap
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 style の末尾の空白は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末の空白とタブを落とすので、
 落とします。
@@ -2183,7 +2207,7 @@ Prettier が `if (a) { … }` の中の文を 1 段下げて印字するのと�
 fixture の意味のある行末空白は、コードブロックでは正確に表示できません。
 
 [corpus fixture: treemap/lex-string-multiline]
-[fixture: treemap/trailing-whitespace/directive-star-interior-kept]
+[fixture: treemap/trailing-whitespace/directive-star-interior-moved]
 
 [fixture: treemap/trailing-whitespace/comment-content]
 

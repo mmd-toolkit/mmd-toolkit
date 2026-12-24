@@ -495,7 +495,11 @@ up.
 [fixture: task-data/colon-touching-name-escaped-white-space-kept]
 
 A section where a name holds a tab is left too, since a tab reaches the next tab
-stop of the editor, and no width that Prettier counts lines the colons up.
+stop of the editor, and no width that Prettier counts lines the colons up. The
+tabs that start a line of a directive whose lines move are not such tabs, since
+the printer replaces them (see [Directives](./flowchart.md#directives)).
+
+[fixture: directives/directive-star-interior-tab-in-name-aligned]
 
 [fixture: task-data/colon-column-tab-in-name-kept] [fixture:
 task-data/colon-column-single-space-kept] [fixture:
@@ -504,13 +508,16 @@ task-data/colon-column-white-space-kept] [fixture:
 task-data/colon-touching-name-white-space-kept] [fixture:
 task-data/colon-column-white-space-comment-aligned]
 
-A directive in a name can hold line breaks. The lines inside it are printed as
-written, so the colon of such a task stands in the column of the others on its
-own line: the width of its name is counted from the start of that line, less the
-indentation that the first line of a task has. In a section whose colons are not
-moved, a name of this kind that touches its colon gets one space, as any other.
+A directive in a name can hold line breaks. The colon of such a task stands in
+the column of the others on the last line of the name: the width of the name is
+that of this line as it is printed, after the lines of the directive are moved
+or kept (see [Directives](./flowchart.md#directives)), less the indentation that
+the first line of a task has. In a section whose colons are not moved, a name of
+this kind that touches its colon gets one space, as any other.
 
-[fixture: task-data/colon-column-task-directive-over-lines-aligned] [fixture:
+[fixture: directives/directive-star-interior-in-name-before-text-aligned]
+[fixture: directives/directive-star-interior-two-in-name-aligned] [fixture:
+task-data/colon-column-task-directive-over-lines-aligned] [fixture:
 task-data/colon-column-task-directive-over-lines-touching-aligned] [fixture:
 task-data/colon-column-task-directive-over-lines-padded-aligned] [fixture:
 task-data/colon-touching-task-directive-over-lines-spaced]
@@ -564,15 +571,16 @@ elsewhere on the line, `%%` text in the name or after the data, a directive
 inside the name or after the data, and a line that the line rule reads leave the
 task aligned, as the padding of a task that starts its line lies before the
 first `:` of the line, and the rule reads only the whitespace after it. The
-width of a name, and of the rest of the task, up to the next statement on its
-line (printed on a line of its own), is the width as written, so a directive
-inside the name counts, as the colons are lined up in the text, and `%%` text or
-a directive after the data counts toward `printWidth`. The plugin counts the
-lines of the diagram alone: in a Markdown code block in a list or a block quote,
-Prettier passes it the `printWidth` as it is, without the width of what stands
-before the lines, so there the lines can be wider than `printWidth` on the
-screen, while `mmdfmt` passes the width less what it writes before the lines
-(see [Code blocks in detail](../../mmdfmt/README.md#code-blocks-in-detail)).
+width of a name is the width as printed, so a directive inside the name counts,
+as the colons are lined up in the text. The width of the rest of the task, up to
+the next statement on its line (printed on a line of its own), is the width as
+written, and `%%` text or a directive after the data counts toward `printWidth`.
+The plugin counts the lines of the diagram alone: in a Markdown code block in a
+list or a block quote, Prettier passes it the `printWidth` as it is, without the
+width of what stands before the lines, so there the lines can be wider than
+`printWidth` on the screen, while `mmdfmt` passes the width less what it writes
+before the lines (see
+[Code blocks in detail](../../mmdfmt/README.md#code-blocks-in-detail)).
 
 [test: Gantt in a list item: the width is that of the diagram alone] [fixture:
 task-data/colon-column-name-with-semicolon] [fixture:
@@ -1673,7 +1681,9 @@ Keep trivia line breaks in click, weekday/weekend, includes/excludes and
 accessibility line statements. Place later structural parts and standalone
 comments or directives one continuation level inside their statement, also under
 a section. Preserve each gap's first line tail and complete directive interiors;
-quoted strings, call names and arguments remain whole.
+quoted strings, call names and arguments remain whole. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]
@@ -2041,9 +2051,9 @@ A comment after a statement, or after the header, stays on the line. Where
 whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching, since mermaid.js reads a comment that touches its statement
-differently.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too, except a `%%{` that touches a
+directive, which stays touching: mermaid.js rejects it after a space.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement] [fixture:
@@ -2097,7 +2107,7 @@ Output
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2117,7 +2127,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 
@@ -2387,10 +2397,9 @@ Gantt: a U+2028 at the end of the axis format]
 
 A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed: with one space between them where
-the source has whitespace there, and none where it has none. Prettier prints
-`/*x*/  // c` as `/*x*/ // c`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+are printed as on a line after a line feed: with one space between them, also
+where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
 prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,

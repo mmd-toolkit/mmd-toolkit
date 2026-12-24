@@ -68,14 +68,19 @@ mermaid.js はディレクティブを読む前に取り除くので、
 コロンの前の 2 つのディレクティブの間の空白と、コロンの直前の空白を除けば、
 行に文が続かないとき、除いたコロンは、まわりを何も変えません。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
-`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c` と印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
+コメントの前には空白を 1 つ置きます（[Comments](#comments) を参照）。
+`radar-beta%%{x}%% :%% c` は、コロンの前の空白がその 1 つになるので、
+同じに印字します。
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
 コロンの直後の隠れた形は、前のディレクティブに接します。
 `radar-beta %%{x}%% :%%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と印字します。
 
+[fixture: radar/header/colon-after-directive-space-before-comment]
+[fixture: radar/header/colon-after-two-directives-space-before-comment]
 [fixture: radar/header/colon-between-touching-directives-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-spaced-both-sides-before-comment]
@@ -2802,6 +2807,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 最初の閉じ波括弧で値を終えます。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 1 行で書かれた、ディレクティブだけを持つブロックは、
 波括弧の内側に空白を置きません（詳しくは
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
@@ -2951,7 +2959,9 @@ radar-beta
 Prettier がブロックの中の行をそう印字するためです。
 自分の行にあるコメントは、周りの文と同じ字下げにします。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -3360,6 +3370,9 @@ Prettier がコードに対してそうするのと同じです。
 空白だけの行は空行にしますが、Prettier が行末に空白を残さないためです。
 隠れた形に必要な LF には先に共有の境界規則を適用します。
 値、説明、ディレクティブ・隠れた形の内部、共通領域の接合は保ちます。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -3393,6 +3406,9 @@ Prettier が JavaScript、CSS、YAML で行末に空白を残さないためで�
 値の物理継続行、ディレクティブ・隠れた形の内部、保護区間は残し、
 コメントは [Comments](#comments) に従います。
 隠れた形の閉じ記号後の空白は、文が必要とする所で残します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 テキストの終わりでは除きます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
 を参照）。
