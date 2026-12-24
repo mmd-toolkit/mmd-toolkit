@@ -493,27 +493,44 @@ entity Root.Child
 
 ### Authored spellings
 
-Retain the authored short or long frame keyword, all nine entity-type words and
-every digit-string spelling. A frame keyword alias is kept even where changing
-it leaves the comparison Db equal. A frame number from `01` to `09` is printed
-as written, since [rule 3](./printed-form.md#3-a-spelling) gives the form that
-the examples in the documentation of mermaid.js use: the 50 numbers that they
-write after `tf`, `timeframe`, `rf`, and `resetframe` are all `01` to `07`, with
-a zero before the digit, and none is in another form. A frame number without a
-zero before the digit (`tf 1`) is printed as written. A frame number stays as
-written also where another frame number or a source (`->> 02`) of the text
-writes the same number with another number of zeros, since mermaid.js reads two
-spellings as two names: `tf 01` and `tf 1` would become two frames of one name,
-which every version that counts rejects or draws differently, and `tf 2` with
-`->> 02`, or `tf 02` with `->> 2`, would become a source that finds its frame,
-which every version that counts draws differently where a time frame holds the
-source and the pinned mermaid.js draws differently where a reset frame holds it
-(see
+A frame keyword and an entity type that have two spellings are printed with the
+short one, and a frame number with two digits, since
+[rule 3](./printed-form.md#3-a-spelling) gives the form that the examples in the
+documentation of mermaid.js use: they write `tf` 35 times and `timeframe` 18,
+`rf` 8 and `resetframe` 1, `evt` 19 and `event` 7, `cmd` 9 and `command` 6,
+`pcr` 3 and `processor` 2, `rmo` 4 and `readmodel` never, and all 62 numbers
+that they write after a frame keyword have two digits. Every version that counts
+that reads eventmodeling draws the two spellings the same. So
+`timeframe 001 event` is printed `tf 01 evt`, and a source (`->> 1`) and the
+number of a `note` or of a `gwt` take the same form as the number of their
+frame. The Db holds the entity type and the number as written, so this changes
+the Db and not the drawing, an exception of the kind that this section defines.
+The pinned mermaid.js reads the two words of an entity type in the same cases,
+for the
+[swimlane](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L233-L288)
+and for the
+[colors](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L290-L328),
+and it uses a frame number to tell
+[frames apart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L139-L151)
+and to find the
+[sources](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L104-L112)
+of a frame.
+
+A frame number stays as written where another frame number or a source
+(`->> 02`) of the text writes the same number with another number of zeros,
+since mermaid.js reads two spellings as two names: `tf 01` and `tf 1` would
+become two frames of one name, which every version that counts rejects or draws
+differently, and `tf 2` with `->> 02`, or `tf 02` with `->> 2`, would become a
+source that finds its frame, which every version that counts draws differently
+where a time frame holds the source and the pinned mermaid.js draws differently
+where a reset frame holds it (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: eventmodeling/authored-spellings/alias-retained]
+[fixture: eventmodeling/authored-spellings/alias-short-spelling]
 
-[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+[fixture: eventmodeling/authored-spellings/frame-number-padded]
+
+[fixture: eventmodeling/authored-spellings/frame-number-references-padded]
 
 [fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
 
@@ -531,18 +548,18 @@ eventmodeling/authored-spellings/source-writes-frame-number-without-zeros-kept]
 
 [fixture: eventmodeling/authored-spellings/numeric-identity-zeroes]
 
-[fixture: eventmodeling/authored-spellings/nine-entity-types-preserved]
+[fixture: eventmodeling/authored-spellings/nine-entity-types-short-spelling]
 
 Input (escaped):
 `"eventmodeling timeframe 001 event Alpha resetframe 02 command Beta"`.
 
 Output
-([authored-spellings/alias-retained-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-retained-output.mmd)):
+([authored-spellings/alias-short-spelling-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-short-spelling-output.mmd)):
 
 ```mmd
 eventmodeling
-timeframe 001 event Alpha
-resetframe 02 command Beta
+tf 01 evt Alpha
+rf 02 cmd Beta
 ```
 
 ### Declarations and notes
@@ -689,7 +706,7 @@ gwt 99
     evt Alpha
     cmd Beta
   when
-    command Buy
+    cmd Buy
   then
     ui Screen
     rmo View
@@ -1034,11 +1051,20 @@ tf 01 evt Alpha 	%%{init:{}}%%  accDescr: D
 
 ### Title
 
-Keep title padding, its one separator, payload and trailing text as written,
-including quotes, empty titles and overwritten occurrences. Do not take a value
-from the next physical line.
+Keep a title's payload and trailing text as written, including quotes, empty
+titles and overwritten occurrences, but for the spaces and tabs described below.
+Do not take a value from the next physical line.
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
+
+The spaces and tabs at the end of a `title` line that holds a directive are left
+out, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no
+whitespace at the end of a line and eventmodeling draws no title:
+`eventmodeling title T %%{init: {}}%%` followed by two spaces is printed without
+them.
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
+eventmodeling/title/title-directive-after-text-end-blanks-dropped]
 
 One space is added in one place: after a directive that starts the text of a
 `title`, or the text after the colon of an `accDescr:`, where whitespace stands
@@ -1072,48 +1098,55 @@ eventmodeling/title/header-line-accdescr-directive-touching-colon-kept]
 [fixture: eventmodeling/title/header-line-acctitle-directive-kept] [fixture:
 eventmodeling/title/header-line-title-directive-before-comment-kept]
 
-A run of spaces and tabs inside the text of a `title`, of an `accDescr:`, or of
-an `accDescr { }` block is printed as written, wherever the statement stands: on
-the header line, and on the line of a frame statement, of an entity statement,
-or of a `gwt` statement, and on the line of the `}` that closes a `note`
-statement or a `data` statement. `eventmodeling title A   B` is printed as it
-is, and so is `} title A   B` after the body of a `note` or a `data` statement,
-and so are the lines of an `accDescr` block that stands over several lines.
+A run of spaces and tabs before or inside the text of a `title` or of an
+`accDescr:` line is printed as one space, and the spaces and tabs at the end of
+the line are left out, wherever the statement stands:
+`eventmodeling title A   B` is printed `eventmodeling title A B`. Eventmodeling
+draws no title, and the description that the browser computes reads a run as one
+space, so rule 1 gives the form (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The description of an `accDescr:` line that mermaid.js reads changes with the
+written text, a difference of the Db of the kind that
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
+defines. The lines of an `accDescr { }` block are printed as written, and so are
+the runs of a statement that holds a directive.
 
-[fixture: eventmodeling/title/header-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/header-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/frame-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/frame-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/header-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/header-line-accdescr-inner-tabs-kept] [fixture:
-eventmodeling/title/frame-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/frame-line-accdescr-inner-tabs-kept] [fixture:
+[fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-directive-inner-runs-kept] [fixture:
+eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+[fixture: eventmodeling/title/header-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/frame-line-title-inner-spaces-one-space] [fixture:
+eventmodeling/title/frame-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/header-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/header-line-accdescr-inner-tabs-one-space] [fixture:
+eventmodeling/title/frame-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/frame-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/header-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/header-line-accdescr-block-inner-tabs-kept] [fixture:
 eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/entity-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/entity-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/entity-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/entity-line-accdescr-inner-tabs-kept] [fixture:
+eventmodeling/title/entity-line-title-inner-spaces-one-space] [fixture:
+eventmodeling/title/entity-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/entity-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/entity-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/gwt-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/gwt-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/gwt-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/gwt-line-accdescr-inner-tabs-kept] [fixture:
+eventmodeling/title/gwt-line-title-inner-spaces-one-space] [fixture:
+eventmodeling/title/gwt-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/gwt-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/gwt-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/note-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/note-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/note-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/note-line-accdescr-inner-tabs-kept] [fixture:
+eventmodeling/title/note-line-title-inner-spaces-one-space] [fixture:
+eventmodeling/title/note-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/note-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/note-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/note-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/note-line-accdescr-block-inner-tabs-kept] [fixture:
-eventmodeling/title/data-line-title-inner-spaces-kept] [fixture:
-eventmodeling/title/data-line-title-inner-tabs-kept] [fixture:
-eventmodeling/title/data-line-accdescr-inner-spaces-kept] [fixture:
-eventmodeling/title/data-line-accdescr-inner-tabs-kept] [fixture:
+eventmodeling/title/data-line-title-inner-spaces-one-space] [fixture:
+eventmodeling/title/data-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/data-line-accdescr-inner-spaces-one-space] [fixture:
+eventmodeling/title/data-line-accdescr-inner-tabs-one-space] [fixture:
 eventmodeling/title/data-line-accdescr-block-inner-spaces-kept] [fixture:
 eventmodeling/title/data-line-accdescr-block-inner-tabs-kept] [fixture:
 eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
@@ -1130,15 +1163,16 @@ The run stays as written in an `accTitle:`, with a `%%`, a `//`, or a `/* */`
 after it: in every version that counts, collapsing it changes the title that the
 browser shows as a tooltip (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The formatter keeps `title T  %% c`, `title T  // c`, `title T  /* c */`,
-`accDescr: T  %% c`, `accDescr: T  // c`, and `accDescr: T  /* c */` as written.
+In a `title` and in an `accDescr:` line the run before a mark is printed as one
+space: `title T  // c` is printed `title T // c`.
 
-[fixture: eventmodeling/title/header-line-title-run-before-percent-comment-kept]
+[fixture:
+eventmodeling/title/header-line-title-run-before-percent-comment-one-space]
 [fixture:
 eventmodeling/title/header-line-acctitle-run-before-percent-comment-kept]
 [fixture:
-eventmodeling/title/header-line-accdescr-run-before-percent-comment-kept]
-[fixture: eventmodeling/title/frame-line-titles-run-before-percent-comment-kept]
+eventmodeling/title/header-line-accdescr-run-before-percent-comment-one-space]
+[fixture: eventmodeling/title/frame-line-titles-run-before-percent-comment]
 [fixture: eventmodeling/title/header-line-title-slash-comment-mark-is-text]
 [fixture: eventmodeling/title/header-line-accdescr-block-comment-mark-is-text]
 [fixture: eventmodeling/title/frame-line-titles-slash-comment-marks-are-text]
@@ -1213,19 +1247,17 @@ tf 01 evt Alpha
 
 Keep accessibility line forms as written: leading padding, the keyword/colon
 gap, colon-side and trailing padding, empty payloads, quotes and brace-looking
-text. The one exception is the space after a directive that starts the text of
-an `accDescr:` (see [Title](#title)). The padding between the header and an
-`accTitle` or an `accDescr` stays as written. The padding after the colon of an
-`accTitle` and the runs of spaces and tabs inside its text stay as written,
-since every version that counts draws them in the title that the browser shows
-as a tooltip (see
+text. The exceptions are the space after a directive that starts the text of an
+`accDescr:`, and the spaces and tabs before, inside, and at the end of that text
+(see [Title](#title)). The padding between the header and an `accTitle` or an
+`accDescr` stays as written. The padding after the colon of an `accTitle` and
+the runs of spaces and tabs inside its text stay as written, since every version
+that counts draws them in the title that the browser shows as a tooltip (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The padding after the colon of an `accDescr`, and at the end of an `accDescr`
-line, stays as written. The padding at the end of an `accTitle` line is part of
-the value: the accessible name differs with and without it in every version that
-counts (see
+The padding at the end of an `accTitle` line is part of the value: the
+accessible name differs with and without it in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 so it stays. For the `accTitle` line with a space and a tab before `:`, that gap
 stays, since every version of mermaid.js that counts draws different
@@ -2013,7 +2045,7 @@ Output
 
 ```mmd
 eventmodeling
-tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDataName]] `text` {a very long authored payload}
+tf 01 evt VeryLongNamespace.VeryLongEventName ->> 02 ->> 03 ->> 04 [[LongDataName]] `text` {a very long authored payload}
 ```
 
 ### Quotes

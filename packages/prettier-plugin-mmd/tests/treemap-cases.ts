@@ -84,7 +84,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-before-row-kept",
     input: 'treemap\ntitle \u2028 %%{x}%%  %% c  \n"A":1\n',
-    output: 'treemap\ntitle \u2028 %%{x}%%  %% c  \n"A":1\n',
+    output: 'treemap\ntitle \u2028 %%{x}%%  %% c\n"A":1\n',
     options: {},
   },
   {
@@ -102,7 +102,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-line-separator-directive-only-kept",
     input: 'treemap\ntitle \u2028 %%{x}%%  \n\n"A":1\n',
-    output: 'treemap\ntitle \u2028 %%{x}%%  \n\n  "A": 1\n',
+    output: 'treemap\ntitle %%{x}%%\n\n  "A": 1\n',
     options: {},
   },
   {

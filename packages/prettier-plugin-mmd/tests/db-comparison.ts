@@ -16,6 +16,7 @@ import {
   directionStatementDiagramTypes,
 } from "./direction-statement-differences.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
+import { eventmodelingSpellingDbForFormattingComparison } from "./eventmodeling-spelling-differences.ts"
 import {
   labelTypeDbForFormattingComparison,
   labelTypeDiagramTypes,
@@ -32,7 +33,10 @@ import {
   mindmapDbForFormattingComparison,
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
-import { stateDbForFormattingComparison } from "./state-note-margins.ts"
+import {
+  stateDbForFormattingComparison,
+  stateNotePositionDbForFormattingComparison,
+} from "./state-note-margins.ts"
 import {
   styleDbForFormattingComparison,
   styleDiagramTypes,
@@ -163,6 +167,10 @@ function restoreDifferences(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
     )
+    restored(
+      "eventmodeling.md#authored-spellings",
+      eventmodelingSpellingDbForFormattingComparison(before, compared),
+    )
     return compared
   }
   if (type === "stateDiagram")
@@ -174,6 +182,11 @@ function restoreDifferences(
         beforeSource,
         afterSource,
       ),
+    )
+  if (type === "stateDiagram")
+    restored(
+      "state.md#keyword-case",
+      stateNotePositionDbForFormattingComparison(before, compared),
     )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.

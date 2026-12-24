@@ -552,26 +552,16 @@ mermaid.js は前後の行を 1 行として読みます。
 関係のカーディナリティと線は、普通の行と同じく記号で印字し、
 その間の空白は書かれたままにします。
 `A only one to zero or more B` は `A || -- o{ B` と印字します。
-そのような行の style や classDef の色は、
-その行でコンマが色に続くとき（空白を挟んでもです）と、
-行の規則が無視する `;` が続かない、文の最後の行の最後の色について、
-[色](#色)と同じに印字します。
-そこでは色は小文字になります。
-色に空白の後で文字が続くときは、コメント行の後でも、色を書かれたまま残します。
-色の後ろにその行でコメント領域が続くときも、色を書かれたまま残します。
-次の行がコンマで始まるときと、コメント行の後でテキストが終わるときも同じです。
+そのような行の style や classDef の色は、[色](#色)と同じに印字します。
+色の後ろに `,` が続くか、スタイルのテキストが色の後ろで終わり、
+間の文字が mermaid.js がスタイルから落とすものだけのときは、
+コメント行を挟んでいても、色は小文字になります。
+色にほかの文字が続くときは、コメント行の後でも、色を書かれたまま残します。
 色の後ろにスタイルのテキストが続くときは、
 スタイルのテキストが色の後ろに保つ U+2028 や U+2029 が、
 色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
-スタイルのテキストが色の後ろで終わるとき（U+2028 か U+2029、`%% c`、改行、
-`;`）は、整形ツールは色を書かれたまま残します。
-`;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
-垂直タブとフォームフィードのほかの幅のある空白、U+2028、
-U+2029 が色を `;` から離すときも、書かれたまま残します。
-空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
-その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
 スタイルの中の空白は書かれたままです（`style A fill:#F00,   stroke:#ABC`、
 U+2028、`%% c` は、コンマの後の連なりを残します）。
 
@@ -1293,8 +1283,22 @@ erDiagram
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
+`:::` か、`classDef` 文か `style` 文のスタイルの `:` がある本文では、`CLASS`、
+`CLASSDEF`、`STYLE` を `class`、`classDef`、`style` と印字します。
+固定した版の mermaid.js の文書の例は、この形を、
+ほかの書き方の少なくとも倍は多く書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がこの形を与えます。
+対象にする版の一部は、この 3 つの文を持たず、語をエンティティとして読むので、
+名前の大文字小文字が保たれます。
+そうした版は、上の `:` がある本文を拒否し、本文を読める場合は、
+大文字小文字を変えると別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`classDef` と `style` は、本文に `#` があるときも、
+書かれた大文字小文字を保ちます。
+subgraph の本体では、3 つとも保ちます。
+[subgraph](#subgraph) を参照してください。
 属性のキーは、大文字小文字を変えると図が変わるため、
 書かれた大文字小文字を保ちます。
 詳しくは
@@ -1303,6 +1307,11 @@ erDiagram
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
 [fixture: whitespace-between-tokens/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
+[fixture: styles-and-classes/keyword-case-hash-kept]
+[fixture: styles-and-classes/keyword-case-semicolon-one-form]
+[fixture: styles-and-classes/keyword-case-class-suffix-one-form]
+[fixture: styles-and-classes/keyword-case-without-colon-kept]
 [fixture: relationship-spacing/cardinality-words-case-one-form]
 
 `class` と `subgraph` のキーワードに `-` で始まる単位が接する場合と、
@@ -1397,9 +1406,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1819,10 +1828,12 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 本体の文は 1 段深く置き、`end` は、
 subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照）、
 書かれた大文字小文字のまま印字します。
-本体の `class`、`classDef`、`style` 文のキーワードは、subgraph の外と同じく、
-書かれたまま残します。
-mermaid.js は、それを書かれたまま subgraph のノードに並べます。
+本体の `class`、`classDef`、`style` 文のキーワードは、書かれたまま残します。
+mermaid.js は、それを書かれたまま subgraph のノードに並べ、
+同じ名前のエンティティは subgraph の中に描くので、
+その名前のエンティティがあるときは、大文字小文字を変えると図が変わります。
 
+[fixture: subgraphs/statement-keyword-entity-name-kept]
 [fixture: subgraphs/statement-keywords-case-kept]
 [fixture: subgraphs/class-keyword-case-kept]
 
@@ -2077,7 +2088,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
-[fixture: styles-and-classes/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 `style A ::b` のように `::` で始まるスタイルでは、
@@ -3044,6 +3055,20 @@ mermaid.js は ER 図のスタイルを空白なしで読むので、
 [fixture: colors/color-words-as-read]
 [fixture: colors/color-word-over-ignored-semicolon]
 
+mermaid.js の描画は ER 図の各スタイルから、
+改行しない空白や U+3000 など JavaScript が切り落とす空白を落とすので、
+色は効きます。
+そのため、色と `,` の間やスタイルの終わりまでの間が、そのような文字だけなら、
+色は小文字になります。
+`style A fill:#F9F` に改行しない空白が続く文は、
+`style A fill: #f9f` とその空白を印字します。
+そのような文字の後ろにテキストが続くときは、文字はスタイルの中にあるので、
+色は書かれたまま残します。
+
+[test: ER the color before a no-break space at the end of a style is printed in lower case]
+[test: ER the color before a U+3000 and a comma is printed in lower case]
+[test: ER a color before a no-break space and more text stays as written]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/er/colors/colors-in-lower-case-input.mmd)):
 
@@ -3687,31 +3712,26 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 `;` がある文では、行末の連なりと、スタイルのコロンの周りと、
 スタイルのテキストの中の連なりと、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
-U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
+U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、書かれたまま残し、
+色は次のように印字します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
 対象にする版の一部が、改行がすぐ後ろに続く `classDef c` と `style` を拒否し、
 残りの版はどちらの形も読まないからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-色は、コンマが色に続くとき（空白と改行を挟んでもです）と、
-その行で `;` が続かない文の最後の色について、[色](#色)と同じに印字します。
+色は[色](#色)と同じに印字します。
+色の後ろに `,` が続くか、スタイルのテキストが色の後ろで終わり、
+間の文字が空白だけなら、色は小文字になります。
+その空白の後ろに、スタイルのテキストを終える `;` があっても同じです。
 色に空白の後で文字が続くときは、[色](#色)と同じく書かれたまま残します。
-`;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
-垂直タブとフォームフィードのほかの幅のある空白、U+2028、
-U+2029 が色を `;` から離すときも、書かれたまま残します。
-色の後の行に残る `;` は、mermaid.js にとって、色と合わせて実体の符号です。
-`#ABC;` の文字は色の桁ではなく実体の名前なので、小文字にしません。
+色の後の行に残る `;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）も、
+書かれたまま残します。
+mermaid.js はそれを色と合わせて実体の符号として読むので、
+`#ABC;` の文字は色の桁ではなく実体の名前だからです。
 [色](#色)が、色でないテキストは書かれたまま残すと定めています。
-空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
-その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
-続けば、色を書かれたまま残します。
-スタイルのテキストが色の後ろに残す U+2028 か U+2029 が、
-後ろにスタイルのテキストが続くとき、
-色をその文字が接する語にするからです（[属性の空白](#属性の空白)を参照）。
-U+00A0、U+2028、U+2029 が、
-スタイルのテキストを終える `;` から色を離すとき（`classDef c` と `%% c`
-の行の後の `fill:#ABC`、その文字、`;`）は、色を書かれたまま印字します。
+コメント領域の前の色は、領域の後ろにスタイルのテキストの何が続くかで決まります。
+詳しくは [属性の空白](#属性の空白)を参照してください。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
@@ -3760,7 +3780,7 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts]
 [test: a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts]
 [test: a tab before a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: U+2028 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: U+2028 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]
@@ -3772,26 +3792,26 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: two no-break spaces after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: U+3000 after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: two tabs after a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: a no-break space before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+3000 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: a no-break space before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+3000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a color that a line break separates from a semicolon on a line of its own is printed in lower case in a style]
 [test: a vertical tab before a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a form feed before a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: U+1680 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2000 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2001 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2002 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2003 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2004 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2005 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2006 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2007 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2008 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2009 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+200A before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+202F before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+205F before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: U+1680 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2001 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2002 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2003 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2004 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2005 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2006 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2007 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2008 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2009 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+200A before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+202F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+205F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a vertical tab after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a form feed after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a no-break space after a comma in a class definition that whitespace and a line break join is printed as one space]

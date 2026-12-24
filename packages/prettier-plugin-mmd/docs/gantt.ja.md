@@ -1245,15 +1245,15 @@ gantt
 ### キーワードの大文字小文字
 
 キーワード `axisFormat`、`dateFormat`、`excludes`、`section`、`tickInterval`、
-`title`、`weekday`、`weekend` は、
-mermaid.js の文書の例が使う大文字小文字で印字します。
+`title`、`todayMarker`、`weekday`、`weekend`、`click`、`call`、`href`、
+`accTitle`、`accDescr` は、mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどの大文字小文字でも読み、Db は同じです。
-それ以外のキーワード（`TodayMarker`、`Includes`、`INCLUSIVEENDDATES`、
-アクセシビリティのキーワード）は、書かれた大文字小文字を保ちます。
+例が書かない `includes` と `inclusiveEndDates` は、文法の綴りで印字します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 
 [fixture: keyword-case/keywords-one-form]
-[fixture: keyword-case/click-keywords-kept]
+[fixture: keyword-case/click-keywords-one-form]
 
 ヘッダーの `gantt` は小文字だけが検出され、タスクのタグは `active`、`done`、
 `crit`、`milestone`、`vert` の大文字小文字のとおりに読まれるので、
@@ -1294,17 +1294,17 @@ gantt
   dateFormat YYYY
   axisFormat %m
   tickInterval 1week
-  TodayMarker off
+  todayMarker off
   title T
   section S
     excludes weekends
-    Includes monday
-    INCLUSIVEENDDATES
+    includes monday
+    inclusiveEndDates
     weekday monday
     weekend friday
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### click 文

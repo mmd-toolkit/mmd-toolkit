@@ -232,9 +232,11 @@ xychart
 
 ### Header and orientation
 
-The header is printed as written: `xychart` or `xychart-beta`, in the case
-written. mermaid.js reads them as the same diagram type, but some versions that
-count detect `xychart-beta` only, so the spelling stays (see
+The header is printed `xychart` or `xychart-beta`, as written. mermaid.js reads
+them as the same diagram type, but some versions that count detect
+`xychart-beta` only, so the name stays. `xychart-beta` in another case is
+printed in lower case: every version that counts that reads it reads it the
+same, and some reject the other case (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A header after the first stands on a line of its own, and none is dropped: a
@@ -1110,12 +1112,12 @@ The keywords `title`, `x-axis`, `y-axis`, `line`, and `bar` are printed in the
 case that the examples in the documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 mermaid.js reads them in any case (`Title` and `LINE` start statements), and the
-Db is the same. `accTitle` and `accDescr` are printed in the case written, which
-the examples do not use. The Db holds the kind of a plot, `line` or `bar`, in
-lower case whatever the case written.
+Db is the same. `accTitle` and `accDescr` are printed in this case too. The Db
+holds the kind of a plot, `line` or `bar`, in lower case whatever the case
+written.
 
 [fixture: keyword-case/statement-keywords-one-form] [fixture:
-keyword-case/accessibility-keywords-kept] [fixture:
+keyword-case/accessibility-keywords-one-form] [fixture:
 keyword-case/header-spelling-kept]
 
 Input
