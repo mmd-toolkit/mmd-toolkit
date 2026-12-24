@@ -4,8 +4,9 @@
 
 Drop the spaces and tabs at the end of the lines of text of an `accDescr { … }`
 block in every diagram type that has one except `eventmodeling`: `accDescr {`,
-`a` and two spaces, `b`, and `}` become `accDescr {`, `a`, `b`, and `}`. Until
-now the formatter kept the whole text of the block as written apart from its
+`a` and two spaces, `b`, and `}` become `accDescr {`, `a`, `b`, and `}`. A run
+of them before a directive that ends such a line becomes one space. Until now
+the formatter kept the whole text of the block as written apart from its
 indentation (documented for `timeline` since 0.2.0 and for the other types since
 0.3.0), so a formatted file still ended lines with spaces that Prettier removes
 in every other text, although the description that mermaid.js draws is the same

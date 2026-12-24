@@ -52,6 +52,7 @@ import {
   findFirstIndex,
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTriviaBetween,
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
@@ -348,8 +349,6 @@ export interface BlockRules<Statement extends Positioned> {
   readonly keepsInlineDirectivesWithPrevious?: boolean
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
-  /** Whether EOF is inside a diagram-specific value that must gain no LF. */
-  readonly endsInsideValue?: () => boolean
   /**
    * The indentation that a statement stands deeper than the block, for a
    * diagram type whose tree keeps statements of different levels in one flat
@@ -502,8 +501,6 @@ export interface PrintedBlock {
   readonly headerTrailing: ItemRun | null
   /** An exact terminal gap, including its final newline, when protected. */
   readonly writtenEnd?: Doc
-  /** Whether EOF belongs to a value, so no final newline is added. */
-  readonly endsInsideValue?: boolean
   /**
    * Whether the first line continues the line that opens the block (see
    * `KeptLines`).
@@ -512,6 +509,8 @@ export interface PrintedBlock {
   readonly lines: readonly Line[]
   /** Items on the line that closes the block, before what closes it. */
   readonly endLeading: ItemRun | null
+  /** Whether `endLeading` holds directives and nothing else. */
+  readonly endLeadingDirectivesOnly: boolean
   /**
    * The indentation that `endLeading`, a line of only directives, keeps (see
    * `BlockRules.keepsDirectiveLinesUnindented`), or undefined.
@@ -542,6 +541,13 @@ export interface PrintedBlock {
    * line after it; empty without one.
    */
   readonly endExtraIndentation: string
+  /**
+   * The position in `lines` of the first line that follows a description
+   * block that no `}` closes: such a block runs to the end of the text, so
+   * those lines, and `endLeading`, are lines of it (docs/compatibility.md, A
+   * line that a directive that is not closed joins). Absent without one.
+   */
+  readonly openBlockFrom?: number
 }
 
 /** Statements that stay on one line, with what lies between them. */
@@ -1797,21 +1803,22 @@ export function printBlock<Statement extends Positioned>(
     }),
     statements.length,
   )
+  const openBlockFrom =
+    lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
+      ? lines.length
+      : undefined
   addItemLines(gap, statements.length, false)
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
-  const endsInsideValue = rules.endsInsideValue?.() ?? false
   return {
     headerTrailing,
-    endsInsideValue,
     ...(keepsEnd
       ? {
           writtenEnd: [
             printKeptGap(offset, keptEnd),
             !bounds.isTopLevel ||
             source.text.endsWith("\n") ||
-            findOpenString(source) !== null ||
-            endsInsideValue
+            findOpenString(source) !== null
               ? ""
               : builders.literalline,
           ],
@@ -1823,8 +1830,7 @@ export function printBlock<Statement extends Positioned>(
               triviaEnd,
               !bounds.isTopLevel ||
               source.text.endsWith("\n") ||
-              findOpenString(source) !== null ||
-              endsInsideValue
+              findOpenString(source) !== null
                 ? ""
                 : builders.literalline,
             ],
@@ -1832,6 +1838,12 @@ export function printBlock<Statement extends Positioned>(
     continuesOpeningLine,
     lines,
     endLeading: gap.leading,
+    endLeadingDirectivesOnly:
+      gap.leading !== null &&
+      gap.leading.printsOnlyAbsentItems &&
+      findTriviaBetween(source, ...gap.leading.range).some(
+        (item) => item.type === "Directive",
+      ),
     endLeadingIndentation:
       rules.oneCharacterIndentation !== undefined &&
       gap.leadingPercentBraceGaps !== null
@@ -1856,7 +1868,19 @@ export function printBlock<Statement extends Positioned>(
     keepsBlankBeforeClosing,
     closingJoin,
     endExtraIndentation: extra,
+    ...(openBlockFrom === undefined ? {} : { openBlockFrom }),
   }
+}
+
+/** Whether a statement is a description block that no `}` closes. */
+function isOpenDescriptionBlock(statement: Positioned): boolean {
+  return (
+    "type" in statement &&
+    typeof statement.type === "string" &&
+    statement.type.endsWith("AccDescrBlockStatement") &&
+    "closed" in statement &&
+    statement.closed === false
+  )
 }
 
 /**
@@ -1892,41 +1916,52 @@ export function printDiagramBlock(
   bodyDepth: 0 | 1 = 1,
 ): Doc {
   const indentation = indentationOf(options, bodyDepth)
-  const lines =
-    block.endLeading === null
-      ? block.lines
-      : [
-          ...block.lines,
-          {
-            doc: block.endLeading.doc,
-            blankBefore: block.lines.length > 0 && block.endBlank,
-            endsWithWhitespace: block.endLeading.endsWithWhitespace,
-            ...(block.endLeadingIndentation === undefined
-              ? block.endExtraIndentation === ""
-                ? {}
-                : { extraIndentation: block.endExtraIndentation }
-              : { writtenIndentation: block.endLeadingIndentation }),
-          },
-        ]
-  const last = lines.at(-1) ?? header
+  const lines = linesWithEndLeading(block)
+  const { openBlockFrom } = block
+  const placed =
+    openBlockFrom === undefined
+      ? lines
+      : lines.map((line, index) =>
+          index < openBlockFrom || line.writtenIndentation !== undefined
+            ? line
+            : { ...line, extraIndentation: indentationOf(options, 1) },
+        )
+  const last = placed.at(-1) ?? header
   const endOfText =
     block.writtenEnd ??
-    (findOpenString(source) !== null || block.endsInsideValue
-      ? ""
-      : breakAfter(last, ""))
-  if (lines.length === 0) return [header.doc, endOfText]
+    (findOpenString(source) !== null ? "" : breakAfter(last, ""))
+  if (placed.length === 0) return [header.doc, endOfText]
   const headerBreak = block.continuesOpeningLine
     ? ""
-    : lineBreakBetween(header, lines[0], indentation)
-  const body = [headerBreak, joinLines(lines, indentation)]
+    : lineBreakBetween(header, placed[0], indentation)
+  const body = [headerBreak, joinLines(placed, indentation)]
   return [header.doc, bodyDepth === 0 ? body : indent(body), endOfText]
+}
+
+/** The lines of a block, with the items before what closes it as a line. */
+function linesWithEndLeading(block: PrintedBlock): readonly Line[] {
+  if (block.endLeading === null) return block.lines
+  return [
+    ...block.lines,
+    {
+      doc: block.endLeading.doc,
+      blankBefore: block.lines.length > 0 && block.endBlank,
+      endsWithWhitespace: block.endLeading.endsWithWhitespace,
+      ...(block.endLeadingIndentation === undefined
+        ? block.endExtraIndentation === ""
+          ? {}
+          : { extraIndentation: block.endExtraIndentation }
+        : { writtenIndentation: block.endLeadingIndentation }),
+    },
+  ]
 }
 
 /**
  * Prints a block that something closes, such as `end`: its opening line,
  * its statements one level deeper than the line, and `closing` on a line of
- * its own at the level of the opening line, after the items that stand
- * before it on its line. Empty lines before `closing` are dropped, except the
+ * its own at the level of the opening line. Directives that stand before
+ * `closing` on its line are a line of the block; other items there stay
+ * before it. Empty lines before `closing` are dropped, except the
  * one that `PrintedBlock.keepsBlankBeforeClosing` keeps.
  */
 export function printClosedBlock(
@@ -1937,8 +1972,15 @@ export function printClosedBlock(
   options: ParserOptions<MermaidAst>,
 ): Doc {
   const bodyIndentation = indentationOf(options, depth + 1)
-  const last = block.lines.at(-1) ?? header
-  const [first] = block.lines
+  // A closing that stays on the last line, or that follows a text kept as
+  // written, keeps the items before it.
+  const movesEndLeading =
+    block.endLeadingDirectivesOnly &&
+    block.closingJoin === null &&
+    block.writtenEnd === undefined
+  const lines = movesEndLeading ? linesWithEndLeading(block) : block.lines
+  const last = lines.at(-1) ?? header
+  const [first] = lines
   const body =
     first === undefined
       ? ""
@@ -1946,7 +1988,7 @@ export function printClosedBlock(
           block.continuesOpeningLine
             ? ""
             : lineBreakBetween(header, first, bodyIndentation),
-          joinLines(block.lines, bodyIndentation),
+          joinLines(lines, bodyIndentation),
         ])
   return [
     header.doc,
@@ -1961,7 +2003,7 @@ export function printClosedBlock(
             )
           : breakAfter(last, indentationOf(options, depth))))
       : [block.writtenEnd, indentationOf(options, depth)],
-    withLeading(block.endLeading, closing),
+    movesEndLeading ? closing : withLeading(block.endLeading, closing),
   ]
 }
 

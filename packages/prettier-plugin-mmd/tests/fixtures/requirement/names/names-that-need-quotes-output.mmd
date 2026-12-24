@@ -3,6 +3,8 @@ requirementDiagram
   }
   element "high" {
   }
-  "a-b" - satisfies -> "my req"
+  "a-b" - satisfies -> "element.x"
+  "a:b" <- traces - "a "
   "Id" - refines -> 1st
+  "a	b" - satisfies -> "a%%b"
   style "x-y" fill: red

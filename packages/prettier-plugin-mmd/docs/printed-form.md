@@ -1277,6 +1277,9 @@ are:
 - the limited ASCII space margin changes to eventmodeling block bodies, and the
   line break after the closing `}` of a data block, defined in
   [Data blocks](./eventmodeling.md#data-blocks);
+- the short spellings of the entity types of eventmodeling and its frame numbers
+  with two digits, defined in
+  [Authored spellings](./eventmodeling.md#authored-spellings);
 - the margin changes to eligible state note paragraphs, defined in
   [Notes](./state.md#notes);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
