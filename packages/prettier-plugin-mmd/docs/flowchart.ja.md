@@ -3982,6 +3982,12 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: multi-line-values/accdescr-block-comment-only-several-comments]
 [fixture: multi-line-values/accdescr-block-comment-only-in-subgraph]
 
+閉じていないブロックは文章の末尾まで続くので、
+テキストの後のコメントの行やディレクティブの行もブロックの行で、
+`{` のある行より 1 段深く置きます。
+
+[fixture: multi-line-values/accdescr-block-unclosed-comment-and-directive-lines]
+
 入力
 ([multi-line-values/string-kept-input.mmd](../tests/fixtures/flowchart/multi-line-values/string-kept-input.mmd)):
 

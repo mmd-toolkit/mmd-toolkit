@@ -2591,12 +2591,15 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-zero-width]
 
-未閉鎖ブロックの内容と EOF の末尾は原文どおり保ち、括弧や改行を足しません。
-未閉鎖の説明ブロックは、`}` を足すと、
-どちらの配置でもアクセシブルなテキストが変わるため、未閉鎖の形を保ちます。
+未閉鎖の説明ブロックの行は、閉じたブロックと同じく、開始行より 1 段深く置き、
+その後は[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+そこに書かれた空白、タブ、空行を落として、改行 1 つで文章を終えます。
+どちらの配置でも `}` は足しません。
+mermaid.js は閉じていないブロックのアクセシビリティの説明を描かず、
+閉じたブロックの説明は描くためです。
 flowchart と異なり、コメントに見える説明行も値であり、
 字下げは同じブロックの文脈の規則に従います。
-トップレベルの閉じた説明ブロックでは、コメントに見えるテキスト行も、
+トップレベルの説明ブロックでは、コメントに見えるテキスト行も、
 開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロック内の各行をその深さに置くためです。
@@ -2613,7 +2616,9 @@ Prettier がブロック内の各行をその深さに置くためです。
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
-[fixture: accessibility/accessibility-open-eof]
+[fixture: accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty]
 
 入力（エスケープ表記）:
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`。
@@ -3161,7 +3166,9 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続く値、およびサイズ保護された末尾は保ちます。
+未閉鎖の説明ブロックの中で終わるテキストも同じです
+([Accessibility](#accessibility) を参照)。
+ほかの EOF まで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 null の style に必要な空白は改行の前に保ち、
 コメントの文字は [Comments](#comments) に従います。

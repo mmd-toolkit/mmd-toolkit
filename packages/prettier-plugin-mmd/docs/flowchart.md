@@ -3786,6 +3786,12 @@ the closing line at the level of the line that opens a block.
 [fixture: multi-line-values/accdescr-block-comment-only-several-comments]
 [fixture: multi-line-values/accdescr-block-comment-only-in-subgraph]
 
+A block that is not closed runs to the end of the text, so a comment line or a
+line of a directive after its text is one of its lines, and stands one level
+deeper than the line that holds the `{` too.
+
+[fixture: multi-line-values/accdescr-block-unclosed-comment-and-directive-lines]
+
 Input
 ([multi-line-values/string-kept-input.mmd](../tests/fixtures/flowchart/multi-line-values/string-kept-input.mmd)):
 

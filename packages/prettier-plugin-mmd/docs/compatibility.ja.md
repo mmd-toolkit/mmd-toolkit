@@ -17816,15 +17816,16 @@ Prettier がブロック内の各行をその深さに置くためです。
 その行に乗るものは書かれたまま残します。
 その行の `}` の後に別の文が続くときは、
 開く行より後の行をすべて書かれたまま残します。
-ディレクティブが `}` を取り込むときは、ディレクティブの行を文の段に印字し、
-agentflow はブロックを書かれたまま残します。
+ディレクティブが `}` を取り込むときは、ブロックは閉じず、
+文章の末尾まで続くので、ディレクティブの行もブロックの行です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、文より 1 段深く置きます。
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: xychart/directives/compat-unclosed-directive-takes-the-closer]

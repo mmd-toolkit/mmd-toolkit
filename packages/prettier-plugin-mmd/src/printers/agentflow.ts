@@ -27,7 +27,7 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab } from "./gap.ts"
-import { expectToken, walk } from "./layout.ts"
+import { expectToken } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -244,16 +244,6 @@ function agentflowBlockRules(
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).
     dropsSeparatorsBeforeComments: agentflowDropsSeparatorsBeforeComments,
-    // Adding LF to an unclosed description would add value text, unlike
-    // flowchart's closed-only blocks (docs/agentflow.md, Final newline).
-    endsInsideValue: () => {
-      let open = false
-      walk(source.root.body, (node) => {
-        if (node.type === "AgentflowAccDescrBlockStatement" && !node.closed)
-          open = true
-      })
-      return open
-    },
     keepsDirectiveLinesUnindented: false,
     rejectsLineRightAfter: holdsErasedClick,
     removedBeforeLines: isEmptyDescriptionBlock,

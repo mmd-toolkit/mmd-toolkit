@@ -2416,15 +2416,18 @@ The same empty-block and closer rules apply with the minimum body step at
 
 [fixture: accessibility/block-zero-width]
 
-Keep unclosed block contents and EOF ending as written, without adding a brace
-or newline. An unclosed description block stays open because adding `}` changes
-the accessible text, with either layout. Unlike flowchart, comment-looking
-description lines are real values; their indentation follows the same
-block-context rule. In a closed top-level description block,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these text lines
-one level deeper than the line that opens it, as Prettier prints the lines
-inside a block. Closed empty descriptions stay separate statements where the
-grammar places them; Name/click placements stay IgnoredText, and style
+The lines of an unclosed description block stand one level deeper than the line
+that opens it, as in a closed block, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) ends the text with
+one line break after them, without the spaces, tabs, and empty lines written
+there. No `}` is added, with either layout: mermaid.js draws no accessibility
+description for a block that is not closed, and draws one for the closed block.
+Unlike flowchart, comment-looking description lines are real values; their
+indentation follows the same block-context rule. In a top-level description
+block, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts these
+text lines one level deeper than the line that opens it, as Prettier prints the
+lines inside a block. Closed empty descriptions stay separate statements where
+the grammar places them; Name/click placements stay IgnoredText, and style
 statements with a final empty style stay with following empty description blocks
 under Kept lines. An erased empty string, empty markdown string or empty call
 where a statement starts is not a statement: it is rejected as
@@ -2438,7 +2441,9 @@ accessibility/accessibility-comment-looking-line-indent-alternative] [fixture:
 accessibility/accessibility-comment-is-value] [fixture:
 accessibility/accessibility-empty-block] [fixture:
 accessibility/accessibility-lines] [fixture:
-accessibility/accessibility-open-eof]
+accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty]
 
 Input (escaped):
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`.
@@ -2952,12 +2957,14 @@ agentflow-beta TB
 
 Reuse [Blank lines](./flowchart.md#blank-lines) and
 [Directives](./flowchart.md#directives): ordinary accepted files, including
-header-only input, end with one configured newline. Preserve EOF-reaching value
-endings and size-retained endings, since adding a value character or crossing
-the size branch changes the reading. Whitespace required for an empty style
-stays before the newline; comment text follows [Comments](#comments). At EOF,
-`style A` with two trailing spaces stays, since every version of mermaid.js that
-counts rejects `style A` without them (see
+header-only input, end with one configured newline, and so does a text that ends
+inside an unclosed description block (see [Accessibility](#accessibility)).
+Preserve other EOF-reaching value endings and size-retained endings, since
+adding a value character or crossing the size branch changes the reading.
+Whitespace required for an empty style stays before the newline; comment text
+follows [Comments](#comments). At EOF, `style A` with two trailing spaces stays,
+since every version of mermaid.js that counts rejects `style A` without them
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 One line break ends the text after a directive that is not closed too, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, also where

@@ -323,8 +323,6 @@ export interface BlockRules<Statement extends Positioned> {
   readonly keepsInlineDirectivesWithPrevious?: boolean
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
-  /** Whether EOF is inside a diagram-specific value that must gain no LF. */
-  readonly endsInsideValue?: () => boolean
   /**
    * The indentation that a statement stands deeper than the block, for a
    * diagram type whose tree keeps statements of different levels in one flat
@@ -477,8 +475,6 @@ export interface PrintedBlock {
   readonly headerTrailing: ItemRun | null
   /** An exact terminal gap, including its final newline, when protected. */
   readonly writtenEnd?: Doc
-  /** Whether EOF belongs to a value, so no final newline is added. */
-  readonly endsInsideValue?: boolean
   /**
    * Whether the first line continues the line that opens the block (see
    * `KeptLines`).
@@ -517,6 +513,13 @@ export interface PrintedBlock {
    * line after it; empty without one.
    */
   readonly endExtraIndentation: string
+  /**
+   * The position in `lines` of the first line that follows a description
+   * block that no `}` closes: such a block runs to the end of the text, so
+   * those lines, and `endLeading`, are lines of it (docs/compatibility.md, A
+   * line that a directive that is not closed joins). Absent without one.
+   */
+  readonly openBlockFrom?: number
 }
 
 /** Statements that stay on one line, with what lies between them. */
@@ -1690,21 +1693,22 @@ export function printBlock<Statement extends Positioned>(
     }),
     statements.length,
   )
+  const openBlockFrom =
+    lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
+      ? lines.length
+      : undefined
   addItemLines(gap, statements.length, false)
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
-  const endsInsideValue = rules.endsInsideValue?.() ?? false
   return {
     headerTrailing,
-    endsInsideValue,
     ...(keepsEnd
       ? {
           writtenEnd: [
             printKeptGap(offset, keptEnd),
             !bounds.isTopLevel ||
             source.text.endsWith("\n") ||
-            findOpenString(source) !== null ||
-            endsInsideValue
+            findOpenString(source) !== null
               ? ""
               : builders.literalline,
           ],
@@ -1716,8 +1720,7 @@ export function printBlock<Statement extends Positioned>(
               triviaEnd,
               !bounds.isTopLevel ||
               source.text.endsWith("\n") ||
-              findOpenString(source) !== null ||
-              endsInsideValue
+              findOpenString(source) !== null
                 ? ""
                 : builders.literalline,
             ],
@@ -1749,7 +1752,19 @@ export function printBlock<Statement extends Positioned>(
     keepsBlankBeforeClosing,
     closingJoin,
     endExtraIndentation: extra,
+    ...(openBlockFrom === undefined ? {} : { openBlockFrom }),
   }
+}
+
+/** Whether a statement is a description block that no `}` closes. */
+function isOpenDescriptionBlock(statement: Positioned): boolean {
+  return (
+    "type" in statement &&
+    typeof statement.type === "string" &&
+    statement.type.endsWith("AccDescrBlockStatement") &&
+    "closed" in statement &&
+    statement.closed === false
+  )
 }
 
 /**
@@ -1801,17 +1816,24 @@ export function printDiagramBlock(
               : { writtenIndentation: block.endLeadingIndentation }),
           },
         ]
-  const last = lines.at(-1) ?? header
+  const { openBlockFrom } = block
+  const placed =
+    openBlockFrom === undefined
+      ? lines
+      : lines.map((line, index) =>
+          index < openBlockFrom || line.writtenIndentation !== undefined
+            ? line
+            : { ...line, extraIndentation: indentationOf(options, 1) },
+        )
+  const last = placed.at(-1) ?? header
   const endOfText =
     block.writtenEnd ??
-    (findOpenString(source) !== null || block.endsInsideValue
-      ? ""
-      : breakAfter(last, ""))
-  if (lines.length === 0) return [header.doc, endOfText]
+    (findOpenString(source) !== null ? "" : breakAfter(last, ""))
+  if (placed.length === 0) return [header.doc, endOfText]
   const headerBreak = block.continuesOpeningLine
     ? ""
-    : lineBreakBetween(header, lines[0], indentation)
-  const body = [headerBreak, joinLines(lines, indentation)]
+    : lineBreakBetween(header, placed[0], indentation)
+  const body = [headerBreak, joinLines(placed, indentation)]
   return [header.doc, bodyDepth === 0 ? body : indent(body), endOfText]
 }
 

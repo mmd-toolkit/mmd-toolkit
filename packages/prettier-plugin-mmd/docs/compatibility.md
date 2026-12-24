@@ -17846,9 +17846,10 @@ than the statement, as Prettier prints the lines inside a block; what goes on
 that line stays as written. Where another statement follows the `}` on that
 line, every line of the block after the opening line is kept as written. There
 too, the whitespace that the directive takes after a word argument at the end of
-a line is left out. Where the directive takes the `}`, it prints the line of the
-directive at the level of the statement, and agentflow keeps the block as
-written.
+a line is left out. Where the directive takes the `}`, the block is not closed
+and runs to the end of the text, so the line of the directive is one of its
+lines, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one
+level deeper than the statement.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
@@ -17857,7 +17858,7 @@ er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture:
 flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer] [fixture:
 xychart/directives/compat-unclosed-directive-takes-the-closer]
