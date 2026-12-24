@@ -33,6 +33,7 @@ import type {
   DiagramBody,
   Root,
   EventmodelingDataBlock,
+  Frontmatter,
   MindmapNode,
   Range,
   TreeviewBranchPrefix,
@@ -162,10 +163,23 @@ function withLineFeeds(text: string): string {
 }
 
 /**
+ * The body of the frontmatter of `text` without the indent of its `---` lines,
+ * as mermaid.js reads it (packages/spec/docs/common.md, Frontmatter).
+ */
+function frontmatterBodyAsRead(text: string, frontmatter: Frontmatter): string {
+  const indent = text.slice(0, frontmatter.range[0])
+  return withLineFeeds(frontmatter.value)
+    .split("\n")
+    .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
+    .join("\n")
+}
+
+/**
  * How the frontmatter changed from `before` to `after`, or null when its body
- * is as written or as Prettier's YAML formatter prints it with the chosen
- * options and at least one indentation character per level, which is what
- * the printer does where that is safe (docs/compatibility.md, Frontmatter).
+ * is as written, with or without the indent of its `---` lines, or as
+ * Prettier's YAML formatter prints it with the chosen options and at least one
+ * indentation character per level, which is what the printer does where that is
+ * safe (docs/compatibility.md, Frontmatter).
  * Prettier keeps the value of the YAML, so the values mermaid.js derives
  * from it stay.
  */
@@ -180,17 +194,19 @@ export async function describeFrontmatterChange(
   if (written === null || printed === null) {
     return written === printed ? null : "the frontmatter appears or goes"
   }
-  if (withLineFeeds(written.value) === withLineFeeds(printed.value)) {
+  const read = frontmatterBodyAsRead(before, written)
+  const printedBody = withLineFeeds(printed.value)
+  if (printedBody === withLineFeeds(written.value) || printedBody === read) {
     return null
   }
-  const formatted = await prettier.format(written.value, {
+  const formatted = await prettier.format(read, {
     ...options,
     parser: "yaml",
     tabWidth: significantIndentationWidth(options.tabWidth ?? 2),
     endOfLine: "lf",
   })
   const body = formatted.endsWith("\n") ? formatted.slice(0, -1) : formatted
-  return body === withLineFeeds(printed.value)
+  return body === printedBody
     ? null
     : "the frontmatter is neither as written nor formatted as YAML"
 }

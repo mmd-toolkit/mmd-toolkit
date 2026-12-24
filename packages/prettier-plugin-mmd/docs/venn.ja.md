@@ -1664,7 +1664,7 @@ Prettier が YAML を印字する形にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
 ヘッダー前のコメントとディレクティブ、title の上書きの役割を保ちます。
-不正、字下げつき、HTML に影響するもの、区切りが変わる YAML は保ちます。
+不正、HTML に影響するもの、区切りが変わる YAML は保ちます。
 効果のないアクセシビリティのメタデータも残します。
 
 [corpus fixture: venn/frontmatter-invalid]
@@ -1677,7 +1677,7 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 [fixture: venn/frontmatter-yaml/frontmatter-delimiter-hazard]
 [fixture: venn/frontmatter-yaml/frontmatter-html-kept]
 [fixture: venn/frontmatter-yaml/frontmatter-html-requote-unsafe-control]
-[fixture: venn/frontmatter-yaml/frontmatter-indented-kept]
+[fixture: venn/frontmatter-yaml/frontmatter-indented]
 [fixture: venn/frontmatter-yaml/frontmatter-invalid-kept]
 [fixture: venn/frontmatter-yaml/frontmatter-title-override]
 [fixture: venn/frontmatter-yaml/frontmatter-yaml-control]

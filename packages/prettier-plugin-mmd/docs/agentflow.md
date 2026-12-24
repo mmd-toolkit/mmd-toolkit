@@ -2984,11 +2984,11 @@ hazardous text must retain its reading (see
 without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Retain
-malformed YAML, indented delimiters, HTML-tag starts and formatted delimiter
-hazards. YAML uses the shared significantIndentationWidth minimum of one even at
-tabWidth zero, as do Agentflow bodies. Frontmatter title/config is separate from
-accessibility and opaque metadata. Use the specified body-only HTML reading
-across frontmatter; do not requote body text to imitate raw preprocessing.
+malformed YAML, HTML-tag starts and formatted delimiter hazards. YAML uses the
+shared significantIndentationWidth minimum of one even at tabWidth zero, as do
+Agentflow bodies. Frontmatter title/config is separate from accessibility and
+opaque metadata. Use the specified body-only HTML reading across frontmatter; do
+not requote body text to imitate raw preprocessing.
 
 [fixture: frontmatter-yaml/frontmatter-delimiter-guard] [fixture:
 frontmatter-yaml/frontmatter-delimiter-padding] [fixture:

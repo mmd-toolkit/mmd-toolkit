@@ -2104,14 +2104,13 @@ data D {
 ### Frontmatter yaml
 
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
-YAML, indented fences, HTML quote hazards and bodies that would create a fence
-stay written under the existing guards. The `---` lines are printed without the
-spaces and tabs at their ends, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
-line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
-uses a positive minimum indentation even at width zero, for the reason that
-[Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
-present, retain the prefix through the header, laid out as
+YAML, HTML quote hazards and bodies that would create a fence stay written under
+the existing guards. The `---` lines are printed without the spaces and tabs at
+their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the end of a line and as Prettier prints the front matter of Markdown and CSS.
+YAML nesting uses a positive minimum indentation even at width zero, for the
+reason that [Frontmatter](./compatibility.md#frontmatter) gives. If
+textBeforeHeader is present, retain the prefix through the header, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives: promoting native YAML or DIRECTIVE into real frontmatter/configuration
 can change acceptance.
@@ -2128,7 +2127,7 @@ can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
-[fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
+[fixture: eventmodeling/frontmatter-yaml/indented-fences]
 
 Input (escaped):
 `"---\ntitle: 'YamlTitle'\nconfig: {eventmodeling: {padding: 12}}\n---\neventmodeling tf 01 evt Alpha"`.

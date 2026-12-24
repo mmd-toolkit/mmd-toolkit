@@ -3639,14 +3639,12 @@ Prettier が整形するどのファイルの YAML も同じです。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な YAML、字下げした囲みの区切り、HTML の危険、
-整形で囲みの区切りを作る本文は書かれたまま保ちます。
+不正な YAML、HTML の危険、整形で囲みの区切りを作る本文は書かれたまま保ちます。
 [フロントマター](./compatibility.ja.md#フロントマター)は、
 HTML の危険の理由（mermaid.js は HTML タグの中の `="..."` を、
 YAML を読む前に書き換えます）と、
 囲みの区切りを作る本文の理由（`%YAML 1.2` の後の `--- !!map` は、受理され、
 分けると拒否されます）を述べます。
-字下げした囲みの区切りは、書かれたまま保ちます。
 YAML は幅 0 でも共有の正の最小字下げを使います。
 YAML は字下げでブロックスカラーと入れ子の値を表すので、幅 0 では、
 ブロックスカラーは拒否され、
@@ -3670,7 +3668,7 @@ YAML は字下げでブロックスカラーと入れ子の値を表すので、
 
 [fixture: wardley/frontmatter-yaml/prefix-secondscan]
 
-[fixture: wardley/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: wardley/frontmatter-yaml/frontmatter-indented]
 
 [fixture: wardley/frontmatter-yaml/frontmatter-scalar-minimum]
 

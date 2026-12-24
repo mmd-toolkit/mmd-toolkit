@@ -823,10 +823,10 @@ info showInfo
 ### Frontmatter yaml
 
 Reuse [guarded YAML formatting](./compatibility.md#frontmatter) for real
-frontmatter only: format safe bodies, and preserve malformed,
-indented-delimiter, HTML-hazard and delimiter-producing bodies. Equivalent YAML
-quoting can otherwise become invalid after Mermaid's HTML conversion. The `---`
-lines are printed without the spaces and tabs at their ends, as
+frontmatter only: format safe bodies, and preserve malformed, HTML-hazard and
+delimiter-producing bodies. Equivalent YAML quoting can otherwise become invalid
+after Mermaid's HTML conversion. The `---` lines are printed without the spaces
+and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. YAML retains
 the shared positive minimum at width zero. Check embedded configuration/title
@@ -836,7 +836,7 @@ separately from the empty info Db; hidden YAML is never sent to this formatter.
 
 [fixture: info/frontmatter-yaml/frontmatter-delimiter-padding]
 
-[fixture: info/frontmatter-yaml/frontmatter-indent-kept]
+[fixture: info/frontmatter-yaml/frontmatter-indent]
 
 [fixture: info/frontmatter-yaml/frontmatter-html-kept]
 

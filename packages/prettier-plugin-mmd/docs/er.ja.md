@@ -3128,16 +3128,15 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 [fixture: frontmatter-yaml/config-formatted]
 [fixture: frontmatter-yaml/closing-delimiter-whitespace]
 
-Prettier が読めない YAML、字下げされた `---` の行、
-整形後の YAML の行が `---` の行になる場合、および、`<` の後に文字、数字、
-`_` が続く YAML は、書かれたまま残します。
+Prettier が読めない YAML、整形後の YAML の行が `---` の行になる場合、および、
+`<` の後に文字、数字、`_` が続く YAML は、書かれたまま残します。
 二重引用符を一重引用符に変えた形は、対象にするどの版も拒否するからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: frontmatter-yaml/malformed-kept]
-[fixture: frontmatter-yaml/indented-delimiters-kept]
+[fixture: frontmatter-yaml/indented-delimiters]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/less-than-before-other-formatted]

@@ -1178,11 +1178,11 @@ Send only safe real frontmatter to the existing YAML formatter. The `---` lines
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented, HTML-hazard or delimiter-producing YAML as written; with
-`title: <a` in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the
-accessibility line is printed as written. YAML uses the shared positive
-indentation minimum even at tabWidth zero. If retained preheader hidden text
-exists, keep the prefix, laid out as
+malformed, HTML-hazard or delimiter-producing YAML as written; with `title: <a`
+in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the accessibility
+line is printed as written. YAML uses the shared positive indentation minimum
+even at tabWidth zero. If retained preheader hidden text exists, keep the
+prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, comments, bare-line trivia,
 second-scan forms and real/hidden order: removing the leading LF from the prefix
@@ -1203,7 +1203,7 @@ gitgraph/div-frontmatter-cross-title-value] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-minimum] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-invalid] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
-gitgraph/frontmatter-yaml/frontmatter-indented-kept]
+gitgraph/frontmatter-yaml/frontmatter-indented]
 
 Input (escaped):
 `"---\ntitle:   T\nconfig: {gitGraph: {mainBranchName: trunk, mainBranchOrder: 3}}\n---\ngitGraph\ncommit\n"`.
