@@ -9628,6 +9628,16 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A:::c: a\n",
   ],
   [
+    "U+2028 before a colon of a state is a space, and one before a colon in the text after it stays",
+    "stateDiagram-v2\nA\u2028: b\u2028: c\n",
+    "stateDiagram-v2\n  A: b\u2028: c\n",
+  ],
+  [
+    "U+2028 before a word in the text of a state keeps the U+2028 before its colon",
+    "stateDiagram-v2\nA\u2028: b\u2028c\n",
+    "stateDiagram-v2\n  A\u2028: b\u2028c\n",
+  ],
+  [
     "U+2028 before the colon of a state with a word that ends in direction",
     "stateDiagram-v2\nA\u2028: redirection\n",
     "stateDiagram-v2\n  A: redirection\n",

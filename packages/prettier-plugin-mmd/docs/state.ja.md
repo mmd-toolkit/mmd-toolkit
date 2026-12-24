@@ -3028,14 +3028,20 @@ stateDiagram-v2
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
 
-トークン、コメント、ディレクティブの中に U+2028 か U+2029 を含む行は、
-書かれたまま残します。
+トークン、コメント、ディレクティブの中の U+2028 と U+2029 は残します。
+その文字が `:`、`:::`、`[`、`"` の前にあるときは、行のほかの隙間を、
+ほかの行と同じに印字します。
+`A`、U+2028、`: b`、U+2028、`: c` は、`A: b`、U+2028、`: c` と印字します。
+それ以外の所にあるときは、その文字を含む行を書かれたまま残します。
 ただし、その行の別名の 2 つ目の説明は、ほかの行と同じく、
 先頭の空白と行末の空白を除きます（[別名](#別名)を参照）。
 `state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、
 U+2028 の後の空白 2 つを除いて印字します。
 U+2028 とその前の空白 2 つは残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
+
+[test: U+2028 before a colon of a state is a space, and one before a colon in the text after it stays]
+[test: U+2028 before a word in the text of a state keeps the U+2028 before its colon]
 
 [test: a second description of an alias with spaces after a U+2028]
 [test: a second description of an alias with spaces before its text on a U+2028 line]
