@@ -2954,8 +2954,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
 `style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
 
-[test: U+2028 before the string of a state statement with a direction in a composite state stays]
-[test: U+2028 before the colon of a state after a direction line that wins stays]
+[test: U+2028 before the string of a state statement with a direction in a composite state is a space]
+[test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
 [test: U+2028 before the colon of a state that takes a direction line from an earlier one stays]
 [test: U+2028 before the colon of a line of a state after its direction line]
 [test: U+2029 before the colon of a line of a state after its direction line]
