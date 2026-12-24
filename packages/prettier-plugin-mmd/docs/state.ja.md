@@ -127,10 +127,12 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
-最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
+`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` を消し、`}` は単独の行に置きます。
+`state "style:#x" as S { B --> C };` は `;` なしで印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -1618,13 +1620,19 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 内容がある最初の行だけは、Mermaid が取り除く行頭のタブも対象です。
 後続行の余白にタブがある本文は、この段落の規則から外します。
 そのほかのテキストと改行、最後以外の行の末尾の空白は保ちます。
-`useTabs` でも本文には ASCII 空白を使い、
+`useTabs` でも本文の余白には ASCII 空白を使います。
+後続行の余白のタブは本文の一部で、
+折り返すノートでは対象にする版の一部がそのタブを描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+1 行目の余白は、後続行と同じにします。
 `tabWidth: 0` では行頭の空白をなくします。
 本文の段は、ノートの階層と `tabWidth` で決まります。
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four]
-[fixture: notes/prose-use-tabs] [fixture: notes/prose-zero-width]
-[fixture: notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept]
+[fixture: notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs]
+[fixture: notes/prose-zero-width] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/prose-tab-margin-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/later-tab-margin-kept]
 
@@ -2664,9 +2672,14 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。

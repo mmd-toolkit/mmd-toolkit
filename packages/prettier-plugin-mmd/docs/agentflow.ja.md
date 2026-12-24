@@ -1866,6 +1866,11 @@ agentflow-beta TB
 [fixture: kept-lines/line-rule-shift-unsafe]
 [fixture: kept-lines/line-rule-two-passes]
 
+ディレクティブの前の `;` は、flowchart 図と同じに扱います。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+
+[fixture: semicolons/touching-directive-dropped]
+
 `flow` の `end` と `global` の `end` が、そのような行にあり、
 後ろに `;` と空白とコメントとディレクティブしか続かないときは、
 `end` を自分の行に移します。

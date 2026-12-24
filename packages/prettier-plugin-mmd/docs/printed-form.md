@@ -1096,6 +1096,14 @@ and where it does not.
   The label of an element stands in quotes already, so without quotes on the
   rest, whether a text of a call has quotes would depend on how it was written;
   in quotes, every text of a call reads as one kind of thing.
+- In an XY chart, the title of a bar that is one word stands in quotes, as the
+  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
+- In a Venn diagram, a text that names its sets has quotes where the same parts
+  have them in the other statements: `text "A", B "item"[Note]` is
+  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
+  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
+  are the same parts there, and a spelling of their own in this one statement
+  would make a reader look for a difference that is not there.
 - In a Gantt chart and a state diagram, the keywords `includes`,
   `inclusiveEndDates`, `scale`, `width`, and `hide empty description`, which no
   example of the documentation writes, are printed as the grammar spells them,
@@ -1128,14 +1136,6 @@ Until it does, the document of the diagram type says what it prints.
   comma separates nothing, and Prettier leaves it out of the arguments of
   GraphQL, where it means nothing either. A list of commas alone is one comma,
   since the statement needs a list.
-- In an XY chart, the title of a bar that is one word stands in quotes, as the
-  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
-- In a Venn diagram, a text that names its sets has quotes where the same parts
-  have them in the other statements: `text "A", B "item"[Note]` is
-  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
-  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
-  are the same parts there, and a spelling of their own in this one statement
-  would make a reader look for a difference that is not there.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as
