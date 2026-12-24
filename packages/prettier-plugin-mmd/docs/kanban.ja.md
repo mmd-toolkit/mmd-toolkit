@@ -518,9 +518,11 @@ Prettier が JavaScript の `if (a) {\nf();\n}` で、
 [fixture: icons-and-classes/db-decoration-icon-section]
 [fixture: icons-and-classes/gram-decoration-then-child]
 
-飾りのテキストは書かれたまま残します。
-マーカーの大文字小文字（`::ICON(y)`）と、
-最初の後の 2 つめのアイコンやクラスです。
+飾りのテキストは書かれたまま残し、
+最初の後の 2 つめのアイコンやクラスも残します。
+マーカーは小文字で印字します。
+詳しくは、
+[キーワードの大文字小文字](#キーワードの大文字小文字)を参照してください。
 アイコンとクラスの両端の空白とタブは落とし、
 語の間の空白とタブの連なりは空白 1 つにします。
 `::icon( x )` は `::icon(x)`、`::: hot ` は `:::hot`、
@@ -577,12 +579,18 @@ icons-and-classes/word-runs-joined]
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
 語の間の連なりは空白 1 つです。
 空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
-落とすのは空白とタブだけで、`:::` の後の空白と U+00A0 は、
-U+00A0 が `:::` に接する形で印字され、U+00A0 は残ります。
+語の横で落とすのは空白とタブだけです。
+U+00A0 や U+3000 を含む空白文字だけのクラスは、
+数える版がどれも同じ図を描くので、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)のとおり、
+空白 1 つにします。
+`:::` の後の空白と U+00A0 は、`:::` と空白 1 つに印字します。
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: trailing-whitespace/decoration-directives-end]
+[test: kanban: class-of-spaces-and-a-no-break-space]
+[test: kanban: class-of-an-ideographic-space]
 [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
@@ -1095,8 +1103,12 @@ Prettier が行の何かの後のコメントをその行に残すので、
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 `S[x]   %% c` は `S[x] %% c` と印字します。
 
-直前の部分に接するコメントは接したままです。
-`A[y]%% d` は変わりません。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+`A[y]%% d` は `A[y] %% d` になります。
+ディレクティブに接するコメントも、前に空白を 1 つ置きます。
+`A[a] %%{x: 1}%%%% d` は `A[a] %%{x: 1}%% %% d` になります。
 裸の id の後、ラベルの中、クラスの中の `%%` はテキストの文字で（`S %% x`、
 `A[%% y]`、`:::c %% z`）、`#` や 1 つの `%` で始まる行はノードのテキストです。
 印字はこれらに触りません。
@@ -1107,6 +1119,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/inline] [fixture: comments/header-comment-gap]
 [fixture: comments/comment-after-data-gap]
 [fixture: comments/comment-after-icon-gap] [fixture: comments/percent-values]
+[fixture: comments/touching-directive]
+[fixture: comments/touching-directive-after-data]
 [test: kanban: comment-line-ls-taken]
 
 入力
@@ -1124,7 +1138,7 @@ kanban
 ```mmd
 kanban
   S[x] %% c
-    A[y]%% d
+    A[y] %% d
 ```
 
 ### ディレクティブ
@@ -1600,6 +1614,9 @@ mermaid.js は、区切りの後ろのコメント行を、
 [ディレクティブ](#ディレクティブ)と同じくノードの行を始めます。
 印字は、区切りとコメント行とその前のものを書かれたまま残し、ノードの行には、
 役割に応じた字下げから区切りの分を引いて印字します。
+ただし、
+ノードに接するコメントの前には空白を 1
+つ置きます（[コメント](#コメント)を参照）。
 節では、ディレクティブの後ろの空白が収まらなければ縮め、
 `useTabs` では空白がなくなります（`%%{x}%%C`）。
 区切りの行にディレクティブとコメントが続き、ノードが次の行にあるときも、
@@ -1714,14 +1731,18 @@ kanban
 ボードは小文字の `kanban` で検出されます。
 `KANBAN`
 は拒否されます（[整形しない場合](../README.ja.md#整形しない場合)を参照）。
-アイコンのマーカーはどの大文字小文字でも読まれ、
-印字は書かれた大文字小文字を残します（`::ICON(x)`、`::Icon(y)`）。
+`::icon(` は小文字で印字します。
+マインドマップが印字する形で、mermaid.js の文書の例の書き方です。
+詳しくは、
+[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+を参照してください。
 ほかの図種で文になる単語、`title`、`accTitle`、`accDescr`、`style`、`classDef`、
 `columns`、`space`、`end` と、C4 の単語（`C4Container`）は、
 ここでは普通のノードのテキストで、書かれたまま印字します。
 大文字小文字は何も変えません。
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
+[fixture: keyword-case/icon-case-padding-dropped]
 [fixture: keyword-case/lower-case-header]
 [fixture: keyword-case/keywords-ordinary]
 [fixture: keyword-case/lex-c4-c4container-id]
@@ -1744,8 +1765,8 @@ kanban
 kanban
   S
     A
-    ::ICON(x)
-    ::Icon(y)
+    ::icon(x)
+    ::icon(y)
 ```
 
 ### フロントマターの YAML

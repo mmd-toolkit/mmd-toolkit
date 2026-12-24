@@ -295,6 +295,8 @@ cynefin-beta
 矢印は分割せず、部品の間を折り返しません。
 名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+隠れた形の後に続く空白とタブは、
+`chaotic --> %%{!x}%% confusion` のように空白 1 つにします。
 隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
 対象にするどの版も、`chaotic --> %%{!x}%%confusion` のように、
 矢印の後のドメインに隠れた形が接する形を拒否し、
@@ -304,6 +306,7 @@ cynefin-beta
 を参照してください。
 
 [fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 [fixture: arrow-spacing/directive-beside-arrow]
@@ -394,13 +397,15 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 両端の空白の除去やエスケープの復号は値を変え得ます。
-遷移のラベルの中の空白とタブの連なりは、書かれたまま残します。
+遷移のラベルの中の空白とタブの連なりも、空白 1 つにして印字します。
 
 [fixture: cynefin/strings/strings-quotes]
 
-[fixture: cynefin/strings/transition-label-spaces-kept]
+[fixture: cynefin/strings/transition-label-spaces-collapsed]
 
-[fixture: cynefin/strings/transition-label-tabs-kept]
+[fixture: cynefin/strings/transition-label-tabs-collapsed]
+
+[fixture: cynefin/strings/transition-label-runs-css-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -547,6 +552,10 @@ mermaid.js は題の行にある文のようなテキストも題として読む
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/gram-title-inline-domain]
 
@@ -619,6 +628,10 @@ mermaid.js は `accDescr: {A}` を説明 `{A}` と読み、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/common-colon-block-priority]
 
@@ -1017,8 +1030,11 @@ cynefin-beta
 ### Retained prefix
 
 `textBeforeHeader` があれば共有の `keepsPrefix` で、
-見出しキーワードを含む前置部分全体を保ちます。
-先頭 LF、通過した注釈類、再走査で読むディレクティブ、
+見出しキーワードを含む前置部分を保ちます。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
+`---` の行の前の先頭 LF、通過した注釈類、再走査で読むディレクティブ、
 実際の YAML と保持された YAML の順を保ちます。
 ディレクティブの内部は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により書かれたままです。
@@ -1129,7 +1145,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-直前の部分に接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 印と内容を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
@@ -1383,7 +1401,7 @@ flowchart も折り返しません（[折り返し](./flowchart.ja.md#折り返�
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその形を与えます。
-領域・項目の分割を除き、文字列と遷移ラベルの物理的な内容、継続列、
+領域・項目の分割を除き、文字列の物理的な内容、遷移ラベルの行、継続列、
 内部空行を保ちます。
 説明本文は前述の共有の字下げを使います。
 遷移部品は書かれた行に残します。

@@ -679,9 +679,12 @@ flowchart]
 
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
-part of the statement.
+part of the statement. Not so the `;` after a `style` or `classDef` statement
+that is the only `;` of its line: mermaid.js reads the line without it, so it is
+dropped, and the directive stays, touching the style where it touched the `;`.
 
-[fixture: semicolons/kept-before-trailing-directive]
+[fixture: semicolons/kept-before-trailing-directive] [fixture:
+semicolons/touching-directive-dropped]
 
 A `;` after a directive that is not closed is printed as written, in a flowchart
 and in a swimlane diagram (see
@@ -1935,8 +1938,10 @@ after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. The
-function gets the whitespace inside quotes as part of its argument:
+An empty part keeps the space after the `,` before it, except at the end of the
+arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
+`f(x, )` is printed `f(x,)`. The whitespace inside quotes stays. The function
+gets the whitespace inside quotes as part of its argument:
 `click A call f(" a , b ", c)` gives `f` an argument with a space at each end
 and a space before the `,`, where `click A call f("a, b", c)` gives it an
 argument without them, and `click A call f("Alpha  Beta")` gives it the argument

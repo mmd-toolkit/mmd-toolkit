@@ -198,20 +198,18 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-本体と namespace の `}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
-その前のメンバーの行に残します（`class Alpha { +style:#x };`）。
-その `;` は前のテキストがあるために無視されますが、`}` の前で改行すると、
-`;` がそのテキストから切り離されます。
-namespace を閉じる `}` は、それ自体が単独の行に置かれるので、
-内側のクラスの本体の `}` を同じ行に残す理由にはなりません。
-`namespace Alpha { class Beta { +style:#x; } }` は、
-それぞれの `}` を単独の行に置いて印字します。
+本体か namespace の `}` の直後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、その `;` を消し、
+`}` は単独の行に置きます。
+`class Alpha { +style:#x };` は `;` なしで印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
+その行に別の `;` もあるときは、`}` はその前のメンバーの行に残します。
 閉じる `}` をそれぞれ単独の行に置く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は、入れ子のブロックの閉じる行をそう印字します。
 
-[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept]
-[fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-kept]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
+[fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
 入力
@@ -1276,7 +1274,10 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
 同じ引数で関数を呼ぶからです。
 （[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)）。
-引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
+空の部分も、引数の末尾を除いて、前の `,` の後ろの空白を置きます。
+`click A call f(x,,y)` は `click A call f(x, , y)`、
+`f(x, )` は `f(x,)` になります。
+引用符の中の空白は残します。
 関数は、引用符の中の空白を引数の一部として受け取ります。
 `click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
 `,` の前に空白が 1 つある引数を `f` に渡します。
@@ -1900,7 +1901,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: member-bodies/comment-only-over-lines-kept]
 
 文の後のコメントはその行に残します。
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1937,7 +1940,7 @@ classDiagram
   %% a comment line
   class A
   A --> B %% after a relation
-  A --> C%%touching
+  A --> C %%touching
   class B {
     %% in a body
     +x
@@ -2551,10 +2554,15 @@ mermaid.js は値の文字として読むか、拒否します。
 [fixture: semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-before-terminator]
 [fixture: semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-blocks-terminator-dropped]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
-[fixture: semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
+[fixture: semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。
@@ -3065,6 +3073,8 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/mark-run-one-space]

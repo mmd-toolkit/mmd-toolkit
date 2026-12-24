@@ -36,6 +36,9 @@ export const keywordSpellings: Readonly<
     section: "section",
     title: "title",
   },
+  kanban: {
+    "::icon(": "::icon(",
+  },
   mindmap: {
     "::icon(": "::icon(",
   },

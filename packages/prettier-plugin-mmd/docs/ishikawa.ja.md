@@ -93,10 +93,11 @@ ishikawa
 
 字下げは木の深さ × 設定の 1 段です。
 見出しは深さ 0、根は 1、子は親より 1 段深くします。
-これは、書かれた字下げが入れ子だけで木を示すときに当てはまります。
-どの節も、その前にあるそれより浅い最も近い節より深く、根まで同じで、
-見出しの行にある根は、見出しとテキストの間の空白を字下げとします。
-そうした字下げは、書かれた幅を持ち込まずに、同じ順序付きの木を作ります。
+これは、11.13.0 が書かれた空白から同じ木を読むときに当てはまります。
+この版は、節の深さを、根より右にどれだけ離れて立つかで決め、
+少なくとも 1 桁とします。
+見出しの行にある根は、見出しとテキストの間の空白を桁とします。
+そうした字下げは、どの節も動かさずに深さで書き直せます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、これらの深さを与えます。
 見出しは、YAML の対応のキーと同じく、閉じる行のないブロックを開き、
 子を持つ節点も同じです。
@@ -105,15 +106,12 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 
 [fixture: ishikawa/indentation/indent-flatten-unsafe]
 [fixture: ishikawa/indentation/indent-sibling-causes]
+[fixture: ishikawa/indentation/indent-unindented-causes]
 [fixture: ishikawa/indentation/indent-zero-unclamped-unsafe]
 
-そうでないときは、各ノードが書かれた前の空白を残し、
+この版が別の木を読むときは、各ノードが書かれた前の空白を残し、
 見出しの行にある根もそこに残します。
-根の子に補正された原因、根か見出しの後の空白と同じ桁の原因、
-直前の最も近いノードより深くない原因、原因より深い根です。
-仕様はこれらを根の子として読みますが、対象にする版の一部は、
-深さで印字したテキストを書かれたテキストと違って描き、
-ほかの版はどちらも同じに描きます。
+深さで印字すると、11.13.0 は図を違って描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -129,7 +127,6 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 [fixture: ishikawa/indentation/indent-clamped]
 [fixture: ishikawa/indentation/indent-depth]
 [fixture: ishikawa/indentation/indent-relative-zero]
-[fixture: ishikawa/indentation/indent-unindented-causes]
 [fixture: ishikawa/indentation/indent-tabs-irregular-kept]
 [fixture: ishikawa/root-indentation/root-deeper]
 [fixture: ishikawa/root-indentation/root-zero-alternative]
@@ -202,9 +199,8 @@ Ishikawa の見出しは、
 mermaid.js では、根の中のセミコロンは節点を分けないので、
 文らしいテキストをそこで分割せず、ひと続きに保ちます。
 分割すると、図が変わるためです。
-これは、書かれた字下げが入れ子だけで木を示すときです（[字下げ](#indentation)）。
-見出しと根の間の空白より深くない原因があるときは、根は見出しの行に残り、
-原因は書かれた字下げを残します。
+これは、節を深さで印字するときです（[字下げ](#indentation)）。
+節が書かれた字下げを残すときは、根は見出しの行に残ります。
 
 [fixture: ishikawa/root-on-header-line/header-root-irregular-kept]
 [fixture: ishikawa/root-on-header-line/header-root-directive-irregular-kept]
@@ -232,11 +228,10 @@ ishikawa
 
 ### Root indentation
 
-普通の根は、書かれた字下げが入れ子だけで木を示すとき、
-見出しの 1 段下に置きます。
+普通の根は、節を深さで印字するとき、見出しの 1 段下に置きます。
 根がすべての原因より浅いときや、原因がないときがそうです。
-原因より深い根は（[Indentation](#indentation) を参照）、書かれた前の空白を残し、
-原因も同じです。
+節が字下げを残すときは、
+根も書かれた前の空白を残します（[Indentation](#indentation) を参照）。
 1 段は [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 ヘッダーは閉じる行のないブロックを開き、その中の行である根は 1 段深く立ちます。
 Prettier がブロックの中の行を印字する形です。
@@ -369,7 +364,9 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 [fixture: ishikawa/comments/comments-align]
 [fixture: ishikawa/comments/comment-on-separate-line]
 
-本物の見出し末尾コメントが接していれば接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -516,7 +513,7 @@ U+2028、U+2029、そのほかの仕様の空白文字）。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接する 2 つのディレクティブは接したままです。
-ディレクティブに接するコメントは接したままです。
+ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 例外はヘッダーの行だけです。
 隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、
 行全体が書かれたまま残ります（`ishikawa %%{x}%%`、空白 3 つ、`%%{y}%%`、U+2029、
@@ -534,7 +531,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: ishikawa: comment-line-after-a-directive-kept]
 [test: ishikawa: comment-line-after-a-directive-gap-collapsed]
 [test: ishikawa: comment-line-after-a-directive-tab-gap-collapsed]
-[test: ishikawa: comment-line-touching-a-directive-kept]
+[test: ishikawa: comment-line-touching-a-directive-spaced]
 [test: a whitespace character between a directive and the comment on a line of a directive of an ishikawa diagram]
 [test: spaces and tabs between a directive and the comment on a line of a directive of an ishikawa diagram, and a comment that touches the directive]
 [test: a whitespace character between two directives on a line of an ishikawa diagram with no text]
@@ -802,13 +799,12 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 空白かタブで前のディレクティブから隔てられているリテラルも同じです。
 `A;b  %%{x}%%  %%{z}%%  ` は `A;b  %%{x}%%  %%{z}%%` と印字します。
 `;` を含むリテラルが書かれたままになるとき、
-つまり HTML タグが空白を保つかもしれない `<` も含むときと、
-図のフロントマターかディレクティブが
+つまり図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言するときは、最後のディレクティブの前の空白とタブも書かれたままにします。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ディレクティブの後に空白とタブがない同じ行と同じ形です。
-`A;  <b  %%{z}%%  ` は `A;  <b  %%{z}%%` と印字します。
+その宣言があるとき、`A;  b  %%{z}%%  ` は `A;  b  %%{z}%%` と印字します。
 行の規則が無視して、リテラルを終わらせる `;` の後ろでは、
 ディレクティブの前と間の隙間を、書かれたままにせず、
 [`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
@@ -825,28 +821,32 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
-[fixture: ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-kept]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
 [test: ishikawa: U+2028 in the literal before the last directive]
 [test: ishikawa: U+2029 in the literal before the last directive]
 
-`;` を含まず書かれたままになるリテラル、つまり `<` を含むか、
-図のフロントマターかディレクティブが
+`;` を含まず書かれたままになるリテラル、
+つまり図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言するリテラルは、最後のディレクティブの後に空白が続かないとき、
 その前の隙間を書かれたままにし、空白が続くとき、
 その前の隙間を空白 1 つにします。
-`A  <b  %%{z}%%` はそのままで、
-`A  <b  %%{z}%%  ` は `A  <b %%{z}%%` と印字します。
+その宣言があるとき、`A  b  %%{z}%%` はそのままで、
+`A  b  %%{z}%%  ` は `A  b %%{z}%%` と印字します。
 リテラルの前にディレクティブがあるときも同じです。
-`%%{x}%% A  <b  %%{z}%%` はそのままで、
-`%%{x}%% A  <b  %%{z}%%  ` は `%%{x}%% A  <b %%{z}%%` と印字します。
+`%%{x}%% A  b  %%{z}%%` はそのままで、
+`%%{x}%% A  b  %%{z}%%  ` は `%%{x}%% A  b %%{z}%%` と印字します。
 
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-kept]
+
+リテラルは HTML ではないので、`<` は何も残しません。
+`A  <b  %%{z}%%` は `A <b %%{z}%%` と印字します。
+
+[fixture: ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-before-angle-text-blanks-gap-one-space]
 
 [ヘッダー](#header) と [空行](#blank-lines) の規則で除くのは、

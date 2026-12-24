@@ -1,4 +1,5 @@
 import type {
+  ErEntityReference,
   Node,
   PacketRangeBlockStatement,
   Range,
@@ -20,6 +21,7 @@ import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
   isWordCharacter,
@@ -271,6 +273,66 @@ function doubleQuoted(text: string): string | undefined {
     : `"${content}"`
 }
 
+/** The fields of the statements of a Wardley map that hold a name. */
+const wardleyNameFields: readonly string[] = [
+  "component",
+  "from",
+  "name",
+  "parent",
+  "secondName",
+  "to",
+]
+
+/**
+ * A name of a Wardley map between `'`, printed between `"`: unless its text
+ * holds a `"`, which would need an escape. The `\'` of the text needs no escape
+ * between `"` (docs/wardley.md, Names and quotes).
+ */
+function doubleQuotedName(text: string): string | undefined {
+  if (text.length < 2 || !text.startsWith("'") || !text.endsWith("'")) {
+    return undefined
+  }
+  const content = text.slice(1, -1)
+  if (content.includes('"')) return undefined
+  let printed = ""
+  for (let index = 0; index < content.length; index++) {
+    if (content[index] !== "\\") {
+      printed += content[index]
+      continue
+    }
+    index++
+    printed += content[index] === "'" ? "'" : `\\${content[index]}`
+  }
+  return `"${printed}"`
+}
+
+/**
+ * The offset after which the strings of a Wardley map keep their quotes: the
+ * first `="` after a `<`, or the end of the text. mermaid.js rewrites a `="…"`
+ * between a `<` and a `>` to `='…'`, also across statements, so another quote
+ * after it can change what a map draws (docs/wardley.md, Names and quotes).
+ */
+function quotesKeptAfter(text: string): number {
+  const tag = text.indexOf("<")
+  const attribute = tag < 0 ? -1 : text.indexOf('="', tag)
+  return attribute < 0 ? text.length : attribute
+}
+
+/** Records the starts of the strings below `node` that are a name of a map. */
+function collectWardleyNames(node: Node, found: Set<number>): void {
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child === null || child === undefined) continue
+      const item = child as Node
+      if (item.type === "StringLiteral" && wardleyNameFields.includes(key)) {
+        found.add(item.range[0])
+      }
+      collectWardleyNames(item, found)
+    }
+  }
+}
+
 /** Records the ranges of the outermost nodes below `node` of a wanted type. */
 function collectRanges(
   node: Node,
@@ -398,29 +460,32 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
-  // The colon of a header follows it. In a gitGraph, directives and a hidden
-  // YAML block, which are tokens, can stand between them. The colon stays after
+  // The colon of a header follows it, with closed directives between them, and
+  // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
   // statement follows on the next line, and accepts it with the colon
   // (docs/compatibility.md, The colon after a header; Forms kept for versions
   // of mermaid.js that count). A hidden YAML block between them does not keep
   // it: the versions that count read the header the same with the colon and
   // without it, or reject both.
-  const afterHeader =
-    type === "gitGraph"
-      ? tokens.findIndex(
-          (token, index) =>
-            index > headerIndex &&
-            token.type !== "Directive" &&
-            token.type !== "RawText",
-        )
-      : headerIndex + 1
+  const afterHeader = tokens.findIndex(
+    (token, index) =>
+      index > headerIndex &&
+      token.type !== "Directive" &&
+      (type !== "gitGraph" || token.type !== "RawText"),
+  )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
+    type === "gitGraph" &&
     between.some((token) => token.type === "Directive") &&
     !between.some((token) => token.type === "RawText")
       ? -1
       : afterHeader
+
+  const names = new Set<number>()
+  if (type === "wardley") collectWardleyNames(source.root, names)
+  const keptAfter =
+    type === "wardley" ? quotesKeptAfter(source.text) : source.text.length
 
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
@@ -463,11 +528,17 @@ function findTokenRespellings(
     } else if (
       token.type === "String" &&
       singleQuoteTypes.has(type) &&
+      token.range[0] < keptAfter &&
+      // Between `"`, a `=` at the end of a string of a Wardley map would make a
+      // `="` of its own.
+      !(type === "wardley" && text.endsWith("='")) &&
       !arrows.some(
         ([from, to]) => from <= token.range[0] && token.range[1] <= to,
       )
     ) {
-      respelled = doubleQuoted(text)
+      respelled = names.has(token.range[0])
+        ? doubleQuotedName(text)
+        : doubleQuoted(text)
     }
     if (respelled !== undefined && respelled !== text) {
       found.set(token.range[0], { end: token.range[1], text: respelled })
@@ -492,6 +563,49 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 }
 
 /**
+ * The word cardinalities that some versions that count read otherwise where a
+ * number touches them: they read the number and the first word as one name, so
+ * `2only one` is the entity `2only` to them.
+ */
+const wordsReadWithNumber: ReadonlySet<string> = new Set([
+  "only one",
+  "zero or one",
+  "one or many",
+  "zero or many",
+])
+
+/**
+ * Whether the left cardinality of the relationship from `left` is a word that
+ * stays as written, against the entity: a number touches it, so another
+ * spelling or a space is rejected by some of the versions that count or drawn
+ * otherwise (docs/er.md, Relationship spacing).
+ */
+export function isWordKeptAfterNumber(
+  source: Source,
+  left: ErEntityReference,
+  word: Token,
+): boolean {
+  if (left.cssClasses.length > 0 || left.name.type !== "ErIdentifier")
+    return false
+  if (![...left.name.name].every((char) => char >= "0" && char <= "9"))
+    return false
+  // mermaid.js removes the directives before it reads the text.
+  let position = left.range[1]
+  for (const directive of findDirectiveRangesBetween(
+    source,
+    position,
+    word.range[0],
+  )) {
+    if (directive[0] !== position) return false
+    position = directive[1]
+  }
+  return (
+    position === word.range[0] &&
+    wordsReadWithNumber.has(toAsciiLowerCase(source.text.slice(...word.range)))
+  )
+}
+
+/**
  * Records the respelling of the three units of each relationship of an ER
  * diagram as symbols: `only one to zero or more` is `||--o{`.
  */
@@ -499,13 +613,15 @@ function findRelationshipRespellings(
   source: Source,
   found: Map<number, Respelling>,
 ): void {
-  // ErRelationship has no children, so a match cannot contain another match.
-  const relationships = findNodes(
+  // A statement of a relationship holds no other one, so a match cannot
+  // contain another match.
+  const statements = findNodes(
     source.root,
-    (node) => node.type === "ErRelationship",
+    (node) => node.type === "ErRelationshipStatement",
   )
-  for (const relationship of relationships) {
-    if (relationship.type !== "ErRelationship") continue
+  for (const statement of statements) {
+    if (statement.type !== "ErRelationshipStatement") continue
+    const { relationship } = statement
     const units = source.root.tokens.filter(
       (token) =>
         token.range[0] >= relationship.range[0] &&
@@ -516,10 +632,16 @@ function findRelationshipRespellings(
       lineSymbols[relationship.line],
       rightCardinalitySymbols[relationship.rightCardinality],
     ]
-    if (units.length !== 3 || symbols.includes(undefined as never)) continue
+    if (units.length !== 3) continue
     units.forEach((unit, index) => {
-      if (source.text.slice(...unit.range) !== symbols[index]) {
-        found.set(unit.range[0], { end: unit.range[1], text: symbols[index] })
+      const symbol = symbols[index]
+      // `u`, the cardinality `md-parent`, has no symbol and stays as written.
+      if (
+        symbol !== undefined &&
+        source.text.slice(...unit.range) !== symbol &&
+        !(index === 0 && isWordKeptAfterNumber(source, statement.left, unit))
+      ) {
+        found.set(unit.range[0], { end: unit.range[1], text: symbol })
       }
     })
   }

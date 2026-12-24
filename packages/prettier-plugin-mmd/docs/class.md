@@ -177,19 +177,18 @@ version that counts (see
 
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
-The `}` of a body, and of a namespace, stays on the line of the member before it
-where a `;` that the line rule ignores follows it on the line
-(`class Alpha { +style:#x };`): the `;` is ignored because of the text before
-it, which a line break before the `}` would part from it. The `}` that closes a
-namespace does not keep the `}` of a class body inside it on the line, since it
-stands on a line of its own: `namespace Alpha { class Beta { +style:#x; } }` is
-printed with each `}` on a line of its own.
+A `;` that the line rule ignores right after the `}` of a body or of a
+namespace, where it is the only `;` of its line, is dropped, and the `}` goes to
+a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
+Every version that counts draws both texts the same. A `}` stays on the line of
+the member before it where that line holds another `;` as well.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each closing
 `}` a line of its own, as Prettier prints the closing lines of nested blocks.
 
-[fixture: member-bodies/closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/namespace-closing-brace-before-ignored-semicolon-kept] [fixture:
-member-bodies/nested-closing-braces-after-ignored-semicolon]
+[fixture: member-bodies/closing-brace-before-ignored-semicolon-dropped]
+[fixture:
+member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
+[fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
@@ -1115,8 +1114,10 @@ it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. The
-function gets the whitespace inside quotes as part of its argument:
+An empty part keeps the space after the `,` before it, except at the end of the
+arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
+`f(x, )` is printed `f(x,)`. The whitespace inside quotes stays. The function
+gets the whitespace inside quotes as part of its argument:
 `click A call f(" a , b ", c)` gives `f` an argument with a space at each end
 and a space before the `,`, where `click A call f("a, b", c)` gives it an
 argument without them, and `click A call f("Alpha  Beta")` gives it the argument
@@ -1691,8 +1692,10 @@ Prettier prints the lines inside a block.
 comments/in-namespace] [fixture: comments/last-in-body] [fixture:
 comments/text-kept] [fixture: member-bodies/comment-only-over-lines-kept]
 
-A comment after a statement stays on its line. A comment that touches a
-statement stays touching.
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -1729,7 +1732,7 @@ classDiagram
   %% a comment line
   class A
   A --> B %% after a relation
-  A --> C%%touching
+  A --> C %%touching
   class B {
     %% in a body
     +x
@@ -2316,11 +2319,15 @@ semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-bef
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-blocks-terminator-dropped]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 [fixture:
-semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-kept]
+semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.
@@ -2819,6 +2826,8 @@ because changing it would change the diagram or the input would be rejected:
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-A comment that touches a statement stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/mark-run-one-space]

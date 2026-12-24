@@ -961,9 +961,12 @@ and
 Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
 such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
-`;` is printed `classDef zz fill:red`, U+2028. A line that holds a U+2028 or
-U+2029 stays as written, without the `;`, and a line with such a character after
-a `;` that the line rule ignores stays as written with it.
+`;` is printed `classDef zz fill: red`, U+2028. A U+2028 or U+2029 at the end of
+a style does not keep the styles as written: they are printed as at any other
+end of a line, and the character stays with the spaces and tabs beside it as
+written, so `classDef zz fill:red` with U+2028 after it is printed
+`classDef zz fill: red` with the U+2028. A line with such a character after a
+`;` that the line rule ignores keeps the `;` too.
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped
 terminator] [test: treemap/line-terminators-and-unicode/unicode-values] [test:
@@ -975,12 +978,13 @@ treemap style terminators dropped and U+2028 and U+2029 kept before statements]
 removes]
 
 Spaces, tabs, and form feeds after a `;` that the line rule ignores belong to
-the style and are dropped too, except in a line that stays as written because
-another `;` of it stays: they stay with the line.
+the style and are dropped too, also in a line that stays as written because
+another `;` of it stays.
 
-[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped] [test:
-keeps the whitespace after the last `;` of a line that holds another `;` that
-stays]
+[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
+[fixture: semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds
+another `;` that stays]
 
 The statement can end the text.
 
@@ -1029,12 +1033,11 @@ semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-directive-kept]
 
-It stays too after a U+2028 or U+2029 and then a comment line, and the line is
-printed as written. The character is no whitespace of the line rule and the
-comment line is removed, so the character is part of the style: with it, the
-`<style>` of the SVG that every version of mermaid.js that counts draws holds no
-rule of the class that CSS reads, and without it every one holds the rule, so it
-stays (see
+It stays too after a U+2028 or U+2029 and then a comment line. The character is
+no whitespace of the line rule and the comment line is removed, so the character
+is part of the style: with it, the `<style>` of the SVG that every version of
+mermaid.js that counts draws holds no rule of the class that CSS reads, and
+without it every one holds the rule, so it stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Dropping the `;` alone draws the same in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1200,6 +1203,9 @@ boundaries stay. Where only directives follow the text of a title, they are
 printed with one space before each that has spaces or tabs before it, and the
 spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: treemap/common-quotes-entities]
 
@@ -1475,6 +1481,9 @@ stays. Where only directives follow the text of the value, they are printed with
 one space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: treemap/common-acctitle-next-statement]
 
