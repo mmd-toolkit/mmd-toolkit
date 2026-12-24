@@ -1077,13 +1077,18 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
   if (statement === undefined) {
     return followsTimelineDirection(source, offset)
   }
-  if (skipRemoved(source, statement.range[1]) !== offset) return false
+  // The `{` of an alias definition can stand on a later line than its id.
+  const end =
+    statement.type === "StateAliasDefinitionStatement" &&
+    statement.body !== null
+      ? statement.id?.range[1]
+      : statement.range[1]
+  if (end === undefined || skipRemoved(source, end) !== offset) return false
   return (
     // Those versions reject a state with `:::`.
     (statement.type === "StateDefinitionStatement" &&
       statement.reference.cssClass === null) ||
-    (statement.type === "StateAliasDefinitionStatement" &&
-      statement.body === null) ||
+    statement.type === "StateAliasDefinitionStatement" ||
     (statement.type === "StateTransitionStatement" &&
       transitionReadsComment(source, statement)) ||
     statement.type === "StateClickStatement" ||
