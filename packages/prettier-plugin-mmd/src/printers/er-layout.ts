@@ -22,6 +22,7 @@ import {
   findSeparatorRunStart,
   holdsJoiningRegion,
   isDroppedSemicolon,
+  isFirstOnItsLine,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -44,7 +45,7 @@ import {
   isDirectionBroughtToTheColon,
   isErLineKept,
 } from "./er-kept-lines.ts"
-import { sharesLineWithSemicolonOrPercents } from "./accessibility-lines.ts"
+import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
 import { printedToken } from "./spelling.ts"
 import {
@@ -510,11 +511,12 @@ export function layoutErStatement(
   }
   // The text of a statement that is brought to its `:` makes a direction line
   // when it is read after an indentation (see `isDirectionBroughtToTheColon`).
-  // The statement stays as written where it cannot take a line of its own at
-  // the first column.
+  // A statement that follows another on its line stays as written where it
+  // cannot take a line of its own at the first column.
   if (
     isDirectionBroughtToTheColon(source, statement) &&
-    sharesLineWithSemicolonOrPercents(source, start)
+    !isFirstOnItsLine(source, start) &&
+    sharesLinesWithSemicolonOrPercents(source, statement)
   ) {
     return keptAsWritten(start, end)
   }

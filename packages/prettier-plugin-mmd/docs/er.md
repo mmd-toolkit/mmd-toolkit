@@ -278,15 +278,16 @@ a line are kept as written.
 
 A line that holds a `;` and stays as written for no other reason is formatted,
 and so is the line of a subgraph header that holds an empty description block
-and the line of an `accTitle` or `accDescr` that holds a `%%`, whose text goes
-to the `:` and then holds `direction`; the statements of such a line stay
-together on it. A block on it is printed as a block. An attribute on the line of
-its `{` stays there where that line is one of these lines: after one space where
-the source has whitespace between the `{` and the attribute (a run of spaces and
-tabs becomes one space), and touching the `{` where it touches it. The spaces
-and tabs after a `{` that ends its line are dropped. A block written on one line
-stays on one line, with one space before its `}` (`T {int a}` is `T {int a }`),
-except on a line that holds a `;`, where its `}` goes to a line of its own.
+and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
+holds `direction`, where that line or the line of the text holds a `;` or a
+`%%`; the statements of such a line stay together on it. A block on it is
+printed as a block. An attribute on the line of its `{` stays there where that
+line is one of these lines: after one space where the source has whitespace
+between the `{` and the attribute (a run of spaces and tabs becomes one space),
+and touching the `{` where it touches it. The spaces and tabs after a `{` that
+ends its line are dropped. A block written on one line stays on one line, with
+one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
+holds a `;`, where its `}` goes to a line of its own.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -2432,6 +2433,8 @@ accessibility-statements/first-column-text-brought-to-the-colon-in-subgraph]
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
+[fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture:
 accessibility-statements/first-column-directive-over-lines-before-direction]
@@ -2462,16 +2465,19 @@ a block.
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 [fixture: accessibility-statements/direction-text-after-block-on-its-line]
 
-Where the line of such a statement holds a `;` or a `%%`, it keeps its text on
-the next line, and the line keeps its indentation as written; the whitespace
-inside the line is formatted as usual, so `A    accTitle:` is `A accTitle:`. A
-`;` is read with the whole line, and a directive is printed on the line of its
-statement, where mermaid.js removes it and reads a statement that follows it as
-one after an indentation. A directive that stands before the statement on its
-line is printed once, whether it is a directive that is not closed, which takes
-the next line, or a closed directive on the same line.
+Where the line that such a statement starts on, or the line of its text, holds a
+`;` or a `%%`, it keeps its text on the next line, and the line keeps its
+indentation as written; the whitespace inside the line is formatted as usual, so
+`A    accTitle:` is `A accTitle:`. A `;` is read with the whole line, and a
+directive is printed on the line of its statement, where mermaid.js removes it
+and reads a statement that follows it as one after an indentation. A directive
+that stands before the statement on its line is printed once, whether it is a
+directive that is not closed, which takes the next line, or a closed directive
+on the same line.
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]

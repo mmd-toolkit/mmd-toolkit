@@ -1591,6 +1591,8 @@ that count (see
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 A line that holds no such direction is indented as any statement is.
 
@@ -1612,19 +1614,21 @@ a block.
 
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
-Where the line of such a statement holds a `;` or a `%%`, it keeps its text on
-the next line, and the line keeps its indentation as written; the whitespace
-inside the line is formatted as usual, so `accDescr {x}    accTitle:` is
-`accDescr { x } accTitle:`. A `;` is read with the whole line, and a directive
-is printed on the line of its statement, where mermaid.js removes it and reads a
-statement that follows it as one after an indentation. A directive that stands
-before the statement on its line is printed once, whether it is a directive that
-is not closed, which takes the next line, or a closed directive on the same
-line.
+Where the line that such a statement starts on, or the line of its text, holds a
+`;` or a `%%`, it keeps its text on the next line, and the line keeps its
+indentation as written; the whitespace inside the line is formatted as usual, so
+`accDescr {x}    accTitle:` is `accDescr { x } accTitle:`. A `;` is read with
+the whole line, and a directive is printed on the line of its statement, where
+mermaid.js removes it and reads a statement that follows it as one after an
+indentation. A directive that stands before the statement on its line is printed
+once, whether it is a directive that is not closed, which takes the next line,
+or a closed directive on the same line.
 
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]

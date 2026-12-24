@@ -256,8 +256,8 @@ mermaid.js が拒否します。
 
 `;` を含み、ほかに書かれたまま残る理由がない行は整形します。
 空の description ブロックがある subgraph の見出しの行も、
-テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で
-`%%` を含むものも、同じです。
+テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
+その行かテキストの行に `;` か `%%` があるものも、同じです。
 そのような行の文は、行に一緒に残ります。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
@@ -2465,6 +2465,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-in-subgraph]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture: accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-directive-takes-the-space-before-value]
@@ -2492,8 +2493,8 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 [fixture: accessibility-statements/direction-text-after-block-on-its-line]
 
-その行に `;` か `%%` があるときは、テキストを次の行に残し、
-行の字下げも書かれたまま残します。
+その文が始まる行かテキストの行に `;` か `%%` があるときは、
+テキストを次の行に残し、行の字下げも書かれたまま残します。
 行の中の空白は、ふつうに整えます（`A    accTitle:` は `A accTitle:` です）。
 `;` は行全体と一緒に読まれます。
 ディレクティブは文の行に印字され、mermaid.js はそれを取り除いて、
@@ -2503,6 +2504,7 @@ Prettier もブロックの文をそう印字します。
 同じ行にある閉じたディレクティブも同じです。
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]

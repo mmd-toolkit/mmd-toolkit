@@ -206,19 +206,20 @@ function isLineEnd(character: string): boolean {
 }
 
 /**
- * Whether the line of `start` holds a `;` or a `%%`. A statement that follows
- * another on such a line cannot be moved to a line of its own: a `;` is read
- * by the whole line, and a directive is kept on the line of the statement,
- * where mermaid.js removes it and leaves the statement after an indentation.
+ * Whether a line of the statement, from the line it starts on to the line its
+ * text ends on, holds a `;` or a `%%`. Such a statement cannot be moved to a
+ * line of its own: a `;` is read by the whole line, and a directive is kept on
+ * the line of the statement, where mermaid.js removes it and leaves the
+ * statement after an indentation.
  */
-export function sharesLineWithSemicolonOrPercents(
+export function sharesLinesWithSemicolonOrPercents(
   source: Source,
-  start: number,
+  statement: { readonly range: Range },
 ): boolean {
-  const lineEnd = source.text.indexOf("\n", start)
-  const line = source.text.slice(
-    lineStartOf(source, start),
+  const lineEnd = source.text.indexOf("\n", statement.range[1])
+  const lines = source.text.slice(
+    lineStartOf(source, statement.range[0]),
     lineEnd < 0 ? source.text.length : lineEnd,
   )
-  return line.includes(";") || line.includes("%%")
+  return lines.includes(";") || lines.includes("%%")
 }

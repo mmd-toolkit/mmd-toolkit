@@ -1656,6 +1656,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 を参照してください。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 そのような方向を含まない行は、ほかの文と同じに字下げします。
 
@@ -1677,8 +1678,8 @@ Prettier もブロックの文をそう印字します。
 
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
-その行に `;` か `%%` があるときは、テキストを次の行に残し、
-行の字下げも書かれたまま残します。
+その文が始まる行かテキストの行に `;` か `%%` があるときは、
+テキストを次の行に残し、行の字下げも書かれたまま残します。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
 `;` は行全体と一緒に読まれます。
@@ -1690,6 +1691,7 @@ Prettier もブロックの文をそう印字します。
 
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 

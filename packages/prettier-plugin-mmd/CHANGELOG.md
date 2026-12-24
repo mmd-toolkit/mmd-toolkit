@@ -612,6 +612,11 @@
   direction and not as the title, and is now printed `accTitle: direction LR` at
   the start of its line.
 
+  > **NOTE:**\
+  > Overturned in the next release: in an `erDiagram` and a
+  > `requirementDiagram`, such an `accTitle:` that follows another statement on
+  > its line is printed on a line of its own.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when
   formatted again, in another: `flow F%% style:#x %%{init: {}}%%;` followed by two
