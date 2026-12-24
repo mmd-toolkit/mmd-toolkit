@@ -31,6 +31,8 @@ import {
   isInsideStyleRuleStretch,
   lineEndOf,
   lineStartOf,
+  endingSemicolonOf,
+  isDroppedSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -246,6 +248,18 @@ export function addWordGapEdits(
   }
 }
 
+/** Whether the printer drops the `;` that ends the statement after its styles. */
+function endsWithDroppedSemicolon(
+  source: Source,
+  range: Range,
+  styles: readonly Node[],
+): boolean {
+  const last = styles.at(-1)
+  if (last === undefined) return false
+  const semicolon = endingSemicolonOf(source, range, last)
+  return semicolon !== undefined && isDroppedSemicolon(source, semicolon)
+}
+
 /**
  * ER and requirement discard simple same-line style-unit padding. Keep trivia,
  * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
@@ -258,7 +272,17 @@ export function styleUnitsCanCompact(
   start: number,
   end: number,
   styles: readonly Node[],
+  formatsBesideDirectiveOrSemicolon = false,
 ): boolean {
+  // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
+  // that the printer keeps matters for the styles of a line that holds a `#`.
+  // One that the printer drops from the end of the statement is none.
+  const keptSemicolonCounts =
+    !formatsBesideDirectiveOrSemicolon ||
+    (source.text
+      .slice(lineStartOf(source, start), lineEndOf(source, start))
+      .includes("#") &&
+      !endsWithDroppedSemicolon(source, [start, end], styles))
   return (
     styles.every((style) => {
       const text = source.text.slice(...style.range)
@@ -268,13 +292,30 @@ export function styleUnitsCanCompact(
         !text.includes("\u2029")
       )
     }) &&
-    !findLinesWithOwnSemicolons(source).has(lineStartOf(source, start)) &&
-    findTriviaBetween(source, start, end).length === 0
+    !(
+      keptSemicolonCounts &&
+      findLinesWithOwnSemicolons(source).has(lineStartOf(source, start))
+    ) &&
+    findTriviaBetween(
+      source,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(0)?.range[0] ?? start)
+        : start,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(-1)?.range[1] ?? end)
+        : end,
+    ).length === 0
   )
 }
 
 /** What the styles of a statement reach: what stays as written follows. */
 export interface StyleListUse {
+  /**
+   * The styles are printed also where a directive stands outside them on their
+   * line, and, on a line without a `#`, where the line holds a `;` that the
+   * printer keeps (see `styleUnitsCanCompact`).
+   */
+  readonly formatsBesideDirectiveOrSemicolon?: boolean
   /** The statement is a `linkStyle` with link numbers. */
   readonly keepsSpaceBeforeFill?: boolean
   /**
@@ -553,6 +594,7 @@ export function normalizeStyleList(
     keepsStringGaps = false,
     readsMemberText = false,
     dropsGapBeforeFirstColon = false,
+    formatsBesideDirectiveOrSemicolon = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -567,6 +609,7 @@ export function normalizeStyleList(
       statement.range[0],
       statement.range[1],
       styles,
+      formatsBesideDirectiveOrSemicolon,
     )
   ) {
     return
