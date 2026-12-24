@@ -547,11 +547,11 @@ ends the line of the word and a line of only a directive follows, with comment
 lines before it or without, the directive is printed after one space (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
 so the word is no longer bare in the printed text, and those lines are indented
-as those after any other period. Where a statement comes next, on the next line
-or after comment lines, the directive stays touching the word. It stays touching
-also where the line of the word stays as written, as a line of the header with a
-direction and a line that holds a `;` do, so there the word stays bare and the
-lines of only a directive after it stand at the first column.
+as those after any other period. Where a statement comes next after comment
+lines, the directive stays touching the word. It stays touching also where the
+line of the word stays as written, as a line of the header with a direction and
+a line that holds a `;` do, so there the word stays bare and the lines of only a
+directive after it stand at the first column.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -567,7 +567,7 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
 [fixture:
 periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
-[fixture: periods-and-events/title-word-with-directive-then-statement] [fixture:
+[fixture:
 periods-and-events/title-word-with-directive-then-comment-line-then-statement]
 [fixture:
 periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
