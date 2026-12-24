@@ -569,6 +569,7 @@ export function isDroppedBeforeSeparator(
   source: Source,
   offset: number,
 ): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
   let after = offset + 1
   while (isSpaceOrTab(source.text[after])) after++
   return (
