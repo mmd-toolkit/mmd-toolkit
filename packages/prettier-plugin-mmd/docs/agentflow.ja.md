@@ -2563,6 +2563,7 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
 [fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/flow-description-directive-line-with-closer]
 [fixture: accessibility/global-description-blank-lines-kept]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
@@ -2618,7 +2619,10 @@ Prettier がブロック内の各行をその深さに置くためです。
 [fixture: accessibility/accessibility-lines]
 [fixture: accessibility/accessibility-open-eof] [fixture:
 accessibility/accessibility-open-end-whitespace] [fixture:
-accessibility/accessibility-open-empty]
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 入力（エスケープ表記）:
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`。

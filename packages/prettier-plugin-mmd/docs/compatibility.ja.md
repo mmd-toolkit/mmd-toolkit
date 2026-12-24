@@ -18356,8 +18356,8 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 
-行の `}` の前にあるディレクティブは、その段の行に単独で置き、
-`}` は次の行に置きます。
+行の `}` の前にディレクティブだけがある場合は、
+それをブロックの 1 行としてその段に置き、`}` は次の行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、閉じる `}` の前のコメントを、行に単独で印字します。
 
@@ -18368,6 +18368,9 @@ requirement/empty-description-blocks/block-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-directive-line-with-closer]
 [fixture: treemap/description-blocks/block-directive-line-with-closer]
 [fixture: treeview/description-blocks/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、

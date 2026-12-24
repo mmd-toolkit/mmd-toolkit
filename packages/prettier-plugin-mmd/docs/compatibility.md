@@ -18392,8 +18392,8 @@ do in a block that holds nothing else.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
 
-A directive that stands before the `}` on its line goes to a line of its own at
-that level, and the `}` to the line after it.
+Where only directives stand before the `}` on its line, they make a line of the
+block at that level, and the `}` goes to the line after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
 Prettier prints a comment before a closing `}` on a line of its own.
 
@@ -18402,7 +18402,10 @@ Prettier prints a comment before a closing `}` on a line of its own.
 [fixture: state/descriptions-and-labels/block-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-directive-line-with-closer]
 [fixture: treemap/description-blocks/block-directive-line-with-closer] [fixture:
-treeview/description-blocks/block-directive-line-with-closer]
+treeview/description-blocks/block-directive-line-with-closer] [fixture:
+flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a

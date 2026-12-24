@@ -716,7 +716,7 @@ export function formatDescriptionBlock(
   preservesBodyColumns = false,
   keepsFirstLineColumn = false,
 ): AtomLayout {
-  return padOneLineDescription(
+  const described = padOneLineDescription(
     source,
     block,
     dropOpeningLineWhitespace(
@@ -736,6 +736,37 @@ export function formatDescriptionBlock(
       ),
     ),
   )
+  return breakBeforeClosingAfterDirectives(source, block, described)
+}
+
+/**
+ * Puts the `}` of an `accDescr` block on the line after directives that stand
+ * before it with no text on their line, as where the block holds no text: they
+ * are a line of the block (docs/compatibility.md, Description block
+ * indentation).
+ */
+function breakBeforeClosingAfterDirectives(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  const closing = findAccDescrBlockClosing(source, block)
+  if (closing === null) return layout
+  const directives = findDirectiveRangesBetween(source, block.range[0], closing)
+  const startsByEnd = new Map(directives.map(([start, end]) => [end, start]))
+  let position = closing
+  for (;;) {
+    while (isSpaceOrTab(source.text[position - 1])) position--
+    const start = startsByEnd.get(position)
+    if (start === undefined) break
+    position = start
+  }
+  const followsDirectivesOnly =
+    source.text[position - 1] === "\n" &&
+    directives.some(([start, end]) => start >= position && end <= closing)
+  return followsDirectivesOnly
+    ? { ...layout, breaksBefore: new Set([closing]) }
+    : layout
 }
 
 /**

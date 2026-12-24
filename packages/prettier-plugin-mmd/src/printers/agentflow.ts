@@ -4,6 +4,7 @@ import type {
   AgentflowStatement,
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
@@ -42,7 +43,12 @@ import {
   withSignificantIndentation,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  isLineSeparator,
+  isSpaceOrTab,
+} from "./source.ts"
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -303,9 +309,42 @@ function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
     case "AgentflowDefaultLinkStyleStatement": {
       return findStyleStatementEnd(source, statement)
     }
+    case "AgentflowAccDescrBlockStatement":
+      return statement.closed
+        ? statement.range[1]
+        : findOpenDescriptionEnd(source, statement.range)
     default:
       return statement.range[1]
   }
+}
+
+/**
+ * Where the printed text of a description block that no `}` closes ends: its
+ * range runs to the end of the text, but the spaces, the line ends, the
+ * comments, and the directives there are no part of the statement's layout, so the block around
+ * the statement prints them, as after such a block of a flowchart.
+ */
+function findOpenDescriptionEnd(source: Source, range: Range): number {
+  const triviaByEnd = new Map(
+    findTriviaBetween(source, ...range).map((item) => [item.range[1], item]),
+  )
+  let end = range[1]
+  for (;;) {
+    while (isSpaceTabOrLineEnd(source.text[end - 1])) end--
+    const item = triviaByEnd.get(end)
+    if (item === undefined) return end
+    end = item.range[0]
+  }
+}
+
+/** A space, a tab, or a character that ends a line. */
+function isSpaceTabOrLineEnd(character: string): boolean {
+  return (
+    isSpaceOrTab(character) ||
+    isLineSeparator(character) ||
+    character === "\n" ||
+    character === "\r"
+  )
 }
 
 /**

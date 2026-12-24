@@ -3721,6 +3721,7 @@ the block.
 multi-line-values/accdescr-block-subgraph-directive-lines-at-the-ends-aligned]
 [fixture:
 multi-line-values/accdescr-block-subgraph-unclosed-directive-line-before-the-closer-aligned]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-line-with-closer]
 [fixture:
 multi-line-values/accdescr-block-subgraph-unclosed-directive-line-at-the-start-aligned]
 [fixture:

@@ -2385,7 +2385,8 @@ text of the members does not hold.
 accessibility/flow-description-directive-lines-at-the-ends-aligned] [fixture:
 accessibility/flow-description-blank-lines-at-the-ends-dropped] [fixture:
 accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
-[fixture: accessibility/global-description-blank-lines-kept] [fixture:
+[fixture: accessibility/flow-description-directive-line-with-closer] [fixture:
+accessibility/global-description-blank-lines-kept] [fixture:
 accessibility/flow-description-comment-line-at-the-start-is-text] [fixture:
 accessibility/flow-description-comment-line-at-the-end-is-text] [fixture:
 accessibility/flow-description-comment-line-between-text-lines-is-text]
@@ -2443,7 +2444,10 @@ accessibility/accessibility-empty-block] [fixture:
 accessibility/accessibility-lines] [fixture:
 accessibility/accessibility-open-eof] [fixture:
 accessibility/accessibility-open-end-whitespace] [fixture:
-accessibility/accessibility-open-empty]
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 Input (escaped):
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`.
