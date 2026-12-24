@@ -263,7 +263,13 @@ function layoutTimelineStatementUnits(
     statement.type === "TimelineTitleStatement" &&
     isAtLineEnd(source, textEnd)
   )
-    spaceDirectivesEndingText(source, atoms, statement.value.range[0], textEnd)
+    spaceDirectivesEndingText(
+      source,
+      atoms,
+      statement,
+      statement.value.range[0],
+      textEnd,
+    )
   const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
@@ -441,6 +447,7 @@ function layoutEvents(
     spaceDirectivesEndingText(
       source,
       atoms,
+      statement,
       event.range[0],
       Math.min(lineEndOf(source, event.range[0]), statement.range[1]),
     )

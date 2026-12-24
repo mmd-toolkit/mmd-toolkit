@@ -1462,6 +1462,7 @@ mermaid.js はそのように読みます。
 [corpus fixture: sequence/db-title-next-line-indented]
 [fixture: title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
+宣言された `white-space` がタイトルに届く図のほかでは、
 タイトルの末尾の空白とタブは、後ろに `;` がある場合も除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 文を終える `;` の前にも行末にも空白を置かないからです。
@@ -1470,6 +1471,8 @@ mermaid.js はそのように読みます。
 `accDescr {style:#x} title x;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `title x` に印字します。
 空白がないときと同じです。
+宣言された `white-space` がタイトルに届く図では、その空白が描かれるので残し、
+`;` だけを除きます。
 行にそれ自身の別の `;` があるときは残します。
 実体の `#35;` や、その前にある `;` がそうです。
 文は行に残り、この `;` を落とすと、行の規則がもう一方の `;` を無視します。
@@ -1480,6 +1483,9 @@ Prettier も行末の空白を除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [fixture: title/trailing-whitespace-dropped]
+[fixture: title/title-white-space-blanks-before-semicolon-kept]
+[fixture: title/title-white-space-blanks-around-ignored-semicolon-kept]
+[fixture: title/title-white-space-blanks-before-hash-kept]
 [fixture: title/semicolon-after-whitespace-dropped]
 [fixture: title/ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]
 [fixture: title/colon-ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]

@@ -685,7 +685,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/value-ends-at-hash]
 
 その `#` の前の空白は値の一部です。
-テキストが `#` の前にある `title` では、
+テキストが `#` の前にあり、宣言された `white-space` が届かない `title` では、
 タイトルのほかの末尾の空白とタブと同じく除き、`#` の前に空白 1 つを置きます。
 空白とタブだけの `title`（前の段落を参照）と `section` では残します。
 `#` の前の no-break space は、`#` のないタイトルの末尾と同じく、
@@ -698,12 +698,14 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
+[fixture: titles-and-sections/title-white-space-blanks-before-hash-kept]
 [fixture: titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
 [test: U+00A0 before the hash of a journey title]
 [test: a space and U+00A0 before the hash of a journey title]
 [test: U+00A0 and a space before the hash of a journey title]
 
-テキストが、行の規則が無視する `;` で終わる `title` は、
+テキストが、行の規則が無視する `;` で終わり、
+宣言された `white-space` が届かない `title` は、
 ほかの図種のタイトルと同じに印字します（詳しくは
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
@@ -1361,7 +1363,7 @@ mermaid.js が後ろの `#` とコメントも説明として読み、Db も、
 [fixture: comments/after-statement-under-a-section]
 
 `section` の後では、`#` の前の空白は値の一部で、残ります。
-`title` の後では、空白 1 つになります。
+宣言された `white-space` が届かない `title` の後では、空白 1 つになります。
 詳しくは [タイトルとセクション](#タイトルとセクション) を参照してください。
 
 タイトル、セクション、タスクのデータ、アクセシビリティのテキストの中の `%%` は、

@@ -1260,15 +1260,17 @@ function findGapBeforeFirstDirective(
 }
 
 /**
- * Puts one space before the directives that end a text in `[from, end)` and
- * the printed line with it, where they touch the text (docs/compatibility.md,
- * Directives at the end of a line). The spaces and tabs after them are left
- * out by the caller or are outside the printed text. A text of directives
- * only gets none, since the line then holds a keyword with no text.
+ * Puts one space before the directives that end a text of `statement` in
+ * `[from, end)` and the printed line with it, where they touch the text
+ * (docs/compatibility.md, Directives at the end of a line). The spaces and tabs
+ * after them are left out by the caller or are outside the printed text. A text
+ * of directives only gets none, since the line then holds a keyword with no
+ * text.
  */
 export function spaceDirectivesEndingText(
   source: Source,
   atoms: Atom[],
+  statement: Node,
   from: number,
   end: number,
 ): void {
@@ -1286,7 +1288,7 @@ export function spaceDirectivesEndingText(
     !takesSpaceAtLineEnd(
       source,
       { range: [position, endOfDirectives] },
-      { statement: undefined, opensBlock: false },
+      { statement, opensBlock: false },
     ) ||
     source.text.slice(from, position).trim() === ""
   )

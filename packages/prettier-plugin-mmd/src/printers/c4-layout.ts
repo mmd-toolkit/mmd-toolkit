@@ -640,7 +640,7 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
         ].sort((a, b) => a.range[0] - b.range[0]),
       )
       if (!showsBlanks && isAtLineEnd(source, end))
-        spaceDirectivesEndingText(source, atoms, separator + 1, end)
+        spaceDirectivesEndingText(source, atoms, statement, separator + 1, end)
     }
     return { ...keptAsWritten(start, end), atoms }
   }
@@ -665,7 +665,7 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     true,
   )
   if (isAtLineEnd(source, end))
-    spaceDirectivesEndingText(source, atoms, separator + 1, end)
+    spaceDirectivesEndingText(source, atoms, statement, separator + 1, end)
   return {
     atoms,
     rules: new Map([[separator + 1, "space"]]),

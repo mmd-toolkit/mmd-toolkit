@@ -20,6 +20,7 @@ import {
   layoutCompactEmptyDescriptionBlockWithFallback,
   toAsciiLowerCase,
   walk,
+  replaceInAtoms,
 } from "./layout.ts"
 import { holdsNameLikeDataBlock } from "./sequence-name-blocks.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
@@ -48,6 +49,7 @@ import {
   isWhitespace,
   skipRemoved,
 } from "./source.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 
 /**
  * The node types of a sequence diagram whose text is a value, printed as
@@ -312,21 +314,25 @@ function layoutTitle(
   // value, whitespace at its end included. Not where the line holds another `;`
   // of its own, such as the one of an entity: the line stays together, and the
   // `;` is the last one that the line rule ignores, which it ignores in place
-  // of the other.
-  const end = Math.min(
-    valueEnd,
-    [...source.ignoredSemicolons].find(
-      (offset) =>
-        separator < offset &&
-        offset < valueEnd &&
-        isDroppedSemicolon(source, offset) &&
-        !holdsOwnSemicolonIn(source, lineStartOf(source, offset), offset),
-    ) ?? valueEnd,
+  // of the other. Where a declared `white-space` draws the whitespace of the
+  // title, only the `;` goes.
+  const dropped = [...source.ignoredSemicolons].find(
+    (offset) =>
+      separator < offset &&
+      offset < valueEnd &&
+      isDroppedSemicolon(source, offset) &&
+      !holdsOwnSemicolonIn(source, lineStartOf(source, offset), offset),
   )
+  const keepsBlanks = isReachedByWhiteSpace(source, separator + 1, valueEnd)
+  const end = keepsBlanks ? valueEnd : (dropped ?? valueEnd)
   const keepsSeparator =
     source.text[separator] === "\u2028" || source.text[separator] === "\u2029"
   const text: Atom = { start: keepsSeparator ? separator : separator + 1, end }
   const atoms: Atom[] = [{ start: statement.range[0], end: separator }, text]
+  if (keepsBlanks && dropped !== undefined)
+    replaceInAtoms(source, atoms, [
+      { range: [dropped, dropped + 1], replacement: "" },
+    ])
   // mermaid.js keeps the whitespace after the separator in the title, and
   // draws the same text without it (docs/compatibility.md, Texts after a
   // keyword that are drawn the same).
@@ -340,7 +346,7 @@ function layoutTitle(
       true,
     )
     if (isAtLineEnd(source, end))
-      spaceDirectivesEndingText(source, atoms, text.start, end)
+      spaceDirectivesEndingText(source, atoms, statement, text.start, end)
   }
   return {
     atoms,

@@ -18,6 +18,7 @@ import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -1114,7 +1115,7 @@ export function takesSpaceAtLineEnd(
   const [offset, end] = item.range
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
-  if (place !== undefined) return !staysTouchingAfter(place)
+  if (place !== undefined) return !staysTouchingAfter(source, place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
   // `staysTouching` first: it holds for all but the first of directives that
   // touch each other, so that the rest of the line is not read for each one.
@@ -1194,7 +1195,10 @@ function staysTouching(
  * prints, each an item of docs/compatibility.md, Directives at the end of a
  * line.
  */
-function staysTouchingAfter({ statement, opensBlock }: LineEndPlace): boolean {
+function staysTouchingAfter(
+  source: Source,
+  { statement, opensBlock }: LineEndPlace,
+): boolean {
   switch (statement?.type) {
     case "FlowchartSubgraphStatement":
       // The id of a subgraph without a title and the `]` of a title take no
@@ -1229,7 +1233,8 @@ function staysTouchingAfter({ statement, opensBlock }: LineEndPlace): boolean {
       return statement.data !== null && statement.alias === null
     case "TimelineEventStatement":
       return statement.events.every((event) => event.value.trim() === "")
-    // A keyword with no text on its line.
+    // A keyword with no text on its line, and a text whose end a declared
+    // `white-space` shows.
     case "GanttTitleStatement":
     case "GanttAxisFormatStatement":
     case "JourneyTitleStatement":
@@ -1237,7 +1242,10 @@ function staysTouchingAfter({ statement, opensBlock }: LineEndPlace): boolean {
     case "TimelineTitleStatement":
     case "C4TitleStatement":
     case "C4AccDescriptionStatement":
-      return statement.value.value.trim() === ""
+      return (
+        statement.value.value.trim() === "" ||
+        isReachedByWhiteSpace(source, ...statement.value.range)
+      )
     default:
       return false
   }

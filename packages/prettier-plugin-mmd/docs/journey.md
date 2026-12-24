@@ -659,11 +659,11 @@ The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 titles-and-sections/value-ends-at-hash]
 
 The whitespace before that `#` is part of the value. For a `title` with text
-before the `#`, it is left out like the other spaces and tabs at the end of a
-title, and one space stands before the `#`; for a `title` of spaces and tabs
-only (see above) and for a `section`, it stays. A no-break space before the `#`
-stays too, with the spaces beside it, as at the end of a title without a `#`
-(see
+before the `#`, unless a declared `white-space` reaches the title, it is left
+out like the other spaces and tabs at the end of a title, and one space stands
+before the `#`; for a `title` of spaces and tabs only (see above) and for a
+`section`, it stays. A no-break space before the `#` stays too, with the spaces
+beside it, as at the end of a title without a `#` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `title a`, U+00A0, `#b c` is not changed.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
@@ -671,20 +671,21 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
+titles-and-sections/title-white-space-blanks-before-hash-kept] [fixture:
 titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
 [test: U+00A0 before the hash of a journey title] [test: a space and U+00A0
 before the hash of a journey title] [test: U+00A0 and a space before the hash of
 a journey title]
 
-A `title` whose text ends with a `;` that the line rule ignores is printed as
-the title of the other diagram types is (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the spaces and
-tabs before the `;` and after it at the end of the line are left out, the runs
-of the text are one space, and what follows the `;` is placed as it is after the
-`;` of the other titles: a directive or a comment is one space after it where
-the source has spaces or tabs between them, and touches it where it has none.
-The `#` of `style:#x` starts the comment of the line, which holds the `;` and
-what follows it, so a `%%` after the `;` is part of that comment and starts
+A `title` that no declared `white-space` reaches, and whose text ends with a `;`
+that the line rule ignores, is printed as the title of the other diagram types
+is (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the
+spaces and tabs before the `;` and after it at the end of the line are left out,
+the runs of the text are one space, and what follows the `;` is placed as it is
+after the `;` of the other titles: a directive or a comment is one space after
+it where the source has spaces or tabs between them, and touches it where it has
+none. The `#` of `style:#x` starts the comment of the line, which holds the `;`
+and what follows it, so a `%%` after the `;` is part of that comment and starts
 none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
 `title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
 `title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
@@ -1314,8 +1315,8 @@ comments/after-statement-glued] [fixture:
 comments/after-statement-under-a-section]
 
 After a `section`, the whitespace before the `#` is part of the value, and
-stays; after a `title` it is one space (see
-[Titles and sections](#titles-and-sections)).
+stays; after a `title` that no declared `white-space` reaches, it is one space
+(see [Titles and sections](#titles-and-sections)).
 
 Inside a title, a section, task data, and an accessibility text, `%%` is a
 character of the text, not a comment, and is kept with it.

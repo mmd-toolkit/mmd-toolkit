@@ -270,6 +270,7 @@ export function layoutJourneyStatement(
     spaceDirectivesEndingText(
       source,
       atoms,
+      statement,
       statement.value.range[0],
       statement.range[1],
     )

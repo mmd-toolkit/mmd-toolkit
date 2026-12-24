@@ -238,7 +238,7 @@ export function layoutGanttStatement(
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
-    statement.type === "GanttTitleStatement",
+    statement.type !== "GanttDateFormatStatement",
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
@@ -246,7 +246,7 @@ export function layoutGanttStatement(
     text !== null &&
     (statement.type !== "GanttTitleStatement" || isAtLineEnd(source, textEnd))
   )
-    spaceDirectivesEndingText(source, atoms, text.range[0], textEnd)
+    spaceDirectivesEndingText(source, atoms, statement, text.range[0], textEnd)
   if (statement.type === "GanttClickStatement") {
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
   }
@@ -270,7 +270,9 @@ export function layoutGanttStatement(
 /**
  * The text after the keyword of a statement whose whitespace at the start
  * mermaid.js leaves out of the figure (docs/compatibility.md, Texts after a
- * keyword that are drawn the same): a title, a date format, an axis format.
+ * keyword that are drawn the same): a title, a date format, an axis format. Of
+ * a title and an axis format, which are drawn, not where a declared
+ * `white-space` draws it.
  * The name of a section is not one: texts that differ by their whitespace are
  * two sections, and not once they are printed alike. A tick interval is
  * matched against its whole text, so a space before it turns the ticks into
@@ -350,8 +352,8 @@ function statementRules(
     case "GanttExcludesStatement":
       return listRules(source, statement, atoms, remainder)
     case "GanttDateFormatStatement":
-    case "GanttAxisFormatStatement":
       return afterKeywordRules(statement.value.range[0], "space")
+    case "GanttAxisFormatStatement":
     case "GanttTitleStatement":
       return afterKeywordRules(
         statement.value.range[0],
