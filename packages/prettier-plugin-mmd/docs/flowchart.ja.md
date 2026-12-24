@@ -4524,6 +4524,11 @@ Gantt の節のコロンを揃えるとき、このディレクティブが複�
 
 [fixture: directives/directive-star-interior-in-style-line-moved]
 [fixture: directives/directive-star-interior-in-kept-line-moved]
+[fixture: state/directives/directive-star-interior-in-style-line-moved]
+[fixture: sequence/directives/directive-star-interior-in-kept-message-moved]
+[fixture: directives/directive-star-interior-in-kept-description-block-moved]
+[fixture: gantt/directives/directive-star-interior-in-task-data-moved]
+[fixture: class/directives/directive-star-interior-in-style-line-moved]
 
 2 行目以降（`}%%` だけの行を除く）に、
 空白とタブの直後が `*` でない行が 1 つでもあるときは、行の桁を保ちます。
