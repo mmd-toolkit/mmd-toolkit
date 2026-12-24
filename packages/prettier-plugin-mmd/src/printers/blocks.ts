@@ -267,7 +267,8 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
-   * grammar then requires a newline before the first child.
+   * grammar then requires a newline before the first child, and when nothing
+   * but whitespace is left on the opening line to keep.
    */
   readonly keepsOpeningLine?: boolean
   /**

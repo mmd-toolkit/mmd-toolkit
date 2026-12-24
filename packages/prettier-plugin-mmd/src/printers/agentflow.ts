@@ -10,6 +10,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { lineEndOf } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -21,7 +22,7 @@ import {
   agentflowDropsSeparatorsBeforeComments,
   agentflowStatements,
   classifyAgentflowStatement,
-  findNamePrintedEnd,
+  findHeadingNameEnd,
   isDroppedAtTopLevel,
   layoutStatement,
   layoutContainerHeader,
@@ -195,7 +196,15 @@ function printContainer(
       end: endKeyword.range[0],
       isTopLevel: false,
     },
-    agentflowBlockRules(source, options),
+    {
+      ...agentflowBlockRules(source, options),
+      // Where only whitespace follows the header on its line, nothing is there
+      // to keep, and a kept line of its own would drop the space that the name
+      // of the header needs (docs/agentflow.md, Names and headings).
+      keepsOpeningLine:
+        source.text.slice(headerEnd, lineEndOf(source, headerEnd)).trim() !==
+        "",
+    },
   )
   const headerDoc = printAtoms(
     source,
@@ -300,7 +309,7 @@ function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
   switch (statement.type) {
     case "AgentflowConnectorStatement":
       return statement.title === null && statement.data.length === 0
-        ? findNamePrintedEnd(source, statement.name)
+        ? findHeadingNameEnd(source, statement.name)
         : statement.range[1]
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":
@@ -365,7 +374,7 @@ function findContainerHeaderEnd(
   // Agentflow end/global take ASCII spaces and tabs only, never LF. Names
   // with erased click/empty parts keep their entire span and continuation
   // columns (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
-  return findNamePrintedEnd(source, container.name)
+  return findHeadingNameEnd(source, container.name)
 }
 
 /**

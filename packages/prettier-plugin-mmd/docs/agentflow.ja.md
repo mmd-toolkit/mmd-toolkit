@@ -305,31 +305,121 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 [fixture: names-and-headings/name-heading-touches-title-kinds]
 
 複数の部分からなる名前（消された `click` や空の文字列を含む名前）は、
-最初の部分から最後の部分まで、タイトルの前の空白を含めて、書かれたまま残します。
-`click` の後では、その空白が click の id を終わらせるので、
+最初の部分から最後の部分まで、書かれたまま残します。
+`click` の後の空白は click の読み取りの一部なので、
 `flow F click [T]` を `flow F click[T]` に変えると、対象にするどの版でも、
 既定の配置 `elk` では図が変わります。
-詳しくは
+`flow F click G [T]` のように、
+click の id を終わらせるタイトルの前の空白を除いても、
+同じように変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-空の文字列の後では、名前を書かれたまま残します。
+を参照）。
+名前がそれ以外の形で終わる場合は、部分が 1 つの名前と同じく、
+タイトルの `[` とデータブロックの `@{` を名前に接して印字します。
+mermaid.js がそこの空白を trim するからです。
+`flow F "" G [T]` は `flow F "" G["T"]` に、
+`flow F "" [T]` は `flow F ""["T"]` に、
+`connector I "" J @{ a: 1 }` は `connector I "" J@{ a: 1 }` になります。
+ディレクティブやコメントを持つ名前は、[ディレクティブ](#directives)のとおり、
+その空白を残します。
+ほかの名前では、その空白のうち、mermaid.js が名前を読むのに要るものを残します。
+click の id を終わらせる文字と、
+名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
+そのため `connector click F  [T]` は `connector click F ["T"]` に、
+`connector ""  [T]` は `connector "" ["T"]` になります。
+題もデータブロックもない名前が、ディレクティブで終わるか、
+落とされる `;` の前にあり、同じ行にコメントが続かないときは、
+要る文字を印字する行の上で数えます。
+ディレクティブの前に印字する 1 つの空白は、要る文字に数えます。
+`;` と一緒に落ちる空白と、行末の空白は数えません。
+それで足りない分だけ、書かれた文字を名前に残します。
+先に最初のディレクティブの前の文字を残し、
+足りなければディレクティブの後の文字を残します。
+そのため `connector ""  %%{init: {}}%% ;` は `connector "" %%{init: {}}%%`
+になります。
+2 文字が要る `connector click "" %%{init: {}}%% ;` は、
+`connector click "" %%{init: {}}%%` に空白を 1 つ続けた形になります。
+この空白がないと、mermaid.js はテキストを拒否します。
+入力の終わりはそれだけで click の id を終わらせるので、
+そこでは `connector click F ;` は `connector click F` になります。
+後ろに文が続くときは、空白を 1 つ残します。
+最初のディレクティブより前の改行しない空白は、名前の文字として残します。
+名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
 12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: names-and-headings/name-heading-multi-part-suffix-touches]
+[fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-click-id-spaces]
+[fixture: names-and-headings/name-heading-multi-part-required-space]
+[fixture: names-and-headings/name-heading-multi-part-required-space-after-directive]
+[fixture: names-and-headings/name-heading-needed-space-semicolon]
+[fixture: names-and-headings/name-heading-needed-space-directive]
+[fixture: names-and-headings/name-heading-needed-space-two-directives]
+[fixture: names-and-headings/name-heading-needed-space-multiline-directive]
+[fixture: names-and-headings/name-heading-needed-space-comment]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-id]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-id-directive]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-title-two-empty-strings]
+[test: agentflow: no-break space after the exit of a click id before a directive and a semicolon]
+[test: agentflow: no-break space after an empty string before a directive and a semicolon]
+[test: agentflow: no-break space that ends a click id before a directive]
+[test: agentflow: no-break space between a directive and the semicolon after a click id]
+[fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-multi-part-directive-end]
+[fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
-名前をディレクティブかコメントが終わらせるときは、その後ろに書かれた空白を、
-[ディレクティブ](#directives)と同じく保ちます。
-隙間の中にディレクティブがあれば、その後ろに空白があるかどうかを保ち、
+複数の部分からなる名前、ディレクティブを持つ名前、
+名前に要る文字についての上と下の決まりは、
+名前の本文とそれを終わらせるものが 1 行に収まる所に当てます。
+名前が前の行から始まる場合も同じです。
+`connector H click [T]` の行に続く `connector I "" J  [T]` の行は、
+`connector I "" J["T"]` になります。
+`"a;b"` や `#35;` のような名前の中の `;` は、行を終わらせません。
+そのため `connector click F#35;   [T]` は `connector click F#35; [T]`
+になります。
+次の 2 つの形には、この決まりを当てません。
+
+- 名前の本文の後で、名前が改行をまたぐ形。
+  `click` は自分を終わらせる空白まで読み進め、その空白が改行の前にないためで、
+  `flow F click [T]` の行に本体が続く場合や、
+  `connector click F%%{init: {}}%%` の行に `; flow Z`
+  の行が続く場合がこれに当たります。
+  その改行と、名前の中でその前にあるものは、書かれたまま残します。
+  改行を取り除くと、mermaid.js はテキストを拒否するか、別の名前を読みます。
+  次の行の `;` は、ほかのテキストの後と同じに落とし、
+  その行は空のまま残ることがあります。
+  `connector "a;b" click F%%{init: {}}%%` のように名前も `;` を含むときは、
+  その行は書かれたまま印字する行なので、次の行の `;` も残します。
+  詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
+- 名前の本文の後の、最初の改行か、名前の一部でない `;` までに、
+  閉じていないディレクティブがある形。
+  このディレクティブは後ろのテキストを、テキストの終わりまでか、
+  後の行の単語まで取り込むので、この決まりでは隣のものを動かしません。
+
+[fixture: names-and-headings/name-heading-line-break-before-text-touches]
+[fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-needed-space-line-break-kept]
+[fixture: names-and-headings/name-heading-spaces-before-directive-and-line-break]
+[fixture: names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+
+名前を終わらせるディレクティブや、
+名前とタイトルやデータブロックの間のディレクティブは、
+[ディレクティブ](#directives)と同じように置きます。
+その前後のそれぞれに空白が書かれているかを保ち、
 書かれていればその空白は 1 つにします。
-ディレクティブの前の空白は、`[` がディレクティブから離れているあいだは、
-名前がディレクティブまで続くので、
-書かれたまま残します（`flow F   %%{init: {}}%% [T]` は変わりません）。
-`[` がディレクティブに接していると、名前はディレクティブの前で終わり、
-タイトルは名前に接するので、ディレクティブの前の空白は落とします。
-`flow H   %%{init: {}}%%[T]` は `flow H%%{init: {}}%%[T]` になります。
+mermaid.js が名前を読む前にディレクティブを取り除き、名前を trim するからです。
+`flow F   %%{init: {}}%% [T]` は `flow F %%{init: {}}%% ["T"]` に、
+`flow H   %%{init: {}}%%[T]` は `flow H %%{init: {}}%%["T"]` になります。
 
 [fixture: names-and-headings/name-heading-title-beside-directive]
 [fixture: names-and-headings/name-heading-title-gap-run-beside-directive]
@@ -400,15 +490,23 @@ Prettier は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 その文字の前の空白は、名前の内側に残ります。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
-行の規則が無視する `;` が末尾にあるときは、その前後の空白とともに落とします。
-ディレクティブのない名前と同じです。
+単語の間にディレクティブを持つ名前は、
+末尾のディレクティブの手前まで書かれたまま残します。
+末尾のディレクティブは、単位の後のディレクティブと同じように置きます。
+前に空白が書かれていれば最初のものの前を空白 1 つにし、
+書かれていなければ接したままにします。
+最後のものの後の空白は、落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行末の空白とタブを除くからです。
+`flow F   %%{init: {}}%%` の後に空白が 2 つ続くときは、
+`flow F %%{init: {}}%%` に印字します。
+そのような名前の末尾にある、行の規則が無視する `;` は、
+ディレクティブのない名前と同じく、その前後の空白とともに落とします。
 `accDescr {style:#x} flow F #%%{init: {}}%%;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `flow F #%%{init: {}}%%` に印字します。
 `;` の後に空白がないときと同じです。
-末尾のディレクティブも、その空白がないときと同じ形で並べ、その前の空白は、
-ほかの名前の末尾と同じく落とします。
 `flow F%% style:#x %%{init: {}}%%;` の後に空白が 2 つ続くときは、
-`flow F%% style:#x%%{init: {}}%%` に印字します。
+`flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
@@ -417,7 +515,7 @@ Prettier は、
 [fixture: containers/end-name-not-greedy]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
-[fixture: names-and-headings/name-directive-trailing-kept]
+[fixture: names-and-headings/name-directive-trailing-dropped]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
@@ -437,13 +535,13 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;  %% c` は、コメントの前を空白 1 つにして、
 `flow Front fin %%{init: {}}%% %% c` に印字します。
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
-`flow Front fin%%{init: {}}%%` に印字します。
+`flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
 空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
 `flow Front fin %%{init: {}}%% ; ;  %% c` は、
-`flow Front fin%%{init: {}}%%` と、次の行の `; %% c` に印字します。
+`flow Front fin %%{init: {}}%%` と、次の行の `; %% c` に印字します。
 最上位では、印字はこの文を落とします。
 そのため、
 `connector C fin %%{init: {}}%% ; ;  %% c` は
@@ -452,8 +550,6 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も、
 それを落とします。
-ディレクティブの前の最後の語が `end` か `global` の名前は、その空白を残します。
-`;` があってもなくても、そのキーワードが空白を取るからです（下を参照）。
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
@@ -591,7 +687,7 @@ connector の見出しのときも同じです。
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
 `accDescr {style:#x} flow F ;;` の `flow F ;;` は、`flow F;;` と印字します。
 `accDescr {style:#x} flow F %%{init: {}}%%;;` の `flow F %%{init: {}}%%;;` は
-`flow F%%{init: {}}%%;;` と印字します。
+`flow F %%{init: {}}%%;;` と印字します。
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture: names-and-headings/heading-nonentity-gap-before-directive-and-kept-semicolons]
