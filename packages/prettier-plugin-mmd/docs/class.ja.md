@@ -2810,6 +2810,7 @@ classDiagram
 [fixture: class/multi-line-statements/direction-directive-in-value-kept]
 [fixture: class/multi-line-statements/title-next-direction-directive-in-value]
 [fixture: multi-line-statements/title-next-direction-directive-before-colon]
+[fixture: multi-line-statements/description-next-direction-directive-before-colon]
 [fixture: multi-line-statements/title-next-direction-bt]
 [fixture: multi-line-statements/title-next-direction-lr]
 [fixture: multi-line-statements/title-next-direction-rl]

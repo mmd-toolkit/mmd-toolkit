@@ -2505,6 +2505,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
+[test: U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram]
+[test: U+2029 between a directive and the colon of an accessibility title before a direction in an ER diagram]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture: accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-directive-takes-the-space-before-value]

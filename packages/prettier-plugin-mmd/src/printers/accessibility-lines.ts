@@ -136,8 +136,9 @@ function findValueGapStart(source: Source, start: number): number {
     keyword === undefined
       ? undefined
       : findStructuralToken(source, keyword.range[1])
-  return colon === undefined ||
-    [...textRead(source, start, colon.range[0])].some(isLineEnd)
+  if (colon === undefined) return start
+  const beforeColon = textRead(source, start, colon.range[0])
+  return beforeColon.includes("\n") || beforeColon.includes("\r")
     ? start
     : colon.range[1]
 }
