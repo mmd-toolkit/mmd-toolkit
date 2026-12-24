@@ -572,6 +572,17 @@ period に接するコメントは、ほかの接するコメントと同じく�
 印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
 すべて 1 列目に置きます。
 規則を 2 つにしないためです。
+語の行の終わりに指令があり、後に指令だけの行が続く場合を考えます。
+コメント行が先にあってもなくても、指令は空白 1 つの後に印字されます。
+詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照してください。
+印字した文では、語が単独ではなくなります。
+そのため、その行はほかの period の後と同じように字下げします。
+コメント行の後に文が続く場合、指令は語に接したままです。
+語の行が書かれたまま残る場合も、指令は接したままです。
+向きのあるヘッダーの行と、`;` を持つ行がこれに当たります。
+そこでは語は単独のままで、後に続く指令だけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
 [fixture: periods-and-events/section-word-then-directive-line]
@@ -580,6 +591,16 @@ period に接するコメントは、ほかの接するコメントと同じく�
 [fixture: periods-and-events/title-word-then-comment-line-then-directive-line]
 [fixture: periods-and-events/title-word-then-empty-line-then-directive-line]
 [fixture: periods-and-events/section-word-then-comment-line-then-directive-line]
+[fixture: periods-and-events/title-word-with-directive-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-then-directive-line]
+[fixture:
+periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
+[fixture: periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
+[fixture: periods-and-events/title-word-with-directive-then-comment-line-then-statement]
+[fixture: periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
+[fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -1796,7 +1817,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
-ヘッダーの方向に接するコメントは、接したままにします。
+ヘッダーの方向に接するコメントは、間にディレクティブがあるときも、
+接したままにします。
 10.9.8 と 11.7.0 は方向を period のテキストとして読むので、
 `%%` の前に空白を置くと、
 その版の描くテキストが変わるためです（詳しくは
@@ -1810,6 +1832,8 @@ period の後ろでは、`#` の前に書かれた空白は period の一部な�
 [fixture: comments/after-description-block]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/after-direction-kept]
+[fixture: comments/after-direction-and-directive-kept]
+[fixture: comments/after-direction-and-open-directive-kept]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
 

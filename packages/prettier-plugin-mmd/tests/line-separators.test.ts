@@ -6269,6 +6269,46 @@ const timelineLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% that a directive and a space separate from a U+2028",
+    "timeline\nA\u2028%%{y}%% %%%%{x}%%\nB\n",
+    "timeline\n  A\u2028%%{y}%% %%%%{x}%%\n  B\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that starts a title",
+    "timeline\ntitle\u2028%%%%{x}%%\n",
+    "timeline\n  title\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that starts a description block",
+    "timeline\naccDescr {\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: %%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that follows a brace in a text",
+    "timeline\naccDescr {a {\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: a {\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 on the line after accTitle",
+    "timeline\naccTitle:\n\u2028%%%%{x}%%\n",
+    "timeline\n  accTitle: %%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% in a description block that is printed on one line",
+    "timeline\naccDescr {A\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: A\u2028%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% that follows a U+2028",
+    "timeline\nA\u2028%%%%{x}%%\nB\n",
+    "timeline\n  A\u2028%%%%{x}%%\n  B\n",
+  ],
+  [
+    "a directive after %% that follows a U+2029",
+    "timeline\nA\u2029%%%%{x}%%\nB\n",
+    "timeline\n  A\u2029%%%%{x}%%\n  B\n",
+  ],
+  [
     "U+2028 inside a description line",
     "timeline\naccDescr {\n  a\u2028   b\n c\n}\n",
     "timeline\n  accDescr {\n    a\u2028   b\n    c\n  }\n",
@@ -50172,6 +50212,62 @@ it("moves a line of a directive with the U+2029 before its closer", async () => 
   )
 })
 
+describe("a header colon after a directive that is not closed", () => {
+  // docs/compatibility.md, The colon after a header.
+  it("a header colon after a directive that is not closed and U+2028", async () => {
+    const text = "radar-beta%%{x y\u2028:"
+    await expectKept(text, `${text}\n`)
+  })
+
+  it("a header colon after a directive that is not closed and a no-break space before a comment", async () => {
+    await expectKept(
+      "radar-beta%%{x y\u00a0:\n%% c\n",
+      "radar-beta%%{x y\u00a0:\n  %% c\n",
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:%% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment line with U+2029 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:\n%% c\u2029\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:\n  %% c\u2029\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a closed directive and a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a}%%%% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y%%{a}%% %% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a closed directive and a comment with U+2029 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a}%%%% c\u2029\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y%%{a}%% %% c\u2029\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon between two directives that are not closed, before a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%%{a b %% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:%%{a b %% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram", async () => {
+    await expectKept(
+      "radar-beta%%{x y:\n%% c\u2028\naxis a\n",
+      "radar-beta%%{x y\n  %% c\u2028\n  axis a\n",
+    )
+  })
+})
 describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {
   it.each([
     [

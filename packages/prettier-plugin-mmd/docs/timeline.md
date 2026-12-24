@@ -542,7 +542,16 @@ section, and change the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After an empty line the whitespace is not read. The printer does not tell the
 two apart: every line of only a directive in the gap before the next statement
-stands at the first column, which is one rule instead of two.
+stands at the first column, which is one rule instead of two. Where a directive
+ends the line of the word and a line of only a directive follows, with comment
+lines before it or without, the directive is printed after one space (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
+so the word is no longer bare in the printed text, and those lines are indented
+as those after any other period. Where a statement comes next after comment
+lines, the directive stays touching the word. It stays touching also where the
+line of the word stays as written, as a line of the header with a direction and
+a line that holds a `;` do, so there the word stays bare and the lines of only a
+directive after it stand at the first column.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -550,7 +559,22 @@ periods-and-events/title-word-then-directive-lines] [fixture:
 periods-and-events/title-word-then-directive-line-at-the-end] [fixture:
 periods-and-events/title-word-then-comment-line-then-directive-line] [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line] [fixture:
-periods-and-events/section-word-then-comment-line-then-directive-line]
+periods-and-events/section-word-then-comment-line-then-directive-line] [fixture:
+periods-and-events/title-word-with-directive-then-directive-line] [fixture:
+periods-and-events/section-word-with-directive-then-directive-line] [fixture:
+periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
+[fixture:
+periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-with-directive-then-comment-line-then-statement]
+[fixture:
+periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
+[fixture:
+periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -1735,9 +1759,9 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. A comment that touches the
-direction of a header stays touching: 10.9.8 and 11.7.0 read the direction as
-the text of a period, so that a space before the `%%` would change the text they
-draw (see
+direction of a header stays touching, also with directives between the two:
+10.9.8 and 11.7.0 read the direction as the text of a period, so that a space
+before the `%%` would change the text they draw (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After a period, whitespace written before the `#` is part of the period, and
 stays as it is (see [Periods and events](#periods-and-events)).
@@ -1746,7 +1770,9 @@ stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section] [fixture:
-comments/after-direction-kept]
+comments/after-direction-kept] [fixture:
+comments/after-direction-and-directive-kept] [fixture:
+comments/after-direction-and-open-directive-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 
