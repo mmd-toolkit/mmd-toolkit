@@ -7248,14 +7248,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     'block-beta\n  a<["a"]>(right,  %%{x}%%\u2028down)\n',
   ],
   [
-    "a color before a semicolon that the line rule ignores, a directive after it, in a style statement of one line",
+    "a color, without the semicolon after it that the line rule ignores, before a directive, in a style statement of one line",
     "block-beta\na\nstyle a fill:#F00,  stroke:#ABC;  %%{x}%%\n",
-    "block-beta\n  a\n  style a fill:#f00,  stroke:#abc; %%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #abc %%{x}%%\n",
   ],
   [
-    "a color before a semicolon that the line rule ignores, a directive after it, in a class definition of one line",
+    "a color, without the semicolon after it that the line rule ignores, before a directive, in a class definition of one line",
     "block-beta\na\nclassDef c fill:#F00,stroke:#ABC;  %%{x}%%\n",
-    "block-beta\n  a\n  classDef c fill:#f00,stroke:#abc; %%{x}%%\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #abc %%{x}%%\n",
   ],
   [
     "a color before a semicolon that the line rule ignores, a comment after it, in a style statement of one line",

@@ -18781,15 +18781,11 @@ several lines after a name in quotes and U+2028] [test: an attribute block over
 several lines of an entity after a statement that starts with U+2028 and a
 comment line]
 
-- A closing `end` with an ignored `;` stays on the line that supplies the
-  line-rule trigger, as in `"style:#x" end;`. An ignored `;` after a `class` or
-  `subgraph` keyword keeps the whole gap before the first name, so removing it
-  leaves the same keyword boundary (`class;-A a`, `subgraph;-x`, and
-  `subgraph;é`), also with U+2028 or U+2029 before the subgraph name.
+- An ignored `;` after a `class` or `subgraph` keyword keeps the whole gap
+  before the first name, so removing it leaves the same keyword boundary
+  (`class;-A a`, `subgraph;-x`, and `subgraph;é`), also with U+2028 or U+2029
+  before the subgraph name.
 
-  [fixture: er/statements-one-per-line/closing-end-ignored-semicolon-kept]
-  [fixture:
-  er/statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept]
   [fixture: er/statements-one-per-line/class-ignored-semicolon-before-dash-kept]
   [fixture:
   er/statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]

@@ -685,8 +685,12 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
+`style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。
+mermaid.js はその `;` のない行を読むので、`;` を消してディレクティブを残します。
+`;` に接していたディレクティブは、スタイルに接したままにします。
 
 [fixture: semicolons/kept-before-trailing-directive]
+[fixture: semicolons/touching-directive-dropped]
 
 閉じていないディレクティブの後の `;` は、flowchart 図でも swimlane 図でも、
 書かれたとおりに印字します。
