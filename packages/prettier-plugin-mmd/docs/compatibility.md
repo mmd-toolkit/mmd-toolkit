@@ -23104,9 +23104,12 @@ ignores (see [Semicolons](./cynefin.md#semicolons)). Mermaid's reading
 determines segments, including removed directives and comment joins. Cynefin has
 no grammatical semicolons, so style/classDef word lines without semicolons still
 format; complete word-line preservation does not apply. Root directives within a
-printed line are placed as under [Directives](./flowchart.md#directives). At
-split statement/item boundaries they attach to the following unit, retaining the
-right boundary and breaking left contact. Native comments retain LS/PS as
+printed line are placed as under [Directives](./flowchart.md#directives). A
+closed directive between the header and a statement, or between two statements,
+on one line stands on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says;
+at the other split boundaries directives attach to the following unit, retaining
+the right boundary and breaking left contact. Native comments retain LS/PS as
 content. These boundaries can affect selection, values and acceptance.
 
 [fixture: cynefin/semicolons/semi-selected-before-arrow] [fixture:
@@ -23242,11 +23245,15 @@ formatting could change which `;` the line rule ignores (see
 written. There are no grammatical semicolons, so a style/classDef word alone
 does not freeze the entire line. A directive within a printed line is printed as
 under [Directives](./flowchart.md#directives); when units split, the directive
-moves with the following unit. Common-value intervals override this ordinary
+moves with the following unit, except where
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
+it on a line of its own. Common-value intervals override this ordinary
 placement. Comments keep their marks and contents; native line comments include
 LS/PS. A block comment `/*…*/` between two units of a line is printed as
 written. When units split, intervening inline comments and directives move with
-the following unit in source order.
+the following unit in source order, except the directives that
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) puts
+on a line of their own.
 
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
