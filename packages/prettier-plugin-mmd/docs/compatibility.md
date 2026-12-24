@@ -14545,6 +14545,10 @@ times and the range with equal ends never, so `4-4` is printed `4`, unless
 something other than whitespace and the `-` lies between the ends (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+Eventmodeling has two spellings of a frame keyword and of four entity types, and
+prints the short one (see
+[Authored spellings](./eventmodeling.md#authored-spellings)).
+
 [fixture: gitgraph/checkout-aliases/alias-one-form] [fixture:
 c4/argument-forms/relationship-direction-long-forms] [fixture:
 railroad/assignment/ebnf-assignment-equals] [fixture:
@@ -16059,16 +16063,17 @@ er/entities/names-next-to-a-direction-line] [fixture: er/entities/alias-tight]
 er/statements-one-per-line/role-then-entity] [fixture:
 er/subgraphs/quoted-and-number-ids] [fixture: er/subgraphs/title-in-quotes-kept]
 
-In a requirement diagram a name, a class, and the names of a `style`,
-`classDef`, or `class` statement are printed without quotes where they are one
-word of ASCII letters, digits, and `_` that is none of the words that the lexer
-reads as a unit of its own (the keywords, the kinds of a requirement and of a
-relationship, the risks, the verification methods, the directions, in any case),
-and the id, the text, the type, and the docRef where they are words with spaces
-between them whose first word is none of those words: `text: "the test text"` is
-printed `text: the test text`, and `text: "risk high"` stays in quotes, since
-removing the quotes from `risk high` is rejected in every version that counts
-(see
+In a requirement diagram the name of a requirement or an element is printed
+without quotes where mermaid.js reads it the same without them (see
+[Names](./requirement.md#names)), a class and the names of a `style`,
+`classDef`, or `class` statement where they are one word of ASCII letters,
+digits, and `_` that is none of the words that the lexer reads as a unit of its
+own (the keywords, the kinds of a requirement and of a relationship, the risks,
+the verification methods, the directions, in any case), and the id, the text,
+the type, and the docRef where they are words with spaces between them whose
+first word is none of those words: `text: "the test text"` is printed
+`text: the test text`, and `text: "risk high"` stays in quotes, since removing
+the quotes from `risk high` is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR`, in
 any case, stays in quotes too, since removing the quotes from the relationship
@@ -18043,13 +18048,16 @@ classes `AclassD` and `B`, and with a space in place of the U+2028, only `A`.
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 Where a line ends with the whitespace that a directive takes after a word
-argument, that whitespace is left out: spaces and tabs as
+argument, or after its name where no argument follows it, with or without the
+`:` after the name, that whitespace is left out: spaces and tabs as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line, and a U+2028, a U+2029, or another whitespace character for the reason of
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 mermaid.js removes all the whitespace after the argument with the directive, so
 it draws the same: `%%{x y`, U+2028, a line break, and `A` are printed `%%{x y`,
-a line break, and `A`. The line break and the indentation of the next line stay.
+a line break, and `A`, and `%%{unfinished` and U+2028 at the end of the text are
+printed `%%{unfinished` and a line break. The line break and the indentation of
+the next line stay.
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
 [fixture:
@@ -18060,6 +18068,14 @@ ideographic space at the end of a line after a word argument]
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
 closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument] [fixture:
+kanban/final-newline/open-directive-spaced-colon-and-no-argument] [test: a colon
+and no argument followed by U+2028 in a flowchart] [test: a spaced colon and no
+argument followed by U+2029 in a flowchart] [test: a colon and no argument
+followed by a no-break space on a kanban column] [test: a colon and no argument
+followed by U+3000 on a kanban card] [test: a spaced colon and no argument
+followed by a form feed on a kanban card]
 
 ## A `;` that the line rule ignores before the value of its statement
 

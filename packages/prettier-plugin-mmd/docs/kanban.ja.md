@@ -1912,34 +1912,33 @@ U+00A0、U+1680、U+2000 から U+200A、U+202F、U+205F、U+3000、U+FEFF と�
 Prettier は、テキストを改行 1 つで終えます。
 単独の行の閉じていないディレクティブから、末尾の空白とタブを落とした後の改行も、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-`%%{unfinished` と空白 2 つは `%%{unfinished` と改行を、
-`%%{unfinished` と U+2028 は `%%{unfinished`、U+2028、改行を印字します。
-閉じていないディレクティブの末尾の、U+2028 や U+2029 の後にも、
-改行 1 つが続きます。
-列の行にあるときは、ディレクティブの後の空白を最初の改行まで残し、
-改行 1 つでテキストを終えます。
-`S[x] %%{unfinished` と空白 2 つは書かれたまま印字し、その後に改行が来ます。
-`S[x] %%{unfinished` の後に何もないときは、改行を足します。
-形かデータブロックのあるカードの行と、カードのアイコンの行とクラスの行では、
-ディレクティブの後の行の残りに、空白でもタブでもない空白文字があるときと、
+`%%{unfinished` と空白 2 つや U+2028 は、`%%{unfinished` と改行を印字します。
+この例のように名前の後ろに引数がないときと、引数が語のときは、
+ディレクティブが取る空白を U+2028 と U+2029 も含めてすべて落とします。
+それだけの行でも文の行でも同じです。
+mermaid.js がディレクティブと一緒に取り除くからです。
+説明は、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+にあります。
+`S[x] %%{unfinished` と空白 2 つや、`A[x] %%{unfinished` と U+00A0 は、
+その空白なしで印字し、後に何もない `A[x] %%{unfinished` には改行を足します。
+自由な文の引数の後では、列の行、形かデータブロックのあるカードの行、
+アイコンの行、クラスの行で、ディレクティブの後の行の残りに、
+空白でもタブでもない空白文字があるときと、
 ディレクティブが U+2028 か U+2029 で終わるときは、
 その残りを書かれたまま印字します。
 そうでないときは、残りの空白とタブを落とします。
+`S[x] %%{init: {` と空白 2 つは、`S[x] %%{init: {` と改行を印字します。
 ディレクティブの後の最初の改行より後は落とします。
 ディレクティブの後に空白があるときと、
 ディレクティブが U+2028 か U+2029 で終わるときは、
 改行 1 つでテキストを終えます。
-`A[x] %%{unfinished` と空白 2 つは `A[x] %%{unfinished` と改行を印字します。
 Prettier は、テキストを改行 1 つで終えます。
 そのため、
 空白の後のこの改行は [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-`A[x] %%{unfinished` と U+00A0 の後に何もないときは、
-U+00A0 とその後の改行を印字し、`A[x] %%{unfinished`、U+3000、空白 2 つは、
-そのまま印字して、その後に改行を足します。
-`A[x] %%{unfinished` の後に何もないときも、改行を足します。
-裸の id のカードの行は、列の行と列のアイコンの行とクラスの行と同じく、
-書かれたまま残ります。
-`A`、空白 2 つ、`%%{unfinished`、空白 2 つは、書かれたまま印字し、
+裸の id のカードの行と列の行では、そのようなディレクティブの自由な文と、
+その後ろを書かれたまま残します。
+`A`、空白 2 つ、`%%{init: {`、空白 2 つは、書かれたまま印字し、
 その後に改行が来ます。
 見出しの行か文の行のコメントの後で、改行が後ろになく、
 前に空行もない最後の空白だけの行（U+2028 と U+2029
@@ -2009,15 +2008,6 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: an open directive followed by U+200A]
 [test: an open directive followed by U+202F]
 [test: an open directive followed by U+205F]
-[test: an open directive on the line of a column and with nothing after it]
-[test: an open directive on the line of a column and followed by two spaces]
-[test: an open directive on the line of a column and followed by a tab]
-[test: an open directive on the line of a column and followed by a no-break space]
-[test: an open directive on the line of a column and followed by spaces and a line break]
-[test: an open directive on the line of a column and followed by empty lines]
-[test: an open directive on the line of a column and followed by a line break and spaces]
-[test: an open directive on the line of a column and followed by U+2028]
-[test: an open directive on the line of a column and followed by U+2028 and a space]
 [test: an open directive on the line of a card with nothing after it]
 [test: an open directive on the line of a card followed by two spaces]
 [test: an open directive on the line of a card with a data block and no shape followed by two spaces]
@@ -2067,16 +2057,6 @@ Markdown では、コードフェンスやリスト項目の字下げはホス�
 [test: kanban class line: an open directive of a card followed by U+0085 and two spaces]
 [test: a whitespace character that is no space or tab after an open directive of a kanban icon line]
 [test: an open directive on the line of a column with a bare id and followed by two spaces]
-[test: an open directive on the line of a column and followed by U+2029]
-[test: an open directive on the line of a column and followed by U+3000]
-[test: an open directive on the line of a column and followed by U+FEFF]
-[test: an open directive on the line of a column and followed by U+2003]
-[test: an open directive on the line of a column and followed by a vertical tab]
-[test: an open directive on the line of a column and followed by a form feed]
-[test: an open directive on the line of a column and followed by CR and LF]
-[test: an open directive on the line of a column and followed by U+0085]
-[test: an open directive on the line of a column and followed by U+180E]
-[test: an open directive on the line of a column and followed by U+200B]
 [test: a final line of %% alone, two empty lines, and a space in a kanban board]
 [test: a final line of %% alone and U+2029 in a kanban board]
 [test: a final comment with text and U+2029 in a kanban board]

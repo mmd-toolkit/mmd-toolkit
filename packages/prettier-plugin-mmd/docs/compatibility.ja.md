@@ -14648,6 +14648,10 @@ packet 図の範囲の始まりと終わりが同じ位置のときは、その�
 `4-4` は `4` と印字します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+eventmodeling は、フレームキーワードと 4 つの実体の種類に 2 つの綴りがあり、
+短い方を印字します（詳しくは
+[Authored spellings](./eventmodeling.ja.md#authored-spellings)を参照）。
+
 [fixture: gitgraph/checkout-aliases/alias-one-form]
 [fixture: c4/argument-forms/relationship-direction-long-forms]
 [fixture: railroad/assignment/ebnf-assignment-equals]
@@ -16041,11 +16045,13 @@ ER 図では、ASCII の英字、数字、`_` からなる語で、英字か `_`
 [fixture: er/subgraphs/quoted-and-number-ids]
 [fixture: er/subgraphs/title-in-quotes-kept]
 
-requirement 図では、名前、クラス、`style`、`classDef`、`class` の文の名前は、
-ASCII の英字、数字、`_` からなる 1 語で、
-字句解析器が独立した単位として読む語（キーワード、requirement と関係の種類、
-risk、検証方法、向きで、大文字小文字は問いません）のいずれでもない場合に、
-引用符なしで印字します。
+requirement 図では、requirement と element の名前は、
+mermaid.js が引用符なしでも同じに読む場合に引用符なしで印字します。
+詳しくは [名前](./requirement.ja.md#名前)を参照してください。
+クラスと、`style`、`classDef`、`class` の文の名前は、ASCII の英字、数字、
+`_` からなる 1 語で、字句解析器が独立した単位として読む語（キーワード、
+requirement と関係の種類、risk、検証方法、向きで、
+大文字小文字は問いません）のいずれでもない場合に、引用符なしで印字します。
 id、テキスト、type、docRef は、同じ文字からなる語を空白で区切った形で、
 最初の語がそれらの語のいずれでもない場合に、引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
@@ -18022,8 +18028,9 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-行が、語の引数の後にディレクティブが取る空白で終わるときは、
-その空白を印字しません。
+行が、語の引数の後や、引数のないディレクティブの名前の後に、
+ディレクティブが取る空白で終わるときは、その空白を印字しません。
+名前の後に `:` があってもなくても同じです。
 半角空白とタブは、
 行末の形を与える [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って落とし、
 U+2028、U+2029 などのほかの空白文字は、
@@ -18031,6 +18038,8 @@ U+2028、U+2029 などのほかの空白文字は、
 mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
 描画は同じです。
 `%%{x y`、U+2028、改行、`A` は、`%%{x y`、改行、`A` と印字します。
+テキストの末尾の `%%{unfinished` と U+2028 は、
+`%%{unfinished` と改行を印字します。
 改行と次の行の字下げは残ります。
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
@@ -18042,6 +18051,14 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: U+2028 after a directive that is not closed]
 [test: U+2029 after a directive that is not closed]
 [test: U+2028 after a directive that is not closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument]
+[fixture: kanban/final-newline/open-directive-spaced-colon-and-no-argument]
+[test: a colon and no argument followed by U+2028 in a flowchart]
+[test: a spaced colon and no argument followed by U+2029 in a flowchart]
+[test: a colon and no argument followed by a no-break space on a kanban column]
+[test: a colon and no argument followed by U+3000 on a kanban card]
+[test: a spaced colon and no argument followed by a form feed on a kanban card]
 
 ## 行の規則が文の値の前で無視する `;`
 

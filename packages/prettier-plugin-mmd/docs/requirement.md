@@ -371,20 +371,30 @@ requirementDiagram
 
 ### Names
 
-A name in quotes that is one plain word is printed without them: mermaid.js
-reads `"r"` and `r` as the same name, and the examples in its documentation
-write the names without quotes (see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)). A name that is
-a keyword of the diagram, or holds a `-` or another character that is not a
-letter, a digit, or `_`, stays in quotes, and so does a name that ends with
-`direction` or starts with `TB`, `BT`, `RL`, or `LR`, in any case: the lexer
-reads `direction`, white space (a line break too), and the name of a direction
-as one line, which a name without quotes would join with the line before or
-after it.
+The name of a requirement or an element that mermaid.js reads the same without
+quotes is printed without them: mermaid.js reads `"r"` and `r` as the same name,
+and the examples in its documentation write the names without quotes (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)). A name without
+quotes starts with an ASCII letter, digit, or `_`, and holds no `:`, `,`, `{`,
+`<`, `>`, `-`, `=`, or `"`, and whitespace at its end is no part of it, so a
+name with any of these stays in quotes. So does a name whose first word is a
+keyword of the diagram, which would be read as that keyword (`element.x`), and a
+name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR`, in any
+case: the lexer reads `direction`, white space (a line break too), and the name
+of a direction as one line, which a name without quotes would join with the line
+before or after it. A name with a tab or another whitespace character than the
+space, or with a `%%`, keeps its quotes too: without them the character looks
+like a gap or a line break, and the `%%` like the start of a comment. The names
+that a `style`, `classDef`, or `class` statement refers to are printed without
+quotes only where they are one word of ASCII letters, digits, and `_`, since the
+lexer reads them as such words.
 
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
-[fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/name-in-quotes-before-a-direction-line-kept] [fixture:
+names/names-read-the-same-without-quotes] [test: a requirement name with a C0
+control character loses its quotes] [test: a requirement name with DEL loses its
+quotes] [test: a requirement name with a C1 control character loses its quotes]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
@@ -449,7 +459,7 @@ Output
 requirementDiagram
   requirement "a - b: c, d {" {
   }
-  "x  y" - satisfies -> z
+  x  y - satisfies -> z
 ```
 
 ### Relationship spacing
@@ -615,8 +625,8 @@ class-lists/white-space-style-element-class-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
-A class in quotes that is one plain word is printed without them, as a name is
-under [Names](#names).
+A class in quotes that is one plain word is printed without them (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
 [fixture: class-lists/quoted-names-and-classes]
 
