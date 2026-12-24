@@ -666,15 +666,19 @@ whitespace character at the end, such as a no-break space, a byte order mark, a
 Unicode separator, or an ideographic space, is left out too, since
 [a whitespace character that is no space or tab](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 reads better printed as the text is with a space in its place, and the figure is
-the same. A U+2028 or U+2029 that a comment follows stays: it starts the
-comment.
+the same. A U+2028 or U+2029 that a comment follows, also after other
+whitespace, stays: it starts the line of the comment.
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-kept-semicolon] [fixture:
 ishikawa/trailing-whitespace/trailing-value-dropped] [fixture:
 ishikawa/trailing-whitespace/unpadded-values] [test: ishikawa: trailing-nbsp]
 [test: ishikawa: trailing-unicode-separators] [test: ishikawa:
-trailing-unicode-kept-line]
+trailing-unicode-kept-line] [test: ishikawa:
+separator-before-spaced-comment-kept] [test: ishikawa:
+separator-before-tab-and-comment-kept] [test: ishikawa:
+separator-of-root-before-spaced-comment-kept] [test: ishikawa:
+two-separators-before-last-comment]
 
 A run of spaces and tabs inside a literal is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),

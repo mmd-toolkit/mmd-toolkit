@@ -132,11 +132,19 @@ export function layoutIshikawaLine(
   // (docs/compatibility.md, Lines that hold a `;`).
   const tail = findSemicolonTail(source, [start, line.range[1]])
   // Any whitespace at the end of the text goes, since mermaid.js trims a
-  // literal, but for a U+2028 or U+2029 that a comment follows: it starts the
-  // comment. The line is laid out as it is without them.
+  // literal, but for a U+2028 or U+2029 that a comment follows, also after
+  // other whitespace: it starts the line of the comment. The line is laid out
+  // as it is without them.
   let textRangeEnd = tail?.semicolon ?? line.range[1]
+  let next = textRangeEnd
+  while (
+    next < source.text.length &&
+    isWhitespace(source.text[next]) &&
+    !isLineBreak(source.text[next])
+  )
+    next++
+  const commented = source.text.startsWith("%%", next)
   // The gap before a directive that follows is that of the directive.
-  const commented = source.text.startsWith("%%", textRangeEnd)
   const directiveStarts = source.root.directives.some(
     (directive) => directive.range[0] === textRangeEnd,
   )

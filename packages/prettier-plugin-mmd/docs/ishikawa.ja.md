@@ -690,8 +690,9 @@ Prettier は行末の空白とタブを除きます。
 そこに空白がある同じテキストと同じに印字するほうが読みやすく、
 図も同じだからです（印字の決まり、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
-コメントが続く U+2028 と U+2029 は残します。
-その文字がコメントを始めるからです。
+後ろにコメントが続く U+2028 と U+2029 は、
+コメントとの間にほかの空白があるときも残します。
+その文字からコメントの行が始まるからです。
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-kept-semicolon]
@@ -699,6 +700,10 @@ Prettier は行末の空白とタブを除きます。
 [fixture: ishikawa/trailing-whitespace/unpadded-values]
 [test: ishikawa: trailing-nbsp] [test: ishikawa: trailing-unicode-separators]
 [test: ishikawa: trailing-unicode-kept-line]
+[test: ishikawa: separator-before-spaced-comment-kept]
+[test: ishikawa: separator-before-tab-and-comment-kept]
+[test: ishikawa: separator-of-root-before-spaced-comment-kept]
+[test: ishikawa: two-separators-before-last-comment]
 
 テキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
