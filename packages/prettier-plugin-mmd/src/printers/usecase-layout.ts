@@ -23,6 +23,7 @@ import {
   findLayoutEnd,
   walk,
   protectSemicolonPrefixes,
+  printWithEdits,
   replaceInAtoms,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
@@ -53,10 +54,10 @@ import {
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import {
+  collapseRunEdits,
   editsBesides,
   isTextLine,
   semicolonEndedTextEdits,
-  collapsedRunsAtom,
 } from "./text-runs.ts"
 
 /** Value leaves; accessibility/stereotype padding has its own layout rules. */
@@ -478,12 +479,22 @@ function layoutUsecaseAccessibility(
 
   /** `atom` with the runs before the `;` that ends it printed as one space. */
   function collapseRunsBeforeSemicolon(atom: Atom): Atom {
-    if (atom.doc !== undefined || source.text[atom.end - 1] !== ";") return atom
-    const { doc } = collapsedRunsAtom(source, {
-      start: atom.start,
-      end: atom.end - 1,
-    })
-    return doc === undefined ? atom : { ...atom, doc: [doc, ";"] }
+    if (atom.end === atom.start || source.text[atom.end - 1] !== ";")
+      return atom
+    const edits = atom.edits ?? []
+    if (atom.doc !== undefined && atom.edits === undefined) return atom
+    const all = [
+      ...edits,
+      ...editsBesides(
+        edits,
+        collapseRunEdits(source, atom.start, atom.end - 1),
+      ),
+    ].sort((a, b) => a.range[0] - b.range[0])
+    return {
+      ...atom,
+      doc: printWithEdits(source, [atom.start, atom.end], all),
+      edits: all,
+    }
   }
 
   if (statement.type === "UsecaseAccDescrBlockStatement") {
@@ -502,10 +513,11 @@ function layoutUsecaseAccessibility(
     // `;` that stays ends it, as the blocks of the other diagram types print
     // them (docs/compatibility.md, Runs of whitespace in a text that are drawn
     // the same).
-    return source.text
-      .slice(...statement.value!.range)
-      .trim()
-      .includes("\n")
+    return statement.value === null ||
+      source.text
+        .slice(...statement.value.range)
+        .trim()
+        .includes("\n")
       ? { ...layout, atoms }
       : { ...layout, atoms: atoms.map(collapseRunsBeforeSemicolon) }
   }

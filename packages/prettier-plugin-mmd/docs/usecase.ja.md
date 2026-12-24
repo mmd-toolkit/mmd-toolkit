@@ -1503,7 +1503,8 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept]
 [fixture: direction-and-accessibility/accessibility-lines-runs-collapsed]
 [fixture:
-direction-and-accessibility/block-style-semicolon-runs-collapsed]
+direction-and-accessibility/block-style-semicolon-runs-collapsed] [fixture:
+direction-and-accessibility/block-style-semicolon-before-closer-runs-collapsed]
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
