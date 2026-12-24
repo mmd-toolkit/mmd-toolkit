@@ -335,8 +335,27 @@ directive and a semicolon] [test: agentflow: no-break space that ends a click id
 before a directive] [test: agentflow: no-break space between a directive and the
 semicolon after a click id] [fixture:
 names-and-headings/name-heading-click-id-directive-before-semicolon] [fixture:
-names-and-headings/name-heading-click-id-unclosed-directive] [fixture:
+names-and-headings/name-heading-click-id-unclosed-directive-kept] [fixture:
 names-and-headings/name-heading-multi-part-directive-end]
+
+The rules above and below for a name of several parts, for a name that holds a
+directive, and for the characters that a name needs apply where the name and
+what ends it stand on one line. In three forms they are not applied, and the
+whitespace and the line breaks after the name stay as written there:
+
+- The name runs over a line break, since a `click` reads on to the whitespace
+  that ends it, as in a line `flow F click [T]` that its body follows. The line
+  break is part of the name, and with it removed, mermaid.js rejects this text.
+- The line break is the whitespace that the name needs, as in a line
+  `connector click F%%{init: {}}%%` that a line `; flow Z` follows. With the
+  line break removed, mermaid.js rejects this text.
+- A directive up to the first `;` or line break after the start of the name is
+  not closed. It takes what follows it, to the end of the text or a word of a
+  later line, so nothing beside it is moved.
+
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
+names-and-headings/name-heading-needed-space-line-break-kept] [fixture:
+names-and-headings/name-heading-click-id-unclosed-directive-kept]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was

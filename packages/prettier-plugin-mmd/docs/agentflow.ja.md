@@ -364,8 +364,28 @@ click の id を終わらせる文字と、
 [test: agentflow: no-break space that ends a click id before a directive]
 [test: agentflow: no-break space between a directive and the semicolon after a click id]
 [fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
-[fixture: names-and-headings/name-heading-click-id-unclosed-directive]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-multi-part-directive-end]
+
+複数の部分からなる名前、ディレクティブを持つ名前、
+名前に要る文字についての上と下の決まりは、
+名前とそれを終わらせるものが 1 行に収まる所に当てます。
+次の 3 つの形には当てず、名前の後ろの空白と改行は書かれたまま残します。
+
+- 名前が改行をまたぐ形。
+  `click` は自分を終わらせる空白まで読み進めるためで、
+  `flow F click [T]` の行に本体が続く場合がこれに当たります。
+  改行は名前の一部で、取り除くと mermaid.js はこのテキストを拒否します。
+- 名前に要る空白を改行が担う形。
+  `connector click F%%{init: {}}%%` の行に `; flow Z` の行が続く場合です。
+  改行を取り除くと、mermaid.js はこのテキストを拒否します。
+- 名前の始まりから最初の `;` か改行までに、閉じていないディレクティブがある形。
+  このディレクティブは後ろのテキストを、テキストの終わりまでか、
+  後の行の単語まで取り込むので、隣のものは動かしません。
+
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-needed-space-line-break-kept]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 
 名前を終わらせるディレクティブや、
 名前とタイトルやデータブロックの間のディレクティブは、
