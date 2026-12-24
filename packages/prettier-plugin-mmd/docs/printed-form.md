@@ -1277,6 +1277,8 @@ are:
   in [Data blocks](./eventmodeling.md#data-blocks);
 - the margin changes to eligible state note paragraphs, defined in
   [Notes](./state.md#notes);
+- the case of the position `RIGHT OF` of a note of a state diagram, which is
+  printed `right of`, defined in [Keyword case](./state.md#keyword-case);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in

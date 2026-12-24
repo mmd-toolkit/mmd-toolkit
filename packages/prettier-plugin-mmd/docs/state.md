@@ -370,8 +370,13 @@ are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
 right, is printed `right of`, as the examples write it: mermaid.js draws a note
 on the left only where its position is `left of` as written, and every other
-note on the right. It holds the position as written, so the Db of the formatted
-text differs there, and the drawing does not. `LEFT OF` stays: after
+note on the right
+([dataFetcher.ts](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/dataFetcher.ts#L437-L440)).
+Every version that counts draws `note RIGHT OF` and `note right of` the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+mermaid.js holds the position as written, so the Db of the formatted text
+differs there, and the drawing does not. `LEFT OF` stays: after
 `state "x" AS y`, every version of mermaid.js that counts draws different
 geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

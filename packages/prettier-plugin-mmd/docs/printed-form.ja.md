@@ -1436,6 +1436,9 @@ Db を変えても描くものを変えない整形は、例外とする。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
 - 対象になる state の note の段落の、余白の変更。
   [ノート](./state.ja.md#ノート) が定める。
+- state の右側の note の位置 `RIGHT OF` の大文字小文字。
+  整形ツールは `right of` と印字する。
+  [Keyword case](./state.ja.md#keyword-case) が定める。
 - スタイルの、キーのコロンと `,` のまわりの空白、
   スタイルの語の間の空白とタブの連なり（空白 1 つになる）、
   スタイルの末尾の空白。

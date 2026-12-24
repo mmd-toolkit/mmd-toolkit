@@ -379,6 +379,13 @@ stateDiagram
 右側のノートの位置 `RIGHT OF` は、例が書くとおりの `right of` と印字します。
 mermaid.js は、位置が書かれたまま `left of` のノートだけを左に描き、
 ほかのノートはすべて右に描きます。
+コードは固定した版の
+[dataFetcher.ts](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/dataFetcher.ts#L437-L440)
+を参照してください。
+対象にする版はすべて、`note RIGHT OF` と `note right of` を同じに描きます。
+描いた結果は
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+にあります。
 位置は書かれた綴りのまま持つので、整形後の文章の Db はそこだけ違いますが、
 描画は変わりません。
 `LEFT OF` は残します。
