@@ -130,10 +130,10 @@ export function placeDirectiveLines(
     return directive === undefined ? [] : [{ text, directive }]
   })
   if (moving.length === 0) return doc
-  const printed = printDocToString(breakGroups(doc), {
-    ...options,
-    endOfLine: "lf",
-  }).formatted
+  // `printDocToString` reads `endOfLine`, which the type of its options leaves
+  // out.
+  const lineFeedOptions = { ...options, endOfLine: "lf" }
+  const printed = printDocToString(breakGroups(doc), lineFeedOptions).formatted
   const unit = significantIndentationOf(options, 1)
   let placed = ""
   let offset = 0
