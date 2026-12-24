@@ -266,6 +266,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as X\n  %% c\n',
   ],
   [
+    "state: a U+2028 before a `{` that a comment touches",
+    "stateDiagram-v2\nstate X\n\u2028{%% c\nA\n}\n",
+    "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",

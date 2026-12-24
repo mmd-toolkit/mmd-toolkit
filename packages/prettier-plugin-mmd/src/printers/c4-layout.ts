@@ -44,11 +44,13 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findLineFeedAfterDirective,
+  findTriviaAt,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   isLineSeparator,
   isStructural,
   isWhitespace,
+  skipBlanksAndRemoved,
   textRead,
 } from "./source.ts"
 import {
@@ -273,6 +275,17 @@ export function c4BoundaryBraces(
 }
 
 /**
+ * Whether a comment follows `offset`, the end of the `{` of a boundary, on its
+ * line. mermaid.js reads the comment with the line break after it, which the
+ * grammar requires after a `{` on the line of its call and not after one on a
+ * line of its own (docs/c4.md, Boundary bodies).
+ */
+function isFollowedByCommentOnItsLine(source: Source, offset: number): boolean {
+  const next = skipBlanksAndRemoved(source, offset, source.text.length)
+  return findTriviaAt(source, next)?.type === "Comment"
+}
+
+/**
  * Lays out a call or boundary head from AST argument units. A bare prefix
  * can select bare rather than string/named lexing; whitespace-only bare
  * units have no node but still occupy a slot. Keep both facts through the
@@ -286,6 +299,10 @@ export function layoutC4Call(
 ): AtomLayout {
   const start = statement.range[0]
   const opening = findTokenEndingBefore(source, end)
+  const keepsBraceLine =
+    statement.type === "C4BoundaryStatement" &&
+    opening?.value === "{" &&
+    isFollowedByCommentOnItsLine(source, opening.range[1])
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     const previous = expectToken(
       findTokensBetween(source, start, opening.range[0]).findLast(
@@ -300,12 +317,13 @@ export function layoutC4Call(
       !gap.includes("\u2028") &&
       !gap.includes("\u2029")
     if (
-      onLaterLine ||
-      findLineFeedAfterDirective(
-        source,
-        previous.range[1],
-        opening.range[0],
-      ) !== undefined
+      !keepsBraceLine &&
+      (onLaterLine ||
+        findLineFeedAfterDirective(
+          source,
+          previous.range[1],
+          opening.range[0],
+        ) !== undefined)
     ) {
       // The brace is structural whitespace after the complete call, even
       // when a semicolon keeps the call's own text or the first child line.
@@ -414,6 +432,7 @@ export function layoutC4Call(
     }
     if (
       afterCall &&
+      !(text === "{" && keepsBraceLine) &&
       findTriviaBetween(source, previous.end, atom.start).length === 0
     )
       joinedBefore.add(atom.start)

@@ -247,6 +247,26 @@ U+2028 と U+2029 はコメントにとって行の終わりなので、
 [test: state: a no-break space before a comment after the id of an alias definition]
 [test: state: U+2028 before a comment after the id of an alias definition]
 
+行の始めにあり、`%%` のコメントが接している `{` は、その行に残します。
+コメントは接したままにし、`{` の横のディレクティブも書かれたまま印字します。
+`state X` の次の行の `{%% c` は、そのまま印字します。
+mermaid.js 10.9.8 と 11.7.0 は、そのような `{` をコメントと一緒に読み飛ばし、
+X の本体を描きません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形は、
+`{` を名前の行に置くか、コメントの前に空白を置く形で、
+どちらでも `{` が本体を開きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+名前の行に書かれた `{` と、コメントの前に空白がある `{` は、
+対象にするどの版でも本体を開きます。
+そのため、`state X {%% c` と、`state X` の次の行の `{ %% c` は、
+`state X { %% c` と印字します。
+
+[fixture: composite-states/brace-touched-by-comment-kept]
+[fixture: composite-states/brace-comment-one-space]
+[test: state: a U+2028 before a `{` that a comment touches]
+
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
 1 行に書くと id は `A accDescr {}` になり、
@@ -3257,6 +3277,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 - `{` の直前の `%%` と空の説明ブロック。
   `{` まで。
+
+- 行の始めにあり、コメントが接している `{`。
 
 - `{` を含み、`state` の名前の後に続く文の行。
 
