@@ -100,7 +100,7 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
   [
     "treemap color before a dropped semicolon and its padding",
     'treemap-beta\n"Root"\n  "A": 1:::zz\nclassDef zz color:#C0FFEE\u2028;\nclassDef zz color:#C0FFEE\u2029;\nclassDef zz color:#C0FFEE\u00a0;\nclassDef zz color:#C0FFEE\u3000;\nclassDef zz color:#C0FFEE\f;\n',
-    'treemap\n  "Root"\n    "A": 1:::zz\n  classDef zz color:#C0FFEE\u2028\n  classDef zz color:#C0FFEE\u2029\n  classDef zz color: #C0FFEE\u00a0\n  classDef zz color: #C0FFEE\u3000\n  classDef zz color: #c0ffee\n',
+    'treemap\n  "Root"\n    "A": 1:::zz\n  classDef zz color: #C0FFEE\u2028\n  classDef zz color: #C0FFEE\u2029\n  classDef zz color: #C0FFEE\u00a0\n  classDef zz color: #C0FFEE\u3000\n  classDef zz color: #c0ffee\n',
   ],
   [
     "color boundary controls",
@@ -215,6 +215,126 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
  */
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
+  [
+    "state: U+2028 and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2029, a carriage return, and a line break before a last comment line",
+    "stateDiagram-v2\n[*] --> A\u2029\r\n%% c\n",
+    "stateDiagram-v2\n  [*] --> A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, a no-break space, and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\u00a0\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, spaces, and a line break before a last comment line",
+    "stateDiagram-v2\nA \u2028  \n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and a line break before a directive and a last comment line",
+    "stateDiagram-v2\nA\u2028\n%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and an empty line before a last comment line",
+    "stateDiagram-v2\nA\u2028\n\n%% c\n",
+    "stateDiagram-v2\n  A\n\n  %% c\n",
+  ],
+  [
+    "state: U+2028 inside a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028%% d\n",
+  ],
+  [
+    "state: U+2028 at the end of a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028\n",
+  ],
+  [
+    "state: a no-break space before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u00a0%% c\n{\nA\n}\n',
+    'stateDiagram-v2\n  state "d" as X\u00a0%% c\n  {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u2028%% c\n',
+    'stateDiagram-v2\n  state "d" as X\n  %% c\n',
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text",
+    "stateDiagram-v2\nA --> B : x\u2028%% c\n",
+    "stateDiagram-v2\n  A --> B : x\n  %% c\n",
+  ],
+  [
+    "state: U+2029 before a comment line at the end of the text",
+    "stateDiagram-v2\nA : x\u2029%% c\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a directive and a comment line at the end of the text",
+    "stateDiagram-v2\nA\u2028%%{x}%%\u2028%% c\n%% d\n\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after a classDef",
+    "stateDiagram-v2\nA\nclass A c\nclassDef c fill:#F00\u2028%% c\n",
+    "stateDiagram-v2\n  A\n  class A c\n  classDef c fill: #f00\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after the header",
+    "stateDiagram-v2\u2028%% c\n",
+    "stateDiagram-v2\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a last comment line on a line that a ; keeps",
+    "stateDiagram-v2\nA;\u2028%% c\n",
+    "stateDiagram-v2\n  A;\u2028%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive over two lines follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{init: {\n}}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{init: {\n}}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that two directives and a comment follow",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%% %%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%% %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a directive line and a comment line",
+    "stateDiagram-v2\nA\u2028%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that an unclosed directive follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n%%{x\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n  %%{x\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a number-sign comment follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A : x\u2028%% c\n# d\n",
+  ],
+  [
+    "state: U+2028 before an unclosed directive and a comment line",
+    "stateDiagram-v2\nA : x\u2028%%{x\n%% c\n",
+    "stateDiagram-v2\n  A : x\u2028%%{x\n%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a statement follows",
+    "stateDiagram-v2\nA\u2028%% c\n\nC\n",
+    "stateDiagram-v2\n  A\u2028%% c\n\n  C\n",
+  ],
   [
     "ignored semicolon trailing blanks: pie/nbsp",
     'pie\naccDescr: style fill:#f00 "A":1 ;\u00a0\n',
@@ -40247,27 +40367,27 @@ describe("style semicolons", () => {
     [
       "treemap style terminators kept after U+2028 and U+2029 before comments",
       'treemap\nclassDef aa fill:coral\u2028;\n%% c\n"x": 1\nclassDef bb fill:coral\u2029;\n%% d\n"y": 2\n',
-      'treemap\n  classDef aa fill:coral\u2028;\n  %% c\n  "x": 1\n  classDef bb fill:coral\u2029;\n  %% d\n  "y": 2\n',
+      'treemap\n  classDef aa fill: coral\u2028;\n  %% c\n  "x": 1\n  classDef bb fill: coral\u2029;\n  %% d\n  "y": 2\n',
     ],
     [
       "treemap style terminators dropped and U+2028 and U+2029 kept before statements",
       'treemap\nclassDef aa fill:coral\u2028;\n"x": 1\nclassDef bb fill:coral\u2029;\n"y": 2\n',
-      'treemap\n  classDef aa fill:coral\u2028\n  "x": 1\n  classDef bb fill:coral\u2029\n  "y": 2\n',
+      'treemap\n  classDef aa fill: coral\u2028\n  "x": 1\n  classDef bb fill: coral\u2029\n  "y": 2\n',
     ],
     [
       "treemap whitespace after U+2028 and U+2029 keeps the terminator before comments",
       'treemap\nclassDef aa fill:coral\u2028\u00a0;\n%% c\n"x": 1\nclassDef bb fill:coral\u2029\u00a0\u2028 ;\n%% d\n"y": 2\nclassDef cc fill:red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n%% e\n"z": 3\n',
-      'treemap\n  classDef aa fill:coral\u2028\u00a0;\n  %% c\n  "x": 1\n  classDef bb fill:coral\u2029\u00a0\u2028 ;\n  %% d\n  "y": 2\n  classDef cc fill:red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n  %% e\n  "z": 3\n',
+      'treemap\n  classDef aa fill: coral\u2028\u00a0;\n  %% c\n  "x": 1\n  classDef bb fill: coral\u2029\u00a0\u2028 ;\n  %% d\n  "y": 2\n  classDef cc fill: red\t\u000b\f\u00a0\u2028\u2029\u3000\ufeff;\n  %% e\n  "z": 3\n',
     ],
     [
       "treemap a comment line at the end of the text keeps the terminator after whitespace that is no space or tab",
       "treemap\nclassDef aa fill:red\u2028\u00a0;\n%% c\nclassDef bb fill:red\u2028\u2028;\n%% d\n",
-      "treemap\n  classDef aa fill:red\u2028\u00a0;\n  %% c\n  classDef bb fill:red\u2028\u2028;\n  %% d\n",
+      "treemap\n  classDef aa fill: red\u2028\u00a0;\n  %% c\n  classDef bb fill: red\u2028\u2028;\n  %% d\n",
     ],
     [
       "treemap spaces and tabs after U+2028 or U+2029 go with the dropped terminator",
       'treemap\nclassDef aa fill:red\u2028 ;\n"x": 1\nclassDef bb fill:red\u2028\t;\n"y": 2\nclassDef cc fill:red\u2029 ;\n',
-      'treemap\n  classDef aa fill:red\u2028\n  "x": 1\n  classDef bb fill:red\u2028\n  "y": 2\n  classDef cc fill:red\u2029\n',
+      'treemap\n  classDef aa fill: red\u2028\n  "x": 1\n  classDef bb fill: red\u2028\n  "y": 2\n  classDef cc fill: red\u2029\n',
     ],
     [
       "ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab",
@@ -40302,7 +40422,7 @@ describe("style semicolons", () => {
     [
       "treemap directive and comment lines after a style terminator that follows U+2028",
       'treemap\nclassDef aa fill:coral\u2028;\n%%{init: {}}%%\n%% c\n"x": 1\n',
-      'treemap\n  classDef aa fill:coral\u2028;\n%%{init: {}}%%\n  %% c\n  "x": 1\n',
+      'treemap\n  classDef aa fill: coral\u2028;\n%%{init: {}}%%\n  %% c\n  "x": 1\n',
     ],
     [
       "treemap style terminators dropped and whitespace that CSS does not read kept",
@@ -40712,22 +40832,22 @@ describe("style semicolons", () => {
     [
       "treemap classDef: two separators before a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028\u2029 %% d;\n",
-      "treemap\n  classDef zz color:red\u2028\u2029 %% d;\n",
+      "treemap\n  classDef zz color: red\u2028\u2029 %% d;\n",
     ],
     [
       "treemap classDef: three spaces between a U+2028 and a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028   %% d;\n",
-      "treemap\n  classDef zz color:red\u2028   %% d;\n",
+      "treemap\n  classDef zz color: red\u2028   %% d;\n",
     ],
     [
       "treemap classDef: a tab between a U+2028 and a comment that ends in a semicolon",
       "treemap\nclassDef zz color:red\u2028\t%% d;\n",
-      "treemap\n  classDef zz color:red\u2028\t%% d;\n",
+      "treemap\n  classDef zz color: red\u2028\t%% d;\n",
     ],
     [
       "treemap classDef two styles: two separators before a comment that ends in a semicolon",
       "treemap\nclassDef zz fill:red , color:blue\u2028\u2029 %% d;\n",
-      "treemap\n  classDef zz fill:red , color:blue\u2028\u2029 %% d;\n",
+      "treemap\n  classDef zz fill: red, color: blue\u2028\u2029 %% d;\n",
     ],
     [
       "treemap classDef without a style: two separators before a comment that ends in a semicolon",
