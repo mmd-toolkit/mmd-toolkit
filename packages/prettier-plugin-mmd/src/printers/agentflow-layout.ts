@@ -64,6 +64,7 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanks,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -115,9 +116,12 @@ export function layoutContainerHeader(
   let nameStart = name.range[0]
   let nameEnd = name.range[1]
   const rules = new Map<number, GapRule>()
-  // The directives that end a name from which the printer drops a `;` and the
-  // whitespace around it (see below); they are no text of the name atom.
+  // The directives that end a name; they are no text of the name atom, so
+  // that they stand as directives after a unit do (see below).
   let endingDirectives: readonly Atom[] = []
+  // Where this is false, the heading is printed without the rules for the
+  // whitespace after its name (see `keepsNameEndOnItsLine`).
+  const endsOnItsLine = keepsNameEndOnItsLine(source, name)
   // Only an ordinary single-fragment heading shares flowchart's heading
   // rules. Erased click/empty forms and their context-exit gaps are Name text
   // (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
@@ -140,25 +144,31 @@ export function layoutContainerHeader(
     // The data block of a heading without a title touches the name, whose
     // trailing whitespace mermaid.js trims, as the `[` of a title does; the
     // end of a heading with neither is trimmed the same way, since the flow
-    // is the same flow with or without it. A name that holds a directive or a
-    // comment is kept as written (docs/agentflow.md, Names and headings).
+    // is the same flow with or without it. The directives that end the name
+    // stand as directives after a unit do (docs/agentflow.md, Names and
+    // headings).
     const holdsNoTrivia =
       findTriviaBetween(source, name.range[0], name.range[1]).length === 0
-    const touchesData =
-      node.title === null && node.data.length > 0 && holdsNoTrivia
-    if (node.title !== null || touchesData) {
+    // Without the rules, a data block without a title touches only a name that
+    // holds no directive and no comment.
+    const hasSuffix =
+      node.title !== null ||
+      (node.data.length > 0 && (endsOnItsLine || holdsNoTrivia))
+    if (hasSuffix) {
       if (holdsNoTrivia) {
-        for (;;) {
-          const previous = previousRead(source, nameEnd)
-          if (previous < nameStart || !isWhitespace(source.text[previous]))
-            break
-          nameEnd = previous
-        }
+        nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
-        // A name with trivia keeps its authored gap before the last item;
-        // only its written trailing padding is exterior to that item.
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        endingDirectives = endsOnItsLine
+          ? findEndingDirectives(source, nameStart, nameEnd)
+          : []
+        nameEnd = findTextEndBefore(
+          source,
+          nameStart,
+          nameEnd,
+          endingDirectives,
+        )
       }
     } else if (holdsNoTrivia) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
@@ -190,13 +200,19 @@ export function layoutContainerHeader(
     } else if (node.title === null && node.data.length === 0) {
       // A name that holds a directive or a comment keeps its text as written,
       // but a `;` that the printer drops is no text of the name, nor are the
-      // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`).
+      // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`), and
+      // neither are the directives at its end.
       const before = readNameBeforeDroppedSemicolon(source, name, nameStart)
       if (before !== undefined) {
         nameEnd = before.end
         endingDirectives = before.endingDirectives
         const first = endingDirectives.at(0)
-        if (first !== undefined) rules.set(first.start, "none")
+        if (!endsOnItsLine && first !== undefined)
+          rules.set(first.start, "none")
+      } else if (endsOnItsLine) {
+        const split = splitHeadingName(source, name, nameStart)
+        nameEnd = split.end
+        endingDirectives = split.endingDirectives
       }
     }
     // A whitespace-only name still needs its written character.
@@ -204,37 +220,52 @@ export function layoutContainerHeader(
       nameStart = name.range[0]
       nameEnd = name.range[1]
     }
-    if (touchesData) rules.set(node.data[0].range[0], "none")
-    if (node.title !== null) {
-      // The `[` of the title touches the name, as in a flowchart, unless a
-      // directive or comment ends the name: the whitespace after it is kept
-      // as under Directives.
-      const lastTrivia = findTriviaBetween(source, name.range[0], nameEnd).at(
-        -1,
+    // The `[` of a title and the `@{` of a data block touch the name, as in a
+    // flowchart. A directive or a comment between them keeps the whitespace
+    // around it, and without the rules above so does one that ends the name
+    // (docs/agentflow.md, Directives).
+    const endsInTrivia =
+      findTriviaBetween(source, name.range[0], nameEnd).at(-1)?.range[1] ===
+      nameEnd
+    if (hasSuffix && (endsOnItsLine || !endsInTrivia)) {
+      touchUnlessTrivia(
+        source,
+        nameEnd,
+        findSuffixStart(source, node, name),
+        rules,
       )
-      if (lastTrivia?.range[1] !== nameEnd) {
-        rules.set(
-          expectToken(
-            findStructuralToken(source, name.range[1]),
-            "the heading title opener",
-          ).range[0],
-          "none",
-        )
-      }
     }
   } else if (name.parts.length > 1) {
-    // A click-context exit is outside the last Name fragment. Preserve its
-    // exact character before a title/data suffix, including a physical LF;
-    // it is not an ordinary title gap (diagrams/agentflow.md, Names, strings,
-    // and click text; docs/agentflow.md, Names and headings).
-    const suffixStart =
-      node.title === null
-        ? node.data[0]?.range[0]
-        : expectToken(
-            findStructuralToken(source, name.range[1]),
-            "the heading title opener",
-          ).range[0]
-    nameEnd = suffixStart ?? findNamePrintedEnd(source, name)
+    if (!endsOnItsLine) {
+      // A click-context exit is outside the last Name fragment. Its exact
+      // character stays before a title or data block, also a physical LF
+      // (diagrams/agentflow.md, Names, strings, and click text).
+      nameEnd =
+        node.title === null && node.data.length === 0
+          ? findNamePrintedEnd(source, name)
+          : findSuffixStart(source, node, name)
+    } else if (node.title === null && node.data.length === 0) {
+      // The directives that end a name of several parts stand as they do
+      // after a name of one part (docs/agentflow.md, Names and headings).
+      const split = splitHeadingName(source, name, nameStart)
+      nameEnd = split.end
+      endingDirectives = split.endingDirectives
+    } else {
+      const suffixStart = findSuffixStart(source, node, name)
+      nameEnd = suffixStart
+      // mermaid.js trims the whitespace before the suffix, so the `[` or `@{`
+      // touches what the name needs (see `findRequiredNameEnd`), unless the
+      // name holds a directive or a comment. The character that leaves a click
+      // context stays as written, also a physical LF (diagrams/agentflow.md,
+      // Names, strings, and click text; docs/agentflow.md, Names and
+      // headings).
+      if (
+        findTriviaBetween(source, name.range[0], name.range[1]).length === 0
+      ) {
+        nameEnd = findRequiredNameEnd(source, name, suffixStart)
+        touchUnlessTrivia(source, nameEnd, suffixStart, rules)
+      }
+    }
   }
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
@@ -260,6 +291,276 @@ export function layoutContainerHeader(
         atom.start >= name.range[1],
     ),
   }
+}
+
+/** Where the title or the first data block of a heading starts. */
+function findSuffixStart(
+  source: Source,
+  node: AgentflowFlowStatement | AgentflowConnectorStatement,
+  name: AgentflowName,
+): number {
+  return node.title === null
+    ? node.data[0].range[0]
+    : expectToken(
+        findStructuralToken(source, name.range[1]),
+        "the heading title opener",
+      ).range[0]
+}
+
+/**
+ * Lets the suffix at `suffixStart` touch the name that ends at `nameEnd`, where
+ * no directive or comment stands between them.
+ */
+function touchUnlessTrivia(
+  source: Source,
+  nameEnd: number,
+  suffixStart: number,
+  rules: Map<number, GapRule>,
+): void {
+  if (findTriviaBetween(source, nameEnd, suffixStart).length === 0)
+    rules.set(suffixStart, "none")
+}
+
+/**
+ * Whether the rules for the whitespace after a heading name apply: what ends
+ * the name stands on the line of the text of the name, no directive up to there
+ * is unclosed, and the whitespace that the name needs (see `readNameNeeds`)
+ * stands after that text on that line. A line break before the text, or inside
+ * a directive, is not looked at, nor is a `;` of the name (docs/agentflow.md,
+ * Names and headings).
+ */
+function keepsNameEndOnItsLine(source: Source, name: AgentflowName): boolean {
+  const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
+  const tailEnd = findNameTailEnd(source, textEnd)
+  const isUnclosed = findTriviaBetween(source, name.range[0], tailEnd).some(
+    (item) => item.type === "Directive" && !item.closed,
+  )
+  const rest = source.text.slice(tailEnd, name.range[1])
+  if (isUnclosed || rest.includes("\n") || rest.includes("\r")) return false
+  const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  const isSpaced = skipDirectivesAt(source, textEnd) < tailEnd
+  return isSpaced || (!needsText && !endsInClick)
+}
+
+/**
+ * Where the text of the name of a heading that ends with it ends, and the
+ * directives after that text. What the name needs stays with it, also where it
+ * stands between two of the directives or after the last one (see
+ * `findRequiredNameEnd`); the space that is printed before the first of the
+ * directives stands for its last character.
+ */
+function splitHeadingName(
+  source: Source,
+  name: AgentflowName,
+  nameStart: number,
+): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
+  const headingEnd = findHeadingNameEnd(source, name)
+  const ending = findEndingDirectives(source, nameStart, headingEnd)
+  const requiredEnd = findRequiredNameEnd(source, name, headingEnd, ending)
+  const endingDirectives = ending.filter(
+    (directive) => directive.start >= requiredEnd,
+  )
+  const end = findTextEndBefore(source, nameStart, headingEnd, endingDirectives)
+  return { end: Math.max(end, requiredEnd), endingDirectives }
+}
+
+/**
+ * Where a heading that ends with its name is printed to. Spaces and tabs
+ * beside a directive at the end of the name are no text that stays with the
+ * name: the directive stands as one after a unit does. They stay with a name
+ * that ends like an entity before a `;` that is printed, which would join it
+ * without them (docs/agentflow.md, Names and headings). A name that needs
+ * whitespace after its text is ended by `findNeededNameEnd`. A name for which
+ * `keepsNameEndOnItsLine` is false ends where it is written to.
+ */
+export function findHeadingNameEnd(
+  source: Source,
+  name: AgentflowName,
+): number {
+  const end = findNamePrintedEnd(source, name)
+  if (!keepsNameEndOnItsLine(source, name)) return end
+  const neededEnd = findNeededNameEnd(source, name, end)
+  if (neededEnd !== undefined) return neededEnd
+  const next = skipBlanks(source, end, source.text.length)
+  const isBeforeDirective =
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
+  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
+  const semicolon = skipDirectivesAt(source, next)
+  const isBesideDirective =
+    isBeforeDirective ||
+    findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
+      textEnd
+  if (
+    !isBesideDirective ||
+    (keepsSeparatorAt(source, semicolon) && endsEntityName(source, textEnd))
+  )
+    return end
+  return textEnd
+}
+
+/**
+ * Where a heading name that needs whitespace after its text (see
+ * `readNameNeeds`) ends, where directives or a `;` that the printer drops
+ * follow that text; undefined for any other name, which its other rules end.
+ * Of the whitespace after the text, the spaces and tabs that are not needed go,
+ * and what the printer drops with them is not counted (docs/agentflow.md, Names
+ * and headings). `printedEnd` is the end of the name as written (see
+ * `findNamePrintedEnd`).
+ */
+function findNeededNameEnd(
+  source: Source,
+  name: AgentflowName,
+  printedEnd: number,
+): number | undefined {
+  const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
+  const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  if (!needsText && !endsInClick) return undefined
+  const tailEnd = findNameTailEnd(source, textEnd)
+  const items: Atom[] = findTriviaBetween(source, textEnd, tailEnd).map(
+    (item) => ({ start: item.range[0], end: item.range[1] }),
+  )
+  const isKept = keepsSeparatorAt(source, tailEnd)
+  const isDropped = source.text[tailEnd] === ";" && !isKept
+  if (!isKept && !isDropped && items.length === 0) return undefined
+  if (isKept) {
+    if (endsEntityName(source, textEnd)) return undefined
+    items.push({ start: tailEnd, end: tailEnd + 1 })
+  }
+
+  /**
+   * The offset after the last character before `end` that is no space and no
+   * tab, and no earlier than the text: the whitespace up to it, such as a
+   * no-break space, stays as it is written.
+   */
+  function findWrittenEnd(end: number): number {
+    let previous = previousRead(source, end)
+    while (previous >= textEnd && isSpaceOrTab(source.text[previous]))
+      previous = previousRead(source, previous)
+    return previous + 1
+  }
+
+  const following = isDropped ? findNameTailEnd(source, tailEnd + 1) : tailEnd
+  const next = findTriviaBetween(source, following, following + 1).at(0)
+  if (next?.type === "Comment") {
+    // A comment takes the spaces and tabs before it and ends the name, so
+    // none of them is read with it: a directive that whitespace keeps apart
+    // from the text stands apart, and what else is written stays.
+    const writtenEnd = findWrittenEnd(tailEnd)
+    if (isDropped && writtenEnd > textEnd) return writtenEnd
+    const standsApart = items.length > 0 && items[0].start > textEnd
+    return standsApart && writtenEnd === textEnd ? textEnd : printedEnd
+  }
+  // What follows the first directive goes with a `;` that is dropped.
+  const writtenEnd = findWrittenEnd(
+    isDropped ? (items.at(0)?.start ?? textEnd) : tailEnd,
+  )
+  return Math.max(writtenEnd, findRequiredNameEnd(source, name, tailEnd, items))
+}
+
+/**
+ * What mermaid.js needs after the text of a name that ends at `textEnd`: a
+ * text fragment where none stands before, since a name needs one, and the
+ * whitespace character that leaves a click context that is pending there
+ * (diagrams/agentflow.md, Names, strings, and click text).
+ */
+function readNameNeeds(
+  source: Source,
+  name: AgentflowName,
+  textEnd: number,
+): { readonly needsText: boolean; readonly endsInClick: boolean } {
+  const parts = name.parts.filter((part) => part.range[0] < textEnd)
+  return {
+    needsText: !parts.some((part) => part.type === "AgentflowLabel"),
+    endsInClick: endsWithClickFragment(source, parts),
+  }
+}
+
+/**
+ * The offset where the whitespace and directives after the text of a name end:
+ * at a comment, at a line break, or at any other character.
+ */
+function findNameTailEnd(source: Source, textEnd: number): number {
+  let position = textEnd
+  while (position < source.text.length) {
+    const item = findTriviaBetween(source, position, position + 1).at(0)
+    const character = source.text[position]
+    if (item?.type === "Directive") position = item.range[1]
+    else if (
+      item === undefined &&
+      isWhitespace(character) &&
+      character !== "\n" &&
+      character !== "\r"
+    )
+      position++
+    else break
+  }
+  return position
+}
+
+/** Whether a `;` that separates statements and is printed stands at `offset`. */
+function keepsSeparatorAt(source: Source, offset: number): boolean {
+  return source.text[offset] === ";" && !dropsSeparatorAt(source, offset)
+}
+
+/**
+ * The shortest end of the name, in the text before `end`, with which the
+ * printed line is still read: after its last character that is no whitespace,
+ * then as many of the whitespace characters after it as `readNameNeeds` asks
+ * for, less the spaces that are printed before `items`, the directives and the
+ * `;` that follow the name, one before each that has whitespace before it. A
+ * text fragment comes after the character that leaves a click context; without
+ * one, the end of the input ends the click id, and no character stands for it.
+ */
+function findRequiredNameEnd(
+  source: Source,
+  name: AgentflowName,
+  end: number,
+  items: readonly Atom[] = [],
+): number {
+  let position = findNameTextEnd(source, name.range[0], end)
+  const { needsText, endsInClick } = readNameNeeds(source, name, position)
+  const isFollowed =
+    !endsTheInput(source, position) ||
+    keepsSeparatorAt(source, findNameTailEnd(source, position))
+  let needed = Number(needsText)
+  if (endsInClick && (needsText || isFollowed)) needed++
+  while (needed > countSpacesBefore(items, position)) {
+    const next = skipRemoved(source, position)
+    if (next >= end) break
+    position = next + 1
+    needed--
+  }
+  return position
+}
+
+/**
+ * The number of `items` from `offset` on that have whitespace before them, for
+ * which the printer prints one space each.
+ */
+function countSpacesBefore(items: readonly Atom[], offset: number): number {
+  let previousEnd = offset
+  let count = 0
+  for (const item of items) {
+    if (item.start < offset) continue
+    if (item.start > previousEnd) count++
+    previousEnd = item.end
+  }
+  return count
+}
+
+/**
+ * The offset after the last character of the name from `nameStart`, before
+ * `end`, that mermaid.js reads and that is no whitespace.
+ */
+function findNameTextEnd(
+  source: Source,
+  nameStart: number,
+  end: number,
+): number {
+  let previous = previousRead(source, end)
+  while (previous >= nameStart && isWhitespace(source.text[previous]))
+    previous = previousRead(source, previous)
+  return previous + 1
 }
 
 /**
@@ -319,11 +620,7 @@ function readNameBeforeDroppedSemicolon(
     ? trimSpacesAndTabsBefore(source, nameStart, written - 1)
     : written
   const endingDirectives = findEndingDirectives(source, nameStart, end)
-  const first = endingDirectives.at(0)
-  const textEnd =
-    first === undefined
-      ? end
-      : trimSpacesAndTabsBefore(source, nameStart, first.start)
+  const textEnd = findTextEndBefore(source, nameStart, end, endingDirectives)
   if (!ignoredAtEnd) {
     if (endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
       return undefined
@@ -485,6 +782,21 @@ function skipDirectivesAt(source: Source, offset: number): number {
 }
 
 /**
+ * Where the text from `start` ends before `directives`, which end it at `end`.
+ */
+function findTextEndBefore(
+  source: Source,
+  start: number,
+  end: number,
+  directives: readonly Atom[],
+): number {
+  const first = directives.at(0)
+  return first === undefined
+    ? end
+    : trimSpacesAndTabsBefore(source, start, first.start)
+}
+
+/**
  * The directives that end the text from `start` to `end` as atoms: a run of
  * directives with only spaces and tabs between them, the last of which ends at
  * `end`; none where the text does not end in a directive.
@@ -516,11 +828,8 @@ function findEndingDirectives(
  * final LF already preserves a written LF exit (diagrams/agentflow.md, Names,
  * strings, and click text; docs/agentflow.md, Names and headings).
  */
-export function findNamePrintedEnd(
-  source: Source,
-  name: AgentflowName,
-): number {
-  if (!endsWithClickFragment(source, name)) {
+function findNamePrintedEnd(source: Source, name: AgentflowName): number {
+  if (!endsWithClickFragment(source, name.parts)) {
     const beforeComment = findCommentAfterDroppedSemicolon(source, name)
     if (beforeComment !== undefined) return beforeComment
     const last = name.parts.at(-1)
@@ -697,16 +1006,19 @@ function endsTheInput(source: Source, offset: number): boolean {
 /**
  * Name parts split at a click-context exit. A later Label is ordinary text;
  * retained empty forms contribute no text but leave a pending click context
- * active until its exit. A gap before text after an erased form has already
- * supplied that exit; the first gap after the click keyword instead starts
- * its id. Read the kinds the AST already recognizes
- * (diagrams/agentflow.md, Names, strings, and click text).
+ * active until its exit. A gap after an erased form has already supplied that
+ * exit; the first gap after the click keyword instead starts its id. Read the
+ * kinds the AST already recognizes (diagrams/agentflow.md, Names, strings, and
+ * click text).
  */
-function endsWithClickFragment(source: Source, name: AgentflowName): boolean {
+function endsWithClickFragment(
+  source: Source,
+  parts: AgentflowName["parts"],
+): boolean {
   let click = false
   let lastWasClick = false
   let previous: AgentflowName["parts"][number] | undefined
-  for (const part of name.parts) {
+  for (const part of parts) {
     if (part.type === "AgentflowLabel") {
       lastWasClick =
         click &&
@@ -716,6 +1028,12 @@ function endsWithClickFragment(source: Source, name: AgentflowName): boolean {
       click = false
     } else {
       if (part.kind === "click") click = true
+      else if (
+        previous?.type === "AgentflowIgnoredText" &&
+        previous.kind !== "click" &&
+        hasExitBefore(source, previous.range[1], part.range[0])
+      )
+        click = false
       lastWasClick = click
     }
     previous = part

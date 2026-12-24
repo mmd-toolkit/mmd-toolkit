@@ -284,27 +284,105 @@ names-and-headings/name-heading-touches-title] [fixture:
 names-and-headings/name-heading-touches-title-kinds]
 
 A name of several parts, with an erased `click` or an empty string in it, is
-kept as written from its first part to its last, the whitespace before the title
-included, as under the rules below. After `click`, that whitespace ends the
-click id, so changing `flow F click [T]` to `flow F click[T]` changes the
-drawing in every version that counts with the default layout `elk` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-after an empty string, the name stays as written: without the string, or, in a
-flow heading, with another run of spaces before or after it, 12.0.0 and 12.3.0
-draw another figure (see
+kept as written from its first part to its last, as under the rules below. After
+`click`, whitespace belongs to the reading of the click, so changing
+`flow F click [T]` to `flow F click[T]` changes the drawing in every version
+that counts with the default layout `elk`, and so does leaving out the space
+before the title that ends a click id, as in `flow F click G [T]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where the name ends otherwise, the `[` of the title and the `@{` of a data block
+touch it, as they touch a name of one part, since mermaid.js trims the
+whitespace there: `flow F "" G [T]` is printed `flow F "" G["T"]`,
+`flow F "" [T]` is printed `flow F ""["T"]`, and `connector I "" J @{ a: 1 }` is
+printed `connector I "" J@{ a: 1 }`. A name that holds a directive or a comment
+keeps that whitespace, as under [Directives](#directives). In the other names,
+what mermaid.js needs to read the name stays of it: the character that ends a
+click id, and one character where the name has no other text, since a name needs
+one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
+`connector ""  [T]` is printed `connector "" ["T"]`. In a name with no title or
+data block that directives end, or that a `;` that is dropped follows, and that
+no comment follows on its line, these characters are counted on the printed
+line: the one space that is printed before a directive is one of them, and the
+whitespace that goes with the `;` or ends the line is none. Only as many written
+characters as are then missing stay with the name, before its first directive,
+and after a directive where those are not enough. So
+`connector ""  %%{init: {}}%% ;` is printed `connector "" %%{init: {}}%%`, and
+`connector click "" %%{init: {}}%% ;`, which needs two, is printed
+`connector click "" %%{init: {}}%%` followed by one space: without it mermaid.js
+rejects the text. The end of the input ends a click id by itself, so
+`connector click F ;` is printed `connector click F` there, and keeps one space
+where a statement follows. A no-break space before the first directive stays, as
+a character of the name. Between the texts of a name, an empty string stays as
+written: without the string, or, in a flow heading, with another run of spaces
+before or after it, 12.0.0 and 12.3.0 draw another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
+names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
+names-and-headings/name-heading-click-id-spaces] [fixture:
+names-and-headings/name-heading-multi-part-required-space] [fixture:
+names-and-headings/name-heading-multi-part-required-space-after-directive]
+[fixture: names-and-headings/name-heading-needed-space-semicolon] [fixture:
+names-and-headings/name-heading-needed-space-directive] [fixture:
+names-and-headings/name-heading-needed-space-two-directives] [fixture:
+names-and-headings/name-heading-needed-space-multiline-directive] [fixture:
+names-and-headings/name-heading-needed-space-comment] [fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-id] [fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-id-directive]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-empty-string]
+[fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-title-two-empty-strings]
+[test: agentflow: no-break space after the exit of a click id before a directive
+and a semicolon] [test: agentflow: no-break space after an empty string before a
+directive and a semicolon] [test: agentflow: no-break space that ends a click id
+before a directive] [test: agentflow: no-break space between a directive and the
+semicolon after a click id] [fixture:
+names-and-headings/name-heading-click-id-directive-before-semicolon] [fixture:
+names-and-headings/name-heading-click-id-unclosed-directive-kept] [fixture:
+names-and-headings/name-heading-multi-part-directive-end] [fixture:
+names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
-A directive or a comment that ends the name keeps the whitespace written after
-it, as under [Directives](#directives), and a directive inside the gap keeps
-whether whitespace was written after it: that whitespace becomes one space. The
-whitespace before the directive stays as written while the `[` is apart from the
-directive, since the name then runs through the directive
-(`flow F   %%{init: {}}%% [T]` is not changed). When the `[` touches the
-directive, the name ends before the directive and the title touches the name, so
-the whitespace before the directive is dropped (`flow H   %%{init: {}}%%[T]` is
-printed `flow H%%{init: {}}%%[T]`).
+The rules above and below for a name of several parts, for a name that holds a
+directive, and for the characters that a name needs apply where the text of the
+name and what ends it stand on one line, also where the name started on an
+earlier line: after a line `connector H click [T]`, the line
+`connector I "" J  [T]` is printed `connector I "" J["T"]`. A `;` of the name,
+as in `"a;b"` or `#35;`, ends no line, so `connector click F#35;   [T]` is
+printed `connector click F#35; [T]`. In two forms those rules are not applied:
+
+- The name runs over a line break after its text, since a `click` reads on to
+  the whitespace that ends it and none stands before the line break, as in a
+  line `flow F click [T]` that its body follows, or a line
+  `connector click F%%{init: {}}%%` that a line `; flow Z` follows. That line
+  break and what stands before it in the name stay as written, since with the
+  line break removed mermaid.js rejects the text or reads another name. A `;` on
+  the next line is dropped as after any other text, and its line can stay empty.
+  Where the name holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`,
+  its line is one that is printed as written, and the `;` stays (see
+  [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+- A directive up to the first line break, or `;` that is no part of the name,
+  after the text of the name, is not closed. It takes what follows it, to the
+  end of the text or a word of a later line, so those rules move nothing beside
+  it.
+
+[fixture: names-and-headings/name-heading-line-break-before-text-touches]
+[fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
+names-and-headings/name-heading-needed-space-line-break-kept] [fixture:
+names-and-headings/name-heading-spaces-before-directive-and-line-break]
+[fixture:
+names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+
+A directive that ends the name, or stands between the name and its title or data
+block, is placed as under [Directives](#directives): whether whitespace was
+written on each side of it is kept, and that whitespace becomes one space, since
+mermaid.js removes the directive before it reads the name and trims the name.
+`flow F   %%{init: {}}%% [T]` is printed `flow F %%{init: {}}%% ["T"]`, and
+`flow H   %%{init: {}}%%[T]` is printed `flow H %%{init: {}}%%["T"]`.
 
 [fixture: names-and-headings/name-heading-title-beside-directive] [fixture:
 names-and-headings/name-heading-title-gap-run-beside-directive] [test:
@@ -366,15 +444,19 @@ the spaces after one go, and the spaces before it stay. Spaces and tabs after a
 final U+2028 or U+2029 end the printed line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them; spaces
 before either name character remain inside the name. A name that holds a
-directive stays as written up to its end, but a `;` that the line rule ignores
-at its end, with the whitespace around it, goes with it, as it does from a name
-without a directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by
-two spaces is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it
-is without the whitespace after the `;`. The directives at its end then stand as
-they do without that whitespace: the whitespace before them is dropped, as at
-the end of any name, so `flow F%% style:#x %%{init: {}}%%;` followed by two
-spaces is printed `flow F%% style:#x%%{init: {}}%%`, and so is the same text
-with a tab, or a space before the `;`, after the `;`.
+directive between its words stays as written up to the directives at its end.
+Those stand as directives after a unit do: with one space before the first where
+whitespace was written before it, and touching where none was, and the
+whitespace after the last is dropped, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
+at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
+printed `flow F %%{init: {}}%%`. A `;` that the line rule ignores at the end of
+such a name goes with the whitespace around it, as it does from a name without a
+directive: `accDescr {style:#x} flow F #%%{init: {}}%%;` followed by two spaces
+is printed `accDescr: style:#x` and `flow F #%%{init: {}}%%`, as it is without
+the whitespace after the `;`, and `flow F%% style:#x %%{init: {}}%%;` followed
+by two spaces is printed `flow F%% style:#x %%{init: {}}%%`, and so is the same
+text with a tab, or a space before the `;`, after the `;`.
 
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
 U+2029 and spaces at the end of a connector name] [fixture:
@@ -382,7 +464,7 @@ trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
 names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
-names-and-headings/name-directive-trailing-kept] [fixture:
+names-and-headings/name-directive-trailing-dropped] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
@@ -409,18 +491,16 @@ the name only because the `;` ends it, and trims: the name is printed as the
 text without the `;` is. So `flow Front fin %%{init: {}}%% ;  %% c` is printed
 `flow Front fin %%{init: {}}%% %% c`, with the one space before a comment, and
 `flow Front fin %%{init: {}}%% ;` followed by a line break or by a statement is
-printed `flow Front fin%%{init: {}}%%`, the directive at the end of the name
+printed `flow Front fin %%{init: {}}%%`, the directive at the end of the name
 standing as it does above. A second `;` is a statement of its own in the body of
 a `flow` or a `global`, an empty statement, which stands on a line of its own
 with what follows it on its line (see [Semicolons](#semicolons)):
 `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
-`flow Front fin%%{init: {}}%%`, and `; %% c` on the next line. At the top level
+`flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
 `connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have): the
-[Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too. A name
-whose last word before the directive is `end` or `global` keeps that whitespace,
-which the keyword takes with or without the `;` (see below).
+[Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too.
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
@@ -595,7 +675,7 @@ Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
 as `a;`, so `accDescr {style:#x} flow F ;;` is printed with `flow F;;`, and
-`accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F%%{init: {}}%%;;`.
+`accDescr {style:#x} flow F %%{init: {}}%%;;` with `flow F %%{init: {}}%%;;`.
 
 [fixture: names-and-headings/heading-nonentity-gap-before-kept-semicolons]
 [fixture:

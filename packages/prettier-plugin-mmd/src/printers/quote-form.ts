@@ -5,12 +5,16 @@ import type {
   C4RelationshipStatement,
   C4UpdateStatement,
   Node,
+  FlowchartSubgraphStatement,
   Range,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
-import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import {
+  findFlowchartKeptLines,
+  movesHeaderBlocks,
+} from "./flowchart-kept-lines.ts"
 import { isSeparatedComment } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -171,6 +175,7 @@ interface QuoteRule {
     source: Source,
     start: number,
     end: number,
+    node: Node,
   ) => boolean
   /**
    * The characters that stand at the two ends of the range of the field and
@@ -1137,6 +1142,24 @@ function joinsHeadingName(
 }
 
 /**
+ * `joinsHeadingName` for the name of a subgraph: the description blocks that
+ * move to lines of their own join nothing.
+ */
+function joinsSubgraphName(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  end: number,
+  node: Node,
+): boolean {
+  return (
+    joinsHeadingName(before, after, source, start, end) &&
+    !movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
+  )
+}
+
+/**
  * The text of a label, or the title of a connector, that mermaid.js reads the
  * same in quotes and without them in every position where it stands, in every
  * version that reads it: it starts with a letter or a digit, so that the
@@ -1465,7 +1488,7 @@ const quoteRules: Readonly<
   FlowchartShape: { label: bare(labelText) },
   FlowchartSubgraphStatement: {
     name: bare(headingName, {
-      joins: joinsHeadingName,
+      joins: joinsSubgraphName,
       keepsQuotesForTab: true,
       partlyQuoted: true,
     }),
@@ -2092,6 +2115,7 @@ function respell(
       source,
       start,
       stringEnd,
+      node,
     ) !== true &&
     !isKept(source, start) &&
     !(

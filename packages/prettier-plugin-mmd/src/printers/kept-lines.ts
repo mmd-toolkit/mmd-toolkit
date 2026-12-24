@@ -1,5 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -1374,6 +1375,7 @@ export function isDroppedSemicolon(
   offset: number,
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
+  if (isLeftByMovedBlocks(source, offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset) ||
