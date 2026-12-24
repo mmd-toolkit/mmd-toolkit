@@ -1159,8 +1159,8 @@ function findSeparatorBeforeTerminator(source: Source, offset: number): number {
  * written where dropping the character could change what mermaid.js reads: the
  * style takes text after the line feed (a comment line with a statement after
  * it, or whitespace between the character and the line feed, joins the next
- * line to the style), and where a comment or a directive follows the character
- * on its line, since the SVG that mermaid.js draws holds the character there.
+ * line to the style), and where a directive, or a comment other than one that
+ * `leavesNoTextOfTheStyleAfter` names, follows the character on its line.
  * Other whitespace, such as a no-break space, is text of the style, and so is a
  * `;` that the style holds: the line rule may read it (docs/er.md, Semicolons
  * at the end of a style statement).
@@ -1181,19 +1181,84 @@ export function findSeparatorEndingStyle(
 }
 
 /**
- * Whether what stands from `end` to the end of the line at `lineEnd` leaves no
- * text of the style: whitespace only. A comment or a directive after the
- * character stays where it is written, with the character: mermaid.js keeps
- * the character in the text of the style, and the style attribute of the
- * figure holds it, which no whitespace of CSS is (docs/er.md, Semicolons at the
- * end of a style statement).
+ * Whether the character can be dropped from a style that text follows on its
+ * line, from `end` to the end of the line at `lineEnd`: whitespace only, or one
+ * character followed by a comment that only comment lines and blank lines
+ * follow, in a statement that names no entity with attributes. Any other
+ * comment or a directive stays where it is written, with the character:
+ * mermaid.js keeps the character in the text of the style, and the style
+ * attribute of the figure can hold it (docs/er.md, Semicolons at the end of a
+ * style statement).
  */
 function leavesNoTextOfTheStyleAfter(
   source: Source,
   end: number,
   lineEnd: number,
 ): boolean {
-  return source.text.slice(end, lineEnd).trim() === ""
+  if (source.text.slice(end, lineEnd).trim() === "") return true
+  return (
+    source.joiningRegions.some(
+      (region) =>
+        !region.hasTextAfter &&
+        end <= region.comment.range[0] &&
+        source.text.slice(end, region.comment.range[0]).trim() === "" &&
+        holdsOneSeparator(source, end, region.comment.range[0]),
+    ) &&
+    !findStylesOfEntitiesWithAttributes(source).some(
+      ([from, to]) => from < end && end <= to,
+    )
+  )
+}
+
+/**
+ * Whether one U+2028 or U+2029, not two, stands in the whitespace that runs
+ * from before `end` to the comment at `comment`.
+ */
+function holdsOneSeparator(
+  source: Source,
+  end: number,
+  comment: number,
+): boolean {
+  const first = findSeparatorRunStart(source, 0, end)
+  if (first < 0) return false
+  const run = source.text.slice(first, comment)
+  const rest = run.slice(1)
+  return !rest.includes("\u2028") && !rest.includes("\u2029")
+}
+
+/** The ranges of `findStylesOfEntitiesWithAttributes` of each source. */
+const stylesOfAttributesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The ranges of the `style` statements of an ER diagram that name an entity
+ * with attributes. mermaid.js holds a U+2028 or U+2029 that ends such a style
+ * in the style of the groups around the box of the entity, also where the text
+ * ends after it, so the character changes what the SVG holds (docs/er.md,
+ * Semicolons at the end of a style statement).
+ */
+function findStylesOfEntitiesWithAttributes(source: Source): readonly Range[] {
+  const cached = stylesOfAttributesBySource.get(source)
+  if (cached !== undefined) return cached
+  const names = new Set<string>()
+  for (const node of nodesOf(source)) {
+    if (
+      node.type === "ErEntityStatement" &&
+      node.attributes?.some((item) => item.type === "ErAttribute") === true
+    ) {
+      names.add(
+        node.name.type === "ErIdentifier" ? node.name.name : node.name.value,
+      )
+    }
+  }
+  const ranges = nodesOf(source)
+    .filter(
+      (node) =>
+        node.type === "ErStyleStatement" &&
+        node.entities.some((entity) => names.has(entity.name)),
+    )
+    .map((node) => node.range)
+  stylesOfAttributesBySource.set(source, ranges)
+  return ranges
 }
 
 /**
