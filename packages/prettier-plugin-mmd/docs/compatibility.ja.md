@@ -14731,9 +14731,10 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 `;` や隠れた YAML ブロックの `---` が接するコロンは残します。
 閉じていないディレクティブが接するコロンも、
 後ろの行に文かコメントがあるときは残します。
-接する `;` が行の規則で取り除かれるものであるときと、
-閉じていないディレクティブより後ろの行に文があるときは、
-コロンを除いたテキストを、対象にするどの版も拒否します。
+ディレクティブの行があるときも同じです。
+次の 2 つの形は、コロンを除くと、対象にするどの版も拒否します。
+行の規則で取り除かれる `;` の前にある cynefin のヘッダーと、
+ディレクティブの後で最初の空行でない行が文である、どちらかの図のヘッダーです。
 同じ行で前にある閉じていないディレクティブとの間が、空白だけのコロンも、
 次の 3 つの場合は残します。
 1 つ目は、閉じていないディレクティブを除いて、コロンの後ろに最初に来るものが、
@@ -14816,6 +14817,8 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [test: a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram]
 [fixture: cynefin/header/colon-removed]
 [fixture: cynefin/header/colon-semicolon-kept]
+[fixture: radar/header/colon-semicolon-kept]
+[fixture: cynefin/header/colon-unclosed-directive-directive-line-kept]
 [fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-unclosed-directive-kept]
@@ -14927,12 +14930,17 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 [fixture: gitgraph/header/header-bt]
 
 コロンの後のディレクティブに `---` が続くときは、コロンを残します。
-そのディレクティブが閉じておらず、後ろの行に文があるときも同じです。
-どちらのテキストも、コロンつきで読む対象の版のどれもが、
-コロンを除くと拒否します。
+そのディレクティブが閉じておらず、
+後ろの行に文かコメントかディレクティブがあるときも残します。
+`---` の前と、ディレクティブの後で最初の空行でない行が文であるときは、
+コロンつきのテキストを読む対象の版のどれもが、
+コロンを除いたテキストを拒否します。
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
+[fixture: gitgraph/header/header-colon-unclosed-directive-blank-line-kept]
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-kept]
+[fixture: gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
 ### リンクのラベル
 

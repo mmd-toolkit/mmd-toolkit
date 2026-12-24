@@ -14612,20 +14612,20 @@ times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
 The colon stays where a `;` or the `---` of a hidden YAML block touches it, and
 where a directive that is not closed touches it and a line with a statement or a
-comment follows. Every version that counts rejects the text without the colon
-where the `;` that touches it is one that the line rule removes, and where a
-statement follows on a later line the directive that is not closed. The colon
-stays too where only whitespace separates it from a directive that is not closed
-before it on its line, in three cases. In the first, a statement is the first
-thing after the colon, on its line or a later one, with the directives that are
-not closed left out, as in `radar-beta%%{x y:` before an `axis` line: without
-the colon the directive would take the whitespace or the line break, and the
-statement would join the header. In the second, the whitespace before the colon
-holds a character other than a space or a tab, such as U+2028 or a no-break
-space, which a second formatting would drop without the colon. In the third, the
-first thing after the colon of a cynefin header is a comment that holds a U+2028
-or a U+2029, with the directives that are not closed left out: 11.16.1 and
-11.17.2 reject that header without the colon (see
+comment follows, or one with a directive. Without the colon, every version that
+counts rejects a cynefin header before a `;` that the line rule removes, and
+either header where the first line after the directive that is not blank holds a
+statement. The colon stays too where only whitespace separates it from a
+directive that is not closed before it on its line, in three cases. In the
+first, a statement is the first thing after the colon, on its line or a later
+one, with the directives that are not closed left out, as in `radar-beta%%{x y:`
+before an `axis` line: without the colon the directive would take the whitespace
+or the line break, and the statement would join the header. In the second, the
+whitespace before the colon holds a character other than a space or a tab, such
+as U+2028 or a no-break space, which a second formatting would drop without the
+colon. In the third, the first thing after the colon of a cynefin header is a
+comment that holds a U+2028 or a U+2029, with the directives that are not closed
+left out: 11.16.1 and 11.17.2 reject that header without the colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So before another comment or a closed directive it is removed, as after a header
 without a directive. In a cynefin diagram a comment that touches that closed
@@ -14688,6 +14688,8 @@ directive that is not closed, before a comment line with U+2029 in a cynefin
 diagram] [test: a header colon after a directive that is not closed, before a
 comment with U+2028 in a radar diagram] [fixture: cynefin/header/colon-removed]
 [fixture: cynefin/header/colon-semicolon-kept] [fixture:
+radar/header/colon-semicolon-kept] [fixture:
+cynefin/header/colon-unclosed-directive-directive-line-kept] [fixture:
 radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
@@ -14792,13 +14794,17 @@ gitgraph/header/header-colon-tab-blank-lines] [fixture:
 gitgraph/header/header-lr] [fixture: gitgraph/header/header-tb] [fixture:
 gitgraph/header/header-bt]
 
-Where `---` follows the directive after the colon, the colon stays, and so it
-does where that directive is not closed and a statement follows on a later line:
-without the colon, each of these texts is rejected by every version that counts
-that reads it with the colon.
+Where `---` follows the directive after the colon, the colon stays. It stays too
+where that directive is not closed and a line with a statement, a comment, or a
+directive follows. Every version that counts that reads the text with the colon
+rejects it without the colon before `---`, and where the first line after the
+directive that is not blank holds a statement.
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
-gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
+gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept] [fixture:
+gitgraph/header/header-colon-unclosed-directive-blank-line-kept] [fixture:
+gitgraph/header/header-colon-unclosed-directive-comment-kept] [fixture:
+gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
 ### The label of a link
 

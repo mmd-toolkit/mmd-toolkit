@@ -1340,10 +1340,10 @@ cynefin-beta
 
 A `;` that the line rule ignores between two statements stands against the token
 before it with one space after it, whatever whitespace was written around it, as
-the gap has one space; the gap right after the keyword keeps its whitespace as
-written. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
-`cynefin-beta ;complex "A"` keeps its space: every version that counts rejects
-`cynefin-beta; complex "A"`, where the `;` touches the keyword.
+the gap has one space; whitespace right after the keyword stays, as one space.
+After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`, `cynefin-beta ;complex "A"`
+keeps its space: every version that counts rejects `cynefin-beta; complex "A"`,
+where the `;` touches the keyword.
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:
