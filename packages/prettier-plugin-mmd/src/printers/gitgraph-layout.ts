@@ -100,7 +100,7 @@ export function layoutGitgraphHeader(
     if (colonIndex >= 0) atoms.splice(colonIndex, 1)
   }
   const rules = gitgraphGapRules(source, atoms)
-  return protectHiddenGaps(
+  return protectGitgraphGaps(
     { atoms, rules, outdented: new Set(), lineBreaks: "kept", omittedRanges },
     hidden,
   )
@@ -167,7 +167,7 @@ export function layoutGitgraphStatement(
         `prettier-plugin-mmd: unknown gitgraph item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  return protectHiddenGaps(
+  return protectGitgraphGaps(
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
@@ -196,4 +196,16 @@ function gitgraphGapRules(
       ]),
   )
   return rules
+}
+
+/**
+ * The hidden gaps of gitGraph, where a run of spaces and tabs stays as written:
+ * with one space, 10.9.8 draws another figure for `commit %%{!x}%%  id: "a"`,
+ * and every version for `gitGraph %%{}%%  LR:` (docs/gitgraph.md, Header).
+ */
+function protectGitgraphGaps(
+  layout: AtomLayout,
+  hidden: readonly Node[],
+): AtomLayout {
+  return { ...protectHiddenGaps(layout, hidden), textGapsBefore: new Set() }
 }

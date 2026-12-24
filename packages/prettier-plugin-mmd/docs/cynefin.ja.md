@@ -295,6 +295,8 @@ cynefin-beta
 矢印は分割せず、部品の間を折り返しません。
 名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+隠れた形の後に続く空白とタブは、
+`chaotic --> %%{!x}%% confusion` のように空白 1 つにします。
 隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
 対象にするどの版も、`chaotic --> %%{!x}%%confusion` のように、
 矢印の後のドメインに隠れた形が接する形を拒否し、
@@ -304,6 +306,7 @@ cynefin-beta
 を参照してください。
 
 [fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 [fixture: arrow-spacing/directive-beside-arrow]

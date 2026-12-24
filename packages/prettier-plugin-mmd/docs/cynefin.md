@@ -283,14 +283,16 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives). A gap after a hidden form stays
-where the form would touch what follows it: every version that counts rejects a
-hidden form that touches the domain after the arrow, as in
+under [Directives](./flowchart.md#directives). A run of spaces and tabs after a
+hidden form is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a
+hidden form stays where the form would touch what follows it: every version that
+counts rejects a hidden form that touches the domain after the arrow, as in
 `chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
 arrow, as in `chaotic %%{!x}%%--> confusion` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps] [fixture:
+cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
