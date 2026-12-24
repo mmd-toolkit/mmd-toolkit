@@ -471,10 +471,11 @@ icons-and-classes/gram-shallower-then-decoration] [fixture:
 icons-and-classes/db-decoration-icon-section] [fixture:
 icons-and-classes/gram-decoration-then-child]
 
-The text of a decoration stays as written: the case of the marker (`::ICON(y)`)
-and a second icon or class after the first. The spaces and tabs at the ends of
-an icon and of a class are dropped, and a run of them between two words is one
-space: `::icon( x )` is printed `::icon(x)`, `::: hot ` is printed `:::hot`, and
+The text of a decoration stays as written, and so does a second icon or class
+after the first; the marker is printed in lower case (see
+[Keyword case](#keyword-case)). The spaces and tabs at the ends of an icon and
+of a class are dropped, and a run of them between two words is one space:
+`::icon( x )` is printed `::icon(x)`, `::: hot ` is printed `:::hot`, and
 `:::alpha  beta` with two spaces is printed `:::alpha beta`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the icon no
 space inside its parentheses, as Prettier prints `f( a )` as `f(a);`, and one
@@ -1560,11 +1561,13 @@ kanban
 
 A board is detected by `kanban` in lower case: `KANBAN` is rejected (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
-The marker of an icon is read in any case, and the printer keeps the case
-written (`::ICON(x)`, `::Icon(y)`). Words that are statements in other diagram
-types, `title`, `accTitle`, `accDescr`, `style`, `classDef`, `columns`, `space`,
-`end`, and the C4 words (`C4Container`), are ordinary node text here and are
-printed as written. Nothing is changed in the case.
+`::icon(` is printed in lower case, as a mindmap prints it and the examples in
+the documentation of mermaid.js write it (see
+[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
+Words that are statements in other diagram types, `title`, `accTitle`,
+`accDescr`, `style`, `classDef`, `columns`, `space`, `end`, and the C4 words
+(`C4Container`), are ordinary node text here and are printed as written. Nothing
+is changed in their case.
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
 [fixture: keyword-case/lower-case-header] [fixture:
@@ -1588,8 +1591,8 @@ Output
 kanban
   S
     A
-    ::ICON(x)
-    ::Icon(y)
+    ::icon(x)
+    ::icon(y)
 ```
 
 ### Frontmatter YAML
