@@ -17030,7 +17030,8 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 を参照）、`;` とその文字はテキストの一部なので、
 `;` の後ろにテキストがある行と同じに印字し、
 空白とタブの連なりは空白 1 つにします。
-timeline 図と Gantt 図の `title` と、ishikawa 図の `title` がそれに当たり、
+timeline 図と Gantt 図の `title` と、
+その文字の後ろにディレクティブがあるときの ishikawa 図の `title` がそれに当たり、
 timeline 図の `title a   b style:#x  ;` と no-break space は、
 `title a b style:#x ;` と no-break space と印字します。
 user journey 図の `title` もその文字を残します。
@@ -17099,6 +17100,10 @@ U+200B の後ろに空白 1 つで置きます。
 [test: a no-break space after an ignored semicolon at the end of a title that keeps whitespace at its end]
 [test: U+3000 and a directive after an ignored semicolon in a title that keeps whitespace at its end]
 [test: U+3000 after an ignored semicolon at the end of a title that keeps whitespace at its end]
+[test: ishikawa: ignored-semicolon-no-break-space-at-the-end-dropped]
+[test: ishikawa: ignored-semicolon-no-break-space-then-directive-kept]
+[test: ishikawa: ignored-semicolon-u3000-at-the-end-dropped]
+[test: ishikawa: ignored-semicolon-u3000-then-directive-kept]
 [test: U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line]
 [test: a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line]
 [test: U+200B and U+2028 after an ignored semicolon at the end of an accessibility line]
@@ -17576,8 +17581,8 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   最後の `;` の前のテキストは、そこで終わるテキストと同じように印字します。
   ishikawa 図の `title a   b style:#x  ;  ;` は、
   `title a b style:#x ;;` と印字します。
-  最後の `;` の後ろにノーブレークスペース、U+2028、U+2029 があるときは、
-  そのどれでもないので、ishikawa の行は書かれたまま残ります。
+  最後の `;` の後ろのノーブレークスペース、U+2028、U+2029 で行が終わるとき、
+  ishikawa 図の行は、ほかのテキストの末尾と同じに、その文字を除きます。
   use case 図の行は、
   [方向とアクセシビリティ](./usecase.ja.md#direction-and-accessibility)
   の述べるとおりに印字します。

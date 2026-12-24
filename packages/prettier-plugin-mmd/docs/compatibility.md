@@ -16925,21 +16925,21 @@ and `%%{y}%%` is printed `a b style:#x; %%{y}%%`, and with the no-break space at
 the end of its line it is printed `a b style:#x;`, as it is with a space there.
 Where the text keeps such a character at its end (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)),
-as the `title` of a timeline, a Gantt chart, and an ishikawa diagram does, the
-`;` and the character are part of the text, and the line is printed as one with
-text after the `;` is, a run of spaces and tabs as one space:
-`title a   b style:#x  ;` followed by a no-break space is printed
-`title a b style:#x ;` followed by it in a timeline. The `title` of a user
-journey keeps the character too, and a `#` starts a comment there, so the spaces
-before the `;` stay: the same line is printed `title a b style:#x  ;` followed
-by it. In the title of a user journey, where spaces and tabs, directives, or a
-comment follow the `;`, the line is printed as the other titles are:
-`title a   b style:#x  ;` is printed `title a b style:#x;`,
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
-`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
-`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`,
-`title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
-`title a b style:#x; %%{init: {"a": "b;c"}}%%`,
+as the `title` of a timeline and a Gantt chart does, and that of an ishikawa
+diagram where a directive follows the character, the `;` and the character are
+part of the text, and the line is printed as one with text after the `;` is, a
+run of spaces and tabs as one space: `title a   b style:#x  ;` followed by a
+no-break space is printed `title a b style:#x ;` followed by it in a timeline.
+The `title` of a user journey keeps the character too, and a `#` starts a
+comment there, so the spaces before the `;` stay: the same line is printed
+`title a b style:#x  ;` followed by it. In the title of a user journey, where
+spaces and tabs, directives, or a comment follow the `;`, the line is printed as
+the other titles are: `title a   b style:#x  ;` is printed
+`title a b style:#x;`, `title a   b style:#x  ;  %%{x}%%` is printed
+`title a b style:#x; %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
+`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
+`title a b style:#x;%% c`, `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%`
+is printed `title a b style:#x; %%{init: {"a": "b;c"}}%%`,
 `title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
@@ -16986,26 +16986,30 @@ ignored semicolon in a title that keeps whitespace at its end] [test: a no-break
 space after an ignored semicolon at the end of a title that keeps whitespace at
 its end] [test: U+3000 and a directive after an ignored semicolon in a title
 that keeps whitespace at its end] [test: U+3000 after an ignored semicolon at
-the end of a title that keeps whitespace at its end] [test: U+200B and U+2028
-after an ignored semicolon, then a directive and a space at the end of an
-accessibility line] [test: a directive before an ignored semicolon, U+200B and
-U+2028, then a directive and a space at the end of an accessibility line] [test:
-U+200B and U+2028 after an ignored semicolon at the end of an accessibility
-line] [test: a directive inside the text and an ignored semicolon at the end of
-a line] [test: a directive inside the text, an ignored semicolon, and a
-directive at the end of a line] [test: a directive before an ignored semicolon
-at the end of a line] [test: a directive before an ignored semicolon and a
-directive after it at the end of a line] [test: U+2028 after an ignored
-semicolon at the end of a line, in a text line] [test: U+2029 after an ignored
-semicolon at the end of a line, in a text line] [test: U+2028 after an ignored
-semicolon at the end of an accessibility line] [test: U+2029 after an ignored
-semicolon at the end of an accessibility line] [test: spaces beside U+2028 after
-an ignored semicolon at the end of an accessibility line] [test: a directive and
-U+2028 after an ignored semicolon at the end of an accessibility line] [test:
-U+2028 and a directive after an ignored semicolon at the end of an accessibility
-line] [test: a directive before an ignored semicolon and U+2028 at the end of an
-accessibility line] [test: a directive inside the text, an ignored semicolon,
-and U+2028 at the end of an accessibility line] [fixture:
+the end of a title that keeps whitespace at its end] [test: ishikawa:
+ignored-semicolon-no-break-space-at-the-end-dropped] [test: ishikawa:
+ignored-semicolon-no-break-space-then-directive-kept] [test: ishikawa:
+ignored-semicolon-u3000-at-the-end-dropped] [test: ishikawa:
+ignored-semicolon-u3000-then-directive-kept] [test: U+200B and U+2028 after an
+ignored semicolon, then a directive and a space at the end of an accessibility
+line] [test: a directive before an ignored semicolon, U+200B and U+2028, then a
+directive and a space at the end of an accessibility line] [test: U+200B and
+U+2028 after an ignored semicolon at the end of an accessibility line] [test: a
+directive inside the text and an ignored semicolon at the end of a line] [test:
+a directive inside the text, an ignored semicolon, and a directive at the end of
+a line] [test: a directive before an ignored semicolon at the end of a line]
+[test: a directive before an ignored semicolon and a directive after it at the
+end of a line] [test: U+2028 after an ignored semicolon at the end of a line, in
+a text line] [test: U+2029 after an ignored semicolon at the end of a line, in a
+text line] [test: U+2028 after an ignored semicolon at the end of an
+accessibility line] [test: U+2029 after an ignored semicolon at the end of an
+accessibility line] [test: spaces beside U+2028 after an ignored semicolon at
+the end of an accessibility line] [test: a directive and U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: U+2028 and a directive
+after an ignored semicolon at the end of an accessibility line] [test: a
+directive before an ignored semicolon and U+2028 at the end of an accessibility
+line] [test: a directive inside the text, an ignored semicolon, and U+2028 at
+the end of an accessibility line] [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-before-spaces-kept]
 [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-after-spaces-kept]
@@ -17611,9 +17615,9 @@ written only where an item below says so. That is the case on a line that holds
   [Line rule and kept lines](./ishikawa.md#line-rule-and-kept-lines) and
   [Direction and accessibility](./usecase.md#direction-and-accessibility)):
   `title a   b style:#x  ;  ;` in an ishikawa diagram is printed
-  `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 after the
-  last `;` is none of these: an ishikawa line stays as written, and a use case
-  line is printed as
+  `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 that ends the
+  line after the last `;` is left out of an ishikawa line, as at the end of any
+  text of that type, and a use case line is printed as
   [Direction and accessibility](./usecase.md#direction-and-accessibility) says.
   A directive that is not closed is one of those directives where its argument
   stops before a U+2028 or U+2029, which it takes as whitespace, and a `;`

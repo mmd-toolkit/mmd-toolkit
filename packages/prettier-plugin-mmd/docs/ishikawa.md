@@ -978,18 +978,20 @@ which keeps its runs as written, as the last directive of a literal that holds a
 `;` does (see [Trailing whitespace](#trailing-whitespace)):
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment follows the last
-`;`, or a U+2028 or U+2029 stands before it in the line, the line stays as
-written: `a   b style:#x  ;  ;  %% c` is not changed. A `;` that the line rule
-ignores and that stands after a directive that holds a line break or a `;` is
-printed right after the directive, with the spaces and tabs between them left
-out: `title a   b style:#x  %%{x`, a line break, `}%%`, two spaces, and `;` is
-printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
-`title a   b style:#x  %%{x;}%%  ;` is printed `title a b style:#x %%{x;}%%;`. A
-directive that is not closed is one of these directives where its argument stops
-before a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
-`a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is, as a line with a `;`
-after a directive that is not closed does in every diagram type. The spaces and
-tabs after the last `;` are left out, as they are at the end of any literal (see
+`;`, the text does not end before it, and each run is printed as one space:
+`a   b style:#x  ;  ;  %% c` is printed `a b style:#x ; ; %% c`. Where a U+2028
+or U+2029 stands before the last `;` in the line, the line stays as written. A
+`;` that the line rule ignores and that stands after a directive that holds a
+line break or a `;` is printed right after the directive, with the spaces and
+tabs between them left out: `title a   b style:#x  %%{x`, a line break, `}%%`,
+two spaces, and `;` is printed `title a b style:#x %%{x`, a line break, and
+`}%%;`, and `title a   b style:#x  %%{x;}%%  ;` is printed
+`title a b style:#x %%{x;}%%;`. A directive that is not closed is one of these
+directives where its argument stops before a U+2028 or U+2029, which it takes as
+whitespace, and a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;`
+stays as it is, as a line with a `;` after a directive that is not closed does
+in every diagram type. The spaces and tabs after the last `;` are left out, as
+they are at the end of any literal (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
