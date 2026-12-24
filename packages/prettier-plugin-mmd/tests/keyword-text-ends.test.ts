@@ -3452,6 +3452,38 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
   ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
 ]
 
 const directiveHoldingKinds: readonly (readonly [
@@ -3466,7 +3498,7 @@ const directiveHoldingKinds: readonly (readonly [
 ])[] = [
   [
     "the title of a pie chart with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'pie\ntitle {line}\n"a": 1\n',
     'pie\n  title {line}\n  "a": 1\n',
@@ -3500,7 +3532,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a pie chart with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'pie\naccDescr: {line}\n"a": 1\n',
     'pie\n  accDescr: {line}\n  "a": 1\n',
@@ -3517,7 +3549,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a radar chart with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "radar-beta\ntitle {line}\naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  title {line}\n  axis a, b\n  curve c{1, 2}\n",
@@ -3534,7 +3566,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a radar chart with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "radar-beta\naccTitle: {line}\naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c{1, 2}\n",
@@ -3551,7 +3583,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a radar chart with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "radar-beta\naccDescr: {line}\naxis a, b\ncurve c{1, 2}\n",
     "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c{1, 2}\n",
@@ -3568,7 +3600,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a packet diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'packet-beta\ntitle {line}\n0-7: "x"\n',
     'packet-beta\n  title {line}\n  0-7: "x"\n',
@@ -3585,7 +3617,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a packet diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'packet-beta\naccTitle: {line}\n0-7: "x"\n',
     'packet-beta\n  accTitle: {line}\n  0-7: "x"\n',
@@ -3602,7 +3634,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a packet diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'packet-beta\naccDescr: {line}\n0-7: "x"\n',
     'packet-beta\n  accDescr: {line}\n  0-7: "x"\n',
@@ -3619,7 +3651,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of an architecture diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "architecture-beta\ntitle {line}\nservice a(server)[A]\n",
     "architecture-beta\n  title {line}\n  service a(server)[A]\n",
@@ -3636,7 +3668,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of an architecture diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "architecture-beta\naccTitle: {line}\nservice a(server)[A]\n",
     "architecture-beta\n  accTitle: {line}\n  service a(server)[A]\n",
@@ -3653,7 +3685,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of an architecture diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "architecture-beta\naccDescr: {line}\nservice a(server)[A]\n",
     "architecture-beta\n  accDescr: {line}\n  service a(server)[A]\n",
@@ -3670,7 +3702,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a gitGraph with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "gitGraph\ntitle {line}\ncommit\n",
     "gitGraph\n  title {line}\n  commit\n",
@@ -3704,7 +3736,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a gitGraph with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "gitGraph\naccDescr: {line}\ncommit\n",
     "gitGraph\n  accDescr: {line}\n  commit\n",
@@ -3721,7 +3753,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a cynefin diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "cynefin-beta\ntitle {line}\n",
     "cynefin-beta\n  title {line}\n",
@@ -3738,7 +3770,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a cynefin diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "cynefin-beta\naccTitle: {line}\n",
     "cynefin-beta\n  accTitle: {line}\n",
@@ -3755,7 +3787,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a cynefin diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "cynefin-beta\naccDescr: {line}\n",
     "cynefin-beta\n  accDescr: {line}\n",
@@ -3772,7 +3804,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'treemap-beta\ntitle {line}\n"A": 1\n',
     'treemap\ntitle {line}\n  "A": 1\n',
@@ -3789,7 +3821,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'treemap-beta\naccTitle: {line}\n"A": 1\n',
     'treemap\naccTitle: {line}\n  "A": 1\n',
@@ -3806,7 +3838,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a treemap with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     'treemap-beta\naccDescr: {line}\n"A": 1\n',
     'treemap\naccDescr: {line}\n  "A": 1\n',
@@ -3823,7 +3855,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "treeView-beta\ntitle {line}\nroot\n",
     "treeView-beta\n  title {line}\n  root\n",
@@ -3840,7 +3872,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "treeView-beta\naccTitle: {line}\nroot\n",
     "treeView-beta\n  accTitle: {line}\n  root\n",
@@ -3857,7 +3889,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a treeView with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "treeView-beta\naccDescr: {line}\nroot\n",
     "treeView-beta\n  accDescr: {line}\n  root\n",
@@ -3874,7 +3906,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of an info diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "info\ntitle {line}\n",
     "info\n  title {line}\n",
@@ -3891,7 +3923,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of an info diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "info\naccTitle: {line}\n",
     "info\n  accTitle: {line}\n",
@@ -3908,7 +3940,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of an info diagram with a directive that holds a line break or a semicolon",
-    0,
+    17,
     false,
     "info\naccDescr: {line}\n",
     "info\n  accDescr: {line}\n",
@@ -3925,7 +3957,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a Wardley map with a directive that holds a line break or a semicolon",
-    1,
+    17,
     false,
     "wardley-beta\ntitle {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  title {line}\n  component A [0.5, 0.5]\n",
@@ -3942,7 +3974,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the title of a railroad diagram with a directive that holds a line break or a semicolon",
-    1,
+    17,
     false,
     'railroad-abnf-beta\ntitle {line}\nr="a";\n',
     'railroad-abnf-beta\n  title {line}\n  r = "a";\n',
@@ -3959,7 +3991,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a Wardley map with a directive that holds a line break or a semicolon",
-    2,
+    17,
     false,
     "wardley-beta\naccTitle: {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  accTitle: {line}\n  component A [0.5, 0.5]\n",
@@ -3976,7 +4008,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Wardley map with a directive that holds a line break or a semicolon",
-    2,
+    17,
     false,
     "wardley-beta\naccDescr: {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  accDescr: {line}\n  component A [0.5, 0.5]\n",
@@ -3993,7 +4025,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a railroad diagram with a directive that holds a line break or a semicolon",
-    2,
+    17,
     false,
     'railroad-abnf-beta\naccTitle: {line}\nr="a";\n',
     'railroad-abnf-beta\n  accTitle: {line}\n  r = "a";\n',
@@ -4010,7 +4042,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a railroad diagram with a directive that holds a line break or a semicolon",
-    2,
+    17,
     false,
     'railroad-abnf-beta\naccDescr: {line}\nr="a";\n',
     'railroad-abnf-beta\n  accDescr: {line}\n  r = "a";\n',
@@ -4469,7 +4501,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a use case diagram with a directive that holds a line break or a semicolon",
-    9,
+    18,
     false,
     "usecase-beta\naccDescr: {line}\nactor a\n",
     "usecase-beta\n  accDescr: {line}\n  actor a\n",
@@ -4680,6 +4712,7 @@ async function expectDirectiveHoldingKind(
       let printed = cell
       if (cell === "written") printed = written
       else if (cell === "without") printed = without
+      else if (cell === "spaced") printed = written.replace("T  ", "T ")
       else if (cell === "trimmed")
         printed = withoutSpacesAndTabsAtTheEnd(written)
       else if (cell.startsWith("L:")) printed = cell.slice(2)
@@ -4717,7 +4750,7 @@ const directivePositionKinds: readonly (readonly [
 ])[] = [
   [
     "the title of a pie chart with a directive that holds a line break or a semicolon, wherever the directive stands",
-    0,
+    17,
     'pie\ntitle {line}\n"a": 1\n',
     'pie\n  title {line}\n  "a": 1\n',
     [
@@ -4729,7 +4762,7 @@ const directivePositionKinds: readonly (readonly [
   ],
   [
     "the title of a Wardley map with a directive that holds a line break or a semicolon, wherever the directive stands",
-    1,
+    17,
     "wardley-beta\ntitle {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  title {line}\n  component A [0.5, 0.5]\n",
     [
@@ -4741,7 +4774,7 @@ const directivePositionKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a Wardley map with a directive that holds a line break or a semicolon, wherever the directive stands",
-    2,
+    17,
     "wardley-beta\naccTitle: {line}\ncomponent A [0.5, 0.5]\n",
     "wardley-beta\n  accTitle: {line}\n  component A [0.5, 0.5]\n",
     [
