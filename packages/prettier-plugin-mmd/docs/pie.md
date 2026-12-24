@@ -790,17 +790,19 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
 or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
 that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
 marks; spaces and tabs at the end of the line of a comment are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Pie native comments end at LF, retaining LS/PS inside
-them, because ending a comment at U+2028 or U+2029 would expose the rest of the
-line as a statement and change the drawing; strings and block interiors keep
-percent content, while line common values stop at it. Common removed regions
-keep their complete swallowed source and joined continuation columns, because
-re-indenting a continuation adds spaces to the joined label. The whitespace at
-the start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
-as written, as Prettier prints `//    spaced   text` as written. The first
-column reads better than the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Pie
+native comments end at LF, retaining LS/PS inside them, because ending a comment
+at U+2028 or U+2029 would expose the rest of the line as a statement and change
+the drawing; strings and block interiors keep percent content, while line common
+values stop at it. Common removed regions keep their complete swallowed source
+and joined continuation columns, because re-indenting a continuation adds spaces
+to the joined label. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -834,20 +836,24 @@ Reuse [global directive opacity](./flowchart.md#directives): common removal
 supplies no separator, and semicolon selection reads source segments. Keep
 directives in their authored gaps, including multiline and EOF-reaching
 contents. Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken. A
-segment that holds a kept `;` is formatted as anywhere else, except where
-formatting could change which `;` the line rule ignores. The rule reads a
-segment from the first `:` after `style` or `classDef` to the last `#` before
-its last kept `;`, with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one plain space
-so that a tab does not make the gap depend on the editor's tab setting, and the
-rest of the segment follows the ordinary rules of this diagram. Text that no
-part of the layout holds stays as written. For example, changing
-`accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
-every version that counts draws (see
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `pie showData %%{wrap}%% "A": 1`, `%%{wrap}%%` is printed on a line between
+`pie showData` and `"A": 1`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. A segment that holds a kept `;` is
+formatted as anywhere else, except where formatting could change which `;` the
+line rule ignores. The rule reads a segment from the first `:` after `style` or
+`classDef` to the last `#` before its last kept `;`, with no whitespace between
+the `:` and the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps
+and the padding inside that stretch keep whether they hold whitespace, a run
+becoming one plain space so that a tab does not make the gap depend on the
+editor's tab setting, and the rest of the segment follows the ordinary rules of
+this diagram. Text that no part of the layout holds stays as written. For
+example, changing `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes
+the description text every version that counts draws (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A statement over several lines whose lines, joined with one space or with
 nothing, could change which `;` the line rule ignores keeps the text of each
@@ -1138,11 +1144,11 @@ Prettier does for YAML anywhere
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented, HTML-hazard and delimiter-producing bodies as written. YAML
-uses at least one indentation character at tabWidth zero. Preserving hidden
-preheader text is shared by diagram types whose specified lexical rules retain
-these hidden forms before the header; pie is the first printer to apply it. Keep
-the prefix, laid out as
+malformed, HTML-hazard and delimiter-producing bodies as written. YAML uses at
+least one indentation character at tabWidth zero. Preserving hidden preheader
+text is shared by diagram types whose specified lexical rules retain these
+hidden forms before the header; pie is the first printer to apply it. Keep the
+prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, second-scan forms,
 bare-line trivia and fence order: removing or moving that prefix can promote

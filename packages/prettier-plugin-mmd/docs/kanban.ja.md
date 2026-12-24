@@ -1781,8 +1781,7 @@ Prettier の YAML 整形で整形します。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-YAML は、正しい YAML でないとき、`---` の行が字下げされたとき、
-HTML タグを始めうる `<` を含むとき、
+YAML は、正しい YAML でないとき、HTML タグを始めうる `<` を含むとき、
 整形した YAML が `---` の行を含むことになるときは、書かれたまま残します。
 フロントマターとヘッダーの間のコメントやディレクティブは残し、1 桁目に置きます。
 その後のボードは通常どおり整形します。
@@ -1791,7 +1790,7 @@ YAML の整形はデータブロックには及ばず、対象となる余白だ
 
 [fixture: frontmatter-yaml/formatted]
 [fixture: frontmatter-yaml/frontmatter-malformed]
-[fixture: frontmatter-yaml/frontmatter-indented-kept]
+[fixture: frontmatter-yaml/frontmatter-indented]
 [fixture: frontmatter-yaml/frontmatter-html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [test: kanban: closing-delimiter-whitespace]

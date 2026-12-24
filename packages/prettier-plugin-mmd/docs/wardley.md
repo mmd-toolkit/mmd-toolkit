@@ -4084,21 +4084,25 @@ wardley-beta
 Keep Root directive source, order and ownership. Swapping two `init` directives
 that set the same option changes the drawing. Within a printed line, place a
 directive as under [Directives](./flowchart.md#directives):
-`component%%{wrap}%%Glued` is printed `component %%{wrap}%% Glued`. When
-formatting splits units that were on the same line, a directive in their gap
-moves with the following unit: its right boundary stays touching or separated,
-while its left contact is broken. Ordinary standalone directives align with
-their body. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-depth of a standalone directive line inside the diagram body, as Prettier prints
-the lines inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a directive line
-between two pipeline children of the same depth at their level, as Prettier
-prints a comment line between two lines of the same depth inside a block.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line at the start or the end of a pipeline at the level of its
-children, as Prettier prints the lines inside a block; multiline interiors and
-the content of unfinished directives remain written. The interior of a directive
-stays as written under
+`component%%{wrap}%%Glued` is printed `component %%{wrap}%% Glued`. A closed
+directive that stands on one line between the header and a statement, or between
+two statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `wardley-beta%%{wrap}%%size[8,9]`, `%%{wrap}%%` is printed on a line between
+`wardley-beta` and `size [8, 9]`. A directive that is not closed, or that stands
+with a comment, moves with the following unit: its right boundary stays touching
+or separated, while its left contact is broken. Ordinary standalone directives
+align with their body.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
+inside a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
+a directive line between two pipeline children of the same depth at their level,
+as Prettier prints a comment line between two lines of the same depth inside a
+block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line at the start or the end of a pipeline at the level of
+its children, as Prettier prints the lines inside a block; multiline interiors
+and the content of unfinished directives remain written. The interior of a
+directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
@@ -4153,8 +4157,10 @@ touches stays touching.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and text;
 spaces and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Pipeline comments use child depth.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Pipeline
+comments use child depth.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 between two pipeline children of the same depth at their level, as Prettier
 prints a comment line between two lines of the same depth inside a block.
@@ -4400,17 +4406,16 @@ formats: `title: 'Map'` is printed `title: "Map"`, and
 spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Malformed
-YAML, indented fences, HTML hazards and bodies whose formatting would create a
-fence remain written. [Frontmatter](./compatibility.md#frontmatter) gives the
-reason for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag
-before it reads the YAML) and for a body that would create a fence (`--- !!map`
-after `%YAML 1.2`, which is accepted and rejected once it is split); the
-indented fences stay as written. YAML uses the shared positive indentation
-minimum at tabWidth zero. Its indentation carries block scalars and nested
-values: at zero width a block scalar is rejected and a diagram is drawn
-differently where a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-keep the prefix, laid out as
+YAML, HTML hazards and bodies whose formatting would create a fence remain
+written. [Frontmatter](./compatibility.md#frontmatter) gives the reason for the
+HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it reads
+the YAML) and for a body that would create a fence (`--- !!map` after
+`%YAML 1.2`, which is accepted and rejected once it is split). YAML uses the
+shared positive indentation minimum at tabWidth zero. Its indentation carries
+block scalars and nested values: at zero width a block scalar is rejected and a
+diagram is drawn differently where a nested `config` value is no longer nested
+(see [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is
+present, keep the prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, passed trivia, second-scan
 forms and real/retained order. The shared keepsPrefix rule prevents ignored YAML
@@ -4426,7 +4431,7 @@ drawing.
 
 [fixture: wardley/frontmatter-yaml/prefix-secondscan]
 
-[fixture: wardley/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: wardley/frontmatter-yaml/frontmatter-indented]
 
 [fixture: wardley/frontmatter-yaml/frontmatter-scalar-minimum]
 

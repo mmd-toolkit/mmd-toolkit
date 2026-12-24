@@ -902,8 +902,11 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
 空白だけのスタイルがあるとき、スタイルに改行があるか、
 行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+ただし、[複数行の文](#複数行の文)のとおりに行をつなぐ文は除きます。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+その隙間に改行が残るときは、そこのディレクティブを理由に、
+スタイルを書かれたままにはしません（[複数行の文](#複数行の文)を参照）。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
 それを含むスタイルの一部で、そのスタイルの中の空白は、
@@ -924,7 +927,7 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-directive-run-collapsed]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
-ただし、`style` 文で `,` と、`:` で始まるスタイルの間にあるものは、
+ただし、`style` 文で `,` と、その後のスタイルの間にあるものは、
 空白とタブと同じに印字します。
 ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
 
@@ -1872,6 +1875,9 @@ Prettier がブロックの中の行をそう印字するためです。
 その行がディレクティブで終わるときは、
 後ろの空白とタブを同じ [規則 1](./printed-form.ja.md#1-記号の横の空白)
 で落とします。
+その行のコメントの末尾の空白とタブも、同じ規則により落とします。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
@@ -2413,7 +2419,7 @@ flowchart と同じです。
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [fixture: frontmatter-yaml/closing-delimiter-whitespace]
-[fixture: frontmatter-yaml/indented-delimiters-kept]
+[fixture: frontmatter-yaml/indented-delimiters]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/state/frontmatter-yaml/formatted-input.mmd)):
@@ -2917,11 +2923,16 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 を参照してください。
 `accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
 ノートのテキストの中の連なりは、書かれたまま残します。
-コメントかディレクティブの改行の後の行にある style の中の空白は、
-書かれたまま残します。
-1 行に書いたときは、
-style の語と語の間の連なりを空白 1
-つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
+コメントかディレクティブの改行の後の行にある style は、
+1 行に書いたときと同じに印字します。
+そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
+です（[トークンの間の空白](#トークンの間の空白)を参照）。
+文の行に残る `;` があるときは、書かれたまま残します。
+削除する `;` は数えません。
+削除する条件は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
+`classDef c`、コメント行、`fill:red;` は、
+最後の行を `fill: red` として印字します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
@@ -2930,10 +2941,17 @@ style の語と語の間の連なりを空白 1
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/classdef-runs-after-comment-line-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-comment-line-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-formatted]
+[fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-runs-after-directive-formatted]
+[fixture: multi-line-statements/style-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-commas-after-comment-line-formatted]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
@@ -3006,8 +3024,19 @@ stateDiagram-v2
 [corpus fixture: state/db-style-semicolons]
 [corpus fixture: state/db-classdef-semicolons]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
-[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
-[fixture: multi-line-statements/semicolon-kept]
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-joined]
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+
+`classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
+印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
+行の規則はその行のどの `;` も無視しないので、
+書かれた行で `;` が 1 つも無視されなければ行をつなぎ、図は同じです。
+このようにつないだ文のスタイルは、`;` のない 1 行の文と同じに整形します。
+ただし、`;` が接する色は書かれたまま残します（[色](#色)を参照）。
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+[fixture: multi-line-statements/colon-in-value-kept]
+[fixture: multi-line-statements/semicolon-joined-styles-formatted]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -3019,13 +3048,14 @@ mermaid.js の行の規則は、
 `classDef`、改行、`c fill:#f00;` では、
 規則は 2 行目に当たらないので `#f00;` はエンティティですが、
 `classDef c fill:#f00;` と 1 行に書くと規則が当たり、`;` が無視されます。
-行を結ぶと、スタイルが変わるからです。
+つないだ行は `classDef c fill: #f00;` と印字し、この形には規則が当たらないので、
+行をつないでもスタイルは変わりません。
 1 行に書かれた無視される終端は、
 [スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)
 に従って削除します。
 
 入力
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -3034,12 +3064,11 @@ stateDiagram-v2
 ```
 
 出力
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### 行区切り文字
@@ -3066,13 +3095,26 @@ stateDiagram-v2
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
 
-U+2028 か U+2029 を含む行は、書かれたまま残します。
+トークン、コメント、ディレクティブの中の U+2028 と U+2029 は残します。
+その文字が `:`、`:::`、`[`、`"` の前にあるときは、行のほかの隙間を、
+ほかの行と同じに印字します。
+`A`、U+2028、`: b`、U+2028、`: c` は、`A: b`、U+2028、`: c` と印字します。
+それ以外の所にあるときは、その文字を含む行を書かれたまま残します。
 ただし、その行の別名の 2 つ目の説明は、ほかの行と同じく、
 先頭の空白と行末の空白を除きます（[別名](#別名)を参照）。
 `state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、
 U+2028 の後の空白 2 つを除いて印字します。
 U+2028 とその前の空白 2 つは残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
+
+[test: U+2028 before a colon of a state is a space, and one before a colon in the text after it stays]
+[test: U+2028 before a word in the text of a state keeps the U+2028 before its colon]
+[test: U+2028 before a colon in a comment after the text of a state stays]
+[test: U+2028 before a colon in a directive in the text of a state stays]
+[test: U+2028 before a word in a directive in the text of a state keeps the U+2028 before its colon]
+[test: U+2028 before a bracket in the text of a state stays]
+[test: U+2028 before a quote in the text of a state stays]
+[test: U+2029 before a colon in the text of a state stays]
 
 [test: a second description of an alias with spaces after a U+2028]
 [test: a second description of an alias with spaces before its text on a U+2028 line]
@@ -3130,20 +3172,24 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 [test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
-その内側以外に区切り文字があれば、行は書かれたまま残します。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
-[test: state exterior separator keeps the line]
+[test: state exterior separator before a word]
 [test: state separator with comment stays written]
 
-行の中のトークンの後で、`:`、`:::`、`[`、`"` の前にある U+2028 と U+2029 は、
-もう 1 つの例外です。
-その隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
-行のそのような文字がすべてそうなら、空白とタブと同じに印字します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+`:`、`:::`、`[`、`"`、語の前に立つか、行末にある U+2028 と U+2029 は、
+空白とタブと同じに印字します。
+隣に空白、タブ、行を終わらせないほかの空白があってもかまいません。
+ただし、行のそのような文字がすべてそうである場合に限ります。
+理由は、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が、空白でもタブでもない空白の文字について述べるとおりです。
+[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 `A`、U+2028、`: a` は `A: a` に印字します。
-`A -->`、U+2028、`[*]` は `A --> [*]` に印字します。
-`state`、U+2028、`"a b" as A` は `state "a b" as A` に印字します。
+`A -->`、U+2028、`[*]` は `A --> [*]` に、`A -->`、U+2028、
+`B` は `A --> B` に印字します。
+`state`、U+2028、`X {` は `state X {` に印字します。
+U+2028 だけの行は空行に、U+2028 が続く `}` は `}` に印字します。
 `classDef` 文は、書かれたまま残します。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
@@ -3175,7 +3221,8 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 行に別の文が先にあるときは残します。
 空白にすると、行が方向の行になるためです。
 
-後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かない隙間は、
+記号の前の隙間は、
+後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かなければ、
 ほかと同じに印字します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 `A : direction TB`、U+2028、`: x` は `A : direction TB : x` に印字します。
@@ -3187,17 +3234,43 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-語の前の U+2028 と U+2029 は、記号の前のものが空白と同じに印字されるのに対し、
-書かれたまま残します。
-`A -->`、U+2028、`B` と、本体を開く `state`、U+2028、`X {` がそうです。
 
-`style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
-語で始まるスタイルの前では、書かれたまま残します。
-`style A`、U+2029、`fill:#f00` と、`style A fill:#f00,`、U+2029、
-`stroke:#00f` は、書かれたまま残ります。
-`,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
+語の前の隙間は、方向の行を持つ行ではすべて残します。
+`A --> B`、U+2028、`direction LR` を空白に替えると、
+全体が 1 つの方向の行になり、矢印は描かれません。
+記号か語の前の隙間は、
+その文字が mermaid.js の探す文字列を終わらせる所でも残します。
+そこでは、対象にする版が空白を拒否するか、別の図を描くからです。
+行の後ろの擬似状態の印の前がそうです（`state a`、U+2028、
+`[[fork]]` や `b <<fork>>`）。
+名前が 2 つ以上前に立つ `{` の前もそうです（`state a b`、U+2028、`: x {`）。
+矢印や `{` のようなほかのものの前の隙間も残します（`state a b`、U+2028、`{`）。
+行末の隙間は、`%` で始まる行の前にあれば残します。
+
+`style` 文では、最初のスタイル、`,` の後のスタイル、
+行末が後ろに続く U+2028 と U+2029 は、空白とタブと同じに印字します。
+スタイルの `:` の横と、2 つのスタイルの間の `,` の前にあるものも同じです。
 ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
-`style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
+`style A`、U+2029、`fill:#f00` は `style A fill: #f00` に印字し、
+`style A fill:`、U+2029、`#f00` も同じです。
+`style A fill:#f00`、U+2029、
+`,stroke:#00f` は `style A fill: #f00, stroke: #00f` に印字します。
+mermaid.js はこの空白を取り除きます。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+自分の `;` かディレクティブを持つ文は、スタイルの中のものを残します。
+そこの空白を残すのと同じです。
+値の 2 つの語の間にあるものは、残します。
+`style A font-family:Times`、U+2029、`New` がその例で、対象にする版の一部は、
+そこを空白にすると別の図を描きます。
+文字列の中の `,` の前と、`:` が 1 つ以下の行の `,` の前にあるものも残します。
+行の最初の `:` より後の語の前にあり、それより後ろに `:` がないものもそうです。
+`style A fill:#f00,`、U+2029、`direction` がその例です。
+対象にする版の一部は、そうした行を説明の付いた状態として読み、
+`:` より後ろを描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
 [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
@@ -3232,7 +3305,7 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: spaces beside U+2028 before the colon of a state]
 [test: tabs beside U+2028 before the colon of a state]
 [test: two U+2028 before marks on a line of a state]
-[test: U+2028 at the start of a line before the bracket of a state stays]
+[test: U+2028 at the start of a line before the bracket of a state]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
 [test: state: U+2028 before a word]
 [test: state: U+2028 between an arrow and an id]
@@ -3262,22 +3335,38 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 after the colon of a style statement of a state]
 [test: U+2029 before the colon of the second style of a style statement of a state]
 [test: U+2029 before the colon of the first style of a style statement of a state]
-[test: U+2029 inside the value of a style statement of a state]
+[test: U+2029 after the colon of the second style of a style statement of a state]
+[test: U+2029 between two words of a value of a style statement of a state]
+[test: U+2029 before a comma inside a string of a style statement of a state]
+[test: U+2029 before the comma of a style statement of a state with one colon]
+[test: U+2029 after the colon of a style statement of a state with a directive]
+[test: U+2029 beside the colon of a style on a line with a semicolon of a state]
 [test: U+2029 before the comma of a style statement of a state]
 [test: U+2029 before the first style of a style statement of a state]
+[test: U+2029 before a word of a style statement that a version draws as a description]
 [test: U+2029 at the start of a line before the bracket of a state]
 [test: U+2028 before the colon in a classDef line of a state stays]
+[test: a line that holds only U+2028] [test: U+2028 at the start of a line
+before a mark after a transition] [test: U+2028 before a fork mark in brackets
+stays] [test: U+2028 before a choice mark in brackets stays] [test: U+2028 at
+the end of a style statement of a state] [test: U+2028 before an arrow of a
+state] [test: U+2028 before the brace of a composite statement] [test: a
+direction line after U+2028] [test: a pseudostate mark after U+2028] [test: a
+second name before a brace that U+2028 separates from it]
 
-それを開く行に持つ composite の文は、その文字を残し、
+開く行がその文字を残す composite の文は、文字を残し、
 本体はほかの本体と同じように印字します。
 `state a b`、U+2028、`{` は、文字を残して本体の文を字下げします。
 本体には通常の字下げの規則を使います。
-閉じる行にあるときも同じです。
-`state A {`、本体の行 `B`、U+2028 が後ろにある `}` では、
-`}` の後ろの空白を文字ごと書かれたまま残し、本体は字下げします。
+その行で composite の文の前にあるものも、書かれたまま残します。
+`state a b`、U+2028、`: x {` は、状態 `a`、`b`、
+`:` と composite state の `x` として読まれ、そのまま残ります。
 
 [corpus fixture: state/lex-state-two-names-body]
 
+[test: U+2028 before a colon on the opening line of a composite statement]
+[test: U+2029 before a class annotation on the opening line of a composite statement]
+[test: U+2028 before a word of an alias definition that opens a body]
 [test: U+2028 before the brace of a composite statement]
 [test: U+2028 on the closing line of a composite statement]
 [test: U+2029 and whitespace before it on the closing line of a composite statement]
@@ -3285,8 +3374,7 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2028 after the closing brace at the end of the text]
 [test: U+2028 on the opening and on the closing line of a composite statement]
 
-入れ子になった composite の文も、2 つの閉じる行がどうであっても、
-同じように印字します。
+入れ子になった composite の文も、同じように印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は入れ子の各ブロックに適用し、
 本文をそれぞれの開始行より 1 段深く置きます。
 Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
@@ -3294,15 +3382,12 @@ Prettier が `if (a) { ... }` の中の `x();` を字下げする形です。
 [test: U+2028 on the closing lines of a composite statement and of one in its body]
 [test: U+2028 on the closing lines of three nested composite statements]
 
-本体にその文字を含む行がある複合文、本体が空で、
-閉じる行がその文字を含む複合文（`state A {`、空白だけの行、`}`。
-字下げするブロックがないので、その行は書かれたままです）、
-閉じる `}` が行頭にない複合文（`B }` や、前にディレクティブがある場合）、
-閉じる行で文字の後にコメント行か、別の規則が残す `;` がある複合文は、
-文全体を書かれたまま印字し、本体の字下げは、
-直しません（[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) と、
+閉じる行がその文字を残す複合文は、文全体を書かれたまま印字し、
+本体の字下げは直しません。
+別の規則が残すコメント行か `;` が、その文字の後にある場合がそうです。
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) と、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-を参照）。
+を参照してください。
 
 [test: U+2028 on a line of the body of a composite statement]
 [test: U+2028 on the closing line of a composite statement with an empty body]

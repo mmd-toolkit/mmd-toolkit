@@ -825,13 +825,17 @@ whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
 The styles of a statement stay as written where a directive stands inside the
 statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A directive in
-the gap before the first style is placed as under
-[Directives](./flowchart.md#directives). A directive after the last style is no
-part of the statement, which is formatted as usual. A `%%` that starts no
-directive and stands before any U+2028 or U+2029 is part of the style that holds
-it, and the whitespace inside that style is printed as in any other style:
-`style A fill:green   %%   note` is printed `style A fill: green %% note`, and
+where a style holds a line break or its line holds a kept `;`, unless its lines
+are joined as [Multi-line statements](#multi-line-statements) says. A directive
+in the gap before the first style is placed as under
+[Directives](./flowchart.md#directives), and where that gap keeps a line break,
+it does not keep the styles as written (see
+[Multi-line statements](#multi-line-statements)). A directive after the last
+style is no part of the statement, which is formatted as usual. A `%%` that
+starts no directive and stands before any U+2028 or U+2029 is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style A fill:green   %%   note` is printed
+`style A fill: green %% note`, and
 `classDef c fill:blue %%   note,   stroke:red` is printed
 `classDef c fill: blue %% note, stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -845,8 +849,8 @@ whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/style-directive-space-added] [fixture:
 whitespace-between-tokens/style-directive-run-collapsed]
 
-A U+2028 or U+2029 among the styles stays where it is, but for one between a `,`
-and a style of a `style` statement that starts with a `:`, which is printed as
+A U+2028 or U+2029 among the styles stays where it is, but in a `style`
+statement one that stands between a `,` and the style after it is printed as
 spaces and tabs are, except where [Line separators](#line-separators) keeps it.
 
 [test: U+2028 before the comma of a state classDef statement] [test: U+2029
@@ -1685,7 +1689,9 @@ the level of the note, as Prettier prints the lines inside a block. The
 whitespace after the id on the header line is dropped where nothing follows it
 on that line, and stays before a directive there. The spaces and tabs after a
 directive that ends that line are dropped, under the same
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), and so are those at
+the end of a comment on that line, except after a `%%` with nothing else after
+it where [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
@@ -2195,7 +2201,7 @@ state/div-html-tag-starts-in-frontmatter-description] [fixture:
 frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
 frontmatter-yaml/closing-delimiter-whitespace] [fixture:
-frontmatter-yaml/indented-delimiters-kept]
+frontmatter-yaml/indented-delimiters]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/state/frontmatter-yaml/formatted-input.mmd)):
@@ -2670,11 +2676,16 @@ text, here as on one line: a run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
-gives), of a transition label, and of a note stays as written. The whitespace
-inside a style on a line after the line break of a comment or a directive stays
-as written, where on one line a run between two words of a style is printed as
-one space (see [Whitespace between tokens](#whitespace-between-tokens)).
-Multiline note paragraph margins follow the limited [Notes](#notes) rule.
+gives), of a transition label, and of a note stays as written. The styles on a
+line after the line break of a comment or a directive are printed as on one
+line, so `fill:red,font-family:A   B` there is `fill: red, font-family: A B`
+(see [Whitespace between tokens](#whitespace-between-tokens)). Where a line of
+the statement holds a `;` that is kept, they stay as written. A `;` that is
+dropped does not count (see
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
+`classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
+the last line. Multiline note paragraph margins follow the limited
+[Notes](#notes) rule.
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
@@ -2682,10 +2693,20 @@ multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:
 multi-line-statements/note-text-runs-kept] [fixture:
 multi-line-statements/quoted-name-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-kept] [fixture:
-multi-line-statements/classdef-runs-after-comment-line-kept] [fixture:
-multi-line-statements/style-runs-after-directive-kept] [fixture:
-multi-line-statements/style-runs-after-comment-line-kept]
+multi-line-statements/classdef-runs-after-directive-formatted] [fixture:
+multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
+multi-line-statements/style-runs-after-directive-formatted] [fixture:
+multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
+multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
+multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
+[fixture:
+multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
@@ -2757,8 +2778,20 @@ other line break is joined as usual, also in a statement that holds a `;`.
 [corpus fixture: state/db-style-semicolons] [corpus fixture:
 state/db-classdef-semicolons] [fixture:
 multi-line-statements/breaks-decided-one-by-one] [fixture:
-multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
-multi-line-statements/semicolon-kept]
+multi-line-statements/line-rule-first-hash-after-colon-joined] [fixture:
+multi-line-statements/semicolon-spaced-colon-joined]
+
+Where every `:` of a `classDef` or a `style` statement is the `:` of one of its
+styles, the joined line is read as it is printed, with a space after each of
+those `:`. The line rule ignores no `;` of it, so lines of which the rule
+ignores none as written are joined, and the figure is the same. The styles of a
+statement so joined are formatted as those of a statement of one line that holds
+no `;`, except that a color that the `;` touches stays as written (see
+[Colors](#colors)).
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
+multi-line-statements/colon-in-value-kept] [fixture:
+multi-line-statements/semicolon-joined-styles-formatted]
 
 A `;` alone does not prevent joining.
 
@@ -2768,12 +2801,14 @@ The line rule of mermaid.js (the specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines))
 reads the text of one line: in `classDef`, a line break, and `c fill:#f00;` it
 does not match the second line, so `#f00;` is an entity, while on one line, as
-`classDef c fill:#f00;`, it matches and ignores the `;`. Joining the lines would
-change the style. On a single line the ignored terminator is dropped under
+`classDef c fill:#f00;`, it matches and ignores the `;`. The joined line is
+printed `classDef c fill: #f00;`, which the rule does not match, so the lines
+are joined and the style stays. On a single line the ignored terminator is
+dropped under
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
 
 Input
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -2782,12 +2817,11 @@ stateDiagram-v2
 ```
 
 Output
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### Line separators
@@ -2813,13 +2847,25 @@ hash comment line, U+2028, a directive touching a comment] [test: state: a hash
 comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
 comment line, U+2029, a directive, two spaces, and a comment]
 
-A line that holds U+2028 or U+2029 is kept as written, except that the second
-description of an alias on it loses the whitespace at its start and at the end
-of the line as on other lines (see [Aliases](#aliases)): `state "d" as A : x`,
-two spaces, U+2028, and two spaces is printed without the two spaces after the
-U+2028. The U+2028 and the two spaces before it stay: removing the separator
-changes the description that the Db holds for the state, and the drawing of the
-state changes with it.
+A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
+stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
+printed as on other lines: `A`, U+2028, `: b`, U+2028, and `: c` is printed
+`A: b`, U+2028, and `: c`. Elsewhere the line that holds it is kept as written,
+except that the second description of an alias on it loses the whitespace at its
+start and at the end of the line as on other lines (see [Aliases](#aliases)):
+`state "d" as A : x`, two spaces, U+2028, and two spaces is printed without the
+two spaces after the U+2028. The U+2028 and the two spaces before it stay:
+removing the separator changes the description that the Db holds for the state,
+and the drawing of the state changes with it.
+
+[test: U+2028 before a colon of a state is a space, and one before a colon in
+the text after it stays] [test: U+2028 before a word in the text of a state
+keeps the U+2028 before its colon] [test: U+2028 before a colon in a comment
+after the text of a state stays] [test: U+2028 before a colon in a directive in
+the text of a state stays] [test: U+2028 before a word in a directive in the
+text of a state keeps the U+2028 before its colon] [test: U+2028 before a
+bracket in the text of a state stays] [test: U+2028 before a quote in the text
+of a state stays] [test: U+2029 before a colon in the text of a state stays]
 
 [test: a second description of an alias with spaces after a U+2028] [test: a
 second description of an alias with spaces before its text on a U+2028 line]
@@ -2870,22 +2916,25 @@ a last comment line] [test: state: U+2028 inside a last comment line after
 U+2028] [test: state: U+2028 at the end of a last comment line after U+2028]
 
 Whitespace inside a compact empty description block is the exception: no text
-there needs protecting. A separator outside that interior still keeps the line
-as written.
+there needs protecting.
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
-[test: state exterior separator keeps the line] [test: state separator with
+[test: state exterior separator before a word] [test: state separator with
 comment stays written]
 
-A U+2028 or U+2029 that follows a token of the line, with spaces, tabs, or other
-whitespace that ends no line beside it, and stands before a `:`, a `:::`, a `[`,
-or a `"` is the other exception: it is printed as spaces and tabs are where
-every such character of the line stands so, except where
-[Line separators](./sequence.md#line-separators) keeps it. `A`, U+2028, and
-`: a` is printed `A: a`, `A -->`, U+2028, and `[*]` is printed `A --> [*]`, and
-`state`, U+2028, and `"a b" as A` is printed `state "a b" as A`. A `classDef`
-statement stays as written. mermaid.js reads `direction` in any case, followed
-by whitespace, which a line break or a comment line may make, and then by `TB`,
+A U+2028 or U+2029 that stands before a `:`, a `:::`, a `[`, a `"`, or a word,
+or that ends its line, with spaces, tabs, or other whitespace that ends no line
+beside it, is printed as spaces and tabs are, where every such character of the
+line stands so. That is for the reason that
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+gives for a whitespace character that is no space or tab, and it does not hold
+where [Line separators](./sequence.md#line-separators) keeps the gap. `A`,
+U+2028, and `: a` is printed `A: a`, `A -->`, U+2028, and `[*]` is printed
+`A --> [*]`, `A -->`, U+2028, and `B` is printed `A --> B`, `state`, U+2028, and
+`X {` is printed `state X {`, a line that holds only U+2028 is printed as an
+empty line, and `}`, followed by U+2028, is printed `}`. A `classDef` statement
+stays as written. mermaid.js reads `direction` in any case, followed by
+whitespace, which a line break or a comment line may make, and then by `TB`,
 `BT`, `RL`, or `LR`, also as the start of a longer word and where a directive
 splits `direction`, as a direction line. The direction line takes the whole line
 from the last U+2028 or U+2029 before `direction`: `state`, U+2028, and
@@ -2907,27 +2956,47 @@ name of a `state` statement that only spaces, tabs, and directives precede on
 its line in the body of a composite state, where `state` is read before a
 direction line. After another statement on the line, as in `B : y; state`,
 U+2028, and `"x direction LR" as A`, it stays, since a space there makes the
-line a direction line. A gap that no `direction` with such a value follows on
-the line with no other U+2028 or U+2029 between is printed as any other, unless
-[Line separators](./sequence.md#line-separators) keeps it: `A : direction TB`,
-U+2028, and `: x` is printed `A : direction TB : x`, `A`, U+2028, and
-`: the direction of travel` is printed `A: the direction of travel`, and `A`,
-U+2028, and `: redirection` is printed `A: redirection`. In a `classDef`
-statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
+line a direction line. A gap before a mark that no `direction` with such a value
+follows on the line with no other U+2028 or U+2029 between is printed as any
+other, unless [Line separators](./sequence.md#line-separators) keeps it:
+`A : direction TB`, U+2028, and `: x` is printed `A : direction TB : x`, `A`,
+U+2028, and `: the direction of travel` is printed `A: the direction of travel`,
+and `A`, U+2028, and `: redirection` is printed `A: redirection`. In a
+`classDef` statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
 `classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
 every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A U+2028 or U+2029 before a word stays as written, where one before a mark is
-printed as spaces are: `A -->`, U+2028, and `B` stays, and so does `state`,
-U+2028, and `X {` that opens a body.
 
-In a `style` statement, a U+2028 or U+2029 stays as written inside a style,
-before the first style, and before a style that starts with a word: `style A`,
-U+2029, and `fill:#f00`, and `style A fill:#f00,`, U+2029, and `stroke:#00f`
-stay. One between a `,` and a style that starts with a `:` is printed as spaces
-and tabs are, except where [Line separators](./sequence.md#line-separators)
-keeps the whole line: `style A fill:red,`, U+2029, and `:b` is printed
-`style A fill: red, : b`.
+A gap before a word stays on every line that holds a direction line: with a
+space in place of the U+2028, `A --> B`, U+2028, and `direction LR` is one
+direction line, and no arrow is drawn. A gap before a mark or a word also stays
+where the character ends a text that mermaid.js looks for, where versions that
+count reject the space or draw another figure with it: before a pseudostate mark
+later on the line (`state a`, U+2028, and `[[fork]]`, or `b <<fork>>`), and
+before a `{` that two names or more stand before (`state a b`, U+2028, and
+`: x {`). So do a gap before anything else, as before an arrow or a `{`
+(`state a b`, U+2028, and `{`), and, at the end of a line, one before a line
+that starts with `%`.
+
+In a `style` statement, a U+2028 or U+2029 that the first style, a style after a
+`,`, or the end of the line follows is printed as spaces and tabs are, and so is
+one beside the `:` of a style or before the `,` between two styles, except where
+[Line separators](./sequence.md#line-separators) keeps the whole line:
+`style A`, U+2029, and `fill:#f00` is printed `style A fill: #f00`,
+`style A fill:`, U+2029, and `#f00` too, and `style A fill:#f00`, U+2029, and
+`,stroke:#00f` is printed `style A fill: #f00, stroke: #00f`. mermaid.js takes
+this whitespace away (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+A statement that holds a `;` of its own or a directive keeps the ones inside its
+styles, as it keeps the whitespace there. One between two words of a value
+stays, as in `style A font-family:Times`, U+2029, and `New`: some of the
+versions that count draw another figure with a space there. So does one before a
+`,` inside a string, or before the `,` of a line with one `:` or none, and one
+that stands before a word after the first `:` of the line with no `:` after it,
+as in `style A fill:#f00,`, U+2029, and `direction`: some of the versions that
+count read such a line as a state with a description, and draw what follows the
+`:` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 before the string of a state statement with a direction in a
 composite state is a space] [test: U+2028 before the colon of a state after a
@@ -2963,7 +3032,7 @@ direction stays] [test: U+2029 before the colon in a classDef line of a state
 stays] [test: U+2029 before the bracket of a state after an arrow] [test: spaces
 beside U+2028 before the colon of a state] [test: tabs beside U+2028 before the
 colon of a state] [test: two U+2028 before marks on a line of a state] [test:
-U+2028 at the start of a line before the bracket of a state stays] [test: U+2028
+U+2028 at the start of a line before the bracket of a state] [test: U+2028
 before a mark and U+2028 before a word on a line of a state stays] [test: tabs
 beside U+2028 before the bracket of a state after an arrow] [test: no-break
 spaces beside U+2028 before the bracket of a state after an arrow] [test: U+3000
@@ -2990,23 +3059,39 @@ classDef line of a state, before a colour] [test: U+2029 after the comma of a
 style statement of a state] [test: U+2029 after the colon of a style statement
 of a state] [test: U+2029 before the colon of the second style of a style
 statement of a state] [test: U+2029 before the colon of the first style of a
-style statement of a state] [test: U+2029 inside the value of a style statement
-of a state] [test: U+2029 before the comma of a style statement of a state]
-[test: U+2029 before the first style of a style statement of a state] [test:
-U+2029 at the start of a line before the bracket of a state] [test: U+2028
-before the colon in a classDef line of a state stays] [test: state: U+2028
-before a word] [test: state: U+2028 between an arrow and an id] [test: state:
-U+2028 before the name of a composite state]
+style statement of a state] [test: U+2029 before the comma of a style statement
+of a state] [test: U+2029 before the first style of a style statement of a
+state] [test: U+2029 before a word of a style statement that a version draws as
+a description] [test: U+2029 at the start of a line before the bracket of a
+state] [test: U+2028 before the colon in a classDef line of a state stays]
+[test: state: U+2028 before a word] [test: state: U+2028 between an arrow and an
+id] [test: state: U+2028 before the name of a composite state] [test: a line
+that holds only U+2028] [test: U+2028 at the start of a line before a mark after
+a transition] [test: U+2028 before a fork mark in brackets stays] [test: U+2028
+before a choice mark in brackets stays] [test: U+2029 after the colon of the
+second style of a style statement of a state] [test: U+2029 between two words of
+a value of a style statement of a state] [test: U+2029 before a comma inside a
+string of a style statement of a state] [test: U+2029 before the comma of a
+style statement of a state with one colon] [test: U+2029 after the colon of a
+style statement of a state with a directive] [test: U+2029 beside the colon of a
+style on a line with a semicolon of a state] [test: U+2028 at the end of a style
+statement of a state] [test: U+2028 before an arrow of a state] [test: U+2028
+before the brace of a composite statement] [test: a direction line after U+2028]
+[test: a pseudostate mark after U+2028] [test: a second name before a brace that
+U+2028 separates from it]
 
-A composite statement whose opening line holds one keeps it, and its body is
+A composite statement whose opening line keeps one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
 indents the statements of the body, which follow the ordinary indentation rule.
-So does one on the closing line, as in `state A {`, a body line `B`, and `}`
-followed by U+2028: the whitespace after the `}` stays as written, with the
-character, and the body is indented.
+What stands before the composite statement on that line stays as written too:
+`state a b`, U+2028, and `: x {` is read as the states `a`, `b`, and `:` and the
+composite state `x`, and stays.
 
 [corpus fixture: state/lex-state-two-names-body]
 
+[test: U+2028 before a colon on the opening line of a composite statement]
+[test: U+2029 before a class annotation on the opening line of a composite
+statement] [test: U+2028 before a word of an alias definition that opens a body]
 [test: U+2028 before the brace of a composite statement] [test: U+2028 on the
 closing line of a composite statement] [test: U+2029 and whitespace before it on
 the closing line of a composite statement] [test: U+2028 on the closing line of
@@ -3014,8 +3099,7 @@ a composite statement in a body] [test: U+2028 after the closing brace at the
 end of the text] [test: U+2028 on the opening and on the closing line of a
 composite statement]
 
-A composite statement in the body of another is printed so too, whatever the
-closing lines of the two hold.
+A composite statement in the body of another is printed so too.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) applies at each
 nested block, as Prettier indents `x();` inside `if (a) { ... }`, with each body
 one level deeper than its opening line.
@@ -3023,13 +3107,9 @@ one level deeper than its opening line.
 [test: U+2028 on the closing lines of a composite statement and of one in its
 body] [test: U+2028 on the closing lines of three nested composite statements]
 
-A composite statement whose body has a line that holds one, whose body is empty
-and whose closing line holds one (`state A {`, a line of whitespace, and `}`:
-the statement has no block to indent, and the line stays as written), whose
-closing `}` does not start its line (`B }`, or a directive before it), or whose
-closing line holds, after the character, a comment line or a `;` that another
-rule keeps (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)
-and
+A composite statement whose closing line keeps one, as where a comment line or a
+`;` that another rule keeps follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) and
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 is printed as written as a whole, and its body is not indented again.
 

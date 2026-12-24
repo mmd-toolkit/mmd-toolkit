@@ -354,7 +354,8 @@ ishikawa/comments/comment-header-touch]
 
 Marks and contents remain whole; spaces and tabs at the end of a comment line
 are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-except where only whitespace follows `%%`.
+except after a `%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [fixture: ishikawa/comments/comment-spaces] [fixture:
 ishikawa/comments/comments-bare-braces] [fixture:
@@ -1311,8 +1312,8 @@ YAML indentation has a one-space minimum even at `tabWidth: 0`, as explained in
 ishikawa/frontmatter-yaml/zero-width-nested-title] [fixture:
 ishikawa/frontmatter-yaml/zero-width-nested-config]
 
-Malformed, indented, HTML-sensitive and delimiter-hazard YAML stays written,
-including tags starting across the frontmatter boundary.
+Malformed, HTML-sensitive and delimiter-hazard YAML stays written, including
+tags starting across the frontmatter boundary.
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-indented] [fixture:
 ishikawa/frontmatter-yaml/frontmatter-malformed] [corpus fixture:

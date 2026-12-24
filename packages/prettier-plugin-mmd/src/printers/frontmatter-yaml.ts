@@ -17,29 +17,24 @@ const { printDocToString } = printer
  * throws, and Prettier prints the root without this embed, with the body as
  * written.
  *
- * The body is also kept as written:
+ * The body is read without the indent of the delimiter lines (see
+ * `readFrontmatterText`). It is also kept as written:
  *
- * - when the delimiter lines are indented. The delimiters are kept as
- *   written, and a body at the first column between indented delimiters
- *   would look broken.
  * - when the body, written or formatted, holds the start of an HTML tag
  *   (see `holdsHtmlTagStart`).
  * - when a line of the formatted body is a delimiter line, which would end
  *   the frontmatter early (see `holdsDelimiterLine`).
  */
 export async function formatFrontmatterYaml(
+  source: Source,
   frontmatter: Frontmatter,
   textToDoc: (text: string, options: Options) => Promise<Doc>,
   options: ParserOptions<MermaidAst>,
 ): Promise<Doc | undefined> {
-  if (
-    hasIndentedDelimiters(frontmatter) ||
-    holdsHtmlTagStart(frontmatter.value)
-  ) {
-    return undefined
-  }
+  const { value } = readFrontmatterText(source, frontmatter)
+  if (holdsHtmlTagStart(value)) return undefined
   const tabWidth = significantIndentationWidth(options.tabWidth)
-  const yamlDoc = await textToDoc(frontmatter.value, {
+  const yamlDoc = await textToDoc(value, {
     parser: "yaml",
     tabWidth,
   })
@@ -57,14 +52,49 @@ export async function formatFrontmatterYaml(
   return yamlDoc
 }
 
+/** A frontmatter as it is printed: around the body, and the body. */
+export interface FrontmatterText {
+  /** From the opening `---` to the body. */
+  readonly head: string
+  readonly value: string
+  /** From the body to the end of the closing `---`. */
+  readonly tail: string
+}
+
 /**
- * Whether the opening delimiter line is indented. The frontmatter starts the
- * text, and its range starts at the opening `---`, after the indentation
- * (ast.md, Frontmatter); Prettier removes a byte order mark before the
- * parser reads the text.
+ * The text of a frontmatter without the indent of its delimiter lines
+ * (docs/compatibility.md, Frontmatter): each line that starts with that indent
+ * loses it, which is how mermaid.js reads the YAML, so a line with less of it
+ * stays as written. Where a line of the body would then be a delimiter line,
+ * the frontmatter is as written. The frontmatter starts the text, and its
+ * range starts at the opening `---`, after the indent (ast.md, Frontmatter).
  */
-function hasIndentedDelimiters(frontmatter: Frontmatter): boolean {
-  return frontmatter.range[0] > 0
+export function readFrontmatterText(
+  source: Source,
+  frontmatter: Frontmatter,
+): FrontmatterText {
+  const [valueStart, valueEnd] = frontmatter.valueRange
+  const indent = source.text.slice(0, frontmatter.range[0])
+  const head = source.text.slice(0, valueStart)
+  const value = source.text.slice(valueStart, valueEnd)
+  const tail = source.text.slice(valueEnd, frontmatter.range[1])
+  const dedented = withoutIndent(value, indent)
+  if (indent !== "" && holdsDelimiterLine(dedented)) {
+    return { head, value, tail }
+  }
+  return {
+    head: withoutIndent(head, indent),
+    value: dedented,
+    tail: withoutIndent(tail, indent),
+  }
+}
+
+/** The text with `indent` removed from each line that starts with it. */
+function withoutIndent(text: string, indent: string): string {
+  return text
+    .split("\n")
+    .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
+    .join("\n")
 }
 
 /**
@@ -129,8 +159,8 @@ export function startsTagInFrontmatter(
 /**
  * Whether a line of a formatted body is a delimiter line (common.md,
  * Frontmatter): `---` and optional line whitespace, after the indent of the
- * opening line, which is empty here, since a frontmatter with indented
- * delimiter lines is kept as written. Prettier prints such lines: it prints
+ * opening line, which is empty here, since the frontmatter is printed without
+ * it. Prettier prints such lines: it prints
  * `--- !!map` after a `%YAML` directive as `---` and `!!map` on two lines,
  * and the first of them would close the frontmatter.
  */

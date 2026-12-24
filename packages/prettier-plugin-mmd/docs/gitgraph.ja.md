@@ -880,7 +880,8 @@ mark と本文を保持します。
 Prettier は `//    spaced   text` を書かれたまま印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 その行の終わりの空白とタブは落とします。
-ただし、`%%` の後が空白だけのときは残します。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 図固有のコメントの LS/PS は内容です。
 文字列とブロックはパーセント記号 2 つで始まるテキストを自身の内容として持ち、
 行値はその前で終わります。
@@ -926,9 +927,14 @@ gitGraph %% header
 図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`gitGraph%%{wrap}%% commit` の `%%{wrap}%%` は、
+`gitGraph` と `commit` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 通常の独立した開始位置だけ本文 1 段へ揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -1235,7 +1241,7 @@ U+FEFF を空白に置き換えても、消しても、対象にするどの版�
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正・字下げあり・HTML の危険がある YAML、区切りを作る出力は書かれたままです。
+不正・HTML の危険がある YAML、区切りを作る出力は書かれたままです。
 フロントマターに `title: <a` があり、
 `gitGraph` の下に `accTitle: b="c">d` がある場合、
 アクセシビリティ行は書かれたまま印字します。
@@ -1265,7 +1271,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
 [fixture: gitgraph/frontmatter-yaml/frontmatter-zero-minimum]
 [fixture: gitgraph/frontmatter-yaml/frontmatter-zero-invalid]
 [fixture: gitgraph/frontmatter-yaml/frontmatter-delimiter-padding]
-[fixture: gitgraph/frontmatter-yaml/frontmatter-indented-kept]
+[fixture: gitgraph/frontmatter-yaml/frontmatter-indented]
 
 入力（エスケープ表記）:
 `"---\ntitle:   T\nconfig: {gitGraph: {mainBranchName: trunk, mainBranchOrder: 3}}\n---\ngitGraph\ncommit\n"`

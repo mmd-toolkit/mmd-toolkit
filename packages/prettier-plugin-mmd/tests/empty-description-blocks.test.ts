@@ -128,9 +128,9 @@ const cases = [
     output: "stateDiagram-v2\n  accDescr {}\n  A\n",
   },
   {
-    name: "state exterior separator keeps the line",
+    name: "state exterior separator before a word",
     input: "stateDiagram-v2\naccDescr {\u2028}\u2029 A\n",
-    output: "stateDiagram-v2\n  accDescr {\u2028}\u2029 A\n",
+    output: "stateDiagram-v2\n  accDescr {}\n  A\n",
   },
   {
     name: "state separator with comment stays written",

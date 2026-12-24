@@ -1,5 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -1374,6 +1375,7 @@ export function isDroppedSemicolon(
   offset: number,
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
+  if (isLeftByMovedBlocks(source, offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset) ||
@@ -2757,6 +2759,7 @@ export function findKeptBreaks(
   source: Source,
   start: number,
   end: number,
+  printsColonsSpaced = false,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
   if (!spansLines(source, start, end)) return kept
@@ -2768,10 +2771,16 @@ export function findKeptBreaks(
     if (isNextToTrivia(source, at, start, end)) kept.add(at)
   }
   const lines = readStatementLines(source, start, end)
+  // The line rule reads the printed line: with a space after every `:`, it
+  // ignores no `;` of the joined line, so lines that hold none it ignores now
+  // can be joined.
+  const ignoresNoneWhenJoined =
+    printsColonsSpaced &&
+    lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0)
   const joints = ["", " "]
   let merged = joints.map(() => lines[0].segments)
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
-  for (const line of lines.slice(1)) {
+  for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
     const before = merged
@@ -2846,6 +2855,25 @@ function isNextToTrivia(
   return (
     (earlier !== undefined && earlier.range[0] >= start) ||
     (later !== undefined && later.range[1] <= end)
+  )
+}
+
+/**
+ * Whether a line that holds part of the statement from `start` to `end` holds
+ * a `;` that the printer keeps (see `holdsKeptSemicolon`). Without one the
+ * line rule ignores nothing in the printed text, so the whitespace that is
+ * printed inside the statement cannot change which of its lines join.
+ */
+export function linesHoldKeptSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const last = source.text.indexOf("\n", end)
+  return holdsKeptSemicolon(
+    source,
+    lineStartOf(source, start),
+    last < 0 ? source.text.length : last,
   )
 }
 
@@ -2970,6 +2998,23 @@ function joinSegments(
     appendItems(offsets, segment.offsets)
   }
   return { text, offsets }
+}
+
+/**
+ * The segment without the `;` that the printer leaves out before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`).
+ */
+function withoutDroppedSemicolons(
+  source: Source,
+  { text, offsets }: ReadableSegment,
+): ReadableSegment {
+  const kept = offsets.flatMap((offset, index) =>
+    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+  )
+  return {
+    text: kept.map((index) => text[index]).join(""),
+    offsets: kept.map((index) => offsets[index]),
+  }
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */
@@ -3340,7 +3385,7 @@ function holdsDirectionWithValue(
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
-function directionStretchesOf(source: Source, offset: number): Range[] {
+export function directionStretchesOf(source: Source, offset: number): Range[] {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return []
   const line = lineStartOf(source, offset)
@@ -3424,7 +3469,9 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
  * ignores, and the same line with a space does. A line with several segments
  * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line.
+ * as a space, is such a line. The line is read as it is printed, without the
+ * `;` that is left out before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -3438,7 +3485,9 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first))
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) => withoutDroppedSemicolons(source, segment),
+    )
     decides =
       segments.length > 1 &&
       (ignoredSemicolonsIn(segments).length > 0 ||

@@ -1492,14 +1492,15 @@ inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native `//` and `%%` run through LS/PS to physical LF.
-A `%%` comment line inside a data block, a note, an `accDescr` block, a slash
-block comment or a hidden form is part of that text. Its columns in a `data`
-block stay written except for the block-body margin adjustment in
-[Data blocks](#data-blocks): in a `data` block that a frame reads, changing the
-indentation of a column-one comment-looking line changes the drawing in some of
-the versions that count (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+`//` and `%%` run through LS/PS to physical LF. A `%%` comment line inside a
+data block, a note, an `accDescr` block, a slash block comment or a hidden form
+is part of that text. Its columns in a `data` block stay written except for the
+block-body margin adjustment in [Data blocks](#data-blocks): in a `data` block
+that a frame reads, changing the indentation of a column-one comment-looking
+line changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its columns in a note stay as written; its columns in an `accDescr` block stay
 as written; its columns in a slash block comment or a hidden form stay as
@@ -1734,13 +1735,14 @@ eventmodeling/frontmatter-extra-whitespace-line-boundary]
 ### Global directives
 
 Use the shared directive placement: on the same printed line place a directive
-as under [Directives](./flowchart.md#directives). When statements, clauses or
-items split into lines, attach an intervening directive to the following unit,
-retaining its right-side contact or separation; where the written directive
-touches the preceding name, leaving it there makes it look like part of that
-name. Where a space separates the directive from the preceding name, or the
-directive follows a `}`, the directive moves with the following unit, retaining
-its right-side contact or separation.
+as under [Directives](./flowchart.md#directives). A closed directive that stands
+on one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `tf 01 evt Alpha %%{wrap}%% rf 02 cmd Beta`, `%%{wrap}%%` is printed on a
+line between `tf 01 evt Alpha` and `rf 02 cmd Beta`. A directive that is not
+closed, or that stands with a comment, moves with the following unit: its right
+boundary stays touching or separated, while its left contact is broken.
 
 [fixture:
 eventmodeling/global-directives/directive-follows-split-next-statement]
@@ -2100,14 +2102,13 @@ data D {
 ### Frontmatter yaml
 
 Use the shared YAML formatter only for safe real leading frontmatter. Malformed
-YAML, indented fences, HTML quote hazards and bodies that would create a fence
-stay written under the existing guards. The `---` lines are printed without the
-spaces and tabs at their ends, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
-line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
-uses a positive minimum indentation even at width zero, for the reason that
-[Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
-present, retain the prefix through the header, laid out as
+YAML, HTML quote hazards and bodies that would create a fence stay written under
+the existing guards. The `---` lines are printed without the spaces and tabs at
+their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the end of a line and as Prettier prints the front matter of Markdown and CSS.
+YAML nesting uses a positive minimum indentation even at width zero, for the
+reason that [Frontmatter](./compatibility.md#frontmatter) gives. If
+textBeforeHeader is present, retain the prefix through the header, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives: promoting native YAML or DIRECTIVE into real frontmatter/configuration
 can change acceptance.
@@ -2124,7 +2125,7 @@ can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
-[fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
+[fixture: eventmodeling/frontmatter-yaml/indented-fences]
 
 Input (escaped):
 `"---\ntitle: 'YamlTitle'\nconfig: {eventmodeling: {padding: 12}}\n---\neventmodeling tf 01 evt Alpha"`.

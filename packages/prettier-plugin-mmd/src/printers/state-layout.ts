@@ -27,6 +27,7 @@ import {
   lineEndOf,
   lineStartOf,
   printedEndOf,
+  linesHoldKeptSemicolon,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
@@ -61,17 +62,21 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
-  startsMark,
   textRead,
 } from "./source.ts"
-import { findStateSemicolonLines } from "./state-kept-lines.ts"
+import {
+  findStateKeptLines,
+  findStateSemicolonLines,
+  printsStyleCommas,
+  standsBeforeStyleComma,
+} from "./state-kept-lines.ts"
 import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
-  styleUnitsCanCompact,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -226,41 +231,10 @@ export function layoutStateHeader(source: Source, keyword: Token): AtomLayout {
  * semicolons protect it, when text that
  * mermaid.js does not read stands before its `{` and is read by its place
  * (see `hasReadOtherwiseTextBeforeBody`), or when it follows a state name
- * (see `isStateNameStatement`).
+ * (see `isStateNameStatement`). On a line that is printed as written, a gap
+ * that holds U+2028 or U+2029 keeps it (docs/state.md, Line separators).
  */
 export function layoutBodyOpening(
-  source: Source,
-  statement: StateBodyStatement,
-  opening: Token,
-  followsStateName: boolean,
-): AtomLayout {
-  return keepingGapsBeforeWords(
-    source,
-    layoutBodyOpeningUnits(source, statement, opening, followsStateName),
-  )
-}
-
-/**
- * The layout with the gaps that hold a U+2028 or U+2029 kept as written
- * before every unit that starts with no mark: a state diagram prints such a
- * gap as spaces only before a mark (docs/state.md, Line separators).
- */
-function keepingGapsBeforeWords(
-  source: Source,
-  layout: AtomLayout,
-): AtomLayout {
-  return {
-    ...layout,
-    keptSeparatorGaps: new Set(
-      layout.atoms
-        .filter((atom) => !startsMark(source.text.charAt(atom.start)))
-        .map((atom) => atom.start),
-    ),
-  }
-}
-
-/** The layout of the line that opens a body, before the gaps before words are kept. */
-function layoutBodyOpeningUnits(
   source: Source,
   statement: StateBodyStatement,
   opening: Token,
@@ -288,6 +262,7 @@ function layoutBodyOpeningUnits(
     ),
     findAliasCommentGapStretches(source, statement),
   )
+  const { verbatim } = findStateKeptLines(source)
   return alignBlockOpeningLine(
     source,
     {
@@ -295,6 +270,11 @@ function layoutBodyOpeningUnits(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
+      keptSeparatorGaps: new Set(
+        atoms
+          .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
+          .map((atom) => atom.start),
+      ),
     },
     opening.range[0],
   )
@@ -389,26 +369,6 @@ export function layoutStateStatement(
   followsStateName: boolean,
   noteIndentation: string,
 ): AtomLayout {
-  return keepingGapsBeforeWords(
-    source,
-    layoutStateStatementUnits(
-      source,
-      statement,
-      end,
-      followsStateName,
-      noteIndentation,
-    ),
-  )
-}
-
-/** The layout of the units of a statement, before the gaps before words are kept. */
-function layoutStateStatementUnits(
-  source: Source,
-  statement: StateSimpleStatement | StateBodyStatement,
-  end: number,
-  followsStateName: boolean,
-  noteIndentation: string,
-): AtomLayout {
   const start = statement.range[0]
   if (followsStateName && holdsBrace(source, start, end)) {
     return keptAsWritten(start, end)
@@ -465,7 +425,10 @@ function layoutStateStatementUnits(
       : withoutDroppedSemicolon(styled, dropped)
   const printed = printedStyled ?? statement
   const readEnd = dropped?.stylesEnd ?? end
-  const keptBreaks = findKeptBreaks(source, start, readEnd)
+  const printsColonsSpaced =
+    printedStyled !== undefined &&
+    printsEveryColonSpaced(source, start, readEnd, printedStyled.styles)
+  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   if (
     holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
@@ -513,18 +476,29 @@ function layoutStateStatementUnits(
   replaceInAtoms(source, atoms, secondDescriptionEdits(source, statement, end))
   if (
     printedStyled !== undefined &&
-    !spansKeptBreaks(source, keptBreaks, start, readEnd)
+    !(
+      spansKeptBreaks(source, keptBreaks, start, readEnd) &&
+      linesHoldKeptSemicolon(source, start, readEnd)
+    )
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // of the styles (docs/state.md, Whitespace between tokens), except in the
     // selector of a rule of a `classDef` (see `StyleListUse.readsRules`). A
-    // statement with a kept line break keeps its styles as written: printing
-    // them changes whether joining its lines is safe, so a second pass would
-    // join them.
+    // statement with a kept line break on lines that hold a `;` that stays
+    // keeps its styles as written: printing them changes whether joining its
+    // lines is safe, so a second pass would join them.
     normalizeStyleList(source, atoms, printedStyled, {
+      // A comment or a directive before the styles leaves them to be printed.
+      formatsBesideDirectiveOrSemicolon: spansKeptBreaks(
+        source,
+        keptBreaks,
+        start,
+        readEnd,
+      ),
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
+      readsSeparators: printedStyled.type === "StateStyleStatement",
       keepsParenthesisPadding:
         printedStyled.type === "StateStyleStatement" &&
         readsStyleAsDescription(source, printedStyled.styles),
@@ -541,7 +515,9 @@ function layoutStateStatementUnits(
       ),
     ),
     outdented: new Set(),
+    spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    printsColonsSpaced,
   }
 }
 
@@ -1463,8 +1439,8 @@ function statementRules(
  * except around a `,` that a comment or the parentheses of `url(` holds (see
  * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
  * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `styleUnitsCanCompact` refuses
- * stays as written, as in ER.
+ * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
+ * as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1474,16 +1450,7 @@ function addStyleCommaRules(
   const styles = statement.styles.filter((style) => style !== null)
   if (
     styles.length !== statement.styles.length ||
-    !styleUnitsCanCompact(
-      source,
-      statement.range[0],
-      statement.range[1],
-      styles,
-    ) ||
-    // mermaid.js 10.9.8 draws the commas of such a `style` as the characters
-    // of a description, so a space after one changes the drawing there.
-    (statement.type === "StateStyleStatement" &&
-      readsStyleAsDescription(source, styles))
+    !printsStyleCommas(source, statement, styles)
   ) {
     return
   }
@@ -1551,6 +1518,25 @@ function findCommasInKeptRegions(
       found.push({ comma, styleStart: styles[index].range[0] })
   }
   return found
+}
+
+/**
+ * The `,` of a `style` statement before which a U+2028 or U+2029 goes away with
+ * the spaces there (see `standsBeforeStyleComma`).
+ */
+function findSpacedStyleCommas(
+  source: Source,
+  statement: StateStatement,
+): ReadonlySet<number> {
+  if (statement.type !== "StateStyleStatement") return new Set()
+  const commas = statement.styles
+    .slice(0, -1)
+    .flatMap((style) => (style === null ? [] : [style.range[1]]))
+    .map((end) => findStructuralToken(source, end)?.range[0])
+    .filter((comma) => comma !== undefined)
+  return new Set(
+    commas.filter((comma) => standsBeforeStyleComma(source, statement, comma)),
+  )
 }
 
 /**

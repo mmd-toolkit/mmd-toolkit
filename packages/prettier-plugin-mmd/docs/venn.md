@@ -319,9 +319,11 @@ gap before a comment can change which fragment is swallowed. A required
 one-character name that a comment already swallows is rejected, and no space is
 added to rescue it. Comment contents, including U+2028/U+2029 through LF or EOF,
 stay whole except that spaces and tabs at the end of a comment line are dropped
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), unless only
-whitespace follows `%%`; percent pairs inside values remain value text.
-Protected gaps retain comment and mode boundaries.
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), unless they
+follow a `%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them; percent
+pairs inside values remain value text. Protected gaps retain comment and mode
+boundaries.
 
 [test: a venn set with two spaces before a comment and an empty line after the
 comment] [fixture: venn/comments/bare-percent-tail] [fixture:
@@ -1519,8 +1521,8 @@ Frontmatter uses the shared guarded YAML formatter, as Prettier prints YAML. The
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS.
 Comments/directives before the header and title overrides retain their roles;
-malformed, indented, HTML-sensitive and delimiter-hazard YAML stays as written,
-including ineffective accessibility metadata.
+malformed, HTML-sensitive and delimiter-hazard YAML stays as written, including
+ineffective accessibility metadata.
 
 [corpus fixture: venn/frontmatter-invalid] [fixture:
 venn/frontmatter-yaml/closing-delimiter-padding] [corpus fixture:
@@ -1531,7 +1533,7 @@ venn/frontmatter-yaml/frontmatter-comments-directives] [fixture:
 venn/frontmatter-yaml/frontmatter-delimiter-hazard] [fixture:
 venn/frontmatter-yaml/frontmatter-html-kept] [fixture:
 venn/frontmatter-yaml/frontmatter-html-requote-unsafe-control] [fixture:
-venn/frontmatter-yaml/frontmatter-indented-kept] [fixture:
+venn/frontmatter-yaml/frontmatter-indented] [fixture:
 venn/frontmatter-yaml/frontmatter-invalid-kept] [fixture:
 venn/frontmatter-yaml/frontmatter-title-override] [fixture:
 venn/frontmatter-yaml/frontmatter-yaml-control] [fixture:
