@@ -16378,7 +16378,8 @@ agentflow 図の字句解析器は `end` を名前として読みますが、
 引用符の有無によらず同じに描きます。
 詳しくは [対象にする mermaid.js の版](#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
-同じ行で語が接する名前（`subgraph "S"accDescr {} accDescr {}`）、
+印字する行で、
+語が接したままになる名前（`subgraph "S"accDescr {} accDescr {}`）、
 引用符の名前の後ろの同じ行に、
 ディレクティブを始めない `%%` が続く名前（`subgraph "C" %% note`。
 flowchart と swimlane の図では `%% note` が名前の一部で、

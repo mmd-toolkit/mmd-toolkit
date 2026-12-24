@@ -133,7 +133,8 @@ export function findSemicolonOnLaterLine(
 /**
  * The lines of the empty description blocks that follow the name of a
  * subgraph without a title on its line, with the line of the `subgraph`: the
- * blocks stay on that line as written. The blocks read no token, so for
+ * blocks stay on that line as written, apart from those that move to lines of
+ * their own (see `movesHeaderBlocks`). The blocks read no token, so for
  * mermaid.js the whitespace around them, and the `;` that follows them, belong
  * to the name, and the line break after the header is hidden by whitespace
  * that ends it: with the blocks on a line of their own, `subgraph S`, a space,
@@ -198,6 +199,72 @@ export function movesHeaderBlocks(
   // Whitespace that only the line break follows is read as the line break.
   header += textRead(source, offset, lineEndOf(source, offset)).trimEnd()
   return header === "" || header.startsWith(";")
+}
+
+/** The `;` that moved blocks leave behind in each source, found once. */
+const semicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * Whether the `;` at `offset` follows a block that moves to a line of its own
+ * (see `movesHeaderBlocks`) and no statement follows it on the line, only
+ * directives and the `end` of subgraphs, so that it is not printed: after the
+ * block on its printed line it would be a statement of the subgraph, and a `;`
+ * that the line rule ignores before an `end` would keep the line only until the
+ * `end` has moved to a line of its own (docs/flowchart.md, Subgraph header).
+ */
+export function isLeftByMovedBlocks(source: Source, offset: number): boolean {
+  let semicolons = semicolonsBySource.get(source)
+  if (semicolons === undefined) {
+    const { body } = source.root
+    semicolons = new Set(
+      body.type === "FlowchartDiagram"
+        ? findSemicolonsLeftByBlocks(source, body.body)
+        : [],
+    )
+    semicolonsBySource.set(source, semicolons)
+  }
+  return semicolons.has(offset)
+}
+
+/** The `;` of `isLeftByMovedBlocks` in the subgraphs among the statements. */
+function findSemicolonsLeftByBlocks(
+  source: Source,
+  statements: readonly FlowchartStatement[],
+): number[] {
+  const found: number[] = []
+  const { tokens } = source.root
+  for (const subgraph of statements) {
+    if (subgraph.type !== "FlowchartSubgraphStatement") continue
+    appendItems(found, findSemicolonsLeftByBlocks(source, subgraph.body))
+    if (!movesHeaderBlocks(source, subgraph)) continue
+    for (const block of findBlockRun(source, subgraph)) {
+      let after = findFirstIndex(
+        tokens,
+        (token) => token.range[0] >= block.range[1],
+      )
+      while (tokens[after]?.type === "Directive") after++
+      const token = tokens[after]
+      const lineEnd = lineEndOf(source, block.range[1] - 1)
+      if (token?.value !== ";" || token.range[0] >= lineEnd) continue
+      const offset = token.range[0]
+      // A `;` that mermaid.js reads is a member of the subgraph.
+      const isStatement =
+        !source.ignoredSemicolons.has(offset) &&
+        subgraph.body.some(
+          (statement) =>
+            statement.type === "FlowchartEmptyStatement" &&
+            statement.range[0] === offset,
+        )
+      const rest = textRead(source, token.range[1], lineEnd).trim()
+      if (
+        !isStatement &&
+        (rest === "" || rest.split(" ").every((word) => word === "end"))
+      ) {
+        found.push(offset)
+      }
+    }
+  }
+  return found
 }
 
 /**
