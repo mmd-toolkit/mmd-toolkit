@@ -1,4 +1,5 @@
 import type {
+  ErEntityReference,
   Node,
   PacketRangeBlockStatement,
   Range,
@@ -20,6 +21,7 @@ import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
   isWordCharacter,
@@ -468,6 +470,49 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 }
 
 /**
+ * The word cardinalities that some versions that count read otherwise where a
+ * number touches them: they read the number and the first word as one name, so
+ * `2only one` is the entity `2only` to them.
+ */
+const wordsReadWithNumber: ReadonlySet<string> = new Set([
+  "only one",
+  "zero or one",
+  "one or many",
+  "zero or many",
+])
+
+/**
+ * Whether the left cardinality of the relationship from `left` is a word that
+ * stays as written, against the entity: a number touches it, so another
+ * spelling or a space is rejected by some of the versions that count or drawn
+ * otherwise (docs/er.md, Relationship spacing).
+ */
+export function isWordKeptAfterNumber(
+  source: Source,
+  left: ErEntityReference,
+  word: Token,
+): boolean {
+  if (left.cssClasses.length > 0 || left.name.type !== "ErIdentifier")
+    return false
+  if (![...left.name.name].every((char) => char >= "0" && char <= "9"))
+    return false
+  // mermaid.js removes the directives before it reads the text.
+  let position = left.range[1]
+  for (const directive of findDirectiveRangesBetween(
+    source,
+    position,
+    word.range[0],
+  )) {
+    if (directive[0] !== position) return false
+    position = directive[1]
+  }
+  return (
+    position === word.range[0] &&
+    wordsReadWithNumber.has(toAsciiLowerCase(source.text.slice(...word.range)))
+  )
+}
+
+/**
  * Records the respelling of the three units of each relationship of an ER
  * diagram as symbols: `only one to zero or more` is `||--o{`.
  */
@@ -475,13 +520,15 @@ function findRelationshipRespellings(
   source: Source,
   found: Map<number, Respelling>,
 ): void {
-  // ErRelationship has no children, so a match cannot contain another match.
-  const relationships = findNodes(
+  // A statement of a relationship holds no other one, so a match cannot
+  // contain another match.
+  const statements = findNodes(
     source.root,
-    (node) => node.type === "ErRelationship",
+    (node) => node.type === "ErRelationshipStatement",
   )
-  for (const relationship of relationships) {
-    if (relationship.type !== "ErRelationship") continue
+  for (const statement of statements) {
+    if (statement.type !== "ErRelationshipStatement") continue
+    const { relationship } = statement
     const units = source.root.tokens.filter(
       (token) =>
         token.range[0] >= relationship.range[0] &&
@@ -496,7 +543,11 @@ function findRelationshipRespellings(
     units.forEach((unit, index) => {
       const symbol = symbols[index]
       // `u`, the cardinality `md-parent`, has no symbol and stays as written.
-      if (symbol !== undefined && source.text.slice(...unit.range) !== symbol) {
+      if (
+        symbol !== undefined &&
+        source.text.slice(...unit.range) !== symbol &&
+        !(index === 0 && isWordKeptAfterNumber(source, statement.left, unit))
+      ) {
         found.set(unit.range[0], { end: unit.range[1], text: symbol })
       }
     })

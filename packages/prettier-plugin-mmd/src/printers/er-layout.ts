@@ -46,7 +46,7 @@ import {
   isErLineKept,
 } from "./er-kept-lines.ts"
 import type { Source } from "./source.ts"
-import { printedToken } from "./spelling.ts"
+import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
   accessibilityRules,
   addClassListRules,
@@ -912,8 +912,9 @@ function relationshipRules(
     )
   }
   if (
-    isBareOne(statement.left) &&
-    startsLikeWord(printedToken(source, units[0]))
+    (isBareOne(statement.left) &&
+      startsLikeWord(printedToken(source, units[0]))) ||
+    isWordKeptAfterNumber(source, statement.left, units[0])
   ) {
     // `1`, whitespace, and a letter, a digit, or `_` is the cardinality
     // `only-one` and a name (diagrams/er.md, The cardinalities, numbers, and

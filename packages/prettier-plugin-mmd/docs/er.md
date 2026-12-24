@@ -1533,6 +1533,17 @@ printed as a symbol has a space before it: `1one to one B` is printed
 [fixture: relationship-spacing/number-name-before-unit-kept] [corpus fixture:
 er/lex-one-space-letter]
 
+A cardinality written `only one`, `zero or one`, `one or many`, or
+`zero or many`, in any case of its letters, that touches a number stays as
+written, and the number keeps touching it: `2only one--only one B : x` is
+printed `2only one --|| B : x`. Some of the versions that count read the number
+and the first word as one name, the entity `2only` here, so they draw the entity
+otherwise where a space or a symbol follows the number, and reject the symbol
+after the number `1` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: relationship-spacing/number-touching-word-cardinality-kept]
+
 And the entity `only` stays an entity before a cardinality that starts with
 `one`. mermaid.js rejects `only one to one B`, with one space there, and the
 cardinality is printed as its symbol: `only  one to one B` is printed
