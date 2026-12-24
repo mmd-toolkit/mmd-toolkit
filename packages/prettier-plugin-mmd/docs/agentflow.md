@@ -351,11 +351,11 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
   the whitespace that ends it and none stands before the line break, as in a
   line `flow F click [T]` that its body follows, or a line
   `connector click F%%{init: {}}%%` that a line `; flow Z` follows. That line
-  break and what stands before it in the name stay as written, since mermaid.js
-  rejects both texts with the line break removed. A `;` on the next line is
-  dropped as after any other text, and its line can stay empty. Where the name
-  holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`, its line is
-  one that is printed as written, and the `;` stays (see
+  break and what stands before it in the name stay as written, since with the
+  line break removed mermaid.js rejects the text or reads another name. A `;` on
+  the next line is dropped as after any other text, and its line can stay empty.
+  Where the name holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`,
+  its line is one that is printed as written, and the `;` stays (see
   [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
   after the text of the name, is not closed. It takes what follows it, to the
