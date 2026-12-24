@@ -7,7 +7,7 @@ Filename: venn-no-undef-incorrect-1.mmd
 Code:
   1 | venn-beta
   2 |   set A
-  3 | text Typo A1[Review]
+  3 | text Typo A1["Review"]
     |      ^~~~ [1]
   4 |
 

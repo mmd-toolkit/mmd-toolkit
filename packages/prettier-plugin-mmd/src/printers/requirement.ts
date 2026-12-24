@@ -200,6 +200,8 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     keepsDirectiveLinesUnindented: false,
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
+    writtenIndentationOf: (statement) =>
+      isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
   }
 }
 

@@ -275,15 +275,15 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "T\u2028%%{x}%%  ",
-    title: "T\u2028%%{x}%%  ",
-    accTitle: "T\u2028%%{x}%%  ",
-    accDescr: "T\u2028%%{x}%%  ",
+    title: "T %%{x}%%",
+    accTitle: "T %%{x}%%",
+    accDescr: "T %%{x}%%",
   },
   {
     written: "T\u2029%%{x}%%  ",
-    title: "T\u2029%%{x}%%  ",
-    accTitle: "T\u2029%%{x}%%  ",
-    accDescr: "T\u2029%%{x}%%  ",
+    title: "T %%{x}%%",
+    accTitle: "T %%{x}%%",
+    accDescr: "T %%{x}%%",
   },
   {
     written: "T\u0085%%{x}%%  ",
@@ -619,6 +619,8 @@ interface WhitespaceBeforeTheLastDirectiveRow {
   readonly separatorStartsALine?: true
   /** What a U+2028 and a U+2029 print where the line is the last statement. */
   readonly separatorAtTheEnd?: string
+  /** A tab right before the first directive, after a U+2028 or U+2029, is printed as a space. */
+  readonly separatorTabBecomesASpace?: true
 }
 
 const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDirectiveRow[] =
@@ -636,7 +638,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       written: "T{w}%%{x}%%  ",
       tab: "T %%{x}%%",
       like: null,
-      separator: "as written",
+      separator: "T %%{x}%%",
       nel: "T{w}%%{x}%%",
     },
     {
@@ -644,7 +646,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       written: "T{w}%%{x}%%\t",
       tab: "T %%{x}%%",
       like: null,
-      separator: "as written",
+      separator: "T %%{x}%%",
       nel: "T{w}%%{x}%%",
     },
     {
@@ -682,6 +684,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       like: "as written",
       separator: "as written",
       nel: "as written",
+      separatorTabBecomesASpace: true,
     },
     {
       name: "treeview: the whitespace before the last directive, with a semicolon after it",
@@ -812,14 +815,20 @@ async function expectRunsOfOneColumn(statementAfter: boolean): Promise<void> {
         const printed = forms[index]
         if (printed === null || printed === undefined) continue
         for (const run of columnRuns) {
-          const line = row.written.replace("{w}", run)
+          const written = row.written.replace("{w}", run)
+          const line =
+            index === 2 &&
+            row.separatorTabBecomesASpace === true &&
+            run.endsWith("\t")
+              ? written.replace(run, `${run.slice(0, -1)} `)
+              : written
           const next = !statementAfter
             ? ""
             : index === 2 && row.separatorStartsALine === true
               ? "R\n"
               : "  R\n"
           await expectDirectiveRowKept(
-            `treeView-beta\n${keyword} ${line}\n${statementAfter ? "R\n" : ""}`,
+            `treeView-beta\n${keyword} ${written}\n${statementAfter ? "R\n" : ""}`,
             `treeView-beta\n  ${keyword} ${printedBeforeTheLastDirective(line, printed, run)}\n${next}`,
           )
         }

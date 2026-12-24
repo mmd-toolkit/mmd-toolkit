@@ -44,7 +44,7 @@ mermaid.js は文をエラーなしに受理するが、文字を描かず、ス
 %% eslint @mmd-toolkit/venn-no-undef: error
 venn-beta
   set A
-text Typo A1[Review]
+text Typo A1["Review"]
 ```
 
 ```mmd
@@ -63,7 +63,7 @@ venn-beta
   set A
   set B
   union A, B
-text A, B AB1[Shared]
+text A, B AB1["Shared"]
   style A, B fill: red
 ```
 
@@ -71,7 +71,7 @@ text A, B AB1[Shared]
 %% eslint @mmd-toolkit/venn-no-undef: error
 venn-beta
   set A
-text A A1[React]
+text A A1["React"]
   style A1 color: red
 ```
 

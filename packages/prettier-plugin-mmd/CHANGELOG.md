@@ -612,6 +612,11 @@
   direction and not as the title, and is now printed `accTitle: direction LR` at
   the start of its line.
 
+  > **NOTE:**\
+  > Overturned in the next release: in an `erDiagram` and a
+  > `requirementDiagram`, such an `accTitle:` that follows another statement on
+  > its line is printed on a line of its own.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when
   formatted again, in another: `flow F%% style:#x %%{init: {}}%%;` followed by two
@@ -1352,6 +1357,10 @@
   use in one form, or that changes what mermaid.js reads, stays as written, and so
   do the `direction` statements. The option `singleQuote` has no effect on these
   strings.
+
+  > **NOTE:**\
+  > Overturned in the next release: in a `wardley-beta` diagram, a string stays
+  > between `'` where a `"` would change what the map draws.
   
   > **NOTE:**\
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and
@@ -1618,6 +1627,11 @@
   quoted leaves compact and comments readable. Improve `eventmodeling` top-level
   layouts and block-body indentation where rendering is preserved, and align
   `timeline` continuation events and description blocks.
+
+  > **NOTE:**\
+  > Overturned in the next release: a `terminal`, `nonterminal`, or `special`
+  > call of a `railroad` diagram stays on one line around a block comment, as in
+  > `terminal("x" /* c */)`.
 
 ## 0.1.0
 
