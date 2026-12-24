@@ -322,6 +322,9 @@ click の id を終わらせる文字と、
 `connector ""  [T]` は `connector "" ["T"]` になります。
 題もデータブロックもない名前を終わらせるディレクティブの前でも同じで、
 ディレクティブの前に印字する空白が、そのうちの最後の 1 文字になります。
+要る空白がディレクティブの後に書いてあれば、そこに残します。
+後ろに空白が 3 つ続く `connector ""%%{init: {}}%%` は、そのうち 1 つを残します。
+なくすと、mermaid.js がテキストを拒否します。
 名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
 12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
@@ -333,6 +336,9 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 [fixture: names-and-headings/name-heading-click-id-spaces]
 [fixture: names-and-headings/name-heading-multi-part-required-space]
+[fixture: names-and-headings/name-heading-multi-part-required-space-after-directive]
+[fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive]
 [fixture: names-and-headings/name-heading-multi-part-directive-end]
 
 名前を終わらせるディレクティブや、

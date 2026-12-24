@@ -296,10 +296,12 @@ click id, and one character where the name has no other text, since a name needs
 one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
 `connector ""  [T]` is printed `connector "" ["T"]`. The same stays before a
 directive that ends a name with no title or data block, where the space printed
-before the directive is the last of these characters. Between the texts of a
-name, an empty string stays as written: without the string, or, in a flow
-heading, with another run of spaces before or after it, 12.0.0 and 12.3.0 draw
-another figure (see
+before the directive is the last of these characters. What the name needs stays
+after the directive where it is written there: `connector ""%%{init: {}}%%`
+followed by three spaces keeps one of them, without which mermaid.js rejects the
+text. Between the texts of a name, an empty string stays as written: without the
+string, or, in a flow heading, with another run of spaces before or after it,
+12.0.0 and 12.3.0 draw another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
@@ -307,6 +309,9 @@ names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
 names-and-headings/name-heading-click-id-spaces] [fixture:
 names-and-headings/name-heading-multi-part-required-space] [fixture:
+names-and-headings/name-heading-multi-part-required-space-after-directive]
+[fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive] [fixture:
 names-and-headings/name-heading-multi-part-directive-end]
 
 A directive that ends the name, or stands between the name and its title or data

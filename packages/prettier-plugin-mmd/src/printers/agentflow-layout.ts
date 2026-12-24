@@ -60,6 +60,7 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanks,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -192,14 +193,9 @@ export function layoutContainerHeader(
         nameEnd = before.end
         endingDirectives = before.endingDirectives
       } else {
-        const headingEnd = findHeadingNameEnd(source, name)
-        endingDirectives = findEndingDirectives(source, nameStart, headingEnd)
-        nameEnd = findTextEndBefore(
-          source,
-          nameStart,
-          headingEnd,
-          endingDirectives,
-        )
+        const split = splitHeadingName(source, name, nameStart)
+        nameEnd = split.end
+        endingDirectives = split.endingDirectives
       }
     }
     // A whitespace-only name still needs its written character.
@@ -222,14 +218,9 @@ export function layoutContainerHeader(
     if (node.title === null && node.data.length === 0) {
       // The directives that end a name of several parts stand as they do
       // after a name of one part (docs/agentflow.md, Names and headings).
-      const headingEnd = findHeadingNameEnd(source, name)
-      endingDirectives = findEndingDirectives(source, nameStart, headingEnd)
-      nameEnd = findTextEndBefore(
-        source,
-        nameStart,
-        headingEnd,
-        endingDirectives,
-      )
+      const split = splitHeadingName(source, name, nameStart)
+      nameEnd = split.end
+      endingDirectives = split.endingDirectives
     } else {
       const suffixStart = findSuffixStart(source, node, name)
       nameEnd = suffixStart
@@ -302,31 +293,60 @@ function touchUnlessTrivia(
 }
 
 /**
+ * Where the text of the name of a heading that ends with it ends, and the
+ * directives after that text. What the name needs stays with it, also where it
+ * stands between two of the directives or after the last one (see
+ * `findRequiredNameEnd`); the space that is printed before the first of the
+ * directives stands for its last character.
+ */
+function splitHeadingName(
+  source: Source,
+  name: AgentflowName,
+  nameStart: number,
+): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
+  const headingEnd = findHeadingNameEnd(source, name)
+  const requiredEnd = findRequiredNameEnd(source, name, headingEnd)
+  const endingDirectives = findEndingDirectives(
+    source,
+    nameStart,
+    headingEnd,
+  ).filter((directive) => directive.start >= requiredEnd)
+  const end = findTextEndBefore(source, nameStart, headingEnd, endingDirectives)
+  return { end: Math.max(end, requiredEnd - 1), endingDirectives }
+}
+
+/**
  * Where a heading that ends with its name is printed to. Spaces and tabs
  * beside a directive at the end of the name are no text that stays with the
  * name: the directive stands as one after a unit does. They stay with a name
- * that ends like an entity before a `;`, which would join it without them
- * (docs/agentflow.md, Names and headings).
+ * that ends like an entity before a `;` that is printed, which would join it
+ * without them (docs/agentflow.md, Names and headings).
  */
 export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
 ): number {
   const end = findNamePrintedEnd(source, name)
-  let textEnd = end
-  while (isSpaceOrTab(source.text[textEnd - 1])) textEnd--
-  const besideDirective =
-    findTriviaBetween(source, end, end + 1).at(0)?.type === "Directive" ||
+  const next = skipBlanks(source, end, source.text.length)
+  const isBeforeDirective =
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
+  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
+  const semicolon = skipDirectivesAt(source, next)
+  const isBesideDirective =
+    isBeforeDirective ||
     findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
       textEnd
-  if (!besideDirective) return end
-  // What the name needs stays with it, but for its last character, which the
-  // space that is printed before the directive stands for.
-  textEnd = Math.max(textEnd, findRequiredNameEnd(source, name, textEnd) - 1)
-  return source.text[skipDirectivesAt(source, end)] === ";" &&
-    endsEntityName(source, textEnd)
-    ? end
-    : textEnd
+  if (
+    !isBesideDirective ||
+    (source.text[semicolon] === ";" &&
+      !dropsSeparatorAt(source, semicolon) &&
+      endsEntityName(source, textEnd))
+  )
+    return end
+  // What the name needs stays with it, but for its last character where the
+  // space that is printed before the next directive stands for it.
+  const requiredEnd = findRequiredNameEnd(source, name, end)
+  return Math.max(textEnd, isBeforeDirective ? requiredEnd - 1 : requiredEnd)
 }
 
 /**
@@ -334,7 +354,8 @@ export function findHeadingNameEnd(
  * still read: after its last character that is no whitespace, then the
  * whitespace character that leaves a click context that is pending there, and
  * one more where no text fragment stands before, since a name needs one
- * (diagrams/agentflow.md, Names, strings, and click text).
+ * (diagrams/agentflow.md, Names, strings, and click text). At the end of the
+ * input the text itself ends the id, and no character stands for it.
  */
 function findRequiredNameEnd(
   source: Source,
@@ -345,8 +366,10 @@ function findRequiredNameEnd(
   const parts = name.parts.filter((part) => part.range[0] < position)
   const leavesClick = endsWithClickFragment(source, parts)
   const needsText = !parts.some((part) => part.type === "AgentflowLabel")
-  if (leavesClick) position = skipRemoved(source, position) + 1
-  if (needsText) position = skipRemoved(source, position) + 1
+  for (const isNeeded of [leavesClick, needsText]) {
+    const next = skipRemoved(source, position)
+    if (isNeeded && next < end) position = next + 1
+  }
   return position
 }
 
