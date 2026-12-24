@@ -925,8 +925,8 @@ line that opens a hidden form stands at the level of the lines around it, as
 every line inside a block does, whatever it holds, and its later lines keep
 their columns, as Prettier keeps the later lines of a block comment as written
 where they do not all, the line of the closing mark included, start with `*` (in
-a block, ` /* x` and ` y */` are printed ` /* x` and ` y */`). A directive whose
-lines all start with `*` is the exception: its lines move as
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Empty bodies, three fences, later
 qualifying closers and multiple forms remain opaque. Earlier strings/blocks/line
 values retain ownership. Moving or trimming these boundaries can reject an

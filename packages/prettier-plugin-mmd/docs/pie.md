@@ -918,7 +918,7 @@ in some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 At the document end use one configured final newline; directly after the header
 remove blank lines, since the header needs no EOL before its first statement.
-Prettier prints `a:\n\n\n b: 1\n\n\n` in YAML as `a:\n b: 1\n`, removing blank
+Prettier prints `a:\n\n\n b: 1\n\n\n` in YAML as `a:\n  b: 1\n`, removing blank
 lines after the opening key and leaving one final newline, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps.
 Elsewhere apply the ordinary blank-line rules after the spare LF: collapse a run

@@ -695,7 +695,7 @@ last line of text is dropped where the closer stands on a line of its own, and
 is printed as one space where the closer follows it on that line. Directives and
 shared removed comment regions keep their complete source. A directive that
 touches both braces of an empty block stays touching them. That is the form that
-rule 1 gives a comment alone in braces, as Prettier prints `x = { /*c*/ };` as
+rule 1 gives a comment alone in braces, as Prettier prints `x = {  /*c*/  };` as
 `x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
@@ -773,8 +773,8 @@ that opens a hidden form stands at the level of the lines around it, as every
 line inside a block does, whatever it holds, and its later lines keep their
 columns, as Prettier keeps the later lines of a block comment as written where
 they do not all, the line of the closing mark included, start with `*` (in a
-block, ` /* x` and ` y */` are printed ` /* x` and ` y */`). A directive whose
-lines all start with `*` is the exception: its lines move as
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Item-leading forms and the
 following label align at item depth after retained LF. Keep whole matches, later
 qualifying closers, separate matches and fallback comments.
