@@ -16098,9 +16098,9 @@ starts (at the start of the text, and after a digit, a `_`, or a `-`), in any
 case: `title`, `xychart-beta`, `xychart`, `x-axis`, `y-axis`, `line`, and `bar`
 where no letter, digit, or `_` follows them, and `vertical` and `horizontal`
 wherever they start. So `"a-line"` and `"Line"` keep their quotes, and `"line1"`
-and `"Barcelona"` lose them. The title of a bar, which the examples do not
-write, stays as written, and so does a title that touches a unit other than its
-keyword.
+and `"Barcelona"` lose them. The title of a bar is printed in quotes as the
+title of a line is. A title that touches a unit other than its keyword stays as
+written.
 
 [fixture: xychart/quotes/titles-in-quotes] [fixture:
 xychart/quotes/categories-without-quotes] [fixture:
@@ -16125,8 +16125,8 @@ and `"1a"` would be read as a number and a name. A label is printed in quotes
 with the text between its brackets, without the spaces, tabs, and no-break
 spaces next to the brackets; a label of whitespace only, with a `%%`, or with a
 directive or a comment inside stays as written. Between quotes, the directive or
-the comment would read as a part of the text. A text with targets stays as
-written, since the examples write none.
+the comment would read as a part of the text. The targets, the id, and the label
+of a text with targets take the same forms.
 
 [fixture: venn/quotes/names-without-quotes] [fixture:
 venn/quotes/names-that-need-quotes] [fixture:
