@@ -962,6 +962,53 @@ function collapseRunEditsAfterDirectives(
 }
 
 /**
+ * The edits that print as one space each run of spaces and tabs that stands
+ * outside the directives of the text at `[start, end)`, which holds some. None
+ * where something else keeps the text as written: a comment, a directive that
+ * is not closed, a `;` that the line rule ignores, a U+2028 or U+2029, or a
+ * declared `white-space`. mermaid.js removes the directives before it reads the
+ * text, so the runs beside them are drawn as one space, as the other runs are
+ * (docs/ishikawa.md, Trailing whitespace).
+ */
+export function collapseRunsAroundDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const directives = findTriviaBetween(source, start, end)
+  const text = source.text.slice(start, end)
+  if (
+    directives.length === 0 ||
+    directives.some((item) => item.type !== "Directive" || !item.closed) ||
+    text.includes("\u2028") ||
+    text.includes("\u2029") ||
+    isReachedByWhiteSpace(source, start, end)
+  )
+    return []
+  const edits: TextEdit[] = []
+  let position = start
+  for (const [from, to] of [
+    ...directives.map((directive) => directive.range),
+    [end, end],
+  ]) {
+    // A removed character outside the directives is an ignored `;`.
+    if (holdsRemoved(source, position, from)) return []
+    while (position < from) {
+      if (!isSpaceOrTab(source.text[position])) {
+        position++
+        continue
+      }
+      let runEnd = position
+      while (runEnd < from && isSpaceOrTab(source.text[runEnd])) runEnd++
+      edits.push({ range: [position, runEnd], replacement: " " })
+      position = runEnd
+    }
+    position = to
+  }
+  return edits
+}
+
+/**
  * The edits that print each run of spaces and tabs at `[start, end)` as one
  * space, or none where the text stays as written (see `collapsedRunsAtom`). A
  * layout that makes its own edits to a text uses them for the part of the text

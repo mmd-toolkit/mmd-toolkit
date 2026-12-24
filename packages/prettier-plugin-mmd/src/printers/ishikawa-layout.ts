@@ -14,7 +14,11 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import { keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
-import { appendSemicolonTail, findSemicolonTail } from "./text-runs.ts"
+import {
+  appendSemicolonTail,
+  findSemicolonTail,
+  collapseRunsAroundDirectives,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaBetween,
@@ -141,6 +145,20 @@ export function layoutIshikawaLine(
     { runs: "collapsedWithoutLeadingDirectives", gapBeforePlace: "likeRuns" },
     textRangeEnd,
   )
+  // The runs beside a directive inside the literal, but for those that the
+  // edits of the end of the line print.
+  const innerEdits = collapseRunsAroundDirectives(source, start, end)
+
+  /** The edits inside the literal that overlap none of the given edits. */
+  function apartFrom(edits: readonly TextEdit[]): TextEdit[] {
+    return innerEdits.filter((inner) =>
+      edits.every(
+        (edit) =>
+          inner.range[1] <= edit.range[0] || edit.range[1] <= inner.range[0],
+      ),
+    )
+  }
+
   if (lineEnd !== null) {
     // The literal ends with directives, which are printed as at the end of a
     // line, with the whitespace before them as the same literal has when the
@@ -148,7 +166,7 @@ export function layoutIshikawaLine(
     // whitespace). A directive that holds a line break or a `;` is one of
     // them: the literal ends before it where no whitespace follows it.
     atoms.push({ start, end: textRangeEnd })
-    replaceInAtoms(source, atoms, lineEnd)
+    replaceInAtoms(source, atoms, [...lineEnd, ...apartFrom(lineEnd)])
   } else {
     // The gap before a directive that follows the literal is that of the
     // directive, so the literal keeps its end there, and the gap is part of its
@@ -172,7 +190,7 @@ export function layoutIshikawaLine(
       edits.push({ range: [end, textEnd.end], replacement: "" })
     if (textEnd.trailingBlanks !== null)
       edits.push({ range: textEnd.trailingBlanks, replacement: "" })
-    replaceInAtoms(source, atoms, edits)
+    replaceInAtoms(source, atoms, [...edits, ...apartFrom(edits)])
   }
   if (tail === null) return { ...keptAsWritten(start, line.range[1]), atoms }
   const rules = new Map<number, GapRule>()

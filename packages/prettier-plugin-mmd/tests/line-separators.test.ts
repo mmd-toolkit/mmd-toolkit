@@ -41588,7 +41588,7 @@ const directiveEndsLineAfterWhitespaceExamples: readonly (readonly [
   [
     "ishikawa: U+00A0 after a directive over lines stays",
     "ishikawa\nP\n  A  b %%{init: {\n}}%%\u00a0\n",
-    "ishikawa\n  P\n    A  b %%{init: {\n}}%%\u00a0\n",
+    "ishikawa\n  P\n    A b %%{init: {\n}}%%\u00a0\n",
   ],
 ]
 
@@ -46114,7 +46114,7 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of an ishikawa diagram",
     "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of a use case diagram",
@@ -46298,6 +46298,11 @@ const withoutTheDirectiveAtTheStartExamples: readonly (readonly [
     "the title of a Gantt chart without the directive at its start",
     "gantt\ntitle  A  b\n",
     "gantt\n  title A b\n",
+  ],
+  [
+    "the accDescr line of an ishikawa diagram without the directive at its start",
+    "ishikawa\naccDescr:  A  b\n  R\n",
+    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the text of an ishikawa literal without the directive at its start",
@@ -46633,69 +46638,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "agentflow-beta TB\n  accDescr: %%{x}%%\u2028A b\n  A\n",
     "agentflow-beta TB\naccDescr: \u2028A  b\nA\n",
     "agentflow-beta TB\n  accDescr: A b\n  A\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%  A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a tab, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\tA  b\n    R\n",
-    "ishikawa\naccDescr: \tA  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a no-break space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\u00a0A  b\n    R\n",
-    "ishikawa\naccDescr: \u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: \u00a0A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and nothing, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives with a space between them, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {\n}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {a;b}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive",

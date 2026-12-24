@@ -591,58 +591,50 @@ ishikawa
 
 ### Inline directives
 
-テキスト中のディレクティブの両側の空白は、書かれたとおり保ちます。
-ディレクティブの除去は両側をつなぐだけで、空白を補わないためです。
-ディレクティブの前にテキストがあり、そのディレクティブの後に、
-テキストの終わりまで、空白とタブとディレクティブ以外のもの（テキスト、
-`%%` とその後ろのテキスト、`;`、
-改行しない空白や U+2028 のような文字）が続くテキストでは、
-ほかの空白とタブの連なりも書かれたままです。
-mermaid.js は、それを空白 1 つと同じに描きます。
-`A %%{init: {}}%% b  c`、`D  e %%{init: {}}%% f`、
-`A  b %%{init: {}}%%  %% c` はそのままです。
-どちらに当たるかは、前にテキストがあるディレクティブで決まります。
-そのようなディレクティブがないか、
-どれの後にも空白とタブとディレクティブだけが続くときは、
-連なりを空白 1 つにして印字し、先頭のディレクティブは連なりを残しません。
-（`D A  b E  %% c`（`D` と `E` はディレクティブ）は、`E` の前にテキストがあり、
-後にテキスト `%% c` があるので残します。） `%%{init: {}}%% A  b  c` は
-`%%{init: {}}%% A b c` と、
-`%%{init: {}}%% A  b  %% c` は `%%{init: {}}%% A b %% c` と、
-`A  b %%{init: {}}%%` は `A b %%{init: {}}%%` と印字します。
-フロントマターかディレクティブが
+ディレクティブを含むリテラルでは、ディレクティブの外の空白とタブの連なりは、
+ディレクティブの隣のものも空白 1 つにして印字し、
+接しているディレクティブは接したままにします。
+mermaid.js はリテラルを読む前にディレクティブを除き、
+残った連なりを空白 1 つに描くためです。
+ディレクティブの中身は書かれたまま残します。
+`R  %%{init: {}}%%   X` は `R %%{init: {}}%% X` と、
+`A %%{init: {}}%% b  c` は `A %%{init: {}}%% b c` と、
+`A  b %%{init: {}}%%  %% c` は `A b %%{init: {}}%% %% c` と印字します。
+そのようなリテラルでも、閉じていないディレクティブか、
+U+2028 か U+2029 を含むときと、
+図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言する図では、
-ディレクティブの周りがどうであっても連なりを書かれたまま残します。
-対象にするどの版も、
-そこでは連なりを描くからです（詳しくは
+を宣言するときは、連なりを書かれたままにします。
+宣言がある図では、
+対象にするどの版も連なりを描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+その宣言の下では、
 `%%{init: {}}%% A  b  c` と `A  b %%{init: {}}%%` は変えません。
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe]
 [fixture: ishikawa/inline-directives/directive-single-space-gaps]
 [fixture: ishikawa/inline-directives/directive-in-value]
 [fixture: ishikawa/inline-directives/literal-side-whitespace]
-[fixture: ishikawa/inline-directives/directive-middle-runs-kept]
+[fixture: ishikawa/inline-directives/directive-middle-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-leading-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-then-comment-mark-runs-kept]
-[fixture: ishikawa/inline-directives/directive-two-then-text-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept]
-[test: ishikawa: directive-last-then-u3000-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
+[fixture: ishikawa/inline-directives/directive-then-comment-mark-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-two-then-text-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-collapsed]
+[test: ishikawa: directive-last-then-u3000-collapsed]
+[fixture: ishikawa/inline-directives/directive-then-touching-comment-mark-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-kept]
+[fixture: ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed]
-[fixture: ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
-[fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept]
-[test: ishikawa: directive-last-then-nbsp-runs-kept]
+[fixture: ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-middle-tab-runs-collapsed]
+[test: ishikawa: directive-last-then-nbsp-collapsed]
 [test: ishikawa: directive-last-then-u2028-runs-kept]
 [test: ishikawa: directive-last-then-u2029-runs-kept]
-[test: ishikawa: directive-then-nbsp-and-text-runs-kept]
+[test: ishikawa: directive-then-nbsp-and-text-collapsed]
 [test: ishikawa: directive-start-then-nbsp-runs-collapsed]
 [fixture: ishikawa/inline-directives/joined-line-spaces]
 [fixture: ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
@@ -674,7 +666,7 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 
 ```mmd
 ishikawa
-  R  %%{init: {}}%%   X
+  R %%{init: {}}%% X
 ```
 
 ### Trailing whitespace
@@ -713,12 +705,11 @@ Prettier は行末の空白とタブを除きます。
 各ディレクティブの前の空白とタブも書かれたままにし、
 最後のディレクティブの後の空白とタブだけを除きます。
 条件は[Inline directives](#inline-directives)にあります。
-`A  b %%{x}%% c  %%{y}%%` と空白 2 つは `A  b %%{x}%% c  %%{y}%%` と印字します。
 
 [fixture: ishikawa/trailing-whitespace/directives-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-directive-gap-collapsed]
 [fixture: ishikawa/trailing-whitespace/trailing-directive-continuation]
-[fixture: ishikawa/inline-directives/directive-text-between-then-end-runs-kept]
+[fixture: ishikawa/inline-directives/directive-text-between-then-end-runs-collapsed]
 
 前にテキストのあるディレクティブの隣の、空白でもタブでもない空白文字（U+000B、
 U+000C、改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、
@@ -729,20 +720,12 @@ U+205F、U+3000、U+FEFF）は、
 `A %%{x}%%`、U+3000、空白 2 つは `A %%{x}%%` と U+3000 に、`A`、改行しない空白、
 `%%{x}%%`、空白 2 つも `A`、改行しない空白、`%%{x}%%` になります。
 リテラルの終わりにある `%%` とその後ろのテキストの中の空白とタブの連なりは、
-前にテキストのあるディレクティブがあるリテラルを除いて、
-空白 1 つにして印字します（そのリテラルでは、
-すべての連なりを書かれたままにします。
-[Inline directives](#inline-directives) を参照）。
+ディレクティブの後でも空白 1 つにして印字します。
 `A %% c  d` は `A %% c d` と印字し、`A %% c`、タブ 2 つ、`d` も同じです。
 改行しない空白の前でも同じです（`A %% c`、空白 2 つ、改行しない空白、`d` は、
 `A %% c`、空白 1 つ、改行しない空白、`d` と印字します）。
-ディレクティブが先頭にしかない `%%{x}%% A  b %% c  d` も同じで、
-`%%{x}%% A b %% c d` と印字します。
-前にテキストのあるディレクティブがあるときは、
-`%%` とその後ろのテキストは書かれたまま残ります。
-`A %%{x}%%  %% c  d`、`A %%{x}%% b %% c  d`、`A  b %%{x}%% %% c  d`、
-`%%{x}%% A %%{y}%% b %% c  d` は変えず、
-改行しない空白の前の連なりとタブの連なりも変えません。
+`A %%{x}%%  %% c  d` は `A %%{x}%% %% c d` と、
+`%%{x}%% A %%{y}%% b %% c  d` は `%%{x}%% A %%{y}%% b %% c d` と印字します。
 
 [test: U+3000 after the last directive of an ishikawa literal]
 [test: U+3000 between two directives of an ishikawa literal]
@@ -753,13 +736,13 @@ U+205F、U+3000、U+FEFF）は、
 [test: ishikawa: comment-run-collapsed]
 [test: ishikawa: comment-run-before-nbsp-collapsed]
 [test: ishikawa: comment-tab-run-collapsed]
-[test: ishikawa: comment-run-after-directive-kept]
-[test: ishikawa: comment-run-after-text-and-directive-kept]
-[test: ishikawa: comment-run-before-nbsp-after-directive-kept]
-[test: ishikawa: comment-tab-run-after-directive-kept]
+[test: ishikawa: comment-run-after-directive-collapsed]
+[test: ishikawa: comment-run-after-text-and-directive-collapsed]
+[test: ishikawa: comment-run-before-nbsp-after-directive-collapsed]
+[test: ishikawa: comment-tab-run-after-directive-collapsed]
 [test: ishikawa: comment-run-after-leading-directive-collapsed]
-[test: ishikawa: comment-run-after-directive-between-words-kept]
-[test: ishikawa: comment-run-after-leading-and-between-directives-kept]
+[test: ishikawa: comment-run-after-directive-between-words-collapsed]
+[test: ishikawa: comment-run-after-leading-and-between-directives-collapsed]
 
 行をまたぐディレクティブと `;` を含むディレクティブも、
 ほかのディレクティブと同じに、テキストを終えます。
@@ -769,11 +752,8 @@ U+205F、U+3000、U+FEFF）は、
 `}}%%` と印字します。
 空白とタブが続かない同じテキストと同じ形です。
 mermaid.js が行を読む前にディレクティブを除くためです。
-空白かタブでそのディレクティブから隔てた後ろのディレクティブがあるときは、
-そのディレクティブはテキストの一部になり、
-テキストの連なりを書かれたままにします。
-`A  b %%{init: {`、改行、`}}%%`、空白、`%%{x}%%` は、
-最後のディレクティブの後の空白とタブを除くだけで、そのまま印字します。
+`A  b %%{init: {`、改行、`}}%%`、空白、`%%{x}%%` は、`A b %%{init: {`、改行、
+`}}%%`、空白、`%%{x}%%` と印字します。
 そのようなディレクティブの後のノーブレークスペースは、
 どのテキストの末尾とも同じに、書かれたままにします。
 
@@ -796,11 +776,10 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 `A;b  %%{z}%%  ` は `A;b %%{z}%%` と印字し、
 リテラルの連なりも空白 1 つにします。
 `A;  b  %%{z}%%  ` は `A; b %%{z}%%` です。
-単語の間にディレクティブがあるリテラルと、U+2028 か U+2029 を含むリテラルは、
+単語の間のディレクティブの隣の連なりも同じです。
+`A;b  %%{x}%%  %%{z}%%  ` は `A;b %%{x}%% %%{z}%%` と印字します。
+U+2028 か U+2029 を含むリテラルは、
 最後のディレクティブの後の空白とタブを除くだけで、書かれたままにします。
-最後のディレクティブが、
-空白かタブで前のディレクティブから隔てられているリテラルも同じです。
-`A;b  %%{x}%%  %%{z}%%  ` は `A;b  %%{x}%%  %%{z}%%` と印字します。
 `;` を含むリテラルが書かれたままになるとき、
 つまり図のフロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
@@ -823,7 +802,7 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
-[fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
+[fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
 [test: ishikawa: U+2028 in the literal before the last directive]
 [test: ishikawa: U+2029 in the literal before the last directive]
@@ -1001,18 +980,10 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 2 つの `;` の間のノーブレークスペースはテキストの文字なので、残ります。
 `title a   b style:#x  ;`、ノーブレークスペース、`;` は、
 `title a b style:#x ;`、ノーブレークスペース、`;` と印字します。
-ディレクティブの前にテキストがあり、その後ろにスペース、タブ、
-ディレクティブ以外が続くときは、リテラルの連なりは書かれたまま残ります。
-詳しくは、[同じ行のディレクティブ](#inline-directives)を参照してください。
-`title a   b style:#x  %%{x}%%  ;  ;` は、
-`title a   b style:#x  %%{x}%%  ;;` と印字します。
-2 つの `;` の間のディレクティブが、
-その前のディレクティブとスペースかタブで離れているときは、リテラルの一部になり、
-連なりは書かれたまま残ります。
-`;` を含むリテラルの最後のディレクティブと同じです。
-詳しくは、[末尾の空白](#trailing-whitespace)を参照してください。
-`title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
-`title a   b style:#x  ;  %%{x}%%   %%{y}%%;` と印字します。
+ディレクティブを含むリテラルの連なりも同じに印字します。
+`title a   b style:#x  %%{x}%%  ;  ;` は `title a b style:#x %%{x}%% ;;` と、
+`title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は
+`title a b style:#x ; %%{x}%% %%{y}%%;` と印字します。
 最後の `;` の後ろにコメントかノーブレークスペースが続くときと、
 行に U+2028 か U+2029 があるときは、行を書かれたまま残します。
 `a   b style:#x  ;  ;  %% c` は変わりません。
@@ -1033,14 +1004,14 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
-[fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-text-runs-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-text-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/acc-descr-ignored-semicolon-directive-and-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-between-runs-collapsed]
 [test: ishikawa: two-semicolons-no-break-space-between-runs-collapsed]
-[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-kept]
-[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-kept]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-runs-collapsed]
+[fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-tab-between-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-before-directive-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
