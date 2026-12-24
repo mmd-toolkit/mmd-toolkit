@@ -53,10 +53,10 @@ export default [
       // packages and not linted.
       "tmp/report-candidate/",
       // The list of forms that the formatter does not print yet as its rules
-      // give them: two documents of tables, megabytes long, with no code block. This run reads a Markdown file only
-      // for its code blocks, so it has nothing to check in them, and finding
-      // that out takes more memory than the run has left. `lint:md` and
-      // `format:check` read them.
+      // give them: two documents of tables, megabytes long, with no code block.
+      // This run reads a Markdown file only for its code blocks, so it has
+      // nothing to check in them, and finding that out takes more memory than
+      // the run has left. `lint:md` and `format:check` read them.
       "packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md",
       "packages/prettier-plugin-mmd/claude-abandoned-format-decisions.ja.md",
       "!.github/",
