@@ -1363,6 +1363,11 @@
   written, whitespace included, as the inside of a quoted label in `flowchart` is:
   `note "  a  " as N` stays.
 
+  > **NOTE:**\
+  > Overturned in the next release: a note whose text holds characters outside
+  > ASCII, a comment, or a directive, or is empty, has one space on each side of
+  > its `:` too, as in `note right of A : é`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the styles of `style`, `classDef` and `linkStyle` in `flowchart`,
   `agentflow`, `class`, `state` and `block` as `ER` and `requirement` print them,
   with one space after the first `:` of a style and after each `,`, and none
