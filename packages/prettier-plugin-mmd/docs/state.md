@@ -236,6 +236,21 @@ composite-states/alias-directive-gap-one-space] [test: state: a no-break space
 before a comment after the id of an alias definition] [test: state: U+2028
 before a comment after the id of an alias definition]
 
+A `{` that starts its line and that a `%%` comment touches stays on that line,
+with the comment touching it and the directives beside it as written: `state X`
+followed by a line `{%% c` is printed so. mermaid.js 10.9.8 and 11.7.0 skip such
+a `{` together with the comment, and draw no body of X. In the forms that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on the line of
+the name or with a space before the comment, the `{` opens the body there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `{` that is written on the line of its name, or with a space before the
+comment, opens the body in every version that counts, so `state X {%% c`, and
+`state X` followed by a line `{ %% c`, are printed `state X { %% c`.
+
+[fixture: composite-states/brace-touched-by-comment-kept] [fixture:
+composite-states/brace-comment-one-space] [test: state: a U+2028 before a `{`
+that a comment touches]
+
 An empty description block before a `{` is kept as written too: `state "d" as A`
 followed by a line `accDescr {} {` has the id `A`, while written on one line the
 id is `A accDescr {}`, and mermaid.js rejects the body.
@@ -3079,6 +3094,8 @@ diagram or the input would be rejected:
 - whether whitespace is written before a `""`;
 
 - a `%%` or an empty description block right before a `{`, up to the `{`;
+
+- a `{` that starts its line and that a comment touches;
 
 - the lines of a statement that holds a `{` and follows a `state` name;
 
