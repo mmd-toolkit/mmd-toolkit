@@ -6,7 +6,6 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  findVerbatimStyleLines,
   lineStartOf,
   lineEndOf,
 } from "./kept-lines.ts"
@@ -32,10 +31,7 @@ export function findHiddenKeptLines(
   }
   return {
     joined,
-    verbatim: new Set([
-      ...findLinesEndedBySemicolon(source),
-      ...findVerbatimStyleLines(source),
-    ]),
+    verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(),
   }
 }
