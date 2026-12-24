@@ -2833,13 +2833,13 @@ keeps its written indentation.
 
 A comment line that starts with `#` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them where
-the source has whitespace there, and none where the source has none: `# c`,
-U+2028, `%%{x}%%`, two spaces, and `%% c` print `# c` and `%%{x}%% %% c` on two
-lines. Where a statement stands on the next lines, after any comment lines, with
-no empty line between, the line stays as written: mermaid.js removes the `%%`
-comment with its line break, so the statement is a part of the `#` comment, and
-on a line of its own it would be a statement that mermaid.js reads (see
+are printed as on a line after a line feed, with one space between them, also
+where they were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and
+`%% c` print `# c` and `%%{x}%% %% c` on two lines. Where a statement stands on
+the next lines, after any comment lines, with no empty line between, the line
+stays as written: mermaid.js removes the `%%` comment with its line break, so
+the statement is a part of the `#` comment, and on a line of its own it would be
+a statement that mermaid.js reads (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,

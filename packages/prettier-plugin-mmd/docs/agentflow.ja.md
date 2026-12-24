@@ -561,9 +561,23 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+ブロックを開く `global` と閉じる `end` は名前ではないので、
+`global%% c` は `global %% c` と印字します。
+ソースの同じ行で、ほかの文の後でブロックを閉じる `end` も同じです。
+`flow F; flow G; A[x;] --> B; end end%% c` の最後の `end` は、
+`end %% c` として 1 行に印字します。
+
+[fixture: comments/comment-touching-global]
+[fixture: comments/comment-touching-end-after-statements-on-line]
+
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。
 `flow Front end %% c` は `flow Front end%% c` と印字します。
+そのような名前との間にディレクティブだけがあるコメントは、
+ディレクティブに接したまま残します。
+mermaid.js がディレクティブの後の空白を、名前の空白として読むためです。
+`flow Front end%%{x}%%%% c` は変えません。
+ブロックを閉じる `end` の後では、そこでもコメントの前に空白を置きます。
 そのような名前の後でプリンタが落とす `;` と、その周りの空白は、
 どんな文字でも同じに扱うので、`flow Front end ;  %% c` は、
 `;` のないテキストと同じく、すぐに `flow Front end%% c` と印字し、
@@ -576,6 +590,18 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `connector Front end ; %% style:#x;` は `connector Front end; %% style:#x;`、
 `connector Front end ; %%{x}%%` は `connector Front end; %%{x}%%` と印字し、
 ディレクティブが閉じていなくても同じです。
+残る `;` の後の空白は、それが単独の文である `;` のときも、
+名前の一部ではないので、そこではコメントの前に空白を置きます。
+`flow Front end;%%{x}%%%% c` は `flow Front end;%%{x}%% %% c` と印字します。
+行の規則が無視する `;` は、残る場合も別です。
+mermaid.js は行を読む前にその `;` を取り除くため、
+後ろの空白を名前の空白として読みます。
+そのため、この `;` には、ディレクティブを挟む場合も、
+コメントを接したまま残します。
+`flow style:#end;%% c` と `flow style:#end;%%{x}%%%% c` は変えません。
+この `;` とコメントの間がスペースとタブだけのときは、
+プリンタは `;` をその空白と一緒に落とします。
+`flow style:#end; %% c` は `flow style:#end%% c` と印字します。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
@@ -601,6 +627,10 @@ id の連なりの中（`Front-end`、`Front9end`、
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
+[fixture: comments/comment-after-directive-touching-end-name-kept]
+[fixture: comments/comment-after-directive-touching-end-closer-spaced]
+[fixture: comments/comment-after-kept-semicolon-spaced]
+[fixture: comments/comment-after-ignored-semicolon-name]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-name]
@@ -1495,7 +1525,7 @@ U+2029 を含みます）が 1 種類でも混ざっていても、空白 1 つ�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したままです。
+前のものに接するコメントの前にも空白 1 つを置きます。
 閉じパイプは自分の行に、
 矢印より 1 段深く置きます（`A -->|x %% c` と `    | B`）。
 コメントに `;` があるときは、その前の文字も同じに空白 1 つにして印字し、
@@ -1575,7 +1605,7 @@ U+3000、U+2003、U+2028、U+2029 などがあっても同じです）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したままです。
+前のものに接するコメントの前にも空白 1 つを置きます。
 裸のラベルは引用符で囲んで印字します。
 閉じ括弧は自分の行に、頂点より 1 段深く置きます。
 コメントに `;` があるときは、ラベルを引用符で囲まず、
@@ -2143,6 +2173,8 @@ Prettier は、空行の連なりを 1 行にし、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 引用符付きのラベルの内部の空行は、取り除くと、どちらの配置でも図が変わるため、
 書かれたまま残します。
 データブロックとディレクティブの内部の空行は、描かれるものを変えません。
@@ -2158,7 +2190,7 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 既定のサイズによる分岐が通常の空行規則に優先します。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
-[fixture: agentflow/blank-lines/directive-star-interior-kept]
+[fixture: agentflow/blank-lines/directive-star-interior-moved]
 
 [fixture: blank-lines/blank-comment-looking-content]
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -2258,6 +2290,8 @@ agentflow-beta TB
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 独立したディレクティブを揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
@@ -2312,7 +2346,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]
-[fixture: agentflow/directives/directive-star-interior-kept]
+[fixture: agentflow/directives/directive-star-interior-moved]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。
@@ -3113,16 +3147,15 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 文字列はそれらを取り込まないためです。
 `connector C3 [T]%%{init: {}}%%` を印字すると、
 `connector C3["T"]%%{init: {}}%%` になります。
-コメントが続く名前は、コメントの前に空白かタブがあれば引用符を外します。
-mermaid.js が同じ名前を読むためで、
-`flow "C" %% note` は `flow C %% note` と印字します。
-コメントが接する名前は引用符を保ちます。
+コメントが続く名前は引用符を外します。
+コメントの前には空白 1 つを置き、mermaid.js は同じ名前を読むためです。
+`flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
-[fixture: quotes/name-touching-comment-kept]
+[fixture: quotes/name-touching-comment]
 
 flow のタイトルと形のラベルも、例と同じく引用符つきで印字します。
 例では 17 個のタイトルと 47 個のラベルを、

@@ -248,7 +248,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-beta\nr=terminal("a\u2028b\u2029c\u00a0d\ufeff");%%tail\u2028owned',
     output:
-      'railroad-beta\n  r = terminal("a\u2028b\u2029c\u00a0d\ufeff");%%tail\u2028owned\n',
+      'railroad-beta\n  r = terminal("a\u2028b\u2029c\u00a0d\ufeff"); %%tail\u2028owned\n',
     options: {},
   },
   {
@@ -267,7 +267,7 @@ export const railroadCases: readonly RailroadCase[] = [
   {
     name: "railroad/line-terminators-and-unicode/peg-content",
     input: 'railroad-peg-beta\nr<-"a\u2028b\u2029c";#tail\u2029owned',
-    output: 'railroad-peg-beta\n  r <- "a\u2028b\u2029c";#tail\u2029owned\n',
+    output: 'railroad-peg-beta\n  r <- "a\u2028b\u2029c"; #tail\u2029owned\n',
     options: {},
   },
   {

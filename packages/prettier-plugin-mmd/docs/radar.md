@@ -58,15 +58,19 @@ Apart from the whitespace between two directives before the colon and the
 whitespace right before the colon, a colon that is left out changes nothing
 around it where no statement follows on the line: the directives and comments
 beside it are printed as on the line that never had the colon. So
-`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%%%% c`, with no space
-before the directive, which does not end the line, and
+`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
+before the directive, which does not end the line, and one before the comment
+(see [Comments](#comments)). The space before the colon of
+`radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
 `radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
 or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
 right after the colon stands against the directive before it:
 `radar-beta %%{x}%% :%%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`.
 
-[fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
+[fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
+radar/header/colon-after-two-directives-space-before-comment] [fixture:
+radar/header/colon-between-touching-directives-dropped] [fixture:
 radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive] [fixture:
@@ -3551,8 +3555,10 @@ or a directive stands on a line of its own before the `{`, the line of its own
 that the `{` stands on, which stands at the level of that comment or directive
 (the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
 give that level). Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value. A block on one
-line that holds only directives has no space inside its braces (see
+complete source. The first closing brace still ends the value. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says. A block
+on one line that holds only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: radar/description-blocks/empty-block-directive-braces] [fixture:
@@ -3687,7 +3693,9 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. A comment on a line of its own stands at the level of
 the statements around it. Inline comments keep their line. A comment that
-touches stays touching.
+touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
@@ -4085,7 +4093,9 @@ of empty lines as one and drop the empty lines at the start and at the end of a
 body. A line of whitespace only is printed empty, since Prettier leaves no
 whitespace at the end of a line. Required hidden LFs follow shared boundary
 rules first; values, descriptions, directive/hidden interiors, common-region
-joins remain written.
+joins remain written. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -4119,6 +4129,9 @@ directive/hidden interiors, protected segments and retained prefixes; comments
 follow [Comments](#comments). Hidden closer padding remains where a statement
 needs it. At the end of the text it is left out (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+A directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 

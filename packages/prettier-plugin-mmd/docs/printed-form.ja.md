@@ -204,7 +204,11 @@ Prettier は、JavaScript でも CSS でも、`/*init:   {`、空行、`  "a":  
 複数行のブロックコメントで、最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるとき、JavaScript はその行を揃え、
 CSS は書かれたまま印字するので、この行はその内部に形を与えない。
-その内部も、別の理由で書かれたまま残す。
+ディレクティブでは、
+[規則 2](#2-prettier-にない種類の隙間)
+が形を与える（[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照）。
+行は一緒に動かし、互いの深さの差を保つ。
+JavaScript がコメントを揃えるようには揃えない。
 JavaScript のコメントでは、この `*` は行の頭の飾りで、
 行のテキストはその後から始まる。
 ディレクティブの中には、`*` を飾りとする決まりがない。
@@ -270,7 +274,7 @@ flowchart の `click` の呼び出しの行の字下げを変えた対を記録�
 Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
 
 [corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept] [fixture:
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved] [fixture:
 er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
 a Gantt date format with a run on each side]
 

@@ -99,6 +99,9 @@ YAML は共有の最小幅 1 を保ちます。
 を参照してください。
 値とディレクティブの継続行は書かれた列を保ち、
 対象となる JSON の余白は [JSON の表](#json-tables) に従います。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
@@ -2027,7 +2030,7 @@ usecase-beta
 `accTitle:` か `accDescr:` の行の文字列の後ろにある U+2028 か U+2029
 の後ろの文字列は、独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
-ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ディレクティブとコメントの間に書かれていた空白（空白、タブ、
@@ -2080,6 +2083,8 @@ JavaScript のどのパーサーでも空白 1 つに印字します（スタイ
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 独立したディレクティブを、周囲の文と同じ段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
@@ -2091,7 +2096,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: system-boundaries/boundary-id-title-directed-gap]
 [fixture: arrows/semantic-operator-directives]
 [fixture: arrow-id-boundaries/arrow-marker-both-gap-sides]
-[fixture: usecase/directives/directive-star-interior-kept]
+[fixture: usecase/directives/directive-star-interior-moved]
 
 ヘッダー行のディレクティブはヘッダーと同じ行に残します。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。

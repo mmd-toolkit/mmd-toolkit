@@ -1,6 +1,6 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import { builders } from "prettier/doc"
-import type { Range } from "@mmd-toolkit/ast"
+import type { Node, Range, Token, TreeviewDiagram } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import {
@@ -10,6 +10,7 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -22,6 +23,7 @@ import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt } from "./source.ts"
+import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { planTreeviewBox } from "./treeview-box.ts"
 import type { TreeviewLine } from "./treeview-layout.ts"
 import {
@@ -31,18 +33,30 @@ import {
   treeviewStatementRange,
 } from "./treeview-layout.ts"
 
-/** Prints the authored forest from its mode's column and safety plan. */
-export function printTreeview(
-  path: AstPath<MermaidAst>,
-  options: ParserOptions<MermaidAst>,
-  _print: (path: AstPath<MermaidAst>) => Doc,
+/**
+ * What the printer of a treeView reads of the text before it plans the lines:
+ * the mode, the lines that keep a `;` or are read over several lines, and the
+ * plan of a box drawing.
+ */
+interface TreeviewLayout {
+  readonly keyword: Token
+  readonly boxMode: boolean
+  readonly keptRules: Pick<KeptLines, "joined" | "verbatim">
+  readonly originalLines: readonly TreeviewLine[]
+  readonly protectedRows: boolean
+  readonly holdsHiddenCommentLine: boolean
+  readonly plan: TreeviewBoxPlan | undefined
+}
+
+const layoutsBySource = new WeakMap<Source, TreeviewLayout>()
+
+/** The layout of the treeView of `source`, read once. */
+function readTreeviewLayout(
   source: Source,
-): Doc {
-  const diagram = path.node
-  if (diagram.type !== "TreeviewDiagram")
-    throw new Error(
-      `prettier-plugin-mmd: ${diagram.type} is no treeview diagram`,
-    )
+  diagram: TreeviewDiagram,
+): TreeviewLayout {
+  const cached = layoutsBySource.get(source)
+  if (cached !== undefined) return cached
   const keyword = expectToken(
     findTokenStartingAt(source, diagram.range[0]),
     "the treeview header",
@@ -120,6 +134,61 @@ export function printTreeview(
         protectedRows,
       )
     : undefined
+  const layout = {
+    keyword,
+    boxMode,
+    keptRules,
+    originalLines,
+    protectedRows,
+    holdsHiddenCommentLine,
+    plan,
+  }
+  layoutsBySource.set(source, layout)
+  return layout
+}
+
+/**
+ * What `printAccessibilityLine` reads of a statement of a treeView: the
+ * statement and the characters of a box drawing that are not printed, or
+ * undefined for a description block inside which the drawing keeps characters,
+ * which then stays as written (docs/treeview.md, Branch prefixes). The printer
+ * and the decision of the space before a comment both ask this.
+ */
+export function treeviewStatementRead(
+  source: Source,
+  item: Node,
+): { statement: Node; omitted: readonly Range[] | undefined } | undefined {
+  const diagram = source.root.body
+  if (diagram.type !== "TreeviewDiagram") return undefined
+  const { plan } = readTreeviewLayout(source, diagram)
+  const drawing = plan?.kind === "drawn" ? plan : undefined
+  return item.type === "TreeviewAccDescrBlockStatement" &&
+    drawing?.keptOpenerGaps.has(item) === true
+    ? undefined
+    : { statement: item, omitted: drawing?.omitted }
+}
+
+/** Prints the authored forest from its mode's column and safety plan. */
+export function printTreeview(
+  path: AstPath<MermaidAst>,
+  options: ParserOptions<MermaidAst>,
+  _print: (path: AstPath<MermaidAst>) => Doc,
+  source: Source,
+): Doc {
+  const diagram = path.node
+  if (diagram.type !== "TreeviewDiagram")
+    throw new Error(
+      `prettier-plugin-mmd: ${diagram.type} is no treeview diagram`,
+    )
+  const {
+    keyword,
+    boxMode,
+    keptRules,
+    originalLines,
+    protectedRows,
+    holdsHiddenCommentLine,
+    plan,
+  } = readTreeviewLayout(source, diagram)
   if (
     plan?.kind === "written" ||
     (!boxMode && (protectedRows || holdsHiddenCommentLine))
@@ -266,15 +335,10 @@ export function printTreeview(
       // the box keeps the characters between the keyword and the brace; the
       // other characters are redrawn, not printed (docs/treeview.md, Branch
       // prefixes).
-      onlyStatementOf: (line) =>
-        line.item.type === "TreeviewAccDescrBlockStatement" &&
-        drawing?.keptOpenerGaps.has(line.item) === true
-          ? undefined
-          : {
-              statement: line.item,
-              head: placements.get(line)!.head,
-              omitted: drawing?.omitted,
-            },
+      onlyStatementOf: (line) => {
+        const read = treeviewStatementRead(source, line.item)
+        return read && { ...read, head: placements.get(line)!.head }
+      },
       keepsWhitespaceLineAfterComment: false,
       keepsDirectiveLinesUnindented: false,
       keepsTrailingWhitespaceInKeptTrivia: true,
