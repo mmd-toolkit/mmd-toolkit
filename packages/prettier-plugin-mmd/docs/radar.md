@@ -113,8 +113,8 @@ because columns have no grammatical meaning. useTabs uses one tab, even at width
 zero. Prettier prints a nested block of JavaScript with no indentation at
 `--tab-width 0`, and with one tab per level at `--use-tabs`, also at
 `--tab-width 0`. Entry continuation lines use two steps; written value columns,
-hidden interiors/closers and retained prefixes keep their own rules.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts entry
+hidden interiors/closers and the hidden forms of a retained prefix keep their
+own rules. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts entry
 continuation lines one level deeper than the line that opens their braced list,
 two levels below the header, as Prettier prints the lines inside a block.
 
@@ -3887,11 +3887,13 @@ radar-beta%%{}%% axis A%%{}%%
 
 ### Retained prefix
 
-When textBeforeHeader is present, keep the complete prefix through the header
-keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
-and real/hidden YAML order, since every version that counts draws the title
-`Ignored title`, where the written form draws none, when the leading LF before
-the hidden YAML with `title: Ignored title` is removed (see
+When textBeforeHeader is present, keep the prefix through the header keyword,
+laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: the leading LF before a `---` line, passed bare-line trivia, second-scan
+forms and real/hidden YAML order, since every version that counts draws the
+title `Ignored title`, where the written form draws none, when the leading LF
+before the hidden YAML with `title: Ignored title` is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting.
 
@@ -4028,7 +4030,7 @@ of empty lines as one and drop the empty lines at the start and at the end of a
 body. A line of whitespace only is printed empty, since Prettier leaves no
 whitespace at the end of a line. Required hidden LFs follow shared boundary
 rules first; values, descriptions, directive/hidden interiors, common-region
-joins and retained prefixes remain written.
+joins remain written.
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -4097,9 +4099,9 @@ minimum indentation. Prettier cannot read malformed YAML, and the reasons for
 the indented fences, the fence that formatting would create, the HTML hazards,
 and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
-Hidden YAML and retained prefixes stay opaque. This keeps effective data
-separate from ignored text; do not move drawing settings into statement options
-or remove empty body titles that restore the frontmatter fallback.
+Hidden YAML stays opaque. This keeps effective data separate from ignored text;
+do not move drawing settings into statement options or remove empty body titles
+that restore the frontmatter fallback.
 
 [fixture: radar/frontmatter-yaml/frontmatter-safe]
 

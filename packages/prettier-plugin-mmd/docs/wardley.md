@@ -4393,10 +4393,13 @@ minimum at tabWidth zero. Its indentation carries block scalars and nested
 values: at zero width a block scalar is rejected and a diagram is drawn
 differently where a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-keep the complete prefix, including leading LF, passed trivia, second-scan forms
-and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing configuration or title. Swapping the
-real frontmatter block and a retained block after it changes the drawing.
+keep the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed trivia, second-scan
+forms and real/retained order. The shared keepsPrefix rule prevents ignored YAML
+from becoming effective frontmatter and changing configuration or title.
+Swapping the real frontmatter block and a retained block after it changes the
+drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 

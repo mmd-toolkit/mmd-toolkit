@@ -5447,6 +5447,23 @@ block/multi-line-statements/line-rule-semicolon-after-touching-arrow-kept]
 [fixture: block/multi-line-statements/line-rule-semicolon-after-an-id-kept]
 [fixture: block/multi-line-statements/semicolon-after-spaced-arrow-is-an-id]
 
+## Lines before a header with a hidden form
+
+Where the lines before a header hold a form that mermaid.js ignores there, as a
+`---` block after a comment, the lines around the form are laid out as the lines
+around any comment, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: a run of blank
+lines is one blank line, a comment stands at column one, and no blank line
+starts the text. The lines of the hidden form and of a directive stay as
+written. One blank line stays at the start of the text where the next line
+starts with `---`, which would otherwise be read as frontmatter (see
+[Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: packet/retained-prefix/prefix-blank-runs-collapsed] [fixture:
+packet/retained-prefix/prefix-leading-blank-runs-collapsed] [fixture:
+info/retained-prefix/prefix-comment-column-one] [fixture:
+gitgraph/frontmatter-yaml/prefix-retained]
+
 ## A comment line or a directive line before the header
 
 A comment line (`%%` at the start of a line) and a directive line (`%%{ … }%%`
@@ -21430,8 +21447,8 @@ and closing whitespace stays, including at EOF: removing the space after a
 hidden YAML closer is rejected (see [Hidden YAML](./pie.md#hidden-yaml)).
 Required exterior LF and edge blanks follow
 [pie Blank lines](./pie.md#blank-lines). Hidden YAML closers keep column one. A
-detection-skipped prefix stays whole, including its leading LF and comments,
-since removing the leading LF changes the drawing (see
+detection-skipped prefix is retained, with the leading LF before a `---` line,
+since removing that LF changes the drawing (see
 [Blank lines](./pie.md#blank-lines)). Guarded YAML formatting applies only to
 real frontmatter.
 
@@ -21578,12 +21595,12 @@ written: mermaid.js rejects an indented closing fence (see
 [Hidden YAML](./info.md#hidden-yaml)), while
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put it one
 level inside the block, as Prettier indents `b();` inside `if(a){b();}`. Keep
-the complete retained prefix, including leading LF and comment columns, since
-removing the leading LF changes the drawing (see
-[Retained prefix](./info.md#retained-prefix)). Only safe real YAML uses the
-shared formatter and positive indentation minimum. YAML keeps at least one space
-of indentation where the configured unit of indentation would be zero, for the
-reason that [Frontmatter](#frontmatter) gives.
+the retained prefix, with the leading LF before a `---` line, since removing
+that LF changes the drawing (see [Retained prefix](./info.md#retained-prefix)).
+Only safe real YAML uses the shared formatter and positive indentation minimum.
+YAML keeps at least one space of indentation where the configured unit of
+indentation would be zero, for the reason that [Frontmatter](#frontmatter)
+gives.
 
 [fixture: info/hidden-yaml/yaml-block-space] [fixture:
 info/hidden-yaml/yaml-block-spare] [fixture:
@@ -21738,9 +21755,9 @@ consumed LF outside it, and the closing padding where a statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 These boundaries can decide acceptance. Only the header's own hidden forms need
 no spare LF; a statement on the header line still needs its statement boundary.
-Keep the complete retained prefix so ignored YAML cannot become effective
-frontmatter. Only safe real frontmatter uses guarded YAML formatting, with the
-shared positive minimum indentation. All authored semicolons remain under shared
+Keep the retained prefix so ignored YAML cannot become effective frontmatter.
+Only safe real frontmatter uses guarded YAML formatting, with the shared
+positive minimum indentation. All authored semicolons remain under shared
 segment protection; removing a selected one can select another and change a
 label. Source order, repeated constraints and empty common assignments remain
 written. Swapping two `service` declarations, two `group` declarations, or two
@@ -21836,9 +21853,9 @@ range, and the closing padding where a statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 The last member of a group owns its suffix; it uses the same boundary rule as
 other statements. Only the header's own hidden forms use the header-edge
-exception. Keep the complete retained prefix so ignored YAML does not become
-effective frontmatter; safe real frontmatter alone uses guarded YAML formatting.
-All authored semicolons stay under shared segment protection, preserving
+exception. Keep the retained prefix so ignored YAML does not become effective
+frontmatter; safe real frontmatter alone uses guarded YAML formatting. All
+authored semicolons stay under shared segment protection, preserving
 continuation columns without added indentation inside each protected segment,
 including a semicolon on the last line of a multiline statement: joining a
 style-like label to it can change another statement's value.
@@ -22520,10 +22537,9 @@ statement needs them (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Only header-owned forms use the header-edge exception; body forms retain the
 shared spare-LF rule, including after a statement moved from the header line.
-Keep the complete retained prefix so ignored YAML cannot become effective
-frontmatter. Safe real frontmatter alone uses guarded YAML formatting. Physical
-CR/CRLF, leading BOM and final Markdown payload padding follow the shared host
-limits.
+Keep the retained prefix so ignored YAML cannot become effective frontmatter.
+Safe real frontmatter alone uses guarded YAML formatting. Physical CR/CRLF,
+leading BOM and final Markdown payload padding follow the shared host limits.
 
 [fixture: railroad/description-blocks/ir-edges] [fixture:
 railroad/hidden-forms/ir-owners] [fixture: railroad/hidden-forms/ebnf-owners]
@@ -22651,9 +22667,9 @@ by shared rules, and the closing padding where a statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Pipeline opening braces and children need visible LF even at tabWidth zero;
 hidden forms do not supply it. Only header-owned forms use the header-edge
-exception. Keep the complete retained prefix so ignored YAML cannot become
-effective frontmatter. Safe real YAML alone uses guarded formatting; description
-blocks use the shared layout.
+exception. Keep the retained prefix so ignored YAML cannot become effective
+frontmatter. Safe real YAML alone uses guarded formatting; description blocks
+use the shared layout.
 
 [fixture: wardley/pipeline/pipeline-zero] [fixture:
 wardley/hidden-boundaries/hidden-pipeline-opening] [fixture:
@@ -22872,8 +22888,8 @@ a reference. GWT's clauses/items use the shared range-ended body path. Hidden
 YAML and native DIRECTIVE print once at their original owner; consumed LF is
 protected by the shared hidden rules, and spaces and tabs after the form follow
 [Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form). A
-retained pre-header form keeps the complete prefix so it cannot become real
-frontmatter. Safe real frontmatter alone uses the guarded YAML formatter.
+retained pre-header form keeps the prefix so it cannot become real frontmatter.
+Safe real frontmatter alone uses the guarded YAML formatter.
 
 [fixture: eventmodeling/source-order/all-occurrences-retained] [fixture:
 eventmodeling/hidden-forms/hidden-gwt-clause-item-owners] [fixture:
