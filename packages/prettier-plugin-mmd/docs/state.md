@@ -1448,13 +1448,17 @@ Replace leading ASCII spaces with the body indentation; the first content line
 may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
 breaks, and the trailing spaces of each line but the last. Use ASCII spaces even
-with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
-determine the body level.
+with `useTabs`: a tab in the margin of a later line is a part of the text, and a
+note that wraps draws it in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the first line takes the margin of the later ones. Use no leading spaces at
+`tabWidth: 0`. Nesting and `tabWidth` determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
-notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
-notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
-notes/over-lines-text-ends-trimmed] [fixture: notes/later-tab-margin-kept]
+notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs] [fixture:
+notes/prose-zero-width] [fixture: notes/prose-one-trailing-space] [fixture:
+notes/prose-tab-margin-kept] [fixture: notes/over-lines-text-ends-trimmed]
+[fixture: notes/later-tab-margin-kept]
 
 Where a style sheet of the settings declares `white-space` in a rule other than
 the rule of the figure, only the first content line is aligned: the margins of
