@@ -2424,8 +2424,10 @@ of the text.
 semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-at-end-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-A `;` before U+2028 and U+2029 is printed as written too; see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
+A `;` that the line rule ignores and that ends the statement right before the
+U+2028 or U+2029 is dropped where no comment line follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
+there is printed as written.
 
 [test: style semicolons: class before U+2028] [test: style semicolons: class
 before U+2029]

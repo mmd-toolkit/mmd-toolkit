@@ -896,7 +896,10 @@ form names (see
   text] [test: style semicolons: swimlane classDef with a class on a node,
   U+2029 at the end of the text]
 
-A `;` before U+2028 and U+2029 is printed as written in any other form too.
+A `;` that the line rule ignores and that ends the statement right before the
+U+2028 or U+2029 is dropped where no comment line follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
+there is printed as written.
 
 [corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 

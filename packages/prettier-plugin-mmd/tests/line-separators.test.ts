@@ -1665,12 +1665,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `classDef` line with a `;`, U+2028, and a `;`",
     "flowchart LR\n    classDef   c   fill:#f96;\u2028 ;\nA\n",
-    "flowchart LR\n  classDef   c   fill:#f96;\u2028 ;\n  A\n",
+    "flowchart LR\n  classDef   c   fill:#f96\u2028 ;\n  A\n",
   ],
   [
     "a `style` line with a `;`, U+2029, and a `;`",
     "flowchart LR\nA\n    style   A   fill:#f96;\u2029 ;\nB\n",
-    "flowchart LR\n  A\n  style   A   fill:#f96;\u2029 ;\n  B\n",
+    "flowchart LR\n  A\n  style   A   fill:#f96\u2029 ;\n  B\n",
   ],
   [
     "U+2029 between the graph keyword and its direction",
@@ -41605,22 +41605,22 @@ describe("style semicolons", () => {
     [
       "style semicolons: class before U+2028",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2028\n",
-      "classDiagram\n  class A\n  style A fill:#f00;\u2028\n",
+      "classDiagram\n  class A\n  style A fill:#f00\u2028\n",
     ],
     [
       "style semicolons: class before U+2029",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2029\n",
-      "classDiagram\n  class A\n  style A fill:#f00;\u2029\n",
+      "classDiagram\n  class A\n  style A fill:#f00\u2029\n",
     ],
     [
       "style semicolons: state before U+2028",
       "stateDiagram-v2\nstyle A fill:#f00;\u2028\n",
-      "stateDiagram-v2\n  style A fill:#f00;\u2028\n",
+      "stateDiagram-v2\n  style A fill:#f00\u2028\n",
     ],
     [
       "style semicolons: state before U+2029",
       "stateDiagram-v2\nstyle A fill:#f00;\u2029\n",
-      "stateDiagram-v2\n  style A fill:#f00;\u2029\n",
+      "stateDiagram-v2\n  style A fill:#f00\u2029\n",
     ],
     [
       "style semicolons: er before U+2028",
@@ -41645,12 +41645,27 @@ describe("style semicolons", () => {
     [
       "style semicolons: block before U+2028",
       "block\nA\nstyle A fill:#f00;\u2028\n",
-      "block\n  A\n  style A fill:#f00;\u2028\n",
+      "block\n  A\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: block before U+2029",
       "block\nA\nstyle A fill:#f00;\u2029\n",
-      "block\n  A\n  style A fill:#f00;\u2029\n",
+      "block\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: block before U+2028 and a directive",
+      "block\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "block\n  A\n  style A fill: #f00 %%{x}%%\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028\n",
+      "agentflow-beta\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: agentflow before U+2028 and a directive",
+      "agentflow-beta\nA\nstyle A fill:#f00;\u2028%%{x}%%\n",
+      "agentflow-beta\n  A\n  style A fill: #f00 %%{x}%%\n",
     ],
     [
       "style semicolons: venn before U+2028",

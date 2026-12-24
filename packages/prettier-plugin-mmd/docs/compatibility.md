@@ -17895,6 +17895,17 @@ written only where an item below says so. That is the case on a line that holds
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
+  A `;` that ends a `style` or `classDef` statement right before the U+2028 or
+  U+2029 is dropped, as at the end of a line: mermaid.js removes it before it
+  reads the line, so the line is printed as the same line without the `;` is.
+  The `;` stays where a comment line follows the character, or where the rule
+  would then ignore another `;`.
+
+  [test: a `classDef` line with a `;`, U+2028, and a `;`] [test: a `style` line
+  with a `;`, U+2029, and a `;`] [test: style semicolons: agentflow before
+  U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
+  [test: style semicolons: block before U+2028 and a directive]
+
 A `;` after a directive that is closed, with no other `;`, changes nothing when
 it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
 `A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
