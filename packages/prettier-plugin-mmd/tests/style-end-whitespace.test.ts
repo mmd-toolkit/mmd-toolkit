@@ -610,9 +610,9 @@ describe("the whitespace at the end of a style", () => {
 /** Fixed failures where a directive follows the end of a style. */
 const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
   [
-    "agentflow style: a vertical tab before a semicolon and a directive becomes a space, and the color is in lower case",
+    "agentflow style: a vertical tab and a semicolon before a directive become a space, and the color is in lower case",
     "agentflow-beta TB\nflow F\nA --> B\nend\nstyle A fill:#F9F\u000b;%%{init: {}}%%\n",
-    "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill:#f9f ;%%{init: {}}%%\n",
+    "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
     "agentflow style: a vertical tab before a directive that a no-break space follows",
@@ -620,9 +620,9 @@ const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
-    "block style: a vertical tab before a semicolon and a directive",
+    "block style: a vertical tab and a semicolon before a directive",
     "block-beta\nA B\nstyle A fill:#F9F\u000b;%%{init: {}}%%\n",
-    "block-beta\n  A B\n  style A fill:#f9f ;%%{init: {}}%%\n",
+    "block-beta\n  A B\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
     "state classDef: a no-break space before a directive",

@@ -1018,19 +1018,19 @@ styles/style-color-plain-node-alone-kept] [test: block:
 a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [test: a color before a semicolon, a space, and a semicolon in a style statement
 of one line stays as written] [test: a color before two semicolons in a class
-definition of one line stays as written] [test: a color before a semicolon that
-the line rule ignores, a directive after it, in a style statement of one line]
-[test: a color before a semicolon that the line rule ignores, a directive after
-it, in a class definition of one line] [test: a color before a semicolon that
-the line rule ignores, a comment after it, in a style statement of one line]
-[test: a color before a semicolon that the line rule ignores, a directive after
-it, in a class definition that a line break joins] [test: a color before a
-semicolon that the line rule ignores, in a style statement that a comment line
-after U+2028 cuts] [test: a color before a semicolon after whitespace in a class
-definition that a line break joins] [test: a color that a space and a character
-follow in a class definition that a line break joins] [test: a color that a
-no-break space and a character follow in a class definition that a line break
-joins stays as written]
+definition of one line stays as written] [test: a color, without the semicolon
+after it that the line rule ignores, before a directive, in a style statement of
+one line] [test: a color, without the semicolon after it that the line rule
+ignores, before a directive, in a class definition of one line] [test: a color
+before a semicolon that the line rule ignores, a comment after it, in a style
+statement of one line] [test: a color before a semicolon that the line rule
+ignores, a directive after it, in a class definition that a line break joins]
+[test: a color before a semicolon that the line rule ignores, in a style
+statement that a comment line after U+2028 cuts] [test: a color before a
+semicolon after whitespace in a class definition that a line break joins] [test:
+a color that a space and a character follow in a class definition that a line
+break joins] [test: a color that a no-break space and a character follow in a
+class definition that a line break joins stays as written]
 
 The styles of a statement keep their whitespace as written, and its colors are
 printed as under [Colors](#colors), where a directive stands inside it, before
