@@ -12057,6 +12057,30 @@ describe("each whitespace character that is no space or tab after a directive th
   })
 })
 
+describe("a requirement name with a control character", () => {
+  // docs/requirement.md, Names.
+  it("a requirement name with a C0 control character loses its quotes", async () => {
+    await expectKept(
+      'requirementDiagram\n  requirement "a\u0001b" {\n  }\n',
+      "requirementDiagram\n  requirement a\u0001b {\n  }\n",
+    )
+  })
+
+  it("a requirement name with DEL loses its quotes", async () => {
+    await expectKept(
+      'requirementDiagram\n  requirement "c\u007fd" {\n  }\n',
+      "requirementDiagram\n  requirement c\u007fd {\n  }\n",
+    )
+  })
+
+  it("a requirement name with a C1 control character loses its quotes", async () => {
+    await expectKept(
+      'requirementDiagram\n  element "e\u0090f" {\n  }\n',
+      "requirementDiagram\n  element e\u0090f {\n  }\n",
+    )
+  })
+})
+
 describe("kanban whitespace and line boundaries", () => {
   it.each(
     kanbanExamples.map(([title, input, expected, options]) => ({

@@ -392,7 +392,9 @@ lexer reads them as such words.
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept] [fixture:
-names/names-read-the-same-without-quotes]
+names/names-read-the-same-without-quotes] [test: a requirement name with a C0
+control character loses its quotes] [test: a requirement name with DEL loses its
+quotes] [test: a requirement name with a C1 control character loses its quotes]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.

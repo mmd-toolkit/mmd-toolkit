@@ -453,19 +453,12 @@ function requirementName(text: string): string | undefined {
     [...text].every(
       (character) =>
         character === " " ||
-        (character.trim() !== "" &&
-          !isControlCharacter(character) &&
-          !`:,{<>-="`.includes(character)),
+        (character.trim() !== "" && !`:,{<>-="`.includes(character)),
     ) &&
     !requirementReserved.has(firstWord.toLowerCase()) &&
     !joinsDirectionLine(text, { ignoreCase: true })
     ? text
     : undefined
-}
-
-/** Whether a character is a C0 or C1 control character or DEL. */
-function isControlCharacter(character: string): boolean {
-  return character < " " || (character >= "\u007F" && character <= "\u009F")
 }
 
 /**
