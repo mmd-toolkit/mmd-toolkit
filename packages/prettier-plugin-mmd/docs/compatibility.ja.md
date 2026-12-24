@@ -18767,8 +18767,10 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/protected-tab-margins-kept]
 [fixture: state/notes/single-markup-row]
 
-注釈類、セミコロン、保護された結合領域がある場合は、
+注釈類と保護された結合領域がある場合と、ヘッダ行に `;` がある場合は、
 本文全体を原文のまま保ちます。
+`;` を含む本文は、
+ほかの本文と同じにそろえます（[ノート](./state.ja.md#ノート)）。
 一般の Markdown は再整形しません。
 
 [fixture: state/notes/html-note-kept] [fixture: state/notes/html-pre-first-line]

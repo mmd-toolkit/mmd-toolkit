@@ -18781,8 +18781,9 @@ line.
 [fixture: state/notes/backslash-margins-kept] [fixture:
 state/notes/protected-tab-margins-kept] [fixture: state/notes/single-markup-row]
 
-Trivia, semicolons and protected joining regions keep the whole body written.
-This does not reformat general Markdown.
+Trivia, protected joining regions, and a `;` on the line of the header keep the
+whole body written; a body that holds a `;` aligns as any other (see
+[Notes](./state.md#notes)). This does not reformat general Markdown.
 
 [fixture: state/notes/html-note-kept] [fixture: state/notes/html-pre-first-line]
 [fixture: state/notes/html-break-first-line] [fixture:
