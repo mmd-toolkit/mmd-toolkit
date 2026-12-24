@@ -458,7 +458,13 @@ printed `connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%`
 is printed `connector Front end; %%{x}%%`, also where the directive is not
 closed. After a `;` that stays, one that is a statement of its own among them,
 the whitespace is no part of the name, so a comment has its space there:
-`flow Front end;%%{x}%%%% c` is printed `flow Front end;%%{x}%% %% c`. A `;` at
+`flow Front end;%%{x}%%%% c` is printed `flow Front end;%%{x}%% %% c`. A `;`
+that the line rule ignores is different, whether or not it stays: mermaid.js
+removes it before it reads the line, so it reads the whitespace after that `;`
+as that of the name. A comment stays against such a `;`, also past directives:
+`flow style:#end;%% c` and `flow style:#end;%%{x}%%%% c` are not changed. Where
+whitespace follows the `;`, the printer leaves it out, and
+`flow style:#end; %%{x}%%%% c` is printed `flow style:#end%%{x}%%%% c`. A `;` at
 the end of the text is dropped with the whitespace before it. A keyword is a
 keyword where a unit of the name starts, by the lexical rules that agentflow
 reuses from flowchart
@@ -482,6 +488,7 @@ forms.
 [fixture: comments/comment-after-directive-touching-end-name-kept] [fixture:
 comments/comment-after-directive-touching-end-closer-spaced] [fixture:
 comments/comment-after-kept-semicolon-spaced] [fixture:
+comments/comment-after-ignored-semicolon-name] [fixture:
 names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-name] [fixture:

@@ -358,24 +358,26 @@ function dropsSeparatorAt(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the printer drops the `;` at `offset`, after which only spaces, tabs,
- * `;`, and directives stand before a comment on its line: one that the line
- * rule ignores and that is dropped, or one that separates statements, which the
- * gap drops before a comment unless a directive follows it, its line is kept,
- * or a `;` that the line rule ignores and that stays follows the comment (see
- * `toRun`). A `;` that is an empty statement of a `flow` or a `global` is
- * printed as a statement. `dropsSeparatorAt` reads the gap for that answer,
- * which the decision of the space before the comment cannot ask of the gap that
- * it is a part of.
+ * Whether mermaid.js reads nothing at the `;` at `offset` in the printed text,
+ * where only spaces, tabs, `;`, and directives stand between it and a comment
+ * on its line, so that the decision of the space before the comment reads past
+ * it.
+ *
+ * One that the line rule ignores is removed before mermaid.js reads the line,
+ * also where the printer keeps it. One that separates statements is read unless
+ * the printer drops it: the gap drops it before a comment unless a directive
+ * follows it, its line is kept, or a `;` that the line rule ignores and that
+ * stays follows the comment (see `toRun`), and one that is an empty statement
+ * of a `flow` or a `global` is printed as a statement. `dropsSeparatorAt` reads
+ * the gap for that answer, which this decision cannot ask of the gap that it is
+ * a part of.
  */
-export function dropsSemicolonBeforeComment(
+export function isUnreadBeforeComment(
   source: Source,
   offset: number,
   directiveFollows: boolean,
 ): boolean {
-  if (source.ignoredSemicolons.has(offset)) {
-    return isDroppedSemicolon(source, offset)
-  }
+  if (source.ignoredSemicolons.has(offset)) return true
   if (
     directiveFollows ||
     isOnKeptLine(source, offset) ||

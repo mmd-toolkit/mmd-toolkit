@@ -497,6 +497,14 @@ mermaid.js がディレクティブの後の空白を、名前の空白として
 残る `;` の後の空白は、それが単独の文である `;` のときも、
 名前の一部ではないので、そこではコメントの前に空白を置きます。
 `flow Front end;%%{x}%%%% c` は `flow Front end;%%{x}%% %% c` と印字します。
+行の規則が無視する `;` は、残る場合も別です。
+mermaid.js は行を読む前にその `;` を取り除くため、
+後ろの空白を名前の空白として読みます。
+そのため、この `;` には、ディレクティブを挟む場合も、
+コメントを接したまま残します。
+`flow style:#end;%% c` と `flow style:#end;%%{x}%%%% c` は変えません。
+この `;` の後ろに空白があるときは、プリンタは `;` を落とし、
+`flow style:#end; %%{x}%%%% c` は `flow style:#end%%{x}%%%% c` と印字します。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
@@ -525,6 +533,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: comments/comment-after-directive-touching-end-name-kept]
 [fixture: comments/comment-after-directive-touching-end-closer-spaced]
 [fixture: comments/comment-after-kept-semicolon-spaced]
+[fixture: comments/comment-after-ignored-semicolon-name]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-name]

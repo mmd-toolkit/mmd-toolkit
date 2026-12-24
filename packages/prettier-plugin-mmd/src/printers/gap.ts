@@ -17,7 +17,7 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
-  dropsSemicolonBeforeComment,
+  isUnreadBeforeComment,
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
@@ -1647,7 +1647,7 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
       end > 0 &&
       (" \t".includes(source.text[end - 1]) ||
         (source.text[end - 1] === ";" &&
-          dropsSemicolonBeforeComment(source, end - 1, directiveFollows)))
+          isUnreadBeforeComment(source, end - 1, directiveFollows)))
     ) {
       end--
     } else break
