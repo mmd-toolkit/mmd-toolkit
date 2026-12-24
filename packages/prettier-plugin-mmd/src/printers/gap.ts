@@ -1502,20 +1502,14 @@ function transitionReadsComment(
 }
 
 /**
- * Whether the direction of a timeline header stands before `offset`, with
- * nothing but directives between them.
+ * Whether mermaid.js reads the direction of a timeline header right before
+ * `offset`: nothing stands between the two but directives, and the whitespace
+ * that a directive that is not closed takes with it.
  */
 function followsTimelineDirection(source: Source, offset: number): boolean {
-  const { body, directives } = source.root
+  const { body } = source.root
   if (body.type !== "TimelineDiagram" || body.direction === null) return false
-  let end = offset
-  for (
-    let index = findFirstIndex(directives, (item) => item.range[1] >= end);
-    directives[index]?.range[1] === end;
-    index--
-  ) {
-    end = directives[index].range[0]
-  }
+  const end = previousRead(source, offset) + 1
   return source.text.startsWith(body.direction, end - body.direction.length)
 }
 
@@ -1532,19 +1526,25 @@ function findStatementBefore(parent: Node, offset: number): Node | undefined {
 }
 
 /**
- * Whether a comment that starts at `offset` belongs to a directive before it:
- * one that holds a U+2028 or a U+2029 and holds `offset` or ends there, or one
- * that is not closed on the same line. Such a comment stays as written, since it
- * can be the closing mark of the directive (`%%{init: {` U+2028 `}}%%`) or text
- * of the shape that the directive stands in.
+ * Whether a comment that starts at `commentStart` belongs to a directive before
+ * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
+ * or one that is not closed on the same line, with no closed directive between
+ * the two. Such a comment stays as written, since it can be the closing mark of
+ * the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that the
+ * directive stands in. A colon that is left out before the comment does not part
+ * the two in the printed text.
  */
-function belongsToDirective(source: Source, offset: number): boolean {
+function belongsToDirective(source: Source, commentStart: number): boolean {
+  const offset = isLeftOutColon(source, commentStart - 1)
+    ? commentStart - 1
+    : commentStart
   const { directives } = source.root
   const next = findFirstIndex(directives, (item) => item.range[1] >= offset)
   const holder = directives[next]
   if (holder !== undefined && holder.range[0] < offset) {
     const text = source.text.slice(...holder.range)
     if (text.includes("\u2028") || text.includes("\u2029")) return true
+    if (holder.closed) return false
   }
   const before = directives[next - 1]
   return (
@@ -1648,10 +1648,13 @@ export function printAbsentItems(
   } else if (holdsLineSeparator) return replaceEndOfLine(written)
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
-  // printed line, and take one space before them.
+  // printed line, and take one space before them, except before a directive that
+  // is not closed (see `staysTouching`).
   const beforeLeftOutColon = isLeftOutColon(source, end)
   const apart = beforeLeftOutColon
-    ? run.spaceBefore || !isFollowedByComment(source, end + 1)
+    ? run.spaceBefore ||
+      (items.find((item) => !item.isSemicolon)?.isUnclosed !== true &&
+        !isFollowedByComment(source, end + 1))
     : rule === undefined
       ? (run.spaceBefore && !place.atLineStart) ||
         (run.spaceAfter && !place.atLineEnd) ||
