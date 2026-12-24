@@ -18371,6 +18371,10 @@ requirement/empty-description-blocks/block-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-text-then-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
 [fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture: sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer]
+[fixture: wardley/accessibility/directive-before-block-closer]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
@@ -18408,8 +18412,9 @@ timeline で `accDescr {` がヘッダーの行の向きの後にあるときは
 
 class 図では、コメントとディレクティブだけを持つブロックを、
 見出しの行に書けます（`classDiagram accDescr {`）。
-その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
-見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+本文行は見出しの行より 1 段深く印字し、独立した `}` は見出しと同じ段に置きます。
+その行で開くブロックには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 詳しくは[複数行の値](./class.ja.md#複数行の値)を参照してください。
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]

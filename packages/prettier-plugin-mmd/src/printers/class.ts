@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { builders } from "prettier/doc"
 import type {
   ClassDeclaration,
   ClassDiagram,
@@ -43,6 +44,8 @@ import {
   findTokensBetween,
   isStructural,
 } from "./source.ts"
+
+const { dedent } = builders
 
 /**
  * Prints the body of a class diagram and the nodes below it, to the end of
@@ -128,8 +131,8 @@ export function printClass(
         ),
         depth,
       )
-    case "simple":
-      return printLine(
+    case "simple": {
+      const printed = printLine(
         source,
         bodyOptions,
         layoutClassStatement(
@@ -139,6 +142,17 @@ export function printClass(
         ),
         depth,
       )
+      // A block that opens on the line of the header has its lines one level
+      // inside that line and its `}` under it, as any block has
+      // (docs/class.md, Multi-line values).
+      const parent = path.parent
+      return parent?.type === "ClassDiagram" &&
+        !source.text
+          .slice(parent.range[0], classified.statement.range[0])
+          .includes("\n")
+        ? dedent(printed)
+        : printed
+    }
     default:
       throw new Error(
         `prettier-plugin-mmd: unknown kind of statement ${JSON.stringify(classified satisfies never)}`,

@@ -18406,6 +18406,11 @@ treeview/description-blocks/block-directive-line-with-closer] [fixture:
 flowchart/multi-line-values/block-text-then-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
 [fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture:
+sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer] [fixture:
+wardley/accessibility/directive-before-block-closer]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
@@ -18441,10 +18446,10 @@ timeline/header-and-direction/description-block-over-lines-on-the-header-line-fo
 timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
 In a class diagram, a block that holds only comments and directives can stand on
-the header line (`classDiagram accDescr {`): its lines are printed at 4 columns
-and its `}` at 2, as if the statement stood on a line of its own. This is one
-level deeper than the 2 and 0 that rule 1 gives for a block that opens on the
-header line (see [Multi-line values](./class.md#multi-line-values)).
+the header line (`classDiagram accDescr {`): its lines are printed one level
+inside that line and a separate `}` at the level of the header, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a block
+that opens on that line (see [Multi-line values](./class.md#multi-line-values)).
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
