@@ -106,7 +106,6 @@ function semicolonRulesOf(source: Source): SemicolonRules {
       )
       rules = {
         kind: "required",
-
         grammatical: new Set([
           ...terminators,
           ...source.root.comments
