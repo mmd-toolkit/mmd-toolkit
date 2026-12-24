@@ -1414,6 +1414,22 @@ margins while preserving the remaining body text.
 [fixture: notes/markdown-code-kept] [fixture:
 notes/markdown-unordered-list-kept]
 
+mermaid.js trims the text of a note over lines, so the spaces and tabs of the
+blank lines before and after the text, and those at the end of its last line,
+draw nothing. Where the body starts after a single-line header, `end note`
+starts its own line, and the note holds no `;`, no comment, and no directive but
+on its header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+drops them: those blank lines print as empty lines, and the last line ends at
+its last character.
+
+[fixture: notes/over-lines-text-ends-trimmed] [fixture:
+notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
+[fixture: notes/whitespace-only-body] [fixture: notes/later-tab-margin-kept]
+[fixture: notes/over-lines-semicolon-text-ends-kept] [fixture:
+notes/over-lines-comment-text-ends-kept] [fixture:
+notes/over-lines-directive-text-ends-kept] [fixture:
+notes/over-lines-directive-on-header-line]
+
 For a note whose body starts after a single-line header, with `end note`
 starting its own line, align every content line of a single paragraph one level
 inside the note, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1422,15 +1438,22 @@ drawing checks below establish where changing these margins preserves the note.
 Replace leading ASCII spaces with the body indentation; the first content line
 may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
-breaks and trailing spaces. Empty and whitespace-only rows before or after the
-paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
-leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
-level.
+breaks, and the trailing spaces of each line but the last. Use ASCII spaces even
+with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
+determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
 notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
-notes/over-lines-text-ends-kept] [fixture: notes/later-tab-margin-kept]
+notes/over-lines-text-ends-trimmed] [fixture: notes/later-tab-margin-kept]
+
+Where a style sheet of the settings declares `white-space` in a rule other than
+the rule of the figure, only the first content line is aligned: the margins of
+the later lines then reach the label, and some of the versions that count draw
+them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: notes/white-space-declared-margins-kept]
 
 Only ordinary text, inline emphasis, backtick code closed on the same physical
 line, bare autolinks on one physical line, and exact `<br/>` forms after other
@@ -1479,8 +1502,8 @@ notes/heading-at-paragraph-boundary-kept] [fixture: notes/markdown-code-kept]
 row]
 
 Keep every later margin as written; for example, indenting the inside of `<pre>`
-can change the drawing. A blank first row or leading whitespace other than ASCII
-spaces and tabs keeps its source.
+can change the drawing. Where the first row is blank, or starts with whitespace
+other than ASCII spaces and tabs, no margin is aligned.
 
 [fixture: notes/html-note-kept] [fixture: notes/html-pre-first-line] [fixture:
 notes/whitespace-only-body] [fixture: notes/html-break-first-line] [fixture:
@@ -1562,12 +1585,15 @@ paragraph alignment.
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-Notes containing comments, directives, semicolons or protected joining regions
-keep their complete bodies as written. This includes semicolon-terminated
-entities. The first line of such a body keeps its margin as written.
+Notes containing comments, semicolons or protected joining regions, or a
+directive after their header line, keep their complete bodies as written. This
+includes semicolon-terminated entities. The first line of such a body keeps its
+margin as written. A directive on the header line does not keep the body as
+written: mermaid.js removes it before it reads the note.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
-notes/over-lines-directive-on-header-line] [corpus fixture:
+notes/over-lines-directive-on-header-line] [fixture:
+notes/over-lines-directive-on-header-line-end-spaces] [corpus fixture:
 state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block
@@ -1593,28 +1619,30 @@ row]
 
 A line ending in two or more ASCII spaces before another content line is a
 Markdown hard break: keep its trailing spaces and subsequent body lines as
-written, aligning only the trimmed first-row margin when eligible. One trailing
-space on an earlier line, and trailing spaces on the last body line, stay
-written when the body margin is aligned. mermaid.js removes only the text's
-outer whitespace, as the specification records.
+written, but for the whitespace at the end of the text, aligning only the
+trimmed first-row margin when eligible. One trailing space on an earlier line
+stays written when the body margin is aligned: some versions that count give the
+space a width where they wrap the text of a note, so removing it can change the
+width of the note or move a word to another line. mermaid.js removes only the
+text's outer whitespace, as the specification records.
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/over-lines-wide-line-space-kept]
 
 Mermaid preserves leading whitespace after internal newlines in raw
 `notes[].text`. The permitted ASCII-space prefix changes are therefore a limited
 Db exception, with rendering preserved; parser, specification and recorded
 Mermaid readings stay unchanged. Other multiline note bodies retain their
-written columns apart from the eligible first-row margin, including empty or
-whitespace-only edge lines.
+written columns apart from the eligible first-row margin.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block. The
-whitespace after the id on the header line is dropped; after a directive on that
-line it stays as written. Spaces and tabs at the end of a comment on that line
-are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-except where only whitespace follows `%%`.
+whitespace after the id on the header line is dropped where nothing follows it
+on that line, and stays before a directive there. The spaces and tabs after a
+directive that ends that line are dropped, under the same
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
-[fixture: notes/over-lines-text-ends-kept] [fixture:
+[fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
 notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
@@ -1636,6 +1664,14 @@ text and stay as written, and
 the level of the note, as Prettier prints the lines inside a block.
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+
+A `%%` after the id is not a comment: mermaid.js reads it as the start of the
+text. The spaces and tabs at the end of the last row of such a text, and on the
+blank rows after it, are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), since mermaid.js
+trims the text.
+
+[fixture: notes/over-lines-percent-on-id-line]
 
 The same holds when the id is empty: in `note left of %%x`, mermaid.js reads the
 `%%x` as the start of the text.
