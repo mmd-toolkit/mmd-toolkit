@@ -2047,10 +2047,9 @@ space before and one after mapping key colons, and one space inside braces
 holding named values. The `---` lines are printed without the spaces and tabs at
 their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the end of a line and as Prettier prints the front matter of Markdown and CSS.
-Keep indented fences, malformed YAML, HTML quote hazards and bodies that
-formatting could turn into fences as written. The frontmatter line
-`title: "<a b=\"c\">"` stays, since every version of mermaid.js that counts
-rejects `title: '<a b="c">'` (see
+Keep malformed YAML, HTML quote hazards and bodies that formatting could turn
+into fences as written. The frontmatter line `title: "<a b=\"c\">"` stays, since
+every version of mermaid.js that counts rejects `title: '<a b="c">'` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 YAML nested values and block scalars use at least one space at tabWidth zero. At
 zero width, mermaid.js rejects a block scalar and draws the diagram differently
@@ -2062,7 +2061,7 @@ preprocessing and values while ordinary safe YAML gets consistent spacing.
 
 [fixture: treemap/frontmatter-yaml/zero]
 
-[fixture: treemap/frontmatter-yaml/indent-guard]
+[fixture: treemap/frontmatter-yaml/indented-delimiters]
 
 [fixture: treemap/frontmatter-yaml/html-guard]
 

@@ -5507,10 +5507,9 @@ frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
 frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
 frontmatter-yaml/padded-delimiters-before-kept-text]
 
-Prettier が YAML として読めないときと、`---` の行が字下げされているときは、
-YAML を書かれたまま残します。
-`---` の行の字下げは残すので、
-字下げされた `---` の行の間で本文だけが 1 桁目にあると、崩れて見えるからです。
+`---` の行の字下げは印字しません（詳しくは
+[フロントマター](./compatibility.ja.md#フロントマター)を参照してください）。
+Prettier が YAML として読めないときは、YAML を書かれたまま残します。
 整形した YAML の行に `---` の行があって、
 フロントマターを途中で終わらせるときも、書かれたまま残します。
 Prettier は、
@@ -5646,7 +5645,7 @@ flowchart LR
 ```
 
 入力
-([frontmatter-yaml/indented-delimiters-kept-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-input.mmd)):
+([frontmatter-yaml/indented-delimiters-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-input.mmd)):
 
 ```mmd
   ---
@@ -5658,13 +5657,13 @@ A
 ```
 
 出力
-([frontmatter-yaml/indented-delimiters-kept-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-output.mmd)):
+([frontmatter-yaml/indented-delimiters-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-output.mmd)):
 
 ```mmd
+---
+title: |
   ---
-  title: |
-      ---
-  ---
+---
 flowchart LR
   A
 ```

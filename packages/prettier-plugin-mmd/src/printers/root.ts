@@ -1,7 +1,11 @@
 import type { Doc } from "prettier"
+import { utils } from "prettier/doc"
 import type { Frontmatter, Root } from "@mmd-toolkit/ast"
 import { readGap } from "./gap.ts"
-import { startsTagInFrontmatter } from "./frontmatter-yaml.ts"
+import {
+  readFrontmatterText,
+  startsTagInFrontmatter,
+} from "./frontmatter-yaml.ts"
 import type { Line } from "./lines.ts"
 import {
   joinLines,
@@ -12,6 +16,8 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
+
+const { replaceEndOfLine } = utils
 
 /**
  * A diagram's constraint on the completed layout, before it is applied.
@@ -129,28 +135,24 @@ function findFrontmatterEnd(source: Source, frontmatter: Frontmatter): number {
 }
 
 /**
- * Prints the frontmatter: its delimiter lines with the indent before them,
- * since the closing line must repeat the opening line's indent character for
- * character (common.md, Frontmatter), and without the spaces and tabs at their
- * ends; and its body, formatted as YAML (`yamlDoc`) or as written. The
- * frontmatter starts the text, and its range starts at the opening `---`, after
- * the indent (ast.md, Frontmatter), so the text is printed as written from its
- * start.
+ * Prints the frontmatter without the indent of its delimiter lines (see
+ * `readFrontmatterText`) and without the spaces and tabs at their ends, with
+ * its body formatted as YAML (`yamlDoc`) or as written.
  */
 function printFrontmatter(
   source: Source,
   frontmatter: Frontmatter,
   yamlDoc: Doc | undefined,
 ): Doc {
-  const [valueStart, valueEnd] = frontmatter.valueRange
+  const { head, value, tail } = readFrontmatterText(source, frontmatter)
   // Blank lines can stand between the opening line and the body.
-  const openingNewline = source.text.indexOf("\n", frontmatter.range[0])
+  const openingNewline = head.indexOf("\n")
   let openingEnd = openingNewline
-  while (isSpaceOrTab(source.text[openingEnd - 1])) openingEnd--
+  while (isSpaceOrTab(head[openingEnd - 1])) openingEnd--
   return [
-    printAsWritten(source, 0, openingEnd),
-    printAsWritten(source, openingNewline, valueStart),
-    yamlDoc ?? printAsWritten(source, valueStart, valueEnd),
-    printAsWritten(source, valueEnd, frontmatter.range[1]),
+    replaceEndOfLine(head.slice(0, openingEnd)),
+    replaceEndOfLine(head.slice(openingNewline)),
+    yamlDoc ?? replaceEndOfLine(value),
+    replaceEndOfLine(tail),
   ]
 }

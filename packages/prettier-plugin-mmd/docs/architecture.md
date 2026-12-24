@@ -4453,13 +4453,13 @@ architecture-beta
 ### Frontmatter yaml
 
 Format only safe real frontmatter with the shared guarded YAML formatter. Keep
-malformed YAML, indented fences, HTML hazards and bodies whose formatting would
-produce a fence. The `---` lines are printed without the spaces and tabs at
-their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the end of a line and as Prettier prints the front matter of Markdown and CSS.
-YAML uses the shared positive minimum indentation at tabWidth zero. At
-`tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
-the diagram differently when a nested `config` value is no longer nested (see
+malformed YAML, HTML hazards and bodies whose formatting would produce a fence.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML uses the
+shared positive minimum indentation at tabWidth zero. At `tabWidth: 0`
+mermaid.js rejects a block scalar without indentation, and draws the diagram
+differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 retain the complete prefix, including leading LF, comments, passed bare trivia,
 second-scan forms and real/hidden order: cleanup could promote ignored YAML into
@@ -4472,7 +4472,7 @@ which they accept with it (see
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: architecture/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: architecture/frontmatter-yaml/frontmatter-indented]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-safe]
 

@@ -1204,7 +1204,7 @@ U+FEFF を空白に置き換えても、消しても、対象にするどの版�
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正・字下げあり・HTML の危険がある YAML、区切りを作る出力は書かれたままです。
+不正・HTML の危険がある YAML、区切りを作る出力は書かれたままです。
 フロントマターに `title: <a` があり、
 `gitGraph` の下に `accTitle: b="c">d` がある場合、
 アクセシビリティ行は書かれたまま印字します。
@@ -1230,7 +1230,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
 [fixture: gitgraph/frontmatter-yaml/frontmatter-zero-minimum]
 [fixture: gitgraph/frontmatter-yaml/frontmatter-zero-invalid]
 [fixture: gitgraph/frontmatter-yaml/frontmatter-delimiter-padding]
-[fixture: gitgraph/frontmatter-yaml/frontmatter-indented-kept]
+[fixture: gitgraph/frontmatter-yaml/frontmatter-indented]
 
 入力（エスケープ表記）:
 `"---\ntitle:   T\nconfig: {gitGraph: {mainBranchName: trunk, mainBranchOrder: 3}}\n---\ngitGraph\ncommit\n"`

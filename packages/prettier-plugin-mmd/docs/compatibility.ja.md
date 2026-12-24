@@ -20615,7 +20615,23 @@ YAML の字下げは、`tabWidth: 0` でも 1 段に最低 1 つの空白を使�
 [fixture: ishikawa/frontmatter-yaml/zero-width-nested-config]
 [fixture: flowchart/frontmatter-yaml/zero-width-nested-title]
 
-`---` の行が字下げされているときと、
+字下げした `---` の行は字下げを除いて印字し、
+その字下げで始まる YAML の行からも除きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行の始まりに与える形です。
+mermaid.js は、この字下げを除いて YAML を読みます。
+読み取りのコードは
+[`frontmatter.ts`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagram-api/frontmatter.ts#L38-L45)
+です。
+そのため値は変わらず、書かれたテキストを読む対象の版は、
+どれも印字したテキストを同じに描きます。
+字下げの一部しかない行は書かれたまま残し、行が `---` の行に変わる場合は、
+フロントマターを書かれたまま残します。
+
+[fixture: flowchart/frontmatter-yaml/indented-delimiters]
+[fixture: flowchart/frontmatter-yaml/indented-block-text]
+[fixture: flowchart/frontmatter-yaml/indented-delimiters-shallow-body]
+[fixture: flowchart/frontmatter-yaml/indented-delimiters-before-delimiter-line]
+
 整形した YAML の行が `---` の行の形（仕様の
 [フロントマター](../../spec/docs/common.ja.md#フロントマター) ）をしていて、
 フロントマターを途中で終わらせるときは、YAML を書かれたまま残します。
@@ -20628,7 +20644,7 @@ Prettier はそうした行を印字します。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: flowchart/frontmatter-yaml/indented-delimiters-kept]
+[fixture: flowchart/frontmatter-yaml/indented-delimiters]
 [fixture: flowchart/frontmatter-yaml/delimiter-line-kept]
 
 YAML が、`<` の後に ASCII の英字、数字、`_` のいずれかが続く箇所を含むときは、

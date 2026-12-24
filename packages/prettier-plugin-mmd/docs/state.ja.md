@@ -2249,7 +2249,7 @@ flowchart と同じです。
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [fixture: frontmatter-yaml/closing-delimiter-whitespace]
-[fixture: frontmatter-yaml/indented-delimiters-kept]
+[fixture: frontmatter-yaml/indented-delimiters]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/state/frontmatter-yaml/formatted-input.mmd)):

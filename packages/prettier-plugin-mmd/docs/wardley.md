@@ -4383,20 +4383,20 @@ formats: `title: 'Map'` is printed `title: "Map"`, and
 spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Malformed
-YAML, indented fences, HTML hazards and bodies whose formatting would create a
-fence remain written. [Frontmatter](./compatibility.md#frontmatter) gives the
-reason for the HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag
-before it reads the YAML) and for a body that would create a fence (`--- !!map`
-after `%YAML 1.2`, which is accepted and rejected once it is split); the
-indented fences stay as written. YAML uses the shared positive indentation
-minimum at tabWidth zero. Its indentation carries block scalars and nested
-values: at zero width a block scalar is rejected and a diagram is drawn
-differently where a nested `config` value is no longer nested (see
-[Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-keep the complete prefix, including leading LF, passed trivia, second-scan forms
-and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing configuration or title. Swapping the
-real frontmatter block and a retained block after it changes the drawing.
+YAML, HTML hazards and bodies whose formatting would create a fence remain
+written. [Frontmatter](./compatibility.md#frontmatter) gives the reason for the
+HTML hazards (mermaid.js rewrites `="..."` inside an HTML tag before it reads
+the YAML) and for a body that would create a fence (`--- !!map` after
+`%YAML 1.2`, which is accepted and rejected once it is split). YAML uses the
+shared positive indentation minimum at tabWidth zero. Its indentation carries
+block scalars and nested values: at zero width a block scalar is rejected and a
+diagram is drawn differently where a nested `config` value is no longer nested
+(see [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is
+present, keep the complete prefix, including leading LF, passed trivia,
+second-scan forms and real/retained order. The shared keepsPrefix rule prevents
+ignored YAML from becoming effective frontmatter and changing configuration or
+title. Swapping the real frontmatter block and a retained block after it changes
+the drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 
@@ -4406,7 +4406,7 @@ real frontmatter block and a retained block after it changes the drawing.
 
 [fixture: wardley/frontmatter-yaml/prefix-secondscan]
 
-[fixture: wardley/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: wardley/frontmatter-yaml/frontmatter-indented]
 
 [fixture: wardley/frontmatter-yaml/frontmatter-scalar-minimum]
 

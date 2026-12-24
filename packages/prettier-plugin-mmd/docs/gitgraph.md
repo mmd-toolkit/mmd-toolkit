@@ -1147,14 +1147,14 @@ Send only safe real frontmatter to the existing YAML formatter. The `---` lines
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented, HTML-hazard or delimiter-producing YAML as written; with
-`title: <a` in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the
-accessibility line is printed as written. YAML uses the shared positive
-indentation minimum even at tabWidth zero. If retained preheader hidden text
-exists, keep the entire prefix, including leading LF, comments, bare-line
-trivia, second-scan forms and real/hidden order: removing the leading LF from
-the prefix with `title: Ignored` makes every version that counts draw the title
-`Ignored` where the written form draws none (see
+malformed, HTML-hazard or delimiter-producing YAML as written; with `title: <a`
+in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the accessibility
+line is printed as written. YAML uses the shared positive indentation minimum
+even at tabWidth zero. If retained preheader hidden text exists, keep the entire
+prefix, including leading LF, comments, bare-line trivia, second-scan forms and
+real/hidden order: removing the leading LF from the prefix with `title: Ignored`
+makes every version that counts draw the title `Ignored` where the written form
+draws none (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Hidden forms never enter the YAML formatter.
 
@@ -1170,7 +1170,7 @@ gitgraph/div-frontmatter-cross-title-value] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-minimum] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-invalid] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
-gitgraph/frontmatter-yaml/frontmatter-indented-kept]
+gitgraph/frontmatter-yaml/frontmatter-indented]
 
 Input (escaped):
 `"---\ntitle:   T\nconfig: {gitGraph: {mainBranchName: trunk, mainBranchOrder: 3}}\n---\ngitGraph\ncommit\n"`.

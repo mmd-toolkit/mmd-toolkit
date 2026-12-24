@@ -2349,7 +2349,7 @@ flowchart と同じです。
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml)を参照）。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
-[fixture: frontmatter-yaml/indented-delimiters-kept]
+[fixture: frontmatter-yaml/indented-delimiters]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/html-tag-kept]
