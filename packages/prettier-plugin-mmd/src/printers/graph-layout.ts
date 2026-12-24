@@ -261,11 +261,15 @@ function takesTextBefore(closing: Token): boolean {
  * whitespace before the label is kept (see `keepsLeadingWhitespace`). Then
  * one space stands on each side, so that the label looks as meant:
  * `A[ /x/]` becomes `A[ /x/ ]`. A space after a label does not change it.
+ * A label that the printer puts in quotes starts and ends at them, so none
+ * stays beside it (docs/agentflow.md, Quotes).
  * The whitespace before the label is looked for from the bracket, past the
  * directives between them: in `A[ %%{init: {}}%%/x/]`, the label starts
  * after the directive token.
  */
 export function labelEdgeRule(source: Source, label: GraphLabel): GapRule {
+  if (findRespellings(source).get(label.range[0])?.text.startsWith('"'))
+    return "none"
   const before = expectToken(
     findStructuralTokenEndingBefore(source, label.range[0]),
     "the bracket before a label",
