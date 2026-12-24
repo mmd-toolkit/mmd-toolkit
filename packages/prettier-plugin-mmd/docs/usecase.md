@@ -907,7 +907,11 @@ usecase-beta
 
 Native metadata is parsed, validated syntax. Format only structural whitespace:
 tight target/`@{`, no gap before a property colon, one after it, comma-space on
-one line and one space inside inline braces, including `@{ }`.
+one line and one space inside inline braces that hold a property.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`, so a block
+that holds nothing but spaces and tabs, or nothing, is printed `@{}`, and a
+block that holds only directives has no space inside its braces either.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the gaps of a property that has a value: none before the colon of a key
 and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
@@ -996,7 +1000,8 @@ fixture: usecase/gram-metadata-property-comma-one-newline] [corpus fixture:
 usecase/gram-metadata-property-comma-two-newlines] [corpus fixture:
 usecase/gram-metadata-property-comma-three-newlines] [fixture:
 native-metadata/metadata-inline] [fixture: native-metadata/metadata-newline]
-[fixture: native-metadata/metadata-empty] [fixture:
+[fixture: native-metadata/metadata-empty-inline] [fixture:
+native-metadata/metadata-empty] [fixture:
 native-metadata/metadata-duplicate-order] [fixture:
 native-metadata/metadata-quote-spelling] [fixture:
 native-metadata/metadata-update-order-kept] [fixture:
@@ -2050,7 +2055,7 @@ Output
 usecase-beta
   actor U
   A --> B
-  A@{ }
+  A@{}
   style A fill: red
 ```
 
