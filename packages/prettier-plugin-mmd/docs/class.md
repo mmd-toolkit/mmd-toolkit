@@ -2179,6 +2179,7 @@ names differ only there are drawn as two classes, in every version that counts
 multi-line-values/block-on-header-line-directive-indented] [fixture:
 multi-line-values/block-directive-line-with-closer-on-header-line] [fixture:
 multi-line-values/block-on-header-line-comment-indented] [fixture:
+multi-line-values/block-on-header-line-after-directive-over-lines] [fixture:
 multi-line-values/block-text-on-opening-line-spaced] [fixture:
 multi-line-values/block-comment-line-kept] [fixture:
 multi-line-values/block-empty-line-kept] [fixture:

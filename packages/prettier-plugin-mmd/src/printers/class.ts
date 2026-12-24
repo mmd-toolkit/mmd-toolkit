@@ -42,6 +42,7 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
+  indexOutsideDirectives,
   isStructural,
 } from "./source.ts"
 
@@ -144,12 +145,12 @@ export function printClass(
       )
       // A block that opens on the line of the header has its lines one level
       // inside that line and its `}` under it, as any block has
-      // (docs/class.md, Multi-line values).
+      // (docs/class.md, Multi-line values). A line break in a directive ends
+      // no line.
       const parent = path.parent
       return parent?.type === "ClassDiagram" &&
-        !source.text
-          .slice(parent.range[0], classified.statement.range[0])
-          .includes("\n")
+        indexOutsideDirectives(source, "\n", parent.range[0]) >
+          classified.statement.range[0]
         ? dedent(printed)
         : printed
     }
