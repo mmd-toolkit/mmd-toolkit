@@ -46,7 +46,7 @@ Examples of **incorrect** code for this rule:
 agentflow-beta TB
   A --> B
   accDescr { x
-  B --> C
+    B --> C
 ```
 
 ```mmd

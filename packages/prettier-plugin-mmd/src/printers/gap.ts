@@ -15,6 +15,7 @@ import {
 } from "./kept-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import {
   findCoveringRange,
@@ -953,7 +954,7 @@ function toRun(
   let firstPrinted: Part | undefined, printed: Part | undefined
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
-    const space =
+    const space: boolean =
       spacePending ||
       part.spaceBefore ||
       isTouchingComment(source, part.item) ||
@@ -966,9 +967,18 @@ function toRun(
         .every((following) => following.item.type === "Comment")
     if (
       part.separates &&
-      !(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment)
+      !(
+        keepsSeparatorsBeforeItems &&
+        index < lastItem &&
+        !beforeComment &&
+        // mermaid.js reads the text without a `;` that the line rule ignores.
+        part.item.type !== "IgnoredSemicolon"
+      )
     ) {
-      spacePending = true
+      // A dropped `;` that the line rule ignores is no whitespace: what touches
+      // it, as a directive does, stays touching.
+      if (part.item.type === "IgnoredSemicolon") spacePending = space
+      else spacePending = true
       continue
     }
     if (printed === undefined) spaceBefore = space
@@ -1063,6 +1073,7 @@ export interface LineEndPlace {
  * of the line.
  */
 const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
+  "C4Diagram",
   "FlowchartDiagram",
   "SequenceDiagram",
   "GanttDiagram",
@@ -1127,7 +1138,11 @@ function staysTouching(
   if (source.ignoredSemicolons.has(offset - 1)) return true
   // Directives that touch each other, also across a `;`, count as one.
   let previous = offset
-  while (";  \t".includes(source.text[previous - 1] ?? "\n")) previous--
+  while (
+    ";  \t".includes(source.text[previous - 1] ?? "\n") ||
+    isLeftOutColon(source, previous - 1)
+  )
+    previous--
   if (
     findClosedDirectiveRangeEndingAt(source, previous) !== undefined ||
     findHiddenFormEndingAt(source, previous) !== undefined
@@ -1241,6 +1256,18 @@ function isTextLine(statement: Node): boolean {
 }
 
 /**
+ * Whether the printer leaves out the colon at `offset`, as that of a header
+ * (docs/compatibility.md, The colon after a header). What stands beside it is
+ * printed as beside a text that never had the colon.
+ */
+function isLeftOutColon(source: Source, offset: number): boolean {
+  return (
+    source.text[offset] === ":" &&
+    findRespellings(source).get(offset)?.text === ""
+  )
+}
+
+/**
  * Whether only directives and hidden forms, with whitespace between them,
  * follow `offset` on its line.
  */
@@ -1254,6 +1281,25 @@ function isFollowedByDirectivesOnly(source: Source, offset: number): boolean {
       findDirectiveRangeStartingAt(source, position) ??
       findHiddenFormStartingAt(source, position)?.range
     if (range === undefined) return isUnclosedOpening(source, position)
+    position = range[1]
+  }
+}
+
+/**
+ * Whether a comment follows `offset` on its line, after whitespace, directives,
+ * and hidden forms only.
+ */
+function isFollowedByComment(source: Source, offset: number): boolean {
+  const lineEnd = lineEndOf(source, offset)
+  let position = offset
+  for (;;) {
+    while (position < lineEnd && isWhitespace(source.text[position])) position++
+    if (position >= lineEnd) return false
+    const range =
+      findDirectiveRangeStartingAt(source, position) ??
+      findHiddenFormStartingAt(source, position)?.range
+    if (range === undefined)
+      return findTriviaAt(source, position)?.type === "Comment"
     position = range[1]
   }
 }
@@ -1518,8 +1564,13 @@ export function printAbsentItems(
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
   } else if (holdsLineSeparator) return replaceEndOfLine(written)
-  const apart =
-    rule === undefined
+  // Before a colon that is left out, each side of the items keeps its own
+  // whitespace. Where no comment stays on the line, the items also end the
+  // printed line, and take one space before them.
+  const beforeLeftOutColon = isLeftOutColon(source, end)
+  const apart = beforeLeftOutColon
+    ? run.spaceBefore || !isFollowedByComment(source, end + 1)
+    : rule === undefined
       ? (run.spaceBefore && !place.atLineStart) ||
         (run.spaceAfter && !place.atLineEnd) ||
         run.spaceWithin
@@ -1546,11 +1597,13 @@ export function printAbsentItems(
   // Lines that hold a `;`).
   if (
     !place.atLineEnd &&
-    (spacesEach || rule === "after"
-      ? !items[items.length - 1].isUnclosed &&
-        !isWhitespace(source.text.charAt(end)) &&
-        !standsAgainst(source, end)
-      : apart && !spaced)
+    (beforeLeftOutColon
+      ? run.spaceAfter
+      : spacesEach || rule === "after"
+        ? !items[items.length - 1].isUnclosed &&
+          !isWhitespace(source.text.charAt(end)) &&
+          !standsAgainst(source, end)
+        : apart && !spaced)
   )
     doc.push(" ")
   return doc

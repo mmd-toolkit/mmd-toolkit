@@ -43,6 +43,16 @@ async function expectKept(input: string, output: string): Promise<void> {
 /** The title of an example, the text, and the text as the formatter prints it. */
 const examples: readonly (readonly [string, string, string])[] = [
   [
+    "C4: a statement, a directive, and a no-break space",
+    'C4Context\nPerson(a, "A")%%{x}%%\u00a0\n',
+    'C4Context\n  Person(a, "A") %%{x}%%\n',
+  ],
+  [
+    "C4: an accessibility line, a directive, and U+3000",
+    "C4Context\naccDescr: a%%{x}%%\u3000\n",
+    "C4Context\n  accDescr: a %%{x}%%\n",
+  ],
+  [
     "journey: a percent comment line, U+2028, a directive, a no-break space, and a comment",
     "journey\n% c \u2028 %%{x}%%\u00a0%% c\n\ntitle T\n",
     "journey\n  % c\n  %%{x}%% %% c\n\n  title T\n",

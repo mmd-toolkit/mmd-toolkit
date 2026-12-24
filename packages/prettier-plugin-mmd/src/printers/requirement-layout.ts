@@ -22,6 +22,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import { isDirectionBroughtToTheColon } from "./requirement-kept-lines.ts"
+import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import {
   alignBlockOpeningLine,
   collectAtoms,
@@ -302,12 +303,13 @@ export function layoutRequirementStatement(
     return keptAsWritten(start, end)
   }
   // The text of a statement that is brought to its `:` makes a direction line
-  // when the statement does not start its line, where it is read as a title
-  // at the first column (see `isDirectionBroughtToTheColon`): the statement
-  // stays as written then.
+  // when it is read after an indentation (see `isDirectionBroughtToTheColon`).
+  // A statement that follows another on its line stays as written where it
+  // cannot take a line of its own at the first column.
   if (
     isDirectionBroughtToTheColon(source, statement) &&
-    !isFirstOnItsLine(source, start)
+    !isFirstOnItsLine(source, start) &&
+    sharesLinesWithSemicolonOrPercents(source, statement)
   ) {
     return keptAsWritten(start, end)
   }

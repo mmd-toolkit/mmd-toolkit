@@ -18,8 +18,10 @@ cynefin-beta は第 1 列に置きます。
 mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読み、
 その文書の例はコロンなしを 3 回使い、コロンありは使わないためです。
 （[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)を参照）。
-語との間に隠れた形か大域的なディレクティブがあるときと、`;`、
-隠れた YAML ブロックの `---`、閉じていないディレクティブが接するときは、
+語との間に閉じたディレクティブがあっても、コロンを除きます。
+そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
+`cynefin-beta%%{x}%%:` は `cynefin-beta %%{x}%%` と印字します。
+`;`、隠れた YAML ブロックの `---`、閉じていないディレクティブが接するときは、
 コロンを保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後では、
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
@@ -27,9 +29,19 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 `cynefin-beta:%%{x y`、改行、`complex "A"` は書かれたまま残します。
 
 [fixture: cynefin/header/colon-removed]
+[fixture: cynefin/header/colon-after-directive-removed]
 [fixture: cynefin/header/colon-semicolon-kept]
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: cynefin/header/colon-directive-before-hidden-yaml-kept]
+
+行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+
+[fixture: cynefin/header/colon-between-touching-directives-dropped]
+[fixture: cynefin/header/colon-before-comment-dropped]
 
 普通の最初の文は次の行へ移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -295,6 +307,8 @@ cynefin-beta
 矢印は分割せず、部品の間を折り返しません。
 名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+隠れた形の後に続く空白とタブは、
+`chaotic --> %%{!x}%% confusion` のように空白 1 つにします。
 隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
 対象にするどの版も、`chaotic --> %%{!x}%%confusion` のように、
 矢印の後のドメインに隠れた形が接する形を拒否し、
@@ -304,6 +318,7 @@ cynefin-beta
 を参照してください。
 
 [fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare]
 [fixture: arrow-spacing/directive-beside-arrow]
@@ -549,6 +564,10 @@ mermaid.js は題の行にある文のようなテキストも題として読む
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/gram-title-inline-domain]
 
@@ -621,6 +640,10 @@ mermaid.js は `accDescr: {A}` を説明 `{A}` と読み、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: cynefin/common-colon-block-priority]
 
@@ -702,9 +725,15 @@ Prettier が関数本体の文を印字する形です。
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -1019,8 +1048,11 @@ cynefin-beta
 ### Retained prefix
 
 `textBeforeHeader` があれば共有の `keepsPrefix` で、
-見出しキーワードを含む前置部分全体を保ちます。
-先頭 LF、通過した注釈類、再走査で読むディレクティブ、
+見出しキーワードを含む前置部分を保ちます。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
+`---` の行の前の先頭 LF、通過した注釈類、再走査で読むディレクティブ、
 実際の YAML と保持された YAML の順を保ちます。
 ディレクティブの内部は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により書かれたままです。

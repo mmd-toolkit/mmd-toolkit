@@ -242,6 +242,9 @@ no-break space, and `%%{x}%% %% c`. Where only directives follow the text of a
 title, they are printed with one space before each that has spaces or tabs
 before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: pie/title-quotes]
 
@@ -362,6 +365,9 @@ directives follow the text of the value, they are printed with one space before
 each that has spaces or tabs before it, and the spaces and tabs after the last
 one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped] [fixture:
 accessibility-lines/acc-title-percent-gap-kept] [fixture:
@@ -526,14 +532,18 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-With a space in place of a no-break space at the end of a line that is not the
-last, some of the versions that count give the figure another description of the
-diagram, so the character stays (see
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. With a space in place of a
+no-break space at the end of a line that is not the last, some of the versions
+that count give the figure another description of the diagram, so the character
+stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -789,9 +799,8 @@ keep their complete swallowed source and joined continuation columns, because
 re-indenting a continuation adds spaces to the joined label. The whitespace at
 the start of the text of a comment and the runs of whitespace inside it stay as
 written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
-as written, as Prettier prints `//    spaced   text` as written. A protected
-preheader prefix overrides ordinary alignment. The first column reads better
-than the written indentation, for the reasons that
+as written, as Prettier prints `//    spaced   text` as written. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -900,9 +909,9 @@ ASCII blank runs to one and remove ordinary document/body edge blanks. Prettier
 keeps at most one ordinary blank line between statements and none at the
 document or body edges, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that grouping
-for ordinary blank lines. Values, directives, ignored interiors, common-region
-joins and complete retained prefixes keep authored blanks: removing the leading
-blank before retained YAML changes the drawing in every version that counts (see
+for ordinary blank lines. Values, directives, ignored interiors and
+common-region joins keep authored blanks. Removing the leading blank before
+retained YAML changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After a hidden form consumes LF, keep one spare LF only when a following
 statement needs it: removing that LF before the following statement is rejected
@@ -1137,7 +1146,9 @@ malformed, indented, HTML-hazard and delimiter-producing bodies as written. YAML
 uses at least one indentation character at tabWidth zero. Preserving hidden
 preheader text is shared by diagram types whose specified lexical rules retain
 these hidden forms before the header; pie is the first printer to apply it. Keep
-the entire prefix, including leading LF, comment columns, second-scan forms,
+the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, second-scan forms,
 bare-line trivia and fence order: removing or moving that prefix can promote
 ignored YAML into effective frontmatter. Never send PieIgnoredText to the YAML
 formatter. Check written source separately from embedded effects.

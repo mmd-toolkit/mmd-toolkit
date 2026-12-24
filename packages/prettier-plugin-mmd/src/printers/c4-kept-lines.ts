@@ -16,9 +16,8 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isCommentLine,
-  isSpaceOrTab,
-  isStructural,
   isWhitespace,
+  isStructural,
 } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
@@ -119,13 +118,13 @@ export function findC4KeptLines(source: Source): KeptLines {
   return kept
 }
 
-/** Whether nothing but spaces, tabs, and directives follows on the line. */
+/** Whether nothing but whitespace and directives follows on the line. */
 function onlyTriviaFollows(source: Source, offset: number): boolean {
   let position = offset
   while (position < source.text.length && source.text[position] !== "\n") {
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     if (directive !== undefined) position = directive[1]
-    else if (isSpaceOrTab(source.text[position])) position++
+    else if (isWhitespace(source.text[position])) position++
     else return false
   }
   return true

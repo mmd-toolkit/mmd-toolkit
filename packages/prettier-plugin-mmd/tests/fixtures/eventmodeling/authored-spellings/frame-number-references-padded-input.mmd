@@ -1,0 +1,13 @@
+eventmodeling
+timeframe 1 event Alpha
+resetframe 002 command Beta ->> 1
+note 1 {
+  Submit
+}
+gwt 002
+  given
+    event Alpha
+  when
+    command Beta
+  then
+    readmodel Gamma
