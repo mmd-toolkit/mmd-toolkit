@@ -31607,6 +31607,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn-beta\n  title \u2028 %%{x}%%%% c\nset A\n  set B\n",
   ],
   [
+    "venn: ps-title-directive-comment-kept",
+    "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\nset B\n",
+    "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n  set B\n",
+  ],
+  [
     "venn: ls-header-comment",
     "venn-beta %% style:#x;y\u2028set Hidden\nset A",
     "venn-beta %% style:#x;y\u2028set Hidden\n  set A\n",
@@ -41890,6 +41895,11 @@ describe("style semicolons", () => {
       "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
     ],
     [
+      "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
+      "block-beta\nA\nB\nstyle A fill:#f00;\u2028;\nstyle B fill:#f00;\u2029;\n",
+      "block-beta\n  A\n  B\n  style A fill:#f00;\u2028;\n  style B fill:#f00;\u2029;\n",
+    ],
+    [
       "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
       "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
       "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
@@ -48834,6 +48844,11 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "Venn title: two U+2028 before a directive and a touching comment, then a set",
       "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\n",
       "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
+    ],
+    [
+      "Venn title: two U+2029 before a directive and a touching comment, then a set",
+      "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
