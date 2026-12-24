@@ -425,6 +425,12 @@ export interface StyleListUse {
    */
   readonly trimsEnd?: boolean
   /**
+   * Whether the spaces and tabs before the first style are left out: set where
+   * they are text of that style and the figure is drawn the same without them.
+   * `keepsSpaceBeforeFill` and `isLinkStyle` hold for them too.
+   */
+  readonly trimsStart?: boolean
+  /**
    * mermaid.js puts the styles of the statement in the style sheet of the
    * figure, where a style whose first `:` ends the selector of a rule is a
    * rule, and the text before the `{` is its selector: the `classDef` of a
@@ -591,7 +597,9 @@ function keepsLabelStyleGap(
  *
  * Where `collapsesWordGaps` is set, a run of spaces and tabs between the words
  * of a style is printed as one space, whether the style has a `:` or not
- * (`addWordGapEdits`). Where `trimsEnd` is set, the whitespace after the last
+ * (`addWordGapEdits`). Where `trimsStart` is set, the spaces and tabs before
+ * the first style are left out, except where mermaid.js reads them
+ * (`readsSpaceBefore`). Where `trimsEnd` is set, the whitespace after the last
  * style is left out.
  *
  * Where `escapesComma` is set, a `,` after a backslash is part of a style, and
@@ -621,6 +629,7 @@ export function normalizeStyleList(
     collapsesWordGaps = false,
     joinsFormFeeds = false,
     keepsParenthesisPadding = false,
+    trimsStart = false,
     trimsEnd = false,
     readsRules = false,
     keepsStringGaps = false,
@@ -705,6 +714,13 @@ export function normalizeStyleList(
         )
       }
     }
+    if (
+      trimsStart &&
+      previousEnd === -1 &&
+      !readsSpaceBefore(source, core[0], { keepsSpaceBeforeFill, isLinkStyle })
+    ) {
+      edits.push({ range: [start, core[0]], replacement: "" })
+    }
     if (trimsEnd && comma === to && core[1] < comma) {
       // A directive right after the whitespace keeps whether whitespace stands
       // before it, a run becoming one space, as at the end of any line.
@@ -726,8 +742,10 @@ export function normalizeStyleList(
       } else {
         const touchesWord =
           core[0] === start &&
-          ((keepsSpaceBeforeFill && source.text.startsWith("fill", core[0])) ||
-            (isLinkStyle && source.text.startsWith("stroke:", core[0])) ||
+          (readsSpaceBefore(source, core[0], {
+            keepsSpaceBeforeFill,
+            isLinkStyle,
+          }) ||
             labelStyleNames.some((name) =>
               source.text.startsWith(`${name}:`, core[0]),
             ))
@@ -752,6 +770,27 @@ export function normalizeStyleList(
           : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
       ),
     ),
+  )
+}
+
+/**
+ * Whether mermaid.js draws another figure with whitespace before the style that
+ * starts at `offset` than without it: before a `fill` where
+ * `keepsSpaceBeforeFill` is set, and before a `stroke:` of a link style
+ * (docs/flowchart.md, Whitespace between tokens; docs/agentflow.md, Single
+ * space gaps).
+ */
+export function readsSpaceBefore(
+  source: Source,
+  offset: number,
+  {
+    keepsSpaceBeforeFill,
+    isLinkStyle,
+  }: { keepsSpaceBeforeFill: boolean; isLinkStyle: boolean },
+): boolean {
+  return (
+    (keepsSpaceBeforeFill && source.text.startsWith("fill", offset)) ||
+    (isLinkStyle && source.text.startsWith("stroke:", offset))
   )
 }
 
@@ -856,6 +895,12 @@ export function trimmedTextEnd(
  * character of the text, as it is in the lines of the diagram types of
  * `common-layout.ts`, so it does not stop the text; a `;` after it does.
  *
+ * `allowsSeparatorBeforeDirectives` tells that a U+2028 or U+2029 among the
+ * whitespace right before the first directive does not stop the text either, as
+ * in the lines of the diagram types of `common-layout.ts`: mermaid.js reads
+ * them up to a line feed or a carriage return, and trims the text. One inside
+ * the text still does.
+ *
  * What stands inside a directive is no character of the text: mermaid.js removes
  * the directive whole before it reads the text, so a directive that holds a line
  * break, a `;`, a U+2028, or a U+2029 ends the text as any other does.
@@ -870,6 +915,7 @@ export function endsWithDirectives(
   isBlank: (character: string) => boolean = isSpaceOrTab,
   allowsSemicolonInText = false,
   openSeparator: "ends" | "removed" = "ends",
+  allowsSeparatorBeforeDirectives = false,
 ): boolean {
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
@@ -894,8 +940,11 @@ export function endsWithDirectives(
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
     blanksStart--
+  let textEnd = blanksStart
+  if (allowsSeparatorBeforeDirectives)
+    while (textEnd > from && isWhitespace(source.text[textEnd - 1])) textEnd--
   if (
-    [...source.text.slice(from, blanksStart)].some(isLineSeparator) ||
+    [...source.text.slice(from, textEnd)].some(isLineSeparator) ||
     (openSeparator === "ends" &&
       trivia.some(
         (item) =>

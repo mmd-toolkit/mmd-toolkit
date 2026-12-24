@@ -310,7 +310,14 @@ export function printAtoms(
         ? undefined
         : indentation.statement + atom.statementPadding
     if (previous !== undefined) {
-      if (layout.writtenGapsBefore?.has(atom.start) === true) {
+      const textGap =
+        layout.textGapsBefore?.has(atom.start) === true
+          ? printTextGap(source, previous.end, atom.start)
+          : null
+      if (
+        textGap === null &&
+        layout.writtenGapsBefore?.has(atom.start) === true
+      ) {
         // An explicitly aligned atom after a hidden form keeps the consumed
         // LF and closer padding, while its new line uses the statement depth
         // (docs/cynefin.md, Hidden forms). Other hidden gaps remain exact.
@@ -332,10 +339,6 @@ export function printAtoms(
         previous = atom
         continue
       }
-      const textGap =
-        layout.textGapsBefore?.has(atom.start) === true
-          ? printTextGap(source, previous.end, atom.start)
-          : null
       if (textGap !== null) {
         current.push(
           textGap,
