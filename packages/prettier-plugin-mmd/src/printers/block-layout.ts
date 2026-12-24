@@ -40,6 +40,7 @@ import {
   endOfJoinedStyle,
   findEndOfStylesBefore,
   normalizeStyleList,
+  printsEveryColonSpaced,
   printStylesTail,
 } from "./statement-rules.ts"
 import {
@@ -280,7 +281,11 @@ export function layoutBlockStatement(
       blockValueNodeTypes,
     )
   }
-  const keptBreaks = findKeptBreaks(source, start, end)
+  const printsColonsSpaced =
+    (statement.type === "BlockClassDefStatement" ||
+      statement.type === "BlockStyleStatement") &&
+    printsEveryColonSpaced(source, start, end, statement.styles)
+  const keptBreaks = findKeptBreaks(source, start, end, printsColonsSpaced)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
@@ -330,6 +335,7 @@ export function layoutBlockStatement(
     rules,
     outdented: new Set(),
     lineBreaks: "joined",
+    printsColonsSpaced,
   }
 }
 

@@ -3559,7 +3559,7 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/acc-descr-brace-joined]
 [fixture: multi-line-statements/attribute-over-lines-joined]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
-[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-joined]
 [fixture: multi-line-statements/accessibility-text-joined]
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
@@ -3592,6 +3592,14 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
+`classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
+印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
+行の規則はその行のどの `;` も無視しないので、
+書かれた行で `;` が 1 つも無視されなければ行をつなぎ、図は同じです。
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+[fixture: multi-line-statements/colon-in-value-kept]
+
 改行が残る文は、2 つのスタイルの間のコンマの後ろにある空白、タブ、
 ノーブレークスペース、U+3000 の連なりと、コンマの前にある空白とタブの連なりを、
 最初の行でも、その後の行でも、空白 1 つに印字します。
@@ -3628,7 +3636,7 @@ U+00A0、U+2028、U+2029 が、
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/classdef-styles-after-directive]
 [fixture: multi-line-statements/style-styles-after-directive]
-[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]

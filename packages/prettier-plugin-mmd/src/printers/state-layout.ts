@@ -67,6 +67,7 @@ import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
   styleUnitsCanCompact,
@@ -419,7 +420,10 @@ function layoutStateStatementUnits(
       : withoutDroppedSemicolon(styled, dropped)
   const printed = printedStyled ?? statement
   const readEnd = dropped?.stylesEnd ?? end
-  const keptBreaks = findKeptBreaks(source, start, readEnd)
+  const printsColonsSpaced =
+    printedStyled !== undefined &&
+    printsEveryColonSpaced(source, start, readEnd, printedStyled.styles)
+  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   if (
     holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
@@ -509,6 +513,7 @@ function layoutStateStatementUnits(
     ),
     outdented: new Set(),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    printsColonsSpaced,
   }
 }
 

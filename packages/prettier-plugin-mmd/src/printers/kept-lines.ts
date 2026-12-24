@@ -2586,6 +2586,7 @@ export function findKeptBreaks(
   source: Source,
   start: number,
   end: number,
+  printsColonsSpaced = false,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
   if (!spansLines(source, start, end)) return kept
@@ -2597,10 +2598,16 @@ export function findKeptBreaks(
     if (isNextToTrivia(source, at, start, end)) kept.add(at)
   }
   const lines = readStatementLines(source, start, end)
+  // The line rule reads the printed line: with a space after every `:`, it
+  // ignores no `;` of the joined line, so lines that hold none it ignores now
+  // can be joined.
+  const ignoresNoneWhenJoined =
+    printsColonsSpaced &&
+    lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0)
   const joints = ["", " "]
   let merged = joints.map(() => lines[0].segments)
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
-  for (const line of lines.slice(1)) {
+  for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
     const before = merged

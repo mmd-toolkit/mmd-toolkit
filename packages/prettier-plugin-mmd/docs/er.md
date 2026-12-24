@@ -3607,7 +3607,7 @@ value, or before the colon of a key, as before the `:` of `accTitle`; there,
 multi-line-statements/acc-descr-brace-joined] [fixture:
 multi-line-statements/attribute-over-lines-joined] [fixture:
 multi-line-statements/breaks-decided-one-by-one] [fixture:
-multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
+multi-line-statements/line-rule-first-hash-after-colon-joined] [fixture:
 multi-line-statements/accessibility-text-joined] [fixture:
 multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
@@ -3636,19 +3636,28 @@ unless a kind of exception covers the change. A joining region keeps the line
 that it joins as written (see below). A line break stays where joining it, with
 one space or with nothing, could change which `;` the line rule ignores, and
 where a `;` ends the last line; any other line break is joined as usual, also in
-a statement that holds a `;`. A statement that keeps a line break prints a run
-of spaces, tabs, no-break spaces, and U+3000 after a comma between two styles,
-and a run of spaces and tabs before it, as one space, on the first line and on
-the lines after it. A vertical tab, a form feed, and every other wide space
-(U+1680, U+2000 to U+200A, U+202F, U+205F, and U+FEFF) after a comma are printed
-as one space too, and so are a vertical tab and a form feed before it. A
-statement that holds a `;` keeps a run at the end of a line, a run around the
-colon of a style, a run inside the text of a style, and a wide space (a no-break
-space, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000, or U+FEFF) or a U+2028
-before a comma as written, with its color. The run at the end of the line of
-`classDef` and of `style` stays before a comment line, since some of the
-versions that count reject `classDef c` and `style` followed directly by a line
-break, and the others read neither text (see
+a statement that holds a `;`. Where every `:` of a `classDef` or a `style`
+statement is the `:` of one of its styles, the joined line is read as it is
+printed, with a space after each of those `:`. The line rule ignores no `;` of
+it, so lines of which the rule ignores none as written are joined, and the
+figure is the same.
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
+multi-line-statements/colon-in-value-kept]
+
+A statement that keeps a line break prints a run of spaces, tabs, no-break
+spaces, and U+3000 after a comma between two styles, and a run of spaces and
+tabs before it, as one space, on the first line and on the lines after it. A
+vertical tab, a form feed, and every other wide space (U+1680, U+2000 to U+200A,
+U+202F, U+205F, and U+FEFF) after a comma are printed as one space too, and so
+are a vertical tab and a form feed before it. A statement that holds a `;` keeps
+a run at the end of a line, a run around the colon of a style, a run inside the
+text of a style, and a wide space (a no-break space, U+1680, U+2000 to U+200A,
+U+202F, U+205F, U+3000, or U+FEFF) or a U+2028 before a comma as written, with
+its color. The run at the end of the line of `classDef` and of `style` stays
+before a comment line, since some of the versions that count reject `classDef c`
+and `style` followed directly by a line break, and the others read neither text
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its colors are printed as under [Colors](#colors) where a comma follows the
 color, also after whitespace and a line break, and for the last color of the
@@ -3670,7 +3679,7 @@ U+2028, or a U+2029 separates from the `;` that ends the text of the style
 multi-line-statements/acctitle-text-runs-kept] [fixture:
 multi-line-statements/classdef-styles-after-directive] [fixture:
 multi-line-statements/style-styles-after-directive] [fixture:
-multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:

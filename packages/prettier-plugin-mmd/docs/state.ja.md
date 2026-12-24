@@ -2811,8 +2811,16 @@ stateDiagram-v2
 [corpus fixture: state/db-style-semicolons]
 [corpus fixture: state/db-classdef-semicolons]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
-[fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
-[fixture: multi-line-statements/semicolon-kept]
+[fixture: multi-line-statements/line-rule-first-hash-after-colon-joined]
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+
+`classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
+印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
+行の規則はその行のどの `;` も無視しないので、
+書かれた行で `;` が 1 つも無視されなければ行をつなぎ、図は同じです。
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+[fixture: multi-line-statements/colon-in-value-kept]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -2824,13 +2832,14 @@ mermaid.js の行の規則は、
 `classDef`、改行、`c fill:#f00;` では、
 規則は 2 行目に当たらないので `#f00;` はエンティティですが、
 `classDef c fill:#f00;` と 1 行に書くと規則が当たり、`;` が無視されます。
-行を結ぶと、スタイルが変わるからです。
+つないだ行は `classDef c fill: #f00;` と印字し、この形には規則が当たらないので、
+行をつないでもスタイルは変わりません。
 1 行に書かれた無視される終端は、
 [スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)
 に従って削除します。
 
 入力
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -2839,12 +2848,11 @@ stateDiagram-v2
 ```
 
 出力
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### 行区切り文字

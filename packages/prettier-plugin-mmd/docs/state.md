@@ -2593,8 +2593,16 @@ other line break is joined as usual, also in a statement that holds a `;`.
 [corpus fixture: state/db-style-semicolons] [corpus fixture:
 state/db-classdef-semicolons] [fixture:
 multi-line-statements/breaks-decided-one-by-one] [fixture:
-multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
-multi-line-statements/semicolon-kept]
+multi-line-statements/line-rule-first-hash-after-colon-joined] [fixture:
+multi-line-statements/semicolon-spaced-colon-joined]
+
+Where every `:` of a `classDef` or a `style` statement is the `:` of one of its
+styles, the joined line is read as it is printed, with a space after each of
+those `:`. The line rule ignores no `;` of it, so lines of which the rule
+ignores none as written are joined, and the figure is the same.
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
+multi-line-statements/colon-in-value-kept]
 
 A `;` alone does not prevent joining.
 
@@ -2604,12 +2612,14 @@ The line rule of mermaid.js (the specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines))
 reads the text of one line: in `classDef`, a line break, and `c fill:#f00;` it
 does not match the second line, so `#f00;` is an entity, while on one line, as
-`classDef c fill:#f00;`, it matches and ignores the `;`. Joining the lines would
-change the style. On a single line the ignored terminator is dropped under
+`classDef c fill:#f00;`, it matches and ignores the `;`. The joined line is
+printed `classDef c fill: #f00;`, which the rule does not match, so the lines
+are joined and the style stays. On a single line the ignored terminator is
+dropped under
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
 
 Input
-([multi-line-statements/semicolon-kept-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-input.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-input.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -2618,12 +2628,11 @@ stateDiagram-v2
 ```
 
 Output
-([multi-line-statements/semicolon-kept-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-kept-output.mmd)):
+([multi-line-statements/semicolon-spaced-colon-joined-output.mmd](../tests/fixtures/state/multi-line-statements/semicolon-spaced-colon-joined-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  classDef
-    c fill:#f00;
+  classDef c fill: #f00;
 ```
 
 ### Line separators

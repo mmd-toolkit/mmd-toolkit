@@ -26,6 +26,7 @@ import {
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
+  spansLines,
 } from "./kept-lines.ts"
 import {
   collectAtoms,
@@ -54,6 +55,7 @@ import {
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
+  printsEveryColonSpaced,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -502,7 +504,14 @@ export function layoutErStatement(
       ? -1
       : findDroppedSeparator(source, last, statement.range[1])
   const readEnd = separator < 0 ? end : separator
-  const keptBreaks = findKeptBreaks(source, start, readEnd)
+  const styles = withoutDroppedSeparator(source, written, statement.range[1])
+  const printsColonsSpaced = printsEveryColonSpaced(
+    source,
+    start,
+    readEnd,
+    styles,
+  )
+  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, readEnd)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, readEnd)) {
     return keptAsWritten(start, end)
@@ -522,13 +531,14 @@ export function layoutErStatement(
   // printing them changes whether joining its lines is safe, so a second pass
   // would join them. Without a `;`, the line rule ignores nothing, and the
   // line breaks beside comments and directives are kept either way.
-  const styles = withoutDroppedSeparator(source, written, statement.range[1])
   const printsStyles =
     styles.length > 0 &&
     (!keepsLineBreaks || !source.text.slice(start, end).includes(";")) &&
-    // A comment or a directive before the first style leaves the styles as
-    // they are read.
-    styleUnitsCanCompact(source, styles[0].range[0], end, styles)
+    // Lines that are joined because the printed colons are spaced need them
+    // spaced; a comment or a directive before the first style leaves the
+    // styles as they are read.
+    ((printsColonsSpaced && spansLines(source, start, readEnd)) ||
+      styleUnitsCanCompact(source, styles[0].range[0], end, styles))
   if (printsStyles)
     for (const [index, style] of styles.entries())
       kept.push({
@@ -553,6 +563,7 @@ export function layoutErStatement(
     rules,
     outdented: new Set(),
     lineBreaks: "joined",
+    printsColonsSpaced,
     writtenGapsBefore:
       statement.type === "ErClassStatement"
         ? ignoredKeywordGaps(source, atoms)
