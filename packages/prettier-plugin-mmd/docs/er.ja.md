@@ -256,8 +256,8 @@ mermaid.js が拒否します。
 
 `;` を含み、ほかに書かれたまま残る理由がない行は整形します。
 空の description ブロックがある subgraph の見出しの行も、
-テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行も、
-同じです。
+テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
+その行かテキストの行に `;` か `%%` があるものも、同じです。
 そのような行の文は、行に一緒に残ります。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
@@ -271,7 +271,6 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace]
 [fixture: attribute-blocks/block-on-one-line-space-before-the-closing-brace]
 [fixture: attribute-blocks/subgraph-header-line-spaces-after-brace]
-[fixture: attribute-blocks/accessibility-line-spaces-after-brace]
 [fixture: attribute-blocks/written-line-number-name]
 [fixture: attribute-blocks/written-line-tilde-line]
 [fixture: attribute-blocks/written-line-unclosed-directive]
@@ -1488,6 +1487,11 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/symbols-on-the-other-side]
 [corpus fixture: er/lex-many-space-before-parenthesis]
 
+`u` のある関係でも、ほかの単位は、ほかの関係と同じく記号で印字します。
+`A many(0)--u-B : x` は `A }o--u-B : x` になります。
+
+[fixture: relationship-spacing/md-parent-other-units]
+
 単位の間にディレクティブがある関係は、書かれた語を保ちます。
 
 [fixture: relationship-spacing/directive-between-word-units-kept]
@@ -1513,6 +1517,20 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 
 [fixture: relationship-spacing/number-name-before-unit-kept]
 [corpus fixture: er/lex-one-space-letter]
+
+大文字小文字を問わず、`only one`、`zero or one`、`one or many`、
+`zero or many` と書いたカーディナリティが数に接するときは、書いたまま残し、
+数も接したままにします。
+`2only one--only one B : x` は `2only one --|| B : x` と印字します。
+対象にする版の一部は、数と最初の語を 1 つの名前、
+ここでは実体 `2only` と読みます。
+そのため、数の後に空白や記号を置くと実体を違って描き、
+数 `1` の後の記号は拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: relationship-spacing/number-touching-word-cardinality-kept]
 
 実体 `only` は、`one` で始まるカーディナリティの前でも実体のままです。
 間を空白 1 つにした `only one to one B` は、mermaid.js が拒否します。
@@ -2487,6 +2505,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-in-subgraph]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture: accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-directive-takes-the-space-before-value]
@@ -2504,18 +2523,31 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [corpus fixture: er/lex-direction-value-next-line]
 
 別の文の後ろにある `accTitle:` か `accDescr:` の文は、
-次の行のテキストが `direction` と値であるとき、そのテキストを次の行に残し、
-行の字下げも書かれたまま残します。
+ほかの文と同じく行に単独で置き、
+テキストを `:` に寄せると `direction` を持つものは、
+上のとおり 1 列目から始めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ブロックの文は行に単独で置きます。
+Prettier もブロックの文をそう印字します。
+
+[fixture: accessibility-statements/direction-text-statement-on-its-own-line]
+[fixture: accessibility-statements/direction-text-after-block-on-its-line]
+
+その文が始まる行かテキストの行に `;` か `%%` があるときは、
+テキストを次の行に残し、行の字下げも書かれたまま残します。
 行の中の空白は、ふつうに整えます（`A    accTitle:` は `A accTitle:` です）。
+`;` は行全体と一緒に読まれます。
+ディレクティブは文の行に印字され、mermaid.js はそれを取り除いて、
+後ろに続く文を字下げの後の文として読みます。
 その文の前に同じ行でディレクティブがあるときは、1 回だけ印字します。
 閉じていないディレクティブ（次の行を取ります）も、
 同じ行にある閉じたディレクティブも同じです。
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
-[fixture: accessibility-statements/direction-text-line-keeps-its-indentation]
 
 入力
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):

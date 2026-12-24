@@ -654,7 +654,7 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/title-ends-runs-collapsed]
 [fixture: quotes/title-with-line-break-runs-kept]
 [fixture: quotes/title-with-directive-runs-kept]
-[fixture: quotes/title-with-tag-runs-kept]
+[fixture: quotes/title-with-tag-runs-collapsed]
 [fixture: quotes/title-with-white-space-runs-kept]
 [fixture: quotes/title-with-directive-at-ends-runs-kept]
 [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
