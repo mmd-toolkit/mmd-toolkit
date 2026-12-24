@@ -2520,6 +2520,18 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
+印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
+前に空白 1 つを置いて印字します。
+ただし、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+が挙げる所は除きます。
+`A->>B: m%%{x}%%` は `A ->> B: m %%{x}%%` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+Prettier は、行の中で何かの後ろに続くブロックコメントの前に、
+空白を 1 つ置くからです（`x = 1;/* c */` は `x = 1; /* c */` と印字されます）。
+
+[fixture: directives/line-end-touching-spaced]
+
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
@@ -2605,7 +2617,7 @@ sequenceDiagram
 [フロントマターの YAML](./flowchart.ja.md#フロントマターの-yaml)を参照）。
 
 [fixture: frontmatter-yaml/formatted] [fixture: frontmatter-yaml/malformed-kept]
-[fixture: frontmatter-yaml/indented-delimiters-kept]
+[fixture: frontmatter-yaml/indented-delimiters]
 [fixture: frontmatter-yaml/delimiter-line-kept]
 [fixture: frontmatter-yaml/closing-delimiter-whitespace]
 [fixture: frontmatter-yaml/html-tag-kept]

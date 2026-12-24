@@ -78,11 +78,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       "```mermaid\nwardley-beta component HostHidden[0.3,0.6]%%{!tail}%%\n\nsize[7,8]\n```\n",
     output:
-      "```mermaid\nwardley-beta component HostHidden [0.3, 0.6]%%{!tail}%%\n\n  size [7, 8]\n```\n",
+      "```mermaid\nwardley-beta component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n```\n",
     payloadInput:
       "wardley-beta component HostHidden[0.3,0.6]%%{!tail}%%\n\nsize[7,8]",
     payloadOutput:
-      "wardley-beta component HostHidden [0.3, 0.6]%%{!tail}%%\n\n  size [7, 8]\n",
+      "wardley-beta component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n",
     options: {},
   },
   {
@@ -120,9 +120,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "wardley Markdown: final-hidden-padding",
     input: "```mermaid\nwardley-beta\nsize[7,8]%%{!host}%% \n```\n",
-    output: "```mermaid\nwardley-beta\n  size [7, 8]%%{!host}%%\n```\n",
+    output: "```mermaid\nwardley-beta\n  size [7, 8] %%{!host}%%\n```\n",
     payloadInput: "wardley-beta\nsize[7,8]%%{!host}%% ",
-    payloadOutput: "wardley-beta\n  size [7, 8]%%{!host}%%\n",
+    payloadOutput: "wardley-beta\n  size [7, 8] %%{!host}%%\n",
     options: {},
     hostTrims: true,
   },

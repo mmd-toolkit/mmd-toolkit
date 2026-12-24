@@ -20,6 +20,7 @@ import { spansLinesThatCannotJoin } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
+import { takesSpaceAfterRewrittenText } from "./gap.ts"
 import { collapseRuns, staysAsWritten } from "./text-runs.ts"
 
 /**
@@ -380,11 +381,15 @@ export function printAccessibilityLine(
   }
   // Whitespace before a directive that follows the text is kept as one space,
   // or none where the source has none.
+  // The first one takes the space also where it touches the text, in a diagram
+  // type that prints one there at the end of a line.
   const trailingDirectives = block.afterText
     .map(
-      (token) =>
-        (isWhitespace(source.text[token.range[0] - 1]) ? " " : "") +
-        textOf(source, token),
+      (token, index) =>
+        (isWhitespace(source.text[token.range[0] - 1]) ||
+        (index === 0 && takesSpaceAfterRewrittenText(source, token))
+          ? " "
+          : "") + textOf(source, token),
     )
     .join("")
   return `${printedToken(source, block.keyword)}: ${

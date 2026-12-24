@@ -986,6 +986,17 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 固定している mermaid.js の版を上げるときは、
 各場合の両方のテキストを描き直してから、例外を残します。
 
+data ブロックの閉じる `}` に接するディレクティブは、
+値の `}` の後ろに改行を残します。
+ディレクティブの前に空白を 1 つ置くと、値にその改行は残りません。
+この空白を置く規則は、次の節にあります。
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+レンダラーは本文を `}` より先まで読まず、
+対象にするどの版も両方の形を同じに描きます。
+この違いも、同じ関数が戻します。
+
+[fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
+
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 
 入力（エスケープ表記）:
@@ -1815,12 +1826,14 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 共有ディレクティブ配置を使います。
 同じ印字行のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-文・節・項目を行に分ける場合、間のディレクティブは次の単位へ付け、
-右の接し方を保ちます。
-書かれたディレクティブが前の名前に接している場合は、接したまま残すと、
-その名前の一部に見えるためです。
-ディレクティブが前の名前と空白で離れている場合と、`}` の後にある場合は、
-ディレクティブを次の単位へ付け、右側の接触・分離を保ちます。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`tf 01 evt Alpha %%{wrap}%% rf 02 cmd Beta` の `%%{wrap}%%` は、
+`tf 01 evt Alpha` と `rf 02 cmd Beta` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture:
 eventmodeling/global-directives/directive-follows-split-next-statement]
@@ -2179,7 +2192,7 @@ data D {
 ### Frontmatter yaml
 
 安全な本物の先頭フロントマターだけに共有 YAML 整形処理を使います。
-壊れた YAML、字下げした囲み、HTML 引用符の危険、
+壊れた YAML、HTML 引用符の危険、
 囲みを作る本文は既存保護条件により原文を保ちます。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
@@ -2205,7 +2218,7 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 
 [fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
-[fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
+[fixture: eventmodeling/frontmatter-yaml/indented-fences]
 
 入力（エスケープ表記）:
 `"---\ntitle: 'YamlTitle'\nconfig: {eventmodeling: {padding: 12}}\n---\neventmodeling tf 01 evt Alpha"`

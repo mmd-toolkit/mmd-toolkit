@@ -1248,7 +1248,7 @@ AGENTS.md の 4 にある決め方で決めた形である。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
 
 - どの図種でも、1 行に書いた 2 つの文の間のディレクティブと、
-  見出しとその後の文の間のディレクティブは、それだけの行に置く。
+  1 行に書いた見出しとその後の文の間のディレクティブは、それだけの行に置く。
   ER 図の `C %%{init: {}}%% D` は、`C`、`%%{init: {}}%%`、`D` の 3 行になる。
   mindmap、kanban、ishikawa では、
   最初のノードの前にあるディレクティブだけの行を mermaid.js が拒否するので、
@@ -1262,6 +1262,8 @@ AGENTS.md の 4 にある決め方で決めた形である。
   規則 1 は形を与えない。
   Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
   CSS では前の文の後に印字する。
+  整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
+  radar、railroad、Wardley の図ではこの形を印字します。
 - agentflow 図の `class` 文と、Gantt 図の `includes` と `excludes` の一覧では、
   空の項目をそのコンマごと落とす。
   `class ,A,,B, c` は `class A,B c` に、`includes ,a,` は `includes a` になる。
@@ -1431,7 +1433,8 @@ Db を変えても描くものを変えない整形は、例外とする。
 固定した mermaid.js を更新するときは、例外ごとに、描いて確かめ直す。
 種類は、次のとおりである。
 
-- eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更。
+- eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更と、
+  data ブロックの閉じる `}` の後ろの改行。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
 - eventmodeling の実体の種類の短い綴りと、2 桁のフレーム番号。
   [Authored spellings](./eventmodeling.ja.md#authored-spellings) が定める。

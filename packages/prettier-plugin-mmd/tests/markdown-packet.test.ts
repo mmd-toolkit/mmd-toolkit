@@ -81,10 +81,10 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\npacket\n0:"Boundary host"%%{!}%% \n1:"Following host"\n```\n',
     output:
-      '```mermaid\npacket\n  0: "Boundary host"%%{!}%% \n  1: "Following host"\n```\n',
+      '```mermaid\npacket\n  0: "Boundary host" %%{!}%% \n  1: "Following host"\n```\n',
     payloadInput: 'packet\n0:"Boundary host"%%{!}%% \n1:"Following host"',
     payloadOutput:
-      'packet\n  0: "Boundary host"%%{!}%% \n  1: "Following host"\n',
+      'packet\n  0: "Boundary host" %%{!}%% \n  1: "Following host"\n',
     options: {},
   },
   {
@@ -132,9 +132,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "packet Markdown: final-hidden-padding",
     input: '```mermaid\npacket\n0:"Last host"%%{!}%% \n```\n',
-    output: '```mermaid\npacket\n  0: "Last host"%%{!}%%\n```\n',
+    output: '```mermaid\npacket\n  0: "Last host" %%{!}%%\n```\n',
     payloadInput: 'packet\n0:"Last host"%%{!}%% ',
-    payloadOutput: 'packet\n  0: "Last host"%%{!}%%\n',
+    payloadOutput: 'packet\n  0: "Last host" %%{!}%%\n',
     options: {},
     hostTrims: true,
   },

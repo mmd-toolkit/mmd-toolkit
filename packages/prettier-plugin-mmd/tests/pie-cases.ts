@@ -24,7 +24,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/line-terminators-and-unicode/eol-crlf-hidden",
     input: 'pie\r\n"CRLF":%%{}%%\r\n2',
-    output: 'pie\n  "CRLF":%%{}%%\n2\n',
+    output: 'pie\n  "CRLF": %%{}%%\n2\n',
     options: {},
   },
   {
@@ -117,7 +117,7 @@ export const pieCases: readonly PieCase[] = [
     input:
       'pie\n---\nfirst\u2028second\u2029third\n---\n"Ignored unicode":%%{!x\u2028y\u2029z}%%\n5',
     output:
-      'pie\n  ---\nfirst\u2028second\u2029third\n---\n  "Ignored unicode":%%{!x\u2028y\u2029z}%%\n5\n',
+      'pie\n  ---\nfirst\u2028second\u2029third\n---\n  "Ignored unicode": %%{!x\u2028y\u2029z}%%\n5\n',
     options: {},
   },
   {

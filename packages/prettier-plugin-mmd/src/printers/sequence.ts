@@ -315,6 +315,7 @@ function sequenceBlockRules(
   options: ParserOptions<MermaidAst>,
 ): BlockRules<SequenceStatement> {
   return {
+    lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
     holdsStatements,

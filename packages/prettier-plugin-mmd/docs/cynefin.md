@@ -16,17 +16,30 @@ indented one. A colon right after the header word is removed: mermaid.js reads
 `cynefin-beta:` and `cynefin-beta` as the same header, and the examples in its
 documentation write the header without the colon 3 times against none (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). The
-colon stays where a hidden form or a global directive lies between it and the
-word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
-not closed touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+colon is removed too where a closed directive lies between it and the word, and
+the directive then ends the line, one space after the word:
+`cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
+a `;`, the `---` of a hidden YAML block, or a directive that is not closed
+touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
 unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
 stay as written.
 
 [fixture: cynefin/header/colon-removed] [fixture:
+cynefin/header/colon-after-directive-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 cynefin/header/colon-directive-before-hidden-yaml-kept]
+
+Where no statement follows on the line, a colon that is left out changes nothing
+around it: the directives and comments beside it are printed as on the line that
+never had the colon. So `cynefin-beta%%{x}%%:%% c` is printed
+`cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
+end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
+`cynefin-beta %%{x}%%%%{y}%%`.
+
+[fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
+cynefin/header/colon-before-comment-dropped]
 
 Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
@@ -820,7 +833,7 @@ Output
 
 ```mmd
 cynefin-beta
-  complex%%{!name-owner}%%
+  complex %%{!name-owner}%%
     "NameChild"
 ```
 
@@ -971,7 +984,7 @@ Output
 
 ```mmd
 cynefin-beta
-  complex --> clear%%{!spare}%%
+  complex --> clear %%{!spare}%%
 
   chaotic
     "Spare"
@@ -1027,12 +1040,17 @@ written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
 closing mark included, starts with `*`. Within a printed line, place a directive
-as under [Directives](./flowchart.md#directives). When formatting splits units
-that were on the same line, a directive in their gap moves with the following
-unit: its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone lines align with their body, including item depth
-between items. Ordinary standalone directives stand at the depth of their
-surrounding body, including the additional body level between domain items.
+as under [Directives](./flowchart.md#directives). A closed directive that stands
+on one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `cynefin-beta %%{wrap}%% clear`, `%%{wrap}%%` is printed on a line between
+`cynefin-beta` and `clear`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone lines align
+with their body, including item depth between items. Ordinary standalone
+directives stand at the depth of their surrounding body, including the
+additional body level between domain items.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. Multiline interiors and the content of
@@ -1369,10 +1387,10 @@ cynefin-beta
 ### Frontmatter yaml
 
 Use shared guarded YAML formatting only for safe real frontmatter, choosing the
-Db-equal YAML that Prettier prints. Keep malformed YAML, indented fences, HTML
-hazards and bodies whose formatting could create a fence under the shared
-guards. The `---` lines are printed without the spaces and tabs at their ends,
-as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+Db-equal YAML that Prettier prints. Keep malformed YAML, HTML hazards and bodies
+whose formatting could create a fence under the shared guards. The `---` lines
+are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. YAML
 nesting/block scalars use a positive minimum at tabWidth zero. Retained/native
 YAML remains source text; preserve the empty title reset to the frontmatter

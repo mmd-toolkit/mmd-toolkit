@@ -264,7 +264,7 @@ export const architectureCases: readonly ArchitectureCase[] = [
     input:
       "architecture-beta\n---\nA\u2028B\u2029C\n---\nservice hidden_unicode%%{!A\u2028B\u2029C}%% \nservice next_unicode\n",
     output:
-      "architecture-beta\n  ---\nA\u2028B\u2029C\n---\n  service hidden_unicode%%{!A\u2028B\u2029C}%% \n  service next_unicode\n",
+      "architecture-beta\n  ---\nA\u2028B\u2029C\n---\n  service hidden_unicode %%{!A\u2028B\u2029C}%% \n  service next_unicode\n",
     options: {},
   },
   {

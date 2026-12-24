@@ -55,6 +55,7 @@ export function layoutInfoHeader(
   const rules = new Map<number, GapRule>()
   if (diagram.showInfo) rules.set(atoms.at(-1)!.start, "space")
   return protectHiddenGaps(
+    source,
     {
       atoms,
       rules,
@@ -120,6 +121,7 @@ export function layoutInfoStatement(
           (value): value is InfoIgnoredText => value.type === "InfoIgnoredText",
         )
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),

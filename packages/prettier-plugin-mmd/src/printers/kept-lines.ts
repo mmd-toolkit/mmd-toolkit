@@ -5,6 +5,7 @@ import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRangeStartingAt,
   findFirstIndex,
   findTriviaAt,
   findTokenEndingBefore,
@@ -1557,11 +1558,15 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
   /**
    * Adds the `;` unit that ends a statement, when the statement has a style
    * and no directive stands right before the `;`, with at most whitespace
-   * between: it is printed with the style as written, with the `;`.
+   * between: it is printed with the style as written, with the `;`. With
+   * `dropsAfterDirectives`, it is added also after directives that touch the
+   * style and each other (docs/er.md, Semicolons at the end of a style
+   * statement).
    */
   function addUnitTerminator(
     statement: Node,
     style: Node | null | undefined,
+    dropsAfterDirectives = false,
   ): void {
     const last = findTokenEndingBefore(source, statement.range[1])
     if (
@@ -1574,7 +1579,11 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
     let before = last.range[0]
     while (before > style.range[0] && isWhitespace(source.text[before - 1]))
       before--
-    if (findDirectiveEndingAt(source, before) === undefined)
+    if (
+      findDirectiveEndingAt(source, before) === undefined ||
+      (dropsAfterDirectives &&
+        directivesTouch(source, style.range[1], last.range[0]))
+    )
       terminators.add(last.range[0])
   }
 
@@ -1596,7 +1605,7 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
       node.type === "ErClassDefStatement" ||
       node.type === "ErStyleStatement"
     ) {
-      addUnitTerminator(node, node.styles.at(-1))
+      addUnitTerminator(node, node.styles.at(-1), true)
     } else if (
       // The `;` that ends a `style` of a state diagram stays: 10.9.8 reads it
       // as a state of its own (docs/compatibility.md, Forms kept for versions
@@ -1619,6 +1628,21 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
   const found = { ends, terminators }
   styleSemicolonsBySource.set(source, found)
   return found
+}
+
+/**
+ * Whether only directives that touch the text before `from` and each other,
+ * and whitespace after them, stand in `[from, to)`.
+ */
+function directivesTouch(source: Source, from: number, to: number): boolean {
+  if (isWhitespace(source.text[from - 1])) return false
+  let position = from
+  let directive = findDirectiveRangeStartingAt(source, position)
+  while (directive !== undefined) {
+    position = directive[1]
+    directive = findDirectiveRangeStartingAt(source, position)
+  }
+  return position > from && source.text.slice(position, to).trim() === ""
 }
 
 /**
@@ -2972,6 +2996,23 @@ function joinSegments(
   return { text, offsets }
 }
 
+/**
+ * The segment without the `;` that the printer leaves out before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`).
+ */
+function withoutDroppedSemicolons(
+  source: Source,
+  { text, offsets }: ReadableSegment,
+): ReadableSegment {
+  const kept = offsets.flatMap((offset, index) =>
+    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+  )
+  return {
+    text: kept.map((index) => text[index]).join(""),
+    offsets: kept.map((index) => offsets[index]),
+  }
+}
+
 /** The characters of a line-rule segment, with their offsets in the source. */
 interface ReadableSegment {
   readonly text: string
@@ -3340,7 +3381,7 @@ function holdsDirectionWithValue(
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
-function directionStretchesOf(source: Source, offset: number): Range[] {
+export function directionStretchesOf(source: Source, offset: number): Range[] {
   const rule = directionLineRules.get(source.root.body.type)
   if (rule === undefined) return []
   const line = lineStartOf(source, offset)
@@ -3424,7 +3465,9 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
  * ignores, and the same line with a space does. A line with several segments
  * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line.
+ * as a space, is such a line. The line is read as it is printed, without the
+ * `;` that is left out before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -3438,7 +3481,9 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first))
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) => withoutDroppedSemicolons(source, segment),
+    )
     decides =
       segments.length > 1 &&
       (ignoredSemicolonsIn(segments).length > 0 ||

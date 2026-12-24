@@ -3584,13 +3584,13 @@ anywhere, with `key: value` for the colon of a key
 without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Retain
-indented fences, malformed YAML, HTML quote hazards and fence-producing bodies.
-Nested values and scalars use at least one space at tabWidth zero. The reason is
-the one of [Frontmatter](./compatibility.md#frontmatter): a block scalar whose
-text line is not indented is rejected, as in `---`, `title: |`, `First`,
-`Second`, `---`, and `treeView-beta`. Ordinary pre-header trivia uses root
-placement; a second-scan Comment and its inner Root directive print once. Body
-`---` stays a name, and rejected retained YAML is never promoted or repaired.
+malformed YAML, HTML quote hazards and fence-producing bodies. Nested values and
+scalars use at least one space at tabWidth zero. The reason is the one of
+[Frontmatter](./compatibility.md#frontmatter): a block scalar whose text line is
+not indented is rejected, as in `---`, `title: |`, `First`, `Second`, `---`, and
+`treeView-beta`. Ordinary pre-header trivia uses root placement; a second-scan
+Comment and its inner Root directive print once. Body `---` stays a name, and
+rejected retained YAML is never promoted or repaired.
 
 [fixture: treeview/frontmatter-yaml/frontmatter-safe] [fixture:
 treeview/frontmatter-yaml/frontmatter-colon-spacing]
@@ -3611,7 +3611,7 @@ treeview/frontmatter-yaml/frontmatter-colon-spacing]
 
 [corpus fixture: treeview/detect-block-after-directive]
 
-[fixture: treeview/frontmatter-yaml/frontmatter-indented-guard]
+[fixture: treeview/frontmatter-yaml/frontmatter-indented]
 
 [fixture: treeview/frontmatter-yaml/frontmatter-closing-padding]
 

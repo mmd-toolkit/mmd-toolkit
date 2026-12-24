@@ -25,28 +25,45 @@ together with the whitespace before it: mermaid.js reads `radar-beta:` and
 header without the colon 3 times against none (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). The
 colon is removed too where a closed directive, a hidden form among them, lies
-between it and the word: for `radar-beta%%{wrap}%%:axis North`, the formatter
-prints `radar-beta%%{wrap}%%` and the statement on the next line. The colon
-stays where a `;`, the `---` of a hidden YAML block, or a directive that is not
-closed touches it. Spaces or tabs before a closed directive that stands before
-the colon, before the colon, or on both sides are printed away:
+between it and the word, and the directive then ends the line, one space after
+the word: for `radar-beta%%{wrap}%%:axis North`, the formatter prints
+`radar-beta %%{wrap}%%` and the statement on the next line. The colon stays
+where a `;`, the `---` of a hidden YAML block, or a directive that is not closed
+touches it. Spaces or tabs before a closed directive that stands before the
+colon, before the colon, or on both sides make no difference:
 `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
-printed `radar-beta%%{x}%%`, as are the same headers with a tab, and
-`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%`. A space or
-a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:` is
-printed `radar-beta%%{x}%%%%{y}%%`. With no colon the spaces stay:
-`radar-beta %%{x}%%` and `radar-beta%%{x}%% %%{y}%%` are not changed. The gaps
-are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
-a directive before it reads the text, so a gap is printed as its ordinary rule
-prints it without the directive, and the directive stands after the space of
-that rule. For the kind of the colon after a header, see
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
-printed between the header word, a directive and the colon. Two directives touch
-each other before a colon, and with no colon keep whether whitespace separates
-them, a run becoming one space. The colon stays before an unclosed directive
-too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written. Hidden
-forms, global trivia and protected semicolon segments keep their source
-boundaries instead. Empty bodies remain empty.
+printed `radar-beta %%{x}%%`, as are the same headers with a tab, and
+`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%%%%{y}%%`. A space
+or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
+is printed `radar-beta %%{x}%%%%{y}%%`. With no colon the spaces stay:
+`radar-beta %%{x}%%` is not changed, and `radar-beta%%{x}%% %%{y}%%` is printed
+`radar-beta %%{x}%% %%{y}%%`. The gaps are printed as under
+[Directives](./flowchart.md#directives): mermaid.js removes a directive before
+it reads the text, so a gap is printed as its ordinary rule prints it without
+the directive, and the directive stands after the space of that rule. For the
+kind of the colon after a header, see
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Two directives
+touch each other before a colon, and with no colon keep whether whitespace
+separates them, a run becoming one space. The colon stays before an unclosed
+directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
+written. Hidden forms, global trivia and protected semicolon segments keep their
+source boundaries instead. Empty bodies remain empty.
+
+Apart from the whitespace between two directives before the colon and the
+whitespace right before the colon, a colon that is left out changes nothing
+around it where no statement follows on the line: the directives and comments
+beside it are printed as on the line that never had the colon. So
+`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
+before the directive, which does not end the line, and one before the comment
+(see [Comments](#comments)), and `radar-beta%%{x}%%:%%{y}%%` is printed
+`radar-beta %%{x}%%%%{y}%%`. Where spaces or tabs stand on both sides of the
+colon, one space stays: `radar-beta%%{x}%% : %% c` is printed
+`radar-beta%%{x}%% %% c`.
+
+[fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
+radar/header/colon-before-comment-dropped] [fixture:
+radar/header/colon-spaced-both-sides-before-comment] [fixture:
+radar/header/colon-spaced-both-sides-before-directive]
 
 [fixture: radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
@@ -3716,19 +3733,27 @@ radar-beta
 Keep Root directive content, order and ownership, including
 component/value-internal directives. Swapping two `init` directives that set the
 same option changes the drawing. Within a printed line, place a directive as
-under [Directives](./flowchart.md#directives). When formatting splits units that
-were on the same line, a directive in their gap moves with the following unit:
-its right boundary stays touching or separated, while its left contact is
-broken. Ordinary standalone starts use one body step; multiline interiors and
-the content of unfinished directives remain written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
-standalone directive line inside the diagram body, as Prettier prints the lines
-inside a block. Never format these as JSON or gather them elsewhere: removal
-joins surrounding text, so deleting a component-boundary space can reject an
-accepted keyword/value pair. Native RadarIgnoredText directives are separate
-authored nodes.
+under [Directives](./flowchart.md#directives). A closed directive that stands on
+one line between the header and a statement, or between two statements, is
+printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `radar-beta %%{wrap}%% axis a`, `%%{wrap}%%` is printed on a line between
+`radar-beta` and `axis a`. A directive that is not closed, or that stands with a
+comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone starts use one
+body step; multiline interiors and the content of unfinished directives remain
+written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+depth of a standalone directive line inside the diagram body, as Prettier prints
+the lines inside a block. Never format these as JSON or gather them elsewhere:
+removal joins surrounding text, so deleting a component-boundary space can
+reject an accepted keyword/value pair. Native RadarIgnoredText directives are
+separate authored nodes.
 
 [fixture: radar/global-directives/header-to-body]
+
+[fixture: radar/global-directives/two-between-statements-own-line]
+
+[fixture: radar/global-directives/line-break-between-statements-own-line]
 
 [fixture: radar/global-directives/global-components]
 
@@ -3837,9 +3862,9 @@ Output
 
 ```mmd
 radar-beta
-  axis North%%{!open}%%
+  axis North %%{!open}%%
 [%%{!value}%%
-"N"%%{!close}%%
+"N" %%{!close}%%
 ]
 ```
 
@@ -3902,7 +3927,7 @@ Output
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A%%{}%%
+radar-beta%%{}%% axis A %%{}%%
 
   curve c{1}
 ```
@@ -4115,11 +4140,11 @@ Use the shared guarded YAML formatter only for safe real frontmatter. The `---`
 lines are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep malformed
-YAML, indented fences, HTML hazards and bodies whose formatting would create a
-fence. At tabWidth zero YAML nesting/block scalars use the shared positive
-minimum indentation. Prettier cannot read malformed YAML, and the reasons for
-the indented fences, the fence that formatting would create, the HTML hazards,
-and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
+YAML, HTML hazards and bodies whose formatting would create a fence. At tabWidth
+zero YAML nesting/block scalars use the shared positive minimum indentation.
+Prettier cannot read malformed YAML, and the reasons for the fence that
+formatting would create, the HTML hazards, and the minimum are under
+[Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
 Hidden YAML stays opaque. This keeps effective data separate from ignored text;
 do not move drawing settings into statement options or remove empty body titles
@@ -4131,7 +4156,7 @@ that restore the frontmatter fallback.
 
 [fixture: radar/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: radar/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: radar/frontmatter-yaml/frontmatter-indented]
 
 [fixture: radar/frontmatter-yaml/frontmatter-positive-minimum]
 
@@ -4239,7 +4264,7 @@ Output
 
 ```mmd
 radar-beta
-  accDescr { Detail }%%{!suffix}%%
+  accDescr { Detail } %%{!suffix}%%
 ```
 
 ### Specified readings

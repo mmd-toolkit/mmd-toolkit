@@ -48,7 +48,7 @@ export const packetCases: readonly PacketCase[] = [
   {
     name: "packet/line-terminators-and-unicode/eol-crlf-hidden",
     input: 'packet\r\n0:"CR hidden"%%{!}%%\r\n\r\n1:"Next"\r\n',
-    output: 'packet\n  0: "CR hidden"%%{!}%%\n\n  1: "Next"\n',
+    output: 'packet\n  0: "CR hidden" %%{!}%%\n\n  1: "Next"\n',
     options: {},
   },
   {
@@ -107,7 +107,7 @@ export const packetCases: readonly PacketCase[] = [
     input:
       'packet\n---\nA\u2028B\u2029C\n---\n0:"Unicode hidden"%%{!A\u2028B\u2029C}%% \n1:"Following"\n',
     output:
-      'packet\n  ---\nA\u2028B\u2029C\n---\n  0: "Unicode hidden"%%{!A\u2028B\u2029C}%% \n  1: "Following"\n',
+      'packet\n  ---\nA\u2028B\u2029C\n---\n  0: "Unicode hidden" %%{!A\u2028B\u2029C}%% \n  1: "Following"\n',
     options: {},
   },
   {

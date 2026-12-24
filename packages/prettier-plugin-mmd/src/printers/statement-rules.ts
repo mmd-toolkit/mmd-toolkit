@@ -8,11 +8,15 @@ import {
   expectToken,
   expectValue,
   keptAsWritten,
+  printWithEdits,
   replaceInAtoms,
 } from "./layout.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
+  holdsSeparatorsBesideColonOnly,
+  isColonGapCharacter,
   isHexDigit,
   readStyles,
   paddingBeforeParenthesisEdit,
@@ -52,6 +56,7 @@ import {
   skipRemoved,
   skipBlanks,
   standsAgainst,
+  findClosedDirectiveRangeEndingAt,
   textRead,
 } from "./source.ts"
 
@@ -273,6 +278,7 @@ export function styleUnitsCanCompact(
   end: number,
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
+  readsSeparators = false,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
@@ -288,8 +294,9 @@ export function styleUnitsCanCompact(
       const text = source.text.slice(...style.range)
       return (
         !text.includes("\n") &&
-        !text.includes("\u2028") &&
-        !text.includes("\u2029")
+        ((!text.includes("\u2028") && !text.includes("\u2029")) ||
+          (readsSeparators &&
+            holdsSeparatorsBesideColonOnly(source, style.range)))
       )
     }) &&
     !(
@@ -454,6 +461,12 @@ export interface StyleListUse {
    * its `:` (see `addColonEdit`). Only with `readsRules`.
    */
   readonly dropsGapBeforeFirstColon?: boolean
+  /**
+   * The statement is a `style` of a state diagram: a U+2028 or U+2029 beside
+   * the `:` of a style goes away with the spaces and tabs there, and does not
+   * keep the styles as written (see `holdsSeparatorsBesideColonOnly`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /**
@@ -604,6 +617,7 @@ export function normalizeStyleList(
     readsMemberText = false,
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
+    readsSeparators = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -619,6 +633,7 @@ export function normalizeStyleList(
       statement.range[1],
       styles,
       formatsBesideDirectiveOrSemicolon,
+      readsSeparators,
     )
   ) {
     return
@@ -670,6 +685,7 @@ export function normalizeStyleList(
           : [],
         reading,
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
+        readsSeparators,
       })
       if (collapsesWordGaps) {
         addWordGapEdits(
@@ -1266,6 +1282,56 @@ function findGapBeforeFirstDirective(
 export type WhiteSpaceBlanks = "start" | "both"
 
 /**
+ * Puts one space before the directives that end a text in `[from, end)` and
+ * the printed line with it, where they touch the text (docs/compatibility.md,
+ * Directives at the end of a line). The spaces and tabs after them are left
+ * out by the caller or are outside the printed text. A text of directives
+ * only gets none, since the line then holds a keyword with no text.
+ */
+export function spaceDirectivesEndingText(
+  source: Source,
+  atoms: Atom[],
+  from: number,
+  end: number,
+): void {
+  let position = end
+  while (position > from && isSpaceOrTab(source.text[position - 1])) position--
+  const endOfDirectives = position
+  for (
+    let directive = findClosedDirectiveRangeEndingAt(source, position);
+    directive !== undefined && directive[0] >= from;
+    directive = findClosedDirectiveRangeEndingAt(source, position)
+  )
+    position = directive[0]
+  if (
+    position === endOfDirectives ||
+    !takesSpaceAtLineEnd(
+      source,
+      { range: [position, endOfDirectives] },
+      { statement: undefined, opensBlock: false },
+    ) ||
+    source.text.slice(from, position).trim() === ""
+  )
+    return
+  // The atom of a text can hold the edits that trimmed it, and
+  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
+  const index = atoms.findIndex(
+    (atom) => atom.start < position && position <= atom.end,
+  )
+  if (index === -1) return
+  const atom = atoms[index]
+  const edits = [
+    ...(atom.edits ?? []),
+    { range: [position, position] as Range, replacement: " " },
+  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
+  atoms[index] = {
+    ...atom,
+    doc: printWithEdits(source, [atom.start, atom.end], edits),
+    edits,
+  }
+}
+
+/**
  * Leaves the spaces and tabs at the start of the text that a statement holds
  * after its keyword out of what is printed, and those at its end: a title, a
  * setting. The keyword takes one whitespace character, and mermaid.js keeps the
@@ -1297,6 +1363,7 @@ export function trimTextAfterKeyword(
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   drawnBlanks?: WhiteSpaceBlanks,
+  besides: readonly TextEdit[] = [],
 ): void {
   if (text === null) return
   const [from, to] = text
@@ -1314,6 +1381,7 @@ export function trimTextAfterKeyword(
       collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
     )
   }
+  appendItems(edits, besides)
   replaceInAtoms(source, atoms, edits)
 }
 
@@ -1851,10 +1919,17 @@ export function addColonEdit(
     labelStyleNames = [],
     reading,
     dropsGapBeforeColon = false,
+    readsSeparators = false,
   }: ColonEditUse = {},
 ): void {
   if (reading?.role === "inside") return
-  const gap = findColonGap(source, start, end, reading?.colon)
+  const gap = findColonGap(
+    source,
+    start,
+    end,
+    reading?.colon,
+    readsSeparators ? isColonGapCharacter : isSpaceOrTab,
+  )
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
   if (
@@ -1891,6 +1966,11 @@ export interface ColonEditUse {
    * `StyleListUse.dropsGapBeforeFirstColon`).
    */
   readonly dropsGapBeforeColon?: boolean
+  /**
+   * U+2028 and U+2029 beside the `:` go away with the spaces and tabs (see
+   * `StyleListUse.readsSeparators`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /** Where the first `:` of a style stands, and the text around it. */
@@ -1920,6 +2000,7 @@ function findColonGap(
   start: number,
   end: number,
   colon = findStyleColon(source, start, end),
+  isBlank = isSpaceOrTab,
 ): ColonGap | undefined {
   // The colon's padding cannot replace an indivisible removed item. Keep the
   // style as written, including escapes beside it (docs/state.md,
@@ -1927,12 +2008,15 @@ function findColonGap(
   if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
   if (colon === -1) return undefined
+  // A U+2028 or U+2029 before a style is no part of its name.
+  let nameStart = start
+  while (nameStart < colon && isBlank(text[nameStart])) nameStart++
   let valueStart = colon + 1
-  while (valueStart < end && isSpaceOrTab(text[valueStart])) valueStart++
+  while (valueStart < end && isBlank(text[valueStart])) valueStart++
   let nameEnd = colon
-  while (nameEnd > start && isSpaceOrTab(text[nameEnd - 1])) nameEnd--
-  if (nameEnd === start && colon > start) return undefined
-  const name = text.slice(start, nameEnd)
+  while (nameEnd > nameStart && isBlank(text[nameEnd - 1])) nameEnd--
+  if (nameEnd === nameStart && colon > nameStart) return undefined
+  const name = text.slice(nameStart, nameEnd)
   const keepsSpace =
     nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
   return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }

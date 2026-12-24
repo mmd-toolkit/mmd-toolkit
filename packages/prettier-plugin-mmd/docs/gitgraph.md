@@ -878,14 +878,19 @@ gitGraph %% header
 
 Keep global directive content and order. Swapping two global `init` directives
 that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken. Ordinary standalone starting indentation becomes one body
-step. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth
-of a standalone directive line inside the diagram body, as Prettier prints the
-lines inside a block. Preserve directives inside strings, word/colon boundaries
-and EOF-reaching unclosed forms. Their opaque text and independent configuration
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `gitGraph%%{wrap}%% commit`, `%%{wrap}%%` is printed on a line between
+`gitGraph` and `commit`. A directive that is not closed, or that stands with a
+comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken. Ordinary standalone starting
+indentation becomes one body step.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
+standalone directive line inside the diagram body, as Prettier prints the lines
+inside a block. Preserve directives inside strings, word/colon boundaries and
+EOF-reaching unclosed forms. Their opaque text and independent configuration
 effect must not be reconstructed. Atomic cuts remain specified failures.
 
 [fixture: gitgraph/global-directives/header-to-body]
@@ -1169,11 +1174,11 @@ Send only safe real frontmatter to the existing YAML formatter. The `---` lines
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep
-malformed, indented, HTML-hazard or delimiter-producing YAML as written; with
-`title: <a` in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the
-accessibility line is printed as written. YAML uses the shared positive
-indentation minimum even at tabWidth zero. If retained preheader hidden text
-exists, keep the prefix, laid out as
+malformed, HTML-hazard or delimiter-producing YAML as written; with `title: <a`
+in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the accessibility
+line is printed as written. YAML uses the shared positive indentation minimum
+even at tabWidth zero. If retained preheader hidden text exists, keep the
+prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, comments, bare-line trivia,
 second-scan forms and real/hidden order: removing the leading LF from the prefix
@@ -1194,7 +1199,7 @@ gitgraph/div-frontmatter-cross-title-value] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-minimum] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-zero-invalid] [fixture:
 gitgraph/frontmatter-yaml/frontmatter-delimiter-padding] [fixture:
-gitgraph/frontmatter-yaml/frontmatter-indented-kept]
+gitgraph/frontmatter-yaml/frontmatter-indented]
 
 Input (escaped):
 `"---\ntitle:   T\nconfig: {gitGraph: {mainBranchName: trunk, mainBranchOrder: 3}}\n---\ngitGraph\ncommit\n"`.
