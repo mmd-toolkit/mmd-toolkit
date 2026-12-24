@@ -1353,6 +1353,11 @@
   > `end` of an `erDiagram` keep their case, as in `SUBGRAPH S`, and so does
   > the direction of a `timeline` header, as in `timeline td`.
 
+  > **NOTE:**\
+  > Overturned in the next release: the colon after the header of a cynefin or a
+  > radar diagram is left out also where a closed directive stands before it, as
+  > in `radar-beta%%{wrap}%%`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:
   `note right of A: x` becomes `note right of A : x`. mermaid.js reads the same
