@@ -2870,8 +2870,9 @@ treeview/comments/aligned-protected-title]
 
 Keep inline comments on their line, preserving marks and contents, including
 native LS/PS; spaces and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [test: treeview/comments/standalone-ls] [test: treeview/comments/standalone-ps]
 

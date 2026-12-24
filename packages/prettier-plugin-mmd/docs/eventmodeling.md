@@ -1495,14 +1495,15 @@ inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native `//` and `%%` run through LS/PS to physical LF.
-A `%%` comment line inside a data block, a note, an `accDescr` block, a slash
-block comment or a hidden form is part of that text. Its columns in a `data`
-block stay written except for the block-body margin adjustment in
-[Data blocks](#data-blocks): in a `data` block that a frame reads, changing the
-indentation of a column-one comment-looking line changes the drawing in some of
-the versions that count (see
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+`//` and `%%` run through LS/PS to physical LF. A `%%` comment line inside a
+data block, a note, an `accDescr` block, a slash block comment or a hidden form
+is part of that text. Its columns in a `data` block stay written except for the
+block-body margin adjustment in [Data blocks](#data-blocks): in a `data` block
+that a frame reads, changing the indentation of a column-one comment-looking
+line changes the drawing in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Its columns in a note stay as written; its columns in an `accDescr` block stay
 as written; its columns in a slash block comment or a hidden form stay as

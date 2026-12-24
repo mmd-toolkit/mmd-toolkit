@@ -1,0 +1,16 @@
+agentflow-beta TB
+  flow F ""["T"]
+    A
+  end
+  flow "" G@{ a: 1 }
+    B
+  end
+  flow F click H tail["T"]
+    C
+  end
+  flow F "``"   M["T"]
+    D
+  end
+  connector I "" J@{ protocol: "mcp" }
+  connector K ""["T"]
+  connector style:#x "" N;[T]

@@ -27,6 +27,7 @@ import {
   lineEndOf,
   lineStartOf,
   printedEndOf,
+  linesHoldKeptSemicolon,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
   keepsBreakBetweenBraces,
@@ -67,15 +68,16 @@ import {
 import {
   findStateKeptLines,
   findStateSemicolonLines,
+  printsStyleCommas,
   standsBeforeStyleComma,
 } from "./state-kept-lines.ts"
 import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
-  styleUnitsCanCompact,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -473,7 +475,10 @@ export function layoutStateStatement(
       : withoutDroppedSemicolon(styled, dropped)
   const printed = printedStyled ?? statement
   const readEnd = dropped?.stylesEnd ?? end
-  const keptBreaks = findKeptBreaks(source, start, readEnd)
+  const printsColonsSpaced =
+    printedStyled !== undefined &&
+    printsEveryColonSpaced(source, start, readEnd, printedStyled.styles)
+  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   if (
     holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
@@ -521,15 +526,25 @@ export function layoutStateStatement(
   replaceInAtoms(source, atoms, secondDescriptionEdits(source, statement, end))
   if (
     printedStyled !== undefined &&
-    !spansKeptBreaks(source, keptBreaks, start, readEnd)
+    !(
+      spansKeptBreaks(source, keptBreaks, start, readEnd) &&
+      linesHoldKeptSemicolon(source, start, readEnd)
+    )
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // of the styles (docs/state.md, Whitespace between tokens), except in the
     // selector of a rule of a `classDef` (see `StyleListUse.readsRules`). A
-    // statement with a kept line break keeps its styles as written: printing
-    // them changes whether joining its lines is safe, so a second pass would
-    // join them.
+    // statement with a kept line break on lines that hold a `;` that stays
+    // keeps its styles as written: printing them changes whether joining its
+    // lines is safe, so a second pass would join them.
     normalizeStyleList(source, atoms, printedStyled, {
+      // A comment or a directive before the styles leaves them to be printed.
+      formatsBesideDirectiveOrSemicolon: spansKeptBreaks(
+        source,
+        keptBreaks,
+        start,
+        readEnd,
+      ),
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
@@ -552,6 +567,7 @@ export function layoutStateStatement(
     outdented: new Set(),
     spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
+    printsColonsSpaced,
   }
 }
 
@@ -1473,8 +1489,8 @@ function statementRules(
  * except around a `,` that a comment or the parentheses of `url(` holds (see
  * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
  * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `styleUnitsCanCompact` refuses
- * stays as written, as in ER.
+ * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
+ * as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1484,18 +1500,7 @@ function addStyleCommaRules(
   const styles = statement.styles.filter((style) => style !== null)
   if (
     styles.length !== statement.styles.length ||
-    !styleUnitsCanCompact(
-      source,
-      statement.range[0],
-      statement.range[1],
-      styles,
-      false,
-      statement.type === "StateStyleStatement",
-    ) ||
-    // mermaid.js 10.9.8 draws the commas of such a `style` as the characters
-    // of a description, so a space after one changes the drawing there.
-    (statement.type === "StateStyleStatement" &&
-      readsStyleAsDescription(source, styles))
+    !printsStyleCommas(source, statement, styles)
   ) {
     return
   }

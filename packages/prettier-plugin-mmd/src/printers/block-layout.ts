@@ -31,6 +31,7 @@ import {
   holdsJoiningRegion,
   isDroppedSemicolon,
   lineStartOf,
+  linesHoldKeptSemicolon,
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import { printAsWritten, printAsWrittenTrimmed } from "./lines.ts"
@@ -39,6 +40,7 @@ import {
   endOfJoinedStyle,
   findEndOfStylesBefore,
   normalizeStyleList,
+  printsEveryColonSpaced,
   printStylesTail,
 } from "./statement-rules.ts"
 import {
@@ -279,7 +281,11 @@ export function layoutBlockStatement(
       blockValueNodeTypes,
     )
   }
-  const keptBreaks = findKeptBreaks(source, start, end)
+  const printsColonsSpaced =
+    (statement.type === "BlockClassDefStatement" ||
+      statement.type === "BlockStyleStatement") &&
+    printsEveryColonSpaced(source, start, end, statement.styles)
+  const keptBreaks = findKeptBreaks(source, start, end, printsColonsSpaced)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
@@ -298,7 +304,14 @@ export function layoutBlockStatement(
       break
     case "BlockClassDefStatement":
     case "BlockStyleStatement":
-      addStyledStatementRules(source, statement, rules, kept, !keepsLineBreaks)
+      addStyledStatementRules(
+        source,
+        statement,
+        rules,
+        kept,
+        !(keepsLineBreaks && linesHoldKeptSemicolon(source, start, end)),
+        keepsLineBreaks,
+      )
       break
     case "BlockClassStatement":
       addClassRules(statement, rules, kept)
@@ -322,6 +335,7 @@ export function layoutBlockStatement(
     rules,
     outdented: new Set(),
     lineBreaks: "joined",
+    printsColonsSpaced,
   }
 }
 
@@ -441,6 +455,7 @@ function addStyledStatementRules(
   rules: Map<number, GapRule>,
   kept: Atom[],
   printsStyles: boolean,
+  spansBreaks: boolean,
 ): void {
   const name =
     statement.type === "BlockStyleStatement" ? statement.id : statement.name
@@ -479,8 +494,9 @@ function addStyledStatementRules(
   // that a string of a `style`, or a comment or `url(` of either, holds (see
   // `StyleListUse.keepsStringGaps`), and after a backslash that ends a style of
   // a `style`. A statement with a kept line
-  // break keeps its styles as written: printing them changes whether joining
-  // its lines is safe, so a second pass would join them.
+  // break on lines that hold a `;` that stays keeps its styles as written:
+  // printing them changes whether joining its lines is safe, so a second pass
+  // would join them.
   if (printsStyles) {
     // The last style reaches the `;` that the printer drops, with the
     // directives before it: they are no part of the style, which is judged
@@ -501,6 +517,9 @@ function addStyledStatementRules(
         : statement,
       {
         joinsStyles,
+        // A comment or a directive before the styles leaves them to be
+        // printed.
+        formatsBesideDirectiveOrSemicolon: spansBreaks,
         labelStyleNames:
           statement.type === "BlockStyleStatement"
             ? ["color", "text-align"]

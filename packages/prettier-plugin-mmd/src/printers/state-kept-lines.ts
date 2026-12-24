@@ -1,19 +1,24 @@
 import { appendItems } from "./collections.ts"
 import type {
   Range,
+  StateClassDefStatement,
   StateStatement,
+  StateLiteral,
   StateStyleStatement,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   directionStretchesOf,
   holdsDirectionLine,
   keepsDirectionReading,
   lineEndOf,
+  linesHoldKeptSemicolon,
   lineStartOf,
   separatorsDecideLineRule,
+  spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
   layoutCompactEmptyDescriptionBlock,
@@ -21,7 +26,10 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { styleUnitsCanCompact } from "./statement-rules.ts"
+import {
+  printsEveryColonSpaced,
+  styleUnitsCanCompact,
+} from "./statement-rules.ts"
 import {
   holdsSeparatorsBesideColonOnly,
   readsStyleAsDescription,
@@ -125,8 +133,13 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   walk(source.root.body, (node) => {
     if (node.type === "StateClassDefStatement")
       classDefLines.add(lineStartOf(source, node.range[0]))
-    if (node.type === "StateStyleStatement")
-      styleLines.set(lineStartOf(source, node.range[0]), node)
+    if (node.type === "StateStyleStatement") {
+      let line = lineStartOf(source, node.range[0])
+      while (line < node.range[1]) {
+        styleLines.set(line, node)
+        line = lineEndOf(source, line) + 1
+      }
+    }
     if (
       node.type !== "StateAccDescrBlockStatement" ||
       node.value !== null ||
@@ -273,6 +286,39 @@ function separatorGapReadAsSpacesEnd(
 }
 
 /**
+ * Whether the printer spaces the `,` between the `styles` of `statement`. A
+ * comment or a directive on a line of its own before the styles leaves them to
+ * be printed, as in `layoutStateStatement`. mermaid.js 10.9.8 draws the `,` of a
+ * `style` that it reads as a description as characters of the text, so a space
+ * after one changes the drawing there.
+ */
+export function printsStyleCommas(
+  source: Source,
+  statement: StateClassDefStatement | StateStyleStatement,
+  styles: readonly StateLiteral[],
+): boolean {
+  const [start, end] = statement.range
+  const isStyle = statement.type === "StateStyleStatement"
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    end,
+    printsEveryColonSpaced(source, start, end, styles),
+  )
+  return (
+    styleUnitsCanCompact(
+      source,
+      start,
+      end,
+      styles,
+      spansKeptBreaks(source, keptBreaks, start, end) &&
+        !linesHoldKeptSemicolon(source, start, end),
+      isStyle,
+    ) && !(isStyle && readsStyleAsDescription(source, styles))
+  )
+}
+
+/**
  * Whether the `,` at `comma` stands between two styles of `style` where the
  * printer removes the whitespace before it: every style is there, the line
  * holds two `:` at least (see `readsStyleAsDescription`), and no string,
@@ -290,15 +336,7 @@ export function standsBeforeStyleComma(
     styles.length !== style.styles.length ||
     first === undefined ||
     last === undefined ||
-    !styleUnitsCanCompact(
-      source,
-      style.range[0],
-      style.range[1],
-      styles,
-      false,
-      true,
-    ) ||
-    readsStyleAsDescription(source, styles)
+    !printsStyleCommas(source, style, styles)
   )
     return false
   const next = styles.findIndex((item) => item.range[0] > comma)
