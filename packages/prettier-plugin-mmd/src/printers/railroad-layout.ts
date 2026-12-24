@@ -18,6 +18,9 @@ import {
   findSemicolonLines,
   grammaticalSemicolonsOf,
   lineStartOf,
+  joiningChangesIgnoredSemicolon,
+  lineEndOf,
+  touchesStyleRuleStretch,
 } from "./kept-lines.ts"
 import {
   collectAtoms,
@@ -26,7 +29,6 @@ import {
   expectValue,
   layoutKeywordHeader,
   keptAsWritten,
-  layoutOnVerbatimStyleLine,
   protectSemicolonPrefixes,
   walk,
 } from "./layout.ts"
@@ -90,11 +92,6 @@ export function layoutRailroadStatement(
   statement: RailroadBodyItem,
 ): AtomLayout {
   const [start, end] = statement.range
-  // A statement crossing a kept line cannot join either neighboring line.
-  // The shared block printer also keeps every same-line sibling and trivia
-  // (docs/railroad.md, Semicolons).
-  const verbatim = layoutOnVerbatimStyleLine(source, start, end)
-  if (verbatim !== null) return verbatim
   const values = collectValueNodes(statement, railroadValueNodeTypes)
   const hidden = values
     .filter(
@@ -103,9 +100,17 @@ export function layoutRailroadStatement(
     )
     .sort((a, b) => a.range[0] - b.range[0])
   const grammaticalSemicolons = grammaticalSemicolonsOf(source)
-  // The shared word-line guard above protects actual line-rule selections.
   // Ordinary IR values can contain semicolons without freezing their calls.
+  // The line rule reads whole lines, with what is printed on the same line.
+  const joiningChanges = joiningChangesIgnoredSemicolon(
+    source,
+    ...printedLineRange(source, start, end),
+  )
+  // The calls on arguments lines take no account of the gaps and the line
+  // breaks that decide which `;` the line rule ignores.
   const wrapsCalls =
+    !joiningChanges &&
+    !touchesStyleRuleStretch(source, start, end) &&
     statement.type === "RailroadRule" &&
     source.root.diagramType === "railroad" &&
     !findTokensBetween(source, start, end).some((token) =>
@@ -145,6 +150,7 @@ export function layoutRailroadStatement(
         hidden,
         grammaticalSemicolons,
         wrapsCalls,
+        joiningChanges,
       )
       break
     default:
@@ -177,6 +183,34 @@ export function layoutRailroadStatement(
 }
 
 /**
+ * The range of the source that is printed on the lines of a statement. A
+ * statement starts a line of its own, with the comments before it; a directive
+ * before or after it keeps its neighbor on the line.
+ */
+function printedLineRange(
+  source: Source,
+  start: number,
+  end: number,
+): [number, number] {
+  const lineStart = lineStartOf(source, start)
+  const previous = findTokenEndingBefore(source, start)
+  const before = source.text.slice(
+    Math.max(lineStart, previous?.range[1] ?? 0),
+    start,
+  )
+  const lineEnd = lineEndOf(source, end - 1)
+  const next = findTokensBetween(source, end, lineEnd)[0]
+  return [
+    source.text.slice(lineStart, start).includes("%%{")
+      ? lineStart
+      : start - before.trimStart().length,
+    source.text.slice(end, lineEnd).includes("%%{")
+      ? lineEnd
+      : (next?.range[0] ?? lineEnd),
+  ]
+}
+
+/**
  * Calls, groups, postfixes, predicates and repeats attach; binary separators
  * and sequence members separate. Values are indivisible atoms, so question
  * marks in a special sequence never become postfixes (docs/railroad.md,
@@ -189,6 +223,7 @@ function layoutRule(
   hidden: readonly RailroadIgnoredText[],
   grammaticalSemicolons: ReadonlySet<number>,
   wrapsCalls: boolean,
+  joiningChanges: boolean,
 ): AtomLayout {
   const [start, end] = statement.range
   const hasTextualSemicolon = source.text
@@ -284,7 +319,15 @@ function layoutRule(
     for (const member of node.elements.slice(1))
       rules.set(member.range[0], "space")
   })
-  return { atoms, rules, outdented, joinedBefore, lineBreaks: "kept" }
+  // Lines are not joined where joining would change which `;` the line rule
+  // ignores (docs/railroad.md, Semicolons).
+  return {
+    atoms,
+    rules,
+    outdented,
+    joinedBefore: joiningChanges ? new Set() : joinedBefore,
+    lineBreaks: "kept",
+  }
 }
 
 /** IR calls expose argument structure; simple quoted leaves stay together. */
