@@ -3122,6 +3122,8 @@ treeView-beta
   A%%{init: {}}%%B
 ```
 
+[fixture: treeview/directives/directive-star-interior-moved]
+
 ### Semicolons
 
 Keep every authored semicolon. A segment that holds a kept `;` is formatted as
@@ -3257,7 +3259,9 @@ one ordinary blank line between items and removes blank lines at the edges;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives treeView the
 same form after meaningful indentation runs move. Keep value, directive and
 comment-region interiors unchanged; Unicode-only names are not ordinary blank
-lines. Body-retained diagrams keep their source boundaries.
+lines. Body-retained diagrams keep their source boundaries. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: treeview/blank-lines/blank-collapse]
 

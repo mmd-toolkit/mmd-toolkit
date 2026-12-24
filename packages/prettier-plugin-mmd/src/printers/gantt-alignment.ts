@@ -51,14 +51,15 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * its section too, but the printer prints its line as written, so its colon
  * stays where it is; the colons of a section that holds one in another column
  * than the others get are lined up apart from the sections of that column (see
- * `holdsColonApartFrom`). A section where a name holds a tab is left as it is:
- * a tab reaches the next tab stop of the editor, so no width that Prettier
- * counts lines the colons up. The width of a name, and of the rest of the task
- * up to the next statement on its line, is the width as written, so a directive
- * in the name counts, as the colons are lined up in the text. A directive in a name can hold line breaks: the lines
- * inside it are printed as written, so the width of such a name is counted from
- * the start of the line that holds the colon, less the indentation that the
- * first line of a task has (see `findNameWidth`).
+ * `holdsColonApartFrom`). A section where a printed name holds a tab is left as
+ * it is: a tab reaches the next tab stop of the editor, so no width that
+ * Prettier counts lines the colons up. The width of a name is the width as
+ * printed, so a directive in the name counts, as the colons are lined up in the
+ * text; the width of the rest of the task, up to the next statement on its
+ * line, is the width as written. A
+ * directive in a name can hold line breaks: the width of such a name is that of
+ * its last printed line, less the indentation that the first line of a task has
+ * (see `readColonRow`).
  *
  * A name that touches its colon, and is in no section whose colons are moved,
  * gets one space before it: its column is one more than the width of its name.
@@ -84,7 +85,7 @@ export function findColonSpaces(
   const spaces =
     settingsDeclareWhiteSpace(source) === "none"
       ? alignTasks(
-          findSections(source, statements, kept, stays, options.tabWidth),
+          findSections(source, statements, kept, stays, options),
           options,
         )
       : new Map<GanttTaskStatement, number>()
@@ -126,20 +127,21 @@ function findSections(
   statements: readonly GanttStatement[],
   kept: KeptLines,
   stays: KeptLines,
-  tabWidth: number,
+  options: ParserOptions<MermaidAst>,
 ): ColonRow<GanttTaskStatement>[][] {
   const sections: ColonRow<GanttTaskStatement>[][] = [[]]
   for (const statement of statements) {
     if (statement.type === "GanttSectionStatement") sections.push([])
     else if (statement.type === "GanttTaskStatement") {
       // The tasks before the first section stand one level deep, the others two.
-      const indentWidth = (sections.length === 1 ? 1 : 2) * tabWidth
+      const indentWidth = (sections.length === 1 ? 1 : 2) * options.tabWidth
       const row = readColonRow(
         source,
         statement,
         kept,
         stays,
         indentWidth,
+        options,
         (from, to) => isKeywordName(source, from, to),
       )
       if (row !== null) sections.at(-1)!.push(row)

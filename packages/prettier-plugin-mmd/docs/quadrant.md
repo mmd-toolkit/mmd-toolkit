@@ -953,7 +953,9 @@ lines as part of the same statement. In some places another rule also keeps the
 layout as written (where moving a line changes what mermaid.js draws, where it
 makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
 and only the Db holds the text with its whitespace, the layout is kept as
-written unless a kind of exception covers the change.
+written unless a kind of exception covers the change. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]

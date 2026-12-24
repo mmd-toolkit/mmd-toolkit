@@ -3864,8 +3864,11 @@ comment or a directive stands on a line of its own before the `{`, the line of
 its own that the `{` stands on, which stands at the level of that comment or
 directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
-that level). The contents of a directive in a block are kept as written. A block
-on one line that holds only directives has no space inside its braces (see
+that level). The contents of a directive in a block are kept as written. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says. A block on one line that holds
+only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: wardley/accessibility/empty-block-directive-braces] [fixture:
@@ -3907,7 +3910,10 @@ retained prefix, body, named component gap, pipeline opening/body or statement
 suffix. Its value omits shared removals, so do not reconstruct it. Hidden
 YAML/directive interiors and closers keep written columns; earlier
 strings/values own native-looking text, and failed native forms stay comments.
-Preserve three-fence matches, separate matches and later qualifying closers.
+Preserve three-fence matches, separate matches and later qualifying closers. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: wardley/hidden-forms/hidden-body-directive]
 
@@ -4106,12 +4112,13 @@ directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Do not format their JSON or reorder them: common removal joins
-surrounding text and can change acceptance or values. Native hidden directives
-remain separate nodes.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Do not format their JSON or reorder them: common removal joins surrounding
+text and can change acceptance or values. Native hidden directives remain
+separate nodes.
 
 [fixture: wardley/global-directives/header-to-body] [fixture:
-wardley/global-directives/directive-star-interior-kept]
+wardley/global-directives/directive-star-interior-moved]
 
 [fixture: wardley/global-directives/global-keyword-contact]
 
@@ -4222,7 +4229,9 @@ CSS; [flowchart](./flowchart.md#blank-lines), [pie](./pie.md#blank-lines), and
 [radar](./radar.md#blank-lines) print them so: a run of empty lines as one, and
 none at the start or the end of a body. Values, hidden/directive interiors,
 retained prefixes, protected stretches and required hidden LF use their own
-preservation rules.
+preservation rules. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: wardley/blank-lines/blanks-collapse]
 
@@ -4260,7 +4269,10 @@ link label is printed as one space (see [Semicolon labels](#semicolon-labels)).
 Trimming every physical line rejects a whitespace-only link label in every
 version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A space or a tab at the end of a line inside a quoted note stays as written.
+A space or a tab at the end of a line inside a quoted note stays as written. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: wardley/trailing-whitespace/trailing-exterior]
 

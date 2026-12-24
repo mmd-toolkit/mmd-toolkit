@@ -567,8 +567,11 @@ comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level). Directives and shared removed comment regions keep their complete
 source. Trivia-bearing interiors keep their trivia. The first closing brace
-still closes the block, even inside quote/backslash/hidden-looking text. A block
-on one line that holds only directives has no space inside its braces (see
+still closes the block, even inside quote/backslash/hidden-looking text. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says. A block on one line that holds
+only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
@@ -943,7 +946,9 @@ to one blank line and clear whitespace-only lines. The spare LF meets the
 grammar. Prettier treats a line containing only spaces and tabs as a blank line,
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) clears those
 spaces and tabs and leaves at most one ordinary blank line after the required
-spare LF. Unicode-only invalid body lines remain corpus failures.
+spare LF. Unicode-only invalid body lines remain corpus failures. A directive
+whose lines after the first start with `*` is the exception: the spaces at the
+start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
@@ -992,8 +997,10 @@ after headers, numbers and completed blocks. Common line edges follow Title and
 Accessibility lines. Preserve label lines, directive/ignored interiors,
 common-region continuations and protected semicolon text; comments follow
 [Comments](#comments). A label over several lines keeps its lines, as Prettier
-prints the content of a string as written. Spaces and tabs after a hidden form
-stay only where a statement needs them (see
+prints the content of a string as written. A directive whose lines after the
+first start with `*` is the exception: the spaces at the start of those lines
+change, as [Directives](./flowchart.md#directives) says. Spaces and tabs after a
+hidden form stay only where a statement needs them (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: pie/trailing-whitespace/trailing-exterior] [fixture:

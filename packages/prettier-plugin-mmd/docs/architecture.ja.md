@@ -2992,6 +2992,8 @@ Prettier が関数本体の文を印字する形です。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 独立する閉じは `{` のある行の位置に揃え、
 最初の閉じ波括弧が値を終える規則も保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -3011,7 +3013,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: architecture/description-blocks/brace-on-a-later-line]
 [fixture: description-blocks/blank-lines-at-the-start-dropped]
 [fixture: description-blocks/blank-lines-at-the-end-dropped]
-[fixture: architecture/description-blocks/directive-star-interior-kept]
+[fixture: architecture/description-blocks/directive-star-interior-moved]
 
 [fixture: architecture/description-blocks/asymmetric]
 [fixture: architecture/description-blocks/directive-line-between-keyword-and-brace]
@@ -3179,6 +3181,8 @@ architecture-beta
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 同じ設定を指定する 2 つの `init` ディレクティブを入れ替えると、図が変わります。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -3192,7 +3196,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: architecture/global-directives/header-to-body]
-[fixture: architecture/global-directives/directive-star-interior-kept]
+[fixture: architecture/global-directives/directive-star-interior-moved]
 
 [fixture: architecture/global-directives/split-before-empty-description]
 [fixture: architecture/global-directives/split-with-unclosed-word-directive]
@@ -3267,6 +3271,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
 書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
+行がすべて `*` で始まるディレクティブは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
 区切り行 3 本からなる 1 つの形、別々の形、後の有効な閉じ、
 内部の大域的な切れ目を保ちます。
 先行する値は隠れた形に見える文字を所有し、
@@ -3274,7 +3280,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 [fixture: architecture/hidden-forms/body-directive]
 
-[fixture: architecture/hidden-forms/body-directive-star-interior-kept]
+[fixture: architecture/hidden-forms/body-directive-star-interior-moved]
 
 [fixture: architecture/hidden-forms/body-yaml]
 
@@ -3475,6 +3481,9 @@ architecture-beta
 見出し、
 完結した宣言・辺・整列指定・説明の閉じの後の無害な ASCII 余白を除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 Prettier は行末に空白とタブを印字しません（`a = 1;`
 の後の空白とタブは取り除かれ、`a = 1;` と印字されます）。
 値と継続行、ディレクティブ・隠れた形の内部、保持する前置部分、保護区間は保ち、

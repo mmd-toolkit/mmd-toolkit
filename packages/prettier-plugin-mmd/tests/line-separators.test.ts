@@ -2077,6 +2077,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end;\u2029 C; end\n",
     "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B; end; C;\n  end\n",
   ],
+  [
+    "U+2028 in a directive whose lines start with `*`",
+    "flowchart LR\n%%{x\u2028 * a\n * b\n}%%\nA\n",
+    "flowchart LR\n  %%{x\u2028 * a\n * b\n}%%\n  A\n",
+  ],
 ]
 
 /**
@@ -43421,12 +43426,12 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "usecase accTitle: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccTitle: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
-      "usecase-beta\n  accTitle: a   b style:#x; %%{x\n}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: a   b style:#x; %%{x\n  }%%\n  actor A\n",
     ],
     [
       "usecase accDescr: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccDescr: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
-      "usecase-beta\n  accDescr: a b style:#x; %%{x\n}%%\n  actor A\n",
+      "usecase-beta\n  accDescr: a b style:#x; %%{x\n  }%%\n  actor A\n",
     ],
   ]
 
@@ -50200,6 +50205,13 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
   )
 })
 
+it("moves a line of a directive with the U+2029 before its closer", async () => {
+  await expectKept(
+    "timeline\n%%{x\n * a\n * b\u2029}%%\n",
+    "timeline\n  %%{x\n    * a\n    * b\u2029}%%\n",
+  )
+})
+
 describe("a header colon after a directive that is not closed", () => {
   // docs/compatibility.md, The colon after a header.
   it("a header colon after a directive that is not closed and U+2028", async () => {
@@ -50256,7 +50268,6 @@ describe("a header colon after a directive that is not closed", () => {
     )
   })
 })
-
 describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {
   it.each([
     [

@@ -2239,6 +2239,8 @@ the result of a row names an `id`, the page held a `script` element of type
 | [eventmodeling](./eventmodeling.md#authored-spellings)                                      | `eventmodeling\ntf 2 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                                      |
 | [eventmodeling](./eventmodeling.md#authored-spellings)                                      | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | 11.15.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                                      |
 | [eventmodeling](./eventmodeling.md#authored-spellings)                                      | `eventmodeling\ntf 1 cmd A\nrf 2 evt B ->> 1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `eventmodeling\ntf 1 cmd A\nrf 2 evt B ->> 01\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | 12.3.0 draws them differently; the others draw them the same                                                                                                                    |
+| [flowchart](./flowchart.md#directives)                                                      | `flowchart LR\n%%{x\n * a\n * b\n}%%\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `flowchart LR\n  %%{x\n    * a\n    * b\n  }%%\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [flowchart](./flowchart.md#directives)                                                      | `flowchart LR\n%%{init: {"theme": "forest"}\n * a\n}%%\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `flowchart LR\n  %%{init: {"theme": "forest"}\n    * a\n  }%%\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [eventmodeling](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)           | `eventmodeling accDescr: %%{init: {}}%%D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `eventmodeling accDescr: %%{init: {}}%% D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [eventmodeling](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)           | `eventmodeling title T%% c\ntf 02 evt B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `eventmodeling title T %% c\ntf 02 evt B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [eventmodeling](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)           | `eventmodeling\ntf 01 ui A title T%% c\ntf 02 evt B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `eventmodeling\ntf 01 ui A title T %% c\ntf 02 evt B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.15.0, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
@@ -5188,19 +5190,21 @@ flowchart/frontmatter-yaml/compat-unknown-config-formatted] [corpus fixture:
 common/directive-bad-json] [corpus fixture: flowchart/div-data-unknown-shape]
 [corpus fixture: flowchart/frontmatter-invalid-yaml]
 
-Directives stay as written. The interior of a directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. A data block on one line in flowchart, agentflow, kanban and
-sequence is printed with one space inside each end, and stays as written where
+Directives stay as written, but for one case. The interior of a directive stays
+as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. There its lines move, and only the
+whitespace at their start changes (see [Directives](./flowchart.md#directives)).
+A data block on one line in flowchart, agentflow, kanban and sequence is printed
+with one space inside each end, and stays as written where
 [Data blocks](./flowchart.md#data-blocks) says so.
 
 [fixture: flowchart/data-blocks/one-line-padded] [fixture:
 flowchart/data-blocks/one-line-space-only-padded] [fixture:
 flowchart/data-blocks/one-line-touching-blocks-kept] [fixture:
 flowchart/data-blocks/one-line-separate-blocks-padded] [fixture:
-flowchart/directives/directive-star-interior-kept]
+flowchart/directives/directive-star-interior-moved]
 
 In flowchart, agentflow and kanban, a data block on one line whose line is
 longer than `printWidth` prints on lines, one entry on each, where every entry
@@ -15527,6 +15531,7 @@ as any other in the examples counted above. A directive before the opening brace
 follows the same rule when deciding whether the block is on one line.
 
 [fixture: flowchart/accessibility-lines/block-hidden-line-break] [fixture:
+flowchart/accessibility-lines/block-hidden-star-lines] [fixture:
 flowchart/accessibility-lines/block-hidden-direction-gap] [fixture:
 flowchart/accessibility-lines/block-prefix-hidden-line-break] [fixture:
 treeview/description-blocks/block-hidden-box-glyph] [test: accessibility blocks:
@@ -17154,7 +17159,9 @@ with its whitespace, the layout is kept as written unless a kind of exception
 covers the change. Keep each first gap-line tail, including whitespace needed
 before LF, and keep value and directive interiors whole. Joining comment
 regions, semicolon protections and diagram-specific value boundaries still take
-precedence.
+precedence. A directive whose lines after the first start with `*` is the
+exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture:
@@ -19888,6 +19895,9 @@ line breaks and empty lines follow
 [Description block indentation](#description-block-indentation), and the ends of
 its lines follow
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block).
+A directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: timeline/multi-line-values/description-line-ending-whitespace]
 [fixture: timeline/multi-line-values/description-directive-lines]
@@ -20090,7 +20100,10 @@ Formatting changes most whitespace of an XY chart. See
   `:` and a `#` after it with no whitespace between them, and a `;` after that,
   keeps its statements together with the kept `;`; dropped style terminators
   follow
-  [the style rule](./block.md#semicolons-at-the-end-of-a-style-statement).
+  [the style rule](./block.md#semicolons-at-the-end-of-a-style-statement). A
+  directive whose lines after the first start with `*` is the exception: the
+  spaces at the start of those lines change, as
+  [Directives](./flowchart.md#directives) says.
 
   [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
   multi-line-statements/semicolon-inside-joined]
@@ -21462,7 +21475,9 @@ stand one level deeper than the line that opens the description block under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 every line inside a block at that level. Native `title` and `accDescription`
 value prefixes, direction-text lines, semicolon protections and joining comment
-regions retain their separate preservation rules.
+regions retain their separate preservation rules. A directive whose lines after
+the first start with `*` is the exception: the spaces at the start of those
+lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations] [fixture:
 c4/description-blocks/block-directive-lines] [fixture:
@@ -21596,7 +21611,9 @@ and tabs inside a literal is printed as one space, beside a directive too,
 except where a literal that holds a directive stays as written (see
 [Inline directives](./ishikawa.md#inline-directives)); every other character of
 the value is what was written. Every semicolon stays, with whole crossing
-literals and trivia protected by the shared kept-stretch path.
+literals and trivia protected by the shared kept-stretch path. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: ishikawa/node-text/values-opaque] [fixture:
 ishikawa/inline-directives/directive-in-value] [fixture:
@@ -23012,8 +23029,10 @@ stays attached where safe. Ordinary IR rules retain semicolons inside values
 without freezing their layout; every other authored semicolon stays under shared
 segment protection, including crossing values. Each protected segment's first
 line uses one body step, matching other flat diagrams; its later lines keep
-their written columns. A railroad line that holds a `;` follows
-[Lines that hold a `;`](#lines-that-hold-a-). In
+their written columns. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says. A railroad line that holds a `;`
+follows [Lines that hold a `;`](#lines-that-hold-a-). In
 `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a `;`, the form
 that the rules give, with the description in the form with a colon (see
 [Description blocks](./railroad.md#description-blocks)) and the statement on a
@@ -23433,7 +23452,9 @@ a consumed LF; putting them on ordinary body lines can reject input. Required
 identifier `title` likewise keeps its successful LF or hidden boundary, because
 adding a space before it is rejected (see
 [Indentation](./eventmodeling.md#indentation) and
-[Semicolons](./eventmodeling.md#semicolons)).
+[Semicolons](./eventmodeling.md#semicolons)). A directive whose lines after the
+first start with `*` is the exception: the spaces at the start of those lines
+change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: eventmodeling/header/accdescr-on-header-line-kept] [fixture:
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]

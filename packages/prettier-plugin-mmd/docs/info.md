@@ -297,7 +297,9 @@ block, as Prettier prints the statements of a function body. The whitespace at
 the end of the last line of text is dropped where the closer stands on a line of
 its own, and is printed as one space where the closer follows it on that line.
 Directives and shared removed comment regions keep their complete source. Quotes
-and backslashes do not protect the first closing brace.
+and backslashes do not protect the first closing brace. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
@@ -582,10 +584,11 @@ and continuation columns. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Protected segments override alignment.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Protected segments override alignment.
 
 [fixture: info/comments/comments-align] [fixture:
-info/comments/directive-star-interior-kept]
+info/comments/directive-star-interior-moved]
 
 [fixture: info/comments/comments-inline] [fixture:
 info/comments/inline-gap-run-before-comment]
@@ -639,11 +642,12 @@ EOF-reaching directives. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Do not gather, reformat or delete them: an init directive can
-change configuration even though info’s Db remains empty.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. Do not gather, reformat or delete them: an init directive can change
+configuration even though info’s Db remains empty.
 
 [fixture: info/global-directives/global-colon-brace] [fixture:
-info/global-directives/directive-star-interior-kept]
+info/global-directives/directive-star-interior-moved]
 
 [fixture: info/global-directives/global-inside-values]
 
@@ -749,7 +753,9 @@ line break, as it prints `function f(){\n\nx();\n\n}\n\n` without those blank
 lines, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 same form here. Elsewhere apply the ordinary blank-line rules after the spare
 LF: collapse a run to one blank line and clear whitespace-only lines. The spare
-LF meets the grammar.
+LF meets the grammar. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
