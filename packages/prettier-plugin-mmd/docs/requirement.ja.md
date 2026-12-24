@@ -1597,9 +1597,15 @@ Prettier が関数本体の文を印字する形です。
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1656,6 +1662,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 を参照してください。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 そのような方向を含まない行は、ほかの文と同じに字下げします。
 
@@ -1668,19 +1675,31 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/semicolon-line-with-direction-text-first-column]
 
 別の文の後ろにある `accTitle:` か `accDescr:` の文は、
-次の行のテキストが `direction` と値であるとき、そのテキストを次の行に残し、
-行の字下げも書かれたまま残します。
+ほかの文と同じく行に単独で置き、
+テキストを `:` に寄せると `direction` を持つものは、
+上のとおり 1 列目から始めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ブロックの文は行に単独で置きます。
+Prettier もブロックの文をそう印字します。
+
+[fixture: accessibility-statements/direction-text-statement-on-its-own-line]
+
+その文が始まる行かテキストの行に `;` か `%%` があるときは、
+テキストを次の行に残し、行の字下げも書かれたまま残します。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
+`;` は行全体と一緒に読まれます。
+ディレクティブは文の行に印字され、mermaid.js はそれを取り除いて、
+後ろに続く文を字下げの後の文として読みます。
 その文の前に同じ行でディレクティブがあるときは、1 回だけ印字します。
 閉じていないディレクティブ（次の行を取ります）も、
 同じ行にある閉じたディレクティブも同じです。
 
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
-[fixture: accessibility-statements/direction-text-line-keeps-its-indentation]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -1812,9 +1831,14 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
@@ -2151,7 +2175,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-前のテキストに接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-whitespace-run] [fixture: comments/after-opening-brace]
@@ -2228,9 +2254,9 @@ text: "t"%c
 requirementDiagram
   requirement r {
     risk: low %c
-    verifymethod: test#c
+    verifymethod: test #c
     id: "1" #c
-    text: "t"%c
+    text: "t" %c
   }
 ```
 

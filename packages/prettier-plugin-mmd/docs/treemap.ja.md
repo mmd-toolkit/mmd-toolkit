@@ -1058,11 +1058,14 @@ SVG のスタイルシートにそのクラスの別の規則を書くからで�
 消すのは `;` と、最後のそれらの文字の後ろの空白、タブ、改ページだけです。
 `classDef zz fill:red`、U+00A0、`;` は、`classDef zz fill: red`、
 U+00A0 と印字します。
-`classDef zz fill:red`、U+2028、空白、`;` は、`classDef zz fill:red`、
+`classDef zz fill:red`、U+2028、空白、`;` は、`classDef zz fill: red`、
 U+2028 と印字します。
-U+2028 か U+2029 を含む行は、`;` だけを消して書かれたまま残します。
-行の規則が無視する `;` の後ろにそれらの文字があるときは、
-`;` も含めて書かれたまま残します。
+スタイルの末尾の U+2028 か U+2029 があっても、スタイルは書かれたまま残しません。
+スタイルは、ほかの行末にあるときと同じに印字し、その文字は、
+隣の空白とタブごと書かれたまま残します。
+後ろに U+2028 がある `classDef zz fill:red` は、
+U+2028 の付いた `classDef zz fill: red` になります。
+行の規則が無視する `;` の後ろにそれらの文字があるときは、`;` も残します。
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped terminator]
 [test: treemap/line-terminators-and-unicode/unicode-values]
@@ -1074,11 +1077,12 @@ U+2028 か U+2029 を含む行は、`;` だけを消して書かれたまま残�
 
 行の規則が無視する `;` の後ろの空白、タブ、改ページは style に属するので、
 これも消します。
-ただし、別の `;` が残るために行が書かれたまま残るときは、
-行といっしょに残ります。
+別の `;` が残るために行が書かれたまま残るときも同じです。
 
 [fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
-[test: keeps the whitespace after the last `;` of a line that holds another `;` that stays]
+[fixture:
+semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays]
 
 文がテキストの末尾で終わっていても同じです。
 
@@ -1143,8 +1147,7 @@ semicolons/class-terminator-comment-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-directive-kept]
 
-U+2028 か U+2029 の後にコメント行が続き、その後にある `;` も残し、
-その行は書かれたまま印字します。
+U+2028 か U+2029 の後にコメント行が続き、その後にある `;` も残します。
 その文字は行の規則の空白ではなく、コメント行は取り除かれるので、
 その文字はスタイルの一部です。
 その文字があると、対象の版の mermaid.js はどれも、描く SVG の `<style>` に、
@@ -1331,6 +1334,10 @@ mermaid.js がテキストを読む前に除かれるので、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: treemap/common-quotes-entities]
 
@@ -1585,6 +1592,10 @@ leaf を値につなぐと、アクセシビリティのテキストが変わる
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: treemap/common-acctitle-next-statement]
 
@@ -1750,9 +1761,15 @@ accDescr {
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 

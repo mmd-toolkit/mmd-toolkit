@@ -86,28 +86,24 @@ ishikawa
 
 Indentation is AST depth times one configured step: the header has depth zero,
 the root depth one, and each child one greater than its parent. This holds where
-the written indentation shows the tree by nesting alone: each node is deeper
-than the nearest node before it that is less deep, up to the root, and a root on
-the line of the header has the whitespace between the header and its text as its
-indentation. Such an indentation reproduces the same ordered tree without
-importing written widths.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these depths:
-the header opens a block with no closing line, as the key of a YAML mapping
-does, and so does each node that has children, so each line stands one level
-deeper than the line that opens its block, as Prettier prints the lines of a
-nested mapping in YAML.
+11.13.0 reads the same tree from the written whitespace: that version takes the
+level of a node from how far right of the root it stands, one column at least,
+with the whitespace between the header and its text as the column of a root on
+the line of the header. Such an indentation is written again by depth without
+moving a node. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+these depths: the header opens a block with no closing line, as the key of a
+YAML mapping does, and so does each node that has children, so each line stands
+one level deeper than the line that opens its block, as Prettier prints the
+lines of a nested mapping in YAML.
 
 [fixture: ishikawa/indentation/indent-flatten-unsafe] [fixture:
 ishikawa/indentation/indent-sibling-causes] [fixture:
+ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-zero-unclamped-unsafe]
 
-Where it does not, the nodes keep the whitespace written before them, and a root
-on the line of the header stays there: a cause that is clamped to the root, a
-cause at the column of the root, or of the whitespace after the header, a cause
-not deeper than the nearest node before it that it follows, and a root deeper
-than its causes. The specification reads them as children of the root, while
-some of the versions that count draw the text printed by depth differently from
-the written text, and the others draw both the same (see
+Where it reads another tree, the nodes keep the whitespace written before them,
+and a root on the line of the header stays there: printed by depth, 11.13.0
+would draw the diagram differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A node that follows a comment-ending separator on its line is left to the
 ordinary rules, and a root that does so leaves the whole diagram to them: every
@@ -119,7 +115,6 @@ version that counts rejects such a root, so the indentation decides no drawing
 ishikawa/indentation/indent-clamped] [fixture:
 ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-relative-zero] [fixture:
-ishikawa/indentation/indent-unindented-causes] [fixture:
 ishikawa/indentation/indent-tabs-irregular-kept] [fixture:
 ishikawa/root-indentation/root-deeper] [fixture:
 ishikawa/root-indentation/root-zero-alternative] [fixture:
@@ -177,10 +172,8 @@ R
 
 An ordinary header-line root moves whole to its own depth-one line, including
 glued punctuation, fallback suffixes, percent text and semicolons, where the
-written indentation shows the tree by nesting alone (see
-[Indentation](#indentation)); where a cause is not deeper than the whitespace
-between the header and the root, the root stays on the line of the header and
-the causes keep their indentation.
+nodes are printed by depth (see [Indentation](#indentation)); where they keep
+their indentation, the root stays on the line of the header.
 
 [fixture: ishikawa/root-on-header-line/header-root-irregular-kept] [fixture:
 ishikawa/root-on-header-line/header-root-directive-irregular-kept]
@@ -220,9 +213,9 @@ ishikawa
 ### Root indentation
 
 An ordinary root stands one configured positive step below the header where the
-written indentation shows the tree by nesting alone, as when it is shallower
-than all causes or has none. A root deeper than its causes keeps the whitespace
-written before it, and so do the causes (see [Indentation](#indentation)).
+nodes are printed by depth, as when it is shallower than all causes or has none.
+Where the nodes keep their indentation, the root keeps the whitespace written
+before it too (see [Indentation](#indentation)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the step: the
 header opens a block with no closing line, and the root, a line inside it,
 stands one level deeper, as Prettier prints the lines inside a block.
@@ -350,7 +343,9 @@ appear indented under nothing (see
 [fixture: ishikawa/comments/comments-align] [fixture:
 ishikawa/comments/comment-on-separate-line]
 
-A real trailing header comment that touches stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -494,9 +489,9 @@ and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch stay
-touching. A comment that touches a directive stays touching. The one exception
-is the header line: where a gap holds a U+2028 or a U+2029 and a comment ends
-the line, the whole line stays as written, the other gaps too
+touching. A comment that touches a directive has one space before it too. The
+one exception is the header line: where a gap holds a U+2028 or a U+2029 and a
+comment ends the line, the whole line stays as written, the other gaps too
 (`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is not
 changed); where a directive ends the line, a gap that holds a U+2028 or a U+2029
 is printed as one space like the others (`ishikawa %%{x}%%`, a U+2029, and
@@ -511,8 +506,8 @@ as the corpus fixture `ishikawa/div-header-space-directive-node` shows.
 [test: ishikawa: comment-line-after-a-directive-kept] [test: ishikawa:
 comment-line-after-a-directive-gap-collapsed] [test: ishikawa:
 comment-line-after-a-directive-tab-gap-collapsed] [test: ishikawa:
-comment-line-touching-a-directive-kept] [test: a whitespace character between a
-directive and the comment on a line of a directive of an ishikawa diagram]
+comment-line-touching-a-directive-spaced] [test: a whitespace character between
+a directive and the comment on a line of a directive of an ishikawa diagram]
 [test: spaces and tabs between a directive and the comment on a line of a
 directive of an ishikawa diagram, and a comment that touches the directive]
 [test: a whitespace character between two directives on a line of an ishikawa
@@ -767,15 +762,14 @@ a directive between its words, or a U+2028 or U+2029, stays as written, with the
 spaces and tabs after the last directive left out, as does one whose last
 directive a space or a tab separates from the directive before it:
 `A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
-that holds a `;` stays as written, because it holds a `<` too, which may start
-an HTML tag that keeps whitespace, or the diagram declares
+that holds a `;` stays as written, because the diagram declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 the gap before the last directive stays as written too, as it does without the
-spaces and tabs after the directive: `A;  <b  %%{z}%%  ` is printed
-`A;  <b  %%{z}%%`. After a `;` that the line rule ignores and that ends the
-literal, the gaps before and between the directives are printed as
+spaces and tabs after the directive: with that declaration, `A;  b  %%{z}%%  `
+is printed `A;  b  %%{z}%%`. After a `;` that the line rule ignores and that
+ends the literal, the gaps before and between the directives are printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
 written: `A style:#x;  %%{x}%%  %%{z}%%  ` is printed
 `A style:#x; %%{x}%% %%{z}%%`. A directive after that `;` that holds a line
@@ -794,31 +788,36 @@ ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropp
 [fixture:
 ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
-[fixture:
-ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-kept]
+
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
 [test: ishikawa: U+2028 in the literal before the last directive] [test:
 ishikawa: U+2029 in the literal before the last directive]
 
-Without a `;`, a literal that stays as written, because it holds a `<` or the
-diagram declares
+Without a `;`, a literal that stays as written because the diagram declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives, prints the gap before its last directive as
 written where no whitespace follows that directive, and as one space where
-whitespace follows it: `A  <b  %%{z}%%` stays as it is, and `A  <b  %%{z}%%  `
-is printed `A  <b %%{z}%%`. The same holds after a directive that precedes the
-literal: `%%{x}%% A  <b  %%{z}%%` stays, and `%%{x}%% A  <b  %%{z}%%  ` is
-printed `%%{x}%% A  <b %%{z}%%`.
+whitespace follows it: with that declaration, `A  b  %%{z}%%` stays as it is,
+and `A  b  %%{z}%%  ` is printed `A  b %%{z}%%`. The same holds after a
+directive that precedes the literal: `%%{x}%% A  b  %%{z}%%` stays, and
+`%%{x}%% A  b  %%{z}%%  ` is printed `%%{x}%% A  b %%{z}%%`.
 
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture:
-ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-before-angle-text-gap-kept]
+
+A `<` in a literal keeps nothing, since the literal is not HTML:
+`A  <b  %%{z}%%` is printed `A <b %%{z}%%`.
+
+[fixture:
+ishikawa/trailing-whitespace/directive-after-semicolon-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture:
+ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
+[fixture:
+ishikawa/trailing-whitespace/directive-before-angle-text-gap-one-space]
 [fixture:
 ishikawa/trailing-whitespace/directive-before-angle-text-blanks-gap-one-space]
 

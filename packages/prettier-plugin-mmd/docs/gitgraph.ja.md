@@ -89,13 +89,17 @@ Prettier はブロックの先頭に空行を残さないので、
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 
-`gitGraph` と方向の間にある隠れた形の後の隙間は、
+`gitGraph` と方向の間にある隠れた形の後の改行は、
 改行の後の空白を改行の前に移した形を、mermaid.js が拒否するため、
-書かれたまま保持します（詳しくは、
+保持します（詳しくは、
 [隠れた DIRECTIVE と行末](../../spec/docs/diagrams/gitgraph.ja.md#隠れた-directive-と行末)
 を参照）。
 その前の隙間は通常の隙間で、空白 1 つになります。
-`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%%  LR:` と印字します。
+形の後の同じ行の空白とタブの連なりも、
+空白 1 つになります（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
+`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%% LR:` と印字します。
 
 [fixture: gitgraph/header/hidden-before-direction]
 [corpus fixture: gitgraph/header-hidden-before-direction]
@@ -188,7 +192,7 @@ Prettier は、空白とタブだけの行を空行として扱い、項目の�
 ブロックや文書の先頭と末尾には残しません。
 コメントの前後を含む通常の空行には、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
-引用値・ディレクティブと隠れた形の内部と、保持する前置部分の空行は、
+引用値と、ディレクティブと隠れた形の内部の空行は、
 値や字句上の役割に属するため保持します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
@@ -442,7 +446,12 @@ gitGraph
 文字列と参照の両端・内部の空白、タブ、物理改行、Unicode、大小文字、エスケープ、
 HTML、entity を保持します。
 空値も leaf のままです。
-これらは同一性・参照による検索・tag の値に影響します。
+tag の中の空白とタブの連なりは、空白 1 つで印字します。
+tag は何からも参照されず、
+mermaid.js は同じに描くからです（詳しくは
+[同じに描かれる、テキストの中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+それ以外の綴りは、同一性と参照による検索に影響します。
 id が空白の連なりだけ違う 2 つの commit は 2 つで、連なりを空白 1 つにすると、
 対象にするどの版も 1 つしか描きません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -453,6 +462,8 @@ commit の id の U+2028、U+2029、NBSP は、変えると図が変わるので
 エスケープを JavaScript として解釈しません。
 物理 CR の変換は別途埋め込み先が行います。
 
+[fixture: gitgraph/authored-values/tag-runs-collapsed]
+[fixture: gitgraph/authored-values/tag-runs-css-kept]
 [fixture: gitgraph/authored-values/inner-padding-change]
 [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]
 [fixture: gitgraph/authored-values/inner-runs-change]
@@ -585,6 +596,10 @@ gitGraph
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
 
@@ -665,9 +680,15 @@ Db で LF 後の字下げが取り除かれるためです。
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
 最後の行の行末では落とします。
@@ -846,7 +867,9 @@ gitGraph
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -862,7 +885,6 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 文字列とブロックはパーセント記号 2 つで始まるテキストを自身の内容として持ち、
 行値はその前で終わります。
 共通の削除領域は完全な原文の範囲を保持します。
-保持する前置部分は通常の配置に優先します。
 
 [fixture: gitgraph/comments/comment-text-as-written]
 [fixture: gitgraph/comments/comment-placement]
@@ -871,6 +893,15 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [corpus fixture: gitgraph/comment-string]
 [corpus fixture: gitgraph/comment-between-mark-characters]
 [corpus fixture: gitgraph/comment-native-ls-content]
+
+`accTitle:` と `accDescr:` の行のテキストに接するコメントは、
+接したままにします。
+10.9.8 が行の終わりまでを読むので、`%%` の前の空白は、
+その版が描くテキストの一部になるためです（詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照）。
+
+[fixture: comments/comment-after-accessibility-line-kept]
 
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`
@@ -881,7 +912,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```
@@ -1209,8 +1240,12 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 `gitGraph` の下に `accTitle: b="c">d` がある場合、
 アクセシビリティ行は書かれたまま印字します。
 YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
-見出し前に保持する隠れたテキストがあれば、先頭 LF、コメント、単独行の注釈類、
-再走査で読む形、実際の形と隠れた形の順序を含む前置部分全体を残します。
+見出し前に保持する隠れたテキストがあれば、コメント、単独行の注釈類、
+`---` の行の前の先頭 LF、再走査で読む形、
+実際の形と隠れた形の順序を含む前置部分を残します。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
 `title: Ignored` を含む前置部分の先頭 LF を削除すると、対象にする版はどれも、
 書かれた形では描かないタイトル `Ignored` を描くためです。
 詳しくは

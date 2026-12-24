@@ -5,6 +5,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   holdsDirectionLine,
+  keepsDirectionReading,
   lineStartOf,
   separatorsDecideLineRule,
 } from "./kept-lines.ts"
@@ -79,7 +80,9 @@ export function findStateKeptLines(source: Source): KeptLines {
  * context). Such a line is printed as written (docs/state.md, Line
  * separators), except a line whose every such character stands in a gap that
  * is printed as spaces and tabs are (see `separatorGapBeforeMarkEnd`), and
- * which is no `classDef` line.
+ * which is no `classDef` line. A U+2028 or U+2029 before a comment line that
+ * nothing but comments, directives, and whitespace follow is left out, and the
+ * comment line stands on a line of its own (see `findSeparatorsBeforeLastComments`).
  */
 function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
@@ -107,10 +110,12 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (opening !== undefined && closing !== undefined)
       compactedInteriors.push([opening.end, closing.start])
   })
+  const leftOut = findSeparatorsBeforeLastComments(source)
   for (let offset = 0; offset < source.text.length; offset++) {
     const character = source.text[offset]
     if (
       (character === "\u2028" || character === "\u2029") &&
+      !leftOut.some(([start, end]) => start <= offset && offset < end) &&
       !compactedInteriors.some(
         ([start, end]) => start <= offset && offset < end,
       )
@@ -122,6 +127,26 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     }
   }
   return lines
+}
+
+/**
+ * The ranges, from the last character of a line to the end of its comment, of
+ * the comment lines that a U+2028 or U+2029 starts and that nothing that the
+ * lexer reads follows. Such a comment line joins no lines: mermaid.js removes
+ * it with what follows, so it goes to a line of its own and the separators
+ * before it are left out (docs/compatibility.md, A comment line after U+2028
+ * or U+2029).
+ */
+function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
+  return source.joiningRegions
+    .filter((region) => !region.hasTextAfter)
+    .map((region) => {
+      let start = region.start
+      while (start > 0 && isWhitespace(source.text[start - 1])) start--
+      // A U+2028 or U+2029 inside the comment is a character of it, since
+      // mermaid.js reads the line as one comment line.
+      return [start, region.comment.range[1]]
+    })
 }
 
 /**
@@ -146,7 +171,8 @@ function separatorGapBeforeMarkEnd(
   return start > line &&
     source.text.slice(line, start).trim() !== "" &&
     isSeparatorGapBeforeMark(source, start, end) &&
-    !holdsDirectionLine(source, end) &&
+    (!holdsDirectionLine(source, end) ||
+      keepsDirectionReading(source, start, end)) &&
     !separatorsDecideLineRule(source, end)
     ? end
     : undefined

@@ -553,7 +553,9 @@ Prettier は、JavaScript の文の間の連続する空行を 1 つにするの
 [fixture: periods-and-events/continuation-trivia]
 
 period の後ろのコメントは行に残し、
-前の空白は period の一部なので書かれたままです。
+前に書かれた空白は period の一部なので書かれたままです。
+period に接するコメントは、ほかの接するコメントと同じく、
+前に空白を 1 つ置きます（[コメント](#コメント)を参照）。
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1582,9 +1584,15 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、それは書かれたまま残ります。
@@ -1782,14 +1790,23 @@ period の後ろを除き、空白が書かれていれば空白 1 つにしま�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-前のテキストに接するコメントは接したままです。
-period の後ろでは、`#` の前の空白は period の一部なので、
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+ヘッダーの方向に接するコメントは、接したままにします。
+10.9.8 と 11.7.0 は方向を period のテキストとして読むので、
+`%%` の前に空白を置くと、
+その版の描くテキストが変わるためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+period の後ろでは、`#` の前に書かれた空白は period の一部なので、
 書かれたままです（[period と event](#period-と-event)を参照）。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block]
 [fixture: comments/after-statement-under-a-section]
+[fixture: comments/after-direction-kept]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
 
@@ -1817,7 +1834,7 @@ e# f
 timeline
   a # c
   b  #d
-  e# f
+  e # f
 ```
 
 入力

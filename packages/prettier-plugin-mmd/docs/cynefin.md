@@ -283,14 +283,16 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives). A gap after a hidden form stays
-where the form would touch what follows it: every version that counts rejects a
-hidden form that touches the domain after the arrow, as in
+under [Directives](./flowchart.md#directives). A run of spaces and tabs after a
+hidden form is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a
+hidden form stays where the form would touch what follows it: every version that
+counts rejects a hidden form that touches the domain after the arrow, as in
 `chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
 arrow, as in `chaotic %%{!x}%%--> confusion` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps] [fixture:
+cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -374,14 +376,16 @@ and a string between `'` is printed between `"`, unless its text holds a `'`, a
 (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Trimming or decoding escapes can change the
-value. A run of spaces and tabs inside the label of a transition stays as
-written.
+value. A run of spaces and tabs inside the label of a transition is printed as
+one space too.
 
 [fixture: cynefin/strings/strings-quotes]
 
-[fixture: cynefin/strings/transition-label-spaces-kept]
+[fixture: cynefin/strings/transition-label-spaces-collapsed]
 
-[fixture: cynefin/strings/transition-label-tabs-kept]
+[fixture: cynefin/strings/transition-label-tabs-collapsed]
+
+[fixture: cynefin/strings/transition-label-runs-css-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -525,6 +529,9 @@ contact. Where only directives follow the text of a title, they are printed with
 one space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: cynefin/gram-title-inline-domain]
 
@@ -594,6 +601,9 @@ Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: cynefin/common-colon-block-priority]
 
@@ -658,18 +668,22 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text. A
-block description's line breaks form part of its value in mermaid.js. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. A directive that touches both braces of an empty block
-stays touching them. That is the form that rule 1 gives a comment alone in
-braces, as Prettier prints `x = {  /*c*/  };` as `x = {/*c*/};` (see
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. A block description's line
+breaks form part of its value in mermaid.js. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source. A directive that
+touches both braces of an empty block stays touching them. That is the form that
+rule 1 gives a comment alone in braces, as Prettier prints `x = {  /*c*/  };` as
+`x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
@@ -966,10 +980,12 @@ cynefin-beta
 ### Retained prefix
 
 When textBeforeHeader is nonempty, use the shared keepsPrefix rule to retain the
-complete prefix through the header keyword. Preserve leading LF, passed trivia,
-second-scan directives and real/retained YAML order (the interior of a directive
-stays as written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives), with the leading LF before ignored YAML kept under
+prefix through the header keyword, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives. Preserve the leading LF before a `---` line, passed trivia, second-scan
+directives and real/retained YAML order (the interior of a directive stays as
+written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives),
+with the leading LF before ignored YAML kept under
 [the rule for versions that count](./printed-form.md#the-versions-of-mermaidjs-that-count),
 which keeps a form when a counting version reads or draws its alternative
 differently. Cleaning that prefix can promote ignored YAML to effective
@@ -1069,8 +1085,10 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Keep marks and contents;
-spaces and tabs at the end of a comment line are dropped under
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Keep marks and contents; spaces
+and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
 whitespace follows `%%`. Native comments end at CR/LF, with LS/PS as content.
 Shared comment-region joins retain interior columns, aligning only the first
@@ -1313,16 +1331,17 @@ Do not wrap at printWidth, as a flowchart does not:
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Apart from
-domain/item splitting, retain physical string and transition-label contents,
-continuation columns and interior blanks. Description bodies use the shared
-indentation above. Transition components stay on their written lines: mermaid.js
-rejects a line break before the arrow. A separate `}` aligns with the line that
-holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this depth: it puts the closing line at the level of the line that holds the
-`{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands on a line of its own
-before the `{`, the line of its own that the `{` stands on, which stands at the
-level of that comment or directive (the
+domain/item splitting, retain physical string contents and the lines of
+transition labels, continuation columns and interior blanks. Description bodies
+use the shared indentation above. Transition components stay on their written
+lines: mermaid.js rejects a line break before the arrow. A separate `}` aligns
+with the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level).
 

@@ -528,8 +528,9 @@ periods-and-events/empty-lines-inside] [fixture:
 periods-and-events/directive-line-inside] [fixture:
 periods-and-events/continuation-trivia]
 
-A comment after a period stays on its line, with the whitespace before it, which
-is part of the period.
+A comment after a period stays on its line, with the whitespace written before
+it, which is part of the period. A comment that touches the period has one space
+before it, as other touching comments have (see [Comments](#comments)).
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1535,12 +1536,16 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, it stays as
-written. Rule 1 keeps the line breaks between the lines of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, it stays as written. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -1725,15 +1730,22 @@ block, or after a period stays on the line. Where whitespace was written, it
 becomes one space, except after a period.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-preceding text stays touching. After a period, the whitespace before the `#` is
-part of the period, and stays as it is (see
-[Periods and events](#periods-and-events)).
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. A comment that touches the
+direction of a header stays touching: 10.9.8 and 11.7.0 read the direction as
+the text of a period, so that a space before the `%%` would change the text they
+draw (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+After a period, whitespace written before the `#` is part of the period, and
+stays as it is (see [Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
-comments/after-statement-under-a-section]
+comments/after-statement-under-a-section] [fixture:
+comments/after-direction-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 
@@ -1761,7 +1773,7 @@ Output
 timeline
   a # c
   b  #d
-  e# f
+  e # f
 ```
 
 Input

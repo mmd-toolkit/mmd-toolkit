@@ -127,10 +127,12 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
-最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
+`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` を消し、`}` は単独の行に置きます。
+`state "style:#x" as S { B --> C };` は `;` なしで印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -208,6 +210,40 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 [fixture: composite-states/percent-before-body-kept]
 [fixture: composite-states/percent-before-body-drawn]
 [fixture: composite-states/percent-space-brace-comment]
+
+コメントより前は、ほかの場所と同じように印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の中で何かの後に立つコメントの前に空白を 1 つ置き、
+Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
+行末には空白とタブを置きません。
+`state   X   %%   c` と次の行の `{` は、`state X %%   c` と `{` になり、
+コメント行が続く `state` の後の空白は落ちます。
+
+[fixture: composite-states/compat-comment-after-name-before-body]
+[fixture: composite-states/header-completion-after-comment]
+
+別名の定義は例外です。
+`state "d" as X` では、
+id と同じ行の `%%` のコメントとの間の空白とディレクティブを、
+書かれたまま印字します。
+後に `{` が同じ行か後の行で続く場合も同じです。
+mermaid.js 10.9.8 から 11.14.0 はそれらを id の一部として読み、
+その id は SVG の状態の要素の id になります。
+そのため、規則 1 が与える空白 1 つでは別の id になります。
+`state "d" as X   %%   c` と次の行の `{` は、書かれたままにします。
+U+2028 と U+2029 はコメントにとって行の終わりなので、
+その後のコメントはほかの場所と同じように印字し、
+コメントが後に無いディレクティブには空白 1 つを置きます。
+
+[fixture: composite-states/alias-comment-gap-before-body-kept]
+[fixture: composite-states/alias-comment-gap-before-same-line-brace-kept]
+[fixture: composite-states/alias-comment-gap-no-body-kept]
+[fixture: composite-states/alias-comment-gap-directive-kept]
+[fixture: composite-states/alias-comment-touching-kept]
+[fixture: composite-states/alias-comment-line-before-body]
+[fixture: composite-states/alias-directive-gap-one-space]
+[test: state: a no-break space before a comment after the id of an alias definition]
+[test: state: U+2028 before a comment after the id of an alias definition]
 
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
@@ -1484,9 +1520,19 @@ colon の後に空白を置いて書いた例は 1 件で、前にも空白を�
 を参照してください。
 
 [fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
+[fixture: notes/non-ascii-text-spaced]
 
-それ以外の始まりは書かれたままにし、本文が空のノート、コメントやディレクティブ、
-ASCII 以外の文字を含むノートも書かれたままにします。
+本文の中のコメントやディレクティブはその場に残し、
+コロンの空白は同じようにそろえます。
+本文のないノートは、`:` の後の空白 1 つを残します。
+その空白がないと、mermaid.js は行を拒否するためです。
+
+[fixture: notes/colon-spaced-before-percent-signs]
+[fixture: notes/empty-text-one-space]
+
+それ以外の始まりは書かれたままにします。
+2 行にわたるディレクティブの改行のような制御文字や、
+空白とタブのほかの空白文字を含むノートも書かれたままにします。
 
 [fixture: notes/colon-and-text-kept]
 
@@ -1533,6 +1579,24 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 [fixture: notes/markdown-code-kept]
 [fixture: notes/markdown-unordered-list-kept]
 
+mermaid.js は複数行のノートの本文の両端の空白を除くので、
+本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
+何も描きません。
+本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
+ノートにコメントがなく、ディレクティブがヘッダ行にしかなく、
+`;` がヘッダ行にないときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
+前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
+
+[fixture: notes/over-lines-text-ends-trimmed]
+[fixture: notes/over-lines-block-text-ends-trimmed]
+[fixture: notes/prose-trailing-spaces] [fixture: notes/whitespace-only-body]
+[fixture: notes/later-tab-margin-kept]
+[fixture: notes/over-lines-semicolon-text-ends-trimmed]
+[fixture: notes/over-lines-comment-text-ends-kept]
+[fixture: notes/over-lines-directive-text-ends-kept]
+[fixture: notes/over-lines-directive-on-header-line]
+
 見出しが 1 行に収まり、本文がその次の行から始まり、
 `end note` が行頭の字下げに続くノートでは、単一の段落の内容がある各行を、
 ノートより 1 段深くそろえます。
@@ -1542,17 +1606,32 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 行頭の ASCII 空白を本文の字下げに置き換えます。
 内容がある最初の行だけは、Mermaid が取り除く行頭のタブも対象です。
 後続行の余白にタブがある本文は、この段落の規則から外します。
-そのほかのテキスト、改行、末尾の空白は保ちます。
-段落の前後にある空行と空白だけの行は、原文を正確に保ちます。
-`useTabs` でも本文には ASCII 空白を使い、
+そのほかのテキストと改行、最後以外の行の末尾の空白は保ちます。
+`useTabs` でも本文の余白には ASCII 空白を使います。
+後続行の余白のタブは本文の一部で、
+折り返すノートでは対象にする版の一部がそのタブを描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+1 行目の余白は、後続行と同じにします。
 `tabWidth: 0` では行頭の空白をなくします。
 本文の段は、ノートの階層と `tabWidth` で決まります。
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four]
-[fixture: notes/prose-use-tabs] [fixture: notes/prose-zero-width]
-[fixture: notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept]
-[fixture: notes/over-lines-text-ends-kept]
+[fixture: notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs]
+[fixture: notes/prose-zero-width] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/prose-tab-margin-kept]
+[fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/later-tab-margin-kept]
+
+設定のスタイルシートが、
+図そのものの規則でない規則で `white-space` を宣言するときは、
+内容の最初の行だけをそろえます。
+後ろの行の余白がラベルに届き、対象にする版の一部がそれを描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: notes/white-space-declared-margins-kept]
 
 段落内で対象になるのは、通常のテキスト、行内の強調、
 同じ物理行で閉じるバッククォートのコード、
@@ -1606,8 +1685,8 @@ Mermaid は先頭行の余白を除きますが、後続行の余白は描画に
 
 後続のすべての余白は原文を保ちます。
 たとえば `<pre>` の内側の字下げを変えると、描画も変わる場合があるためです。
-最初の行が空か、
-先頭に ASCII 空白とタブ以外の空白文字がある場合は原文を保ちます。
+最初の行が空か、先頭に ASCII 空白とタブ以外の空白文字がある場合は、
+余白をそろえません。
 
 [fixture: notes/html-note-kept] [fixture: notes/html-pre-first-line]
 [fixture: notes/whitespace-only-body] [fixture: notes/html-break-first-line]
@@ -1694,13 +1773,22 @@ stateDiagram-v2
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-ノートにコメント、ディレクティブ、セミコロン、保護された結合領域がある場合は、
+ノートにコメントか保護された結合領域がある場合と、
+ヘッダ行より後にディレクティブがある場合と、ヘッダ行に `;` がある場合は、
 本文全体を原文のまま保ちます。
-セミコロンで終わる文字参照も、この保護の対象です。
-その本文の 1 行目は余白を書かれたまま残します。
+ヘッダ行のディレクティブは、この限りではありません。
+mermaid.js はノートを読む前にそれを取り除くからです。
+`;` を含む本文は、その `;` がセミコロンで終わる文字参照のものでも、
+ほかの本文と同じにそろえます。
+`x;y` は、余白がどうであっても、ヘッダより 1 段深く印字します。
+書かれたまま残す本文の 1 行目は、余白を書かれたまま残します。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
+[fixture: notes/over-lines-directive-on-header-line-end-spaces]
+[fixture: notes/one-line-body-with-semicolon-aligned]
+[fixture: notes/several-line-body-with-semicolon-aligned]
+[fixture: notes/header-line-semicolon-kept]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -1728,30 +1816,31 @@ Mermaid がブロックの原文を文字どおりに表示する場合は、
 [test: U+2028 on a later note row] [test: U+2029 on a later note row]
 
 後に内容の行が続く本文行が ASCII 空白 2 個以上で終わる場合は、
-Markdown の強制改行なので、その末尾空白と後続行は原文を保ち、
-条件を満たす先頭行の余白だけをそろえます。
-最後以外の本文行の末尾の空白 1 個と、最後の本文行の末尾の空白は、
-本文の余白をそろえる場合も保ちます。
+Markdown の強制改行なので、その末尾空白と後続行は、
+本文の末尾の空白を除いて原文を保ち、条件を満たす先頭行の余白だけをそろえます。
+最後以外の本文行の末尾の空白 1 個は、本文の余白をそろえる場合も保ちます。
+対象にする版の一部は、ノートの本文を折り返すとき、その空白に幅を与えます。
+取り除くと、ノートの幅が変わったり、語が別の行へ移ったりするからです。
 mermaid.js は仕様のとおり、本文の両端の空白だけを除きます。
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/over-lines-wide-line-space-kept]
 
 Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[].text` 値に残します。
 このため、許可する行頭の ASCII 空白変更は、描画を保つ限定的な Db の例外です。
 パーサー、仕様、記録済み Mermaid の読み取りは変えません。
 ほかの複数行のノート本文は、整列できる先頭行の余白を除き、書かれた列を保ちます。
-両端の空行や空白だけの行も含みます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 `end note` はノートと同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
-見出しの id の後の空白は落とします。
-その行のディレクティブの後の空白は、書かれたまま残します。
-その行のコメントの末尾の空白とタブは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
-ただし、`%%` の後に空白しかない場合は除きます。
+見出しの id の後に何も続かなければ、その後の空白は落とします。
+ディレクティブが続くときは、その前の空白を残します。
+その行がディレクティブで終わるときは、
+後ろの空白とタブを同じ [規則 1](./printed-form.ja.md#1-記号の横の空白)
+で落とします。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
-[fixture: notes/over-lines-text-ends-kept]
+[fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/over-lines-directive-on-header-line]
 [fixture: notes/over-lines-end-note-indentation-set]
 [fixture: notes/over-lines-in-composite]
@@ -1775,6 +1864,14 @@ Mermaid が余白を除くのはその行だけです。
 Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+
+id の後の `%%` はコメントではありません。
+mermaid.js はそれを本文の始まりとして読みます。
+その本文の最後の行の末尾と、その後の空の行の空白とタブは、
+mermaid.js が本文の両端の空白を除くので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
+
+[fixture: notes/over-lines-percent-on-id-line]
 
 id が空の場合も同じです。
 `note left of %%x` では、mermaid.js は `%%x` から本文が始まると読みます。
@@ -1890,32 +1987,63 @@ Prettier は 2 つのものの間のキーワードを、前後 1 つずつの�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 別名の `as` にもこの形を与えます。
 
-[fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
-[fixture: aliases/id-kept]
+[fixture: aliases/second-description-leading-whitespace]
+[fixture: aliases/tabs-between-parts] [fixture: aliases/id-kept]
 
 文字列の前後の、mermaid.js が読まない `""` も、同じように離します。
 空白とタブについては、この空白も、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `content:"a""b"` を `content: "a" "b";` と印字します。
 `asA` は `as` ではなく、拒否されます。
-別名の `:` は空白 1 つの後に置き、その後の説明は書かれたままにします。
+別名の 2 つ目の説明の前の `:` は、前後を 1 つずつの空白にします。
 mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾のスペースとタブを除き、
-書かれたまま残します。
-mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その記号の前後に空白を 1 つずつ与えます。
+Prettier は `y=c?d:e` を `y = c ? d : e;` と印字します。
+mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
+先頭と末尾のスペースとタブを除いて描くので、先頭のものはその空白 1 つにし、
+末尾のものは除きます。
+`state "d" as A :two` と `state "d" as A :   two   ` は、
+どちらも `state "d" as A : two` と印字します（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+説明の先頭のディレクティブは、`:`、互い、後ろのテキストから、
+空白 1 つで離します。
+説明の残りは、書かれたまま残します。
 末尾のノーブレークスペースは、除くと描画が変わるので、
 残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
+説明が、ノーブレークスペースなど、
+スペースでもタブでもない空白文字で始まるときと、
+2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
+宣言した `white-space` が説明に届くときと、
+図の `classDef` か `style` が `white-space` か `white-space-collapse`
+を挙げるときは、両端の空白を書かれたまま残します。
+指定が説明に届くと、mermaid.js がその空白を描くためです。
+行の規則が読みうる行で `:` が `#` に接するときは、
+`:` の後に書かれたものを残します。
+そこに空白を入れると、
+mermaid.js が行末の `;` を無視するかどうかが変わるためです。
+`state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
-[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-leading-whitespace]
+[fixture: aliases/second-description-leading-tab]
+[fixture: aliases/second-description-leading-directive]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
 [fixture: aliases/second-description-trailing-tab-dropped]
-[fixture: aliases/second-description-leading-tab-kept]
+[fixture: aliases/second-description-second-colon]
+[fixture: aliases/second-description-white-space-kept]
+[test: a no-break space before the second description of a state with an alias]
+[fixture: aliases/second-description-line-rule-colon-kept]
+[fixture: aliases/second-description-white-space-classdef-kept]
+[fixture: aliases/second-description-white-space-collapse-kept]
+[fixture: aliases/second-description-white-space-style-kept]
+[test: a second description of an alias that a directive ends with blanks on a U+2028 line]
+[test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
 `flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
@@ -1957,7 +2085,7 @@ Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
 後ろのテキストは説明です。
 
 入力
-([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
+([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -1971,12 +2099,12 @@ state "d" as F
 ```
 
 出力
-([aliases/second-description-kept-output.mmd](../tests/fixtures/state/aliases/second-description-kept-output.mmd)):
+([aliases/second-description-leading-whitespace-output.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  state "Long name" as A :short
-  state "d" as B :  two spaces
+  state "Long name" as A : short
+  state "d" as B : two spaces
   state "" "y" "" as C
   state "d" as D {
     E
@@ -2038,7 +2166,9 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [fixture: comments/before-closing-brace]
 
 文の後のコメントはその行に残します。
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2076,7 +2206,7 @@ E
 stateDiagram-v2
   %% a comment line
   A --> B %% after a transition
-  A --> C%%touching
+  A --> C %%touching
   # a hash comment
   state D {
     %% in a body
@@ -2383,9 +2513,15 @@ stateDiagram-v2
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2535,9 +2671,14 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。
@@ -2888,11 +3029,67 @@ stateDiagram-v2
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
 
 U+2028 か U+2029 を含む行は、書かれたまま残します。
-別名の 2 つ目の説明も、その文字の後の空白も含めて残します。
-`state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、書かれたまま残します。
+ただし、その行の別名の 2 つ目の説明は、ほかの行と同じく、
+先頭の空白と行末の空白を除きます（[別名](#別名)を参照）。
+`state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、
+U+2028 の後の空白 2 つを除いて印字します。
+U+2028 とその前の空白 2 つは残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
 
 [test: a second description of an alias with spaces after a U+2028]
+[test: a second description of an alias with spaces before its text on a U+2028 line]
+[test: a second description of an alias that a U+2028 starts]
+
+U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
+ディレクティブの行、空白だけの行に限るときは例外です。
+コメント行は独立した行に移り、その前の文字は出力しません。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおりです。
+テキストの末尾の `A --> B : x`、U+2028、`%% c` は、`A --> B : x` と、
+次の行の `%% c` に出力します。
+`;` が保持する行は、書かれたままにします。
+その文字とコメント行の間の閉じたディレクティブも、独立した行に置きます。
+ディレクティブを除くと、
+コメント行はその文字の直後から始まるので
+([コメント行](../../spec/docs/common.ja.md#コメント行))、
+その文字で行が終わります。
+そのため、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が文を終わらせる文字について与えるとおり、改行として印字します。
+`A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
+`%% c` の 3 行になります。
+その文字の直後に、
+ノーブレークスペースなども含めた空白文字だけを挟んで改行がある場合は、
+その改行で行が終わり、空行は足しません。
+`A`、U+2028、改行、`%% c` は、`A` と `%% c` の 2 行になります。
+コメント行の中の U+2028 と U+2029 はコメントの文字なので、`A`、U+2028、`%% c`、
+U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力します。
+そこに閉じていないディレクティブがあれば、
+そのディレクティブが後の改行を取り込むので、その前の行、ディレクティブ、
+コメント行は書かれたままにします。
+
+[test: state: U+2028 before a comment line at the end of the text]
+[test: state: U+2029 before a comment line at the end of the text]
+[test: state: U+2028 before a directive and a comment line at the end of the text]
+[test: state: U+2028 before a comment line at the end of the text after a classDef]
+[test: state: U+2028 before a comment line at the end of the text after the header]
+[test: state: U+2028 before a last comment line on a line that a ; keeps]
+[test: state: U+2028 before a comment line that a statement follows]
+[test: state: U+2028 before a comment line that a directive follows]
+[test: state: U+2028 before a comment line that a directive over two lines follows]
+[test: state: U+2028 before a comment line that two directives and a comment follow]
+[test: state: U+2028 before a directive line and a comment line]
+[test: state: U+2028 before an unclosed directive and a comment line]
+[test: state: U+2028 before a comment line that an unclosed directive follows]
+[test: state: U+2028 before a comment line that a number-sign comment follows]
+[test: state: U+2028 and a line break before a last comment line]
+[test: state: U+2029, a carriage return, and a line break before a last comment line]
+[test: state: U+2028, spaces, and a line break before a last comment line]
+[test: state: U+2028, a no-break space, and a line break before a last comment line]
+[test: state: U+2028 and a line break before a directive and a last comment line]
+[test: state: U+2028 and an empty line before a last comment line]
+[test: state: U+2028 inside a last comment line after U+2028]
+[test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 その内側以外に区切り文字があれば、行は書かれたまま残します。
@@ -2916,8 +3113,29 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 `TB` などは、もっと長い語の始まりでもかまいません。
 ディレクティブが `direction` を分けていてもかまいません。
 方向の行は、`direction` より前の最後の U+2028 か U+2029 から行全体を取ります。
-`state`、U+2028、`"direction LR" as A` と、`A`、U+2028、`: x direction`、改行、
-`LR` は、空白に替えると対象の版すべてで描きが変わります。
+複合状態の外の `state`、U+2028、`"direction LR" as A` と、`A`、U+2028、
+`: x direction`、改行、`LR` は、空白に替えると対象の版すべてで描きが変わります。
+そのような `direction` が後に続く隙間のうち、次の 2 つは、
+空白に替えても同じに読まれるので、ほかと同じに印字します。
+1 つは、方向の行の値より後ろのテキストの前にある隙間で、
+その値より先に試される値が後に続かないものです（`TB`、`BT`、`RL`、
+`LR` の順に試されます）。
+`A : direction TB`、U+2028、
+`: direction LR` は `A : direction TB : direction LR` に印字し、
+`A : direction LR`、U+2028、`: direction TB` は残します。
+ただし、そのテキストの先頭の隙間は、同じ値がその後に続き、
+値のすぐ後に次の U+2028 か U+2029 があるときは残します。
+間にあってよいのは、行を終わらせない空白とディレクティブだけです。
+そこを空白にすると、2 回目の整形は方向の行のテキストを後の値から読み、
+次の文字も空白にするためです。
+そのため `A : direction TB`、U+2028、`: direction TB`、U+2028、`: x` は、
+書かれたまま残ります。
+もう 1 つは、複合状態の本体で、同じ行の前に空白、タブ、
+ディレクティブしかない `state` 文の、引用符で囲んだ名前の前の隙間です。
+そこでは、方向の行より先に `state` が読まれます。
+`B : y; state`、U+2028、`"x direction LR" as A` のように、
+行に別の文が先にあるときは残します。
+空白にすると、行が方向の行になるためです。
 
 後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かない隙間は、
 ほかと同じに印字します。
@@ -2943,8 +3161,16 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
 `style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
 
-[test: U+2028 before the string of a state statement with a direction in a composite state stays]
-[test: U+2028 before the colon of a state after a direction line that wins stays]
+[test: U+2028 before the string of a state statement with a direction in a composite state is a space]
+[test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
+[test: U+2028 before a direction line that repeats the direction right before another U+2028 stays]
+[test: U+2028 before a repeated direction that a no-break space and U+2028 follow stays]
+[test: U+2028 before a repeated direction that text follows before the next U+2028 is a space]
+[test: U+2028 before the string of a state statement after a transition on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a state description on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a divider on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a labeled transition on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a directive on its line in a composite state is a space]
 [test: U+2028 before the colon of a state that takes a direction line from an earlier one stays]
 [test: U+2028 before the colon of a line of a state after its direction line]
 [test: U+2029 before the colon of a line of a state after its direction line]
@@ -3103,17 +3329,16 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明（別名の定義の 2 つ目の説明では、
-  テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
-  擬似状態の名前、スタイル（キーのコロンと `,` の前後の空白と、文字列、
-  コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明では、両端のスペースとタブを除きます）、
+  ラベル、ノート、`as` の後の id、擬似状態の名前、
+  スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
-  [fixture: aliases/id-kept] [fixture: aliases/second-description-kept]
-  [fixture: aliases/second-description-leading-tab-kept]
+  [fixture: aliases/id-kept]
+  [fixture: aliases/second-description-inner-run-kept]
 
 - 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 
@@ -3175,6 +3400,24 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-文に接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+
+名前だけで宣言した状態、`as` で名前を付けた状態、`;` で終わる遷移、
+複合状態の波括弧の中の `[*]` で終わらない遷移、`click` に接するコメントは、
+接したままにします。
+対象にする版の中に、
+`%%` を文の一部として読む版があるからです（10.9.8 と 11.7.0 は、
+`T%% c` の状態 `T` を描かず、`A --> B;%% c` では状態 `c` を、
+波括弧の中の `A --> B%% c` では状態 `B%%` を描きます）。
+前に空白を置くと、
+その版の描くものが変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: comments/touching-after-state-kept]
+[fixture: comments/touching-after-transition-kept]
+[fixture: comments/touching-in-composite-kept]
 
 [fixture: comments/mark-run-one-space]
