@@ -2076,8 +2076,8 @@ the other `\u` forms are the characters of that number.
 | `T %%{x}%%\t`             | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u00a0%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2028%%{x}%%  `        | as written          | as written            | as written          |
-| `T\u2029%%{x}%%  `        | as written          | as written            | as written          |
+| `T\u2028%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
+| `T\u2029%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u0085%%{x}%%  `        | `T\u0085%%{x}%%`    | `T\u0085%%{x}%%`      | `T\u0085%%{x}%%`    |
 | `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
 | `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
@@ -2171,8 +2171,8 @@ here.
 | Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085           |
 | ------------------------- | ------------------- | ----------------------------- | ------------------ | ---------------- |
 | `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | as written       |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | as written         | `T\u0085%%{x}%%` |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | as written         | `T\u0085%%{x}%%` |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%` |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085%%{x}%%` |
 | `T{w}%%{x}%%%% c`         | `T %%{x}%%%% c`     | `T %%{x}%%%% c`               | as written         | as written       |
 | `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written       |
 | `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | as written       |
@@ -2225,7 +2225,11 @@ column of the characters in it that are no space or tab, and a run of spaces and
 tabs only follows the first column, for a run whose other characters are all of
 one column (`T`, a space, a no-break space, and `%%{x}%%%% c` are printed
 `T %%{x}%%%% c`, and `T`, a space, a U+2028, and `%%{x}%%` are printed
-`T %%{x}%%`).
+`T %%{x}%%`). In the row with a second directive after a space, a tab right
+before the first directive in a run with a U+2028 or a U+2029 is printed as one
+space, as the spaces between the two directives are, and the U+2028 or U+2029
+stays (`T`, a U+2028, a tab, and `%%{x}%% %%{y}%%` are printed `T`, the U+2028,
+a space, and `%%{x}%% %%{y}%%`).
 
 A run that holds a tab and characters of the column of the no-break space (among
 them U+3000) or of U+0085 is printed in a title and in an `accDescr:` line with
@@ -2760,11 +2764,15 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
@@ -3970,10 +3978,11 @@ whitespace is removed. `%%{unfinished` and two spaces print `%%{unfinished` and
 a line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and
 a line break. Prettier ends a file with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break after an unfinished directive that touches a quoted node name. The final
-line break follows an unfinished directive that ends in U+2028 or U+2029 as
-well: `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line
-break. Rejected unused indentation runs are not trimmed into accepted input.
+break after an unfinished directive that touches a quoted node name. A U+2028 or
+a U+2029 after the name of the directive goes with the other whitespace, since
+mermaid.js removes it with the directive: `%%{unfinished` and U+2028 print
+`%%{unfinished` and a line break. Rejected unused indentation runs are not
+trimmed into accepted input.
 
 [fixture: treeview/final-newline/eof-node] [fixture:
 treeview/final-newline/eof-open-directive] [fixture:

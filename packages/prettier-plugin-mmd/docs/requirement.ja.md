@@ -385,21 +385,35 @@ requirementDiagram
 
 ### 名前
 
-引用符で囲まれた名前が平易な 1 語なら、引用符なしで印字します。
+mermaid.js が引用符なしでも同じに読む requirement と element の名前は、
+引用符なしで印字します。
 mermaid.js は `"r"` と `r` を同じ名前として読み、
 その文書の例は名前を引用符なしで書いています。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
-図のキーワードである名前や、`-` など、英字、数字、`_` 以外の文字を含む名前は、
-引用符を残します。
+引用符のない名前は、ASCII の英字、数字、`_` で始まります。
+`:`、`,`、`{`、`<`、`>`、`-`、`=`、`"` は持てず、末尾の空白は名前に入りません。
+そのため、これらを持つ名前は引用符を残します。
+最初の語が図のキーワードである名前（`element.x`）も、
+そのキーワードとして読まれるので残します。
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 大文字小文字を問わず引用符を残します。
 字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
+タブや、空白以外の空白文字を持つ名前と、`%%` を持つ名前も、引用符を残します。
+引用符がないと、その文字はすき間や改行に見え、
+`%%` はコメントの始まりに見えるためです。
+`style`、`classDef`、`class` の文が指す名前は、ASCII の英字、数字、
+`_` からなる 1 語のときだけ引用符なしで印字します。
+字句解析器が、そこではその形の語として読むためです。
 
 [fixture: names/plain-names-without-quotes]
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/names-read-the-same-without-quotes]
+[test: a requirement name with a C0 control character loses its quotes]
+[test: a requirement name with DEL loses its quotes]
+[test: a requirement name with a C1 control character loses its quotes]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
@@ -467,7 +481,7 @@ requirement "a - b: c, d {" {
 requirementDiagram
   requirement "a - b: c, d {" {
   }
-  "x  y" - satisfies -> z
+  x  y - satisfies -> z
 ```
 
 ### 関係文の空白
@@ -642,8 +656,9 @@ mermaid.js は、
 [fixture: class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
-引用符で囲まれたクラスが平易な 1 語なら、[名前](#名前) の名前と同じく、
-引用符なしで印字します。
+引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
+詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
+を参照してください。
 
 [fixture: class-lists/quoted-names-and-classes]
 
@@ -1597,9 +1612,15 @@ Prettier が関数本体の文を印字する形です。
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1656,6 +1677,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 を参照してください。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 そのような方向を含まない行は、ほかの文と同じに字下げします。
 
@@ -1668,19 +1690,31 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/semicolon-line-with-direction-text-first-column]
 
 別の文の後ろにある `accTitle:` か `accDescr:` の文は、
-次の行のテキストが `direction` と値であるとき、そのテキストを次の行に残し、
-行の字下げも書かれたまま残します。
+ほかの文と同じく行に単独で置き、
+テキストを `:` に寄せると `direction` を持つものは、
+上のとおり 1 列目から始めます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+ブロックの文は行に単独で置きます。
+Prettier もブロックの文をそう印字します。
+
+[fixture: accessibility-statements/direction-text-statement-on-its-own-line]
+
+その文が始まる行かテキストの行に `;` か `%%` があるときは、
+テキストを次の行に残し、行の字下げも書かれたまま残します。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
+`;` は行全体と一緒に読まれます。
+ディレクティブは文の行に印字され、mermaid.js はそれを取り除いて、
+後ろに続く文を字下げの後の文として読みます。
 その文の前に同じ行でディレクティブがあるときは、1 回だけ印字します。
 閉じていないディレクティブ（次の行を取ります）も、
 同じ行にある閉じたディレクティブも同じです。
 
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
-[fixture: accessibility-statements/direction-text-line-keeps-its-indentation]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -1812,9 +1846,14 @@ Prettier は JavaScript、CSS、YAML の行末の空白とタブを落とすの�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)

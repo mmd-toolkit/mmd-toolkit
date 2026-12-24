@@ -108,9 +108,9 @@ structural closer or terminator aligns with the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for the column of the continuation lines. Nested IR calls use their
 argument levels as described in [Long lines](#long-lines). Other written value
-columns, hidden interiors and retained prefixes keep their own columns.
-Semicolon-protected segments start at one body step; their later lines keep
-their written columns because these belong to the protected text.
+columns, hidden interiors and the hidden forms of a retained prefix keep their
+own columns. Semicolon-protected segments start at one body step; their later
+lines keep their written columns because these belong to the protected text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
 that step, as Prettier prints the lines inside a block.
 
@@ -816,15 +816,19 @@ so multiline calls end their last argument without a trailing comma.
 [corpus fixture: railroad/ir-choice-trailing-comma]
 
 Keep `terminal`, `nonterminal` and `special` together with their quoted value as
-a compact unit. An inline block comment between the constructor and `(` or
-between the value and `)` makes the leaf call multiline. The unit has no
-whitespace before its `(` or inside its parentheses, a line break included, as
-rule 1 prints the `(` and the parentheses of a call that fits on its line:
+a compact unit. A block comment written on the line between the constructor and
+`(`, between `(` and the value, or between the value and `)` stays on that line,
+since a comment does not break a call that fits on its line:
+`terminal/* call */("x")` is printed `terminal /* call */ ("x")`. The unit has
+no whitespace before its `(` or inside its parentheses, a line break included,
+as rule 1 prints the `(` and the parentheses of a call that fits on its line:
 `f (a)` and `f( a )` are printed `f(a);`, and so is a call written with a line
-break before its `(`, after it, and before its `)`. A comment, global directive
-or native hidden form at any boundary between the constructor, opening
-parenthesis, value and closing parenthesis makes that leaf call multiline too.
-String contents retain their physical newlines and written continuation columns.
+break before its `(`, after it, and before its `)`. A comment that a line break
+stands beside, a block comment that holds a line break, a `%%` comment, a global
+directive, or a native hidden form at any boundary between the constructor,
+opening parenthesis, value and closing parenthesis makes that leaf call
+multiline. String contents retain their physical newlines and written
+continuation columns.
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -1130,9 +1134,11 @@ Where only directives follow the text of a title, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The spaces and tabs after the last directive of a title stand at the end of the
-line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-them.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment. The spaces and tabs after the last directive of a title
+stand at the end of the line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 [fixture: railroad/title/ir-rule-on-next-line]
 
@@ -1248,8 +1254,10 @@ Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The spaces and tabs after the last directive of an accessibility value stand at
-the end of the line, where
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment. The spaces and tabs after the last directive of an
+accessibility value stand at the end of the line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
 
 [fixture: railroad/accessibility-lines/ir-acc-title-before-rule]
@@ -1360,12 +1368,16 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -1575,9 +1587,7 @@ Output
 
 ```mmd
 railroad-beta
-  leaf = terminal /* call */ (
-    /* before */ "x" /* close */
-  );
+  leaf = terminal /* call */ (/* before */ "x" /* close */);
   list = sequence(
     terminal("a") /* comma */,
     /* next */ terminal("b")
@@ -2101,12 +2111,15 @@ railroad-peg-beta
 
 ### Retained prefix
 
-When textBeforeHeader is present, retain the complete prefix through the header
-keyword: leading LF, passed bare trivia, retained YAML, second-scan forms and
-real/hidden ordering. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing the embedded configuration, since
-every version that counts draws the text differently without the leading LF
-before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
+When textBeforeHeader is present, retain the prefix through the header keyword,
+laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: the leading LF before a `---` line, passed bare trivia, retained YAML,
+second-scan forms and real/hidden ordering. The shared keepsPrefix rule prevents
+ignored YAML from becoming effective frontmatter and changing the embedded
+configuration, since every version that counts draws the text differently
+without the leading LF before the hidden YAML with
+`config: {railroad: {fontSize: 19}}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting. The directives of a
 retained prefix stay as well, as Prettier keeps a comment where it stands.
