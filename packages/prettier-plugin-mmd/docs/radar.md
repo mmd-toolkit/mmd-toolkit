@@ -2361,7 +2361,16 @@ is printed as no gap even where the line stays as written:
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
   spaces and tabs follow the last one, one space is printed before each
   directive that has spaces or tabs before it, and the spaces and tabs after the
-  last one are left out, whatever the spaces and tabs at the end of the line.
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive changes nothing here, as in a
+  title: `accTitle: T;  %%{x}%%  %%{y}%%` is printed
+  `accTitle: T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
+
+  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
