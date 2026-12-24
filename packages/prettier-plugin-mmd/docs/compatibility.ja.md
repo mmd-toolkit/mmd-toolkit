@@ -9807,7 +9807,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   引数はコンマで区切ります。
   引数は 3 個で、`rgba` と `hsla` は、数の引数をもう 1 個持ちます。
   どの引数も、符号と指数のない数か百分率です。
-  `rgb` の最初の 3 個は、すべて数かすべて百分率で、小数部を持ちません。
+  `rgb` の最初の 3 個は、すべて小数部のない数か、すべて百分率です。
   `hsl` の最初は数で、2 個目と 3 個目は百分率です。
   最初の語がこのような色で、テキストが折り返されないときは、
   タブだけの連なりを空白 1 つで印字します。
@@ -9930,8 +9930,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   browser-compat-data が最初の版を記録している形は、次のものです。
   コンマの代わりに空白で区切る形と、
   `rgb` と `hsl` の透明度の引数（`rgb(1 2 3)`、`rgb(1, 2, 3, 0.5)`: Chrome 65、
-  Firefox 52、Safari 12.1）、`rgb` のチャンネルの小数部（Chrome 66、Firefox 52、
-  Safari 12.1）、指数（Chrome 43、Firefox 29、Safari 10.1）、
+  Firefox 52、Safari 12.1）、`rgb` の数のチャンネルの小数部（Chrome 66、
+  Firefox 52、Safari 12.1）、指数（Chrome 43、Firefox 29、Safari 10.1）、
   数と百分率を混ぜた形（`rgb(10% 20 30)`: Chrome 122、Firefox 113、Safari 18。
   `hsl(120 50 50)`: Chrome 121、Firefox 122、Safari 18）、
   引数の `calc()`（Firefox 59。browser-compat-data の注記にあります）、
@@ -9988,7 +9988,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/box-color-function-closed-early-wrap-prefix-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
   [test: an alpha value with commas, or whitespace in place of the commas, depends on the browser]
-  [test: a fraction in a channel of an rgb depends on the browser]
+  [test: a fraction in a numeric channel of an rgb depends on the browser]
   [test: an exponent depends on the browser]
   [test: numbers and percentages mixed depend on the browser]
   [test: a calc() as an argument depends on the browser]
@@ -13815,7 +13815,7 @@ Venn 図の `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` になり
 場所は、sequence 図の `rect` のテキストと、
 `box` のテキストのうち mermaid.js がブラウザーに尋ねる部分（仕様の
 `color-candidate`）と、Venn 図の `style` のプロパティの値です。
-こうした関数の、コンマの前、開き括弧 `(` の直後、
+この空白を入れる関数の、コンマの前、開き括弧 `(` の直後、
 閉じ括弧 `)` の直前にある空白とタブは、`rect`、`box`、
 Venn 図の `style` のどれでも取り除きます。
 `rect rgb( 191 ,223,255 )` は `rect rgb(191, 223, 255)` と印字します。
@@ -13838,7 +13838,7 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 ただし、次の 3 つの形は例外です。
 整形ツールは、`rect` と Venn 図の `style` でだけ、これらに空白を入れます。
 点で終わる数（`rgb(5.,2,3)`）は、どのブラウザーも読みません。
-`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）は、
+`rgb` の数のチャンネルの小数部（`rgb(1.5,2,3)`）は、
 ある版から読むブラウザーがあります（詳しくは
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照）。
@@ -13895,6 +13895,7 @@ Venn 図には色関数がありません。
 [fixture: sequence/colors/box-comma-padding-dropped]
 [fixture: sequence/colors/functions-as-written]
 [fixture: sequence/colors/box-functions-that-some-or-no-browser-reads-as-written]
+[fixture: sequence/colors/box-percentages-with-a-fraction-spaced]
 [fixture: sequence/colors/functions-beside-comment-marks-and-directives]
 [fixture: venn/colors/functions-spaced]
 [fixture: venn/colors/function-padding-dropped]

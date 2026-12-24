@@ -912,7 +912,7 @@ mermaid.js の文書は、`rect` の色をこの形で書いています（例�
 2 個目と 3 個目は百分率です。
 どれも小文字です。
 例外は、点で終わる数（`rgb(5.,2,3)`）で、どのブラウザーも読みません。
-もう 1 つの例外は、`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）で、
+もう 1 つの例外は、`rgb` の数のチャンネルの小数部（`rgb(1.5,2,3)`）で、
 読まないブラウザーがあります。
 3 つ目の例外は、`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）で、
 browser-compat-data はその最初の版を記録していません。
@@ -922,7 +922,7 @@ browser-compat-data はその最初の版を記録していません。
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-こうした関数の、コンマの前、開き括弧 `(` の直後、
+この空白を入れる関数の、コンマの前、開き括弧 `(` の直後、
 閉じ括弧 `)` の直前にある空白とタブは、取り除きます。
 `rect rgb( 191 ,223,255 )` は `rect rgb(191, 223, 255)` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
@@ -955,6 +955,7 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 [fixture: colors/box-comma-padding-dropped]
 [fixture: colors/functions-as-written]
 [fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
+[fixture: colors/box-percentages-with-a-fraction-spaced]
 [fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。

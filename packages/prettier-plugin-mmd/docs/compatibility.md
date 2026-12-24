@@ -9700,12 +9700,12 @@ These stay as written:
   case, whose arguments are separated by commas: three, and for `rgba` and
   `hsla` a fourth, which is a number. Each argument is a number or a percentage
   without a sign and without an exponent. The first three arguments of an `rgb`
-  are all numbers or all percentages, and none of them has a fraction. The first
-  argument of an `hsl` is a number, and the second and the third are
-  percentages. The runs of tabs alone are printed as one space where the text
-  does not wrap with such a word as a color, as in `box Purple nowrap: x` where
-  the settings make the diagram wrap. Every version that counts draws that text
-  with them and with one space the same (see
+  are all numbers without a fraction or all percentages. The first argument of
+  an `hsl` is a number, and the second and the third are percentages. The runs
+  of tabs alone are printed as one space where the text does not wrap with such
+  a word as a color, as in `box Purple nowrap: x` where the settings make the
+  diagram wrap. Every version that counts draws that text with them and with one
+  space the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture:
@@ -9834,13 +9834,14 @@ These stay as written:
   browser-compat-data records a first version for these forms: whitespace in
   place of the commas and an alpha value in an `rgb` or an `hsl` (`rgb(1 2 3)`,
   `rgb(1, 2, 3, 0.5)`: Chrome 65, Firefox 52, Safari 12.1), a fraction in a
-  channel of an `rgb` (Chrome 66, Firefox 52, Safari 12.1), an exponent (Chrome
-  43, Firefox 29, Safari 10.1), numbers and percentages mixed (`rgb(10% 20 30)`:
-  Chrome 122, Firefox 113, Safari 18; `hsl(120 50 50)`: Chrome 121, Firefox 122,
-  Safari 18), a `calc()` as an argument (Firefox 59, which a note of
-  browser-compat-data gives), and a relative color (`rgb(from red r g b)`,
-  `hsl(from red h s l)`: Chrome 119, Firefox 128, Safari 16.4, where Chrome
-  before 122 (`hsl`: 125) and Safari before 18 compute the channels wrongly)
+  numeric channel of an `rgb` (Chrome 66, Firefox 52, Safari 12.1), an exponent
+  (Chrome 43, Firefox 29, Safari 10.1), numbers and percentages mixed
+  (`rgb(10% 20 30)`: Chrome 122, Firefox 113, Safari 18; `hsl(120 50 50)`:
+  Chrome 121, Firefox 122, Safari 18), a `calc()` as an argument (Firefox 59,
+  which a note of browser-compat-data gives), and a relative color
+  (`rgb(from red r g b)`, `hsl(from red h s l)`: Chrome 119, Firefox 128, Safari
+  16.4, where Chrome before 122 (`hsl`: 125) and Safari before 18 compute the
+  channels wrongly)
   ([`css/types/color.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/color.json),
   [`css/types/number.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/number.json),
   [`css/types/calc.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/calc.json)).
@@ -9891,22 +9892,22 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
   [test: an alpha value with commas, or whitespace in place of the commas,
-  depends on the browser] [test: a fraction in a channel of an rgb depends on
-  the browser] [test: an exponent depends on the browser] [test: numbers and
-  percentages mixed depend on the browser] [test: a calc() as an argument
-  depends on the browser] [test: a relative color depends on the browser] [test:
-  an argument with a sign depends on the browser] [test: an angle for the hue
-  depends on the browser] [test: none as an argument depends on the browser]
-  [test: a percentage as the alpha value depends on the browser] [test: an rgba
-  or an hsla without an alpha value depends on the browser] [test: a var() or a
-  comment inside a color function depends on the browser] [test: arguments that
-  CSS ends at a sign, a percent sign, or a second dot depend on the browser]
-  [test: a color function with an escape depends on the browser] [test: a color
-  function that the printer does not evaluate depends on the browser] [test: an
-  hsl or an hsla that a closing parenthesis closes before the end depends on the
-  browser] [test: an hsl or an hsla that a closing parenthesis closes before the
-  end depends on the browser also where WebKit rejects it] [test: a from that no
-  whitespace follows starts no relative color]
+  depends on the browser] [test: a fraction in a numeric channel of an rgb
+  depends on the browser] [test: an exponent depends on the browser] [test:
+  numbers and percentages mixed depend on the browser] [test: a calc() as an
+  argument depends on the browser] [test: a relative color depends on the
+  browser] [test: an argument with a sign depends on the browser] [test: an
+  angle for the hue depends on the browser] [test: none as an argument depends
+  on the browser] [test: a percentage as the alpha value depends on the browser]
+  [test: an rgba or an hsla without an alpha value depends on the browser]
+  [test: a var() or a comment inside a color function depends on the browser]
+  [test: arguments that CSS ends at a sign, a percent sign, or a second dot
+  depend on the browser] [test: a color function with an escape depends on the
+  browser] [test: a color function that the printer does not evaluate depends on
+  the browser] [test: an hsl or an hsla that a closing parenthesis closes before
+  the end depends on the browser] [test: an hsl or an hsla that a closing
+  parenthesis closes before the end depends on the browser also where WebKit
+  rejects it] [test: a from that no whitespace follows starts no relative color]
 
   A text is what mermaid.js reads of the line: a closed directive at its end and
   a `;` after it are no part of it, and the whitespace before the directive is
@@ -13776,8 +13777,8 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 of the text of a `box` that mermaid.js asks the browser about (the
 `color-candidate` of the specification), in a sequence diagram, and the value of
 a property of a `style` of a Venn diagram. Spaces and tabs before a comma, just
-after the opening `(`, and just before the closing `)` of such a function are
-dropped, in a `rect`, in a `box`, and in a Venn `style`:
+after the opening `(`, and just before the closing `)` of a function that gets
+these spaces are dropped, in a `rect`, in a `box`, and in a Venn `style`:
 `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
@@ -13793,10 +13794,11 @@ of an `rgb` are all numbers or all percentages, and the first of an `hsl` is a
 number and the second and the third are percentages. That is a color in every
 browser, except for three forms, which the printer prints with the spaces in a
 `rect` and in a Venn `style` only: a number that ends in a dot (`rgb(5.,2,3)`),
-which no browser reads; a fraction in a channel of an `rgb` (`rgb(1.5,2,3)`),
-which some browsers read from a version on; and a percentage as the alpha value
-of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the current browsers read
-and for which browser-compat-data records no first version (see
+which no browser reads; a fraction in a numeric channel of an `rgb`
+(`rgb(1.5,2,3)`), which some browsers read from a version on; and a percentage
+as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the
+current browsers read and for which browser-compat-data records no first version
+(see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A Venn `style` takes no `%` (mermaid.js rejects it), so the third form stands in
 a `rect` and a `box` only. A function in any other form stays as written, and so
@@ -13844,10 +13846,10 @@ sequence/colors/box-close-paren-padding-dropped] [fixture:
 sequence/colors/box-comma-padding-dropped] [fixture:
 sequence/colors/functions-as-written] [fixture:
 sequence/colors/box-functions-that-some-or-no-browser-reads-as-written]
-[fixture: sequence/colors/functions-beside-comment-marks-and-directives]
-[fixture: venn/colors/functions-spaced] [fixture:
-venn/colors/function-padding-dropped] [fixture:
-venn/colors/function-padding-runs-dropped] [fixture:
+[fixture: sequence/colors/box-percentages-with-a-fraction-spaced] [fixture:
+sequence/colors/functions-beside-comment-marks-and-directives] [fixture:
+venn/colors/functions-spaced] [fixture: venn/colors/function-padding-dropped]
+[fixture: venn/colors/function-padding-runs-dropped] [fixture:
 venn/directives/color-function-gaps] [fixture:
 venn/colors/function-directive-touching-comma] [fixture:
 venn/colors/function-open-paren-padding-dropped] [fixture:

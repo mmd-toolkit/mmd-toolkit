@@ -886,16 +886,16 @@ only a function of the form that every browser reads: `rgb(` with three
 arguments and `rgba(` with four (`rgb(10%,20,30)` is no color), `hsl(` with
 three and `hsla(` with four, the first of an `hsl` a number and the second and
 the third a percentage, all in lower case. The exceptions are a number that ends
-in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a channel of an
-`rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a percentage as the
-alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
-browser-compat-data records no first version. In a `rect`, which has no title,
-the printer touches these as well, and in a `box` they stay as written.
+in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a numeric
+channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a
+percentage as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for
+which browser-compat-data records no first version. In a `rect`, which has no
+title, the printer touches these as well, and in a `box` they stay as written.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
 `box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
 and tabs before a comma, immediately after the opening `(`, and immediately
-before the closing `)` of such a function are dropped:
+before the closing `)` of a function that gets these spaces are dropped:
 `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
@@ -923,7 +923,8 @@ colors/box-open-paren-padding-dropped] [fixture:
 colors/box-close-paren-padding-dropped] [fixture:
 colors/box-comma-padding-dropped] [fixture: colors/functions-as-written]
 [fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
-[fixture: colors/functions-beside-comment-marks-and-directives]
+[fixture: colors/box-percentages-with-a-fraction-spaced] [fixture:
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
