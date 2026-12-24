@@ -829,7 +829,22 @@ pie
 ### Comments
 
 行内コメントは同じ行に残します。
-接する行内コメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+`title`、`accTitle:`、`accDescr:` の行のテキストに接する `%%` は、
+接したまま残します。
+10.9.8 が空白を置いた形を違って描くためです。
+`title %%{x}%%%% c` のように行にテキストがない場合、
+コメントが接するのはディレクティブでテキストではないので、
+`title %%{x}%% %% c` と空白 1 つを置きます。
+
+[fixture: pie/comments/title-without-text-directive-comment-spaced]
+[fixture: pie/comments/acctitle-without-text-directive-comment-spaced]
+[fixture: pie/comments/accdescr-without-text-directive-comment-spaced]
+
+[fixture: pie/comments/touching-after-keyword-line-kept]
+
 独立したコメントは本文の文に揃え、見出し前は先頭列に置きます。
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
 その理由は

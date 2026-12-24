@@ -68,14 +68,19 @@ mermaid.js はディレクティブを読む前に取り除くので、
 コロンの前の 2 つのディレクティブの間の空白と、コロンの直前の空白を除けば、
 行に文が続かないとき、除いたコロンは、まわりを何も変えません。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
-`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c` と印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
+コメントの前には空白を 1 つ置きます（[Comments](#comments) を参照）。
+`radar-beta%%{x}%% :%% c` は、コロンの前の空白がその 1 つになるので、
+同じに印字します。
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
 コロンの直後の隠れた形は、前のディレクティブに接します。
 `radar-beta %%{x}%% :%%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と印字します。
 
+[fixture: radar/header/colon-after-directive-space-before-comment]
+[fixture: radar/header/colon-after-two-directives-space-before-comment]
 [fixture: radar/header/colon-between-touching-directives-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-spaced-both-sides-before-comment]
@@ -2940,7 +2945,9 @@ radar-beta
 Prettier がブロックの中の行をそう印字するためです。
 自分の行にあるコメントは、周りの文と同じ字下げにします。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。

@@ -779,11 +779,25 @@ pie
 
 ### Comments
 
-An inline comment stays on its line. An inline comment that touches stays
-touching. Standalone comments align with body statements, or at column one
-before the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the depth of a standalone comment line inside the diagram body, as
-Prettier prints the lines inside a block.
+An inline comment stays on its line. A comment that touches what precedes it has
+one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. A `%%` that touches the text of a
+`title`, `accTitle:`, or `accDescr:` line stays touching, since 10.9.8 draws the
+other form differently. Where the line has no text, as in `title %%{x}%%%% c`,
+the comment touches the directive and no text, and has one space before it:
+`title %%{x}%% %% c`.
+
+[fixture: pie/comments/title-without-text-directive-comment-spaced] [fixture:
+pie/comments/acctitle-without-text-directive-comment-spaced] [fixture:
+pie/comments/accdescr-without-text-directive-comment-spaced]
+
+[fixture: pie/comments/touching-after-keyword-line-kept]
+
+Standalone comments align with body statements, or at column one before the
+header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+depth of a standalone comment line inside the diagram body, as Prettier prints
+the lines inside a block.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`

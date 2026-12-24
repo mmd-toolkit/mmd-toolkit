@@ -1942,6 +1942,26 @@ Prettier は `if (a) { … }` の中のコメントと周りの文を同じ段�
 [fixture: treemap/comments/aligned-empty-description]
 [fixture: treemap/comments/aligned-protected-title]
 
+`title`、`accTitle:`、`accDescr:` の行のテキストに接するコメントの前にも、
+空白 1 つを置きます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字する形です。
+`:` の行に印字する説明ブロックに接するコメントにも、
+同じように置きます（詳しくは
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
+ほかの場所の接するコメントは接したまま残します。
+mermaid.js がそこの空白をインデントとして読むためです。
+そのため、波かっこのまま残る説明ブロックの `}` の後のコメントは、
+書かれたテキストに空白があっても、`}` に接して印字します。
+
+[fixture: treemap/comments/kept-empty-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-empty-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-lines-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-lines-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-commented-block-comment-at-end-kept]
+[fixture: treemap/comments/kept-commented-block-comment-before-row-kept]
+[fixture: treemap/comments/kept-block-spaced-comment-joined]
+[fixture: treemap/comments/semicolon-block-line-comment-spaced]
+
 行内のコメントは同じ行に残し、内容、印、順序、所有位置を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。

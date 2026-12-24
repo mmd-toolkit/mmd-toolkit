@@ -307,7 +307,24 @@ venn-beta
 
 Standalone comments align with the next statement, or the last statement at EOF.
 [Indentation](#indentation) gives the reason for their level. A trailing comment
-that touches stays touching.
+that touches what precedes it has one space before it too, except after a `;`
+that stays on the line. A `;` that the formatter drops, as the one that ends a
+`style` statement, is not printed, so the comment has one space after the value:
+`style A fill:#abc;%% c` is printed `style A fill: #abc %% c`. A comment after
+the word `title`, in any case, stays touching too, also with a directive between
+them: whitespace there would make a title line of the word and the comment,
+which every version that counts rejects (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+so `set title%% c` is not changed. A name that ends with it, as `A-title`, is
+another word and has the space.
+
+[fixture: venn/comments/comment-touching-after-dropped-semicolon] [fixture:
+venn/comments/title-word-touching-comment-kept] [fixture:
+venn/comments/title-word-upper-case-touching-comment-kept] [fixture:
+venn/comments/title-word-as-a-label-touching-comment-kept] [fixture:
+venn/comments/title-word-directive-touching-comment-kept] [fixture:
+venn/comments/name-ending-with-title-touching-comment-spaced]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText`

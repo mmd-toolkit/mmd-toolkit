@@ -58,15 +58,19 @@ Apart from the whitespace between two directives before the colon and the
 whitespace right before the colon, a colon that is left out changes nothing
 around it where no statement follows on the line: the directives and comments
 beside it are printed as on the line that never had the colon. So
-`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%%%% c`, with no space
-before the directive, which does not end the line, and
+`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
+before the directive, which does not end the line, and one before the comment
+(see [Comments](#comments)). The space before the colon of
+`radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
 `radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
 or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
 right after the colon stands against the directive before it:
 `radar-beta %%{x}%% :%%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`.
 
-[fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
+[fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
+radar/header/colon-after-two-directives-space-before-comment] [fixture:
+radar/header/colon-between-touching-directives-dropped] [fixture:
 radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive] [fixture:
@@ -3687,7 +3691,9 @@ header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. A comment on a line of its own stands at the level of
 the statements around it. Inline comments keep their line. A comment that
-touches stays touching.
+touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;

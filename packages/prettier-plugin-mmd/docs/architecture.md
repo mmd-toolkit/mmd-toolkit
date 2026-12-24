@@ -136,8 +136,9 @@ printed `f(a)[0];`). [Block](./block.md#shapes) and
 (`A ("x")` is printed `A("x")`, and `a (x)` is printed `a(x)`). A quoted text
 icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. A directive in such a gap is placed as under
-[Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
-form keeps its contact. A hidden form that stands before the `(` of an icon
+[Directives](./flowchart.md#directives). A gap that holds a hidden form keeps
+its contact. A comment ends its line and has one space before it (see
+[Comments](#comments)). A hidden form that stands before the `(` of an icon
 keeps whether whitespace stands after it: in `service a %%{!x}%% (cloud)[A]`, a
 `(` that touches the hidden form draws the node without its label `A` in every
 version that counts (see
@@ -4099,7 +4100,12 @@ Align ordinary standalone comments one body step in, or column one before the
 header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
 standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
-line. A comment that touches stays touching.
+line. A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
+
+[fixture: architecture/comments/comment-attachments]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
@@ -4145,7 +4151,7 @@ Output
 architecture-beta
   service percent "A%%B" [C%%D]
   accDescr { E%%F }
-  title Topic%% inline
+  title Topic %% inline
 ```
 
 ### Global directives

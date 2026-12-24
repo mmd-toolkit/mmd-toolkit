@@ -1890,8 +1890,8 @@ usecase-beta
 
 The text after a U+2028 or U+2029 that follows the text of an `accTitle:` or an
 `accDescr:` line is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them where
-the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+are printed as on a line after a line feed, with one space between them, also
+where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier

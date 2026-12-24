@@ -66,7 +66,7 @@ mermaid.js はこの 4 つの名前を、この綴りだけで読みます。
 ([header/ir-comment-output.mmd](../tests/fixtures/railroad/header/ir-comment-output.mmd)):
 
 ```mmd
-railroad-beta%% heading
+railroad-beta %% heading
   r = terminal("x");
 ```
 
@@ -1587,7 +1587,11 @@ railroad-peg-beta
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 通常の IR 呼出し以外では、行内のコメントは左右の位置と行を変えません。
-接する行内コメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+mermaid.js が無視する `;` をコメントの前の隙間が決める所では、
+隙間を書かれたまま残します（[セミコロン](#セミコロン)を参照）。
 印、内容、ブロックの継続列、順序を保ちます。
 行コメントの後の適用先と終端は次行に残します。
 ABNF の規則の終端では、`r="comment"; note ;` は、コメントが終端を取り込むので、
@@ -1735,7 +1739,7 @@ railroad-beta
 
 ```mmd
 railroad-beta
-  r =/*first
+  r = /*first
  second*/terminal("comment");
 ```
 
@@ -1747,7 +1751,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r =(*first
+  r = (*first
  second*)"comment";
 ```
 
@@ -1758,7 +1762,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  r = "comment"; note
+  r = "comment" ; note
   ;
 ```
 
@@ -1770,7 +1774,7 @@ railroad-abnf-beta
 ```mmd
 railroad-peg-beta
   #
-  r <- "bare comment";#
+  r <- "bare comment"; #
 ```
 
 ABNF のコメントの `;` の後ろの空白は、そのコメントの本文の末尾で、
@@ -1883,7 +1887,7 @@ Prettier は `a = 1; ` を `a = 1;` と印字しますが、
 `;` で始まるコメント行は U+2028 か U+2029 で終わり、
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字し、
-ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにします。
+ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces, and a comment]
 [test: railroad: a comment line of a semicolon, U+2028, a directive touching a comment]
@@ -2336,6 +2340,9 @@ railroad では、この `;` が必須の規則終端や ABNF のコメント印
 整形しても、無視される `;` を変えません。
 そのような `:` と `#` の間の隙間は、空白の有無を保ちます。
 結合すると無視される `;` が変わる行は、結合しません。
+コメントの前の空白（[コメント](#コメント)を参照）も、間の空白に数えます。
+`/*style*/ r = (":"`、改行、`)/*#*/;` は、
+1 行の `/*style*/ r = (":") /*#*/;` に印字します。
 ABNF では、`style=(":"` と `)%%{!#}%% ;` の間の改行を保ちます。
 PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ちます。
 それぞれを結合した `style=(":")%%{!#}%% ;` と
@@ -2347,6 +2354,8 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 そのような `:` と `#` がある文の呼び出しは、引数の行に分けません。
 
 [fixture: railroad/semicolons/ir-style-call-not-broken]
+[fixture: railroad/semicolons/ebnf-leading-c]
+[fixture: railroad/semicolons/ebnf-style-group-close]
 
 [fixture: railroad/semicolons/native-terminal-value]
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
@@ -2768,8 +2777,7 @@ railroad-beta
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":"
-  )/*#*/;
+  /*style*/r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`。
@@ -2779,8 +2787,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = (":"
-  )(*#*);
+  (*style*)r = (":") (*#*);
 ```
 
 入力（エスケープ表記）:
@@ -2816,8 +2823,7 @@ railroad-peg-beta
 ```mmd
 railroad-beta
   /*x
-style*/r = terminal(":"
-  )/*#*/;
+style*/r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`。
@@ -2827,8 +2833,7 @@ style*/r = terminal(":"
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":"
-  )/*#*/;
+  /*style*/r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2840,7 +2845,7 @@ railroad-beta
 ```mmd
 railroad-beta
   a = terminal("style");
-  b = terminal(":")/*#*/;
+  b = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2852,7 +2857,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   accDescr: style
-  b = (":")/*#*/;
+  b = (":") /*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2887,8 +2892,7 @@ railroad-peg-beta
 
 ```mmd
 railroad-beta
-  accDescr { style } %%{!keep}%% b = terminal(":"
-  )/*#*/;
+  accDescr { style } %%{!keep}%% b = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2900,8 +2904,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   a = "x";
-  (*classDef*) b = (":"
-  )(*#*);
+  (*classDef*) b = (":") (*#*);
 ```
 
 入力（エスケープ表記）:

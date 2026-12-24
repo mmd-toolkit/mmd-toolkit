@@ -2120,8 +2120,9 @@ mermaid.js は、その `%%{` を、前の空白が 1 文字か、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したままにします。
-文に接するコメントを mermaid.js が別に読むことがあるためです。
+前のものに接するコメントの前にも空白 1 つを置きます。
+ただし、指令に接する `%%{` は接したまま残します。
+前に空白を置くと mermaid.js が拒否するためです。
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement]
@@ -2175,7 +2176,7 @@ weekend   friday   % d
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2195,7 +2196,7 @@ click id1 call f()  %% d
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 
@@ -2480,8 +2481,7 @@ U+2028 を空白に置き換えても、消しても、
 `%` で始まるコメント行は U+2028 か U+2029 で終わり、
 その文字の後ろの文字列は独立した行になります。
 その行のディレクティブとコメントは、改行の後の行と同じに印字します。
-ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
-なければ空白を置きません。
+ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブとコメントの間に書かれていた空白（空白、タブ、

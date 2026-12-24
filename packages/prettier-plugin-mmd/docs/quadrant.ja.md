@@ -1253,13 +1253,20 @@ title、アクセシビリティのテキスト、説明ブロック、文字列
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接するコメントは接したまま残します。
+前のものに接するコメントの前にも空白 1 つを置きます。
 mermaid.js は、1 文字の単位に接した `%%` を、
 その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+そのため、象限か軸のラベルが 1 文字の単位で終わるときは、
+`%%` を接したまま残します。
 `x-axis L%% c` は拒否され、`quadrant-1 a b%% c` のテキストは `a` です。
+`quadrant-1 High%% c` は `quadrant-1 High %% c` と印字します。
+英字の連なり、数字の連なり、矢印、文字列は、2 文字以上の単位です。
+`accDescr` ブロックの後の `%%` も接したまま残します。
+そこでは、前に空白を置くと拒否されます。
 
 [fixture: comments/comment-after-a-statement-spaced]
 [fixture: comments/comment-after-a-statement-touching]
+[fixture: comments/comment-after-a-longer-unit-touching]
 [fixture: comments/comment-glued-to-a-one-character-word-kept]
 [fixture: comments/comment-glued-to-a-style-kept]
 [fixture: comments/comment-takes-a-character-kept]

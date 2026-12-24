@@ -2039,9 +2039,9 @@ A comment after a statement, or after the header, stays on the line. Where
 whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches stays
-touching, since mermaid.js reads a comment that touches its statement
-differently.
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too, except a `%%{` that touches a
+directive, which stays touching: mermaid.js rejects it after a space.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-keyword-statement] [fixture:
@@ -2095,7 +2095,7 @@ Output
 
 ```mmd
 gantt
-  weekday monday%c
+  weekday monday %c
   weekend friday % d
 ```
 
@@ -2115,7 +2115,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 href "u"%% c
+  click id1 href "u" %% c
   click id1 call f() %% d
 ```
 
@@ -2383,10 +2383,9 @@ Gantt: a U+2028 at the end of the axis format]
 
 A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
 after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed: with one space between them where
-the source has whitespace there, and none where it has none. Prettier prints
-`/*x*/  // c` as `/*x*/ // c`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+are printed as on a line after a line feed: with one space between them, also
+where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
 prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,

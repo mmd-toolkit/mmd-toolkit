@@ -315,7 +315,8 @@ tf 01 evt Alpha
 印の両側に空白 1 個を置いて `x = a + b;` と印字します。
 規則 1 の表が、flowchart の `A-->B` を `A --> B` と印字するのと同じです。
 全参照とその順序、先頭の 0 を保ち、逆転や解決はしません。
-矢印のそばのコメントは、その前後に空白があるかどうかを保ち、
+矢印のそばのコメントは、接して書かれていても前に空白を 1 つ置き、
+後ろは空白があるかどうかを保ちます。
 そこの空白とタブの連なりは空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、2 つのものの間のコメントの、
 両側の空白とタブを空白 1 つにします。
@@ -494,8 +495,12 @@ JavaScript のメンバーアクセスを `a.b` と印字します。
 `x = a . b;` は `x = a.b;` になります。
 ドットは既存の識別子区間を接続する記号だからです。
 完全な識別子の綴りは、変えると図が変わるので保ちます。
-ドットのそばのコメントと隠れた形は、その前に空白があるかどうかを保ち、
-コメントは後ろに空白があるかどうかも保ちます。
+ドットの前のコメントは、接して書かれていても前に空白を 1 つ置きます。
+ドットの後ろのコメントと、ドットのそばの隠れた形は、
+その前に空白があるかどうかを保ちます。
+Prettier は `x = a./*d*/b;` を `x = a./*d*/ b;` と印字し、
+コメントはドットに接したままです。
+コメントは、後ろに空白があるかどうかも保ちます。
 そこにある空白とタブの連なりは空白 1 つに印字し、
 隠れた形の後ろに続く空白とタブも、空白 1 つにします。
 隠れた形が消費する LF の後の `title` 区間に空白を足しません。
@@ -1538,7 +1543,33 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: eventmodeling/comments/comment-lines-between-gwt-items]
 
-直前の部分に接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
+[修飾名](#qualified-names)のドットの後ろの `/* */` コメントと、
+[型タグ](#type-tags)の中や直後のコメントは、接したまま残します。
+`accTitle:` か `accDescr:` の行、
+またはその行のディレクティブに接するコメントも、接したまま残します。
+mermaid.js はそこの空白をアクセシビリティのテキストに読み込むので、
+ディレクティブの前の空白と同じく、
+図の `<title>` か `<desc>` が変わります（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`title` の行に接するコメントの前には、空白を置きます。
+eventmodeling は title を描かず、
+Db も持たないためです（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+
+[fixture: eventmodeling/comments/title-touching-comment-spaced]
+[fixture: eventmodeling/comments/frame-title-touching-comment-spaced]
+[fixture: eventmodeling/comments/acctitle-touching-comment-kept]
+[fixture: eventmodeling/comments/accdescr-touching-comment-kept]
+[fixture: eventmodeling/comments/frame-acctitle-touching-comment-kept]
+[fixture: eventmodeling/comments/entity-accdescr-touching-comment-kept]
+[fixture: eventmodeling/comments/acctitle-directive-touching-comment-kept]
+[fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+
 コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします。
 ただし、ヘッダー行とフレーム文の行の title、accTitle、accDescr では、
 値に属するので、書かれたまま残します（[Title](#title) を参照）。
