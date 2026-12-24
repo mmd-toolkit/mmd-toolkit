@@ -4,6 +4,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { SectionedDiagram } from "./sectioned.ts"
 import { printSectionedDiagram } from "./sectioned.ts"
 import type { Source } from "./source.ts"
+import { findClosedDirectiveRangeStartingAt } from "./source.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { findTimelineKeptLines } from "./timeline-kept-lines.ts"
 import {
@@ -22,7 +23,13 @@ const timelineDiagram: SectionedDiagram<TimelineStatement> = {
   layoutHeader: layoutTimelineHeader,
   layoutStatement: layoutTimelineStatement,
   readsCommentsByWhitespaceBefore: false,
-  readsDirectiveLineWhitespaceAfter: isBareKeywordPeriod,
+  // A directive on the line of the period is printed after a space, so the
+  // word is no longer bare in the printed text (docs/compatibility.md,
+  // Directives at the end of a line).
+  readsDirectiveLineWhitespaceAfter: (source, statement) =>
+    isBareKeywordPeriod(statement) &&
+    findClosedDirectiveRangeStartingAt(source, statement.range[1]) ===
+      undefined,
   staysOnHeaderLine: staysOnTimelineHeaderLine,
 }
 

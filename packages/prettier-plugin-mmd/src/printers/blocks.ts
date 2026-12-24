@@ -1477,6 +1477,45 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * The start of the first directive in `[from, to)` that takes a space before
+   * it at the end of a line split after `last`: it touches what precedes it, a
+   * `;` or a closing, and only directives follow it.
+   */
+  function findSplitLineEndDirective(
+    from: number,
+    to: number,
+    last: Statement,
+  ): number | undefined {
+    let position = from
+    while (
+      position < to &&
+      (source.text[position] === ";" || isSpaceOrTab(source.text[position]))
+    )
+      position++
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    let rest = directive?.[1] ?? position
+    for (;;) {
+      while (rest < to && isSpaceOrTab(source.text[rest])) rest++
+      const following = findClosedDirectiveRangeStartingAt(source, rest)
+      if (rest >= to || following === undefined) break
+      rest = following[1]
+    }
+    if (
+      rules.lineEndStatementOf === undefined ||
+      directive === undefined ||
+      rest < to ||
+      source.ignoredSemicolons.has(position - 1) ||
+      !takesSpaceAtLineEnd(
+        source,
+        { range: directive },
+        { statement: rules.lineEndStatementOf(last), opensBlock: false },
+      )
+    )
+      return undefined
+    return position
+  }
+
+  /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
    * it holds a statement that holds statements, and otherwise its statements
@@ -1621,28 +1660,51 @@ export function printBlock<Statement extends Positioned>(
       written.trim() !== ""
         ? printTextGap(source, position, stretch.end)
         : null
+    // Where the closing of the block is split off the line, or the stretch holds
+    // only the `;` that was split off with it, the printed line is no kept line:
+    // a directive that ends it stands one space after what precedes it, as
+    // after a gap (`spaced`), so that a second format does not add the space.
+    const splitStart = startOfSplitClosing(position, last)
+    const spacedDirective =
+      last === undefined ||
+      (splitStart === undefined &&
+        !covered.every((item) => item.type === "FlowchartEmptyStatement"))
+        ? undefined
+        : findSplitLineEndDirective(position, stretch.end, last)
+
+    /** The gap after the closing, from `from` to `to` on a printed line. */
+    function printTail(from: number, to: number, atLineEnd: boolean): Doc {
+      return printInlineGap(
+        source,
+        from,
+        to,
+        {
+          atLineStart: false,
+          atLineEnd,
+          printedLineStart: splitStart,
+          followsTextLine:
+            last !== undefined &&
+            isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last),
+        },
+        keptInlineGapEnd,
+        undefined,
+        rules.omittedRanges,
+        rules.relocatedWhitespace,
+      )
+    }
+
     const trailing =
       textTrailing ??
       (rules.dropsTrailingLineSeparators !== true &&
       keepsTrailingLineSeparators(source, position, stretch.end)
         ? printAsWritten(source, position, stretch.end)
-        : printInlineGap(
-            source,
-            position,
-            stretch.end,
-            {
-              atLineStart: false,
-              atLineEnd: true,
-              printedLineStart: startOfSplitClosing(position, last),
-              followsTextLine:
-                last !== undefined &&
-                isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last),
-            },
-            keptInlineGapEnd,
-            undefined,
-            rules.omittedRanges,
-            rules.relocatedWhitespace,
-          ))
+        : spacedDirective === undefined
+          ? printTail(position, stretch.end, true)
+          : [
+              printTail(position, spacedDirective, false),
+              " ",
+              printTail(spacedDirective, stretch.end, true),
+            ])
     // A comment that stays as written with the rest of the line still has one
     // space before it.
     const commentSpace =

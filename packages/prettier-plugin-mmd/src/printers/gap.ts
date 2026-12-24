@@ -1159,6 +1159,14 @@ function staysTouching(
   )
     return true
   const statement = findStatementBefore(source.root.body, offset)
+  // The component `title` of an `evolve` statement: with the space, the
+  // header-like words are a title line (diagrams/wardley.md, Names).
+  if (
+    statement?.type === "WardleyEvolveStatement" &&
+    statement.component.range[1] === offset &&
+    source.text.slice(...statement.component.range) === "title"
+  )
+    return true
   // A directive after the value of a section of a pie chart that a statement
   // follows, where 10.9.8 rejects a space. It accepts one before a hidden form,
   // which takes the line break with it.
