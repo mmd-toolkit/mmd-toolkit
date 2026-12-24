@@ -1497,6 +1497,10 @@
   > 10.9.8 and 11.7.0 read as a part of the name of a participant stays as
   > written, as in `participant A@{x}`.
 
+  > **NOTE:**\
+  > Overturned in the next release: a one-line `@{ ... }` that holds a directive
+  > or starts with `---` has one space inside each end too, as in `A@{ ---x }`.
+
 - [#60](https://github.com/mmd-toolkit/mmd-toolkit/pull/60) [`f41858e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f41858ef670c82de824f7a0f875b4968abdbf8b8) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a one-line `accDescr { ... }` with one space inside each end, as a
   one-line `@{ ... }` already is: `accDescr {a b}` now prints as
   `accDescr { a b }`. A block that holds a comment, a directive, or a `;` gets no
