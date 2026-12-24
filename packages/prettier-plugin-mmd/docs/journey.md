@@ -1375,9 +1375,19 @@ that opens it, as Prettier prints the lines inside a block.
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
-directives/after-header-touching-kept] [fixture:
+directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides-collapsed] [fixture:
 directives/statement-after-directive-line]
+
+A directive after the last unit of a printed line is printed with one space
+before it, also where it touches that unit, except at the places that
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+names: `t: 5: A%%{x}%%` is printed `t: 5: A %%{x}%%`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space, as
+Prettier prints a block comment that follows something on its line with one
+space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
+
+[fixture: directives/line-end-touching-spaced]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;

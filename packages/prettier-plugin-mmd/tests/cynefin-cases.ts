@@ -58,7 +58,7 @@ export const cynefinCases: readonly CynefinCase[] = [
     input:
       'cynefin-beta\ncomplex-->clear%%{!CRLF\nhidden}%%\n\nchaotic "CRLFBody"',
     output:
-      'cynefin-beta\r\n  complex --> clear%%{!CRLF\r\nhidden}%%\r\n\r\n  chaotic\r\n    "CRLFBody"\r\n',
+      'cynefin-beta\r\n  complex --> clear %%{!CRLF\r\nhidden}%%\r\n\r\n  chaotic\r\n    "CRLFBody"\r\n',
     options: {
       endOfLine: "crlf",
     },

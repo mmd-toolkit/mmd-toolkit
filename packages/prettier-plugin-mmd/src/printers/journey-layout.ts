@@ -23,6 +23,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  spaceDirectivesEndingText,
   accessibilityRules,
   titleGapRule,
   trimTextAfterKeyword,
@@ -262,6 +263,16 @@ export function layoutJourneyStatement(
     undefined,
     true,
   )
+  if (
+    statement.type === "JourneyTitleStatement" &&
+    isAtLineEnd(source, statement.range[1])
+  )
+    spaceDirectivesEndingText(
+      source,
+      atoms,
+      statement.value.range[0],
+      statement.range[1],
+    )
   // The `;` that ends the line stands against what is before it, and what
   // follows it is printed as it is after the `;` of any other text (see
   // `findTitleTail`).

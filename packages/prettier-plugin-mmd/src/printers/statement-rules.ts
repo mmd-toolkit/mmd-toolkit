@@ -8,8 +8,10 @@ import {
   expectToken,
   expectValue,
   keptAsWritten,
+  printWithEdits,
   replaceInAtoms,
 } from "./layout.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
@@ -52,6 +54,7 @@ import {
   skipRemoved,
   skipBlanks,
   standsAgainst,
+  findClosedDirectiveRangeEndingAt,
   textRead,
 } from "./source.ts"
 
@@ -1257,6 +1260,56 @@ function findGapBeforeFirstDirective(
 }
 
 /**
+ * Puts one space before the directives that end a text in `[from, end)` and
+ * the printed line with it, where they touch the text (docs/compatibility.md,
+ * Directives at the end of a line). The spaces and tabs after them are left
+ * out by the caller or are outside the printed text. A text of directives
+ * only gets none, since the line then holds a keyword with no text.
+ */
+export function spaceDirectivesEndingText(
+  source: Source,
+  atoms: Atom[],
+  from: number,
+  end: number,
+): void {
+  let position = end
+  while (position > from && isSpaceOrTab(source.text[position - 1])) position--
+  const endOfDirectives = position
+  for (
+    let directive = findClosedDirectiveRangeEndingAt(source, position);
+    directive !== undefined && directive[0] >= from;
+    directive = findClosedDirectiveRangeEndingAt(source, position)
+  )
+    position = directive[0]
+  if (
+    position === endOfDirectives ||
+    !takesSpaceAtLineEnd(
+      source,
+      { range: [position, endOfDirectives] },
+      { statement: undefined, opensBlock: false },
+    ) ||
+    source.text.slice(from, position).trim() === ""
+  )
+    return
+  // The atom of a text can hold the edits that trimmed it, and
+  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
+  const index = atoms.findIndex(
+    (atom) => atom.start < position && position <= atom.end,
+  )
+  if (index === -1) return
+  const atom = atoms[index]
+  const edits = [
+    ...(atom.edits ?? []),
+    { range: [position, position] as Range, replacement: " " },
+  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
+  atoms[index] = {
+    ...atom,
+    doc: printWithEdits(source, [atom.start, atom.end], edits),
+    edits,
+  }
+}
+
+/**
  * Leaves the spaces and tabs at the start of the text that a statement holds
  * after its keyword out of what is printed, and those at its end: a title, a
  * setting. The keyword takes one whitespace character, and mermaid.js keeps the
@@ -1293,6 +1346,7 @@ export function trimTextAfterKeyword(
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
   drawnByWhiteSpace = false,
+  besides: readonly TextEdit[] = [],
 ): void {
   if (text === null) return
   const [from, to] = text
@@ -1307,6 +1361,7 @@ export function trimTextAfterKeyword(
     edits,
     collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
   )
+  appendItems(edits, besides)
   replaceInAtoms(source, atoms, edits)
 }
 

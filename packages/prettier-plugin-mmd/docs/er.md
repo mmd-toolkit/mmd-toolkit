@@ -282,14 +282,15 @@ and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
 holds `direction`, where that line or the line of the text holds a `;` or a
 `%%`; the statements of such a line stay together on it. A block on it is
 printed as a block. An attribute on the line of its `{` stays there where that
-line is one of these lines: after one space where the source has whitespace
-between the `{` and the attribute (a run of spaces and tabs becomes one space),
-and touching the `{` where it touches it. The spaces and tabs after a `{` that
-ends its line are dropped. A block written on one line stays on one line, with
-one space before its `}` (`T {int a}` is `T {int a }`), except on a line that
-holds a `;`, where its `}` goes to a line of its own.
+line is one of these lines, after one space, also where the source has none
+there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+inside of braces on one line. The spaces and tabs after a `{` that ends its line
+are dropped. A block written on one line stays on one line, with one space
+before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
+that holds a `;`, where its `}` goes to a line of its own.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
+attribute-blocks/directive-after-opening-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
 attribute-blocks/subgraph-header-line-spaces-after-brace] [fixture:
 attribute-blocks/written-line-number-name] [fixture:
@@ -2146,8 +2147,7 @@ diagram]
 
 Line-ending semicolons follow
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement).
-An ending unit with a directive between it and the last style is kept with that
-gap as written, and the statement keeps its styles as written.
+An ending unit after directives follows that section too.
 
 [fixture: styles-and-classes/ending-semicolon-rules]
 
@@ -2219,7 +2219,7 @@ erDiagram
   classDef b fill: red
   B
   style C fill: blue
-  style D fill:blue%%{init: {}}%%;
+  style D fill: blue%%{init: {}}%%
 ```
 
 ### Accessibility statements
@@ -3311,10 +3311,26 @@ gives this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
 
-A directive between the last style and that unit keeps the gap and `;` as
-written, and the statement keeps its styles as written.
+Where the directives between the last style and that unit touch the style and
+each other, they stay where they are, the `;` is dropped, and the styles are
+printed as any others: `style A fill:blue%%{init: {}}%%;` is printed
+`style A fill: blue%%{init: {}}%%`, as [flowchart](./flowchart.md#semicolons)
+drops this terminator
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
-[fixture: semicolons-at-the-end-of-a-style-statement/directive-before-unit-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
+
+Where whitespace stands before one of those directives, the gap and the `;` stay
+as written, and the statement keeps its styles as written. Without the `;`,
+mermaid.js reads that whitespace as part of the style and draws another figure
+in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 Where a `#` is present but the line rule does not apply, the `;` stays: `#f00;`
 is an entity, so removing its terminator changes the drawing.

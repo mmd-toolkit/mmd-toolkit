@@ -1,4 +1,11 @@
-import type { Comment, Directive, Range, Root, Token } from "@mmd-toolkit/ast"
+import type {
+  Comment,
+  Directive,
+  Node,
+  Range,
+  Root,
+  Token,
+} from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 
 /**
@@ -1699,6 +1706,53 @@ export function findClosedDirectiveRangeEndingAt(
   return source.root.directives.find(
     (directive) => directive.closed && directive.range[1] === offset,
   )?.range
+}
+
+const hiddenFormsBySource = new WeakMap<Source, readonly Node[]>()
+
+/**
+ * The hidden forms that have the shape of a directive (`%%{!x}%%`,
+ * `%%{}%%`), which are always closed: nodes of the tree, not directives.
+ */
+function findHiddenForms(source: Source): readonly Node[] {
+  const found = hiddenFormsBySource.get(source)
+  if (found !== undefined) return found
+  const forms: Node[] = []
+  traverseNodes(source.root.body, {
+    enterNode: (node) => {
+      if (isHiddenForm(node)) forms.push(node)
+    },
+    leaveNode: () => {
+      // A form has no child, so nothing is read on the way back.
+    },
+  })
+  hiddenFormsBySource.set(source, forms)
+  return forms
+}
+
+/** Whether the node is a hidden form that has the shape of a directive. */
+export function isHiddenForm(node: Node): boolean {
+  return "kind" in node && node.kind === "directive"
+}
+
+/** The hidden form of a directive's shape that starts at `offset`, if any. */
+export function findHiddenFormStartingAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const forms = findHiddenForms(source)
+  const form = forms[findFirstIndex(forms, ({ range }) => range[0] >= offset)]
+  return form?.range[0] === offset ? form : undefined
+}
+
+/** The hidden form of a directive's shape that ends at `offset`, if any. */
+export function findHiddenFormEndingAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const forms = findHiddenForms(source)
+  const form = forms[findFirstIndex(forms, ({ range }) => range[1] >= offset)]
+  return form?.range[1] === offset ? form : undefined
 }
 
 /** The directive that ends at `offset`, if there is one. */

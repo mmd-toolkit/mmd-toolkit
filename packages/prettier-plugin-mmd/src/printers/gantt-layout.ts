@@ -29,6 +29,7 @@ import {
   accessibilityRules,
   findCallRangeWithTrivia,
   normalizeCallArguments,
+  spaceDirectivesEndingText,
   trimTextAfterKeyword,
   titleGapRule,
 } from "./statement-rules.ts"
@@ -239,6 +240,13 @@ export function layoutGanttStatement(
     undefined,
     statement.type === "GanttTitleStatement",
   )
+  // A statement that follows a date format or an axis format on its line moves
+  // to a line of its own; what follows a title stays on its line.
+  if (
+    text !== null &&
+    (statement.type !== "GanttTitleStatement" || isAtLineEnd(source, textEnd))
+  )
+    spaceDirectivesEndingText(source, atoms, text.range[0], textEnd)
   if (statement.type === "GanttClickStatement") {
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
   }
