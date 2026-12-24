@@ -122,13 +122,6 @@ export interface AtomLayout {
     readonly closing?: number
   }
   /**
-   * Whether the `{` of `descriptionBraces` stands on the header line of the
-   * diagram, which is one level less deep than the statement is printed at: a
-   * directive line that ends with the `}` then stands at the level of the
-   * statement (docs/class.md, Multi-line values).
-   */
-  readonly opensOnHeaderLine?: boolean
-  /**
    * How the line breaks between atoms are printed. A layout whose line
    * breaks are joined has none in a gap that holds a comment or a
    * directive: such a statement is laid out as one atom, kept as written.
@@ -469,25 +462,32 @@ export function printAtoms(
         }
         if (atom.start === braces?.closing && openingIndentation !== undefined)
           lineIndentation = openingIndentation
-        // A directive before the `}` on its line starts that line, which then
-        // stands at the level of the text of the block, as a line of the block
-        // does, and not at that of the `}`.
-        const startsBeforeClosing =
-          atom.start === braces?.closing &&
-          gap.leading !== null &&
-          layout.opensOnHeaderLine !== true
-        let outdented = layout.outdented.has(atom.start)
-        if (atom.start === braces?.closing) {
-          outdented = startsBeforeClosing
-            ? false
-            : (openingOutdented ?? outdented)
+        // A directive before the `}` on its line stands on a line of its own,
+        // as a line of the block, and the `}` on the line after it.
+        const followsDirective =
+          atom.start === braces?.closing && gap.leading !== null
+        if (followsDirective) {
+          const triviaIndentation = alignedIndentation ?? indentation.trivia
+          breakCurrentLine(
+            gap.blankAfter && limit !== 0,
+            false,
+            insideBraces && triviaIndentation !== undefined
+              ? triviaIndentation + unit
+              : triviaIndentation,
+            insideBraces,
+          )
+          // Nothing follows the directive on its line, so it takes no space
+          // after it.
+          current = [gap.leading.doc]
+          currentEndsWithWhitespace = gap.leading.endsWithWhitespace
         }
         breakCurrentLine(
-          gap.blankAfter && limit !== 0,
-          outdented,
+          !followsDirective && gap.blankAfter && limit !== 0,
+          atom.start === braces?.closing && openingOutdented !== undefined
+            ? openingOutdented
+            : layout.outdented.has(atom.start),
           lineIndentation,
-          insideBraces &&
-            (atom.start !== braces?.closing || startsBeforeClosing),
+          insideBraces && atom.start !== braces?.closing,
         )
         currentWrittenBreak = keepsBreaks
           ? literalBreaksBetween(
@@ -497,7 +497,8 @@ export function printAtoms(
               limit,
             )
           : undefined
-        if (gap.leading !== null) current = [withLeading(gap.leading, "")]
+        if (!followsDirective && gap.leading !== null)
+          current = [withLeading(gap.leading, "")]
       } else if (gap.trailing !== null || gap.leading !== null) {
         // mermaid.js removes a directive and a `;` that the line rule ignores
         // from the text, so the gap follows its ordinary rule as if they were

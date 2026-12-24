@@ -110,13 +110,14 @@ classDiagram
 The `{` of a class's member body stays on the line of the class, after one
 space, as the documentation of mermaid.js writes it; each member line stands on
 a line of its own, one level deeper; and the `}` stands on a line of its own at
-the level of the class, unless a directive stands before it on its line:
-`%%{init: {}}%% }` stays as it is written.
+the level of the class. A directive that stands before the `}` on its line, as
+in `%%{init: {}}%% }`, goes to a line of its own as a member line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the member lines
 one level deeper than the line of the class and the separate closing `}` at the
-level of the class, as Prettier prints the lines inside a block.
+level of the class, as Prettier prints the lines inside a block, and a comment
+before the closing `}` on a line of its own.
 
-[fixture: member-bodies/directive-on-closing-brace-line-kept] [fixture:
+[fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
 member-bodies/split] [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
 
@@ -2160,15 +2161,14 @@ of the opening line, as Prettier prints the closing line of a block. A block
 that holds only comments and directives can stand on the header line
 (`classDiagram accDescr {`): its lines are printed at 4 columns and its `}` at
 2, as if the statement stood on a line of its own, which is one level deeper
-than the 2 and 0 that rule 1 gives for a block that opens on the header line. A
-directive line that ends with the `}` stands at 2 columns there, one level
-deeper than the header line. Mermaid discards this indentation from the
-description. A string, a backquoted name, and a generic type written over
-several lines are kept as written. Line feeds inside a note string stay as
-written because joining the lines changes the drawing; indentation inside a
-backquoted class name stays as written, since the name, its line breaks and
-indentation included, identifies the class: two classes whose names differ only
-there are drawn as two classes, in every version that counts (see
+than the 2 and 0 that rule 1 gives for a block that opens on the header line.
+Mermaid discards this indentation from the description. A string, a backquoted
+name, and a generic type written over several lines are kept as written. Line
+feeds inside a note string stay as written because joining the lines changes the
+drawing; indentation inside a backquoted class name stays as written, since the
+name, its line breaks and indentation included, identifies the class: two
+classes whose names differ only there are drawn as two classes, in every version
+that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: class/lex-string-multi-line]
@@ -2177,7 +2177,7 @@ there are drawn as two classes, in every version that counts (see
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/block-on-header-line-directive-indented] [fixture:
-multi-line-values/block-on-header-line-directive-with-closer] [fixture:
+multi-line-values/block-directive-line-with-closer-on-header-line] [fixture:
 multi-line-values/block-on-header-line-comment-indented] [fixture:
 multi-line-values/block-text-on-opening-line-spaced] [fixture:
 multi-line-values/block-comment-line-kept] [fixture:

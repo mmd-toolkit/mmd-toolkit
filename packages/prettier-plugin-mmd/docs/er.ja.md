@@ -322,10 +322,13 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
 [corpus fixture: er/gram-empty-backquotes-twice]
 
-`}` の行で `}` の前にあるディレクティブはそこに書かれたまま残し、
-`}` の後にあるものは、その前に書かれた空白を保ちます。
+`}` の行で `}` の前にあるディレクティブは、ブロックの中の行に単独で置き、
+`}` はその次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
+`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
 
-[fixture: attribute-blocks/directive-on-closing-line-kept]
+[fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
 
 ブロックの中のコメント行と空行は、
@@ -407,7 +410,7 @@ erDiagram
 ```
 
 入力
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -417,13 +420,14 @@ int a
 ```
 
 出力
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### 属性の空白
@@ -1834,7 +1838,7 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 subgraph の中で行に単独で置かれたコメントとディレクティブは、
 `subgraph` の行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-`end` の前にあるディレクティブは、その行に残します。
+同じ行で `end` の前にあるディレクティブも、同じように自分の行に置きます。
 
 [fixture: subgraphs/directive-and-comment-lines]
 

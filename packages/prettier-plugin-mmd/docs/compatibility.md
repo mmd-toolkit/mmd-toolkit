@@ -18391,13 +18391,19 @@ and the directive lines of the block stand at the level of the text, and so they
 do in a block that holds nothing else.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
-a block, one level deeper than the line that opens it. So does a directive line
-that ends with the `}`.
+a block, one level deeper than the line that opens it.
+
+A directive that stands before the `}` on its line goes to a line of its own at
+that level, and the `}` to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints a comment before a closing `}` on a line of its own.
 
 [fixture: er/accessibility-statements/block-directive-line-with-closer]
 [fixture: requirement/empty-description-blocks/block-directive-line-with-closer]
 [fixture: state/descriptions-and-labels/block-directive-line-with-closer]
 [fixture: flowchart/multi-line-values/block-directive-line-with-closer]
+[fixture: treemap/description-blocks/block-directive-line-with-closer] [fixture:
+treeview/description-blocks/block-directive-line-with-closer]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
@@ -18436,13 +18442,12 @@ In a class diagram, a block that holds only comments and directives can stand on
 the header line (`classDiagram accDescr {`): its lines are printed at 4 columns
 and its `}` at 2, as if the statement stood on a line of its own. This is one
 level deeper than the 2 and 0 that rule 1 gives for a block that opens on the
-header line. A directive line that ends with the `}` stands at 2 columns there,
-one level deeper than the header line (see
-[Multi-line values](./class.md#multi-line-values)).
+header line (see [Multi-line values](./class.md#multi-line-values)).
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
-[fixture: class/multi-line-values/block-on-header-line-directive-with-closer]
+[fixture:
+class/multi-line-values/block-directive-line-with-closer-on-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 

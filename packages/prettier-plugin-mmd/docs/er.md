@@ -350,10 +350,13 @@ attribute-blocks/ignored-text-run-kept] [corpus fixture:
 er/gram-empty-backquotes-between-attributes] [corpus fixture:
 er/gram-empty-backquotes-twice]
 
-A directive on the line of the `}`, before it, stays there as written, and one
-after it keeps the whitespace written before it.
+A directive on the line of the `}`, before it, goes to a line of its own inside
+the block, and the `}` to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints a comment before a closing `}` on a line of its own inside the
+block. A directive after the `}` keeps the whitespace written before it.
 
-[fixture: attribute-blocks/directive-on-closing-line-kept] [fixture:
+[fixture: attribute-blocks/directive-before-closing-brace-own-line] [fixture:
 attribute-blocks/directive-after-closing-brace-kept]
 
 Comment lines and empty lines in a block are handled as in any block (see
@@ -435,7 +438,7 @@ erDiagram
 ```
 
 Input
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -445,13 +448,14 @@ int a
 ```
 
 Output
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### Attribute spacing
@@ -1843,8 +1847,8 @@ er/gram-subgraph-header-blocks]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments and
 directives on lines of their own in a subgraph one level deeper than its
-`subgraph` line, as Prettier prints the lines inside a block, and a directive
-before `end` on its line stays there.
+`subgraph` line, as Prettier prints the lines inside a block. A directive before
+`end` on its line goes to a line of its own in the same way.
 
 [fixture: subgraphs/directive-and-comment-lines]
 
