@@ -4752,7 +4752,6 @@ async function expectDirectiveHoldingKind(
       else if (cell === "trimmed")
         printed = withoutSpacesAndTabsAtTheEnd(written)
       else if (cell.startsWith("L:")) printed = cell.slice(2)
-      else if (cell === "spaced") printed = written.replace("T  ", "T ")
       else if (cell === "spacedTrimmed")
         printed = withoutSpacesAndTabsAtTheEnd(written.replace("T  ", "T "))
       await expectKept(
