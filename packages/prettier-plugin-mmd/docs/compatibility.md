@@ -16058,16 +16058,17 @@ er/entities/names-next-to-a-direction-line] [fixture: er/entities/alias-tight]
 er/statements-one-per-line/role-then-entity] [fixture:
 er/subgraphs/quoted-and-number-ids] [fixture: er/subgraphs/title-in-quotes-kept]
 
-In a requirement diagram a name, a class, and the names of a `style`,
-`classDef`, or `class` statement are printed without quotes where they are one
-word of ASCII letters, digits, and `_` that is none of the words that the lexer
-reads as a unit of its own (the keywords, the kinds of a requirement and of a
-relationship, the risks, the verification methods, the directions, in any case),
-and the id, the text, the type, and the docRef where they are words with spaces
-between them whose first word is none of those words: `text: "the test text"` is
-printed `text: the test text`, and `text: "risk high"` stays in quotes, since
-removing the quotes from `risk high` is rejected in every version that counts
-(see
+In a requirement diagram the name of a requirement or an element is printed
+without quotes where mermaid.js reads it the same without them (see
+[Names](./requirement.md#names)), a class and the names of a `style`,
+`classDef`, or `class` statement where they are one word of ASCII letters,
+digits, and `_` that is none of the words that the lexer reads as a unit of its
+own (the keywords, the kinds of a requirement and of a relationship, the risks,
+the verification methods, the directions, in any case), and the id, the text,
+the type, and the docRef where they are words with spaces between them whose
+first word is none of those words: `text: "the test text"` is printed
+`text: the test text`, and `text: "risk high"` stays in quotes, since removing
+the quotes from `risk high` is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR`, in
 any case, stays in quotes too, since removing the quotes from the relationship
