@@ -266,6 +266,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as X\n  %% c\n',
   ],
   [
+    "state: a U+2028 before a `{` that a comment touches",
+    "stateDiagram-v2\nstate X\n\u2028{%% c\nA\n}\n",
+    "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",
@@ -22091,6 +22096,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: ps-comment-in-named-attribute-gap",
     'C4Context\nPerson(a,"A",$descr\u2029%% comment\n = "D")\n',
     'C4Context\n  Person(a,"A",$descr\u2029%% comment\n = "D")\n',
+  ],
+  [
+    "c4: a no-break space between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u00a0%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: U+3000 and a directive between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u3000%%{init: {}}%% %% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
   ],
   [
     "c4: exterior-whitespace-kinds",
