@@ -3832,12 +3832,16 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -4408,10 +4412,13 @@ minimum at tabWidth zero. Its indentation carries block scalars and nested
 values: at zero width a block scalar is rejected and a diagram is drawn
 differently where a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-keep the complete prefix, including leading LF, passed trivia, second-scan forms
-and real/retained order. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing configuration or title. Swapping the
-real frontmatter block and a retained block after it changes the drawing.
+keep the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed trivia, second-scan
+forms and real/retained order. The shared keepsPrefix rule prevents ignored YAML
+from becoming effective frontmatter and changing configuration or title.
+Swapping the real frontmatter block and a retained block after it changes the
+drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 

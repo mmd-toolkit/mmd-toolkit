@@ -471,10 +471,11 @@ icons-and-classes/gram-shallower-then-decoration] [fixture:
 icons-and-classes/db-decoration-icon-section] [fixture:
 icons-and-classes/gram-decoration-then-child]
 
-The text of a decoration stays as written: the case of the marker (`::ICON(y)`)
-and a second icon or class after the first. The spaces and tabs at the ends of
-an icon and of a class are dropped, and a run of them between two words is one
-space: `::icon( x )` is printed `::icon(x)`, `::: hot ` is printed `:::hot`, and
+The text of a decoration stays as written, and so does a second icon or class
+after the first; the marker is printed in lower case (see
+[Keyword case](#keyword-case)). The spaces and tabs at the ends of an icon and
+of a class are dropped, and a run of them between two words is one space:
+`::icon( x )` is printed `::icon(x)`, `::: hot ` is printed `:::hot`, and
 `:::alpha  beta` with two spaces is printed `:::alpha beta`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the icon no
 space inside its parentheses, as Prettier prints `f( a )` as `f(a);`, and one
@@ -519,14 +520,19 @@ line that ends with a directive is printed as
 printed `::: hot %%{x}%%`. The runs between words are one space on an icon line
 with a directive and on an icon or a class line with a comment too:
 `::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
-and tabs are dropped: `:::` followed by spaces and a U+00A0 is printed with the
-U+00A0 next to the `:::`, and it stays.
+and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
+or a U+3000 included, is printed as one space, as under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
+every version that counts draws the same board: `:::` followed by spaces and a
+U+00A0 is printed `:::` and one space.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
-class-spaces-then-no-break-space] [test: kanban: class-padding-then-u2028]
-[test: kanban: class-padding-then-u2029]
+class-of-spaces-and-a-no-break-space] [test: kanban:
+class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
+[test: kanban: class-padding-then-u2028] [test: kanban:
+class-padding-then-u2029]
 
 A later icon replaces an earlier one in the Db, and both are kept, because the
 printer drops no text. The printer never moves a decoration onto the line of its
@@ -622,7 +628,7 @@ block stays as written in the cases listed there.
 [fixture: data-blocks/long-split] [fixture:
 data-blocks/long-prefix-too-long-kept] [fixture: data-blocks/one-line-padded]
 [fixture: data-blocks/one-line-space-only-padded] [fixture:
-data-blocks/one-line-directive-kept] [fixture:
+data-blocks/one-line-directive-padded] [fixture:
 data-blocks/one-line-kept-line-kept] [fixture:
 data-blocks/one-line-touching-blocks-kept] [fixture:
 data-blocks/one-line-surrounding-trivia] [fixture:
@@ -669,13 +675,13 @@ relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts the body there, as Prettier prints the lines inside a block, and the lines
 move by the same number, since YAML reads the nesting from the indentation of
 the lines against one another. A separate `}` aligns with the node, even if it
-had no margin; a closer after text stays on that line.
+had no margin, and a `}` after the text of the block is printed on a line of its
+own, as [Data blocks](./flowchart.md#data-blocks) says, with the cases of
+literal and folded scalars listed there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
-line of a block. A `}` after the text of a literal or folded scalar (`|`, `|-`,
-`|+`, `>`, `>-`, and `>+`) stays on its line. The formatter does not look at the
-kind of scalar, so a `}` after the text of a plain scalar stays too.
+line of a block.
 
 [fixture: data-blocks/section-and-item-margins] [fixture:
 data-blocks/nested-yaml] [fixture: data-blocks/closing-after-text] [fixture:
@@ -1566,15 +1572,18 @@ kanban
 
 A board is detected by `kanban` in lower case: `KANBAN` is rejected (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
-The marker of an icon is read in any case, and the printer keeps the case
-written (`::ICON(x)`, `::Icon(y)`). Words that are statements in other diagram
-types, `title`, `accTitle`, `accDescr`, `style`, `classDef`, `columns`, `space`,
-`end`, and the C4 words (`C4Container`), are ordinary node text here and are
-printed as written. Nothing is changed in the case.
+`::icon(` is printed in lower case, as a mindmap prints it and the examples in
+the documentation of mermaid.js write it (see
+[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
+Words that are statements in other diagram types, `title`, `accTitle`,
+`accDescr`, `style`, `classDef`, `columns`, `space`, `end`, and the C4 words
+(`C4Container`), are ordinary node text here and are printed as written. Nothing
+is changed in their case.
 
 [fixture: keyword-case/icon-case] [fixture: keyword-case/case-lower-icon]
-[fixture: keyword-case/lower-case-header] [fixture:
-keyword-case/keywords-ordinary] [fixture: keyword-case/lex-c4-c4container-id]
+[fixture: keyword-case/icon-case-padding-dropped] [fixture:
+keyword-case/lower-case-header] [fixture: keyword-case/keywords-ordinary]
+[fixture: keyword-case/lex-c4-c4container-id]
 
 Input
 ([keyword-case/icon-case-input.mmd](../tests/fixtures/kanban/keyword-case/icon-case-input.mmd)):
@@ -1594,8 +1603,8 @@ Output
 kanban
   S
     A
-    ::ICON(x)
-    ::Icon(y)
+    ::icon(x)
+    ::icon(y)
 ```
 
 ### Frontmatter YAML

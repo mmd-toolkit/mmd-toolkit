@@ -2073,8 +2073,10 @@ spaces and tabs at their ends, as
 line and as Prettier prints the front matter of Markdown and CSS. YAML nesting
 uses a positive minimum indentation even at width zero, for the reason that
 [Frontmatter](./compatibility.md#frontmatter) gives. If textBeforeHeader is
-present, retain the complete prefix through the header: promoting native YAML or
-DIRECTIVE into real frontmatter/configuration can change acceptance.
+present, retain the prefix through the header, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: promoting native YAML or DIRECTIVE into real frontmatter/configuration
+can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 
