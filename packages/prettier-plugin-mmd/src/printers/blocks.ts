@@ -64,8 +64,8 @@ const { indent } = builders
 const { replaceEndOfLine } = utils
 
 /**
- * The diagram types that print a directive between two statements on a line of
- * its own.
+ * The diagram types that print a directive between two statements, or between
+ * the header and a statement, on a line of its own.
  */
 const directiveOwnLineBodies: ReadonlySet<string> = new Set([
   "ArchitectureDiagram",
