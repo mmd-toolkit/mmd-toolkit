@@ -2160,14 +2160,15 @@ of the opening line, as Prettier prints the closing line of a block. A block
 that holds only comments and directives can stand on the header line
 (`classDiagram accDescr {`): its lines are printed at 4 columns and its `}` at
 2, as if the statement stood on a line of its own, which is one level deeper
-than the 2 and 0 that rule 1 gives for a block that opens on the header line.
-Mermaid discards this indentation from the description. A string, a backquoted
-name, and a generic type written over several lines are kept as written. Line
-feeds inside a note string stay as written because joining the lines changes the
-drawing; indentation inside a backquoted class name stays as written, since the
-name, its line breaks and indentation included, identifies the class: two
-classes whose names differ only there are drawn as two classes, in every version
-that counts (see
+than the 2 and 0 that rule 1 gives for a block that opens on the header line. A
+directive line that ends with the `}` stands at 2 columns there, one level
+deeper than the header line. Mermaid discards this indentation from the
+description. A string, a backquoted name, and a generic type written over
+several lines are kept as written. Line feeds inside a note string stay as
+written because joining the lines changes the drawing; indentation inside a
+backquoted class name stays as written, since the name, its line breaks and
+indentation included, identifies the class: two classes whose names differ only
+there are drawn as two classes, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [corpus fixture: class/lex-string-multi-line]
@@ -2176,6 +2177,7 @@ that counts (see
 
 [fixture: multi-line-values/kept] [fixture:
 multi-line-values/block-on-header-line-directive-indented] [fixture:
+multi-line-values/block-on-header-line-directive-with-closer] [fixture:
 multi-line-values/block-on-header-line-comment-indented] [fixture:
 multi-line-values/block-text-on-opening-line-spaced] [fixture:
 multi-line-values/block-comment-line-kept] [fixture:

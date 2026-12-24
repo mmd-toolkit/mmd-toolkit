@@ -2392,6 +2392,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 見出しの行に書けます（`classDiagram accDescr {`）。
 その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
 見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+`}` で終わるディレクティブの行は 2 桁に置き、見出しの行より 1 段深くします。
 Mermaid が説明からこの字下げを除くためです。
 複数行に書かれた文字列、バッククォートの名前、ジェネリック型は、
 書かれたまま残します。
@@ -2410,6 +2411,7 @@ Mermaid が説明からこの字下げを除くためです。
 
 [fixture: multi-line-values/kept]
 [fixture: multi-line-values/block-on-header-line-directive-indented]
+[fixture: multi-line-values/block-on-header-line-directive-with-closer]
 [fixture: multi-line-values/block-on-header-line-comment-indented]
 [fixture: multi-line-values/block-text-on-opening-line-spaced]
 [fixture: multi-line-values/block-comment-line-kept]

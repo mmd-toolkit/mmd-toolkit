@@ -292,7 +292,7 @@ export function layoutClassStatement(
     /** Keeps the block's line breaks, including those around empty trivia. */
     function layoutExpandedBlock(): AtomLayout {
       const closing = findAccDescrBlockClosing(source, block)
-      return formatDescriptionBlock(source, block, {
+      const layout = formatDescriptionBlock(source, block, {
         atoms: collectAtoms(
           source,
           start,
@@ -304,6 +304,10 @@ export function layoutClassStatement(
         outdented: closing === null ? new Set() : new Set([closing]),
         lineBreaks: "kept",
       })
+      return lineStartOf(source, start) ===
+        lineStartOf(source, source.root.body.range[0])
+        ? { ...layout, opensOnHeaderLine: true }
+        : layout
     }
 
     return statement.value === null
