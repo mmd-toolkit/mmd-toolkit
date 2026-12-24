@@ -1535,15 +1535,19 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line. A
-separate `}` stands at the level of the line that holds the `{`.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written. The whitespace at the end of the last line of
+text is dropped where the closer stands on a line of its own, and is printed as
+one space where the closer follows it on that line. A separate `}` stands at the
+level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block.
@@ -1591,6 +1595,8 @@ that count (see
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 A line that holds no such direction is indented as any statement is.
 
@@ -1604,21 +1610,32 @@ lexer reads the whole line from its start.
 accessibility-statements/semicolon-line-with-direction-text-first-column]
 
 An `accTitle:` or `accDescr:` statement that stands after another statement on
-its line (`accDescr { x } accTitle:`) keeps its text on the next line, where
-that line holds `direction` and a value, and the line keeps its indentation as
-written; the whitespace inside the line is formatted as usual, so
-`accDescr {x}    accTitle:` is `accDescr { x } accTitle:`. A directive that
-stands before the statement on its line is printed once, whether it is a
-directive that is not closed, which takes the next line, or a closed directive
-on the same line.
+its line takes a line of its own, as every statement does, and where its text
+goes to the `:` and then holds `direction` it starts at the first column, as
+above. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each
+statement of a block on a line of its own, as Prettier prints the statements of
+a block.
+
+[fixture: accessibility-statements/direction-text-statement-on-its-own-line]
+
+Where the line that such a statement starts on, or the line of its text, holds a
+`;` or a `%%`, it keeps its text on the next line, and the line keeps its
+indentation as written; the whitespace inside the line is formatted as usual, so
+`accDescr {x}    accTitle:` is `accDescr { x } accTitle:`. A `;` is read with
+the whole line, and a directive is printed on the line of its statement, where
+mermaid.js removes it and reads a statement that follows it as one after an
+indentation. A directive that stands before the statement on its line is printed
+once, whether it is a directive that is not closed, which takes the next line,
+or a closed directive on the same line.
 
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
-[fixture: accessibility-statements/direction-text-line-keeps-its-indentation]
 
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -1751,9 +1768,13 @@ in some of the versions that count (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the

@@ -58,7 +58,8 @@ mermaid.jsの読みが違うからと結果を戻しません。
 見出しを見つけやすくするためです。
 flowchart の見出しと異なり、見出しの方向 `TD` は `TB` と印字します。
 mermaid.js の文書の例では、`TB` は 10 回、`TD` は 0 回使われているためです。
-（[ヘッダーの向き](./compatibility.ja.md#ヘッダーの向き)を参照）。
+（[ヘッダーと `direction`
+の文の向き](./compatibility.ja.md#ヘッダーと-direction-の文の向き) を参照）。
 この図種は、
 mermaid.js が `TD` を `TB` と同じように扱うようになった版より後に加わったため、
 対象にする版のうち、これを読むすべての版が、
@@ -823,18 +824,61 @@ agentflow-beta TB
 
 ### Single space gaps
 
-flowchartの [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)
-と異なり、style/classDef/class/linkStyleの後、classの値とinterpolate名、
-tooltipの前の必須の空白1文字の隙間は決して揃えません。
-文法が空白1文字だけを取り、その後の空白は値の文字で、
-トークンを期待する場所に空白が2文字あると拒否されることもあるためです。
-この1文字として使うタブも保ちます。
-ディレクティブを挟む最初のstyleの先頭空白、空のstyleリスト項目、
-classDefのエスケープしたコンマ、順序と反復を保ちます。
+`style`、`classDef`、`class`、`linkStyle`、click の文では、キーワードの後、
+スタイルの前、class の値や interpolate 名の前、
+ツールチップや target の前の隙間に、文法は空白をちょうど 1 文字だけ取り、
+トークンを期待する場所に 2 文字あると拒否されることがあります。
+こうした文の 2 つの語や記号の間の隙間全体がタブのときは、空白 1 つに印字します。
+`class` と `A` の間のタブは `class A c` になります。
+ディレクティブの脇のタブは、そういう隙間ではありません。
+これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+flowchart は同じ隙間に空白を 1 つ印字します。
+数える版はすべて、どちらの文字でも同じ図、同じリンク、
+同じツールチップを描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[fixture: single-space-gaps/classdef-first-tab]
+[fixture: single-space-gaps/tab-gaps-spaced]
+[fixture: single-space-gaps/link-style-tab-gaps-spaced]
+
+その 1 文字の後、`style`、`classDef`、
+`linkStyle` の最初のスタイルの前にある空白は、そのスタイルの文字です。
+そこの空白とタブは落とします。
+`style A  fill:red` は `style A fill: red` になります（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+番号つきの `linkStyle` の最初のスタイルを始める `fill` の前と、
+どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
+数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
+`linkStyle 0  stroke:red` は、
+見た目が `handDrawn` のときに違う図に描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: single-space-gaps/style-first-spaces]
+[fixture: single-space-gaps/linkstyle-first-spaces]
+[fixture: single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
+
+最初のスタイルの前のディレクティブは、
+[flowchart](./flowchart.ja.md#トークンの間の空白)と同じに、
+両側に空白を 1 つ置きます。
+`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill:red`
+になります。
+数える版はすべて、同じ図を描きます。
+これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
+`linkStyle` のそういう `fill` や `stroke:` の前では、文は書かれたままにします。
+
+[fixture: single-space-gaps/style-directive-gap]
+[fixture: single-space-gaps/style-directive-before-the-styles-spaced]
+[fixture: single-space-gaps/link-style-directive-before-the-styles-spaced]
+
+空のスタイルリスト項目、classDef のエスケープしたコンマ、
+スタイルの順序と反復は、書かれたまま残します。
 `style` のリスト、`classDef` のリスト、番号付き `linkStyle` のリスト、
 または `linkStyle default` のリストの中で、
 同じ性質を指定する 2 つのスタイルを入れ替えると、図が変わります。
-最初のstyleの空白は、flowchart と同じには揃えません。
 各スタイルの、キーのコロンの前に、空白を置かず、値が空でなければ、
 後ろに空白を 1 つ置きます。
 コロンはスタイルに値を与えるので、
@@ -1119,7 +1163,7 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 
 最後のスタイルの終わりより前にディレクティブやコメントがある文、
 空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
-行に保つ `;` がある文は、書かれたままにします。
+行に保つ `;` がある文は、スタイルを書かれたままにします。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
 文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -1175,8 +1219,9 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 [fixture: single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: single-space-gaps/style-colon-after-comma-directive-kept]
 
-linkStyleの後とinterpolate名の前のタブは、
-それぞれ文法が要求する空白1文字なので、両方とも保ちます。
+linkStyleの後とinterpolate名の前のタブは、それぞれ文法が要求する空白1文字で、
+どちらも空白 1 つに印字します（詳しくは [Single space gaps](#single-space-gaps)
+を参照）。
 
 [fixture: single-space-gaps/linkstyle-required-tab]
 [fixture: single-space-gaps/interpolate-required-tab]
@@ -1207,7 +1252,7 @@ linkStyleの後とinterpolate名の前のタブは、
 ```mmd
 agentflow-beta TB
   A
-  class	A	c
+  class A c
 ```
 
 ### Arrows
@@ -1352,8 +1397,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 閉じパイプは自分の行に、
 矢印より 1 段深く置きます（`A -->|x %% c` と `    | B`）。
 コメントに `;` があるときは、その前の文字も同じに空白 1 つにして印字し、
-`;` の後の空白とタブは残ります。
-`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;`、その空白 2 つ、
+頂点のラベルと同じに、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+`;` の後の空白とタブは落とします。
+`A -->|x  %% c;` と空白 2 つ、改行、`| B` は、`A -->|x %% c;` と、
 1 段深い `| B` と印字します。
 コメントの改行の後もラベルが続く場合は、コメントの前の空白とタブが残ります。
 
@@ -1621,8 +1667,8 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
 [データブロック](./flowchart.ja.md#データブロック)に挙げたとおりです。
-ディレクティブを含むブロック `A@{%%{init: {}}%%x:1}` は、
-書かれたまま印字します。
+ディレクティブを含むブロックも両端を整え、コロンは書かれたまま残します。
+`A@{%%{init: {}}%%x:1}` は `A@{ %%{init: {}}%%x:1 }` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 コロンの後に空白を置きません。
 Prettier の YAML の整形器は、流れの写像 `{x:1}` を `{ x:1 }` と印字します。
@@ -1640,8 +1686,8 @@ mermaid.js が読むキーでは、図も変わります。
 
 [fixture: metadata-blocks/long-split] [fixture: metadata-blocks/one-line-padded]
 [fixture: metadata-blocks/one-line-space-only-padded]
-[fixture: metadata-blocks/one-line-directive-kept]
-[fixture: metadata-blocks/block-directive-colon-kept]
+[fixture: metadata-blocks/one-line-directive-padded]
+[fixture: metadata-blocks/block-directive-colon-padded]
 [fixture: metadata-blocks/one-line-kept-line-kept]
 [fixture: metadata-blocks/one-line-touching-blocks-kept]
 [fixture: metadata-blocks/one-line-separate-blocks-padded]
@@ -1654,10 +1700,12 @@ mermaid.js が読むキーでは、図も変わります。
 [test: data blocks: agentflow one line with no-break spaces at the ends]
 
 開きの直後が改行のブロックでは、本文の全行を同じ数の半角空白だけ動かし、
-文字がある最も浅い行を文の 1 段内側に置きます。
+文字がある最も浅い行を、ブロックを開く行の 1 段内側に置きます。
 `flow` の本文でも同じです。
-入れ子の YAML の字下げの差を保ち、単独行の `}` は文の段に揃え、
-本文の後の閉じ括弧はその行と一緒に動かします。
+入れ子の YAML の字下げの差を保ち、単独行の `}` はブロックを開く行の段に揃え、
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
@@ -1675,7 +1723,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
 このほか、内部のディレクティブ、幅 0 の字下げ、
-文の最初の行より後から始まるブロックも、書かれたまま残します。
+整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
 区切りはそれぞれの規則に従います。
 
@@ -1725,14 +1773,17 @@ Prettier は、ブロックの中のすべての行を、
 [fixture: metadata-blocks/use-tabs-directive-continuation-moved]
 [fixture: metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-矢印の改行後のブロックは、文の最初の行より後から始まるため桁を残し、
-1 行でも複数行でも、ブロックを 2 つ持つ文は、どちらも桁を残します。
+矢印の改行後のブロックは、その行と一緒に移動します。
+その行は文より 1 段内側にあります。
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+接していない文のブロックはそれぞれ移動し、
+接しているブロックは書かれたまま残します。
 `flow` の見出しと `connector` も同じです。
 
-[fixture: metadata-blocks/later-statement-blocks-kept]
+[fixture: metadata-blocks/later-statement-blocks]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
-[fixture: metadata-blocks/separate-single-line-block-kept]
+[fixture: metadata-blocks/separate-single-line-block-moved]
 [fixture: metadata-blocks/container-header-adjacent-kept]
 [fixture: metadata-blocks/connector-adjacent-single-line-kept]
 
@@ -1820,6 +1871,11 @@ agentflow-beta TB
 [fixture: kept-lines/line-rule-safe-terminal]
 [fixture: kept-lines/line-rule-shift-unsafe]
 [fixture: kept-lines/line-rule-two-passes]
+
+ディレクティブの前の `;` は、flowchart 図と同じに扱います。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+
+[fixture: semicolons/touching-directive-dropped]
 
 `flow` の `end` と `global` の `end` が、そのような行にあり、
 後ろに `;` と空白とコメントとディレクティブしか続かないときは、
@@ -2158,8 +2214,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: agentflow/directives/directive-star-interior-kept]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
-名前の文字、最初のstyleの空白、
-ラベルが続くラベルコメントの前の空白が一般規則に優先します。
+名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
 受理する文字やデータを修復しません。
 
@@ -2253,22 +2308,22 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
+`direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
 外とつながらない `flow` の中に、何段目であっても、
 自分の `direction` の文がなく、メンバーがあり、
-外とつながらない `flow` があるとき、
-外側の `flow` の `TD` は `TB` と印字しません。
+外とつながらない `flow` があるとき、外側の `flow` の `TD` は残します。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
 
-[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-linked-to-its-id]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-語、方向の値、前後の無視される文字と、書かれた改行を保ちます。
+語、`TD` 以外の方向の値、前後の無視される文字と、書かれた改行を保ちます。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
@@ -2346,15 +2401,15 @@ style の前置きがある方向文でこの字下げを取り除いた形は�
 
 入力（エスケープ表記）: `"agentflow-beta TB\nflow F\ndirection TD\nA\nend"`。
 
-[fixture: direction/direction-td-change-unsafe]
+[fixture: direction/direction-td-printed-tb]
 
 出力
-([direction/direction-td-change-unsafe-output.mmd](../tests/fixtures/agentflow/direction/direction-td-change-unsafe-output.mmd)):
+([direction/direction-td-printed-tb-output.mmd](../tests/fixtures/agentflow/direction/direction-td-printed-tb-output.mmd)):
 
 ```mmd
 agentflow-beta TB
   flow F
-    direction TD
+    direction TB
     A
   end
 ```
@@ -2551,7 +2606,7 @@ flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく�
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
 flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、テキストの行の間では、
 書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
@@ -2562,7 +2617,8 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/global-description-membership-kept]
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
-[fixture: accessibility/flow-description-unclosed-directive-line-kept]
+[fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/flow-description-directive-line-with-closer]
 [fixture: accessibility/global-description-blank-lines-kept]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
@@ -2591,12 +2647,15 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-zero-width]
 
-未閉鎖ブロックの内容と EOF の末尾は原文どおり保ち、括弧や改行を足しません。
-未閉鎖の説明ブロックは、`}` を足すと、
-どちらの配置でもアクセシブルなテキストが変わるため、未閉鎖の形を保ちます。
+未閉鎖の説明ブロックの行は、閉じたブロックと同じく、開始行より 1 段深く置き、
+その後は[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+そこに書かれた空白、タブ、空行を落として、改行 1 つで文章を終えます。
+どちらの配置でも `}` は足しません。
+mermaid.js は閉じていないブロックのアクセシビリティの説明を描かず、
+閉じたブロックの説明は描くためです。
 flowchart と異なり、コメントに見える説明行も値であり、
 字下げは同じブロックの文脈の規則に従います。
-トップレベルの閉じた説明ブロックでは、コメントに見えるテキスト行も、
+トップレベルの説明ブロックでは、コメントに見えるテキスト行も、
 開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロック内の各行をその深さに置くためです。
@@ -2613,7 +2672,12 @@ Prettier がブロック内の各行をその深さに置くためです。
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
-[fixture: accessibility/accessibility-open-eof]
+[fixture: accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 入力（エスケープ表記）:
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`。
@@ -2677,9 +2741,16 @@ agentflow-beta TB
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
+`flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2809,7 +2880,8 @@ agentflow-beta TB
 害のない外側とstyle末尾の空白を落とします。
 コンマ、classDefのエスケープしたコンマ、ディレクティブ、無視セミコロン、
 空の説明で分かれた空白だけのstyleを保ちます。
-最初のstyleの追加空白は先頭の値なので保ちます。
+最初のstyleの追加空白は先頭の値の文字で、
+[Single space gaps](#single-space-gaps) のとおりに落とします。
 名前の末尾は名前と見出しに従います。
 ラベルが続くときのラベルコメントの前の空白、文字列、データ、ディレクティブ、
 値の後続行の空白も保ち、コメントは [Comments](#comments) に従います。
@@ -3154,7 +3226,9 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続く値、およびサイズ保護された末尾は保ちます。
+未閉鎖の説明ブロックの中で終わるテキストも同じです
+([Accessibility](#accessibility) を参照)。
+ほかの EOF まで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 null の style に必要な空白は改行の前に保ち、
 コメントの文字は [Comments](#comments) に従います。
@@ -3216,8 +3290,9 @@ agentflow-beta TB
 [トークンの間の空白](./flowchart.ja.md#トークンの間の空白)と、
 [複数行の文](./flowchart.ja.md#複数行の文)のコールバック値の保持を再利用します。
 callの括弧前の空白は名前だからです。
-最初のclick語の後の害のない隙間を整え、
-ID・リスト・値以降と後続行の桁位置を保ちます。
+最初のclick語の後の害のない隙間と、
+隙間全体を占めるタブを整え（詳しくは [Single space gaps](#single-space-gaps)
+を参照）、ID・リスト・値以降と後続行の桁位置を保ちます。
 href/callの有無、target、記号・数値・プロトタイプ名のID、穴、
 URLとtooltipの空白、引数を渡す2つ目のcallも含みます。
 tooltip 内の空白の連続は、書かれたままにします。
@@ -3233,10 +3308,12 @@ callback と tooltip が接しているときは、接したままにします�
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 agentflowのtextBeforeUrl/textBeforeTooltipには、消されるclick、
-空の説明・文字列・markdown・callを各節点と元の隙間で保ちます。
+空の説明・文字列・markdown・callを、各節点と元の隙間で保ちます。
+隙間全体を占めるタブは除きます。
 clickを除くどれも、hrefの両側に置けます。
 コールバック名とtargetの前には前置部分の欄がありません。
-tooltip/target前に必須の空白1文字を保ち、末尾の空の説明は後続文とします。
+tooltip/target前に必須の空白は1文字のままで、そこのタブは空白 1 つに印字し、
+末尾の空の説明は後続文とします。
 消される前置きを保ちます。
 仕様はそれを受理し、`click`を予約語として扱って拒否するflowchartの規則は、
 agentflowには当てません。
@@ -3270,7 +3347,7 @@ click 文の文字列（`href` の後の URL、id の後の文字列、
 [test: agentflow: U+2029 before the string after the id of a click]
 [test: agentflow: U+2029 before the tooltip after the string of a click]
 
-固定のリンクtarget前のタブも保ちます。
+固定のリンクtarget前のタブは、tooltip の前と同じに、空白 1 つに印字します。
 保持するclickの前置き内のディレクティブも接触する隙間を保ちます。
 
 [fixture: click-statements/target-required-tab]

@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { builders } from "prettier/doc"
 import type {
   ClassDeclaration,
   ClassDiagram,
@@ -41,8 +42,11 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
+  indexOutsideDirectives,
   isStructural,
 } from "./source.ts"
+
+const { dedent } = builders
 
 /**
  * Prints the body of a class diagram and the nodes below it, to the end of
@@ -128,8 +132,8 @@ export function printClass(
         ),
         depth,
       )
-    case "simple":
-      return printLine(
+    case "simple": {
+      const printed = printLine(
         source,
         bodyOptions,
         layoutClassStatement(
@@ -139,6 +143,17 @@ export function printClass(
         ),
         depth,
       )
+      // A block that opens on the line of the header has its lines one level
+      // inside that line and its `}` under it, as any block has
+      // (docs/class.md, Multi-line values). A line break in a directive ends
+      // no line.
+      const parent = path.parent
+      return parent?.type === "ClassDiagram" &&
+        indexOutsideDirectives(source, "\n", parent.range[0]) >
+          classified.statement.range[0]
+        ? dedent(printed)
+        : printed
+    }
     default:
       throw new Error(
         `prettier-plugin-mmd: unknown kind of statement ${JSON.stringify(classified satisfies never)}`,
@@ -266,37 +281,7 @@ function printMemberBlock(
     block,
     false,
   )
-  // The directives before the `}` on its line stand on a line of their own,
-  // as a comment before the `}` of a block does (docs/class.md, Member bodies),
-  // in a body that is printed on several lines: one that holds a member or a
-  // comment, also when it is written on one line, or that is written so.
-  const { endLeading } = block
-  const directives =
-    block.closingJoin === null &&
-    block.writtenEnd === undefined &&
-    endLeading?.absentItems?.every((item) => !item.isSemicolon) === true &&
-    (block.lines.length > 0 ||
-      source.text.slice(opening.range[1], closing.range[0]).includes("\n"))
-  return printClosedBlock(
-    header,
-    directives
-      ? {
-          ...block,
-          lines: [
-            ...block.lines,
-            {
-              doc: endLeading.doc,
-              blankBefore: block.lines.length > 0 && block.endBlank,
-              endsWithWhitespace: false,
-            },
-          ],
-          endLeading: null,
-        }
-      : block,
-    closing.value,
-    depth,
-    options,
-  )
+  return printClosedBlock(header, block, closing.value, depth, options)
 }
 
 /**
