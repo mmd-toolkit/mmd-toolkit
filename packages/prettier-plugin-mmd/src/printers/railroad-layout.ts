@@ -373,11 +373,25 @@ function printCall(
     true,
     gapOptions,
   )
+
+  /** Whether a gap holds more than block comments written on the line. */
+  function breaksLeaf(gap: Gap, start: number, end: number): boolean {
+    return (
+      hasCallTrivia(gap) &&
+      (gap.breaksLine ||
+        hidden.some((node) => start <= node.range[0] && node.range[1] <= end) ||
+        findTriviaBetween(source, start, end).some(
+          (item) =>
+            item.type !== "Comment" || source.text[item.range[0]] !== "/",
+        ))
+    )
+  }
+
   const breaksArguments =
     !valueCall ||
-    hasCallTrivia(constructorGap) ||
-    hasCallTrivia(firstGap) ||
-    hasCallTrivia(closingGap)
+    breaksLeaf(constructorGap, keyword.range[1], opening.range[0]) ||
+    breaksLeaf(firstGap, opening.range[1], arguments_[0].range[0]) ||
+    breaksLeaf(closingGap, arguments_.at(-1)!.range[1], closing.range[0])
   const contents: Doc[] = []
   let previousEnd = opening.range[1]
   for (const [index, argument] of arguments_.entries()) {
