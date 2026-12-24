@@ -1232,6 +1232,17 @@ AGENTS.md の 4 にある決め方で決めた形である。
   `text "item"[Note]` を `text item["Note"]` にするのと同じである。
   名前と id とラベルは、どの文でも同じ部分である。
   この文だけ綴りが違うと、読み手は、そこにない違いを探すことになる。
+- Gantt 図と state 図の予約語 `includes`、`inclusiveEndDates`、`scale`、
+  `width`、`hide empty description` は、文書の例が使わない。
+  これらは文法の綴りで印字する。
+  小文字で書き、複合語は 2 語目以降の頭を大文字にする。
+  `INCLUSIVEENDDATES` は `inclusiveEndDates` になる。
+  対象にする版はどれも、
+  書いた形と印字する形を同じに描く（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
+  この 2 つの図の種類のほかの予約語はこの大文字小文字なので、
+  違う大文字小文字の予約語は、名前や別の意味があるように読める。
 
 次の形も決めた形だが、整形ツールはまだ印字しない。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
@@ -1284,17 +1295,6 @@ AGENTS.md の 4 にある決め方で決めた形である。
     mermaid.js はそれを注釈として取り除く（詳しくは
     [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
     を参照）。
-- Gantt 図と state 図の予約語 `todayMarker`、`includes`、`inclusiveEndDates`、
-  `scale`、`hide empty description` は、文書の例が使わない。
-  これらは文法の綴りで印字する。
-  小文字で書き、複合語は 2 語目以降の頭を大文字にする。
-  `TODAYMARKER off` は `todayMarker off` になる。
-  対象にする版はどれも、
-  書いた形と印字する形を同じに描く（詳しくは
-  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-  を参照）。
-  この 2 つの図の種類のほかの予約語はこの大文字小文字なので、
-  違う大文字小文字の予約語は、名前や別の意味があるように読める。
 - agentflow 図のヘッダの `<` と `^` は、
   agentflow のヘッダの例がどれも語を書かない向きである。
   この 2 つは、`>` と `v` を規則 3 が `LR` と `TB` にするのと同じく、
@@ -1437,6 +1437,9 @@ Db を変えても描くものを変えない整形は、例外とする。
   [Authored spellings](./eventmodeling.ja.md#authored-spellings) が定める。
 - 対象になる state の note の段落の、余白の変更。
   [ノート](./state.ja.md#ノート) が定める。
+- state の右側の note の位置 `RIGHT OF` の大文字小文字。
+  整形ツールは `right of` と印字する。
+  [Keyword case](./state.ja.md#keyword-case) が定める。
 - スタイルの、キーのコロンと `,` のまわりの空白、
   スタイルの語の間の空白とタブの連なり（空白 1 つになる）、
   スタイルの末尾の空白。

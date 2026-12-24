@@ -198,6 +198,7 @@ export function findLinesWithOwnSemicolons(
     [0, source.text.length],
     (offset) =>
       isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
       isDroppedSemicolon(source, offset, ignored),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
@@ -544,6 +545,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
     const line = lineStartOf(source, offset)
+    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -555,6 +557,33 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/**
+ * Whether the `;` at `offset`, one that the line rule ignores, ends a `style`
+ * or `classDef` statement right before a U+2028 or U+2029 and is left out of
+ * its line: mermaid.js removes it before it reads the line, and takes no other
+ * `;` in its place (docs/compatibility.md, A line that a `;` ends). Before a
+ * comment line the `;` stays: mermaid.js removes such a line with the
+ * character before it, so the line is read as written with its `;`.
+ */
+export function isDroppedBeforeSeparator(
+  source: Source,
+  offset: number,
+): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
+  let after = offset + 1
+  while (isSpaceOrTab(source.text[after])) after++
+  return (
+    isLineSeparator(source.text[after]) &&
+    !source.root.comments.some(
+      (comment) =>
+        comment.range[0] > after &&
+        source.text.slice(after, comment.range[0]).trim() === "",
+    ) &&
+    endsStyleStatement(source, offset) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /** The `title` and accessibility statements of each source. */
@@ -1321,7 +1350,8 @@ export function findSeparatorRunStart(
 
 /**
  * Whether the printer drops the `;` at `offset`: one that the line rule
- * ignores at the end of its line, which is dropped as a `;` that separates
+ * ignores at the end of its line, or right before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
  * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). Not one
  * right after a comment: with whitespace after it, the `;` lies inside the
@@ -1346,6 +1376,7 @@ export function isDroppedSemicolon(
   if (
     !(
       isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
@@ -2695,6 +2726,8 @@ export function joiningChangesIgnoredSemicolon(
  *   between them. A comment takes the rest of its line, and a directive that a
  *   joined line keeps beside other text changes the whitespace that remains
  *   when mermaid.js removes it.
+ * - The line break before the `{` of a body of a state diagram stays where a
+ *   comment touches the `{` (see `isBraceReadWithComment`).
  */
 export function findKeptBreaks(
   source: Source,
@@ -2737,11 +2770,35 @@ export function findKeptBreaks(
       mergedAlone = alone
     }
   }
-  if (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1))) {
+  if (
+    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+    isBraceReadWithComment(source, end - 1)
+  ) {
     const last = lines.at(-1)!.breakBefore
     if (last !== null) kept.add(last)
   }
   return kept
+}
+
+/**
+ * Whether `offset` is the `{` of a body of a state diagram that is the first
+ * character of its line that mermaid.js reads, and a `%%` comment touches it.
+ * Versions that count skip such a `{` together with the comment, and read it as
+ * the start of the body where something stands before it on its line or a space
+ * stands after it (docs/state.md, Composite states).
+ */
+export function isBraceReadWithComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    source.text[offset] !== "{" ||
+    textRead(source, lineStartOf(source, offset), offset).trim() !== ""
+  )
+    return false
+  const next = findTriviaAt(source, skipRemoved(source, offset + 1))
+  return next?.type === "Comment" && next.mark === "%%"
 }
 
 /**
@@ -2889,6 +2946,23 @@ function joinSegments(
     appendItems(offsets, segment.offsets)
   }
   return { text, offsets }
+}
+
+/**
+ * The segment without the `;` that the printer leaves out before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`).
+ */
+function withoutDroppedSemicolons(
+  source: Source,
+  { text, offsets }: ReadableSegment,
+): ReadableSegment {
+  const kept = offsets.flatMap((offset, index) =>
+    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+  )
+  return {
+    text: kept.map((index) => text[index]).join(""),
+    offsets: kept.map((index) => offsets[index]),
+  }
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */
@@ -3343,7 +3417,9 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
  * ignores, and the same line with a space does. A line with several segments
  * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line.
+ * as a space, is such a line. The line is read as it is printed, without the
+ * `;` that is left out before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -3357,7 +3433,9 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first))
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) => withoutDroppedSemicolons(source, segment),
+    )
     decides =
       segments.length > 1 &&
       (ignoredSemicolonsIn(segments).length > 0 ||

@@ -17,7 +17,12 @@ import type {
   Root,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
-import { joinsNextLine, lineEndOf, lineStartOf } from "./kept-lines.ts"
+import {
+  isDroppedBeforeSeparator,
+  joinsNextLine,
+  lineEndOf,
+  lineStartOf,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCoveringRange,
@@ -107,13 +112,29 @@ export function findStyleLinesWithLineSeparators(
       lineEndOf(source, statement.range[1]),
     )
     if (
-      line.includes(";") &&
+      holdsOtherSemicolon(source, statement.range[0], line) &&
       (line.includes("\u2028") || line.includes("\u2029"))
     ) {
       lines.push(lineStartOf(source, statement.range[0]))
     }
   }
   return lines
+}
+
+/**
+ * Whether `line`, the text from `start`, holds a `;` that the printer writes:
+ * one that it leaves out before a U+2028 or U+2029 changes nothing in how the
+ * line is read (see `isDroppedBeforeSeparator`).
+ */
+function holdsOtherSemicolon(
+  source: Source,
+  start: number,
+  line: string,
+): boolean {
+  let at = line.indexOf(";")
+  while (at >= 0 && isDroppedBeforeSeparator(source, start + at))
+    at = line.indexOf(";", at + 1)
+  return at >= 0
 }
 
 /**
