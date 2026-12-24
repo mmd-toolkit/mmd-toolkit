@@ -8,6 +8,7 @@ import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
 import {
   createSource,
+  trimLineEndsAfterDirectives,
   trimLineEndsAfterWordArguments,
 } from "./printers/source.ts"
 
@@ -72,7 +73,15 @@ export function parseDocument(text: string): FormattedDocument {
   // so an error in reading the shorter one is a fault of the plugin and is
   // thrown.
   const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
-  const document = trimmed === undefined ? written : parseText(trimmed)
+  const argumentsTrimmed = trimmed === undefined ? written : parseText(trimmed)
+  // The same holds for the blanks after a directive that ends a title or
+  // accessibility line.
+  const shortened = trimLineEndsAfterDirectives(
+    argumentsTrimmed.source.text,
+    argumentsTrimmed.root,
+  )
+  const document =
+    shortened === undefined ? argumentsTrimmed : parseText(shortened)
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line). Text

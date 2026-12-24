@@ -896,7 +896,10 @@ form names (see
   text] [test: style semicolons: swimlane classDef with a class on a node,
   U+2029 at the end of the text]
 
-A `;` before U+2028 and U+2029 is printed as written in any other form too.
+A `;` that the line rule ignores and that ends the statement right before the
+U+2028 or U+2029 is dropped where no comment line follows the character (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
+there is printed as written.
 
 [corpus fixture: flowchart/style-line-separator-semicolon-2a0f3253]
 
@@ -2523,20 +2526,22 @@ The label of a link of a swimlane diagram is printed between `|`, since
 [rule 3](./printed-form.md#3-a-spelling) takes the spelling used at least twice
 as often in the examples in the documentation of mermaid.js, which use that form
 12 times and the other none. This holds for a label of plain text (letters,
-digits, spaces, `_`, `,`, `?`, and `!`) and for the eight arrows `-->`, `---`,
-`--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B` is printed
-`A -->|text| B`. A label that holds a `|` or a `%%`, a string, and a Markdown
-label stay in the written link form in a flowchart. A swimlane label containing
-`%%` stays in the written link form. A swimlane Markdown label stays in the
-written link form too: ``A -- "`text`" --> B`` and ``A -->|"`text`"| B`` are
-printed as written. A swimlane label whose quotes can be removed is printed
-between `|` by the same rule 3: `A -- "text" --> B` becomes `A -->|text| B`. In
-a swimlane diagram, `I -- left|right --> J` stays, since every version of
-mermaid.js that counts rejects `I -->|left|right| J` (see
+digits, spaces, `_`, `,`, `?`, `!`, and `%%`) and for the eight arrows `-->`,
+`---`, `--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B` is
+printed `A -->|text| B`. A label that holds a `|`, a string, and a Markdown
+label stay in the written link form in a flowchart. A swimlane label with a `%%`
+is printed between `|` too, since a `%%` in a label starts no comment
+(`A -- a%%b --> B` is printed `A -->|a%%b| B`), and so is a swimlane Markdown
+label: ``A -- "`text`" --> B`` is printed ``A -->|"`text`"| B``. A swimlane
+label whose quotes can be removed is printed between `|` by the same rule 3:
+`A -- "text" --> B` becomes `A -->|text| B`. In a swimlane diagram,
+`I -- left|right --> J` stays, since every version of mermaid.js that counts
+rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-arrows-to-pipes] [fixture:
-link-label-form/swimlane-markdown-label-kept]
+link-label-form/swimlane-markdown-label-to-pipes] [fixture:
+link-label-form/swimlane-percent-labels-to-pipes]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -4884,14 +4889,14 @@ documentation of mermaid.js write it, 53 times without quotes and once in quotes
 both forms as the same text, and the id of a name of several words is generated
 in both. A name is printed without quotes where it is words of ASCII letters,
 digits, and `_` with one space between them, whose parts may be joined by a
-single `-` (`my-group`), none of them one of `_blank`, `_parent`, `_self`,
-`_top`, `call`, `click`, `default`, `direction`, `end`, `href`, and
-`interpolate`, which the lexer reads as a unit of its own and which are compared
-by the part before the first `-`, since a `-` ends a keyword (`end-x` is `end`
-and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`, `"x _self"`,
-`"direction"`, a name with a `-` at its start or its end or two together
-(`"-a"`, `"a-"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a
-markdown string stay as written. A word that starts another statement (`class`,
+single `-` (`my-group`) and which may end with one (`a-`), none of them one of
+`_blank`, `_parent`, `_self`, `_top`, `call`, `click`, `default`, `direction`,
+`end`, `href`, and `interpolate`, which the lexer reads as a unit of its own and
+which are compared by the part before the first `-`, since a `-` ends a keyword
+(`end-x` is `end` and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`,
+`"x _self"`, `"direction"`, a name with a `-` at its start or two together
+(`"-a"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a markdown
+string stay as written. A word that starts another statement (`class`,
 `classDef`, `style`, `linkStyle`, `subgraph`, `graph`, `flowchart`, `accTitle`,
 and `accDescr`) is not one of those words: `subgraph "class"` is printed
 `subgraph class`, as [rule 3](./printed-form.md#3-a-spelling) gives, and the
@@ -4946,9 +4951,11 @@ quotes/swimlane-name-direction] [fixture: quotes/subgraph-names-with-dots]
 [fixture: quotes/swimlane-names-with-dots]
 
 A name that ends with `direction`, such as `"xdirection"` or `"my xdirection"`,
-stays in quotes whatever follows it: the lexer reads `direction`, white space (a
-line break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line, which
-`subgraph xdirection` and a next line `TB --> C` would form. A word of that list
+stays in quotes where the name of a direction follows it, after whitespace, line
+breaks, `;`, and directives: the lexer reads `direction`, white space (a line
+break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line, which
+`subgraph xdirection` and a next line `TB --> C` would form. Elsewhere it loses
+them, as `subgraph "xdirection"` before a line `A` does. A word of that list
 that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
 does not keep a name in quotes: the versions of mermaid.js that count draw
 `x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
@@ -4961,15 +4968,17 @@ quotes, since a text without quotes would take the word into itself, as does a
 name of two spaces in a subgraph that has a title, since there the name is an
 id, and two ids that differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A name that is only partly in quotes is printed as written: `subgraph "A" B` has
-the name `A B`, and `subgraph "C" %% note` the name `C %% note`, where `%% note`
-is a part of the name and no comment. mermaid.js reads the same name without the
-quotes, so [rule 3](./printed-form.md#3-a-spelling) gives `subgraph A B` and
-`subgraph C %% note`. A `;` or a directive after a name takes nothing into it,
-so a name that is printed without quotes loses them there:
-`subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A name that
-keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%` stays as
-written.
+A name whose first part is in quotes, with a space or a tab after it, is printed
+without them where that part and the words after it are words of the names
+above, or a `%%` starts what follows, which is then part of the name and no
+comment: `subgraph "A" B` is printed `subgraph A B`, and `subgraph "C" %% note`
+`subgraph C %% note`, since mermaid.js reads the same name without the quotes,
+as [rule 3](./printed-form.md#3-a-spelling) gives. Any other name that is partly
+in quotes, such as `"A"B`, is printed as written. A `;` or a directive after a
+name takes nothing into it, so a name that is printed without quotes loses them
+there: `subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A
+name that keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%`
+stays as written.
 
 [fixture: quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:
@@ -4979,9 +4988,12 @@ quotes/subgraph-names-that-look-like-keywords] [fixture:
 quotes/subgraph-names-that-are-keywords-elsewhere] [fixture:
 quotes/swimlane-names-that-are-keywords-elsewhere] [fixture:
 quotes/subgraph-names-next-to-a-direction-line] [fixture:
+quotes/direction-name-before-semicolon-kept] [fixture:
+quotes/direction-name-before-other-line] [fixture:
 quotes/subgraph-names-before-a-comment-mark] [fixture:
-quotes/subgraph-names-with-dots] [fixture: quotes/swimlane-names-with-dots]
-[fixture: subgraph-header/whitespace-before-block-kept]
+quotes/partly-quoted-names-kept] [fixture: quotes/subgraph-names-with-dots]
+[fixture: quotes/swimlane-names-with-dots] [fixture:
+subgraph-header/whitespace-before-block-kept]
 
 The label of a shape, the label of a link, and the title of a subgraph in
 brackets are printed without quotes in the same way, as the examples write them:
@@ -5008,7 +5020,9 @@ Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`, `"x "`,
 `" x"`), and so does a markdown string, and a label on a line that the printer
 writes as it is, such as a line that the line rule of mermaid.js reads whole
 (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label
-written without quotes stays without them.
+written without quotes stays without them. A `%%` in the label of a link starts
+no comment and keeps no quotes: `A -- "x%%y" --> B` is printed
+`A -- x%%y --> B`.
 
 [fixture: quotes/shape-labels-without-quotes] [fixture:
 quotes/link-labels-without-quotes] [fixture:
@@ -5017,7 +5031,8 @@ quotes/subgraph-titles-without-quotes] [fixture: quotes/labels-that-need-quotes]
 quotes/labels-that-look-like-other-tokens] [fixture:
 quotes/labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-with-two-dashes-between-arrows] [fixture:
-quotes/swimlane-labels-without-quotes]
+quotes/swimlane-labels-without-quotes] [fixture:
+quotes/link-labels-with-percent]
 
 Input
 ([quotes/subgraph-names-without-quotes-input.mmd](../tests/fixtures/flowchart/quotes/subgraph-names-without-quotes-input.mmd)):

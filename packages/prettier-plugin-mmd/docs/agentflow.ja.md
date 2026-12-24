@@ -273,16 +273,22 @@ agentflow-beta TB
 タイトルの `[` は、添字の `[` と同じく名前に付くからです。
 Prettier は `x [ 0 ];` を `x[0];` と印字します。
 どちらの形でも Db は同じです。
-タイトルの括弧の内側の空白は落とし、`[ T ]` は `[T]` に、
+タイトルの括弧の内側の空白は落とし、`[ T ]` は `["T"]` に、
 `["x" ]` は `["x"]` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 丸括弧と角括弧の空白とタブに与える形です（Prettier は `f( a )` を `f(a);`
 と印字します）。
-タイトルが別に読まれる所（`[ /x/ ]` と `[ x@ ]`）には、
+引用符つきで印字するタイトルは引用符の横に空白を置かず、
+`[ /x/ ]` は `["/x/"]` と印字します（[Quotes](#quotes)）。
+引用符のないタイトルで、
+空白がないと別に読まれるもの（コメント行の後の `[ /x/]` など）には、
 両端の内側に空白を 1 つずつ残します。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
 を参照してください。
+
+[fixture: names-and-headings/heading-title-after-comment-padding-kept]
+
 タイトルの端にディレクティブがあれば、隙間に空白を置かないので、
 括弧とタイトルに接します。
 `flow F[ %%{x}%% T ]` は `flow F[%%{x}%%T]` に、
@@ -1449,18 +1455,16 @@ mermaid.js はそれを頂点のテキストに持ち、折り返すほど長い
 連なりを空白 1 つより広く描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-先頭のスラッシュ、逆スラッシュ、ダッシュ、引用符、
+引用符のないままのラベルは、先頭のスラッシュ、逆スラッシュ、ダッシュ、引用符、
 最初の語にある@によって別の構文になるときは、両端に空白1つを残します。
 詳しくは
 [mermaid.js が空白を許さない所](./printed-form.ja.md#mermaidjs-が空白を許さない所)
 を参照してください。
 斜辺の閉じ`?]`と`=]`の前には空白を足しません。
-スラッシュのラベル `A[ /x/ ]` は空白を保ちます。
-対象にする版の mermaid.js のすべてが、`A[/x/]` を、
-文字 `/x/` の四角い頂点ではなく、文字 `x` の斜めの頂点として読むためです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+そのようなラベルは、コメント行の後か `|` の間にあり、
+そこでは `A[ /x/]` は空白がないと別に読まれます。
+引用符つきで印字するラベルは引用符の横に空白を置かず、
+`A[ /x/ ]` は `A["/x/"]` と印字します。
 agentflow のラベルコメントは、コメントの改行の後もラベルが続く場合、
 直前の空白とタブがラベルの中身です（`A[before  %% c`、改行、
 `after]` のテキストは `before  \nafter` です）。
@@ -1503,7 +1507,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: labels/labels-leading-at-sign] [fixture: labels/labels-padding]
 [fixture: labels/quoted-label-space-run-kept] [fixture: labels/labels-tilde]
 [fixture: labels/labels-trim-sensitive-unsafe]
-[fixture: labels/slash-label-padding-kept] [fixture: labels/entity-kept]
+[fixture: labels/slash-label-quoted]
+[fixture: labels/label-after-comment-padding-kept] [fixture: labels/entity-kept]
 [fixture: labels/label-comment-ends-label]
 [fixture: labels/label-comment-ends-label-spaces-and-comment-lines]
 [fixture: labels/label-comment-semicolon-ends-label]
@@ -2989,36 +2994,40 @@ mermaid.js の文書の例は引用符なしでそれぞれ 17 回と 2 回書�
 `flow "My Flow"` は `flow My Flow` と、`flow "my-team"` は `flow my-team` と、
 `connector "Join"` は `connector Join` と印字します。
 複数のラベルからなる名前（`connector I "" J`）は書かれたままにします。
-`direction` で終わる名前も書かれたままにします。
+`direction` で終わる名前は、後ろに方向の名前が続くとき、書かれたままにします。
 引用符を取り除いた形は、
 対象にするどの版も拒否するためです（`flow "xdirection"` と次の行の
 `TB --> B`（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照））。
+間にコメント行があれば 2 つはつながらないので、
+その前の `flow "xdirection"` は引用符を外します。
 
 [fixture: quotes/names-next-to-a-direction-line]
 
 角括弧の中の connector のタイトルは、2 つの例と同じく引用符つきで印字します。
 `connector C [Merge results]` は `connector C["Merge results"]` と印字します。
 mermaid.js はどちらの形のタイトルも同じテキストとして読みます。
-タイトルを引用符で囲むのは、英字か数字で始まり、ASCII の英字、数字、空白、`_`、
-`-`、`.`、`,`、`:`、`!`、`?` からなる場合です。
-これにより、プリンタが除く角括弧の内側の空白が引用符の前に立つことはありません。
-`[a/b]`、`[ /x/ ]`、``[`md`]``、`[日本語]` のように別の文字を含むタイトルは、
-書かれたままにします。
+タイトルを引用符で囲むのは、文字列にしても同じ描画になる場合です。
+空白だけでなく、両端に空白、タブ、改行がなく、`"` を含まず、
+バッククォートで始まらないものです。
+バッククォートで始まると、文字列は Markdown として読みます。
+`[a/b]` は `["a/b"]` に、`[<b>x</b>]` は `["<b>x</b>"]` に、
+`[日本語]` は `["日本語"]` に印字し、``[`md`]`` は書かれたままです。
 タイトルは、コメント、`;`、ディレクティブの前でも引用符で囲みます。
 文字列はそれらを取り込まないためです。
 `connector C3 [T]%%{init: {}}%%` を印字すると、
 `connector C3["T"]%%{init: {}}%%` になります。
-コメントが続く名前は引用符を保ちます。
-mermaid.js は、コメントの前に空白があれば引用符がなくても同じ名前を読むので、
-[規則 3](./printed-form.ja.md#3-綴り)は `flow "C" %% note` に `flow C %% note`
-を与えます。
+コメントが続く名前は、コメントの前に空白かタブがあれば引用符を外します。
+mermaid.js が同じ名前を読むためで、
+`flow "C" %% note` は `flow C %% note` と印字します。
+コメントが接する名前は引用符を保ちます。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
+[fixture: quotes/name-touching-comment-kept]
 
 flow のタイトルと形のラベルも、例と同じく引用符つきで印字します。
 例では 17 個のタイトルと 47 個のラベルを、
@@ -3030,8 +3039,8 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
-`%%` を含むラベルは、書かれたままにします（`A -->|"a%%b"| B`、
-`A -- "x%%y" --> D`、`E -- p%%q --> F`）。
+リンクのラベルの `%%` はコメントを始めないので、引用符は同じく外します。
+`A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -3045,7 +3054,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-comment-line]
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
-[fixture: quotes/edge-labels-with-percent-kept]
+[fixture: quotes/edge-labels-with-percent]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
@@ -3168,7 +3177,7 @@ agentflow-beta TB
   C("Is it ready?")
   D{"Decision"}
   E[("Database v2")]
-  F[a/b]
+  F["a/b"]
   G[`md`]
   H -- text --> I
   H -- text --> I
