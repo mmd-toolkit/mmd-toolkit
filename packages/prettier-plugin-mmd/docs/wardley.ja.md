@@ -3294,9 +3294,14 @@ wardley-beta
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 `component%%{wrap}%%Glued` は `component %%{wrap}%% Glued` と印字します。
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
+元は同じ行で、見出しと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+`wardley-beta%%{wrap}%%size[8,9]` の `%%{wrap}%%` は、
+`wardley-beta` と `size [8, 9]` の間の行になります。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
+ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 普通の独立行は本文の段に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -3372,7 +3377,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 印と本文を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
-ただし、`%%` の後が空白だけのときは残します。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 pipeline 内では子文の段にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 pipeline の同じ深さの 2 つの子文の間のコメント行を、
@@ -3625,14 +3631,12 @@ Prettier が整形するどのファイルの YAML も同じです。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な YAML、字下げした囲みの区切り、HTML の危険、
-整形で囲みの区切りを作る本文は書かれたまま保ちます。
+不正な YAML、HTML の危険、整形で囲みの区切りを作る本文は書かれたまま保ちます。
 [フロントマター](./compatibility.ja.md#フロントマター)は、
 HTML の危険の理由（mermaid.js は HTML タグの中の `="..."` を、
 YAML を読む前に書き換えます）と、
 囲みの区切りを作る本文の理由（`%YAML 1.2` の後の `--- !!map` は、受理され、
 分けると拒否されます）を述べます。
-字下げした囲みの区切りは、書かれたまま保ちます。
 YAML は幅 0 でも共有の正の最小字下げを使います。
 YAML は字下げでブロックスカラーと入れ子の値を表すので、幅 0 では、
 ブロックスカラーは拒否され、
@@ -3656,7 +3660,7 @@ YAML は字下げでブロックスカラーと入れ子の値を表すので、
 
 [fixture: wardley/frontmatter-yaml/prefix-secondscan]
 
-[fixture: wardley/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: wardley/frontmatter-yaml/frontmatter-indented]
 
 [fixture: wardley/frontmatter-yaml/frontmatter-scalar-minimum]
 

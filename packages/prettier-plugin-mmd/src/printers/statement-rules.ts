@@ -15,6 +15,8 @@ import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
+  holdsSeparatorsBesideColonOnly,
+  isColonGapCharacter,
   isHexDigit,
   readStyles,
   paddingBeforeParenthesisEdit,
@@ -264,6 +266,38 @@ function endsWithDroppedSemicolon(
 }
 
 /**
+ * Whether the printer puts a space after every `:` of a `classDef` or a `style`
+ * statement from `start` to `end`: each style is spaced at the `:` of its key,
+ * and no other `:` stands in the statement. On a line printed so, no `:` is
+ * followed by a `#` before whitespace, so the line rule ignores no `;` of it
+ * (see `findKeptBreaks`).
+ */
+export function printsEveryColonSpaced(
+  source: Source,
+  start: number,
+  end: number,
+  styles: readonly (Node | null)[],
+): boolean {
+  const written = styles.filter((style) => style !== null)
+  if (written.length === 0 || written.length !== styles.length) return false
+  let colons = 0
+  for (
+    let at = source.text.indexOf(":", start);
+    at >= 0 && at < end;
+    at = source.text.indexOf(":", at + 1)
+  ) {
+    colons++
+  }
+  return (
+    colons === written.length &&
+    written.every((style) =>
+      source.text.slice(style.range[0], style.range[1]).includes(":"),
+    ) &&
+    styleUnitsCanCompact(source, start, end, written)
+  )
+}
+
+/**
  * ER and requirement discard simple same-line style-unit padding. Keep trivia,
  * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
  * line that holds a `;` of its own, not one that separates statements and is
@@ -276,6 +310,7 @@ export function styleUnitsCanCompact(
   end: number,
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
+  readsSeparators = false,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
@@ -291,8 +326,9 @@ export function styleUnitsCanCompact(
       const text = source.text.slice(...style.range)
       return (
         !text.includes("\n") &&
-        !text.includes("\u2028") &&
-        !text.includes("\u2029")
+        ((!text.includes("\u2028") && !text.includes("\u2029")) ||
+          (readsSeparators &&
+            holdsSeparatorsBesideColonOnly(source, style.range)))
       )
     }) &&
     !(
@@ -457,6 +493,12 @@ export interface StyleListUse {
    * its `:` (see `addColonEdit`). Only with `readsRules`.
    */
   readonly dropsGapBeforeFirstColon?: boolean
+  /**
+   * The statement is a `style` of a state diagram: a U+2028 or U+2029 beside
+   * the `:` of a style goes away with the spaces and tabs there, and does not
+   * keep the styles as written (see `holdsSeparatorsBesideColonOnly`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /**
@@ -607,6 +649,7 @@ export function normalizeStyleList(
     readsMemberText = false,
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
+    readsSeparators = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -622,6 +665,7 @@ export function normalizeStyleList(
       statement.range[1],
       styles,
       formatsBesideDirectiveOrSemicolon,
+      readsSeparators,
     )
   ) {
     return
@@ -673,6 +717,7 @@ export function normalizeStyleList(
           : [],
         reading,
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
+        readsSeparators,
       })
       if (collapsesWordGaps) {
         addWordGapEdits(
@@ -1906,10 +1951,17 @@ export function addColonEdit(
     labelStyleNames = [],
     reading,
     dropsGapBeforeColon = false,
+    readsSeparators = false,
   }: ColonEditUse = {},
 ): void {
   if (reading?.role === "inside") return
-  const gap = findColonGap(source, start, end, reading?.colon)
+  const gap = findColonGap(
+    source,
+    start,
+    end,
+    reading?.colon,
+    readsSeparators ? isColonGapCharacter : isSpaceOrTab,
+  )
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
   if (
@@ -1946,6 +1998,11 @@ export interface ColonEditUse {
    * `StyleListUse.dropsGapBeforeFirstColon`).
    */
   readonly dropsGapBeforeColon?: boolean
+  /**
+   * U+2028 and U+2029 beside the `:` go away with the spaces and tabs (see
+   * `StyleListUse.readsSeparators`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /** Where the first `:` of a style stands, and the text around it. */
@@ -1975,6 +2032,7 @@ function findColonGap(
   start: number,
   end: number,
   colon = findStyleColon(source, start, end),
+  isBlank = isSpaceOrTab,
 ): ColonGap | undefined {
   // The colon's padding cannot replace an indivisible removed item. Keep the
   // style as written, including escapes beside it (docs/state.md,
@@ -1982,12 +2040,15 @@ function findColonGap(
   if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
   if (colon === -1) return undefined
+  // A U+2028 or U+2029 before a style is no part of its name.
+  let nameStart = start
+  while (nameStart < colon && isBlank(text[nameStart])) nameStart++
   let valueStart = colon + 1
-  while (valueStart < end && isSpaceOrTab(text[valueStart])) valueStart++
+  while (valueStart < end && isBlank(text[valueStart])) valueStart++
   let nameEnd = colon
-  while (nameEnd > start && isSpaceOrTab(text[nameEnd - 1])) nameEnd--
-  if (nameEnd === start && colon > start) return undefined
-  const name = text.slice(start, nameEnd)
+  while (nameEnd > nameStart && isBlank(text[nameEnd - 1])) nameEnd--
+  if (nameEnd === nameStart && colon > nameStart) return undefined
+  const name = text.slice(nameStart, nameEnd)
   const keepsSpace =
     nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
   return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }

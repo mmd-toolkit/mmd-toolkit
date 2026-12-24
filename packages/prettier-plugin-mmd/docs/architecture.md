@@ -4104,11 +4104,13 @@ line. A comment that touches stays touching.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
 spaces and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native comments end at LF/CR and keep LS/PS as content.
-Earlier values own enclosed percent text; common lines stop at it. Removed
-common regions keep complete source and continuation columns. The first column
-reads better than the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+comments end at LF/CR and keep LS/PS as content. Earlier values own enclosed
+percent text; common lines stop at it. Removed common regions keep complete
+source and continuation columns. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives. A U+2028 at the end of an `accTitle:` line of an architecture diagram,
 before a comment, stays as written: replacing it with a space, or leaving it
@@ -4155,14 +4157,15 @@ interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. Swapping two `init` directives that set the same option changes
 the drawing. Within a printed line, place a directive as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken;
-where the written directive touches `architecture-beta` on the header line,
-leaving it there makes it look like part of that keyword. Where a space
-separates the directive from the preceding header word, or the directive follows
-a `}`, the directive moves with the following unit, keeping its right-side
-contact or separation and breaking its left contact.
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `architecture-beta %%{wrap}%% service a(server)[A]`, `%%{wrap}%%` is printed
+on a line between `architecture-beta` and `service a(server)[A]`. A directive
+that is not closed, or that stands with a comment, moves with the following
+unit: its right boundary stays touching or separated, while its left contact is
+broken.
 
 [fixture: architecture/global-directives/header-to-body] [fixture:
 architecture/global-directives/directive-star-interior-kept]
@@ -4470,13 +4473,13 @@ architecture-beta
 ### Frontmatter yaml
 
 Format only safe real frontmatter with the shared guarded YAML formatter. Keep
-malformed YAML, indented fences, HTML hazards and bodies whose formatting would
-produce a fence. The `---` lines are printed without the spaces and tabs at
-their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the end of a line and as Prettier prints the front matter of Markdown and CSS.
-YAML uses the shared positive minimum indentation at tabWidth zero. At
-`tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
-the diagram differently when a nested `config` value is no longer nested (see
+malformed YAML, HTML hazards and bodies whose formatting would produce a fence.
+The `---` lines are printed without the spaces and tabs at their ends, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
+line and as Prettier prints the front matter of Markdown and CSS. YAML uses the
+shared positive minimum indentation at tabWidth zero. At `tabWidth: 0`
+mermaid.js rejects a block scalar without indentation, and draws the diagram
+differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
 retain the prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
@@ -4491,7 +4494,7 @@ the text, which they accept with it (see
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: architecture/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: architecture/frontmatter-yaml/frontmatter-indented]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-safe]
 

@@ -5,12 +5,16 @@ import type {
   C4RelationshipStatement,
   C4UpdateStatement,
   Node,
+  FlowchartSubgraphStatement,
   Range,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
-import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import {
+  findFlowchartKeptLines,
+  movesHeaderBlocks,
+} from "./flowchart-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
@@ -100,7 +104,8 @@ function withoutClosedDirectives(
  * of the text is then one that stands between two units, so it has a space
  * where the gap beside the string has one, which is before it after other text
  * on the line, except after `:::`, and after it where `followed` says that more
- * than a `,` or a `:::` follows the string (docs/requirement.md, Directives).
+ * than a `,`, a `:::`, or the `:` of a point of a quadrant chart follows the
+ * string (docs/requirement.md, Directives; docs/quadrant.md, Quotes).
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
  * inside a name, which the specification rejects without the quotes
  * (directive-as-token-boundary).
@@ -169,6 +174,7 @@ interface QuoteRule {
     source: Source,
     start: number,
     end: number,
+    node: Node,
   ) => boolean
   /**
    * The characters that stand at the two ends of the range of the field and
@@ -602,10 +608,10 @@ const quadrantReserved: ReadonlySet<string> = new Set([
 /**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
  * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-`, none of the parts a word that the lexer
- * reads as a unit of its own (a `-` ends a word, so a part after it starts a
- * word again), and no `x-axis` or `y-axis`, which the lexer reads across the
- * `-`. A letter after a digit or a `_` would start a word again, so none
+ * parts may be joined by a single `-` or `_`, none of the parts a word that the
+ * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
+ * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
+ * across the `-`. A letter after a digit would start a word again, so none
  * follows one.
  */
 function quadrantLabel(text: string): string | undefined {
@@ -613,26 +619,28 @@ function quadrantLabel(text: string): string | undefined {
   return !lower.includes("x-axis") &&
     !lower.includes("y-axis") &&
     text.split(" ").every((word) =>
-      word.split("-").every((part) => {
-        const letters = [...part].findIndex(
-          (character) => character >= "0" && character <= "9",
-        )
-        const head = letters === -1 ? part : part.slice(0, letters)
-        const tail = letters === -1 ? "" : part.slice(letters)
-        return (
-          head !== "" &&
-          [...head].every(
-            (character) =>
-              (character >= "a" && character <= "z") ||
-              (character >= "A" && character <= "Z"),
-          ) &&
-          [...tail].every(
+      word.split("-").every((dashed) =>
+        dashed.split("_").every((part) => {
+          const letters = [...part].findIndex(
             (character) => character >= "0" && character <= "9",
-          ) &&
-          !quadrantReserved.has(part.toLowerCase()) &&
-          !part.toLowerCase().startsWith("quadrant")
-        )
-      }),
+          )
+          const head = letters === -1 ? part : part.slice(0, letters)
+          const tail = letters === -1 ? "" : part.slice(letters)
+          return (
+            head !== "" &&
+            [...head].every(
+              (character) =>
+                (character >= "a" && character <= "z") ||
+                (character >= "A" && character <= "Z"),
+            ) &&
+            [...tail].every(
+              (character) => character >= "0" && character <= "9",
+            ) &&
+            !quadrantReserved.has(part.toLowerCase()) &&
+            !part.toLowerCase().startsWith("quadrant")
+          )
+        }),
+      ),
     )
     ? text
     : undefined
@@ -1133,6 +1141,24 @@ function joinsHeadingName(
 }
 
 /**
+ * `joinsHeadingName` for the name of a subgraph: the description blocks that
+ * move to lines of their own join nothing.
+ */
+function joinsSubgraphName(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  end: number,
+  node: Node,
+): boolean {
+  return (
+    joinsHeadingName(before, after, source, start, end) &&
+    !movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
+  )
+}
+
+/**
  * The text of a label, or the title of a connector, that mermaid.js reads the
  * same in quotes and without them in every position where it stands, in every
  * version that reads it: it starts with a letter or a digit, so that the
@@ -1461,7 +1487,7 @@ const quoteRules: Readonly<
   FlowchartShape: { label: bare(labelText) },
   FlowchartSubgraphStatement: {
     name: bare(headingName, {
-      joins: joinsHeadingName,
+      joins: joinsSubgraphName,
       keepsQuotesForTab: true,
       partlyQuoted: true,
     }),
@@ -1960,7 +1986,9 @@ function respell(
       const tail = written.slice(closing + 1)
       const inner = written.slice(1, closing)
       const read =
-        node.type.startsWith("Requirement") && closing >= 1
+        (node.type.startsWith("Requirement") ||
+          node.type.startsWith("Quadrant")) &&
+        closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
       holdsDirective = read !== inner
@@ -2036,9 +2064,7 @@ function respell(
       start,
       start + 1,
       stringEnd - 1,
-      after !== undefined &&
-        after !== "," &&
-        !source.text.startsWith(":::", next),
+      after !== undefined && after !== "," && after !== ":",
     )
   }
   if (
@@ -2086,6 +2112,7 @@ function respell(
       source,
       start,
       stringEnd,
+      node,
     ) !== true &&
     !isKept(source, start) &&
     !(

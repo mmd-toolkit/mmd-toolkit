@@ -682,9 +682,12 @@ same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
 that is the only `;` of its line: mermaid.js reads the line without it, so it is
 dropped, and the directive stays, touching the style where it touched the `;`.
+Nor is a `;` kept after an empty description block that moves to a line of its
+own (see [Subgraph header](#subgraph-header)).
 
 [fixture: semicolons/kept-before-trailing-directive] [fixture:
-semicolons/touching-directive-dropped]
+semicolons/touching-directive-dropped] [fixture:
+subgraph-header/blocks-touching-name-semicolon-dropped]
 
 A `;` after a directive that is not closed is printed as written, in a flowchart
 and in a swimlane diagram (see
@@ -4678,10 +4681,35 @@ break, and does not count.
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
 
-The blocks stay on the line of the header, as written, with the `;` and the
-directives that follow them. Where whitespace follows the name or a block
-(before the first block, between two blocks, before a `;`, or before a
-directive), the subgraph has a generated id. Putting the blocks, with the
+Where the line of the header holds no whitespace outside the blocks from the end
+of the name to its first `;`, the name is read alone, and each block is printed
+on a line of its own, as [Statements one per line](#statements-one-per-line)
+prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
+`accDescr {}` on the next line. Whitespace that only the line break follows does
+not count here either.
+
+[fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
+subgraph-header/blocks-touching-name-swimlane]
+
+A `;` that follows such a block is not printed where only directives and `end`
+follow it on the line, also before a directive. Where mermaid.js reads that `;`,
+it ends the header, and after the block, on a line of its own, it would be a
+statement of the subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed
+`subgraph S` with `accDescr {} %%{x}%%` on the next line. Where the line rule
+ignores that `;`, it ends its line once the `end` is on a line of its own, so it
+does not keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end`
+is printed on four lines.
+
+[fixture: subgraph-header/blocks-touching-name-semicolon-dropped] [fixture:
+subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
+a directive after an empty description block that touches a subgraph name, in a
+flowchart] [test: U+2028 after the `;` and a directive after an empty
+description block that touches a subgraph name, in a flowchart]
+
+Where such whitespace follows the name or a block (before the first block,
+between two blocks, before a `;`, or before a directive), the subgraph has a
+generated id, and the blocks stay on the line of the header, as written, with
+the `;` and the directives that follow them. Putting the blocks, with the
 directives that follow them and without the `;`, on a line of their own gives it
 the id that the title names, so that a `click U` after the subgraph links it,
 and draws a different SVG in every version that counts (see
@@ -4747,9 +4775,6 @@ flowchart LR
 subgraph "S"accDescr {} accDescr {}
 A
 end
-subgraph "T"accDescr {}
-B
-end
 subgraph "U"accDescr {} ;
 C
 end
@@ -4766,9 +4791,6 @@ Output
 flowchart LR
   subgraph "S"accDescr {} accDescr {}
     A
-  end
-  subgraph "T"accDescr {}
-    B
   end
   subgraph "U"accDescr {} ;
     C
@@ -4979,10 +5001,11 @@ does not keep a name in quotes: the versions of mermaid.js that count draw
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A name that a word touches on its line (`subgraph "S"accDescr {}`) keeps its
-quotes, since a text without quotes would take the word into itself, as does a
-name of two spaces in a subgraph that has a title, since there the name is an
-id, and two ids that differ by a run are two ids (see
+A name that stays touched by a word on the printed line
+(`subgraph "S"accDescr {} accDescr {}`) keeps its quotes, since a text without
+quotes would take the word into itself, as does a name of two spaces in a
+subgraph that has a title, since there the name is an id, and two ids that
+differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A name whose first part is in quotes, with a space or a tab after it, is printed
 without them where that part and the words after it are words of the names
@@ -5293,17 +5316,16 @@ frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
 frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
 frontmatter-yaml/padded-delimiters-before-kept-text]
 
-The YAML is kept as written when Prettier cannot read it, and when the `---`
-lines are indented: the `---` lines keep their indentation, and a body at the
-first column between indented `---` lines would look broken. It is also kept as
-written when a line of the formatted YAML is a `---` line, which would end the
-frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
-`---` and `!!map` on two lines. It is also kept as written when it contains a
-`<` followed by a letter, a digit, or `_`: mermaid.js rewrites `="..."` inside
-HTML tags over the whole text, frontmatter included, before it reads the YAML,
-and changing the quotes of such a value can change what mermaid.js reads. For
-example, every version that counts rejects `title: '<a b="c">'` after rewriting
-the attribute quotes to `'`, with
+The indent of the `---` lines is not printed (see
+[Frontmatter](./compatibility.md#frontmatter)). The YAML is kept as written when
+Prettier cannot read it. It is also kept as written when a line of the formatted
+YAML is a `---` line, which would end the frontmatter early: Prettier prints
+`--- !!map` after a `%YAML` directive as `---` and `!!map` on two lines. It is
+also kept as written when it contains a `<` followed by a letter, a digit, or
+`_`: mermaid.js rewrites `="..."` inside HTML tags over the whole text,
+frontmatter included, before it reads the YAML, and changing the quotes of such
+a value can change what mermaid.js reads. For example, every version that counts
+rejects `title: '<a b="c">'` after rewriting the attribute quotes to `'`, with
 `YAMLException: bad indentation of a mapping entry` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -5422,7 +5444,7 @@ flowchart LR
 ```
 
 Input
-([frontmatter-yaml/indented-delimiters-kept-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-input.mmd)):
+([frontmatter-yaml/indented-delimiters-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-input.mmd)):
 
 ```mmd
   ---
@@ -5434,13 +5456,13 @@ A
 ```
 
 Output
-([frontmatter-yaml/indented-delimiters-kept-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-output.mmd)):
+([frontmatter-yaml/indented-delimiters-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-output.mmd)):
 
 ```mmd
+---
+title: |
   ---
-  title: |
-      ---
-  ---
+---
 flowchart LR
   A
 ```

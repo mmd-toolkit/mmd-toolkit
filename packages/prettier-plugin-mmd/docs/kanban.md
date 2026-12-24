@@ -1620,16 +1620,15 @@ Prettier does for YAML anywhere
 are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. The YAML stays
-as written where it is not valid YAML, where the `---` lines are indented, where
-it holds a `<` which may start an HTML tag, and where the formatted YAML would
-hold a `---` line. A comment or a directive between the frontmatter and the
-header stays, at the first column; the board after it is formatted as usual.
-YAML formatting does not reach a data block; only its eligible margins move (see
-[Data blocks](#data-blocks)).
+as written where it is not valid YAML, where it holds a `<` which may start an
+HTML tag, and where the formatted YAML would hold a `---` line. A comment or a
+directive between the frontmatter and the header stays, at the first column; the
+board after it is formatted as usual. YAML formatting does not reach a data
+block; only its eligible margins move (see [Data blocks](#data-blocks)).
 
 [fixture: frontmatter-yaml/formatted] [fixture:
 frontmatter-yaml/frontmatter-malformed] [fixture:
-frontmatter-yaml/frontmatter-indented-kept] [fixture:
+frontmatter-yaml/frontmatter-indented] [fixture:
 frontmatter-yaml/frontmatter-html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [test: kanban:
 closing-delimiter-whitespace] [fixture: frontmatter-yaml/comment-and-directive]

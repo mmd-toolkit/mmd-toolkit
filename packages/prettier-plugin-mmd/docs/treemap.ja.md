@@ -1945,7 +1945,8 @@ Prettier は `if (a) { … }` の中のコメントと周りの文を同じ段�
 行内のコメントは同じ行に残し、内容、印、順序、所有位置を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
-ただし、`%%` の後が空白だけのときは残します。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 行内のコメント前の空白が次行の字下げなら、次行へ移します。
 その結果コメントが直前の token に接しても、親子を保ちます。
 コメントの前の空白も字下げになるからです。
@@ -2224,8 +2225,7 @@ Prettier の YAML 整形を使います。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-字下げした囲みの区切り、不正 YAML、HTML 引用符の危険や、
-整形で囲みの区切りになる本文は原文を保ちます。
+不正 YAML、HTML 引用符の危険や、整形で囲みの区切りになる本文は原文を保ちます。
 フロントマター行 `title: "<a b=\"c\">"` を保つのは、
 対象にする版の mermaid.js はすべて、`title: '<a b="c">'` を拒否するためです。
 詳しくは
@@ -2242,7 +2242,7 @@ YAML の入れ子と複数行のスカラー値は、`tabWidth` 0 でも空白 1
 
 [fixture: treemap/frontmatter-yaml/zero]
 
-[fixture: treemap/frontmatter-yaml/indent-guard]
+[fixture: treemap/frontmatter-yaml/indented-delimiters]
 
 [fixture: treemap/frontmatter-yaml/html-guard]
 

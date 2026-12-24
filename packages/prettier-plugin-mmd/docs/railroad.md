@@ -73,7 +73,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  %%{wrap}%% r = "x";
+  %%{wrap}%%
+  r = "x";
 ```
 
 Input (escaped): `"railroad-abnf-beta%%{!heading}%%\nr=\"x\";"`.
@@ -1522,9 +1523,10 @@ preserve ownership and prevent a line comment from taking code.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. The text of a comment is kept
 as written except that spaces and tabs at the end of its line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. The first column reads better than the written
-indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. The
+first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1807,11 +1809,16 @@ semicolon, U+2029, a directive, two spaces, and a comment]
 
 Print every Root directive from its source span once at its owner position.
 Outside ordinary IR call gaps, place a directive within a printed line as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken. A
-protected line keeps its layout as written. Use one body step for ordinary
-standalone directives.
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `a = terminal("x"); %%{wrap}%% b = terminal("y");`, `%%{wrap}%%` is printed
+on a line between `a = terminal("x");` and `b = terminal("y");`. A directive
+that is not closed, or that stands with a comment, moves with the following
+unit: its right boundary stays touching or separated, while its left contact is
+broken. A protected line keeps its layout as written. Use one body step for
+ordinary standalone directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Do not format their contents as JSON or collect them before the
@@ -3029,13 +3036,13 @@ chooses the YAML that Prettier prints while preserving embedded effects. The
 `---` lines are printed without the spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Malformed
-YAML, indented fences, HTML-quote hazards, fences that formatting would create
-in the body and retained-prefix YAML stay written. An indented fence, a fence
-line that formatting would create, and an HTML-quote hazard stay written for the
-reasons under [Frontmatter](./compatibility.md#frontmatter). The YAML that is
-formatted is printed as Prettier prints YAML, with `key: value` for the colon of
-a key (rule 1). YAML nesting and block scalars use the shared positive minimum
-at tabWidth zero. Native hidden YAML is opaque and never enters this path.
+YAML, HTML-quote hazards, fences that formatting would create in the body and
+retained-prefix YAML stay written. A fence line that formatting would create and
+an HTML-quote hazard stay written for the reasons under
+[Frontmatter](./compatibility.md#frontmatter). The YAML that is formatted is
+printed as Prettier prints YAML, with `key: value` for the colon of a key (rule
+1). YAML nesting and block scalars use the shared positive minimum at tabWidth
+zero. Native hidden YAML is opaque and never enters this path.
 
 [fixture: railroad/frontmatter-yaml/abnf-padding]
 

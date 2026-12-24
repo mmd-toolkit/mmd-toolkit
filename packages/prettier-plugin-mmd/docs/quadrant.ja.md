@@ -460,8 +460,9 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 `A ::: c1: [0.3, 0.6]` は拒否されます。
 `:` は、前にどんな空白が書かれていても、クラス名に接します。
 理由は、次の文が述べるとおりです。
-座標は、書かれたまま残します（`0.30` は `0.30` のままです）。
-ただし、両端の空白は落とします。
+座標は最短の形で印字し（`0.30` は `0.3` と印字します。
+[最短の形の数](./compatibility.ja.md#最短の形の数)を参照してください）、
+両端の空白は落とします。
 `:` の前の名前は、ほかのテキストと同じです。
 両端の空白は落とし、中の空白とタブの連なりは空白 1 つで印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
@@ -481,7 +482,7 @@ Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します
 [fixture: points/spaces-inside-the-brackets]
 [fixture: points/name-whitespace-at-the-ends-dropped]
 [fixture: points/name-inner-runs-collapsed] [fixture: points/string-names]
-[fixture: points/class-name] [fixture: points/coordinates-as-written]
+[fixture: points/class-name] [fixture: points/coordinates-shortest-form]
 [fixture: points/trailing-whitespace-dropped]
 
 mermaid.js は、点の中の改行を空白として読みます。
@@ -549,11 +550,13 @@ quadrantChart
 通常のスタイルでは、最初の `:` を名前に接し、値の前に空白 1 つを置きます。
 `radius :  10` は `radius: 10` になります。
 置き換えるのは、そのコロンに接する ASCII 空白とタブだけです。
-先頭のゼロも含めて、値の綴りは保ちます。
+値の綴りは保ちます。
 色は[色](#色)と同じに印字します。
 Db を変えず、点とクラスのスタイルを、
 Prettier がキーに続くコロンに印字する形にそろえます。
-整数部の先頭にゼロがある数（`radius :  0010`）は、書かれたまま印字します。
+`radius` の数は、整数部の先頭のゼロを除いて印字します。
+`radius :  0010` は `radius: 10` になります。
+詳しくは[最短の形の数](./compatibility.ja.md#最短の形の数)を参照してください。
 単純な数でない値（`stroke-width:002px` の `002px`）は、書かれたまま残します。
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
@@ -591,8 +594,8 @@ Prettier は `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 [fixture: styles/class-definition-tabs]
 [fixture: styles/class-definition-name-with-a-dash]
 [fixture: styles/class-definition-three-styles]
-[fixture: styles/class-definition-keyword-case-kept]
-[fixture: styles/class-definition-semicolons-case-kept]
+[fixture: styles/class-definition-keyword-case-one-form]
+[fixture: styles/class-definition-semicolons-case-one-form]
 [fixture: styles/class-definition-with-an-ignored-semicolon]
 [fixture: styles/class-definition-space-before-the-comma-dropped]
 
@@ -693,11 +696,12 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)）。
 `quadrant-1 "A"` は `quadrant-1 A` と印字します。
 平易なテキストは、ASCII 英字の単語でできていて、各単語の末尾には数字も使え、
-単語の間は空白 1 つで、部分の間は 1 つの `-` でつなげられます。
-`"high-value"` は `high-value` と印字します。
+単語の間は空白 1 つで、部分の間は 1 つの `-` か `_` でつなげられます。
+`"high-value"` は `high-value`、`"A_B"` は `A_B` と印字します。
 どの部分も字句解析器が独立した単位として読む語ではなく、
 テキストに `x-axis` も `y-axis` も含まないものに限ります。
-字句解析器は `-` を語の終わりとして読み、その後の部分が語の始まりになるため、
+字句解析器は `-` と `_` を語の終わりとして読み、
+その後の部分が語の始まりになるため、
 `"my-title"` と `"my-x-axis"` は引用符を保ちます。
 テキストと同じ行でその後に続く `;` は、改行に置き換えて落とし、
 テキストの引用符は、`;` がない場合と同じに外します。
@@ -705,9 +709,14 @@ mermaid.js の文書の例のとおりに、引用符なしで印字します。
 
 [fixture: quotes/texts-before-a-semicolon]
 
-閉じたディレクティブを含む点のテキストは、引用符を保ちます。
+閉じたディレクティブを含む点のテキストも、引用符を外します。
+mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
+`"x%%{init: {}}%%y"` は `x%%{init: {}}%%y` と印字します。
+テキストの末尾のディレクティブは、文字列の中と同じく名前に付けたまま印字します。
+`"A%%{init: {}}%%"` は `A%%{init: {}}%%` と印字します。
 
 [fixture: quotes/point-with-a-closed-directive]
+[fixture: quotes/point-with-a-directive-at-its-end]
 
 それ以外の文字列と markdown 文字列は、引用符とテキストを残し、
 中の空白とタブの連なりは空白 1 つにして、書かれたまま印字します。
