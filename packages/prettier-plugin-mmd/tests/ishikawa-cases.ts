@@ -545,9 +545,9 @@ export const ishikawaCases: readonly IshikawaCase[] = [
   },
   {
     rule: "standalone-directives",
-    name: "ishikawa: comment-line-touching-a-directive-kept",
+    name: "ishikawa: comment-line-touching-a-directive-spaced",
     input: "ishikawa\n  R\n    %%{x}%%%% c  d\n",
-    output: "ishikawa\n  R\n  %%{x}%%%% c  d\n",
+    output: "ishikawa\n  R\n  %%{x}%% %% c  d\n",
     options: {},
     rejected: false,
   },

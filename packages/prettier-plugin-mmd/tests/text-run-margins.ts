@@ -62,7 +62,10 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
   ["c4", new Set(["accDescr", ...c4NamedTextPaths, "title"])],
   ["classDiagram", new Set(["accDescr"])],
-  ["cynefin", new Set(["accDescr", "domains.items.label", "title"])],
+  [
+    "cynefin",
+    new Set(["accDescr", "domains.items.label", "title", "transitions.label"]),
+  ],
   ["er", new Set(["accDescr", "entities.attributes.type"])],
   ["flowchart-v2", new Set(["accDescr"])],
   ["gantt", new Set(["accDescr", "title"])],
@@ -70,7 +73,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["journey", new Set(["accDescr", "title"])],
   ["packet", new Set(["accDescr", "packet.label", "title"])],
   ["info", new Set(["accDescr", "title"])],
-  ["gitGraph", new Set(["accDescr", "title"])],
+  ["gitGraph", new Set(["accDescr", "commits.tags", "title"])],
   ["pie", new Set(["accDescr", "title"])],
   [
     "quadrantChart",

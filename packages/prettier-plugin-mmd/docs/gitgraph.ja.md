@@ -89,13 +89,17 @@ Prettier はブロックの先頭に空行を残さないので、
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 
-`gitGraph` と方向の間にある隠れた形の後の隙間は、
+`gitGraph` と方向の間にある隠れた形の後の改行は、
 改行の後の空白を改行の前に移した形を、mermaid.js が拒否するため、
-書かれたまま保持します（詳しくは、
+保持します（詳しくは、
 [隠れた DIRECTIVE と行末](../../spec/docs/diagrams/gitgraph.ja.md#隠れた-directive-と行末)
 を参照）。
 その前の隙間は通常の隙間で、空白 1 つになります。
-`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%%  LR:` と印字します。
+形の後の同じ行の空白とタブの連なりも、
+空白 1 つになります（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
+`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%% LR:` と印字します。
 
 [fixture: gitgraph/header/hidden-before-direction]
 [corpus fixture: gitgraph/header-hidden-before-direction]
@@ -442,7 +446,12 @@ gitGraph
 文字列と参照の両端・内部の空白、タブ、物理改行、Unicode、大小文字、エスケープ、
 HTML、entity を保持します。
 空値も leaf のままです。
-これらは同一性・参照による検索・tag の値に影響します。
+tag の中の空白とタブの連なりは、空白 1 つで印字します。
+tag は何からも参照されず、
+mermaid.js は同じに描くからです（詳しくは
+[同じに描かれる、テキストの中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+それ以外の綴りは、同一性と参照による検索に影響します。
 id が空白の連なりだけ違う 2 つの commit は 2 つで、連なりを空白 1 つにすると、
 対象にするどの版も 1 つしか描きません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -453,6 +462,8 @@ commit の id の U+2028、U+2029、NBSP は、変えると図が変わるので
 エスケープを JavaScript として解釈しません。
 物理 CR の変換は別途埋め込み先が行います。
 
+[fixture: gitgraph/authored-values/tag-runs-collapsed]
+[fixture: gitgraph/authored-values/tag-runs-css-kept]
 [fixture: gitgraph/authored-values/inner-padding-change]
 [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]
 [fixture: gitgraph/authored-values/inner-runs-change]
@@ -846,7 +857,9 @@ gitGraph
 図の本文の中の独立したコメント行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
 行内コメントは同じ行に残します。
-接するコメントは接したまま残します。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -872,6 +885,15 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 [corpus fixture: gitgraph/comment-between-mark-characters]
 [corpus fixture: gitgraph/comment-native-ls-content]
 
+`accTitle:` と `accDescr:` の行のテキストに接するコメントは、
+接したままにします。
+10.9.8 が行の終わりまでを読むので、`%%` の前の空白は、
+その版が描くテキストの一部になるためです（詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照）。
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`
 
@@ -881,7 +903,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```
