@@ -1115,8 +1115,10 @@ it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
 mermaid.js splits the arguments at the `,` outside quotes and trims each part,
 and calls the function with the same arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
-The whitespace inside quotes stays, and so do arguments with an empty part. The
-function gets the whitespace inside quotes as part of its argument:
+An empty part keeps the space after the `,` before it, except at the end of the
+arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
+`f(x, )` is printed `f(x,)`. The whitespace inside quotes stays. The function
+gets the whitespace inside quotes as part of its argument:
 `click A call f(" a , b ", c)` gives `f` an argument with a space at each end
 and a space before the `,`, where `click A call f("a, b", c)` gives it an
 argument without them, and `click A call f("Alpha  Beta")` gives it the argument
