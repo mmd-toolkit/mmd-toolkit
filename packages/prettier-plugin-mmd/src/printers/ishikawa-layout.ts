@@ -14,7 +14,11 @@ import type { LeadingDirectives } from "./indentation-lines.ts"
 import { isLineBreak, keptAsWritten, replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
-import { appendSemicolonTail, findSemicolonTail } from "./text-runs.ts"
+import {
+  appendSemicolonTail,
+  findSemicolonTail,
+  collapseRunsAroundDirectives,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaBetween,
@@ -124,39 +128,54 @@ export function layoutIshikawaLine(
   line: IshikawaLine,
 ): AtomLayout {
   const start = line.leading?.textStart ?? line.range[0]
+  // Any whitespace at the end of the text goes, since mermaid.js trims a
+  // literal, but for a U+2028 or U+2029 that a comment follows, also after
+  // other whitespace: it starts the line of the comment. The line is laid out
+  // as it is without them.
+
+  /** Whether a comment follows the whitespace of the line at `offset`. */
+  function commentFollows(offset: number): boolean {
+    let next = offset
+    while (
+      next < source.text.length &&
+      isWhitespace(source.text[next]) &&
+      !isLineBreak(source.text[next])
+    )
+      next++
+    return source.text.startsWith("%%", next)
+  }
+
+  /** Where the text at `[start, end)` ends without what goes at its end. */
+  function endWithoutWhitespace(end: number): number {
+    // The gap before a directive that follows is that of the directive.
+    if (
+      source.root.directives.some((directive) => directive.range[0] === end)
+    ) {
+      return end
+    }
+    const commented = commentFollows(end)
+
+    /** Whether a character at the end of the text is left out. */
+    function goes(character: string): boolean {
+      return isWhitespace(character) && !(commented && isLineBreak(character))
+    }
+
+    let position = end
+    while (position > start + 1 && goes(source.text[position - 1])) position--
+    return position
+  }
+
   // The `;` that the line rule ignores and that ends the literal, with the
   // directives and blanks after it, is what follows the text. The tree holds it
   // in the literal where whitespace follows the last directive and leaves it out
   // where nothing does, and the text is printed as it is in the second case, so
   // that the line is printed the same with and without the whitespace at its end
   // (docs/compatibility.md, Lines that hold a `;`).
-  const tail = findSemicolonTail(source, [start, line.range[1]])
-  // Any whitespace at the end of the text goes, since mermaid.js trims a
-  // literal, but for a U+2028 or U+2029 that a comment follows, also after
-  // other whitespace: it starts the line of the comment. The line is laid out
-  // as it is without them.
-  let textRangeEnd = tail?.semicolon ?? line.range[1]
-  let next = textRangeEnd
-  while (
-    next < source.text.length &&
-    isWhitespace(source.text[next]) &&
-    !isLineBreak(source.text[next])
-  )
-    next++
-  const commented = source.text.startsWith("%%", next)
-  // The gap before a directive that follows is that of the directive.
-  const directiveStarts = source.root.directives.some(
-    (directive) => directive.range[0] === textRangeEnd,
-  )
-
-  /** Whether a character at the end of the text is left out. */
-  function goes(character: string): boolean {
-    return isWhitespace(character) && !(commented && isLineBreak(character))
-  }
-
-  const floor = directiveStarts ? textRangeEnd : start + 1
-  while (textRangeEnd > floor && goes(source.text[textRangeEnd - 1]))
-    textRangeEnd--
+  const tail = findSemicolonTail(source, [
+    start,
+    endWithoutWhitespace(line.range[1]),
+  ])
+  const textRangeEnd = endWithoutWhitespace(tail?.semicolon ?? line.range[1])
   const textEnd = trimmedTextEnd(source, start, textRangeEnd, isSpaceOrTab)
   let end = textEnd.end
   const atoms: Atom[] = []
@@ -166,6 +185,20 @@ export function layoutIshikawaLine(
     { runs: "collapsedWithoutLeadingDirectives", gapBeforePlace: "likeRuns" },
     textRangeEnd,
   )
+  // The runs beside a directive inside the literal, but for those that the
+  // edits of the end of the line print.
+  const innerEdits = collapseRunsAroundDirectives(source, start, end)
+
+  /** The edits inside the literal that overlap none of the given edits. */
+  function apartFrom(edits: readonly TextEdit[]): TextEdit[] {
+    return innerEdits.filter((inner) =>
+      edits.every(
+        (edit) =>
+          inner.range[1] <= edit.range[0] || edit.range[1] <= inner.range[0],
+      ),
+    )
+  }
+
   if (lineEnd !== null) {
     // The literal ends with directives, which are printed as at the end of a
     // line, with the whitespace before them as the same literal has when the
@@ -173,7 +206,7 @@ export function layoutIshikawaLine(
     // whitespace). A directive that holds a line break or a `;` is one of
     // them: the literal ends before it where no whitespace follows it.
     atoms.push({ start, end: textRangeEnd })
-    replaceInAtoms(source, atoms, lineEnd)
+    replaceInAtoms(source, atoms, [...lineEnd, ...apartFrom(lineEnd)])
   } else {
     // The gap before a directive that follows the literal is that of the
     // directive, so the literal keeps its end there, and the gap is part of its
@@ -197,7 +230,7 @@ export function layoutIshikawaLine(
       edits.push({ range: [end, textEnd.end], replacement: "" })
     if (textEnd.trailingBlanks !== null)
       edits.push({ range: textEnd.trailingBlanks, replacement: "" })
-    replaceInAtoms(source, atoms, edits)
+    replaceInAtoms(source, atoms, [...edits, ...apartFrom(edits)])
   }
   if (tail === null) return { ...keptAsWritten(start, line.range[1]), atoms }
   const rules = new Map<number, GapRule>()

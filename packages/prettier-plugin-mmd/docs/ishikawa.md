@@ -268,10 +268,8 @@ ishikawa/blank-lines/blank-around-trivia]
 A separating blank after a diagram comment remains one, including after an
 attached header comment, touching or spaced, also when a directive before the
 comment contains a line feed that mermaid.js removes (see
-[Comments](#comments)); the complete terminal gap after a final line of `%%`
-alone with no whitespace after the mark stays written, while after a final
-comment with text the empty lines are dropped (see
-[Final newline](#final-newline)).
+[Comments](#comments)); the empty lines after a final comment, a line of `%%`
+alone included, are dropped (see [Final newline](#final-newline)).
 
 [fixture: ishikawa/blank-lines/blank-comment-accepted] [fixture:
 ishikawa/blank-lines/blank-header-comment-accepted] [fixture:
@@ -568,54 +566,53 @@ ishikawa
 
 ### Inline directives
 
-Literal-side directive gaps remain exactly written because removing directives
-joins both sides without supplying whitespace. In a literal in which text stands
-before a directive and anything but spaces, tabs, and directives follows that
-directive up to the end of the literal (text, also a `%%` and what follows it, a
-`;`, or a character such as a no-break space or U+2028), the other runs of
-spaces and tabs of the literal stay as written too, though mermaid.js draws them
-as one space: `A %%{init: {}}%% b  c`, `D  e %%{init: {}}%% f`, and
-`A  b %%{init: {}}%%  %% c` stay. Which of the two applies is decided by the
-directives that have text before them: where there is none, or where only
-spaces, tabs, and directives follow each of them, the runs are printed as one
-space, and a directive at the start does not keep them (`D A  b E  %% c`, with
-`D` and `E` for directives, keeps them, since `E` has text before it and the
-text `%% c` after it): `%%{init: {}}%% A  b  c` is printed
-`%%{init: {}}%% A b c`, `%%{init: {}}%% A  b  %% c` is printed
-`%%{init: {}}%% A b %% c`, and `A  b %%{init: {}}%%` is printed
-`A b %%{init: {}}%%`. A diagram that declares
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-in its frontmatter or directives keeps the runs as written, whatever stands
-beside the directives, since every version that counts draws them there (see
+In a literal that holds a directive, each run of spaces and tabs outside the
+directives is printed as one space, beside a directive too, and a directive that
+touches its neighbor stays touching: mermaid.js removes the directives before it
+reads the literal and draws the runs of what is left as one space. The contents
+of a directive stay as written. `R  %%{init: {}}%%   X` is printed
+`R %%{init: {}}%% X`, `A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`,
+and `A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs
+of such a literal stay as written where it holds a directive that is not closed
+or a U+2028 or U+2029 that is not left out at its end (see
+[Trailing whitespace](#trailing-whitespace)), and where the frontmatter or the
+directives of the diagram declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+since every version that counts draws the runs there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
-`%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed.
+`%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed under that
+declaration.
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
 ishikawa/inline-directives/directive-in-value] [fixture:
 ishikawa/inline-directives/literal-side-whitespace] [fixture:
-ishikawa/inline-directives/directive-middle-runs-kept] [fixture:
+ishikawa/inline-directives/directive-middle-runs-collapsed] [fixture:
 ishikawa/inline-directives/directive-leading-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-then-comment-mark-runs-kept] [fixture:
-ishikawa/inline-directives/directive-two-then-text-runs-kept] [fixture:
-ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept] [test:
-ishikawa: directive-last-then-u3000-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
-[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
+ishikawa/inline-directives/directive-then-comment-mark-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-two-then-text-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-two-touching-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-three-touching-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-two-touching-description-runs-collapsed]
+[fixture:
+ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-collapsed]
+[test: ishikawa: directive-last-then-u3000-runs-collapsed] [fixture:
+ishikawa/inline-directives/directive-then-touching-comment-mark-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-then-semicolon-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
 [fixture:
-ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-kept]
+ishikawa/inline-directives/directive-start-and-end-then-comment-mark-runs-collapsed]
 [fixture:
 ishikawa/inline-directives/directive-start-then-comment-mark-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed] [fixture:
-ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
-[fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept] [test:
+ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-collapsed]
+[fixture: ishikawa/inline-directives/directive-middle-tab-runs-collapsed] [test:
 ishikawa: directive-last-then-nbsp-runs-collapsed] [test: ishikawa:
 directive-last-then-u2028-runs-collapsed] [test: ishikawa:
 directive-last-then-u2029-runs-collapsed] [test: ishikawa:
-directive-then-nbsp-and-text-runs-kept] [test: ishikawa:
+directive-then-nbsp-and-text-collapsed] [test: ishikawa:
 directive-start-then-nbsp-runs-collapsed] [fixture:
 ishikawa/inline-directives/joined-line-spaces] [fixture:
 ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
@@ -648,7 +645,7 @@ Output
 
 ```mmd
 ishikawa
-  R  %%{init: {}}%%   X
+  R %%{init: {}}%% X
 ```
 
 ### Trailing whitespace
@@ -677,10 +674,10 @@ separator-before-tab-and-comment-kept] [test: ishikawa:
 separator-of-root-before-spaced-comment-kept] [test: ishikawa:
 two-separators-before-last-comment]
 
-A run of spaces and tabs inside a literal is printed as one space (see
+A run of spaces and tabs inside a literal is printed as one space, beside a
+directive too (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-except in a literal in which text stands before a directive and anything but
-spaces, tabs, and directives follows it (see
+except where a literal that holds a directive stays as written (see
 [Inline directives](#inline-directives)), while joined continuation columns and
 directive contents stay; comment spaces follow [Comments](#comments). The
 directives that end a literal, with nothing but spaces and tabs after the last
@@ -692,13 +689,12 @@ or not (see
 Where the runs of the literal stay under
 [Inline directives](#inline-directives), the spaces and tabs before each
 directive stay as written too, and only the spaces and tabs after the last one
-are left out: `A  b %%{x}%% c  %%{y}%%` and two spaces is printed
-`A  b %%{x}%% c  %%{y}%%`.
+are left out.
 
 [fixture: ishikawa/trailing-whitespace/directives-end-blanks-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-directive-gap-collapsed] [fixture:
 ishikawa/trailing-whitespace/trailing-directive-continuation] [fixture:
-ishikawa/inline-directives/directive-text-between-then-end-runs-kept]
+ishikawa/inline-directives/directive-text-between-then-end-runs-collapsed]
 
 A whitespace character that is no space or tab (U+000B, U+000C, a no-break
 space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or
@@ -709,16 +705,12 @@ printed `A`, the no-break space, and `%%{x}%%`, and a character between two
 directives stays too. One at the end of the literal is left out like every
 whitespace character there: `A %%{x}%%`, a U+3000, and two spaces are printed
 `A %%{x}%%`. A run of spaces and tabs inside a `%%` and the text after it, at
-the end of a literal, is printed as one space too, except in a literal in which
-a directive has text before it, where every run stays as written (see
-[Inline directives](#inline-directives)): `A %% c  d` is printed `A %% c d`, and
-so is `A %% c`, two tabs, and `d`, also before a no-break space (`A %% c`, two
-spaces, a no-break space, and `d` print `A %% c`, a space, the no-break space,
-and `d`), and so is `%%{x}%% A  b %% c  d`, whose only directive stands at its
-start, which is printed `%%{x}%% A b %% c d`. Where a directive has text before
-it, the `%%` and the text after it stay as written: `A %%{x}%%  %% c  d`,
-`A %%{x}%% b %% c  d`, `A  b %%{x}%% %% c  d`, and `%%{x}%% A %%{y}%% b %% c  d`
-are not changed, nor is the run before a no-break space or a run of tabs in it.
+the end of a literal, is printed as one space too, also after a directive:
+`A %% c  d` is printed `A %% c d`, and so is `A %% c`, two tabs, and `d`, also
+before a no-break space (`A %% c`, two spaces, a no-break space, and `d` print
+`A %% c`, a space, the no-break space, and `d`), `A %%{x}%%  %% c  d` is printed
+`A %%{x}%% %% c d`, and `%%{x}%% A %%{y}%% b %% c  d` is printed
+`%%{x}%% A %%{y}%% b %% c d`.
 
 [test: U+3000 after the last directive of an ishikawa literal] [test: U+3000
 between two directives of an ishikawa literal] [test: U+3000 before the first
@@ -728,24 +720,22 @@ directive of an ishikawa literal] [test: a whitespace character that is no space
 or tab beside the directives of an ishikawa literal] [test: ishikawa:
 comment-run-collapsed] [test: ishikawa: comment-run-before-nbsp-collapsed]
 [test: ishikawa: comment-tab-run-collapsed] [test: ishikawa:
-comment-run-after-directive-kept] [test: ishikawa:
-comment-run-after-text-and-directive-kept] [test: ishikawa:
-comment-run-before-nbsp-after-directive-kept] [test: ishikawa:
-comment-tab-run-after-directive-kept] [test: ishikawa:
+comment-run-after-directive-collapsed] [test: ishikawa:
+comment-run-after-text-and-directive-collapsed] [test: ishikawa:
+comment-run-before-nbsp-after-directive-collapsed] [test: ishikawa:
+comment-tab-run-after-directive-collapsed] [test: ishikawa:
 comment-run-after-leading-directive-collapsed] [test: ishikawa:
-comment-run-after-directive-between-words-kept] [test: ishikawa:
-comment-run-after-leading-and-between-directives-kept]
+comment-run-after-directive-between-words-collapsed] [test: ishikawa:
+comment-run-after-leading-and-between-directives-collapsed]
 
 A directive that holds a line break or a `;` ends a literal like any other: it
 may stand last, or touch the directives after it, with spaces and tabs after the
 last of them. `A  b %%{init: {`, a line break, and `}}%%` with a space and a tab
 after it is printed `A b %%{init: {`, a line break, and `}}%%`, as it is without
-them, since mermaid.js removes a directive before it reads the lines. A space or
-a tab that separates such a directive from a directive after it makes it part of
-the literal, which keeps its runs as written: `A  b %%{init: {`, a line break,
-`}}%%`, a space, and `%%{x}%%` is printed as it is, without the spaces and tabs
-after the last directive. A no-break space after such a directive is left out,
-as at the end of any literal.
+them, since mermaid.js removes a directive before it reads the lines.
+`A  b %%{init: {`, a line break, `}}%%`, a space, and `%%{x}%%` is printed
+`A b %%{init: {`, a line break, `}}%%`, a space, and `%%{x}%%`. A no-break space
+after such a directive is left out, as at the end of any literal.
 
 [fixture: trailing-whitespace/directive-unclosed-end-runs-collapsed] [fixture:
 trailing-whitespace/directive-lines-end-of-text-blanks-dropped] [fixture:
@@ -768,12 +758,12 @@ ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 A `;` in the literal before the directives that end it changes nothing:
 `A;b  %%{z}%%  ` is printed `A;b %%{z}%%`, and the runs of the literal are
-printed as one space, `A;  b  %%{z}%%  ` as `A; b %%{z}%%`. A literal that holds
-a directive between its words, or a U+2028 or U+2029, stays as written, with the
-spaces and tabs after the last directive left out, as does one whose last
-directive a space or a tab separates from the directive before it:
-`A;b  %%{x}%%  %%{z}%%  ` is printed `A;b  %%{x}%%  %%{z}%%`. Where a literal
-that holds a `;` stays as written, because the diagram declares
+printed as one space, `A;  b  %%{z}%%  ` as `A; b %%{z}%%`. So are the runs
+beside a directive between its words: `A;b  %%{x}%%  %%{z}%%  ` is printed
+`A;b %%{x}%% %%{z}%%`. A literal that holds a U+2028 or U+2029 that is not left
+out at its end stays as written, with the spaces and tabs after the last
+directive left out. Where a literal that holds a `;` stays as written, because
+the diagram declares
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 in its frontmatter or directives (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
@@ -798,7 +788,8 @@ ishikawa/trailing-whitespace/directive-after-semicolon-text-end-blanks-dropped]
 ishikawa/trailing-whitespace/directive-after-semicolon-run-text-end-blanks-dropped]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-inner-directive-text-end-blanks-dropped]
-[fixture: ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-kept]
+[fixture:
+ishikawa/trailing-whitespace/directives-after-semicolon-text-gap-one-space]
 
 [fixture:
 ishikawa/trailing-whitespace/directive-after-semicolon-white-space-text-gap-kept]
@@ -866,9 +857,8 @@ Node text keeps its written spelling, apart from the spaces and tabs at its end
 inside it, which is printed as one space: quotes, backticks, empty-looking
 strings/brackets/calls, missing closers, numbers, punctuation, entities, HTML,
 prototype names and apparent title/accessibility/style/decoration/data syntax
-are literals. In a literal in which text stands before a directive and anything
-but spaces, tabs, and directives follows it, the runs of spaces and tabs stay as
-written (see [Inline directives](#inline-directives)).
+are literals. A run beside a directive is printed as one space too, except where
+the literal stays as written (see [Inline directives](#inline-directives)).
 
 [fixture: ishikawa/node-text/values-opaque] [fixture:
 ishikawa/node-text/values-quote-unsafe] [fixture:
@@ -969,30 +959,27 @@ end of a literal have (see [Trailing whitespace](#trailing-whitespace)):
 an ishikawa diagram reads as nodes, are printed so too. A no-break space between
 the two `;` ends the text before the second one, so it is left out:
 `title a   b style:#x  ;`, a no-break space, and `;` is printed
-`title a b style:#x ;;`. Where a directive has text before it and anything but
-spaces, tabs, and directives follows it, the runs of the literal stay as written
-(see [Inline directives](#inline-directives)):
-`title a   b style:#x  %%{x}%%  ;  ;` is printed
-`title a   b style:#x  %%{x}%%  ;;`. A directive between the two `;` that a
-space or a tab separates from the directive before it is part of the literal,
-which keeps its runs as written, as the last directive of a literal that holds a
-`;` does (see [Trailing whitespace](#trailing-whitespace)):
+`title a b style:#x ;;`. The runs of a literal that holds a directive are
+printed as one space too: `title a   b style:#x  %%{x}%%  ;  ;` is printed
+`title a b style:#x %%{x}%% ;;`, and
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
-`title a   b style:#x  ;  %%{x}%%   %%{y}%%;`. Where a comment follows the last
-`;`, the text does not end before it, and each run is printed as one space:
-`a   b style:#x  ;  ;  %% c` is printed `a b style:#x ; ; %% c`. Where a U+2028
-or U+2029 stands before the last `;` in the line, the line stays as written. A
-`;` that the line rule ignores and that stands after a directive that holds a
-line break or a `;` is printed right after the directive, with the spaces and
-tabs between them left out: `title a   b style:#x  %%{x`, a line break, `}%%`,
-two spaces, and `;` is printed `title a b style:#x %%{x`, a line break, and
-`}%%;`, and `title a   b style:#x  %%{x;}%%  ;` is printed
-`title a b style:#x %%{x;}%%;`. A directive that is not closed is one of these
-directives where its argument stops before a U+2028 or U+2029, which it takes as
-whitespace, and a `;` follows it: `a   b style:#x ; %%{x A`, U+2028, and `;`
-stays as it is, as a line with a `;` after a directive that is not closed does
-in every diagram type. The spaces and tabs after the last `;` are left out, as
-they are at the end of any literal (see
+`title a b style:#x ; %%{x}%% %%{y}%%;`. Where a comment follows the last `;`,
+the text does not end before it, and each run is printed as one space:
+`a   b style:#x  ;  ;  %% c` is printed `a b style:#x ; ; %% c`. With a
+directive before it, such a line stays as written:
+`a   b style:#x ;  %%{x}%%  ; %% c` is not changed, and neither is one in which
+a no-break space and a directive follow the last `;`. Where a U+2028 or U+2029
+stands before the last `;` in the line, the line stays as written. A `;` that
+the line rule ignores and that stands after a directive that holds a line break
+or a `;` is printed right after the directive, with the spaces and tabs between
+them left out: `title a   b style:#x  %%{x`, a line break, `}%%`, two spaces,
+and `;` is printed `title a b style:#x %%{x`, a line break, and `}%%;`, and
+`title a   b style:#x  %%{x;}%%  ;` is printed `title a b style:#x %%{x;}%%;`. A
+directive that is not closed is one of these directives where its argument stops
+before a U+2028 or U+2029, which it takes as whitespace, and a `;` follows it:
+`a   b style:#x ; %%{x A`, U+2028, and `;` stays as it is, as a line with a `;`
+after a directive that is not closed does in every diagram type. The spaces and
+tabs after the last `;` are left out, as they are at the end of any literal (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture:
@@ -1000,7 +987,7 @@ ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
 [fixture:
-ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-text-runs-kept]
+ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-next-to-semicolon-text-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-runs-collapsed]
 [fixture:
@@ -1010,9 +997,9 @@ ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-
 [fixture:
 ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-between-runs-collapsed]
 [test: ishikawa: two-semicolons-no-break-space-between-runs-collapsed] [fixture:
-ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-and-semicolon-runs-collapsed]
 [fixture:
-ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-kept]
+ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-spaced-directives-tab-and-semicolon-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/title-directive-before-ignored-semicolon-tab-between-runs-collapsed]
 [fixture:
@@ -1021,6 +1008,9 @@ ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-
 ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
 [fixture:
 ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
+[test: ishikawa:
+two-semicolons-no-break-space-after-the-last-beside-directive-dropped] [test:
+ishikawa: two-semicolons-no-break-space-then-directive-beside-directive-kept]
 [fixture:
 ishikawa/line-rule-and-kept-lines/acc-title-ignored-semicolon-next-to-semicolon-comment-tab-spaced-directives-and-directive-line-break]
 [fixture:
@@ -1382,12 +1372,12 @@ ishikawa/header-only-blank] [corpus fixture: ishikawa/header-only-lf] [fixture:
 ishikawa/final-newline/accepted-spaces-header] [fixture:
 ishikawa/final-newline/multiple-final-lf]
 
-Rejected bare headers gain no rescuing newline. A final line of `%%` alone, with
-no space or tab after the mark, keeps the gap after it as written, and one line
-break ends the text, which the printer adds where the gap does not end with one.
-Where spaces or tabs follow the mark, they are dropped with the empty lines
-after the line (see
-[A line of `%%` alone](./compatibility.md#a-line-of--alone)). After a final
+Rejected bare headers gain no rescuing newline. The empty lines after a final
+line of `%%` alone are dropped, as Prettier drops blank lines at the end of a
+text, and so are the lines there that hold only whitespace, U+2028 and U+2029
+included, after a `%%` alone and after a comment with text: `ishikawa`, ` R`, a
+line of `%%`, and a line of one U+3000 print `ishikawa`, `  R`, and `  %%`, each
+followed by a line break, and mermaid.js draws both texts alike. After a final
 comment with text, spaces and tabs at the end of its line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); every other
 whitespace character of the specification (a no-break space, U+3000, U+2028, and
@@ -1433,18 +1423,21 @@ followed by U+2000] [test: an open directive followed by U+200A] [test: an open
 directive followed by U+202F] [test: an open directive followed by U+205F]
 [test: a final line of %% alone, two empty lines, and a space in an ishikawa
 diagram] [test: a final line of %% alone and U+2028 in an ishikawa diagram]
-[test: a final comment with text and a tab on a line of its own in an ishikawa
-diagram] [test: a final comment with text and empty lines in an ishikawa
-diagram] [test: a final comment with text and a no-break space on a line of its
-own in an ishikawa diagram] [test: a final comment with text and U+3000 on a
+[test: a final line of %% alone and a line of a no-break space in an ishikawa
+diagram] [test: a final line of %% alone and a line of U+3000 in an ishikawa
+diagram] [test: a final line of %% alone and a line of U+2028 in an ishikawa
+diagram] [test: a final comment with text and a tab on a line of its own in an
+ishikawa diagram] [test: a final comment with text and empty lines in an
+ishikawa diagram] [test: a final comment with text and a no-break space on a
 line of its own in an ishikawa diagram] [test: a final comment with text and
-U+2028 on a line of its own in an ishikawa diagram] [test: a final comment with
-text and U+2029 on a line of its own in an ishikawa diagram] [test: a final
-comment with text and two spaces after a node in an ishikawa diagram] [test: a
-final comment with text and each whitespace character on a line of its own in an
-ishikawa diagram] [test: a final comment with text and each whitespace character
-after a node in an ishikawa diagram] [test: a final comment with text and a
-no-break space after a node in an ishikawa diagram]
+U+3000 on a line of its own in an ishikawa diagram] [test: a final comment with
+text and U+2028 on a line of its own in an ishikawa diagram] [test: a final
+comment with text and U+2029 on a line of its own in an ishikawa diagram] [test:
+a final comment with text and two spaces after a node in an ishikawa diagram]
+[test: a final comment with text and each whitespace character on a line of its
+own in an ishikawa diagram] [test: a final comment with text and each whitespace
+character after a node in an ishikawa diagram] [test: a final comment with text
+and a no-break space after a node in an ishikawa diagram]
 
 Input (escaped):
 

@@ -101,6 +101,7 @@ export function layoutGitgraphHeader(
   }
   const rules = gitgraphGapRules(source, atoms)
   return protectHiddenGaps(
+    source,
     { atoms, rules, outdented: new Set(), lineBreaks: "kept", omittedRanges },
     hidden,
   )
@@ -168,6 +169,7 @@ export function layoutGitgraphStatement(
       )
   }
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),

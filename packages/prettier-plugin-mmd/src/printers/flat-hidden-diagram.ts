@@ -12,7 +12,11 @@ import {
   printDiagramBlock,
   printOpenBlock,
 } from "./blocks.ts"
-import { findHiddenKeptLines, hiddenBlockRules } from "./hidden-forms.ts"
+import {
+  findHiddenKeptLines,
+  hiddenBlockRules,
+  needsSpaceBefore,
+} from "./hidden-forms.ts"
 import type { DiagramPrinter } from "./index.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
@@ -400,9 +404,10 @@ export function createFlatHiddenDiagramPrinter<
                   (layouts.prefixes?.(statement).length ?? 0) > 0))
             )
           },
-          ...(layouts.inlineGapBefore === undefined
-            ? {}
-            : { inlineGapBefore: layouts.inlineGapBefore }),
+          inlineGapBefore: (item) =>
+            needsSpaceBefore(source, item)
+              ? "space"
+              : layouts.inlineGapBefore?.(item),
           holdsStatements: (item) => nested.has(item),
         },
       )
