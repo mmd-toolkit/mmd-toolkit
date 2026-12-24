@@ -404,17 +404,22 @@ gitGraph
 ### Authored values
 
 Keep string/reference padding, internal spaces, tabs, physical lines, Unicode,
-case, escapes, HTML and entities. Empty values remain leaves. These spellings
-can change identity, lookup and tag values: two commits whose ids differ only by
-a run of spaces are two commits, and with the run printed as one space every
-version that counts draws one (see
+case, escapes, HTML and entities. Empty values remain leaves. A run of spaces
+and tabs in a tag is printed as one space, since nothing refers to a tag and
+mermaid.js draws it the same (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The other spellings can change identity and lookup: two commits whose ids differ
+only by a run of spaces are two commits, and with the run printed as one space
+every version that counts draws one (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 U+FEFF in a commit id stays as written; U+2028, U+2029 and NBSP in a commit id
 stay because changing them changes the drawing. Do not reconstruct string or
 reference values from converted Db values or decode escapes as JavaScript.
 Physical CR conversion is handled separately by the host.
 
-[fixture: gitgraph/authored-values/inner-padding-change] [fixture:
+[fixture: gitgraph/authored-values/tag-runs-collapsed] [fixture:
+gitgraph/authored-values/tag-runs-css-kept] [fixture:
+gitgraph/authored-values/inner-padding-change] [fixture:
 gitgraph/authored-values/ids-differing-by-a-run-kept] [fixture:
 gitgraph/authored-values/inner-runs-change] [fixture:
 gitgraph/authored-values/inner-case-change] [fixture:
@@ -812,7 +817,9 @@ Align ordinary standalone comments one body step down, or at column one before
 the header. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 depth of a standalone comment line inside the diagram body, as Prettier prints
 the lines inside a block. Inline comments stay on the same line. A comment that
-touches stays touching.
+touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Keep marks and content. The
@@ -836,6 +843,13 @@ gitgraph/comments/comment-in-values] [corpus fixture: gitgraph/comment-string]
 [corpus fixture: gitgraph/comment-between-mark-characters] [corpus fixture:
 gitgraph/comment-native-ls-content]
 
+On an `accTitle:` or an `accDescr:` line, a comment that touches the text stays
+touching: 10.9.8 reads the line to its end, so a space before the `%%` would be
+a part of the text that it draws (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[fixture: comments/comment-after-accessibility-line-kept]
+
 Input (escaped):
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`.
 
@@ -845,7 +859,7 @@ Output
 ```mmd
 %% before
 gitGraph %% header
-  commit%% glued
+  commit %% glued
   commit %% apart
   %% last
 ```
