@@ -1067,7 +1067,9 @@ export function takesSpaceAtLineEnd(
   if (before === undefined || isWhitespace(before)) return false
   if (place !== undefined) return !staysTouchingAfter(place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
-  return isFollowedByDirectivesOnly(source, end) && !staysTouching(source, item)
+  // `staysTouching` first: it holds for all but the first of directives that
+  // touch each other, so that the rest of the line is not read for each one.
+  return !staysTouching(source, item) && isFollowedByDirectivesOnly(source, end)
 }
 
 /** A directive, or a hidden form that has the shape of one. */
@@ -1104,6 +1106,16 @@ function staysTouching(
   )
     return true
   const statement = findStatementBefore(source.root.body, offset)
+  // After the value of a section of a pie chart that a statement follows, where
+  // 10.9.8 rejects a space.
+  if (
+    statement?.type === "PieSectionStatement" &&
+    source.root.body.type === "PieDiagram" &&
+    source.root.body.body.some(
+      (next) => next.range[0] > offset && next.type !== "PieIgnoredText",
+    )
+  )
+    return true
   if (statement !== undefined && isTextLine(statement)) {
     // An accessibility line of an eventmodeling diagram, which reads the space.
     if (type === "EventmodelingDiagram")
