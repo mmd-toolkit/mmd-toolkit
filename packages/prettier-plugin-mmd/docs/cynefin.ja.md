@@ -394,13 +394,15 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 両端の空白の除去やエスケープの復号は値を変え得ます。
-遷移のラベルの中の空白とタブの連なりは、書かれたまま残します。
+遷移のラベルの中の空白とタブの連なりも、空白 1 つにして印字します。
 
 [fixture: cynefin/strings/strings-quotes]
 
-[fixture: cynefin/strings/transition-label-spaces-kept]
+[fixture: cynefin/strings/transition-label-spaces-collapsed]
 
-[fixture: cynefin/strings/transition-label-tabs-kept]
+[fixture: cynefin/strings/transition-label-tabs-collapsed]
+
+[fixture: cynefin/strings/transition-label-runs-css-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -1129,7 +1131,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
-直前の部分に接するコメントは接したままです。
+直前の部分に接するコメントも、前に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 印と内容を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
@@ -1383,7 +1387,7 @@ flowchart も折り返しません（[折り返し](./flowchart.ja.md#折り返�
 これは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がその形を与えます。
-領域・項目の分割を除き、文字列と遷移ラベルの物理的な内容、継続列、
+領域・項目の分割を除き、文字列の物理的な内容、遷移ラベルの行、継続列、
 内部空行を保ちます。
 説明本文は前述の共有の字下げを使います。
 遷移部品は書かれた行に残します。

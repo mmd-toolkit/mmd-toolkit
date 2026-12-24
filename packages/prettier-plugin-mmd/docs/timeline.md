@@ -528,8 +528,9 @@ periods-and-events/empty-lines-inside] [fixture:
 periods-and-events/directive-line-inside] [fixture:
 periods-and-events/continuation-trivia]
 
-A comment after a period stays on its line, with the whitespace before it, which
-is part of the period.
+A comment after a period stays on its line, with the whitespace written before
+it, which is part of the period. A comment that touches the period has one space
+before it, as other touching comments have (see [Comments](#comments)).
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1725,15 +1726,22 @@ block, or after a period stays on the line. Where whitespace was written, it
 becomes one space, except after a period.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches the
-preceding text stays touching. After a period, the whitespace before the `#` is
-part of the period, and stays as it is (see
-[Periods and events](#periods-and-events)).
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. A comment that touches the
+direction of a header stays touching: 10.9.8 and 11.7.0 read the direction as
+the text of a period, so that a space before the `%%` would change the text they
+draw (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+After a period, whitespace written before the `#` is part of the period, and
+stays as it is (see [Periods and events](#periods-and-events)).
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
-comments/after-statement-under-a-section]
+comments/after-statement-under-a-section] [fixture:
+comments/after-direction-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 
@@ -1761,7 +1769,7 @@ Output
 timeline
   a # c
   b  #d
-  e# f
+  e # f
 ```
 
 Input

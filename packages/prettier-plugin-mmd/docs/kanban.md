@@ -995,17 +995,22 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. `S[x]   %% c` prints
 `S[x] %% c`.
 
-A comment that touches what precedes it stays touching. `A[y]%% d` is not
-changed. After a bare id, in a label, and in a class, `%%` is a character of the
-text (`S %% x`, `A[%% y]`, `:::c %% z`), and a line that starts with `#` or with
-a single `%` is node text; the printer does not touch these. A comment line is
-removed with the text up to the line feed, and a U+2028 or a U+2029 on it does
-not end it: the text after the separator is part of the removed comment, and the
-printer keeps it there.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. `A[y]%% d` prints `A[y] %% d`. A
+comment that touches a directive has one space before it too:
+`A[a] %%{x: 1}%%%% d` prints `A[a] %%{x: 1}%% %% d`. After a bare id, in a
+label, and in a class, `%%` is a character of the text (`S %% x`, `A[%% y]`,
+`:::c %% z`), and a line that starts with `#` or with a single `%` is node text;
+the printer does not touch these. A comment line is removed with the text up to
+the line feed, and a U+2028 or a U+2029 on it does not end it: the text after
+the separator is part of the removed comment, and the printer keeps it there.
 
 [fixture: comments/inline] [fixture: comments/header-comment-gap] [fixture:
 comments/comment-after-data-gap] [fixture: comments/comment-after-icon-gap]
-[fixture: comments/percent-values] [test: kanban: comment-line-ls-taken]
+[fixture: comments/percent-values] [fixture: comments/touching-directive]
+[fixture: comments/touching-directive-after-data] [test: kanban:
+comment-line-ls-taken]
 
 Input
 ([comments/inline-input.mmd](../tests/fixtures/kanban/comments/inline-input.mmd)):
@@ -1022,7 +1027,7 @@ Output
 ```mmd
 kanban
   S[x] %% c
-    A[y]%% d
+    A[y] %% d
 ```
 
 ### Directives
@@ -1450,7 +1455,8 @@ whitespace and the directives before it, and the line of the node goes on after
 it (common.md, Comment). So the indentation of the node is the separator and the
 whitespace after the comment line, and a directive after the comment line starts
 the line of the node, as in [Directives](#directives). The printer keeps the
-separator, the comment line, and what stands before it as written, and prints
+separator, the comment line, and what stands before it as written, except that a
+comment touching a node gets one space (see [Comments](#comments)), and prints
 the line of the node with the indentation of its role, less the separator. In a
 section, the gap after the directive is shortened when it does not fit, down to
 nothing with `useTabs`: `%%{x}%%C`. A directive and a comment on the line of the

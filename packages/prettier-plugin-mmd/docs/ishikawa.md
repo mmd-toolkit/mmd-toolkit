@@ -350,7 +350,9 @@ appear indented under nothing (see
 [fixture: ishikawa/comments/comments-align] [fixture:
 ishikawa/comments/comment-on-separate-line]
 
-A real trailing header comment that touches stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -494,9 +496,9 @@ and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch stay
-touching. A comment that touches a directive stays touching. The one exception
-is the header line: where a gap holds a U+2028 or a U+2029 and a comment ends
-the line, the whole line stays as written, the other gaps too
+touching. A comment that touches a directive has one space before it too. The
+one exception is the header line: where a gap holds a U+2028 or a U+2029 and a
+comment ends the line, the whole line stays as written, the other gaps too
 (`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is not
 changed); where a directive ends the line, a gap that holds a U+2028 or a U+2029
 is printed as one space like the others (`ishikawa %%{x}%%`, a U+2029, and
@@ -511,8 +513,8 @@ as the corpus fixture `ishikawa/div-header-space-directive-node` shows.
 [test: ishikawa: comment-line-after-a-directive-kept] [test: ishikawa:
 comment-line-after-a-directive-gap-collapsed] [test: ishikawa:
 comment-line-after-a-directive-tab-gap-collapsed] [test: ishikawa:
-comment-line-touching-a-directive-kept] [test: a whitespace character between a
-directive and the comment on a line of a directive of an ishikawa diagram]
+comment-line-touching-a-directive-spaced] [test: a whitespace character between
+a directive and the comment on a line of a directive of an ishikawa diagram]
 [test: spaces and tabs between a directive and the comment on a line of a
 directive of an ishikawa diagram, and a comment that touches the directive]
 [test: a whitespace character between two directives on a line of an ishikawa
