@@ -1112,7 +1112,8 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: semicolons/class-terminator-comment-kept]
+[fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
+semicolons/class-terminator-comment-kept]
 
 同じ行にディレクティブが続くときも残します。
 
@@ -1135,6 +1136,10 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 別の `;` が隣にあるときも残します。
 間にディレクティブがあってもなくても同じです。
+`;` を外した `classDef zz color: #f00` は、
+`classDef zz color:#f00;;` とは違う図になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons/class-terminator-beside-semicolon-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-directive-kept]
