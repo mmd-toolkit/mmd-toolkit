@@ -804,17 +804,19 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace before a `%%`
 or a `%%{}%%` that follows an `accTitle` value is the exception, for the reason
 that [Accessibility lines](#accessibility-lines) gives. Keep bare/triple-percent
 marks; spaces and tabs at the end of the line of a comment are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Pie native comments end at LF, retaining LS/PS inside
-them, because ending a comment at U+2028 or U+2029 would expose the rest of the
-line as a statement and change the drawing; strings and block interiors keep
-percent content, while line common values stop at it. Common removed regions
-keep their complete swallowed source and joined continuation columns, because
-re-indenting a continuation adds spaces to the joined label. The whitespace at
-the start of the text of a comment and the runs of whitespace inside it stay as
-written: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them
-as written, as Prettier prints `//    spaced   text` as written. The first
-column reads better than the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Pie
+native comments end at LF, retaining LS/PS inside them, because ending a comment
+at U+2028 or U+2029 would expose the rest of the line as a statement and change
+the drawing; strings and block interiors keep percent content, while line common
+values stop at it. Common removed regions keep their complete swallowed source
+and joined continuation columns, because re-indenting a continuation adds spaces
+to the joined label. The whitespace at the start of the text of a comment and
+the runs of whitespace inside it stay as written:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
+written, as Prettier prints `//    spaced   text` as written. The first column
+reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

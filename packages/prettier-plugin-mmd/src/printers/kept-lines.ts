@@ -2762,6 +2762,7 @@ export function findKeptBreaks(
   source: Source,
   start: number,
   end: number,
+  printsColonsSpaced = false,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
   if (!spansLines(source, start, end)) return kept
@@ -2773,10 +2774,16 @@ export function findKeptBreaks(
     if (isNextToTrivia(source, at, start, end)) kept.add(at)
   }
   const lines = readStatementLines(source, start, end)
+  // The line rule reads the printed line: with a space after every `:`, it
+  // ignores no `;` of the joined line, so lines that hold none it ignores now
+  // can be joined.
+  const ignoresNoneWhenJoined =
+    printsColonsSpaced &&
+    lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0)
   const joints = ["", " "]
   let merged = joints.map(() => lines[0].segments)
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
-  for (const line of lines.slice(1)) {
+  for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
     const before = merged
@@ -2851,6 +2858,25 @@ function isNextToTrivia(
   return (
     (earlier !== undefined && earlier.range[0] >= start) ||
     (later !== undefined && later.range[1] <= end)
+  )
+}
+
+/**
+ * Whether a line that holds part of the statement from `start` to `end` holds
+ * a `;` that the printer keeps (see `holdsKeptSemicolon`). Without one the
+ * line rule ignores nothing in the printed text, so the whitespace that is
+ * printed inside the statement cannot change which of its lines join.
+ */
+export function linesHoldKeptSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const last = source.text.indexOf("\n", end)
+  return holdsKeptSemicolon(
+    source,
+    lineStartOf(source, start),
+    last < 0 ? source.text.length : last,
   )
 }
 

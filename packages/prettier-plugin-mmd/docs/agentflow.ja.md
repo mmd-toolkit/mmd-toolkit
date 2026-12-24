@@ -2134,7 +2134,8 @@ Prettier がブロックの中の行をそう印字するためです。
 コメントのテキストは保ちますが、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 行末の空白とタブは落とします（`A %% c;  ` は `A %% c;` と印字します）。
-ただし、`%%` の後が空白だけのときは残します。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
 [fixture: comments/comments-align] [fixture: comments/comment-trailing]
 [fixture: comments/comment-line-ending-ignored-semicolon-trailing-whitespace-removed]

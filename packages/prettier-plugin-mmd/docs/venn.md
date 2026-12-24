@@ -336,9 +336,11 @@ gap before a comment can change which fragment is swallowed. A required
 one-character name that a comment already swallows is rejected, and no space is
 added to rescue it. Comment contents, including U+2028/U+2029 through LF or EOF,
 stay whole except that spaces and tabs at the end of a comment line are dropped
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), unless only
-whitespace follows `%%`; percent pairs inside values remain value text.
-Protected gaps retain comment and mode boundaries.
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), unless they
+follow a `%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them; percent
+pairs inside values remain value text. Protected gaps retain comment and mode
+boundaries.
 
 [test: a venn set with two spaces before a comment and an empty line after the
 comment] [fixture: venn/comments/bare-percent-tail] [fixture:

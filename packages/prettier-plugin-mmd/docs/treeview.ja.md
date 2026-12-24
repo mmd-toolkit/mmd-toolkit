@@ -2931,7 +2931,8 @@ mermaid.js がそこの空白をインデントとして読むためです。
 印、内容と図種固有のコメントの LS・PS を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 コメント行の末尾の空白とタブは落とします。
-ただし、`%%` の後が空白だけのときは残します。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
 [test: treeview/comments/standalone-ls] [test: treeview/comments/standalone-ps]
 

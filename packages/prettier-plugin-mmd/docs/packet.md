@@ -657,12 +657,13 @@ Prettier prints `x = 1;// c` as `x = 1; // c`.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and content;
 spaces and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native comments end at physical LF/CR, keeping LS/PS as
-content. Earlier strings/blocks own percent text; common lines stop at it.
-Common removed regions keep complete source and joined columns, because moving
-them can change ownership. The first column reads better than the written
-indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+comments end at physical LF/CR, keeping LS/PS as content. Earlier strings/blocks
+own percent text; common lines stop at it. Common removed regions keep complete
+source and joined columns, because moving them can change ownership. The first
+column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

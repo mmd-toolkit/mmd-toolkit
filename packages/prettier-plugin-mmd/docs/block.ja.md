@@ -1124,16 +1124,17 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color, without the semicolon after it that the line rule ignores, before a directive, in a style statement of one line]
 [test: a color, without the semicolon after it that the line rule ignores, before a directive, in a class definition of one line]
 [test: a color before a semicolon that the line rule ignores, a comment after it, in a style statement of one line]
-[test: a color before a semicolon that the line rule ignores, a directive after it, in a class definition that a line break joins]
+[test: a color before a semicolon that the line rule ignores, a directive after it, in a class definition that a comment line breaks]
 [test: a color before a semicolon that the line rule ignores, in a style statement that a comment line after U+2028 cuts]
-[test: a color before a semicolon after whitespace in a class definition that a line break joins]
-[test: a color that a space and a character follow in a class definition that a line break joins]
-[test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
+[test: a color before a semicolon after whitespace in a class definition that a comment line breaks]
+[test: a color that a space and a character follow in a class definition that a comment line breaks]
+[test: a color that a no-break space and a character follow in a class definition that a comment line breaks stays as written]
 
 文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
 空白だけのスタイルがあるとき、スタイルに改行があるか、
-行に保つ `;` があるときは、文のスタイルの空白を書かれたままにし、
-色は[色](#色)と同じに印字します。
+行に保つ `;`
+があるとき（[複数行の文](#複数行の文)のとおりに行をつなぐ文を除きます）は、
+文のスタイルの空白を書かれたままにし、色は[色](#色)と同じに印字します。
 ただし、改行のある文では、
 行の規則が無視する `;`
 が接する色を書かれたまま残します（[複数行の文](#複数行の文)を参照）。
@@ -1144,6 +1145,8 @@ block arrow がそれを書かれたまま使うからです。
 `#ABC;;` と `#ABC; ;` は残ります）。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+その隙間に改行が残るときは、そこのディレクティブを理由に、
+スタイルを書かれたままにはしません（[複数行の文](#複数行の文)を参照）。
 行の規則が `;` を残すとき（`:` と `#` の間に空白があるとき）、
 `;` はテキストの一部であり、それに接する色は、
 1 行の文でも書かれたまま残します（`classDef c fill: #F00;` です。
@@ -1792,11 +1795,11 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: multi-line-statements/comment-line-before-width-kept]
-[test: block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
-[test: block: a-space-before-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
-[test: block: a-run-of-spaces-around-the-colon-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
-[test: block: a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-line-break-join-stays]
-[test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-line-break-join-is-lower-case]
+[test: block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays]
+[test: block: a-space-before-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays]
+[test: block: a-run-of-spaces-around-the-colon-in-a-classdef-that-whitespace-and-a-comment-line-break-stays]
+[test: block: a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays]
+[test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-comment-line-break-is-lower-case]
 
 物理行を結ぶコメント領域は、元の配置を保ちます。
 `block: G` と `%% c` の間の U+2028 は、書かれたまま保ちます。
@@ -1831,7 +1834,26 @@ U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
-改行が残る文は、スタイルの空白（連なりとタブも）を書かれたまま残します。
+`classDef` 文や `style` 文の `:` がすべてスタイルの `:` のときは、つないだ行を、
+印字する形、つまりそれぞれの `:` の後に空白がある形で読みます。
+行の規則はその行のどの `;` も無視しないので、
+書かれた行で `;` が 1 つも無視されなければ行をつなぎ、図は同じです。
+このようにつないだ文のスタイルは、`;` のない 1 行の文と同じに整形します。
+ただし、`;` が接する色は書かれたまま残します（[色](#色)を参照）。
+
+[fixture: multi-line-statements/semicolon-spaced-colon-joined]
+[fixture: multi-line-statements/colon-in-value-kept]
+[fixture: multi-line-statements/semicolon-joined-styles-formatted]
+
+改行が残る文でも、行に残る `;` がなければ、
+スタイルは 1 行に書いたときと同じに印字します。
+削除する `;` は数えません。
+削除する条件は、
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)に従います。
+`classDef c`、コメント行、`fill:red;` は、
+最後の行を `fill: red` として印字します。
+行に残る `;` があるときに改行が残る文は、
+スタイルの空白（連なりとタブも）を書かれたまま残します。
 色は、コンマが続くとき、空白、タブ、
 フォームフィードの後に文字が続くとき（`fill:#F00 x;` は `fill:#f00 x;`
 になります）に小文字にします。
@@ -1861,6 +1883,11 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 矢印の周りに空白があると規則は効かず、`;` はそれだけの id になります。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: multi-line-statements/columns-over-lines-joined]
 [fixture: multi-line-statements/edge-over-lines-joined]
 [fixture: multi-line-statements/shape-over-lines-joined]
@@ -1868,83 +1895,83 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [fixture: multi-line-statements/continuation-line-joined-in-a-row]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
-[test: a space before a comma in a class definition that a line break joins, the color is printed in lower case]
-[test: a space and a character after a color in a class definition that a line break joins, the color is printed in lower case]
-[test: a space between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color is printed in lower case]
-[test: a tab before a comma in a class definition that a line break joins, the color is printed in lower case]
-[test: a tab and a character after a color in a class definition that a line break joins, the color is printed in lower case]
-[test: a tab between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color is printed in lower case]
-[test: a vertical tab before a comma in a class definition that a line break joins, the color stays as written]
-[test: a vertical tab and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: a vertical tab between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: a form feed before a comma in a class definition that a line break joins, the color is printed in lower case]
-[test: a form feed and a character after a color in a class definition that a line break joins, the color is printed in lower case]
-[test: a form feed between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color is printed in lower case]
-[test: a no-break space before a comma in a class definition that a line break joins, the color stays as written]
-[test: a no-break space and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: a no-break space between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+1680 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+1680 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+1680 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2000 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2000 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2000 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2001 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2001 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2001 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2002 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2002 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2002 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2003 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2003 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2003 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2004 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2004 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2004 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2005 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2005 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2005 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2006 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2006 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2006 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2007 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2007 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2007 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2008 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2008 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2008 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+2009 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+2009 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+2009 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+200A before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+200A and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+200A between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+202F before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+202F and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+202F between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+205F before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+205F and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+205F between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+3000 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+3000 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+3000 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+FEFF before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+FEFF and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+FEFF between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
+[test: a space before a comma in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a space and a character after a color in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a space between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a tab before a comma in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a tab and a character after a color in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a tab between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a vertical tab before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: a vertical tab and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: a vertical tab between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: a form feed before a comma in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a form feed and a character after a color in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a form feed between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color is printed in lower case]
+[test: a no-break space before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: a no-break space and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: a no-break space between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+1680 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+1680 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+1680 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2000 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2000 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2000 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2001 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2001 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2001 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2002 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2002 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2002 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2003 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2003 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2003 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2004 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2004 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2004 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2005 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2005 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2005 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2006 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2006 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2006 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2007 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2007 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2007 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2008 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2008 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2008 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+2009 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+2009 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+2009 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+200A before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+200A and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+200A between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+202F before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+202F and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+202F between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+205F before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+205F and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+205F between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+3000 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+3000 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+3000 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+FEFF before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+FEFF and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+FEFF between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
 [test: U+2028 before a comma in a class definition that a line break joins, the color stays as written]
 [test: U+2029 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+0085 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+0085 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+0085 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+180E before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+180E and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+180E between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+200B before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+200B and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+200B between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
-[test: U+0001 before a comma in a class definition that a line break joins, the color stays as written]
-[test: U+0001 and a character after a color in a class definition that a line break joins, the color stays as written]
-[test: U+0001 between a color and the semicolon that the line rule ignores in a class definition that a line break joins, the color stays as written]
+[test: U+0085 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+0085 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+0085 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+180E before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+180E and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+180E between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+200B before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+200B and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+200B between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
+[test: U+0001 before a comma in a class definition that a comment line breaks, the color stays as written]
+[test: U+0001 and a character after a color in a class definition that a comment line breaks, the color stays as written]
+[test: U+0001 between a color and the semicolon that the line rule ignores in a class definition that a comment line breaks, the color stays as written]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -2498,7 +2525,7 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: block: color-before-comma-after-whitespace-in-style-on-a-line-that-a-ls-comment-line-joins]
 [test: block: color-before-a-comma-on-the-next-line-of-a-style-that-a-ls-comment-line-joins]
 [test: block: color-before-a-ls-comment-line-that-a-statement-follows]
-[test: block: color-before-a-semicolon-that-the-line-rule-ignores-in-a-classdef-that-whitespace-and-a-line-break-join]
+[test: block: color-before-a-semicolon-that-the-line-rule-ignores-in-a-classdef-that-whitespace-and-a-comment-line-break]
 [test: block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef]
 [test: block: style-ls-before-a-comment-and-a-directive-line-is-dropped]
 [test: block: style-ps-before-a-comment-and-a-directive-line-is-dropped]
@@ -2533,11 +2560,11 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive line after an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive line and an empty line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
-[test: a no-break space between a color and the semicolon in a class definition that a line break joins stays as written]
-[test: U+3000 between a color and the semicolon in a class definition that a line break joins stays as written]
-[test: U+3000 and a character after a color in a class definition that a line break joins stays as written]
-[test: a space between a color and the semicolon in a class definition that a line break joins is lower case]
-[test: a color that a no-break space and a character follow in a class definition that a line break joins stays as written]
+[test: a no-break space between a color and the semicolon in a class definition that a comment line breaks stays as written]
+[test: U+3000 between a color and the semicolon in a class definition that a comment line breaks stays as written]
+[test: U+3000 and a character after a color in a class definition that a comment line breaks stays as written]
+[test: a space between a color and the semicolon in a class definition that a comment line breaks is lower case]
+[test: a color that a no-break space and a character follow in a class definition that a comment line breaks stays as written]
 [test: block: whitespace-between-the-statements-of-a-row-on-a-line-that-a-ls-comment-line-joins]
 [test: U+2028 between a composite head and its body]
 [test: a comment line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
@@ -2581,15 +2608,15 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a semicolon touching the color, a directive line, a comment line, and a statement after the comment line: the color is as written]
 [test: a semicolon touching the color, a comment line, a directive line, and a statement after the comment line: the color is in lower case]
 [test: a semicolon touching the color, an empty line, a comment line, and a statement after the comment line: the color is as written]
-[test: a space and a vertical tab before a comma in a class definition that a line break joins, the first decides: the color is in lower case]
-[test: a vertical tab and a space before a comma in a class definition that a line break joins, the first decides: the color is as written]
-[test: a no-break space and a space before a comma in a class definition that a line break joins, the first decides: the color is as written]
-[test: a space and a no-break space before a comma in a class definition that a line break joins, the first decides: the color is in lower case]
-[test: a tab and a no-break space before a comma in a class definition that a line break joins, the first decides: the color is in lower case]
-[test: a form feed and a no-break space before a comma in a class definition that a line break joins, the first decides: the color is in lower case]
-[test: a no-break space and a form feed before a comma in a class definition that a line break joins, the first decides: the color is as written]
-[test: a space and a vertical tab between a color and the semicolon in a class definition that a line break joins, the first decides: the color is in lower case]
-[test: a vertical tab and a space between a color and the semicolon in a class definition that a line break joins, the first decides: the color is as written]
+[test: a space and a vertical tab before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case]
+[test: a vertical tab and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written]
+[test: a no-break space and a space before a comma in a class definition that a comment line breaks, the first decides: the color is as written]
+[test: a space and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case]
+[test: a tab and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case]
+[test: a form feed and a no-break space before a comma in a class definition that a comment line breaks, the first decides: the color is in lower case]
+[test: a no-break space and a form feed before a comma in a class definition that a comment line breaks, the first decides: the color is as written]
+[test: a space and a vertical tab between a color and the semicolon in a class definition that a comment line breaks, the first decides: the color is in lower case]
+[test: a vertical tab and a space between a color and the semicolon in a class definition that a comment line breaks, the first decides: the color is as written]
 [test: a semicolon after a value that is no color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
 [test: a semicolon after a width, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
 [test: a semicolon that a space separates from the color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
