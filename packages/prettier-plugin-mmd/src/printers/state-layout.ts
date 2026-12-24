@@ -54,6 +54,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  isLineSeparator,
   indexOutsideDirectives,
   isSpaceOrTab,
   isStructural,
@@ -70,6 +71,7 @@ import {
   printStylesTail,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
+import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription, readStyles } from "./style-text.ts"
 
 /**
@@ -261,7 +263,6 @@ function layoutBodyOpeningUnits(
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
-  const keptBreaks = findKeptBreaks(source, start, end)
   if (
     holdsJoiningRegion(source, start, end) ||
     hasReadOtherwiseTextBeforeBody(statement) ||
@@ -280,20 +281,61 @@ function layoutBodyOpeningUnits(
     collectValueNodes(statement, stateValueNodeTypes).filter(
       (value) => value.range[1] <= opening.range[0],
     ),
-    [],
+    findAliasCommentGapStretches(source, statement),
   )
   return alignBlockOpeningLine(
     source,
     {
-      atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-        gapKeepsLineBreak(source, keptBreaks, from, to),
-      ),
+      atoms,
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
     },
     opening.range[0],
   )
+}
+
+/**
+ * Where the comment after the id of an alias definition starts, where only
+ * whitespace and directives lie between them on its line, or null. mermaid.js
+ * 10.9.8 to 11.14.0 read that gap as a part of the id, so it stays as written.
+ * A U+2028 or U+2029 ends the line for a comment, so a comment after one is
+ * printed as elsewhere (docs/state.md, Composite states and Line separators).
+ */
+function findCommentAfterAliasId(
+  source: Source,
+  statement: StateAliasDefinitionStatement,
+): number | null {
+  if (statement.id === null || statement.secondDescription !== null) return null
+  let position = statement.id.range[1]
+  while (position < source.text.length) {
+    const trivia = findTriviaBetween(source, position, position + 1).at(0)
+    if (trivia?.type === "Comment") return trivia.range[0]
+    if (trivia !== undefined) position = trivia.range[1]
+    else if (
+      source.text[position] !== "\n" &&
+      !isLineSeparator(source.text[position]) &&
+      isWhitespace(source.text[position])
+    )
+      position++
+    else return null
+  }
+  return null
+}
+
+/** The gap before a comment after the id of an alias definition, as written. */
+function findAliasCommentGapStretches(
+  source: Source,
+  statement: StateStatement,
+): { start: number; end: number }[] {
+  if (
+    statement.type !== "StateAliasDefinitionStatement" ||
+    statement.id === null
+  )
+    return []
+  const start = statement.id.range[1]
+  const end = findCommentAfterAliasId(source, statement)
+  return end === null || end === start ? [] : [{ start, end }]
 }
 
 /**
@@ -428,6 +470,7 @@ function layoutStateStatementUnits(
     return keptAsWritten(start, end)
   }
   const kept = [
+    ...findAliasCommentGapStretches(source, statement),
     ...findNoteStretches(source, statement, end),
     ...findFloatingNoteStretches(source, statement),
     ...findSecondDescriptionStretches(source, statement, end),
@@ -567,7 +610,9 @@ export function findStatePrintedEnd(
   if (statement.type === "StateAliasDefinitionStatement") {
     const text = statement.secondDescription
     return text === null
-      ? statement.range[1]
+      ? statement.body === null
+        ? (findCommentAfterAliasId(source, statement) ?? statement.range[1])
+        : statement.range[1]
       : printedEndOf(source, statement.range[1], text.range[0], text.range[1])
   }
   if (findTrailingValueStart(source, statement) === null) {
@@ -998,7 +1043,12 @@ function layoutNoteOverLines(
         ? lines
         : [atom],
     ),
-    rules: text === null ? new Map() : new Map([[text.start, "none"]]),
+    // Whitespace before a directive on the header line stays.
+    rules:
+      text === null ||
+      findTriviaBetween(source, statement.range[0], text.start).length > 0
+        ? new Map()
+        : new Map([[text.start, "none"]]),
     outdented: new Set([endKeyword.range[0]]),
     lineBreaks: "kept",
   }
@@ -1020,14 +1070,66 @@ function noteTextLines(
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
     source.text.slice(...statement.range).includes(";") ||
-    findTriviaBetween(source, ...statement.range).length > 0 ||
+    // mermaid.js removes a directive on the header line, so the body is read
+    // as without it.
+    findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
     holdsJoiningRegion(source, ...statement.range)
   )
     return null
-  return (
-    paragraphNoteTextLines(source, text, indentation) ??
-    firstNoteTextLine(source, text, indentation)
+  // A `white-space` of the settings can keep the margins of the later lines in
+  // the drawing, so only the first line is aligned there.
+  const paragraph =
+    settingsDeclareWhiteSpace(source) === "everywhere"
+      ? null
+      : paragraphNoteTextLines(source, text, indentation)
+  return withoutOuterNoteSpaces(
+    source,
+    text,
+    paragraph ?? firstNoteTextLine(source, text, indentation) ?? [text],
   )
+}
+
+/**
+ * mermaid.js trims the note text, so the blank rows around the body print as
+ * empty lines and the last row with text ends at its last character (rule 1;
+ * docs/state.md, Notes).
+ */
+function withoutOuterNoteSpaces(
+  source: Source,
+  text: Atom,
+  atoms: readonly Atom[],
+): Atom[] {
+  let contentStart = text.start
+  while (contentStart < text.end && " \t\n".includes(source.text[contentStart]))
+    contentStart++
+  let contentEnd = text.end
+  while (
+    contentEnd > contentStart &&
+    " \t\n".includes(source.text[contentEnd - 1])
+  )
+    contentEnd--
+  const before: Atom[] = []
+  const after: Atom[] = []
+  // The rows with text: from the first of them to the last character.
+  let firstRow = contentEnd
+  for (let offset = text.start + 1; offset <= text.end;) {
+    const nextBreak = source.text.indexOf("\n", offset)
+    const end = nextBreak < 0 ? text.end : Math.min(nextBreak, text.end)
+    const blankRow = { start: offset, end: offset, writtenIndentation: "" }
+    if (end <= contentStart) before.push(blankRow)
+    else if (offset >= contentEnd) after.push(blankRow)
+    else firstRow = Math.min(firstRow, offset)
+    offset = end + 1
+  }
+  const content = atoms.flatMap((atom) => {
+    const start =
+      before.length > 0 ? Math.max(atom.start, firstRow) : atom.start
+    const end = Math.min(atom.end, contentEnd)
+    if (start >= end) return []
+    if (start === atom.start) return [{ ...atom, end }]
+    return [{ ...atom, start, end, writtenIndentation: "" }]
+  })
+  return [...before, ...content, ...after]
 }
 
 /**
@@ -1162,11 +1264,18 @@ function findNoteTextStretch(
 ): Atom | null {
   if (statement.state === null) return null
   const headerEnd = lineEndOf(source, statement.state.range[1])
-  // The whitespace after a comment or a directive stays as written, which a
-  // gap does not print before a line break.
+  // The spaces and tabs after a directive that ends the line are dropped
+  // (rule 1; docs/state.md, Notes).
+  const last = findTriviaBetween(
+    source,
+    statement.state.range[1],
+    headerEnd,
+  ).at(-1)
   const start =
-    findTriviaBetween(source, statement.state.range[1], headerEnd).at(-1)
-      ?.range[1] ?? headerEnd
+    last === undefined ||
+    [...source.text.slice(last.range[1], headerEnd)].every(isSpaceOrTab)
+      ? headerEnd
+      : last.range[1]
   const endLine = lineStartOf(source, endKeyword.range[0])
   if (
     !isOnlyTriviaOrWhitespace(source, statement.state.range[1], headerEnd) ||
