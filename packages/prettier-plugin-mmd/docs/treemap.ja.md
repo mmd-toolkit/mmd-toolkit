@@ -1077,11 +1077,12 @@ U+2028 の付いた `classDef zz fill: red` になります。
 
 行の規則が無視する `;` の後ろの空白、タブ、改ページは style に属するので、
 これも消します。
-ただし、別の `;` が残るために行が書かれたまま残るときは、
-行といっしょに残ります。
+別の `;` が残るために行が書かれたまま残るときも同じです。
 
 [fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
-[test: keeps the whitespace after the last `;` of a line that holds another `;` that stays]
+[fixture:
+semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays]
 
 文がテキストの末尾で終わっていても同じです。
 
@@ -1333,6 +1334,10 @@ mermaid.js がテキストを読む前に除かれるので、
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: treemap/common-quotes-entities]
 
@@ -1587,6 +1592,10 @@ leaf を値につなぐと、アクセシビリティのテキストが変わる
 それぞれの前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後の空白とタブを除いて印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+それぞれの前の空白 1 つを与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
+コメントのそれぞれの前に空白 1 つを置いて印字します。
 
 [corpus fixture: treemap/common-acctitle-next-statement]
 

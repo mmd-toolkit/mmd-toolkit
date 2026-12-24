@@ -1038,8 +1038,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: native-metadata/metadata-comma-comment-close]
 [fixture: native-metadata/metadata-closer-directive-own-line]
 
-メタデータのすべての空行と、コンマか改行かの区切りを保ちます。
+コンマか改行かの区切りを保ちます。
 キー、コロン、値からなる一つのプロパティ内に改行を挿入しません。
+メタデータの中で続く空行は 1 行にします。
+`{` の後と `}` の前に空行は置きません。
+これはブロックの中の扱いと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりです。
+メタデータを描くどの版も、空行がなくても同じ図を描きます。
 
 [fixture: native-metadata/metadata-first-gap-standalone-directive]
 [fixture: native-metadata/metadata-selected-semicolon-between-properties]
@@ -1048,7 +1053,8 @@ Prettier がブロックの中の行をそう印字するためです。
 
 共通コメント領域と改行の処理後、最後のプロパティから `}` までの、
 末尾コンマと物理改行の合計は 2 個以下で、コンマは改行の前にだけ置けます。
-受理される末尾では、書かれた改行と空行を保ちます。
+受理される末尾では、書かれた改行を保ちます。
+その空行は上のとおり印字します。
 
 [corpus fixture: usecase/gram-metadata-property-comma-no-newline]
 [corpus fixture: usecase/gram-native-trailing-newline]
@@ -1089,7 +1095,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: native-metadata/metadata-quote-spelling]
 [fixture: native-metadata/metadata-update-order-kept]
 [fixture: native-metadata/metadata-boolean-quote-kept]
-[fixture: native-metadata/metadata-blank-lines-kept]
+[fixture: native-metadata/metadata-blank-line-runs]
 [fixture: native-metadata/metadata-target-roles]
 [fixture: native-metadata/metadata-newline-separators]
 [fixture: native-metadata/metadata-empty-touch]
@@ -1254,9 +1260,14 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。
@@ -1502,6 +1513,9 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept]
 [fixture: direction-and-accessibility/accessibility-lines-runs-collapsed]
+[fixture:
+direction-and-accessibility/block-style-semicolon-runs-collapsed] [fixture:
+direction-and-accessibility/block-style-semicolon-before-closer-runs-collapsed]
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 

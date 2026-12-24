@@ -55,7 +55,7 @@ info
 Prettier がブロックの中の行をそう印字するためです。
 info の列に文法上の意味がないため、`tabWidth: 0` は空白0個、
 `useTabs` は幅0でもタブ 1個です。
-値の継続列、隠れた形の内部と閉じ、保持前置部分は保持規則に従います。
+値の継続列と、保持する前置部分の隠れた形の内部と閉じは、保持規則に従います。
 YAML には共有の正の最小幅を使います。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)と同じで、
 本文の行を字下げしないブロックスカラーが拒否されるためです。
@@ -621,7 +621,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
-保持前置部分と保護区間は列合わせより優先します。
+保護区間は列合わせより優先します。
 
 [fixture: info/comments/comments-align]
 [fixture: info/comments/directive-star-interior-kept]
@@ -785,7 +785,7 @@ Prettier は文と文の間の空行を 1 行までにし、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 通常の ASCII 空行にもこの形を与えます。
 コメントの周囲も同じです。
-値、ディレクティブ、隠れた形の内部、共通の結合領域、保持前置部分は、
+値、ディレクティブ、隠れた形の内部、共通の結合領域は、
 原文の役割に関わるため改行を保ちます。
 隠れた形が LF を消費した後は、次の文に必要なときだけ予備の LF 1 つを保ちます。
 文と文の間の予備の LF を除いた形は、対象にする版の一部で拒否されます。
@@ -916,16 +916,19 @@ info
 
 ### Retained prefix
 
-`textBeforeHeader` に隠れた形があれば、先頭 LF、コメントの列、
+`textBeforeHeader` に隠れた形があれば、`---` の行の前の先頭 LF、
 通過した単独行の注釈類、再走査で読む形、実際の形と隠れた形の順序を含め、
-前置部分全体を保持します（ディレクティブの内部は、
+前置部分を保持します（ディレクティブの内部は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により書かれたままです）が、
 本文が `x: [` の隠れた YAML から先頭 LF を削除すると、
 対象にする版のうち書かれた形を受理するものは、
 どれも拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-ディレクティブだけの前置部分も全体を保持します。
+ディレクティブだけの前置部分も保持します。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
 mermaid.js は実フロントマターのプロパティを適用し、
 後続の隠れた YAML のものは無視するため、両者の順序を保ちます。
 隠れた YAML に設定があれば、両者を入れ替えると、
@@ -938,7 +941,7 @@ mermaid.js は実フロントマターのプロパティを適用し、
 
 [fixture: info/retained-prefix/prefix-malformed-yaml-kept]
 
-[fixture: info/retained-prefix/prefix-comment-columns-kept]
+[fixture: info/retained-prefix/prefix-comment-column-one]
 
 [fixture: info/retained-prefix/prefix-second-scan-kept]
 

@@ -242,16 +242,23 @@ name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
 whose name differs from its component's by a tab for a space. A string of a name
-between `'` is printed between `"` unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
-[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
-`"`: the examples in the documentation of mermaid.js write 408 of the 409
-strings of the ten diagram types that read both quotes in `"`. The label of a
-link (`+'moving'>`) stays between `'`, the only quote that mermaid.js reads
-there.
+between `'` is printed between `"`, as [rule 3](./printed-form.md#3-a-spelling)
+gives (the examples in the documentation of mermaid.js write 408 of the 409
+strings of the ten diagram types that read both quotes in `"`), and
+`singleQuote` is not read. The `\'` of such a string is written `'`: between `"`
+it needs no escape. A string stays between `'` where its text holds a `"`, which
+would need an escape between `"`, as Prettier writes such a string between `'`
+in JavaScript. mermaid.js rewrites a `="…"` inside what it reads as an HTML tag,
+from a `<` to a `>`, to `='…'`, also across statements, so another quote there
+can draw another map, or make it rejected. So a string whose text ends with `=`
+stays between `'`, and every string after the first `="` that follows a `<`
+keeps its quotes. The label of a link (`+'moving'>`) stays between `'`, the only
+quote that mermaid.js reads there.
 
-[fixture: names-and-quotes/single-quote-sensitive-kept]
+[fixture: names-and-quotes/single-quote-sensitive-kept] [fixture:
+names-and-quotes/single-quote-names-with-marks] [fixture:
+names-and-quotes/single-quote-after-tag-attribute-kept] [fixture:
+names-and-quotes/single-quote-equals-end-kept]
 
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]
@@ -877,10 +884,15 @@ and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and the end of the line touches the last one, it is printed as one space.
+  and no comment follows them, the character is printed as one space with the
+  spaces and tabs beside it, and the spaces and tabs after the last directive
+  are left out: mermaid.js removes the directives and trims the text, and the
+  one space separates the text from them without a hidden line or paragraph
+  boundary.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a U+2028 or U+2029 stands before the directives and a comment follows
   the last one, the comment region joins the next line of the source (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
@@ -2706,8 +2718,9 @@ the line stays as written:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a wide space stands between two directives, the line stays as written,
   whatever follows the last one.
 - Where a wide space stands after the last directive, also after spaces or tabs,
@@ -4392,11 +4405,13 @@ shared positive indentation minimum at tabWidth zero. Its indentation carries
 block scalars and nested values: at zero width a block scalar is rejected and a
 diagram is drawn differently where a nested `config` value is no longer nested
 (see [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is
-present, keep the complete prefix, including leading LF, passed trivia,
-second-scan forms and real/retained order. The shared keepsPrefix rule prevents
-ignored YAML from becoming effective frontmatter and changing configuration or
-title. Swapping the real frontmatter block and a retained block after it changes
-the drawing.
+present, keep the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed trivia, second-scan
+forms and real/retained order. The shared keepsPrefix rule prevents ignored YAML
+from becoming effective frontmatter and changing configuration or title.
+Swapping the real frontmatter block and a retained block after it changes the
+drawing.
 
 [fixture: wardley/frontmatter-yaml/frontmatter-safe]
 

@@ -622,10 +622,10 @@ mermaid.js は引用符なしのテキストの空白を落とすので（`a b` 
 向き（`vertical`、`horizontal`）です。
 そのため、`"line"` と `"a-line"` は引用符を残し、
 `"line1"` と `"Barcelona"` は引用符を外します。
-bar の title は、文書の例にないので書かれたまま残します。
-引用符で囲んで書いた bar の title は、引用符を保ちます。
+bar の title は、line の title と同じに、引用符で囲んで印字します。
 line の title と同じ形になり、プロットの行がそろって読めるからです。
-キーワード以外の単位に接する title も、書かれたまま残します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
+キーワード以外の単位に接する title は、書かれたまま残します。
 `x-axis a-1 --> 2` の `a` がその例で、`-1` が範囲の始まりです。
 整形器がそのまま残す行のテキストも、書かれたまま残します。
 それ以外の文字列とマークダウン文字列は、書かれたままに印字します。
@@ -653,7 +653,7 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/title-ends-runs-collapsed]
 [fixture: quotes/title-with-line-break-runs-kept]
 [fixture: quotes/title-with-directive-runs-kept]
-[fixture: quotes/title-with-tag-runs-kept]
+[fixture: quotes/title-with-tag-runs-collapsed]
 [fixture: quotes/title-with-white-space-runs-kept]
 [fixture: quotes/title-with-directive-at-ends-runs-kept]
 [fixture: quotes/title-with-white-space-frontmatter-runs-kept]

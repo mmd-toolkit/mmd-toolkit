@@ -951,8 +951,11 @@ a block in those languages do.
 [fixture: native-metadata/metadata-comma-comment-close] [fixture:
 native-metadata/metadata-closer-directive-own-line]
 
-Preserve every metadata blank line and comma-versus-newline separator; never
-insert a newline within a key/colon/value property.
+Preserve the comma-versus-newline separators; never insert a newline within a
+key/colon/value property. A run of empty lines in the metadata is one empty
+line, and none stands after the `{` or before the `}`, as inside any block
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): every version that
+draws the metadata draws the same without them.
 
 [fixture: native-metadata/metadata-first-gap-standalone-directive] [fixture:
 native-metadata/metadata-selected-semicolon-between-properties]
@@ -963,7 +966,7 @@ without changing native validation or the declaration/update roles.
 After common comment-region and line-terminator handling, the optional trailing
 comma and physical line breaks between the last property and `}` total at most
 two, with the comma allowed only before the line breaks. Keep the written line
-breaks and blank lines of accepted tails.
+breaks of accepted tails; their empty lines are printed as above.
 
 [corpus fixture: usecase/gram-metadata-property-comma-no-newline] [corpus
 fixture: usecase/gram-native-trailing-newline] [corpus fixture:
@@ -1003,7 +1006,7 @@ native-metadata/metadata-duplicate-order] [fixture:
 native-metadata/metadata-quote-spelling] [fixture:
 native-metadata/metadata-update-order-kept] [fixture:
 native-metadata/metadata-boolean-quote-kept] [fixture:
-native-metadata/metadata-blank-lines-kept] [fixture:
+native-metadata/metadata-blank-line-runs] [fixture:
 native-metadata/metadata-target-roles] [fixture:
 native-metadata/metadata-newline-separators] [fixture:
 native-metadata/metadata-empty-touch] [fixture: native-metadata/all-targets]
@@ -1154,9 +1157,13 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.
@@ -1389,8 +1396,10 @@ direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
 direction-and-accessibility/accessibility-lines-runs-collapsed] [fixture:
-direction-and-accessibility/acc-descr-line-trailing-spaces-kept] [test: usecase
-accTitle runs beside U+2028, U+2029, and U+00A0]
+direction-and-accessibility/block-style-semicolon-runs-collapsed] [fixture:
+direction-and-accessibility/block-style-semicolon-before-closer-runs-collapsed]
+[fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
+[test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
 In description blocks, align body lines one step inside the line that holds the
 `{`, including a block whose only content is a comment line.

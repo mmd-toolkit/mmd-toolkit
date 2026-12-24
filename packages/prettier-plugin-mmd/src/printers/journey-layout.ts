@@ -390,10 +390,11 @@ function statementRules(
  * The rules of the line of a task: the first `:` touches the description,
  * whose range keeps the whitespace before it; a value, the score or a person,
  * stands after one space, after a `:` and after a `,` alike, and a `:` and a
- * `,` touch what is before them; the text after the third colon touches what
- * is before it (docs/journey.md, Task data and Ignored data). The whitespace
- * of data that holds only whitespace is one character (see
- * `findBlankRemainder`).
+ * `,` touch what is before them, except a `:` or a `,`, after which one space
+ * stands for the empty score or person between the two; the text after the
+ * third colon, which starts with that colon, stands as the other colons do
+ * (docs/journey.md, Task data and Ignored data). The whitespace of data that
+ * holds only whitespace is one character (see `findBlankRemainder`).
  */
 function taskRules(
   statement: JourneyTaskStatement,
@@ -407,16 +408,19 @@ function taskRules(
     ),
   )
   const ignoredStart = statement.textAfter?.range[0]
+  let afterMark = false
   for (const atom of atoms.slice(1)) {
     if (remainder !== null && atom.start === remainder.start) {
       rules.set(atom.start, "none")
     } else if (atom.start === ignoredStart) {
-      rules.set(atom.start, "none")
+      rules.set(atom.start, afterMark ? "space" : "none")
     } else if (valueStarts.has(atom.start)) {
       rules.set(atom.start, "space")
+      afterMark = false
     } else {
       // The `:` and `,` units of the data.
-      rules.set(atom.start, "none")
+      rules.set(atom.start, afterMark ? "space" : "none")
+      afterMark = true
     }
   }
   return rules

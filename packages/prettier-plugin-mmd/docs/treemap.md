@@ -978,12 +978,13 @@ treemap style terminators dropped and U+2028 and U+2029 kept before statements]
 removes]
 
 Spaces, tabs, and form feeds after a `;` that the line rule ignores belong to
-the style and are dropped too, except in a line that stays as written because
-another `;` of it stays: they stay with the line.
+the style and are dropped too, also in a line that stays as written because
+another `;` of it stays.
 
-[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped] [test:
-keeps the whitespace after the last `;` of a line that holds another `;` that
-stays]
+[fixture: semicolons/class-terminator-hash-trailing-whitespace-dropped]
+[fixture: semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
+[test: leaves out the whitespace after the last `;` of a treemap line that holds
+another `;` that stays]
 
 The statement can end the text.
 
@@ -1202,6 +1203,9 @@ boundaries stay. Where only directives follow the text of a title, they are
 printed with one space before each that has spaces or tabs before it, and the
 spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: treemap/common-quotes-entities]
 
@@ -1477,6 +1481,9 @@ stays. Where only directives follow the text of the value, they are printed with
 one space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: treemap/common-acctitle-next-statement]
 

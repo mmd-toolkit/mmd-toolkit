@@ -67,7 +67,7 @@ say, as [pie](./pie.md#indentation), [packet](./packet.md#indentation),
 [radar](./radar.md#indentation), and [wardley](./wardley.md#indentation) print
 it, and as Prettier indents JavaScript: in `if (a) { b }` there are zero spaces
 before `b` at `tabWidth: 0` and one tab with `useTabs`. Other value continuation
-columns, hidden closers and retained prefixes stay written.
+columns, hidden closers and the hidden forms of a retained prefix stay written.
 
 [fixture: architecture/indentation/indent-four]
 
@@ -138,9 +138,9 @@ icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. A directive in such a gap is placed as under
 [Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
 form keeps its contact. A hidden form that stands before the `(` of an icon
-keeps the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches
-the hidden form draws the node without its label `A` in every version that
-counts (see
+keeps whether whitespace stands after it: in `service a %%{!x}%% (cloud)[A]`, a
+`(` that touches the hidden form draws the node without its label `A` in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 One that stands before the `[` of a label keeps the gap after it too: every
 version that counts draws `service a (cloud) %%{!x}%%[A]` otherwise than with
@@ -569,9 +569,10 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
 boundaries instead of tightening them. Where a hidden form stands before a unit
-of an edge, the gap after the hidden form stays as written: a hidden form that
-touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
-`a:R %%{!x}%%--`, is rejected in every version that counts (see
+of an edge, the hidden form keeps whether whitespace stands after it, and a run
+of spaces and tabs there is printed as one space: a hidden form that touches
+what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
+rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]
@@ -810,17 +811,20 @@ Where item 6 splits a line, none of the other items applies to it:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and the end of the line touches the last one, it is printed as one space,
-  which separates the text from its trailing directives without a hidden line or
-  paragraph boundary.
+  and no comment follows them, the character is printed as one space with the
+  spaces and tabs beside it, and the spaces and tabs after the last directive
+  are left out: mermaid.js removes the directives and trims the text, and the
+  one space separates the text from them without a hidden line or paragraph
+  boundary.
 
   [test: architecture title: U+2028 before a closed directive at the end of the
   text] [test: architecture title: U+2029 before an unclosed directive at the
   end of the text]
 
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a U+2028 or U+2029 stands before the directives and a comment follows
   the last one, the comment region joins the next line of the source (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
@@ -1144,19 +1148,18 @@ semicolons after the semicolon that the line rule ignores, a directive after
 them, in a title of an architecture diagram] [test: U+2028 and a directive after
 the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in
-a title of an architecture diagram] [test: released output that the document
-does not state: U+2028, a directive and spaces after the semicolon that the line
-rule ignores, in a title of an architecture diagram] [test: two semicolons that
-the line rule does not ignore, spaces and a directive after them, in a title of
-an architecture diagram] [test: released output that the document does not
-state: text and a semicolon after the semicolon that the line rule does not
-ignore, spaces and a directive after them, in a title of an architecture
-diagram] [test: released output that the document does not state: a tab and a
-directive after the semicolon that the line rule ignores, in a title of an
+a title of an architecture diagram] [test: U+2028, a directive and spaces after
+the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: two semicolons that the line rule does not ignore, spaces and a directive
+after them, in a title of an architecture diagram] [test: released output that
+the document does not state: text and a semicolon after the semicolon that the
+line rule does not ignore, spaces and a directive after them, in a title of an
 architecture diagram] [test: released output that the document does not state: a
-no-break space and a directive after the semicolon that the line rule ignores,
-in a title of an architecture diagram] [test: released output that the document
-does not state: spaces and a directive that a comment touches after the
+tab and a directive after the semicolon that the line rule ignores, in a title
+of an architecture diagram] [test: released output that the document does not
+state: a no-break space and a directive after the semicolon that the line rule
+ignores, in a title of an architecture diagram] [test: released output that the
+document does not state: spaces and a directive that a comment touches after the
 semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: spaces and two directives with spaces between them after the semicolon
 that the line rule ignores, in a title of an architecture diagram] [test: a
@@ -2701,7 +2704,16 @@ stays as written:
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
   spaces and tabs follow the last one, one space is printed before each
   directive that has spaces or tabs before it, and the spaces and tabs after the
-  last one are left out, whatever the spaces and tabs at the end of the line.
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive changes nothing here, as in a
+  title: `accTitle: T;  %%{x}%%  %%{y}%%` is printed
+  `accTitle: T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
+
+  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -2713,8 +2725,9 @@ stays as written:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a wide space stands between two directives, the line stays as written,
   whatever follows the last one.
 - Where a wide space stands after the last directive, also after spaces or tabs,
@@ -4461,11 +4474,13 @@ shared positive minimum indentation at tabWidth zero. At `tabWidth: 0`
 mermaid.js rejects a block scalar without indentation, and draws the diagram
 differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix, including leading LF, comments, passed bare trivia,
-second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML, some
-of the versions that count read the block as frontmatter and reject the text,
-which they accept with it (see
+retain the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, comments, passed bare
+trivia, second-scan forms and real/hidden order: cleanup could promote ignored
+YAML into effective data. Without the line feed before a `---` block of invalid
+YAML, some of the versions that count read the block as frontmatter and reject
+the text, which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]

@@ -458,9 +458,9 @@ existing identifier segments rather than starting another component. Keep each
 complete identifier's spelling because changing it changes the drawing; a
 comment or a hidden form beside the dot keeps whether whitespace stands before
 it, and a comment keeps whether whitespace stands after it: a run of spaces and
-tabs there is printed as one space, and the whitespace after a hidden form stays
-as written. After a hidden consumed LF, a `title` segment gains no new padding,
-since the padded form is rejected (see [Indentation](#indentation)).
+tabs there is printed as one space, also after a hidden form. After a hidden
+consumed LF, a `title` segment gains no new padding, since the padded form is
+rejected (see [Indentation](#indentation)).
 
 [test: eventmodeling/qualified-names/qualified-padded] [test:
 eventmodeling/qualified-names/qualified-form-feed]
@@ -1929,7 +1929,7 @@ closer is rejected (see [Data blocks](#data-blocks)). A later line that another
 rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
-- the line after a hidden form, whose gap stays as written (see
+- the line after a hidden form, whose line break and indentation stay (see
   [Hidden forms](#hidden-forms)), but for a line that starts a GWT item, or a
   GWT clause after the first, which moves to the decided GWT layout;
 - a line inside a directive over several lines (see
@@ -2065,9 +2065,10 @@ their ends, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 the end of a line and as Prettier prints the front matter of Markdown and CSS.
 YAML nesting uses a positive minimum indentation even at width zero, for the
 reason that [Frontmatter](./compatibility.md#frontmatter) gives. If
-textBeforeHeader is present, retain the complete prefix through the header:
-promoting native YAML or DIRECTIVE into real frontmatter/configuration can
-change acceptance.
+textBeforeHeader is present, retain the prefix through the header, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: promoting native YAML or DIRECTIVE into real frontmatter/configuration
+can change acceptance.
 
 [fixture: eventmodeling/frontmatter-yaml/safe-real-yaml]
 
