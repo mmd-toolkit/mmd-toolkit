@@ -1817,7 +1817,10 @@ U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
 それ以外の改行は、`;` を含む文でも通常どおりつなぎます。
-改行が残る文は、スタイルの空白（連なりとタブも）を書かれたまま残します。
+改行が残る文でも、行に `;` がなければ、
+スタイルは 1 行に書いたときと同じに印字します。
+行に `;` があるときに改行が残る文は、
+スタイルの空白（連なりとタブも）を書かれたまま残します。
 色は、コンマが続くとき、空白、タブ、
 フォームフィードの後に文字が続くとき（`fill:#F00 x;` は `fill:#f00 x;`
 になります）に小文字にします。
@@ -1847,6 +1850,7 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 矢印の周りに空白があると規則は効かず、`;` はそれだけの id になります。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
 [fixture: multi-line-statements/columns-over-lines-joined]
 [fixture: multi-line-statements/edge-over-lines-joined]
 [fixture: multi-line-statements/shape-over-lines-joined]

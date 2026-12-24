@@ -2655,6 +2655,22 @@ function isNextToTrivia(
 }
 
 /**
+ * Whether a line that holds part of the statement from `start` to `end` holds
+ * a `;`. Without one the line rule ignores nothing, so the whitespace that is
+ * printed inside the statement cannot change which of its lines join.
+ */
+export function linesHoldSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const last = source.text.indexOf("\n", end)
+  return source.text
+    .slice(lineStartOf(source, start), last < 0 ? source.text.length : last)
+    .includes(";")
+}
+
+/**
  * Whether the statement from `start` to `end` lies on several lines and has a
  * line break that stays: a line feed of `kept` (see `findKeptBreaks`), or a
  * comment or a directive in the statement.

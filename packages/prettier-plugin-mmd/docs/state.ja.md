@@ -2720,11 +2720,11 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 を参照してください。
 `accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
 ノートのテキストの中の連なりは、書かれたまま残します。
-コメントかディレクティブの改行の後の行にある style の中の空白は、
-書かれたまま残します。
-1 行に書いたときは、
-style の語と語の間の連なりを空白 1
-つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
+コメントかディレクティブの改行の後の行にある style は、
+1 行に書いたときと同じに印字します。
+そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
+です（[トークンの間の空白](#トークンの間の空白)を参照）。
+文の行に `;` があるときは、書かれたまま残します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
@@ -2733,10 +2733,12 @@ style の語と語の間の連なりを空白 1
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
-[fixture: multi-line-statements/classdef-runs-after-comment-line-kept]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
-[fixture: multi-line-statements/style-runs-after-comment-line-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive-formatted]
+[fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-runs-after-directive-formatted]
+[fixture: multi-line-statements/style-runs-after-comment-line-formatted]
+[fixture: multi-line-statements/style-commas-after-comment-line-formatted]
+[fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
 
 [fixture: notes/payment-prose]
 

@@ -26,7 +26,9 @@ import {
   lineEndOf,
   lineStartOf,
   printedEndOf,
+  linesHoldSemicolon,
   spansKeptBreaks,
+  spansLines,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -468,15 +470,25 @@ function layoutStateStatementUnits(
   )
   if (
     printedStyled !== undefined &&
-    !spansKeptBreaks(source, keptBreaks, start, readEnd)
+    !(
+      spansKeptBreaks(source, keptBreaks, start, readEnd) &&
+      linesHoldSemicolon(source, start, readEnd)
+    )
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // of the styles (docs/state.md, Whitespace between tokens), except in the
     // selector of a rule of a `classDef` (see `StyleListUse.readsRules`). A
-    // statement with a kept line break keeps its styles as written: printing
-    // them changes whether joining its lines is safe, so a second pass would
-    // join them.
+    // statement with a kept line break on lines that hold a `;` keeps its
+    // styles as written: printing them changes whether joining its lines is
+    // safe, so a second pass would join them.
     normalizeStyleList(source, atoms, printedStyled, {
+      // A comment or a directive before the styles leaves them to be printed.
+      formatsBesideDirectiveOrSemicolon: spansKeptBreaks(
+        source,
+        keptBreaks,
+        start,
+        readEnd,
+      ),
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
@@ -1304,6 +1316,10 @@ function addStyleCommaRules(
       statement.range[0],
       statement.range[1],
       styles,
+      // As where the styles are printed (see `layoutStateStatementUnits`), a comment or
+      // a directive before them on a line of its own leaves them to be spaced.
+      spansLines(source, statement.range[0], statement.range[1]) &&
+        !linesHoldSemicolon(source, statement.range[0], statement.range[1]),
     ) ||
     // mermaid.js 10.9.8 draws the commas of such a `style` as the characters
     // of a description, so a space after one changes the drawing there.
