@@ -52,10 +52,10 @@ statements and standalone comments/directives one configured step below the
 header, as Prettier prints the lines inside a block. `tabWidth: 0` gives zero
 spaces; `useTabs` gives one tab even at width zero, because info columns have no
 grammatical meaning. Value continuation columns, hidden interiors/closers and
-retained prefixes follow their preservation rules. YAML uses the shared positive
-minimum. The reason is the one of [Frontmatter](./compatibility.md#frontmatter):
-a block scalar whose text line is not indented is rejected, as in `---`,
-`title: |`, `T`, `---`, and `info`.
+the hidden forms of a retained prefix follow their preservation rules. YAML uses
+the shared positive minimum. The reason is the one of
+[Frontmatter](./compatibility.md#frontmatter): a block scalar whose text line is
+not indented is rejected, as in `---`, `title: |`, `T`, `---`, and `info`.
 
 [fixture: info/indentation/indent-default]
 
@@ -280,21 +280,24 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text, as it keeps each line
-inside a block on a line of its own.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. Directives
-and shared removed comment regions keep their complete source. Quotes and
-backslashes do not protect the first closing brace.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. Rule 1 keeps the line breaks
+between the lines of text, as it keeps each line inside a block on a line of its
+own. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The whitespace at
+the end of the last line of text is dropped where the closer stands on a line of
+its own, and is printed as one space where the closer follows it on that line.
+Directives and shared removed comment regions keep their complete source. Quotes
+and backslashes do not protect the first closing brace.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
@@ -576,7 +579,7 @@ directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. Retained prefixes and protected segments override alignment.
+starts with `*`. Protected segments override alignment.
 
 [fixture: info/comments/comments-align] [fixture:
 info/comments/directive-star-interior-kept]
@@ -731,10 +734,10 @@ document/body edge blanks. Prettier prints at most one blank line between
 statements and none at the start or end of a text or block, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives ordinary ASCII
 blank lines the same limits. Apply this around comments too. Values, directives,
-hidden interiors, common-region joins and retained prefixes keep their breaks,
-since these can affect source roles. After a hidden form consumes LF, keep one
-spare LF only when a following statement needs it: removing it between
-statements is rejected in some of the versions that count (see
+hidden interiors and common-region joins keep their breaks, since these can
+affect source roles. After a hidden form consumes LF, keep one spare LF only
+when a following statement needs it: removing it between statements is rejected
+in some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 At the document end use one configured final newline; directly after the header
 remove blank lines, since the header needs no EOL before its first statement.
@@ -855,17 +858,18 @@ info
 
 ### Retained prefix
 
-Keep the complete prefix whenever textBeforeHeader holds a hidden form,
-including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order (the interior of a directive stays as written, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives): every version
-that counts that accepts the written text rejects removing the leading LF from a
-hidden YAML block whose body is `x: [` (see
+Keep the prefix whenever textBeforeHeader holds a hidden form, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed bare-line trivia,
+second-scan forms and real/hidden order (the interior of a directive stays as
+written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives):
+every version that counts that accepts the written text rejects removing the
+leading LF from a hidden YAML block whose body is `x: [` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-but a prefix containing only a directive is also kept complete. Real frontmatter
-supplies YAML properties to mermaid.js and a following hidden YAML block does
-not, so the blocks keep their order. If the hidden block contains configuration,
-swapping the blocks would enable previously ignored settings. Passed
+but a prefix containing only a directive is also kept. Real frontmatter supplies
+YAML properties to mermaid.js and a following hidden YAML block does not, so the
+blocks keep their order. If the hidden block contains configuration, swapping
+the blocks would enable previously ignored settings. Passed
 percent-brace/unclosed lines remain shared Comments without duplicate printing.
 A prefix containing only ordinary passed comments uses the shared root path.
 
@@ -873,7 +877,7 @@ A prefix containing only ordinary passed comments uses the shared root path.
 
 [fixture: info/retained-prefix/prefix-malformed-yaml-kept]
 
-[fixture: info/retained-prefix/prefix-comment-columns-kept]
+[fixture: info/retained-prefix/prefix-comment-column-one]
 
 [fixture: info/retained-prefix/prefix-second-scan-kept]
 

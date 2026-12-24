@@ -204,6 +204,13 @@ const cases = [
       "erDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
+    name: "accessibility blocks: er run-before-directive-on-a-separator-line-kept",
+    input:
+      "erDiagram\naccDescr {\na\u2028b  %%{init: {}}%%\nc  %%{init: {}}%%\u2029\nd\n}\nA\n",
+    output:
+      "erDiagram\n  accDescr {\n    a\u2028b  %%{init: {}}%%\n    c  %%{init: {}}%%\u2029\n    d\n  }\n  A\n",
+  },
+  {
     name: "accessibility blocks: flowchart no-break-space-at-line-ends",
     input: "flowchart TD\naccDescr {\nx\u00a0\ny\u00a0\n}\nA\n",
     output: "flowchart TD\n  accDescr {\n    x\u00a0\n    y\n  }\n  A\n",

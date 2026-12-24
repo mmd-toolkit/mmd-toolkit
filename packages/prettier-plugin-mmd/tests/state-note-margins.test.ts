@@ -47,6 +47,12 @@ describe("state's permitted attached-note margins", () => {
       after:
         "stateDiagram-v2\n  note right of A\n    Intro\n    https://example.com\n  end note\n",
     },
+    {
+      name: "a paragraph with a semicolon and a native entity",
+      before: "stateDiagram-v2\nnote right of A\nPayment;\n #35;\nend note\n",
+      after:
+        "stateDiagram-v2\n  note right of A\n    Payment;\n    #35;\n  end note\n",
+    },
   ])("allows $name without changing other Db values", ({ before, after }) => {
     const beforeDb = dbOfText(before, defaultEmbedded())
     const afterDb = dbOfText(after, defaultEmbedded())
@@ -70,6 +76,11 @@ describe("state's permitted attached-note margins", () => {
         "stateDiagram-v2\nnote right of A\n  \n  - a\n  - b  \n   \nend note\n",
       after:
         "stateDiagram-v2\n  note right of A\n\n  - a\n  - b\n\n  end note\n",
+    },
+    {
+      name: "a body with a semicolon",
+      before: "stateDiagram-v2\nnote right of A\n  x;y  \n  \nend note\n",
+      after: "stateDiagram-v2\nnote right of A\n  x;y\n\nend note\n",
     },
   ])("allows dropping the padding of $name", ({ before, after }) => {
     const beforeDb = dbOfText(before, defaultEmbedded())
@@ -302,9 +313,9 @@ describe("state's permitted attached-note margins", () => {
         "stateDiagram\nnote right of A\n\n    Payment confirmed\n    Receipt sent\n     \n\nend note\n",
     },
     {
-      name: "a native entity or protected semicolon",
-      before: "stateDiagram-v2\nnote right of A\nPayment #35;\nend note\n",
-      after: "stateDiagram-v2\nnote right of A\n  Payment #35;\nend note\n",
+      name: "a semicolon on the header line",
+      before: "stateDiagram-v2\nnote right of A;\nPayment\nend note\n",
+      after: "stateDiagram-v2\nnote right of A;\n  Payment\nend note\n",
     },
     {
       name: "a directive",
@@ -318,11 +329,6 @@ describe("state's permitted attached-note margins", () => {
       before: "stateDiagram-v2\nnote right of A\nfirst \nsecond\nend note\n",
       after:
         "stateDiagram-v2\n  note right of A\n    first\n    second\n  end note\n",
-    },
-    {
-      name: "a body with a semicolon printed without its padding",
-      before: "stateDiagram-v2\nnote right of A\n  x;y  \n  \nend note\n",
-      after: "stateDiagram-v2\nnote right of A\n  x;y\n\nend note\n",
     },
     {
       name: "an inline note",

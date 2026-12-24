@@ -279,9 +279,10 @@ a line are kept as written.
 A line that holds a `;` and stays as written for no other reason is formatted,
 and so is the line of a subgraph header that holds an empty description block
 and the line of an `accTitle` or `accDescr` whose text goes to the `:` and then
-holds `direction`; the statements of such a line stay together on it. A block on
-it is printed as a block. An attribute on the line of its `{` stays there where
-that line is one of these lines: after one space where the source has whitespace
+holds `direction`, where that line or the line of the text holds a `;` or a
+`%%`; the statements of such a line stay together on it. A block on it is
+printed as a block. An attribute on the line of its `{` stays there where that
+line is one of these lines: after one space where the source has whitespace
 between the `{` and the attribute (a run of spaces and tabs becomes one space),
 and touching the `{` where it touches it. The spaces and tabs after a `{` that
 ends its line are dropped. A block written on one line stays on one line, with
@@ -291,7 +292,6 @@ holds a `;`, where its `}` goes to a line of its own.
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
 attribute-blocks/subgraph-header-line-spaces-after-brace] [fixture:
-attribute-blocks/accessibility-line-spaces-after-brace] [fixture:
 attribute-blocks/written-line-number-name] [fixture:
 attribute-blocks/written-line-tilde-line] [fixture:
 attribute-blocks/written-line-unclosed-directive] [fixture:
@@ -356,10 +356,13 @@ attribute-blocks/ignored-text-run-kept] [corpus fixture:
 er/gram-empty-backquotes-between-attributes] [corpus fixture:
 er/gram-empty-backquotes-twice]
 
-A directive on the line of the `}`, before it, stays there as written, and one
-after it keeps the whitespace written before it.
+A directive on the line of the `}`, before it, goes to a line of its own inside
+the block, and the `}` to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints a comment before a closing `}` on a line of its own inside the
+block. A directive after the `}` keeps the whitespace written before it.
 
-[fixture: attribute-blocks/directive-on-closing-line-kept] [fixture:
+[fixture: attribute-blocks/directive-before-closing-brace-own-line] [fixture:
 attribute-blocks/directive-after-closing-brace-kept]
 
 Comment lines and empty lines in a block are handled as in any block (see
@@ -441,7 +444,7 @@ erDiagram
 ```
 
 Input
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -451,13 +454,14 @@ int a
 ```
 
 Output
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### Attribute spacing
@@ -606,52 +610,52 @@ U+2028 joins with the next line] [test: a color before a comment line after
 U+2028 and a comma at the start of the next line in a style] [test: a color
 before a comment line after U+2028 and a comma on the next line, and the last
 color of that line at the end of the text, in a style] [test: the last color of
-a style before a comment line after U+2028 at the end of the text] [test: a
-color before the semicolon that the line rule ignores in a class definition that
-whitespace and a line break join] [test: a color before the semicolon that the
-line rule ignores on the line after a comment line after U+2028 in a class
-definition] [test: whitespace between the statements of a line that a comment
-line after U+2028 joins with the next line] [test: a color before a semicolon
-that the line rule ignores on the line after a comment line after U+2028 in a
-style, where a comma starts the line] [test: a color that characters follow
-after whitespace after a comment line after U+2028 in a style] [test: a color
-that characters follow after whitespace in a style on a line that a comment line
-after U+2028 joins with the next line] [test: the last color of the last line of
-a style that a comment line after U+2028 cuts, where a statement follows it]
-[test: a run of spaces after a comma in a style on a line that a comment line
-after U+2028 joins stays as written] [test: a color before a semicolon after
-whitespace in a style statement that a comment line after U+2028 cuts] [test: a
-color before a semicolon followed by a second semicolon in a style statement
-that a comment line after U+2028 cuts] [test: a color before a semicolon
-followed by a space and a second semicolon in a style statement that a comment
-line after U+2028 cuts] [test: a color before a semicolon that touches it in a
-style statement that a comment line after U+2028 cuts] [test: no whitespace
-between the last color and the semicolon that the line rule ignores, before a
-comment line after U+2028, in a style: the color stays as written] [test: no
+a style before a comment line after U+2028 at the end of the text, with the
+U+2028 dropped] [test: a color before the semicolon that the line rule ignores
+in a class definition that whitespace and a line break join] [test: a color
+before the semicolon that the line rule ignores on the line after a comment line
+after U+2028 in a class definition] [test: whitespace between the statements of
+a line that a comment line after U+2028 joins with the next line] [test: a color
+before a semicolon that the line rule ignores on the line after a comment line
+after U+2028 in a style, where a comma starts the line] [test: a color that
+characters follow after whitespace after a comment line after U+2028 in a style]
+[test: a color that characters follow after whitespace in a style on a line that
+a comment line after U+2028 joins with the next line] [test: the last color of
+the last line of a style that a comment line after U+2028 cuts, where a
+statement follows it] [test: a run of spaces after a comma in a style on a line
+that a comment line after U+2028 joins stays as written] [test: a color before a
+semicolon after whitespace in a style statement that a comment line after U+2028
+cuts] [test: a color before a semicolon followed by a second semicolon in a
+style statement that a comment line after U+2028 cuts] [test: a color before a
+semicolon followed by a space and a second semicolon in a style statement that a
+comment line after U+2028 cuts] [test: a color before a semicolon that touches
+it in a style statement that a comment line after U+2028 cuts] [test: no
 whitespace between the last color and the semicolon that the line rule ignores,
-before a comment line after U+2028, in a class definition: the color stays as
-written] [test: a space between the last color and the semicolon that the line
-rule ignores, before a comment line after U+2028, in a style: the color stays as
-written] [test: a space between the last color and the semicolon that the line
-rule ignores, before a comment line after U+2028, in a class definition: the
-color stays as written] [test: two spaces between the last color and the
-semicolon that the line rule ignores, before a comment line after U+2028, in a
-style: the color stays as written] [test: two spaces between the last color and
-the semicolon that the line rule ignores, before a comment line after U+2028, in
-a class definition: the color stays as written] [test: a tab between the last
-color and the semicolon that the line rule ignores, before a comment line after
-U+2028, in a style: the color stays as written] [test: a tab between the last
-color and the semicolon that the line rule ignores, before a comment line after
-U+2028, in a class definition: the color stays as written] [test: a vertical tab
-between the last color and the semicolon that the line rule ignores, before a
-comment line after U+2028, in a style: the color stays as written] [test: a
-vertical tab between the last color and the semicolon that the line rule
+before a comment line after U+2028, in a style: the color stays as written]
+[test: no whitespace between the last color and the semicolon that the line rule
 ignores, before a comment line after U+2028, in a class definition: the color
-stays as written] [test: a form feed between the last color and the semicolon
-that the line rule ignores, before a comment line after U+2028, in a style: the
-color stays as written] [test: a form feed between the last color and the
+stays as written] [test: a space between the last color and the semicolon that
+the line rule ignores, before a comment line after U+2028, in a style: the color
+stays as written] [test: a space between the last color and the semicolon that
+the line rule ignores, before a comment line after U+2028, in a class
+definition: the color stays as written] [test: two spaces between the last color
+and the semicolon that the line rule ignores, before a comment line after
+U+2028, in a style: the color stays as written] [test: two spaces between the
+last color and the semicolon that the line rule ignores, before a comment line
+after U+2028, in a class definition: the color stays as written] [test: a tab
+between the last color and the semicolon that the line rule ignores, before a
+comment line after U+2028, in a style: the color stays as written] [test: a tab
+between the last color and the semicolon that the line rule ignores, before a
+comment line after U+2028, in a class definition: the color stays as written]
+[test: a vertical tab between the last color and the semicolon that the line
+rule ignores, before a comment line after U+2028, in a style: the color stays as
+written] [test: a vertical tab between the last color and the semicolon that the
+line rule ignores, before a comment line after U+2028, in a class definition:
+the color stays as written] [test: a form feed between the last color and the
 semicolon that the line rule ignores, before a comment line after U+2028, in a
-class definition: the color stays as written] [test: a no-break space between
+style: the color stays as written] [test: a form feed between the last color and
+the semicolon that the line rule ignores, before a comment line after U+2028, in
+a class definition: the color stays as written] [test: a no-break space between
 the last color and the semicolon that the line rule ignores, before a comment
 line after U+2028, in a style: the color stays as written] [test: a no-break
 space between the last color and the semicolon that the line rule ignores,
@@ -810,11 +814,13 @@ were on the same line (see [Directives](#directives)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-An ignored `;` keeps the line that makes the line rule ignore it: in
-`"style:#x" end;`, the `end` stays with the entity before it, also in upper
-case. An ignored `;` between `class` or `subgraph` and its first name keeps the
-complete gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep
-their contacts after the `;` is removed by the line rule. This also applies when
+An `end` that closes a subgraph, followed by a `;` that the line rule ignores
+and that is the only `;` of its line, loses the `;` and goes to a line of its
+own, also in upper case: `"style:#x" end;` is printed `"style:#x"` and, on the
+next line, `end`. Every version that counts draws both texts the same. An
+ignored `;` between `class` or `subgraph` and its first name keeps the complete
+gap as written: `class;-A a`, `subgraph;-x`, and `subgraph;é` keep their
+contacts after the `;` is removed by the line rule. This also applies when
 U+2028 or U+2029 precedes the subgraph name. mermaid.js removes the `;` before
 it reads the text, so the keyword and the name touch there, and the text with a
 space between them is rejected or drawn differently by some versions that count
@@ -822,10 +828,11 @@ space between them is rejected or drawn differently by some versions that count
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: an end; on a line of its own in a subgraph of an ER diagram] [fixture:
-statements-one-per-line/closing-end-ignored-semicolon-kept] [fixture:
-statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept] [fixture:
-statements-one-per-line/class-ignored-semicolon-before-dash-kept] [fixture:
-statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept] [fixture:
+statements-one-per-line/closing-end-ignored-semicolon-dropped] [fixture:
+statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
+[fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
+[fixture:
 statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept] [test:
 er/statements-one-per-line/R44-er-subgraph-LS-c-before] [test:
 er/statements-one-per-line/R44-er-subgraph-PS-c-before]
@@ -1170,15 +1177,13 @@ The `}` of an attribute block or the `end` of a subgraph on such a line, with a
 statement after it on the line, would go to a line of its own and leave the
 statement on a line without the `;`, so it stays on the line, which is printed
 with the whitespace between its tokens as usual. Where no statement follows it,
-it stands on a line of its own, as in any block, unless a `;` that the line rule
-ignores follows it on the line (`"Alpha" { int x "style:#x" };`): that `;` is
-ignored because of the text before it on its line, so the `}` stays with it, and
-a line break before the `}` would leave the `;` on a line without that text,
-where it is a syntax error.
+it stands on a line of its own, as in any block, and a `;` that the line rule
+ignores right after it, where it is the only `;` of its line, is dropped
+(`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
-statements-one-per-line/semicolon-after-block-closing-kept]
+statements-one-per-line/semicolon-after-block-closing-dropped]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -1504,6 +1509,11 @@ it gives for these symbols.
 [fixture: relationship-spacing/symbols-on-the-other-side] [corpus fixture:
 er/lex-many-space-before-parenthesis]
 
+The other units of a relationship with `u` are printed as their symbols, as in
+any other relationship: `A many(0)--u-B : x` is printed `A }o--u-B : x`.
+
+[fixture: relationship-spacing/md-parent-other-units]
+
 A relationship with a directive between its units keeps the words that were
 written.
 
@@ -1527,6 +1537,17 @@ printed as a symbol has a space before it: `1one to one B` is printed
 
 [fixture: relationship-spacing/number-name-before-unit-kept] [corpus fixture:
 er/lex-one-space-letter]
+
+A cardinality written `only one`, `zero or one`, `one or many`, or
+`zero or many`, in any case of its letters, that touches a number stays as
+written, and the number keeps touching it: `2only one--only one B : x` is
+printed `2only one --|| B : x`. Some of the versions that count read the number
+and the first word as one name, the entity `2only` here, so they draw the entity
+otherwise where a space or a symbol follows the number, and reject the symbol
+after the number `1` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: relationship-spacing/number-touching-word-cardinality-kept]
 
 And the entity `only` stays an entity before a cardinality that starts with
 `one`. mermaid.js rejects `only one to one B`, with one space there, and the
@@ -1853,8 +1874,8 @@ er/gram-subgraph-header-blocks]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments and
 directives on lines of their own in a subgraph one level deeper than its
-`subgraph` line, as Prettier prints the lines inside a block, and a directive
-before `end` on its line stays there.
+`subgraph` line, as Prettier prints the lines inside a block. A directive before
+`end` on its line goes to a line of its own in the same way.
 
 [fixture: subgraphs/directive-and-comment-lines]
 
@@ -2324,20 +2345,21 @@ A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
 which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
-any other directive line of the block, as above. At the start of the block it
-stands one level inside the block, and among the lines of text it stays as
-written, but for the whitespace at the end of its line after a word argument.
+any other directive line of the block, as above. At the start and at the end of
+the block it stands one level inside the block, and among the lines of text it
+stays as written, but for the whitespace at the end of its line after a word
+argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 A separate `}` stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
@@ -2433,6 +2455,8 @@ accessibility-statements/first-column-text-brought-to-the-colon-in-subgraph]
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
+[fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture:
 accessibility-statements/first-column-directive-over-lines-before-direction]
@@ -2454,20 +2478,33 @@ er/lex-direction-value-glued] [corpus fixture: er/lex-direction-value-tab]
 [corpus fixture: er/lex-direction-value-next-line]
 
 An `accTitle:` or `accDescr:` statement that stands after another statement on
-its line keeps its text on the next line, where that line holds `direction` and
-a value, and the line keeps its indentation as written; the whitespace inside
-the line is formatted as usual, so `A    accTitle:` is `A accTitle:`. A
-directive that stands before the statement on its line is printed once, whether
-it is a directive that is not closed, which takes the next line, or a closed
-directive on the same line.
+its line takes a line of its own, as every statement does, and where its text
+goes to the `:` and then holds `direction` it starts at the first column, as
+above. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts each
+statement of a block on a line of its own, as Prettier prints the statements of
+a block.
+
+[fixture: accessibility-statements/direction-text-statement-on-its-own-line]
+[fixture: accessibility-statements/direction-text-after-block-on-its-line]
+
+Where the line that such a statement starts on, or the line of its text, holds a
+`;` or a `%%`, it keeps its text on the next line, and the line keeps its
+indentation as written; the whitespace inside the line is formatted as usual, so
+`A    accTitle:` is `A accTitle:`. A `;` is read with the whole line, and a
+directive is printed on the line of its statement, where mermaid.js removes it
+and reads a statement that follows it as one after an indentation. A directive
+that stands before the statement on its line is printed once, whether it is a
+directive that is not closed, which takes the next line, or a closed directive
+on the same line.
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
-[fixture: accessibility-statements/direction-text-line-keeps-its-indentation]
 
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
@@ -2556,12 +2593,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -3262,7 +3303,8 @@ is an entity, so removing its terminator changes the drawing.
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 
-A directive after the semicolon on the same line keeps the `;`. The line break
+A directive after the semicolon on the same line keeps the `;`, also where it
+touches the `;`. Where whitespace stands before the directive, the line break
 after the directive goes on in the style, as it does after whitespace at the end
 of the last style (see [Styles and classes](#styles-and-classes)): the next line
 stays at its written column, and what it holds belongs to the last style. So the
@@ -3272,6 +3314,7 @@ color (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-kept]
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 
@@ -3436,11 +3479,37 @@ a comment follows the characters on their line, or a comment line stands before
 the statement or the directive line: then the line stays as written, runs
 included, as [Multi-line statements](#multi-line-statements) says.
 
+The exception is a `classDef`, and a `style` that names only entities without
+attributes, where one character is followed by nothing but the comment, comment
+lines, and blank lines: the character is dropped and the comment goes to a line
+of its own, so `style A fill:#F00`, U+2028, `%% c` is printed
+`style A fill: #f00` and `%% c` on the next line, for the reason that
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+gives, and the SVG that mermaid.js draws there is the same with and without the
+character.
+
+[test: the last color of a style before a comment line after U+2028 at the end
+of the text, with the U+2028 dropped] [test: ER a style that no semicolon ends
+drops U+2029 before a comment and a comment line] [test: ER a style that no
+semicolon ends drops the U+2028 before two spaces and a comment that ends the
+text] [test: ER a style that no semicolon ends drops the U+2028 before a tab and
+a comment that ends the text] [test: ER a style of an entity without attributes
+beside one with attributes drops the U+2028 before a comment at the end of the
+text] [test: ER a style of an entity with an empty attribute block drops the
+U+2028 before a comment at the end of the text] [test: ER a style of an entity
+with attributes keeps the U+2028 before a comment at the end of the text] [test:
+ER a style of a quoted entity with attributes keeps the U+2028 before a comment
+at the end of the text] [test: ER a style that lists an entity with attributes
+keeps the U+2028 before a comment at the end of the text] [test: ER a classDef
+of an entity with attributes drops the U+2028 before a comment at the end of the
+text] [test: ER a style that no semicolon ends drops the U+2028 before a comment
+and an empty line at the end of the text]
+
 | After the character on its line              | E: the text ends, or comment lines end it                    | S: a statement follows, or a directive line ends the text                                                                                                          |
 | -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | nothing                                      | dropped                                                      | dropped; as written where whitespace stands after the character and a statement follows, and where a comment line comes before the statement or the directive line |
 | a no-break space                             | as written where the text ends; dropped before comment lines | as written                                                                                                                                                         |
-| a comment, one character                     | the character stays                                          | as written                                                                                                                                                         |
+| a comment, one character                     | stays or is dropped (above)                                  | as written                                                                                                                                                         |
 | a comment, two characters                    | as written                                                   | as written                                                                                                                                                         |
 | a directive that touches the characters      | as written                                                   | as written                                                                                                                                                         |
 | a directive after whitespace, one character  | the character stays                                          | as written                                                                                                                                                         |
@@ -3455,20 +3524,23 @@ break or a comment region joins are printed as
 [Attribute spacing](#attribute-spacing) and
 [Multi-line statements](#multi-line-statements) say. The line stays where
 dropping the character could change what mermaid.js reads, and where a comment
-or a directive follows the character on its line. mermaid.js keeps the character
-in the text of the style. For a `style` on an entity with attributes, the SVG
-that it draws holds it in the style attribute of the groups around the entity
-box, whether a comment or a directive follows: beside a directive the pictures
-are the same, and the SVG is not (the written form has `style="fill:red\u2028"`
-where the form without the character has `style="fill:red"`; see
+or a directive follows the character on its line, apart from the exception
+above. mermaid.js keeps the character in the text of the style. For a `style` on
+an entity with attributes, the SVG that it draws holds it in the style attribute
+of the groups around the entity box, whether a comment or a directive follows:
+beside a directive the pictures are the same, and the SVG is not (the written
+form has `style="fill:red\u2028"` where the form without the character has
+`style="fill:red"`; see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 and formatting must not change the SVG (AGENTS.md, item 4; see
 [How the printed form is decided](./printed-form.md)). So there a character that
 a comment or a directive follows stays with the style, and so does a second one,
 with the whitespace between them, and the comment or the directive stays on the
-line. The character stays for a `style` on an entity without attributes, and for
-a `classDef`, too; where the text ends after the comment or the directive, the
-texts with and without the character draw the same SVG there (see
+line. The character that a directive follows stays for a `style` on an entity
+without attributes, and for a `classDef`, too; one that only comments follow up
+to the end of the text is dropped there, as above, since where the text ends
+after the comment or the directive, the texts with and without the character
+draw the same SVG there (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A comment line is removed by mermaid.js after a U+2028 or U+2029 too, together
 with the whitespace in front of it, so a comment after one character is a
@@ -3515,81 +3587,82 @@ dropped with all of them] [test: ER a style that no semicolon ends keeps the
 U+2028 that a comment follows on its line] [test: ER a style on an entity with
 attributes keeps the U+2028 that a comment follows at the end of the text]
 [test: ER a classDef on an entity with attributes keeps the U+2028 that a
-directive follows at the end of the text] [test: ER a style that no semicolon
-ends prints two spaces between the U+2028 and a comment on its line as one
-space] [test: ER a style that no semicolon ends prints a tab between the U+2028
-and a comment on its line as one space] [test: ER a style that no semicolon ends
-keeps two U+2028 or U+2029 that a comment follows on its line] [test: ER a style
-that no semicolon ends keeps the two characters before a comment on their line
-that a statement follows] [test: ER a style that no semicolon ends keeps the
-U+2028 that whitespace and a directive follow on its line] [test: ER a style
-that no semicolon ends prints two spaces between the U+2028 and a directive that
-comment lines follow as one space] [test: ER a style that no semicolon ends
-keeps the two characters before a directive that a comment line and a statement
-follow] [test: ER a style that no semicolon ends prints two spaces between the
-U+2028 and a directive and a comment on their line as one space] [test: ER a
-classDef that no semicolon ends keeps U+2029 and U+2028 before a directive and a
-comment at the end of the text] [test: ER a style that no semicolon ends keeps
-the U+2028 that a comment line and then a directive line follow] [test: ER a
-style that no semicolon ends is printed without the U+2028 that a directive line
-and then a comment line follow] [test: ER a style that no semicolon ends is
-printed without the U+2028 that a blank line and then a comment line follow]
-[test: ER a style that no semicolon ends keeps the U+2028 that a comment line, a
-blank line, and a statement follow] [test: ER a style that no semicolon ends
-keeps the two characters before a directive that a comment line and then a
-directive line follow] [test: ER a style that no semicolon ends keeps the U+2028
-before a directive and a comment on its line that a statement follows] [test: ER
-a style that no semicolon ends is printed without the U+2028 that a directive
-line and then a statement follow] [test: ER a style that no semicolon ends keeps
-the two characters before a directive and a comment that a statement follows]
-[test: ER a style that no semicolon ends keeps the U+2028 that a directive
-touches] [test: ER a style that no semicolon ends keeps the U+2028 that a
-directive touches before a comment line] [test: ER a style that no semicolon
-ends keeps the U+2028 that a directive touches where a comment line and a
-statement follow] [test: ER a style that no semicolon ends keeps the two
-characters that a directive touches before a comment line] [test: ER a style
-that no semicolon ends keeps the two characters that a directive touches where a
-directive line follows] [test: ER a style that no semicolon ends keeps the two
-characters that a directive touches where the text ends] [test: ER a style that
-no semicolon ends keeps a no-break space and the U+2028 that a directive
-touches] [test: ER a classDef that no semicolon ends keeps a no-break space and
-the U+2028 that a directive touches] [test: ER a style that no semicolon ends
-keeps the whitespace inside its styles and prints a run between its parts as one
-space before two U+2028 or U+2029 and a comment] [test: ER a style that no
-semicolon ends keeps two U+2028 or U+2029 that a comment touches] [test: ER a
-style that no semicolon ends keeps the whitespace between two U+2028 or U+2029
-and a comment] [test: ER a style that no semicolon ends keeps two U+2028 or
-U+2029 before a directive that a comment line follows] [test: ER a classDef that
-no semicolon ends keeps two U+2028 or U+2029 and a no-break space before a
-comment] [test: ER a style that no semicolon ends keeps U+2029 before a comment
-and a comment line] [test: ER a style that no semicolon ends keeps the two
-characters that a directive touches where a statement follows] [test: ER a style
-that no semicolon ends keeps the two characters that a directive touches where a
-directive line and then a comment line follow] [test: ER a style that no
-semicolon ends keeps the two characters that a directive touches where a
-directive line and then a statement follow] [test: ER a classDef that no
-semicolon ends keeps the U+2029 that a directive touches] [test: ER a style that
-no semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon
-follows on its line] [test: ER a style that no semicolon ends keeps two U+2028
-or U+2029 that a comment with a semicolon follows on its line before a comment
-line] [test: ER a style that no semicolon ends keeps the U+2028 that a comment
-with a semicolon follows on its line] [test: ER a style that no semicolon ends
-keeps the two characters before a comment with a semicolon on their line that a
-statement follows] [test: ER a style that no semicolon ends keeps two U+2028 or
-U+2029 that a directive and a comment with a semicolon follow on their line]
+directive follows at the end of the text] [test: ER a style of an entity with
+attributes prints two spaces between the U+2028 and a comment on its line as one
+space] [test: ER a style of an entity with attributes prints a tab between the
+U+2028 and a comment on its line as one space] [test: ER a style that no
+semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
+[test: ER a style that no semicolon ends keeps the two characters before a
+comment on their line that a statement follows] [test: ER a style that no
+semicolon ends keeps the U+2028 that whitespace and a directive follow on its
+line] [test: ER a style that no semicolon ends prints two spaces between the
+U+2028 and a directive that comment lines follow as one space] [test: ER a style
+that no semicolon ends keeps the two characters before a directive that a
+comment line and a statement follow] [test: ER a style that no semicolon ends
+prints two spaces between the U+2028 and a directive and a comment on their line
+as one space] [test: ER a classDef that no semicolon ends keeps U+2029 and
+U+2028 before a directive and a comment at the end of the text] [test: ER a
+style that no semicolon ends keeps the U+2028 that a comment line and then a
+directive line follow] [test: ER a style that no semicolon ends is printed
+without the U+2028 that a directive line and then a comment line follow] [test:
+ER a style that no semicolon ends is printed without the U+2028 that a blank
+line and then a comment line follow] [test: ER a style that no semicolon ends
+keeps the U+2028 that a comment line, a blank line, and a statement follow]
+[test: ER a style that no semicolon ends keeps the two characters before a
+directive that a comment line and then a directive line follow] [test: ER a
+style that no semicolon ends keeps the U+2028 before a directive and a comment
+on its line that a statement follows] [test: ER a style that no semicolon ends
+is printed without the U+2028 that a directive line and then a statement follow]
+[test: ER a style that no semicolon ends keeps the two characters before a
+directive and a comment that a statement follows] [test: ER a style that no
+semicolon ends keeps the U+2028 that a directive touches] [test: ER a style that
+no semicolon ends keeps the U+2028 that a directive touches before a comment
+line] [test: ER a style that no semicolon ends keeps the U+2028 that a directive
+touches where a comment line and a statement follow] [test: ER a style that no
+semicolon ends keeps the two characters that a directive touches before a
+comment line] [test: ER a style that no semicolon ends keeps the two characters
+that a directive touches where a directive line follows] [test: ER a style that
+no semicolon ends keeps the two characters that a directive touches where the
+text ends] [test: ER a style that no semicolon ends keeps a no-break space and
+the U+2028 that a directive touches] [test: ER a classDef that no semicolon ends
+keeps a no-break space and the U+2028 that a directive touches] [test: ER a
+style that no semicolon ends keeps the whitespace inside its styles and prints a
+run between its parts as one space before two U+2028 or U+2029 and a comment]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a
-comment with a semicolon follows on its line, with a color] [test: ER a style
-that no semicolon ends keeps the two characters of a style that holds a
-semicolon before a comment with a semicolon] [test: ER a classDef that no
+comment touches] [test: ER a style that no semicolon ends keeps the whitespace
+between two U+2028 or U+2029 and a comment] [test: ER a style that no semicolon
+ends keeps two U+2028 or U+2029 before a directive that a comment line follows]
+[test: ER a classDef that no semicolon ends keeps two U+2028 or U+2029 and a
+no-break space before a comment] [test: ER a style of an entity with attributes
+keeps U+2029 before a comment and a comment line] [test: ER a style that no
+semicolon ends keeps the two characters that a directive touches where a
+statement follows] [test: ER a style that no semicolon ends keeps the two
+characters that a directive touches where a directive line and then a comment
+line follow] [test: ER a style that no semicolon ends keeps the two characters
+that a directive touches where a directive line and then a statement follow]
+[test: ER a classDef that no semicolon ends keeps the U+2029 that a directive
+touches] [test: ER a style that no semicolon ends keeps two U+2028 or U+2029
+that a comment with a semicolon follows on its line] [test: ER a style that no
 semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon
-follows on its line] [test: ER a style that no semicolon ends is printed with
-its color in lower case once the U+2028 is dropped] [test: ER a style that no
-semicolon ends keeps the runs between its parts as written where a comment
-follows the U+2028 on its line and a statement follows] [test: ER a style that
-no semicolon ends keeps the runs between its parts as written where a comment
-line stands between the directive after the U+2028 and a statement] [test: ER a
-style that no semicolon ends prints the runs between its parts as one space
-where a directive follows the U+2028 on its line and a statement follows]
+follows on its line before a comment line] [test: ER a style that no semicolon
+ends keeps the U+2028 that a comment with a semicolon follows on its line]
+[test: ER a style that no semicolon ends keeps the two characters before a
+comment with a semicolon on their line that a statement follows] [test: ER a
+style that no semicolon ends keeps two U+2028 or U+2029 that a directive and a
+comment with a semicolon follow on their line] [test: ER a style that no
+semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon
+follows on its line, with a color] [test: ER a style that no semicolon ends
+keeps the two characters of a style that holds a semicolon before a comment with
+a semicolon] [test: ER a classDef that no semicolon ends keeps two U+2028 or
+U+2029 that a comment with a semicolon follows on its line] [test: ER a style
+that no semicolon ends is printed with its color in lower case once the U+2028
+is dropped] [test: ER a style that no semicolon ends keeps the runs between its
+parts as written where a comment follows the U+2028 on its line and a statement
+follows] [test: ER a style that no semicolon ends keeps the runs between its
+parts as written where a comment line stands between the directive after the
+U+2028 and a statement] [test: ER a style that no semicolon ends prints the runs
+between its parts as one space where a directive follows the U+2028 on its line
+and a statement follows]
 
 mermaid.js keeps a U+2028 or U+2029 that directly follows the last style in the
 text of that style. The printer drops it only where nothing but whitespace
@@ -3599,7 +3672,7 @@ by that character at the end of the style. This is a difference of the kind of
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style):
 the tests compare the styles of an ER diagram without those characters at their
 end. Where a comment or a directive follows the character on its line, the
-printer keeps it.
+printer keeps it, except in the case of comments above.
 
 ### Multi-line statements
 

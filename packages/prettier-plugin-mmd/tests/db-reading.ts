@@ -292,9 +292,31 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
       else if (text[position - 1].trim() === "") position--
       else break
     }
-    if (ends.has(position)) offsets.add(token.range[0])
+    if (ends.has(position) || closesBlock(token.range[0]))
+      offsets.add(token.range[0])
   }
   return offsets
+
+  /**
+   * Whether the `;` at `offset` follows the `}` or the `end` that closes a
+   * block and is the only `;` token of its line (docs/state.md, Composite
+   * states; docs/er.md, Statements one per line).
+   */
+  function closesBlock(offset: number): boolean {
+    const line = text.lastIndexOf("\n", offset) + 1
+    const found = text.indexOf("\n", offset)
+    const lineEnd = found === -1 ? text.length : found
+    const onLine = root.tokens.filter(
+      (token) => line <= token.range[0] && token.range[0] < lineEnd,
+    )
+    if (onLine.filter((token) => token.value.includes(";")).length !== 1)
+      return false
+    const closer = onLine.findLast((token) => token.range[1] <= offset)
+    return (
+      closer !== undefined &&
+      (closer.value === "}" || closer.value.toLowerCase() === "end")
+    )
+  }
 }
 
 /**
