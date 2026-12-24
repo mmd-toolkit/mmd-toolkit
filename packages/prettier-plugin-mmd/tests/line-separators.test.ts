@@ -49706,3 +49706,30 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
     },
   )
 })
+
+describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {
+  it.each([
+    [
+      "U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2029 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2029int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2029int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "a space and U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%% \u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%% \u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2028 and a tab after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028\tint a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028\tint a } subgraph S accDescr {}\n  end\n",
+    ],
+  ])("puts one space after the `{`: %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
