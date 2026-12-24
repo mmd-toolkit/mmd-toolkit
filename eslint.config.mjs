@@ -52,8 +52,8 @@ export default [
       // Candidate reports to mermaid.js, kept apart from the documents of the
       // packages and not linted.
       "tmp/report-candidate/",
-      // The list of forms printed without a reason: two documents of tables,
-      // megabytes long, with no code block. This run reads a Markdown file only
+      // The list of forms that the formatter does not print yet as its rules
+      // give them: two documents of tables, megabytes long, with no code block. This run reads a Markdown file only
       // for its code blocks, so it has nothing to check in them, and finding
       // that out takes more memory than the run has left. `lint:md` and
       // `format:check` read them.

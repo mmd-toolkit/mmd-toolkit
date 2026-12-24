@@ -6,8 +6,8 @@ description: >-
   README. It covers the form of each document, what makes a reason for a printed
   form, what a sentence of those documents states, how a sentence is backed by
   runs and fixtures, what a review of such a change checks, and the list of
-  forms printed without a reason. Use when a document of the formatter is
-  written, changed, or reviewed, together with the prettier-plugin skill.
+  forms to fix by the rule. Use when a document of the formatter is written,
+  changed, or reviewed, together with the prettier-plugin skill.
 ---
 
 # Writing the documents of the formatter (prettier-plugin-docs)
@@ -180,8 +180,7 @@ The wrong forms of this section are listed in
   [section 2 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
   counts. Each precedent is opened and run, and the sentence cites it only for
   what its section prints. Wrong: a precedent that is itself a row of the list
-  of forms printed without a reason (`state f1 <<fork>>` for the space before a
-  class annotation).
+  of section 6 (`state f1 <<fork>>` for the space before a class annotation).
 - Where the formatter would print another form, the form that a reason compares
   with is exactly that form, as the rules and the sections of the compatibility
   document print it from the kept form, and a run shows that a version that
@@ -235,13 +234,12 @@ The wrong forms of this section are listed in
     until it is decided".
   - A form that a rule gives and the formatter does not print is written as the
     form that is printed, with no reason. The form that the rule gives is held
-    by a row of the section To fix by the rule of the list (section 6). A change
-    that takes a sentence stating it out of a rules document checks that the row
-    is there, and adds the row in the same change where it is not. A change that
-    makes the formatter print it writes it, with the rule as its reason, into
-    the rules document, and takes its row out of the list. Wrong: "is printed as
-    written, though rule 1 gives the form without the spaces at the end of the
-    line".
+    by a row of the list (section 6). A change that takes a sentence stating it
+    out of a rules document checks that the row is there, and adds the row in
+    the same change where it is not. A change that makes the formatter print it
+    writes it, with the rule as its reason, into the rules document, and takes
+    its row out of the list. Wrong: "is printed as written, though rule 1 gives
+    the form without the spaces at the end of the line".
 - A sentence names no arrangement of the work: no list outside the repository,
   no row or section names of that list, no pull request numbers, no "propose to
   the user". Wrong: "the list of undecided forms (D35)".
@@ -538,23 +536,27 @@ wrong forms of this section are listed in
   is compared with its records and its fixtures; a member whose record says
   otherwise, or that has no record or no fixture, is a finding.
 
-## 6. The list of forms printed without a reason
+## 6. The list of forms to fix by the rule
 
 The list `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md` and
-its Japanese pair hold the printed forms that have no reason, and its opening
-paragraphs say what a row holds. A change that writes a reason for a form takes
-its rows out of the list in the same change; a change that finds that a rule
-gives a form takes its rows out of the section that they stand in and puts the
-form in the section To fix by the rule; a change that rewrites a sentence that a
-row of the list quotes changes the quote of that row in the same change. The
-wrong forms of this section are listed in
-[references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-printed-without-a-reason).
+its Japanese pair hold the printed forms that have no reason and for which a
+rule gives another form, and its opening paragraphs say what a row holds. A
+change that makes the formatter print the form that the rule gives, or that
+writes a reason for the printed form, takes the rows of the form out of the list
+in the same change; a change that finds such a form and does not make the
+formatter print what the rule gives adds a row; a change that rewrites a
+sentence that a row of the list quotes changes the quote of that row in the same
+change. A form that has no reason and that no rule gives is not put in the list:
+it is decided as
+[section 4 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. The wrong forms of this section are listed in
+[references/wrong-forms.md, section 5](references/wrong-forms.md#5-the-list-of-forms-to-fix-by-the-rule).
 
 - A row is taken out as it stands in the list, quote and input alike. A row is
-  taken out whole only where every input that it holds has a reason or is moved;
-  otherwise it stays, and the inputs that have a reason are taken out of it.
-  Wrong: a removal that left out five of the twelve inputs of a row, so that the
-  row no longer matched and stayed in the list.
+  taken out whole only where every input that it holds has a reason or is
+  printed as the rule gives it; otherwise it stays, and the other inputs are
+  taken out of it. Wrong: a removal that left out five of the twelve inputs of a
+  row, so that the row no longer matched and stayed in the list.
 - The input cell of a row is never trimmed: its whitespace at either end, and
   its final line break, are part of the form. Wrong: `A->>B:`, a tab, a space,
   and a line feed written as `A->>B:`.
@@ -570,11 +572,12 @@ wrong forms of this section are listed in
   `requirement.ja.md#directives`, which the document check rejects since the
   Japanese heading is `ディレクティブ`.
 - The English and the Japanese rows are compared pair by pair: the same diagram
-  cell, the same input, the same kind of quote, in the same section.
+  cell, the same input, the same kind of quote.
+- A row is added only after both forms were drawn and every version that counts
+  draws them the same.
 - Before a row is added, the whole list is searched for its input and for rows
-  that quote the same sentence, in every section, To fix by the rule and Reasons
-  still to be written included. Wrong: a row added to one question that another
-  question already held with the same quote and input.
+  that quote the same sentence. Wrong: a second row with the quote and the input
+  of another.
 - A row counts as covered by another row only where that row holds the same form
   (the same quoted sentence, or a sentence that states the same choice), not
   where it holds the same input.
@@ -582,8 +585,6 @@ wrong forms of this section are listed in
   added, and the place where it already stands is named.
 - A row whose reason rests on rule 2 is taken out only where section 2 of the
   printed-form document counts every precedent of that reason.
-- A row whose two forms draw the same in every version that counts moves to To
-  fix by the rule; it is moved only after both forms were drawn.
-- A region of forms that no rule gives is entered as rows that name its
-  boundaries, with the observed forms as inputs, and not as one sentence of a
-  rules document per observed form.
+- A region of forms is entered as rows that name its boundaries, with the
+  observed forms as inputs, and not as one sentence of a rules document per
+  observed form.

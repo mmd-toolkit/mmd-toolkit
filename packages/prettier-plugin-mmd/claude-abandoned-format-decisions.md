@@ -1,56 +1,18 @@
 # Format decisions Claude abandoned, to be fixed
 
 The formatter's rules were decided by Claude, the AI agent that wrote the
-formatter. For the forms of the section
-[Forms without a reason](#forms-without-a-reason), Claude gave the decision up:
-it printed them in a form for which no reason is recorded and that the user did
-not decide. Most of them are printed as written, and no reason for keeping them
-is recorded: no run has shown that the other form changes the drawing, or is
-rejected, in a version of mermaid.js that counts, and the user has not decided
-them. A sentence of the rules documents states the form of nearly all of them,
-so the form is decided; what is missing is the reason for it. A version that
-rejects both forms, or only the written form, counts as showing no difference:
-it gives no reason to keep the written form.
+formatter. It printed each form of this list in a way for which it recorded no
+reason, although rule 1, 2, or 3 of
+[How the printed form is decided](./docs/printed-form.md), or a form decided
+under its rule 4, gives another form. The formatter does not print the form that
+the rule gives yet.
 
-The section [To fix by the rule](#to-fix-by-the-rule) lists forms that a rule of
-[How the printed form is decided](./docs/printed-form.md) already gives but the
-formatter does not print yet.
-
-A form is added to the sections
-[Forms without a reason](#forms-without-a-reason) and
-[To fix by the rule](#to-fix-by-the-rule) only after the reason for it has been
-searched for, in the rules documents and in the records of the conversations in
-which it was decided, and none was found.
-
-The section [Forms whose reason is still being searched for, or that have not
-been run][pending] holds the forms found so far for which that search, or the
-run of the other form, has not been done yet, so that none of them is lost. They
-are not yet known to be forms that Claude gave up. Once that is done, a form
-moves to the section where it belongs, or leaves the list.
-
-The last group of that section holds forms whose reason is already written in
-the rules of the diagram type but points to neither a row of [Forms kept for
-versions of mermaid.js that count][versions] nor a record of [Records of
-drawings by the versions that count][records]. A form leaves the list when its
-sentence points to the row or the record that backs it. It moves to the section
-[To fix by the rule](#to-fix-by-the-rule) when a run in the versions that count
-shows that the form that a rule of
-[How the printed form is decided](./docs/printed-form.md) gives draws the same,
-and to the section [Forms without a reason](#forms-without-a-reason) when no
-rule gives a form and the other forms draw the same.
-
-Each form is decided in this way. The other form is run in the versions that
-count. Where it changes the drawing or is rejected, the reason goes into the
-rules of the diagram type. It names no version, and points to a row of [Forms
-kept for versions of mermaid.js that count][versions] where a rule gives another
-form and a version that counts needs the written one, and to a record of
-[Records of drawings by the versions that count][records] where no rule gives
-another form. Where it draws the same and a rule gives another form, the form
-goes to the section [To fix by the rule](#to-fix-by-the-rule). Where it draws
-the same and no rule gives a form, the form that reads best is decided as
-AGENTS.md (item 4) says and written into the rules with a reason that anyone
-would accept. A difference of the Db alone gives no reason. A form leaves this
-list when it is decided, and this file is deleted when the list is empty.
+A row leaves the list when the formatter prints the form that the rule gives.
+Before the printer is changed, both forms are run in the versions of mermaid.js
+that count. Where the other form changes the drawing or is rejected, the printed
+form has a reason: the reason is written into the rules of the diagram type, and
+the row leaves the list too. A difference of the Db alone gives no reason. This
+file is deleted when the list is empty.
 
 Each link of the Rules document cell leads to the heading of a rule, and the
 quoted words after it are taken from the sentence of the row under that heading,
@@ -60,24 +22,10 @@ numbers, which change with every edit of a document. A form that the code of the
 printers shows and no sentence of a rules document states has "(no sentence)" in
 place of the quote. A row whose cell holds several links stands for the
 sentences under all those headings: they have the same written form and the same
-form to compare it with, so one run gives the same result for each. When the row
-is decided, each of those sentences is corrected.
-
-The forms were found by reading every sentence of the rules documents and every
-function of the printers.
-
-## Forms without a reason
-
-0 forms are printed without a reason.
-
-| Diagram | Rules document | Written form |
-| ------- | -------------- | ------------ |
+form to compare it with, so one run gives the same result for each. The change
+that takes the row out corrects each of those sentences.
 
 ## To fix by the rule
-
-A form is added here after its reason has been searched for and none is found,
-when rule 1, 2, or 3, or a form decided under rule 4, already gives the form to
-print.
 
 1305 forms in agentflow, architecture, block, c4, class, cynefin, er, error,
 eventmodeling, flowchart, gantt, gitgraph, info, ishikawa, journey, kanban,
@@ -1391,54 +1339,3 @@ state, swimlane, timeline, treemap, treeview, usecase, venn, wardley, xychart.
 | xychart                                                                                                                                                                                                                                                                                           | [Directives (xychart.md)](./docs/xychart.md#directives) "When formatting splits units that were on the same line, a directive in their gap" "Keep its right-side contact or separation; break its left contact."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `xychart %%{init: {}}%% title T\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | xychart                                                                                                                                                                                                                                                                                           | [Statements one per line (xychart.md)](./docs/xychart.md#statements-one-per-line) "When such a line is the"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `xychart title \"style:#c;d\" line [1];\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | xychart                                                                                                                                                                                                                                                                                           | [Keyword case (xychart.md)](./docs/xychart.md#keyword-case) "accTitle and accDescr are printed in the case written, which the examples do not use."                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `xychart\nACCTITLE: T\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-
-## Reasons still to be written
-
-The forms of this section have a reason that Claude did not write into the rules
-of the diagram type: a form kept as written whose other form, when it is run,
-changes the drawing or is rejected; a form that the formatter prints changed,
-which Claude chose in a conversation for a reason, a reason that it reads better
-standing as
-[Where none of these rules gives a form](./docs/printed-form.md#4-where-none-of-these-rules-gives-a-form)
-says; and a form that was decided in a conversation where no rule gives one,
-which also goes into
-[Forms decided under rule 4](./docs/printed-form.md#forms-decided-under-rule-4).
-Each reason is written into the rules of the diagram type, with its fixture, and
-the form leaves this list. A form is added here after a search finds its
-unwritten reason.
-
-0 forms have a reason that no rules document states yet.
-
-| Diagram | Rules document | Written form |
-| ------- | -------------- | ------------ |
-
-## Forms whose reason is still being searched for, or that have not been run
-
-### Comparison input was not built
-
-0 forms lack comparison input.
-
-| Diagram | Rules document | Written form |
-| ------- | -------------- | ------------ |
-
-### A reason points to neither a table row nor a record
-
-0 forms have a reason in the rules of the diagram type that points to neither a
-row of [Forms kept for versions of mermaid.js that count][versions] nor a record
-of [Records of drawings by the versions that count][records]. A form leaves this
-section when the pull request of its diagram type makes the sentence point to
-the row or the record. It moves to the section
-[To fix by the rule](#to-fix-by-the-rule) when a run in the versions that count
-shows that the form that a rule gives draws the same, and to the section
-[Forms without a reason](#forms-without-a-reason) when no rule gives a form and
-the other forms draw the same.
-
-| Diagram | Rules document | Written form |
-| ------- | -------------- | ------------ |
-
-[versions]:
-  ./docs/compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count
-[records]:
-  ./docs/compatibility.md#records-of-drawings-by-the-versions-that-count
-[pending]:
-  #forms-whose-reason-is-still-being-searched-for-or-that-have-not-been-run
