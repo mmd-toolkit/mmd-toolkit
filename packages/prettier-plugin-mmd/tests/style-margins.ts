@@ -136,6 +136,13 @@ interface StyleReading {
    * Whitespace at the end of a style).
    */
   readonly dropsEveryWhitespaceAtEnd: boolean
+  /**
+   * The style is one of a `style` statement of a state diagram, where
+   * mermaid.js takes U+2028 and U+2029 beside the key colon away with the
+   * spaces there, and the printer leaves them out (docs/compatibility.md,
+   * Styles that are drawn the same).
+   */
+  readonly dropsColonSeparators: boolean
 }
 
 /**
@@ -156,6 +163,7 @@ function withoutStyleMargins(
     joinsFormFeeds,
     dropsParenthesisPadding,
     dropsEveryWhitespaceAtEnd,
+    dropsColonSeparators,
   }: StyleReading,
 ): string {
   const collapsed = collapsesWordGaps
@@ -173,7 +181,9 @@ function withoutStyleMargins(
   const colon = indexOfKeyColon(trimmed)
   if (colon < 0) return `${trimmed}${tail}`
   const beforeColon = trimmed.slice(0, colon)
-  const nameText = trimCssWhitespaceEnd(beforeColon)
+  const nameText = trimCssWhitespaceEnd(
+    dropsColonSeparators ? withoutSeparatorsAtEnd(beforeColon) : beforeColon,
+  )
   // CSS reads the space that a backslash escapes, and the whitespace after the
   // digits of an escape, as part of the name.
   const name =
@@ -191,7 +201,10 @@ function withoutStyleMargins(
     ((readsLinkStyle && trimmed.startsWith("stroke:")) ||
       (splitsLabelStyles &&
         (trimmed.startsWith("color:") || trimmed.startsWith("text-align:"))))
-  const value = trimCssWhitespaceStart(trimmed.slice(colon + 1))
+  const afterColon = trimmed.slice(colon + 1)
+  const value = trimCssWhitespaceStart(
+    dropsColonSeparators ? withoutSeparatorsAtStart(afterColon) : afterColon,
+  )
   // mermaid.js reads the first `stroke:` of the styles of a link, wherever it
   // stands in a style, and the whitespace after it is its value.
   const blank =
@@ -217,6 +230,29 @@ function isCssWhitespace(character: string | undefined): boolean {
     character === "\n" ||
     character === "\r" ||
     character === "\f"
+  )
+}
+
+/** The text without the CSS whitespace, U+2028, and U+2029 at its start. */
+function withoutSeparatorsAtStart(text: string): string {
+  let start = 0
+  while (isColonGapCharacter(text[start])) start++
+  return text.slice(start)
+}
+
+/** The text without the CSS whitespace, U+2028, and U+2029 at its end. */
+function withoutSeparatorsAtEnd(text: string): string {
+  let end = text.length
+  while (end > 0 && isColonGapCharacter(text[end - 1])) end--
+  return text.slice(0, end)
+}
+
+/** Whether a character is CSS whitespace, U+2028, or U+2029. */
+function isColonGapCharacter(character: string | undefined): boolean {
+  return (
+    isCssWhitespace(character) ||
+    character === "\u2028" ||
+    character === "\u2029"
   )
 }
 
@@ -508,6 +544,8 @@ export function styleDbForFormattingComparison(
           diagramType !== "stateDiagram" ||
           path.at(-2) === "classDefs" ||
           holdsSecondColon(writtenList ?? []),
+        dropsColonSeparators:
+          diagramType === "stateDiagram" && path.at(-2) !== "classDefs",
         dropsEveryWhitespaceAtEnd:
           diagramType === "agentflow" &&
           key === "styles" &&
