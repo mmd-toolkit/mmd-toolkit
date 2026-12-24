@@ -649,7 +649,11 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 [fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
 空の項目は、そのコンマを除くと SVG が変わるので残します。
-`,` は残り、空の項目は何も印字しないので、`a :,1d` は `a : , 1d` になり、
+`,` は残り、空の項目は何も印字せず、
+その前後のコロンや `,` の間には空白 1 つを置きます。
+Prettier は JavaScript の配列 `[a,,b]` を `[a, , b]`
+と印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`a :,1d` は `a : , 1d` に、`a : a1,,1d` は `a : a1, , 1d` になり、
 `a : 1d,` は `,` を保ちます。
 
 [fixture: task-data/empty-items]
