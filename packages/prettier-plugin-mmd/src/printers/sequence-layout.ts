@@ -33,7 +33,10 @@ import {
   printedEndOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import { trimTextAfterKeyword } from "./statement-rules.ts"
+import {
+  spaceDirectivesEndingText,
+  trimTextAfterKeyword,
+} from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
@@ -336,6 +339,8 @@ function layoutTitle(
       undefined,
       "start",
     )
+    if (isAtLineEnd(source, end))
+      spaceDirectivesEndingText(source, atoms, text.start, end)
   }
   return {
     atoms,

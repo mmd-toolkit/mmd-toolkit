@@ -5,6 +5,7 @@ import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRangeStartingAt,
   findFirstIndex,
   findTriviaAt,
   findTokenEndingBefore,
@@ -198,6 +199,7 @@ export function findLinesWithOwnSemicolons(
     [0, source.text.length],
     (offset) =>
       isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
       isDroppedSemicolon(source, offset, ignored),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
@@ -544,6 +546,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
     const line = lineStartOf(source, offset)
+    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -555,6 +558,33 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/**
+ * Whether the `;` at `offset`, one that the line rule ignores, ends a `style`
+ * or `classDef` statement right before a U+2028 or U+2029 and is left out of
+ * its line: mermaid.js removes it before it reads the line, and takes no other
+ * `;` in its place (docs/compatibility.md, A line that a `;` ends). Before a
+ * comment line the `;` stays: mermaid.js removes such a line with the
+ * character before it, so the line is read as written with its `;`.
+ */
+export function isDroppedBeforeSeparator(
+  source: Source,
+  offset: number,
+): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
+  let after = offset + 1
+  while (isSpaceOrTab(source.text[after])) after++
+  return (
+    isLineSeparator(source.text[after]) &&
+    !source.root.comments.some(
+      (comment) =>
+        comment.range[0] > after &&
+        source.text.slice(after, comment.range[0]).trim() === "",
+    ) &&
+    endsStyleStatement(source, offset) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /** The `title` and accessibility statements of each source. */
@@ -1324,7 +1354,8 @@ export function findSeparatorRunStart(
 
 /**
  * Whether the printer drops the `;` at `offset`: one that the line rule
- * ignores at the end of its line, which is dropped as a `;` that separates
+ * ignores at the end of its line, or right before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
  * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). Not one
  * right after a comment: with whitespace after it, the `;` lies inside the
@@ -1349,6 +1380,7 @@ export function isDroppedSemicolon(
   if (
     !(
       isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
@@ -1529,11 +1561,15 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
   /**
    * Adds the `;` unit that ends a statement, when the statement has a style
    * and no directive stands right before the `;`, with at most whitespace
-   * between: it is printed with the style as written, with the `;`.
+   * between: it is printed with the style as written, with the `;`. With
+   * `dropsAfterDirectives`, it is added also after directives that touch the
+   * style and each other (docs/er.md, Semicolons at the end of a style
+   * statement).
    */
   function addUnitTerminator(
     statement: Node,
     style: Node | null | undefined,
+    dropsAfterDirectives = false,
   ): void {
     const last = findTokenEndingBefore(source, statement.range[1])
     if (
@@ -1546,7 +1582,11 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
     let before = last.range[0]
     while (before > style.range[0] && isWhitespace(source.text[before - 1]))
       before--
-    if (findDirectiveEndingAt(source, before) === undefined)
+    if (
+      findDirectiveEndingAt(source, before) === undefined ||
+      (dropsAfterDirectives &&
+        directivesTouch(source, style.range[1], last.range[0]))
+    )
       terminators.add(last.range[0])
   }
 
@@ -1568,7 +1608,7 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
       node.type === "ErClassDefStatement" ||
       node.type === "ErStyleStatement"
     ) {
-      addUnitTerminator(node, node.styles.at(-1))
+      addUnitTerminator(node, node.styles.at(-1), true)
     } else if (
       // The `;` that ends a `style` of a state diagram stays: 10.9.8 reads it
       // as a state of its own (docs/compatibility.md, Forms kept for versions
@@ -1591,6 +1631,21 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
   const found = { ends, terminators }
   styleSemicolonsBySource.set(source, found)
   return found
+}
+
+/**
+ * Whether only directives that touch the text before `from` and each other,
+ * and whitespace after them, stand in `[from, to)`.
+ */
+function directivesTouch(source: Source, from: number, to: number): boolean {
+  if (isWhitespace(source.text[from - 1])) return false
+  let position = from
+  let directive = findDirectiveRangeStartingAt(source, position)
+  while (directive !== undefined) {
+    position = directive[1]
+    directive = findDirectiveRangeStartingAt(source, position)
+  }
+  return position > from && source.text.slice(position, to).trim() === ""
 }
 
 /**

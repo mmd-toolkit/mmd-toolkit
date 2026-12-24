@@ -28,20 +28,22 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 （[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)を参照）。
 コロンと語の間に閉じたディレクティブ（隠れた形を含む）があっても、
 コロンを除きます。
-`radar-beta%%{wrap}%%:axis North` は、`radar-beta%%{wrap}%%` と、
+そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
+`radar-beta%%{wrap}%%:axis North` は、`radar-beta %%{wrap}%%` と、
 次の行の文として印字します。
 `;`、隠れた YAML ブロックの `---`、
 閉じていないディレクティブがコロンに接するときは、コロンを残します。
-閉じたディレクティブの前、コロンの前、またはその両側にある空白とタブは、
-印字から除きます。
+閉じたディレクティブの前、コロンの前、またはその両側に空白かタブがあっても、
+印字は同じです。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
-`radar-beta %%{x}%% :` は `radar-beta%%{x}%%` と印字し、
+`radar-beta %%{x}%% :` は `radar-beta %%{x}%%` と印字し、
 空白の代わりにタブがあっても同じです。
-`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%` と印字します。
+`radar-beta %%{x}%% %%{y}%% :` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 2 つのディレクティブの間の空白かタブも同じです。
-`radar-beta%%{x}%% %%{y}%%:` は `radar-beta%%{x}%%%%{y}%%` と印字します。
+`radar-beta%%{x}%% %%{y}%%:` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンがなければ空白は残ります。
-`radar-beta %%{x}%%` と `radar-beta%%{x}%% %%{y}%%` は変えません。
+`radar-beta %%{x}%%` は変えません。
+`radar-beta%%{x}%% %%{y}%%` は `radar-beta %%{x}%% %%{y}%%` と印字します。
 隙間は、[ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じく印字します。
 mermaid.js はディレクティブを読む前に取り除くので、
 隙間はディレクティブがないときの通常の規則どおりに印字し、
@@ -49,7 +51,6 @@ mermaid.js はディレクティブを読む前に取り除くので、
 見出しの後のコロンの種類については、
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 を参照してください。
-見出しの語、ディレクティブ、コロンの間には何も印字しません。
 2 つのディレクティブは、コロンがあれば互いに接し、コロンがなければ、
 空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
@@ -63,6 +64,20 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン) を参照）。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
+
+コロンの前の 2 つのディレクティブの間の空白と、コロンの直前の空白を除けば、
+行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
+`radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c` と印字します。
+ディレクティブは行の終わりではないので、前に空白を置きません。
+`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
+コロンの両側に空白かタブがあれば、空白 1 つが残ります。
+`radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
+
+[fixture: radar/header/colon-between-touching-directives-dropped]
+[fixture: radar/header/colon-before-comment-dropped]
+[fixture: radar/header/colon-spaced-both-sides-before-comment]
+[fixture: radar/header/colon-spaced-both-sides-before-directive]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
@@ -1849,15 +1864,14 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 `accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
 後ろに空白を 1 つ置きます。
 そこで変えるのはテキストまでの隙間だけです。
-title と `accDescr:` の行は、行末の空白とタブを除きます。
+title とアクセシビリティの行は、行末の空白とタブを除きます。
 mermaid.js の描画は同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を置きません。
 `title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` と印字します。
-`accTitle:` の行は残します。
-`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T` と印字します。
 
 [fixture: title/title-directives-apart-then-text-space-added]
-[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+[fixture: accessibility-lines/acctitle-directive-before-text-end-blanks-dropped]
 
 入力（エスケープ表記）: `"radar-beta\ntitle\t  Topic  words\t \n"`
 
@@ -3104,9 +3118,9 @@ radar-beta
 
 ```mmd
 radar-beta
-  axis North%%{!open}%%
+  axis North %%{!open}%%
 [%%{!value}%%
-"N"%%{!close}%%
+"N" %%{!close}%%
 ]
 ```
 
@@ -3174,7 +3188,7 @@ axis・curve・options は EOL が不要なので、
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A%%{}%%
+radar-beta%%{}%% axis A %%{}%%
 
   curve c{1}
 ```
@@ -3517,7 +3531,7 @@ Prettier はファイルを 1 つの改行で終え、その前に空行を置�
 
 ```mmd
 radar-beta
-  accDescr { Detail }%%{!suffix}%%
+  accDescr { Detail } %%{!suffix}%%
 ```
 
 ### Specified readings

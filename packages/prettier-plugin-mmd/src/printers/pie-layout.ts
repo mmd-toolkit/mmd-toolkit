@@ -63,6 +63,7 @@ export function layoutPieHeader(
   const rules = new Map<number, GapRule>()
   if (diagram.showData) rules.set(atoms.at(-1)!.start, "space")
   return protectHiddenGaps(
+    source,
     {
       atoms,
       rules,
@@ -142,6 +143,7 @@ export function layoutPieStatement(
           (value): value is PieIgnoredText => value.type === "PieIgnoredText",
         )
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),

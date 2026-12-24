@@ -981,6 +981,17 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 固定している mermaid.js の版を上げるときは、
 各場合の両方のテキストを描き直してから、例外を残します。
 
+data ブロックの閉じる `}` に接するディレクティブは、
+値の `}` の後ろに改行を残します。
+ディレクティブの前に空白を 1 つ置くと、値にその改行は残りません。
+この空白を置く規則は、次の節にあります。
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+レンダラーは本文を `}` より先まで読まず、
+対象にするどの版も両方の形を同じに描きます。
+この違いも、同じ関数が戻します。
+
+[fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
+
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 
 入力（エスケープ表記）:
@@ -1130,6 +1141,15 @@ title の本文と末尾テキストは、下で述べる空白とタブを除�
 次の物理行から値を取りません。
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
+
+ディレクティブを持つ `title` の行の行末の空白とタブは落とします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に空白を置かず、
+eventmodeling は title を描かないからです。
+後ろに空白が 2 つある `eventmodeling title T %%{init: {}}%%` は、
+その空白なしで印字します。
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped]
+[fixture: eventmodeling/title/title-directive-after-text-end-blanks-dropped]
 
 空白を 1 つ足す所が 1 つあります。
 `title` のテキストか、

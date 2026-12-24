@@ -12,6 +12,7 @@ import {
   collectAtoms,
   collectValueNodes,
   expectToken,
+  headerColonRules,
   keptAsWritten,
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
@@ -57,9 +58,10 @@ export function layoutRadarHeader(
     [],
   )
   return protectHiddenGaps(
+    source,
     {
       atoms,
-      rules: new Map(colon?.value === ":" ? [[colon.range[0], "none"]] : []),
+      rules: headerColonRules(colon),
       outdented: new Set(),
       lineBreaks: "kept",
     },
@@ -181,6 +183,7 @@ export function layoutRadarStatement(
       )
   }
   return protectHiddenGaps(
+    source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
