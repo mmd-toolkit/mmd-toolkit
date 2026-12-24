@@ -48816,6 +48816,11 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
     ],
     [
+      "mindmap: a node text long enough to wrap, U+2028, a comment, and an indented line",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
       "pie title: a U+2028 before a directive containing LF and a touching comment",
       "pie\ntitle \u2028 %%{init: {\na: 1}}%%%% c\n",
       "pie\n  title\n  %%{init: {\na: 1}}%%%% c\n",
