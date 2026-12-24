@@ -24,22 +24,22 @@ together with the whitespace before it: mermaid.js reads `radar-beta:` and
 `radar-beta` as the same header, and the examples in its documentation write the
 header without the colon 3 times against none (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). The
-colon stays where a hidden form or a global directive lies between it and the
-word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
-not closed touches it. For `radar-beta%%{wrap}%%:axis North`, the formatter
-prints the statement on the next line and keeps the colon. Spaces or tabs before
-a closed directive that stands before the colon, before the colon, or on both
-sides are printed away: `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and
-`radar-beta %%{x}%% :` are printed `radar-beta%%{x}%%:`, as are the same headers
-with a tab, and `radar-beta %%{x}%% %%{y}%% :` is printed
-`radar-beta%%{x}%%%%{y}%%:`. A space or a tab between two directives goes the
-same way: `radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%:`.
-With no colon the spaces stay: `radar-beta %%{x}%%` and
-`radar-beta%%{x}%% %%{y}%%` are not changed. The gaps are printed as under
-[Directives](./flowchart.md#directives): mermaid.js removes a directive before
-it reads the text, so a gap is printed as its ordinary rule prints it without
-the directive, and the directive stands after the space of that rule. For the
-kind of the colon after a header, see
+colon is removed too where a closed directive, a hidden form among them, lies
+between it and the word: for `radar-beta%%{wrap}%%:axis North`, the formatter
+prints `radar-beta%%{wrap}%%` and the statement on the next line. The colon
+stays where a `;`, the `---` of a hidden YAML block, or a directive that is not
+closed touches it. Spaces or tabs before a closed directive that stands before
+the colon, before the colon, or on both sides are printed away:
+`radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
+printed `radar-beta%%{x}%%`, as are the same headers with a tab, and
+`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%`. A space or
+a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:` is
+printed `radar-beta%%{x}%%%%{y}%%`. With no colon the spaces stay:
+`radar-beta %%{x}%%` and `radar-beta%%{x}%% %%{y}%%` are not changed. The gaps
+are printed as under [Directives](./flowchart.md#directives): mermaid.js removes
+a directive before it reads the text, so a gap is printed as its ordinary rule
+prints it without the directive, and the directive stands after the space of
+that rule. For the kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Nothing is
 printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates

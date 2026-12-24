@@ -436,25 +436,23 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
-  // The colon of a header follows it. In a gitGraph, directives and a hidden
-  // YAML block, which are tokens, can stand between them. The colon stays after
+  // The colon of a header follows it, with closed directives between them, and
+  // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
   // statement follows on the next line, and accepts it with the colon
   // (docs/compatibility.md, The colon after a header; Forms kept for versions
   // of mermaid.js that count). A hidden YAML block between them does not keep
   // it: the versions that count read the header the same with the colon and
   // without it, or reject both.
-  const afterHeader =
-    type === "gitGraph"
-      ? tokens.findIndex(
-          (token, index) =>
-            index > headerIndex &&
-            token.type !== "Directive" &&
-            token.type !== "RawText",
-        )
-      : headerIndex + 1
+  const afterHeader = tokens.findIndex(
+    (token, index) =>
+      index > headerIndex &&
+      token.type !== "Directive" &&
+      (type !== "gitGraph" || token.type !== "RawText"),
+  )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
+    type === "gitGraph" &&
     between.some((token) => token.type === "Directive") &&
     !between.some((token) => token.type === "RawText")
       ? -1

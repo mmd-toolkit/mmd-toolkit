@@ -14448,24 +14448,24 @@ A cynefin or a radar diagram reads `cynefin-beta:` and `radar-beta:` as the
 header without the colon. The examples write the header without the colon 3
 times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
-The colon stays where a `;` or the `---` of a hidden YAML block touches it,
+The colon stays where a `;` or the `---` of a hidden YAML block touches it, and
 where a directive that is not closed touches it and a line with a statement or a
-comment follows, and where a directive that is closed stands between the keyword
-and the colon: `cynefin-beta%%{x}%%:` and `radar-beta%%{x}%%:` are not changed.
-Where nothing but blank lines follows a directive that is not closed, or the
-text ends, the colon is removed: `radar-beta:%%{x y` is printed
-`radar-beta%%{x y`. A bare `radar-beta` header must end before `%%`,
-specification whitespace, or the end of the text. Removing the colon before a
-touching hidden YAML block would put `---` against that bare header, which every
-version that counts rejects (see
+comment follows. A directive that is closed between the keyword and the colon
+does not keep it: `cynefin-beta%%{x}%%:` is printed `cynefin-beta%%{x}%%` and
+`radar-beta%%{x}%%:` is printed `radar-beta%%{x}%%`. Where nothing but blank
+lines follows a directive that is not closed, or the text ends, the colon is
+removed: `radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta`
+header must end before `%%`, specification whitespace, or the end of the text.
+Removing the colon before a touching hidden YAML block would put `---` against
+that bare header, which every version that counts rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
-so the colon stays. A radar header with spaces or tabs before that directive,
-before the colon, or on both sides is printed without them:
+so the colon stays. A radar header with spaces or tabs before a closed
+directive, before the colon, or on both sides is printed without them:
 `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
-printed `radar-beta%%{x}%%:`, and so are the same headers with a tab for the
-space; `radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%:`,
-and a space or a tab between two directives goes the same way
-(`radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%:`). A radar
+printed `radar-beta%%{x}%%`, and so are the same headers with a tab for the
+space; `radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta%%{x}%%%%{y}%%`, and
+a space or a tab between two directives goes the same way
+(`radar-beta%%{x}%% %%{y}%%:` is printed `radar-beta%%{x}%%%%{y}%%`). A radar
 header with no colon keeps the spaces: `radar-beta %%{x}%%` and
 `radar-beta%%{x}%% %%{y}%%` are not changed. A radar header may have spaces or
 tabs before the colon with no directive, which are removed with it
@@ -14488,9 +14488,9 @@ cynefin/header/colon-unclosed-directive-blank-lines-removed] [fixture:
 radar/header/colon-unclosed-directive-comment-kept] [fixture:
 cynefin/header/colon-unclosed-directive-comment-kept] [fixture:
 radar/header/colon-spaces-before-removed] [fixture:
-radar/header/colon-after-directive-kept] [fixture:
-cynefin/header/colon-after-directive-kept] [fixture:
-radar/header/colon-after-spaced-directive-kept] [fixture:
+radar/header/colon-after-directive-removed] [fixture:
+cynefin/header/colon-after-directive-removed] [fixture:
+radar/header/colon-after-spaced-directive-removed] [fixture:
 radar/header/colon-spaced-before-directive-dropped] [fixture:
 radar/header/colon-spaced-before-colon-dropped] [fixture:
 radar/header/colon-tabs-around-directive-dropped] [fixture:

@@ -14541,8 +14541,9 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 `;` や隠れた YAML ブロックの `---` が接するコロンは残します。
 閉じていないディレクティブが接するコロンも、
 後ろの行に文かコメントがあるときは残します。
-閉じたディレクティブがキーワードとコロンの間にあるときも残し、
-`cynefin-beta%%{x}%%:` と `radar-beta%%{x}%%:` は変えません。
+閉じたディレクティブがキーワードとコロンの間にあっても残さず、
+`cynefin-beta%%{x}%%:` は `cynefin-beta%%{x}%%` と、
+`radar-beta%%{x}%%:` は `radar-beta%%{x}%%` と印字します。
 閉じていないディレクティブの後が空行だけのとき、またはテキストが終わるときは、
 コロンを除き、`radar-beta:%%{x y` は `radar-beta%%{x y` と印字します。
 
@@ -14556,11 +14557,11 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 radar のヘッダーで、そのディレクティブの前、コロンの前、
 またはその両方に空白かタブがあるときは、それらを除いて印字します。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
-`radar-beta %%{x}%% :` は `radar-beta%%{x}%%:` と印字し、
+`radar-beta %%{x}%% :` は `radar-beta%%{x}%%` と印字し、
 空白をタブにした形も同じです。
-`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%:` と印字します。
+`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%` と印字します。
 2 つのディレクティブの間の空白かタブも同じです（`radar-beta%%{x}%% %%{y}%%:` は
-`radar-beta%%{x}%%%%{y}%%:` と印字します）。
+`radar-beta%%{x}%%%%{y}%%` と印字します）。
 コロンのない radar のヘッダーは、空白を残します。
 `radar-beta %%{x}%%` と `radar-beta%%{x}%% %%{y}%%` は変えません。
 radar のヘッダーは、
@@ -14586,9 +14587,9 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [fixture: radar/header/colon-unclosed-directive-comment-kept]
 [fixture: cynefin/header/colon-unclosed-directive-comment-kept]
 [fixture: radar/header/colon-spaces-before-removed]
-[fixture: radar/header/colon-after-directive-kept]
-[fixture: cynefin/header/colon-after-directive-kept]
-[fixture: radar/header/colon-after-spaced-directive-kept]
+[fixture: radar/header/colon-after-directive-removed]
+[fixture: cynefin/header/colon-after-directive-removed]
+[fixture: radar/header/colon-after-spaced-directive-removed]
 [fixture: radar/header/colon-spaced-before-directive-dropped]
 [fixture: radar/header/colon-spaced-before-colon-dropped]
 [fixture: radar/header/colon-tabs-around-directive-dropped]
