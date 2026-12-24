@@ -40082,10 +40082,10 @@ describe("a comment after the directives that end the title or the value of an a
  * Semicolons).
  */
 describe("the accDescr line of a railroad diagram, after a U+2029", () => {
-  it("keeps released output that the document does not state: a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, as printed", async () => {
+  it("keeps a `;` and no directive, a U+2029 and two spaces stand before the text of accDescr, as printed", async () => {
     await expectKept(
       'railroad-abnf-beta\naccDescr: \u2029  T;\nr = "a";\n',
-      'railroad-abnf-beta\n  accDescr: \u2029  T;\n  r = "a";\n',
+      'railroad-abnf-beta\n  accDescr: T;\n  r = "a";\n',
     )
   })
 })

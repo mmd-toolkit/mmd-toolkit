@@ -9998,6 +9998,14 @@ These stay as written:
   wardley/accessibility/description-with-semicolon-runs-collapsed] [fixture:
   wardley/semicolon-labels/label-with-semicolon-runs-collapsed] [fixture:
   wardley/flows/flow-label-with-semicolon-runs-collapsed] [fixture:
+  railroad/title/title-with-semicolon-runs-collapsed] [fixture:
+  railroad/accessibility-lines/description-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/abnf-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/peg-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/special-sequences/ebnf-with-semicolon-runs-collapsed] [fixture:
+  railroad/semicolons/word-line-text-runs-collapsed] [fixture:
   flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
@@ -10070,26 +10078,11 @@ These stay as written:
   agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
-- A text that holds any `;`, in these places: the `title` line and the
-  `accDescr:` line of a railroad diagram, a string of a railroad diagram in
-  EBNF, ABNF, or PEG, and a special sequence in EBNF. `title a  b;c  d` is not
-  changed there.
+- A text before a `;` that protects its source segment in a railroad diagram: in
+  `r = terminal("a  style:#b");;` the second `;`, outside the text, keeps the
+  runs.
 
-  [fixture: railroad/title/title-with-semicolon-runs-kept] [fixture:
-  railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
-  railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-
-- A text on a line that the section Semicolons of
-  [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
-  the line it is kept for: the word `style` or `classDef` keeps the runs of
-  `title a  style` in a railroad diagram, with no `;` on the line.
-
-  [fixture: railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
-  railroad/semicolons/word-line-text-runs-kept]
+  [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
@@ -14582,9 +14575,7 @@ and of the next ones is a space, a tab, a no-break space, U+3000, a vertical
 tab, a form feed, or U+FEFF; a line feed, a carriage return, U+2028, and U+2029
 are none of it. `accDescr { a   b style:#x  ; }` is printed
 `accDescr { a b style:#x; }` in a pie, gitGraph, C4, use case, architecture,
-cynefin, info, packet, radar, treemap, and treeView diagram. A railroad diagram
-keeps a line that holds both `style` and a `;` as written (see
-[Semicolons in a railroad diagram](./railroad.md#semicolons)). What stands after
+cynefin, info, packet, radar, treemap, and treeView diagram. What stands after
 that `;` is printed as it is after the text of a line: a directive is one space
 after the `;` where the source has spaces or tabs between them, and touches it
 where it has none, and each directive after the first is placed the same way
@@ -16943,13 +16934,11 @@ comment follow the `;`, the line is printed as the other titles are:
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
 `title a b style:#x %%{x}%%;`, and `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`. A railroad diagram keeps a line that
-holds both `style` and a `;` as written (see
-[Semicolons in a railroad diagram](./railroad.md#semicolons)). The whitespace at
-the end of a Gantt section name is part of the name that mermaid.js compares
-with the names of the other sections, so removing it from `section style:#x;y; `
-(a space at its end) changes the drawing in every version that counts where
-another section has the name without it, and the name stays as written (see
+printed `title a   b %%{x}%% c style:#x;`. The whitespace at the end of a Gantt
+section name is part of the name that mermaid.js compares with the names of the
+other sections, so removing it from `section style:#x;y; ` (a space at its end)
+changes the drawing in every version that counts where another section has the
+name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
 that the line rule does not ignore is part of the text and stays where it is.
@@ -22304,9 +22293,8 @@ global directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; lines containing `style` or `classDef` and ignored semicolons
-retain their protected layout. EBNF, ABNF and PEG keep their flat layout. A line
-is not wrapped
+this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
+PEG keep their flat layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -22366,28 +22354,20 @@ stays attached where safe. Ordinary IR rules retain semicolons inside values
 without freezing their layout; every other authored semicolon stays under shared
 segment protection, including crossing values. Each protected segment's first
 line uses one body step, matching other flat diagrams; its later lines keep
-their written columns. Railroad lines containing the literal string `style` or
-`classDef` after global directive removal stay as written, including every
-statement, comment, native hidden form and inner gap. They do not join their
-neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
-`;`, the form that the rules give, with the description in the form with a colon
-(see [Description blocks](./railroad.md#description-blocks)) and the statement
-on a line of its own with its `;` at the end (`accDescr: style:#x` and
+their written columns. A railroad line that holds a `;` follows
+[Lines that hold a `;`](#lines-that-hold-a-). In
+`accDescr { style:#x } r = 2;*4"tail"` followed by a line of a `;`, the form
+that the rules give, with the description in the form with a colon (see
+[Description blocks](./railroad.md#description-blocks)) and the statement on a
+line of its own with its `;` at the end (`accDescr: style:#x` and
 `r = 2;*4"tail";`), is rejected in every version that counts, so the lines stay
 as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A removed directive forming a word across lines keeps all those lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/ebnf-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/abnf-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/peg-word-unclosed-directive-lines]
-
-A line is the complete range that mermaid.js reads as one line. When a comment
-line after U+2028 or U+2029 joins text before or after the line containing the
-word, or on both sides, retain every connected source line. Only the first
-source line receives one body indentation step; the contents and later source
-columns remain written.
 
 [test: railroad/semicolons/ir-style-comment-before-ls] [test:
 railroad/semicolons/ir-style-comment-after-ls] [test:
