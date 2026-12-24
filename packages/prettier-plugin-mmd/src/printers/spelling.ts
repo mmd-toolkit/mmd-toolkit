@@ -16,7 +16,7 @@ import {
 } from "./flowchart-clusters.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
-import { joinsNextLine, lineStartOf } from "./kept-lines.ts"
+import { isAfterUnclosedDirective, joinsNextLine } from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -31,6 +31,9 @@ import {
   findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
+  findTriviaAt,
+  isSpaceOrTab,
+  isWhitespace,
   isWordCharacter,
   skipRemovedBeforeLineRule,
   textRead,
@@ -661,7 +664,8 @@ function findTokenRespellings(
         index === colonIndex &&
         text === ":" &&
         !isTouchedAfter(source, token.range[1]) &&
-        !endsUnclosedDirective(source, token.range[0])
+        (type === "gitGraph" ||
+          !keepsColonAfterUnclosedDirective(source, token.range[0]))
           ? ""
           : punctuationAliases[type]?.[text]
     } else if (
@@ -728,21 +732,32 @@ function findRightOfRespellings(
 }
 
 /**
- * Whether the colon at `offset` stands after a directive that is not closed, on
- * its line, and something follows the colon: without it the directive would
- * take the line break, and what follows would join its line.
+ * Whether the colon of a radar or cynefin header at `offset` stays because only
+ * whitespace separates it from a directive that is not closed before it on its
+ * line (docs/compatibility.md, The colon after a header). It stays where that
+ * whitespace holds a character other than a space or a tab, which a second
+ * formatting would drop without the colon, and where a statement is the first
+ * thing after the colon, the directives that are not closed left out: without
+ * the colon the directive would take the whitespace or the line break after it,
+ * and the statement would join the header.
  */
-function endsUnclosedDirective(source: Source, offset: number): boolean {
-  const line = lineStartOf(source, offset)
-  return (
-    source.text.slice(offset + 1).trim() !== "" &&
-    source.root.directives.some(
-      (directive) =>
-        !directive.closed &&
-        directive.range[0] >= line &&
-        directive.range[0] < offset,
-    )
-  )
+function keepsColonAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
+  if (!isAfterUnclosedDirective(source, offset)) return false
+  const before = source.text.slice(0, offset)
+  const gap = before.slice(before.trimEnd().length)
+  if ([...gap].some((character) => !isSpaceOrTab(character))) return true
+  let position = offset + 1
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else return item === undefined
+  }
+  return false
 }
 
 /**

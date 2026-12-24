@@ -14703,9 +14703,17 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 `;` や隠れた YAML ブロックの `---` が接するコロンは残します。
 閉じていないディレクティブが接するコロンも、
 後ろの行に文かコメントがあるときは残します。
-閉じていないディレクティブの後のコロンも、後ろに何かが続くときは残します。
-除くと、ディレクティブが改行を取るためです。
+同じ行で前にある閉じていないディレクティブとの間が、空白だけのコロンも、
+次の 2 つの場合は残します。
+1 つ目は、閉じていないディレクティブを除いて、コロンの後ろに最初に来るものが、
+同じ行か後の行の文である場合です。
 `radar-beta%%{x y:` の後に `axis` の行がある形が、それです。
+コロンを除くと、ディレクティブが空白か改行を取り、文が見出しにつながります。
+2 つ目は、コロンの前の空白に、U+2028 や改行しない空白のような、
+空白とタブ以外の文字がある場合です。
+コロンを除くと、2 回目の整形でその文字が落ちます。
+そのため、コメント行や閉じたディレクティブが先に来る場合は、
+ディレクティブのない見出しと同じく除きます。
 閉じたディレクティブがキーワードとコロンの間にあっても残さず、
 `cynefin-beta%%{x}%%:` は `cynefin-beta%%{x}%%` と、
 `radar-beta%%{x}%%:` は `radar-beta%%{x}%%` と印字します。
@@ -14742,6 +14750,14 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
+[fixture: radar/header/colon-after-unclosed-directive-line-break-kept]
+[fixture: cynefin/header/colon-after-unclosed-directive-line-break-kept]
+[fixture: radar/header/colon-after-unclosed-directive-same-line-kept]
+[fixture: radar/header/colon-before-unclosed-directive-and-statement-kept]
+[fixture: radar/header/colon-after-unclosed-directive-before-comment-removed]
+[fixture: radar/header/colon-after-unclosed-directive-before-directive-removed]
+[test: a header colon after a directive that is not closed and U+2028]
+[test: a header colon after a directive that is not closed and a no-break space before a comment]
 [fixture: cynefin/header/colon-removed]
 [fixture: cynefin/header/colon-semicolon-kept]
 [fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]

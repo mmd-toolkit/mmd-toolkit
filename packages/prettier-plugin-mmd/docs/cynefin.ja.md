@@ -25,9 +25,13 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
 閉じていないディレクティブの前でも、コロンを保ちます。
 `cynefin-beta:%%{x y`、改行、`complex "A"` は書かれたまま残します。
-閉じていないディレクティブの後のコロンも、後ろに何かが続くときは保ちます。
+閉じていないディレクティブの後のコロンは、
+その後ろに最初に来るものが文である場合も保ちます。
 除くと、ディレクティブが改行を取るためです。
 `cynefin-beta%%{x y:` の後に `complex` の行がある形が、それです。
+コロンの前の空白に、
+空白とタブ以外の文字がある場合も保ちます（詳しくは
+[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン) を参照）。
 
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-removed]

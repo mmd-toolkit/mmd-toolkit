@@ -45,11 +45,13 @@ printed between the header word, a directive and the colon. Two directives touch
 each other before a colon, and with no colon keep whether whitespace separates
 them, a run becoming one space. The colon stays before an unclosed directive
 too: `radar-beta:%%{x y`, a line break, and `axis North` stay as written. So
-does `radar-beta%%{x y:`, a line break, and `axis a`: the colon stays where it
-follows a directive that is not closed and something follows it, since without
-it the directive would take the line break. Hidden forms, global trivia and
-protected semicolon segments keep their source boundaries instead. Empty bodies
-remain empty.
+does `radar-beta%%{x y:`, a line break, and `axis a`: the colon after a
+directive that is not closed stays where a statement is what comes first after
+it, since without it the directive would take the line break, and where the
+whitespace before it holds a character other than a space or a tab (see
+[The colon after a header](./compatibility.md#the-colon-after-a-header)). Hidden
+forms, global trivia and protected semicolon segments keep their source
+boundaries instead. Empty bodies remain empty.
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:

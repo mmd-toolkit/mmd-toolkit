@@ -49955,3 +49955,18 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
     },
   )
 })
+
+describe("a header colon after a directive that is not closed", () => {
+  // docs/compatibility.md, The colon after a header.
+  it("a header colon after a directive that is not closed and U+2028", async () => {
+    const text = "radar-beta%%{x y\u2028:"
+    await expectKept(text, `${text}\n`)
+  })
+
+  it("a header colon after a directive that is not closed and a no-break space before a comment", async () => {
+    await expectKept(
+      "radar-beta%%{x y\u00a0:\n%% c\n",
+      "radar-beta%%{x y\u00a0:\n  %% c\n",
+    )
+  })
+})
