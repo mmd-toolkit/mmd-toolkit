@@ -2209,9 +2209,17 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   C4 の `accTitle`、U+2028、`: direction LR` は拒否されるようになり、`class A`、
   U+2028、`["x direction LR"]` と、`state`、U+2028、
   `"direction LR" as A` は描きが変わります。
-  class の namespace の本体、複合状態の中の `state` 文の引用符で囲んだ名前の前、
-  手前の方向の行が勝つ所（`A : direction TB`、U+2028、`: direction LR`）も、
+  class の namespace の本体と、class 図か C4 図で手前の方向の行が勝つ所も、
   書かれたまま残します。
+  state 図の方向の行は、U+2028 や U+2029 で区切られていなければ行の全体を取り、
+  `TB`、`BT`、`RL`、`LR` の順に試されます。
+  そのため、方向の行の後ろの隙間は、
+  その値より先に試される値が後に続くときに残します。
+  `A : direction LR`、U+2028、`: direction TB` は残り、`A : direction TB`、
+  U+2028、`: direction LR` は `A : direction TB : direction LR` に印字します。
+  複合状態の本体では、lexer が方向の行より先に `state` を読むので、
+  そこで行の先頭にある `state` 文の引用符で囲んだ名前の前の隙間は、
+  ほかの隙間と同じに印字します。
   `direction` が隙間より前にあるときと、
   ほかの U+2028 か U+2029 より後ろにあるときは、記号の前の隙間を、
   ほかの隙間と同じに印字します（state 図の `A : direction TB`、U+2028、

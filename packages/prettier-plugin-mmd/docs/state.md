@@ -2674,15 +2674,23 @@ by whitespace, which a line break or a comment line may make, and then by `TB`,
 `BT`, `RL`, or `LR`, also as the start of a longer word and where a directive
 splits `direction`, as a direction line. The direction line takes the whole line
 from the last U+2028 or U+2029 before `direction`: `state`, U+2028, and
-`"direction LR" as A`, and `A`, U+2028, `: x direction`, a line break, and `LR`
-are drawn differently with a space in every version that counts. A gap that no
-`direction` with such a value follows on the line with no other U+2028 or U+2029
-between is printed as any other, unless
-[Line separators](./sequence.md#line-separators) keeps it: `A : direction TB`,
-U+2028, and `: x` is printed `A : direction TB : x`, `A`, U+2028, and
-`: the direction of travel` is printed `A: the direction of travel`, and `A`,
-U+2028, and `: redirection` is printed `A: redirection`. In a `classDef`
-statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
+`"direction LR" as A` outside a composite state, and `A`, U+2028,
+`: x direction`, a line break, and `LR`, are drawn differently with a space in
+every version that counts. Two gaps that such a `direction` follows are printed
+as any other, since a space reads the same there. One stands before the text
+after the value of a direction line, where no value that is tried before that
+value follows (`TB`, `BT`, `RL`, and `LR` are tried in this order):
+`A : direction TB`, U+2028, and `: direction LR` is printed
+`A : direction TB : direction LR`, while `A : direction LR`, U+2028, and
+`: direction TB` stays. The other stands before the quoted name of a `state`
+statement on a line of its own in the body of a composite state, where `state`
+is read before a direction line. A gap that no `direction` with such a value
+follows on the line with no other U+2028 or U+2029 between is printed as any
+other, unless [Line separators](./sequence.md#line-separators) keeps it:
+`A : direction TB`, U+2028, and `: x` is printed `A : direction TB : x`, `A`,
+U+2028, and `: the direction of travel` is printed `A: the direction of travel`,
+and `A`, U+2028, and `: redirection` is printed `A: redirection`. In a
+`classDef` statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
 `classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
 every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

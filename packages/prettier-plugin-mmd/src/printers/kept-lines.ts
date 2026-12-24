@@ -2988,6 +2988,80 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to` leaves which direction line a state diagram reads (the specification's
+ * state.md, The direction line), though a `direction` follows the gap. Either
+ * the gap stands before or in the text after the value of a direction line, and
+ * no value that the lexer tries before that value follows the gap; or it stands
+ * before the quoted name of a `state` statement on a line of its own in the body
+ * of a composite state, where the lexer reads `state` first.
+ */
+export function keepsDirectionReading(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (source.root.body.type !== "StateDiagram") return false
+  const values = directionLineRules.get("StateDiagram")!.values
+  const nodes = nodesOf(source)
+  for (const node of nodes) {
+    if (node.range[0] > from || node.range[1] < to) continue
+    if (node.type === "StateDirectionStatement") {
+      const statement = node
+      return (
+        statement.textAfter !== null &&
+        to >= statement.textAfter.range[0] &&
+        (statement.textBefore?.range[1] ?? node.range[0]) <= from &&
+        !holdsDirectionWithValue(source, to, {
+          values: values.slice(0, values.indexOf(statement.direction)),
+          ignoresCase: true,
+          readBeforeMarks: true,
+        })
+      )
+    }
+    if (node.type === "StateAliasDefinitionStatement") {
+      const statement = node
+      return (
+        statement.description.range[0] === to &&
+        nodes.some(
+          (outer) =>
+            outer.type === "StateCompositeStatement" &&
+            outer.range[1] >= node.range[1] &&
+            lineStartOf(source, outer.range[0]) <
+              lineStartOf(source, node.range[0]),
+        )
+      )
+    }
+  }
+  return false
+}
+
+/**
+ * Whether a `direction` with a value of `rule` follows `offset` on its line,
+ * also past a U+2028 or U+2029.
+ */
+function holdsDirectionWithValue(
+  source: Source,
+  offset: number,
+  rule: DirectionLineRule,
+): boolean {
+  return readSegments(source, offset, lineEndOf(source, offset)).some(
+    ({ text, offsets }) => {
+      const read = toAsciiLowerCase(text)
+      for (
+        let at = read.indexOf("direction");
+        at !== -1;
+        at = read.indexOf("direction", at + 1)
+      ) {
+        const after = offsets[at + "direction".length - 1] + 1
+        if (holdsDirectionValueAfter(source, after, rule)) return true
+      }
+      return false
+    },
+  )
+}
+
+/**
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
@@ -3123,8 +3197,9 @@ export function printsSeparatorGapAsSpaces(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
-    !(startsMark(printedFirst)
+    (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
-      : directionStretchesOf(source, to).length > 0)
+      : directionStretchesOf(source, to).length > 0) ||
+      keepsDirectionReading(source, from, to))
   )
 }

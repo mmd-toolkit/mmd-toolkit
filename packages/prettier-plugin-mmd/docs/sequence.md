@@ -2151,22 +2151,28 @@ characters as escapes too (see
   gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
   `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
   `"direction LR" as A`, are drawn differently. The gap stays as written also in
-  the body of a class namespace, before the quoted name of a `state` statement
-  in a composite state, and where an earlier direction line wins, as in
-  `A : direction TB`, U+2028, and `: direction LR`. Where `direction` stands
-  before the gap or past another U+2028 or U+2029, the gap before a mark is
-  printed as any other: `A : direction TB`, U+2028, and `: x` in a state diagram
-  is printed `A : direction TB : x`. A U+2028 or U+2029 before the first part of
-  a line stands between no two parts, and this item does not print it. A state
-  diagram keeps a whole line, its gaps before marks too, where one of its U+2028
-  and U+2029 does not stand after a token of the line and before a `"`, a `[`, a
-  `:`, or a `:::`, those inside an empty description block aside, which is
-  printed `{}`: `A`, U+2028, `: a`, U+2028, and ` b` stays (see
-  [Line separators](./state.md#line-separators)). ER diagrams read their
-  accessibility lines and attribute comments, and requirement diagrams their
-  accessibility lines, before the direction line, so the gaps before a mark
-  there are printed as any other. A flowchart keeps as a whole a line that holds
-  such a text and is not a direction statement (see
+  the body of a class namespace, and in a class or a C4 diagram where an earlier
+  direction line wins. In a state diagram, a direction line takes the whole line
+  once no U+2028 or U+2029 divides it, and `TB`, `BT`, `RL`, and `LR` are tried
+  in this order, so the gap after a direction line stays where a value that is
+  tried before its value follows: `A : direction LR`, U+2028, and
+  `: direction TB` stays, while `A : direction TB`, U+2028, and `: direction LR`
+  is printed `A : direction TB : direction LR`. In the body of a composite
+  state, the lexer reads `state` before a direction line, so the gap before the
+  quoted name of a `state` statement on a line of its own there is printed as
+  any other. Where `direction` stands before the gap or past another U+2028 or
+  U+2029, the gap before a mark is printed as any other: `A : direction TB`,
+  U+2028, and `: x` in a state diagram is printed `A : direction TB : x`. A
+  U+2028 or U+2029 before the first part of a line stands between no two parts,
+  and this item does not print it. A state diagram keeps a whole line, its gaps
+  before marks too, where one of its U+2028 and U+2029 does not stand after a
+  token of the line and before a `"`, a `[`, a `:`, or a `:::`, those inside an
+  empty description block aside, which is printed `{}`: `A`, U+2028, `: a`,
+  U+2028, and ` b` stays (see [Line separators](./state.md#line-separators)). ER
+  diagrams read their accessibility lines and attribute comments, and
+  requirement diagrams their accessibility lines, before the direction line, so
+  the gaps before a mark there are printed as any other. A flowchart keeps as a
+  whole a line that holds such a text and is not a direction statement (see
   [Indentation](./flowchart.md#indentation)). A gap before a word stays as
   written on every line of a C4, class, ER, flowchart, and requirement diagram
   that holds a direction line, which is `direction`, whitespace, and a direction

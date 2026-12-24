@@ -5,6 +5,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   holdsDirectionLine,
+  keepsDirectionReading,
   lineStartOf,
   separatorsDecideLineRule,
 } from "./kept-lines.ts"
@@ -146,7 +147,8 @@ function separatorGapBeforeMarkEnd(
   return start > line &&
     source.text.slice(line, start).trim() !== "" &&
     isSeparatorGapBeforeMark(source, start, end) &&
-    !holdsDirectionLine(source, end) &&
+    (!holdsDirectionLine(source, end) ||
+      keepsDirectionReading(source, start, end)) &&
     !separatorsDecideLineRule(source, end)
     ? end
     : undefined
