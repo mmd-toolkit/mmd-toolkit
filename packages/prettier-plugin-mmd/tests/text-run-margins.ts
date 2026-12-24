@@ -59,6 +59,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     new Set(["accDescr", "groups.title", "nodes.iconText", "nodes.title"]),
   ],
   ["block", new Set(["root.children.classes", "root.children.label"])],
+  ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
   ["c4", new Set(["accDescr", ...c4NamedTextPaths, "title"])],
   ["classDiagram", new Set(["accDescr"])],
   [
@@ -198,6 +199,14 @@ export function textRunDbForFormattingComparison(
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
     if (withoutRuns(written) === printed) return written
+    // The runs on both sides of a directive that mermaid.js removes are one run
+    // in the Db, so the printed text keeps one space on each side of it.
+    if (
+      diagramType === "ishikawa" &&
+      printed.length < written.length &&
+      withoutRuns(written) === withoutRuns(printed)
+    )
+      return written
     if (withoutEndRuns(written) === printed) return written
     // The text that mermaid.js reads once it has removed an ignored `;` joins
     // the runs on both sides of it, each of which is printed shorter.

@@ -71,18 +71,18 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "pie Markdown: hidden-gap",
     input: '```mermaid\npie\n"Hidden host":%%{}%%\n6\n```\n',
-    output: '```mermaid\npie\n  "Hidden host":%%{}%%\n6\n```\n',
+    output: '```mermaid\npie\n  "Hidden host": %%{}%%\n6\n```\n',
     payloadInput: 'pie\n"Hidden host":%%{}%%\n6',
-    payloadOutput: 'pie\n  "Hidden host":%%{}%%\n6\n',
+    payloadOutput: 'pie\n  "Hidden host": %%{}%%\n6\n',
     options: {},
   },
   {
     name: "pie Markdown: hidden-boundary",
     input: '```mermaid\npie\n"Boundary host":1%%{}%% \n"After host":2\n```\n',
     output:
-      '```mermaid\npie\n  "Boundary host": 1%%{}%% \n  "After host": 2\n```\n',
+      '```mermaid\npie\n  "Boundary host": 1 %%{}%% \n  "After host": 2\n```\n',
     payloadInput: 'pie\n"Boundary host":1%%{}%% \n"After host":2',
-    payloadOutput: 'pie\n  "Boundary host": 1%%{}%% \n  "After host": 2\n',
+    payloadOutput: 'pie\n  "Boundary host": 1 %%{}%% \n  "After host": 2\n',
     options: {},
   },
   {
@@ -128,9 +128,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "pie Markdown: final-hidden-padding",
     input: '```mermaid\npie\n"Last":2%%{}%% \n```\n',
-    output: '```mermaid\npie\n  "Last": 2%%{}%%\n```\n',
+    output: '```mermaid\npie\n  "Last": 2 %%{}%%\n```\n',
     payloadInput: 'pie\n"Last":2%%{}%% ',
-    payloadOutput: 'pie\n  "Last": 2%%{}%%\n',
+    payloadOutput: 'pie\n  "Last": 2 %%{}%%\n',
     options: {},
     hostTrims: true,
   },

@@ -580,11 +580,11 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "two directives touching after the text of a title and spaces",
     written: "T%%{x}%%%%{y}%%  ",
     printed: {
-      langium: "T%%{x}%%%%{y}%%",
+      langium: "T %%{x}%%%%{y}%%",
       quadrant: "T%%{x}%%%%{y}%%",
-      gantt: "T%%{x}%%%%{y}%%",
+      gantt: "T %%{x}%%%%{y}%%",
       venn: "T%%{x}%%%%{y}%%",
-      c4: "T%%{x}%%%%{y}%%",
+      c4: "T %%{x}%%%%{y}%%",
     },
   },
   {
@@ -2493,9 +2493,9 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "two directives touching after the text of an accessibility line and spaces",
     written: "T%%{x}%%%%{y}%%  ",
-    langium: "T%%{x}%%%%{y}%%",
-    otherAccTitle: "T%%{x}%%%%{y}%%",
-    otherAccDescr: "T%%{x}%%%%{y}%%",
+    langium: "T %%{x}%%%%{y}%%",
+    otherAccTitle: "T %%{x}%%%%{y}%%",
+    otherAccDescr: "T %%{x}%%%%{y}%%",
   },
   {
     name: "a comment touching the text of an accessibility line",
@@ -4532,8 +4532,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%%  T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%%T",
     ],
   ],

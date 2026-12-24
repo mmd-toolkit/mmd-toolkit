@@ -12020,7 +12020,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: selected-terminal-separator",
       "kanban\n R[x]%% style:#fill;\u2029",
-      "kanban\n  R[x] %% style:#fill;\u2029\n",
+      "kanban\n  R[x] %% style:#fill;\n",
     ],
     [
       "kanban: comment-line-then-directive-item",
@@ -17493,12 +17493,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of an architecture diagram",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of an architecture diagram",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of an architecture diagram",
@@ -19238,7 +19238,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of an architecture diagram",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -19268,7 +19268,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -21944,7 +21944,7 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{y;z}%%\n",
-    "architecture-beta\n  accTitle: T%%{y;z}%%\n",
+    "architecture-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of an architecture diagram",
@@ -22079,12 +22079,12 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "architecture-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "architecture-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "architecture-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "architecture-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of an architecture diagram",
@@ -22253,6 +22253,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: U+3000 and a directive between a `{` on a line of its own and a comment",
     'C4Context\nBoundary(b,"B")\n{\u3000%%{init: {}}%% %% c\nPerson(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: a directive before a U+2028 and a comment",
+    'C4Context\nPerson(a,"A")%%{x}%%\u2028%% c',
+    'C4Context\n  Person(a, "A") %%{x}%%\n  %% c\n',
+  ],
+  [
+    "c4: a directive before a U+2029, a directive, and a comment",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\n}%%{x}%%\u2029%%{y}%% %% c',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %%{x}%%\n  %%{y}%% %% c\n',
   ],
   [
     "c4: exterior-whitespace-kinds",
@@ -26760,12 +26770,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of a radar chart",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of a radar chart",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of a radar chart",
@@ -28505,7 +28515,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of a radar chart",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -28535,7 +28545,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -31184,7 +31194,7 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{y;z}%%\n",
-    "radar-beta\n  accTitle: T%%{y;z}%%\n",
+    "radar-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a radar chart",
@@ -31319,12 +31329,12 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "radar-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "radar-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "radar-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "radar-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a radar chart",
@@ -35449,12 +35459,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive that touches the keyword of a title of directives only of a Wardley map",
     "title%%{x}%%",
-    "title%%{x}%%",
+    "title %%{x}%%",
   ],
   [
     "the gap before the colon of an accDescr line of directives only of a Wardley map",
     "accDescr :%%{x}%%",
-    "accDescr:%%{x}%%",
+    "accDescr: %%{x}%%",
   ],
   [
     "spaces after the directive of an accDescr line of directives only of a Wardley map",
@@ -37644,7 +37654,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;`, a directive, in a title of directives only of a Wardley map",
     "title ;%%{x}%%",
-    "title ;%%{x}%%",
+    "title ; %%{x}%%",
   ],
   [
     "a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -37674,7 +37684,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028;%%{y}%%",
+    "title %%{x}%%;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -40398,7 +40408,7 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a `;` inside a directive that touches the text, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{y;z}%%\n",
-    "wardley-beta\n  accTitle: T%%{y;z}%%\n",
+    "wardley-beta\n  accTitle: T %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` inside a comment after the text, the text ends, in an accTitle line of a Wardley map",
@@ -40533,12 +40543,12 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and no `;`, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{y\u2028z}%%\n",
-    "wardley-beta\n  accTitle: T%%{y\u2028z}%%\n",
+    "wardley-beta\n  accTitle: T %%{y\u2028z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a directive and a `;` inside a directive after it, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle : T%%{w\u2028v}%% %%{y;z}%%\n",
-    "wardley-beta\n  accTitle: T%%{w\u2028v}%% %%{y;z}%%\n",
+    "wardley-beta\n  accTitle: T %%{w\u2028v}%% %%{y;z}%%\n",
   ],
   [
     "accTitle with a gap before the colon, a U+2028 inside a comment and a `;` after it in the comment, the text ends, in an accTitle line of a Wardley map",
@@ -43011,7 +43021,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "pie title: U+0085 before the directive is no whitespace",
       'pie\ntitle T\u0085%%{x}%%{B}\n"A": 1\n',
-      'pie\n  title T\u0085%%{x}%%\n  "A": 1\n',
+      'pie\n  title T\u0085 %%{x}%%\n  "A": 1\n',
     ],
     [
       "usecase accTitle: U+00A0 before the directive",
@@ -44329,7 +44339,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final line of %% alone, two empty lines, and a space in a kanban board",
       "kanban\n S\n%%\n\n ",
-      "kanban\n  S\n%%\n\n \n",
+      "kanban\n  S\n  %%\n",
     ],
     [
       "a final line of %% alone and U+2029 in a kanban board",
@@ -44362,9 +44372,24 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
       'C4Context\n  Person(a, "A")\n  %% c\n',
     ],
     [
+      "a final line of %% alone and a line of a no-break space in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u00a0",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+3000 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u3000",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+2028 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u2028",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
       "a final line of %% alone, two empty lines, and a space in an ishikawa diagram",
       "ishikawa\nR\n  A\n%%\n\n ",
-      "ishikawa\n  R\n    A\n    %%\n\n \n",
+      "ishikawa\n  R\n    A\n    %%\n",
     ],
     [
       "a final line of %% alone and U+2028 in an ishikawa diagram",
@@ -44399,7 +44424,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a last line of one space after a line break in a kanban board",
       "kanban\n  S[x] %% c\n \n",
-      "kanban\n  S[x] %% c\n \n",
+      "kanban\n  S[x] %% c\n",
     ],
     [
       "a final comment with text and empty lines in a kanban board",
@@ -44499,7 +44524,7 @@ const kanbanGapAfterCommentExamples: readonly (readonly [
   [
     "a comment after a shape and empty lines at the end of a kanban board",
     "kanban\n  S\n    A[x] %% c\n\n\n",
-    "kanban\n  S\n    A[x] %% c\n\n\n",
+    "kanban\n  S\n    A[x] %% c\n",
   ],
   [
     "a comment after a data block that holds an icon and empty lines in a kanban board",
@@ -45140,27 +45165,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a statement, an empty line, and a last line of one space in a kanban board",
     "kanban\n  S[x] %% c\n\n ",
-    "kanban\n  S[x] %% c\n\n \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, two empty lines, and a last line of two spaces in a kanban board",
     "kanban\n  S[x] %% c\n\n\n  ",
-    "kanban\n  S[x] %% c\n\n\n  \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2028",
-    "kanban\n  S[x] %% c\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2029 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2029",
-    "kanban\n  S[x] %% c\n\u2029\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, an empty line, and a last line of a U+2028 in a kanban board",
     "kanban\n  S[x] %% c\n\n\u2028",
-    "kanban\n  S[x] %% c\n\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a C4 diagram",
@@ -45205,7 +45230,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a card and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S\n    A[y] %% c\n\u2028",
-    "kanban\n  S\n    A[y] %% c\n\u2028\n",
+    "kanban\n  S\n    A[y] %% c\n",
   ],
   [
     "a last line of one space without a line break after a line of %% alone in a kanban board",
@@ -45215,27 +45240,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of one space after a line break, after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \n",
-    "kanban\n  S\n%%\n \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029",
-    "kanban\n  S\n%%\n\u2029\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a space and a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \u2028",
-    "kanban\n  S\n%%\n \u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 and a space after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029 ",
-    "kanban\n  S\n%%\n\u2029 \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n \u2028",
-    "kanban\n  S[x] %% c\n \u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a C4 diagram",
@@ -45245,7 +45270,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2028",
-    "kanban\n  S\n%%\n\u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of one space without a line break in a C4 diagram",
@@ -45270,22 +45295,22 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment on the header line and a last line of one space after a line break in a kanban board",
     "kanban %% c\n \n",
-    "kanban %% c\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line, an empty line, and a last line of one space in a kanban board",
     "kanban %% c\n\n ",
-    "kanban %% c\n\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2028 without a line break in a kanban board",
     "kanban %% c\n\u2028",
-    "kanban %% c\n\u2028\n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2029 without a line break in a kanban board",
     "kanban %% c\n\u2029",
-    "kanban %% c\n\u2029\n",
+    "kanban %% c\n",
   ],
 ]
 
@@ -45484,7 +45509,7 @@ const kanbanGapAfterDecorationExamples: readonly (readonly [
   [
     "a comment after the icon line of a card and empty lines at the end of a kanban board",
     "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
-    "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
+    "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
   ],
   [
     "a comment after the class line of a card and empty lines in a kanban board",
@@ -45754,45 +45779,45 @@ describe("the whitespace between a directive and the comment on a line of a dire
 /**
  * The places that the clauses of the last line that holds a U+2028 or a U+2029
  * name (docs/kanban.md and docs/c4.md, Final newline): after the comment of
- * these the last line stays, with a line break added where none follows, and
- * after the others it is left out.
+ * the C4 places marked `kept` the last line stays, with a line break added where
+ * none follows, and in a kanban board and after the other places it is left out.
  */
 const lastLineWithASeparatorPlaces = [
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a statement in a kanban board",
     base: "kanban\n  S[x] %% c\n",
     printed: "kanban\n  S[x] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card in a kanban board",
     base: "kanban\n  S\n    A[y] %% c\n",
     printed: "kanban\n  S\n    A[y] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card with a data block in a kanban board",
     base: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
     printed: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an icon line in a kanban board",
     base: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
     printed: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on the header line of a kanban board",
     base: "kanban %% c\n",
     printed: "kanban %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final line of %% alone in a kanban board",
     base: "kanban\n  S\n%%\n",
-    printed: "kanban\n  S\n%%\n",
-    kept: true,
+    printed: "kanban\n  S\n  %%\n",
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an element call in a C4 diagram",
@@ -46654,7 +46679,52 @@ const directiveAtTheStartExamples: readonly (readonly [
   [
     "runs after a directive at the start of the accDescr line of an ishikawa diagram",
     "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and two spaces in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a tab in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a no-break space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u00a0A b\n    R\n",
+  ],
+  [
+    "runs after a directive and U+2028 in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%\u2028A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%\u2028A  b\n    R\n",
+  ],
+  [
+    "runs after a directive and nothing in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a line break at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {\n}}%% A b\n    R\n",
+  ],
+  [
+    "runs after a directive with a `;` at the start of the accDescr line of an ishikawa diagram",
+    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
+    "ishikawa\n  accDescr: %%{init: {a;b}}%% A b\n    R\n",
   ],
   [
     "runs after a directive at the start of the accDescr line of a use case diagram",
@@ -46838,6 +46908,11 @@ const withoutTheDirectiveAtTheStartExamples: readonly (readonly [
     "the title of a Gantt chart without the directive at its start",
     "gantt\ntitle  A  b\n",
     "gantt\n  title A b\n",
+  ],
+  [
+    "the accDescr line of an ishikawa diagram without the directive at its start",
+    "ishikawa\naccDescr:  A  b\n  R\n",
+    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the text of an ishikawa literal without the directive at its start",
@@ -47173,69 +47248,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "agentflow-beta TB\n  accDescr: %%{x}%%\u2028A b\n  A\n",
     "agentflow-beta TB\naccDescr: \u2028A  b\nA\n",
     "agentflow-beta TB\n  accDescr: A b\n  A\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and two spaces, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%  A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%  A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a tab, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\tA  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\tA  b\n    R\n",
-    "ishikawa\naccDescr: \tA  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and a no-break space, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%\u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%\u00a0A  b\n    R\n",
-    "ishikawa\naccDescr: \u00a0A  b\n  R\n",
-    "ishikawa\n  accDescr: \u00a0A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive and nothing, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives with a space between them, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%% %%{y}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%% %%{y}%% A  b\n    R\n",
-    "ishikawa\naccDescr:   A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with two directives that touch, and the same text without the directive",
-    "ishikawa\naccDescr: %%{x}%%%%{y}%%A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{x}%%%%{y}%%A  b\n    R\n",
-    "ishikawa\naccDescr: A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a line break, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {\n}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {\n}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
-  ],
-  [
-    "the accDescr line of an ishikawa diagram that starts with a directive that holds a semicolon, and the same text without the directive",
-    "ishikawa\naccDescr: %%{init: {a;b}}%% A  b\n  R\n",
-    "ishikawa\n  accDescr: %%{init: {a;b}}%% A  b\n    R\n",
-    "ishikawa\naccDescr:  A  b\n  R\n",
-    "ishikawa\n  accDescr: A b\n    R\n",
   ],
   [
     "the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive",
@@ -50101,4 +50113,31 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
       await expectKept(text, text)
     },
   )
+})
+
+describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {
+  it.each([
+    [
+      "U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2029 after the directive",
+      "erDiagram\n  T {%%{x}%%\u2029int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2029int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "a space and U+2028 after the directive",
+      "erDiagram\n  T {%%{x}%% \u2028int a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%% \u2028int a } subgraph S accDescr {}\n  end\n",
+    ],
+    [
+      "U+2028 and a tab after the directive",
+      "erDiagram\n  T {%%{x}%%\u2028\tint a} subgraph S accDescr {}\n  end\n",
+      "erDiagram\n  T { %%{x}%%\u2028\tint a } subgraph S accDescr {}\n  end\n",
+    ],
+  ])("puts one space after the `{`: %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
