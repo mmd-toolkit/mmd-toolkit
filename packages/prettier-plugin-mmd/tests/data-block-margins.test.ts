@@ -59,6 +59,26 @@ describe("data blocks' permitted uniform margins", () => {
       after: "@{\n    label: Alpha }",
     },
     {
+      name: "a closer after text put on a line of its own",
+      before: "@{\n      label: Alpha }",
+      after: "@{\n    label: Alpha\n  }",
+    },
+    {
+      name: "a closer after a literal scalar put on a line of its own",
+      before: "@{\nlabel: |\n  text }",
+      after: "@{\n    label: |\n      text \n  }",
+    },
+    {
+      name: "an inline block with a directive",
+      before: "@{label:%%{init: {}}%%a}",
+      after: "@{ label:%%{init: {}}%%a }",
+    },
+    {
+      name: "an inline block that starts as no document marker",
+      before: "@{---x}",
+      after: "@{ ---x }",
+    },
+    {
       name: "space-only rows shifted inward and empty rows kept empty",
       before: "@{\nlabel: |+\n  alpha  \n    \n\n  beta\n}",
       after: "@{\n    label: |+\n      alpha  \n        \n\n      beta\n  }",
@@ -222,9 +242,19 @@ describe("data blocks' permitted uniform margins", () => {
       after: "@{ label: Alpha }",
     },
     {
-      name: "an inline block with a directive",
-      before: "@{label:%%{init: {}}%%a}",
-      after: "@{ label:%%{init: {}}%%a }",
+      name: "a document marker after a directive given a space before it",
+      before: "@{%%{init: {}}%%---}",
+      after: "@{ %%{init: {}}%%--- }",
+    },
+    {
+      name: "the spaces before the closer of a literal scalar removed",
+      before: "@{\nlabel: |\n  text }",
+      after: "@{\n    label: |\n      text\n  }",
+    },
+    {
+      name: "a closer after a scalar that keeps its line breaks moved",
+      before: "@{\nlabel: |+\n  text }",
+      after: "@{\n    label: |+\n      text \n  }",
     },
     {
       name: "an inline block with U+2028 inside",

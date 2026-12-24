@@ -632,7 +632,8 @@ becomes `participant A@{ "type":"queue" }`.
 inside each end, as it gives for braces that hold names with their values:
 Prettier prints `x = {a:1}` as `x = { a: 1 };`.
 
-[fixture: whitespace-between-tokens/data-block-padded]
+[fixture: whitespace-between-tokens/data-block-padded] [fixture:
+whitespace-between-tokens/data-block-directive-padded]
 
 A long block is not split over lines, since mermaid.js rejects the lines of a
 block mapping there.
@@ -641,12 +642,12 @@ block mapping there.
 
 The block stays as written where that rule says so.
 
-[fixture: whitespace-between-tokens/data-block-directive-kept] [fixture:
-whitespace-between-tokens/data-block-kept-line-kept] [test: data blocks:
-sequence one line with U+2028 inside] [test: data blocks: sequence one line with
-U+2029 inside] [test: data blocks: sequence one line with no-break spaces at the
-ends] [fixture: whitespace-between-tokens/data-block-padded-zero-width]
-[fixture: whitespace-between-tokens/data-block-surrounding-trivia] [fixture:
+[fixture: whitespace-between-tokens/data-block-kept-line-kept] [test: data
+blocks: sequence one line with U+2028 inside] [test: data blocks: sequence one
+line with U+2029 inside] [test: data blocks: sequence one line with no-break
+spaces at the ends] [fixture:
+whitespace-between-tokens/data-block-padded-zero-width] [fixture:
+whitespace-between-tokens/data-block-surrounding-trivia] [fixture:
 whitespace-between-tokens/data-block-and-ignored-line-kept] [fixture:
 whitespace-between-tokens/actor-data-block-kept]
 
@@ -2703,7 +2704,8 @@ sequence/db-acc-descr-block-after-message]
 For participant and actor data blocks, apply
 [Data blocks](./flowchart.md#data-blocks) only when exactly one body line holds
 text. Move that line one level inside the statement and align a separate `}`
-with the statement; a closer after text stays with that line.
+with the statement, and a `}` after the text of the block is printed on a line
+of its own, as [Data blocks](./flowchart.md#data-blocks) says.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 separate closing `}` when the block opens on the statement's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
