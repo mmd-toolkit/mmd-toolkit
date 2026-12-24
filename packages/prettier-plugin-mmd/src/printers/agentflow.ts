@@ -28,7 +28,7 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab } from "./gap.ts"
-import { expectToken } from "./layout.ts"
+import { expectToken, isLineBreak } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -46,7 +46,6 @@ import type { Source } from "./source.ts"
 import {
   findTokenStartingAt,
   findTriviaBetween,
-  isLineSeparator,
   isSpaceOrTab,
 } from "./source.ts"
 
@@ -330,21 +329,15 @@ function findOpenDescriptionEnd(source: Source, range: Range): number {
   )
   let end = range[1]
   for (;;) {
-    while (isSpaceTabOrLineEnd(source.text[end - 1])) end--
+    while (
+      isSpaceOrTab(source.text[end - 1]) ||
+      isLineBreak(source.text[end - 1])
+    )
+      end--
     const item = triviaByEnd.get(end)
     if (item === undefined) return end
     end = item.range[0]
   }
-}
-
-/** A space, a tab, or a character that ends a line. */
-function isSpaceTabOrLineEnd(character: string): boolean {
-  return (
-    isSpaceOrTab(character) ||
-    isLineSeparator(character) ||
-    character === "\n" ||
-    character === "\r"
-  )
 }
 
 /**
