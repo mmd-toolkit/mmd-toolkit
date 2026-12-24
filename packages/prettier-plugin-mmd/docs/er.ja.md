@@ -130,8 +130,11 @@ mermaid.js は属性ブロックを改行に関係なく読むので、同じ属
 [fixture: attribute-blocks/alias-and-classes]
 
 空白しかない空のブロックは、どう書かれていても、
-実体の行に `{ }` として印字します。
-`{}` も `{   }` も、別々の行の波括弧も、属性のない実体を宣言します。
+実体の行に `{}` として印字します。
+`{ }` も `{   }` も、別々の行の波括弧も、属性のない実体を宣言します。
+Prettier が `x = { }` を `x = {}` と印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+何もない波括弧の中に空白を置きません。
 
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space]
@@ -151,7 +154,7 @@ mermaid.js は属性ブロックを改行に関係なく読むので、同じ属
 空でないブロックでは、`{` の後ろにあるものは、その行に書かれたまま残し、
 その後の属性と `}` は、ほかの実体と同じに置きます。
 そのため、複数行にまたがる空のブロックは、`{` の後ろに何があっても（空白、タブ、
-U+2028）、波括弧の間に何があっても、行の終わりが ` { }` になります。
+U+2028）、波括弧の間に何があっても、行の終わりが ` {}` になります。
 ただし、`}` と閉じる行の残りが `{` の行につながると、別の読みになるときは別で、
 行を離したままにします。
 mermaid.js の行の規則（[セミコロン](#スタイル文の末尾のセミコロン)を参照）は、
@@ -167,7 +170,7 @@ mermaid.js が拒否します。
 行を離したままにします。
 引用符の名前やディレクティブの中の `~` は、行を離したままにせず、
 行をつなぎます。
-`A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B { }` です。
+`A["x;~y"] B {`、改行、`}` は、`A["x;~y"] B {}` です。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
 文は `{` までを書かれたまま印字し、改行を 1 つ置き、
 実体の字下げに `}` を置きます。
@@ -302,8 +305,11 @@ mermaid.js が拒否します。
 [test: an attribute block over several lines before a name that is a no-break space and a comment line]
 [test: an attribute block over several lines of an entity after a statement, before a name that is a no-break space and a comment line]
 
-波括弧と同じ行にディレクティブがある属性のないブロックは、
-ディレクティブをその行に書かれたまま残します。
+波括弧と同じ行にディレクティブだけがある属性のないブロックは、
+ディレクティブをその行に残し、波括弧の中に空白を置きません。
+1 行の、ディレクティブだけを持つ説明ブロックと同じです。
+`A { %%{init: {}}%% }` は `A {%%{init: {}}%%}` と印字します。
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメント行や、行に単独で置かれたディレクティブがあるブロックは、
 ブロックとして印字します。
 
@@ -482,6 +488,10 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 名前は、バッククォートで囲んだものも、書かれたまま残します。
+バッククォートで囲んだ名前は、内側の連なりも含めて描かれます。
+連なりを空白 1 つにすると、名前を読む対象の版は、別の図を描きます。
+詳しくは次の節を参照してください。
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 コメントのテキストは書かれたまま残します。
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
@@ -1039,7 +1049,7 @@ U+FEFF などが 1 つか複数）の文が、同じ行のほかの文の後に�
 mermaid.js が行をどう読むかを決めないかぎり通常どおり整形します。
 空でないブロックでは、`{` の後ろにあるものは書かれたまま残り、
 属性と `}` はほかの実体と同じに置きます。
-そのため、`1A {`、改行、`}` は、`1A { }` になります。
+そのため、`1A {`、改行、`}` は、`1A {}` になります。
 
 [fixture: attribute-blocks/written-line-number-name]
 [fixture: attribute-blocks/written-line-tilde-line]
@@ -3251,6 +3261,11 @@ style の続きになります。
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
+`classDef c fill:#f00;;` と `style A fill:#f00;;`
+とは違う図になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
@@ -3619,6 +3634,9 @@ U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれた
 `;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
 垂直タブとフォームフィードのほかの幅のある空白、U+2028、
 U+2029 が色を `;` から離すときも、書かれたまま残します。
+色の後の行に残る `;` は、mermaid.js にとって、色と合わせて実体の符号です。
+`#ABC;` の文字は色の桁ではなく実体の名前なので、小文字にしません。
+[色](#色)が、色でないテキストは書かれたまま残すと定めています。
 空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
 その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
 続けば、色を書かれたまま残します。
@@ -3633,7 +3651,9 @@ U+00A0、U+2028、U+2029 が、
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/classdef-styles-after-directive]
 [fixture: multi-line-statements/style-styles-after-directive]
-[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/color-before-two-semicolons-kept] [fixture:
+multi-line-statements/color-before-spaced-semicolons-kept]
 [fixture: multi-line-statements/style-comment-continuation]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
@@ -3819,7 +3839,7 @@ Prettier がブロックの中の行をそう印字するためです。
 ブロックはその行と一緒に書かれたままにします。
 `}` が書かれたまま残るどの行にあるときも、同じです。
 [属性ブロック](#属性ブロック)を参照してください。
-行をつなげられるとき、複数行の空のブロックは、行の終わりが `{ }` になります。
+行をつなげられるとき、複数行の空のブロックは、行の終わりが `{}` になります。
 `{` の後ろに空白、タブ、U+2028 があっても同じで、ほかの空のブロックと同じです。
 1 行の空のブロックは、その行と一緒に書かれたままにします。
 U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にある、
