@@ -3,6 +3,7 @@ import { util } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
+import { readStarDirective } from "./directive-interior.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { replaceInAtoms } from "./layout.ts"
@@ -215,8 +216,9 @@ function startsItsPrintedLine(
 /**
  * The width that puts a colon where it stands: that of the name from `from` to
  * `nameEnd`, or, where a directive in the name holds a line break, that of the
- * line of the colon up to `nameEnd`, which is printed as written, less the
- * indentation of the first line of the task.
+ * line of the colon up to `nameEnd`, less the indentation of the first line of
+ * the task. That line is printed as written, or, where the directive's lines
+ * move, after the indentation of the task (docs/flowchart.md, Directives).
  */
 function findNameWidth(
   source: Source,
@@ -226,9 +228,36 @@ function findNameWidth(
 ): number {
   const name = source.text.slice(from, nameEnd)
   const lastBreak = name.lastIndexOf("\n")
-  return lastBreak === -1
-    ? util.getStringWidth(name)
-    : util.getStringWidth(name.slice(lastBreak + 1)) - indentWidth
+  if (lastBreak === -1) return util.getStringWidth(name)
+  const last = name.slice(lastBreak + 1)
+  return movesAt(source, from + lastBreak)
+    ? util.getStringWidth(last.trimStart())
+    : util.getStringWidth(last) - indentWidth
+}
+
+/** Whether the line break at `offset` is in a directive whose lines move. */
+function movesAt(source: Source, offset: number): boolean {
+  const directive = source.root.directives.find(
+    (item) => item.range[0] <= offset && offset < item.range[1],
+  )
+  return (
+    directive !== undefined &&
+    readStarDirective(source.text.slice(...directive.range))?.closer !==
+      undefined
+  )
+}
+
+/** Whether the name holds a tab that the printer does not move away. */
+function holdsKeptTab(source: Source, from: number, nameEnd: number): boolean {
+  let start = from
+  return source.text
+    .slice(from, nameEnd)
+    .split("\n")
+    .some((line) => {
+      const moved = start !== from && movesAt(source, start - 1)
+      start += line.length + 1
+      return (moved ? line.trimStart() : line).includes("\t")
+    })
 }
 
 /**
@@ -289,7 +318,7 @@ export function readColonRow<Statement extends Task>(
     nameWidth,
     column: nameWidth + padding.length,
     padded: padding !== "" && padding !== " ",
-    holdsTab: source.text.slice(from, nameEnd).includes("\t"),
+    holdsTab: holdsKeptTab(source, from, nameEnd),
     widthFromColon: util.getStringWidth(source.text.slice(colon, dataEnd)),
     staysAsWritten: stays.verbatim.has(lineStartOf(source, task.range[0])),
   }
