@@ -46,7 +46,7 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { c4ArgumentFields, c4NameFields, c4TextFields } from "./text-slots.ts"
+import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -1175,37 +1175,45 @@ type C4Call =
 
 /**
  * What a value of the arguments of a C4 statement is, from its keyword and its
- * place (`c4ArgumentFields`). A named attribute is no string or text without
- * quotes, and is left out, and so is every argument of `RelIndex`: the
- * examples write none.
+ * place (`c4ArgumentFields`): the field there, `""` after the listed ones,
+ * where the sprite, the tags, and the link stand, and undefined for a value
+ * that is no string or text without quotes, as a named attribute is none.
  */
 function c4ArgumentOf(
   node: Node,
   item: Node,
   index: number,
 ): string | undefined {
-  const { keyword } = node as C4Call
-  return (item.type === "C4Literal" || item.type === "StringLiteral") &&
-    keyword !== "RelIndex"
-    ? c4ArgumentFields[keyword][index]
+  return item.type === "C4Literal" || item.type === "StringLiteral"
+    ? (c4ArgumentFields[(node as C4Call).keyword][index] ?? "")
     : undefined
 }
 
-/** Whether a value of the arguments of a C4 statement is a name. */
+/**
+ * Whether a value of the arguments of a C4 statement is a name. The ends of a
+ * `RelIndex` stay as written: the examples write none.
+ */
 function isC4Name(node: Node, item: Node, index: number): boolean {
-  return c4NameFields.has(c4ArgumentOf(node, item, index) ?? "")
+  return (
+    (node as C4Call).keyword !== "RelIndex" &&
+    c4NameFields.has(c4ArgumentOf(node, item, index) ?? "")
+  )
 }
 
 /**
- * Whether a value of the arguments of a C4 statement is a text that the
- * examples write in quotes. The examples write the description of an element
- * only: the description of a node and of a relationship stays as written.
+ * Whether a value of the arguments of a C4 statement is a text: any value of an
+ * element, a boundary, or a relationship but a name and the index of a
+ * `RelIndex` (docs/printed-form.md, Forms decided under rule 4). The values of
+ * an update statement set a style.
  */
 function isC4Text(node: Node, item: Node, index: number): boolean {
   const role = c4ArgumentOf(node, item, index)
-  return role === "descr"
-    ? node.type === "C4ElementStatement"
-    : c4TextFields.has(role ?? "")
+  return (
+    node.type !== "C4UpdateStatement" &&
+    role !== undefined &&
+    role !== "index" &&
+    !c4NameFields.has(role)
+  )
 }
 
 /**
@@ -1276,11 +1284,8 @@ function c4TextIsNotBetweenCommas(before: string, after: string): boolean {
 
 /**
  * The rules of the arguments of the calls of a C4 diagram: a name without
- * quotes, which the examples write so, and a text in quotes. The other
- * arguments (the sprite, the tags, the link, the description of a node and of a
- * relationship, the arguments of `RelIndex`, and the settings of a style) are
- * written as named attributes in the examples, or not at all, and stay as
- * written.
+ * quotes, which the examples write so, and a text in quotes. The settings of an
+ * update and a named attribute stay as written.
  */
 const c4Arguments: readonly QuoteRule[] = [
   bare(c4Name, { when: isC4Name, joins: c4NameIsNotBeforeComma }),

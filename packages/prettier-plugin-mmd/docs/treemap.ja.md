@@ -1058,11 +1058,14 @@ SVG のスタイルシートにそのクラスの別の規則を書くからで�
 消すのは `;` と、最後のそれらの文字の後ろの空白、タブ、改ページだけです。
 `classDef zz fill:red`、U+00A0、`;` は、`classDef zz fill: red`、
 U+00A0 と印字します。
-`classDef zz fill:red`、U+2028、空白、`;` は、`classDef zz fill:red`、
+`classDef zz fill:red`、U+2028、空白、`;` は、`classDef zz fill: red`、
 U+2028 と印字します。
-U+2028 か U+2029 を含む行は、`;` だけを消して書かれたまま残します。
-行の規則が無視する `;` の後ろにそれらの文字があるときは、
-`;` も含めて書かれたまま残します。
+スタイルの末尾の U+2028 か U+2029 があっても、スタイルは書かれたまま残しません。
+スタイルは、ほかの行末にあるときと同じに印字し、その文字は、
+隣の空白とタブごと書かれたまま残します。
+後ろに U+2028 がある `classDef zz fill:red` は、
+U+2028 の付いた `classDef zz fill: red` になります。
+行の規則が無視する `;` の後ろにそれらの文字があるときは、`;` も残します。
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped terminator]
 [test: treemap/line-terminators-and-unicode/unicode-values]
@@ -1143,8 +1146,7 @@ semicolons/class-terminator-comment-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-kept]
 [fixture: semicolons/class-terminator-beside-semicolon-directive-kept]
 
-U+2028 か U+2029 の後にコメント行が続き、その後にある `;` も残し、
-その行は書かれたまま印字します。
+U+2028 か U+2029 の後にコメント行が続き、その後にある `;` も残します。
 その文字は行の規則の空白ではなく、コメント行は取り除かれるので、
 その文字はスタイルの一部です。
 その文字があると、対象の版の mermaid.js はどれも、描く SVG の `<style>` に、
