@@ -548,15 +548,23 @@ export function layoutTreemapStatement(
   return { ...layout, atoms }
 }
 
-/** Where the style at `range` ends without the directives at its end. */
+/**
+ * Where the style at `range` ends without the directives at its end, and
+ * without the U+2028 and U+2029 there with the whitespace around them: the
+ * styles before them are printed as before any other end of a line.
+ */
 function findStylesEnd(source: Source, [start, end]: Range): number {
   let stylesEnd = end
   for (;;) {
     let position = stylesEnd
-    while (position > start && isWhitespace(source.text[position - 1]))
+    let holdsSeparator = false
+    while (position > start && isWhitespace(source.text[position - 1])) {
       position--
+      holdsSeparator ||= "\u2028\u2029".includes(source.text[position])
+    }
     const directive = findDirectiveEndingAt(source, position)
-    if (directive === undefined || directive.range[0] <= start) return stylesEnd
+    if (directive === undefined || directive.range[0] <= start)
+      return holdsSeparator ? position : stylesEnd
     stylesEnd = directive.range[0]
   }
 }
