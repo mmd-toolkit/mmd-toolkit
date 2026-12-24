@@ -15,6 +15,7 @@ import {
   findFlowchartKeptLines,
   movesHeaderBlocks,
 } from "./flowchart-kept-lines.ts"
+import { isSeparatedComment } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
@@ -210,7 +211,7 @@ interface QuoteRule {
   readonly partlyQuoted?: boolean
   /**
    * Whether a text without quotes can stand before a comment that a space or a
-   * tab comes before.
+   * tab comes before, as written or as printed (see `isSeparatedComment`).
    */
   readonly beforeSpacedComment?: boolean
 }
@@ -1768,6 +1769,7 @@ function touchesToken(
     character !== undefined &&
     !isWhitespace(character) &&
     !";[".includes(character) &&
+    (before || !isSeparatedComment(source, read)) &&
     source.root.tokens.find((token) =>
       before ? token.range[1] === read + 1 : token.range[0] === read,
     )?.type !== "Keyword"
@@ -2098,7 +2100,8 @@ function respell(
           startsCommentAfterLineBreak ||
           (rule.beforeSpacedComment === true &&
             after === "%" &&
-            isSpaceOrTab(source.text[next - 1]) &&
+            (isSpaceOrTab(source.text[next - 1]) ||
+              isSeparatedComment(source, next)) &&
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     rule.joins?.(

@@ -60,13 +60,7 @@ export function findJourneyColons(
     cached.tabWidth === options.tabWidth
   )
     return cached
-  const sections = findSections(
-    source,
-    statements,
-    kept,
-    stays,
-    options.tabWidth,
-  )
+  const sections = findSections(source, statements, kept, stays, options)
   const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
   const spaces = declaresWhiteSpace
     ? new Map<JourneyTaskStatement, number>()
@@ -113,7 +107,7 @@ function findSections(
   statements: readonly JourneyStatement[],
   kept: KeptLines,
   stays: KeptLines,
-  tabWidth: number,
+  options: ParserOptions<MermaidAst>,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
   for (const statement of statements) {
@@ -123,13 +117,14 @@ function findSections(
       !runsOverLines(source, statement)
     ) {
       // The tasks before the first section stand one level deep, the others two.
-      const indentWidth = (sections.length === 1 ? 1 : 2) * tabWidth
+      const indentWidth = (sections.length === 1 ? 1 : 2) * options.tabWidth
       const row = readColonRow(
         source,
         statement,
         kept,
         stays,
         indentWidth,
+        options,
         (from, to) =>
           keywordsThatTakeText.has(
             toAsciiLowerCase(source.text.slice(from, to)),

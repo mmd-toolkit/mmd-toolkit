@@ -330,7 +330,27 @@ venn-beta
 
 単独のコメントは次の文にそろえ、末尾では最後の文にそろえます。
 その段の理由は、[Indentation](#indentation) を参照してください。
-接する後続コメントは接したまま残します。
+前のものに接する後続コメントの前にも空白 1 つを置きます。
+ただし、行に残る `;` の後は接したまま残します。
+`style` 文の末尾の `;` のように整形ツールが落とす `;` は印字されないので、
+コメントは値の後に空白 1 つを置きます。
+`style A fill:#abc;%% c` は `style A fill: #abc %% c` と印字します。
+`title` という語の後のコメントも、大文字小文字を問わず、
+間にディレクティブがあっても接したまま残します。
+そこに空白を置くと語とコメントが title の行になり、
+対象にするすべての版が拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+そのため `set title%% c` は変えません。
+`A-title` のように語で終わる名前は別の語なので、空白を置きます。
+
+[fixture: venn/comments/comment-touching-after-dropped-semicolon]
+[fixture: venn/comments/title-word-touching-comment-kept]
+[fixture: venn/comments/title-word-upper-case-touching-comment-kept]
+[fixture: venn/comments/title-word-as-a-label-touching-comment-kept]
+[fixture: venn/comments/title-word-directive-touching-comment-kept]
+[fixture: venn/comments/name-ending-with-title-touching-comment-spaced]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1470,6 +1490,8 @@ Prettier はこの行末の空白とタブを除くので、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 名前の中の空白は、除くと SVG が変わるので残します（`set " A "` は、
 `A` の前後に空白のある集合）。
 style の文字列の中の空白は書かれたまま残します。
@@ -1487,7 +1509,7 @@ Prettier は、CSS の文字列の内側を書かれたまま印字します。
 [fixture: venn/trailing-whitespace/trailing-exterior]
 [fixture: venn/trailing-whitespace/trailing-in-values]
 [corpus fixture: venn/db-quoted-padding]
-[fixture: venn/trailing-whitespace/directive-star-interior-kept]
+[fixture: venn/trailing-whitespace/directive-star-interior-moved]
 
 入力 `"venn-beta \nset A \n"` は `"venn-beta\nset A\n"` になり、
 `title T  ` は `title T` と印字します。
