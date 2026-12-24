@@ -1509,7 +1509,7 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 そのため、数の後に空白や記号を置くと実体を違って描き、
 数 `1` の後の記号は拒否します。
 詳しくは
-[対象にする mermaid.js の版のために残す書き方](./compatibility.ja.md#対象にする-mermaidjs-の版のために残す書き方)
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: relationship-spacing/number-touching-word-cardinality-kept]
