@@ -1712,10 +1712,10 @@ stateDiagram-v2
 
 ノートにコメント、セミコロン、保護された結合領域があるか、
 ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
-ヘッダ行のディレクティブは、この限りではありません。
-mermaid.js はノートを読む前にそれを取り除くからです。
 セミコロンで終わる文字参照も、この保護の対象です。
 その本文の 1 行目は余白を書かれたまま残します。
+ヘッダ行のディレクティブがあるだけでは、本文を原文のまま保ちません。
+mermaid.js はノートを読む前にそれを取り除くからです。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
@@ -1765,13 +1765,10 @@ Mermaid は本文内部の改行の後にある行頭空白を、元の `notes[]
 `end note` はノートと同じ段に置きます。
 Prettier がブロックの中の行をそう印字するためです。
 見出しの id の後に何も続かなければ、その後の空白は落とします。
-コメントやディレクティブが続くときは、その前の空白を残します。
+ディレクティブが続くときは、その前の空白を残します。
 その行がディレクティブで終わるときは、
 後ろの空白とタブを同じ [規則 1](./printed-form.ja.md#1-記号の横の空白)
 で落とします。
-その行のコメントの末尾の空白とタブは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
-ただし、`%%` の後に空白しかない場合は除きます。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
@@ -1798,6 +1795,14 @@ Mermaid が余白を除くのはその行だけです。
 Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+
+id の後の `%%` はコメントではありません。
+mermaid.js はそれを本文の始まりとして読みます。
+その本文の最後の行の末尾と、その後の空の行の空白とタブは、
+mermaid.js が本文の両端の空白を除くので、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
+
+[fixture: notes/over-lines-percent-on-id-line]
 
 id が空の場合も同じです。
 `note left of %%x` では、mermaid.js は `%%x` から本文が始まると読みます。

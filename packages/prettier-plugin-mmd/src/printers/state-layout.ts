@@ -998,7 +998,7 @@ function layoutNoteOverLines(
         ? lines
         : [atom],
     ),
-    // Whitespace before a comment or a directive on the header line stays.
+    // Whitespace before a directive on the header line stays.
     rules:
       text === null ||
       findTriviaBetween(source, statement.range[0], text.start).length > 0
@@ -1025,12 +1025,9 @@ function noteTextLines(
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
     source.text.slice(...statement.range).includes(";") ||
-    findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
     // mermaid.js removes a directive on the header line, so the body is read
-    // as without it. A comment there keeps the body as written.
-    findTriviaBetween(source, statement.range[0], text.start).some(
-      ({ type }) => type !== "Directive",
-    ) ||
+    // as without it.
+    findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
     holdsJoiningRegion(source, ...statement.range)
   )
     return null
@@ -1217,9 +1214,8 @@ function findNoteTextStretch(
 ): Atom | null {
   if (statement.state === null) return null
   const headerEnd = lineEndOf(source, statement.state.range[1])
-  // The whitespace after a comment stays as written, which a gap does not
-  // print before a line break. The spaces and tabs after a directive that ends
-  // the line are dropped (rule 1; docs/state.md, Notes).
+  // The spaces and tabs after a directive that ends the line are dropped
+  // (rule 1; docs/state.md, Notes).
   const last = findTriviaBetween(
     source,
     statement.state.range[1],
@@ -1227,8 +1223,7 @@ function findNoteTextStretch(
   ).at(-1)
   const start =
     last === undefined ||
-    (last.type === "Directive" &&
-      [...source.text.slice(last.range[1], headerEnd)].every(isSpaceOrTab))
+    [...source.text.slice(last.range[1], headerEnd)].every(isSpaceOrTab)
       ? headerEnd
       : last.range[1]
   const endLine = lineStartOf(source, endKeyword.range[0])

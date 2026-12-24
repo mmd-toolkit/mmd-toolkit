@@ -1549,10 +1549,10 @@ paragraph alignment.
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
 Notes containing comments, semicolons or protected joining regions, or a
-directive after their header line, keep their complete bodies as written. A
-directive on the header line does not: mermaid.js removes it before it reads the
-note. This includes semicolon-terminated entities. The first line of such a body
-keeps its margin as written.
+directive after their header line, keep their complete bodies as written. This
+includes semicolon-terminated entities. The first line of such a body keeps its
+margin as written. A directive on the header line does not keep the body as
+written: mermaid.js removes it before it reads the note.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
@@ -1600,12 +1600,9 @@ written columns apart from the eligible first-row margin.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block. The
 whitespace after the id on the header line is dropped where nothing follows it
-on that line, and stays before a comment or a directive there. The spaces and
-tabs after a directive that ends that line are dropped, under the same
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Spaces and tabs at
-the end of a comment on that line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`.
+on that line, and stays before a directive there. The spaces and tabs after a
+directive that ends that line are dropped, under the same
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
@@ -1630,6 +1627,14 @@ text and stay as written, and
 the level of the note, as Prettier prints the lines inside a block.
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+
+A `%%` after the id is not a comment: mermaid.js reads it as the start of the
+text. The spaces and tabs at the end of the last row of such a text, and on the
+blank rows after it, are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), since mermaid.js
+trims the text.
+
+[fixture: notes/over-lines-percent-on-id-line]
 
 The same holds when the id is empty: in `note left of %%x`, mermaid.js reads the
 `%%x` as the start of the text.

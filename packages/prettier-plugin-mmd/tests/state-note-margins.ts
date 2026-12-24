@@ -66,6 +66,11 @@ export function stateDbForFormattingComparison(
       throw new Error("state note body boundaries changed while formatting")
     const nextText = printed.slice(...nextBody)
     if (written.slice(...body) === nextText) continue
+    // Padding that the printer drops at the ends of a body is not a change of
+    // it, also where the text starts on the header line.
+    const text = withDroppedOuterPadding(written.slice(...body), nextText)
+    if (text === nextText && !isKeptAsWritten(written, beforeRoot, note))
+      continue
     if (
       closing === null ||
       nextClosing === null ||
@@ -75,8 +80,7 @@ export function stateDbForFormattingComparison(
       throw new Error(
         "state note body changed beyond an allowed paragraph margin",
       )
-    const text = withDroppedOuterPadding(written.slice(...body), nextText)
-    if (text === nextText || onlyFirstRowMarginChanged(text, nextText)) continue
+    if (onlyFirstRowMarginChanged(text, nextText)) continue
     if (!isAllowedBodyChange(text, nextText))
       throw new Error(
         "state note body changed beyond an allowed paragraph margin",
@@ -243,8 +247,23 @@ function hasPlainEdges(
     source.slice(closeStart, closing.end.range[0]).trim() === "" &&
     !closerGap.includes("\n") &&
     closerGap.trim() === "" &&
-    !source.slice(...note.range).includes(";") &&
-    ![
+    !isKeptAsWritten(source, root, note)
+  )
+}
+
+/**
+ * Whether the body stays as written: the note holds a semicolon, a comment, or a
+ * directive after its header line.
+ */
+function isKeptAsWritten(
+  source: string,
+  root: Root,
+  note: StateNoteStatement,
+): boolean {
+  const headerEnd = source.indexOf("\n", note.range[0])
+  return (
+    source.slice(...note.range).includes(";") ||
+    [
       ...root.comments,
       ...root.directives.filter((directive) => directive.range[1] > headerEnd),
     ].some(

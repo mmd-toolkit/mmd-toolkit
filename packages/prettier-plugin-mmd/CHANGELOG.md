@@ -1234,6 +1234,11 @@
   > that holds only directives has no space inside its braces, as in
   > `accDescr {%%{init: {}}%%}`.
 
+  > **NOTE:**\
+  > Overturned in the next release: a directive that ends the header line of a
+  > `state` note over lines keeps the space before it, as in
+  > `note right of A %%{init: {}}%%`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the directives that end a text in one form, whatever the whitespace at the
   end of the line: `title T  %%{init: {}}%%  %%{init: {}}%%  ` becomes
   `title T %%{init: {}}%% %%{init: {}}%%`. This holds for the `title`, the
