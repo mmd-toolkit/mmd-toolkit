@@ -1252,11 +1252,11 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether an empty line follows the line of the `%%` at the offset, and a line
- * with anything else follows later, in the text that mermaid.js reads: it
- * removes each directive, which leaves the line break after it, and then each
- * comment line with the empty lines before it (docs/compatibility.md, A line of
- * `%%` alone).
+ * Whether an empty line follows the line of the `%%` at the offset, at once or
+ * after more lines of `%%` alone, and a line with anything else follows later,
+ * in the text that mermaid.js reads: it removes each directive, which leaves the
+ * line break after it, and then each comment line with the empty lines before it
+ * (docs/compatibility.md, A line of `%%` alone).
  */
 function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
   const { text } = source
@@ -1273,8 +1273,8 @@ function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
     } else if (
       trivia?.type === "Comment" &&
       trivia.range[0] === at &&
-      text[at + "%%".length] !== "\n" &&
-      isCommentLine(text, source.root, trivia)
+      (isCommentLine(text, source.root, trivia) ||
+        (lineFeeds === 1 && text[at + "%%".length] === "\n"))
     ) {
       at = trivia.range[1]
       lineFeeds = 1
