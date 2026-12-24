@@ -1601,7 +1601,7 @@ export function printAbsentItems(
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
-      ? run.spaceAfter
+      ? run.spaceAfter && !isWhitespace(source.text.charAt(end + 1))
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(end)) &&

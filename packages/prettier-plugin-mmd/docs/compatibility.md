@@ -14658,9 +14658,9 @@ between the header and the colon of a cynefin diagram] [test: a space before the
 colon after a directive of a cynefin diagram] [test: a space before the colon of
 a cynefin diagram]
 
-Apart from the whitespace between directives before it, a radar colon that is
-left out changes nothing around it where no statement follows on the line, and
-neither does a cynefin one: the directives and comments beside it are printed as
+Apart from the whitespace between directives before it, and the whitespace right
+before a radar colon, a radar colon that is left out changes nothing around it
+where no statement follows on the line, and neither does a cynefin one: the directives and comments beside it are printed as
 on the line that never had the colon. So `radar-beta%%{x}%%:%% c` is printed
 `radar-beta%%{x}%%%% c` and `cynefin-beta%%{x}%%:%% c` is printed
 `cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not

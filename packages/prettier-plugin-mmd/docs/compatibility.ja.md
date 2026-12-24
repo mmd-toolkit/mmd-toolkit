@@ -14778,8 +14778,8 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [test: a space before the colon after a directive of a cynefin diagram]
 [test: a space before the colon of a cynefin diagram]
 
-コロンの前のディレクティブの間の空白を除けば、行に文が続かないとき、
-除いた radar のコロンは、まわりを何も変えません。
+コロンの前のディレクティブの間の空白と、radar のコロンの直前の空白を除けば、
+行に文が続かないとき、除いた radar のコロンは、まわりを何も変えません。
 cynefin のコロンも同じです。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
 `radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%%%% c`、
