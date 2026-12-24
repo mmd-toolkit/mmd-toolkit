@@ -26,7 +26,10 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
+import {
+  cutDirectiveGapEdits,
+  layoutDescriptionBlockEndingInSemicolon,
+} from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -550,6 +553,11 @@ function layoutUsecaseAccessibility(
         trimmedTextDirectiveEdits(source, [separator.range[1], valueRange[1]]),
       ),
     )
+    if (statement.type === "UsecaseAccDescrStatement")
+      appendItems(
+        edits,
+        editsBesides(edits, cutDirectiveGapEdits(source, valueRange)),
+      )
     if (statement.type === "UsecaseAccTitleStatement")
       appendItems(
         edits,

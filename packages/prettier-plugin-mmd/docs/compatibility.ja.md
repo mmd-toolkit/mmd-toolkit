@@ -8700,6 +8700,10 @@ usecase 以外の、ここに挙げた図種では、この連なりの中の U+
 ディレクティブの後に空白が 2 つ続く同じ行は、そのまま印字します。
 usecase 以外の、ここに挙げた図種では、U+2028 か U+2029 が切るディレクティブは、
 行のどこにあっても、行を書かれたままにします。
+ただし、そのすぐ前の空白とタブは、pie と gitGraph の `accTitle:` の行を除き、
+空白 1 つに印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
+を参照）。
 改行、`;`、または `}%%` が閉じる U+2028 か U+2029 を持つディレクティブは、
 切られてはおらず、
 ほかのディレクティブと同じに数えます（詳しくは
@@ -8709,8 +8713,10 @@ usecase 以外の、ここに挙げた図種では、U+2028 か U+2029 が切る
 `title T %%{init: {a;b}}%%` と印字します。
 
 usecase の図では、最後のディレクティブが U+2028 か U+2029 に切られているとき、
-ディレクティブの前の連なりを書かれたままにし、
-最後のディレクティブの後の空白とタブは除きます。
+ディレクティブの前の連なりを書かれたままにします。
+ただし、`accDescr:` の行で、切られたディレクティブに接する空白とタブは、
+空白 1 つに印字します。
+また、最後のディレクティブの後の空白とタブは除きます。
 `accTitle: T`、U+00A0、`%%{init: {`、U+2028、`}}%%` は、そのまま印字します。
 usecase 以外の、ここに挙げた図種で、
 2 つのディレクティブの間か最後のディレクティブの後に、
@@ -9295,25 +9301,27 @@ U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除か�
 「拒否」は mermaid.js が拒否するテキストです。
 ダッシュは、この表に載せていない形です。
 ディレクティブだけのテキストは、`T` とディレクティブの前の空白がない形です。
+「空白 1 つ」は、書かれた行の、ディレクティブの前の空白 2 つを、
+1 つにした形です。
 
-| テキスト                                                                                                                                                      | `T  %%{init: {\u2028}}%%`      | `T  %%{init: {\u2028}}%%  `    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram の `title`、`accTitle:`、`accDescr:` | 書かれたまま                   | 書かれたまま                   |
-| Wardley map と railroad diagram の `title`                                                                                                                    | 書かれたまま                   | 書かれたまま                   |
-| Wardley map と railroad diagram の `accTitle:` と `accDescr:`                                                                                                 | 書かれたまま                   | 書かれたまま                   |
-| quadrant chart の `title`                                                                                                                                     | 書かれたまま                   | 後ろの空白を除く               |
-| quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント                | 書かれたまま                   | 後ろの空白を除く               |
-| Gantt chart、user journey、timeline、sequence diagram の `title`、Gantt chart の日付の書式と軸の書式                                                          | 書かれたまま                   | 後ろの空白を除く               |
-| Venn diagram の `title`                                                                                                                                       | 書かれたまま                   | 書かれたまま                   |
-| C4 diagram の `title` と `accDescription`                                                                                                                     | 書かれたまま                   | 書かれたまま                   |
-| mindmap の形の後ろのノードのテキストで、ディレクティブだけのもの                                                                                              | 拒否                           | 拒否                           |
-| use case diagram の `accTitle:` と `accDescr:`                                                                                                                | 書かれたまま                   | –                              |
-| ishikawa diagram と treeView のノードのテキスト                                                                                                               | 書かれたまま                   | –                              |
-| mindmap の形のないノードのテキスト                                                                                                                            | 拒否                           | 拒否                           |
-| kanban のカードのテキスト                                                                                                                                     | 拒否                           | 拒否                           |
-| state の別名の 2 つ目の説明                                                                                                                                   | 書かれたまま                   | 書かれたまま                   |
-| kanban のカードと mindmap の素のノードで、ディレクティブだけのもの                                                                                            | 拒否                           | 拒否                           |
-| user journey のタスクの説明（最初のコロンの前のテキスト）                                                                                                     | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
+| テキスト                                                                                                                                                                                                                 | `T  %%{init: {\u2028}}%%`      | `T  %%{init: {\u2028}}%%  `    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ------------------------------ |
+| pie chart と gitGraph の `accTitle:`                                                                                                                                                                                     | 書かれたまま                   | 書かれたまま                   |
+| pie chart と gitGraph の `title` と `accDescr:`、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、`accTitle:`、`accDescr:` | 空白 1 つ                      | 空白 1 つ                      |
+| quadrant chart の `title`                                                                                                                                                                                                | 書かれたまま                   | 後ろの空白を除く               |
+| quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント                                                                           | 書かれたまま                   | 後ろの空白を除く               |
+| Gantt chart、user journey、timeline、sequence diagram の `title`、Gantt chart の日付の書式と軸の書式                                                                                                                     | 書かれたまま                   | 後ろの空白を除く               |
+| Venn diagram の `title`                                                                                                                                                                                                  | 書かれたまま                   | 書かれたまま                   |
+| C4 diagram の `title` と `accDescription`                                                                                                                                                                                | 書かれたまま                   | 書かれたまま                   |
+| mindmap の形の後ろのノードのテキストで、ディレクティブだけのもの                                                                                                                                                         | 拒否                           | 拒否                           |
+| use case diagram の `accTitle:`                                                                                                                                                                                          | 書かれたまま                   | –                              |
+| use case diagram の `accDescr:`                                                                                                                                                                                          | 空白 1 つ                      | ディレクティブがないときと同じ |
+| ishikawa diagram と treeView のノードのテキスト                                                                                                                                                                          | 書かれたまま                   | –                              |
+| mindmap の形のないノードのテキスト                                                                                                                                                                                       | 拒否                           | 拒否                           |
+| kanban のカードのテキスト                                                                                                                                                                                                | 拒否                           | 拒否                           |
+| state の別名の 2 つ目の説明                                                                                                                                                                                              | 書かれたまま                   | 書かれたまま                   |
+| kanban のカードと mindmap の素のノードで、ディレクティブだけのもの                                                                                                                                                       | 拒否                           | 拒否                           |
+| user journey のタスクの説明（最初のコロンの前のテキスト）                                                                                                                                                                | ディレクティブがないときと同じ | ディレクティブがないときと同じ |
 
 U+2028 か U+2029 がディレクティブの引数の中にあるとき、
 mermaid.js はそこで引数を終え、その後ろの空白までで、`}%%` が続かなければ、
@@ -9333,6 +9341,14 @@ SVG の `title` 要素にその題が入ります。
 書かれたままに残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
 を参照）。
+pie と gitGraph の `title` と `accDescr:` の行、usecase の `accDescr:` の行と、
+radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、
+treeView、info diagram、Wardley map、railroad diagram の `title`、`accTitle:`、
+`accDescr:` の行は、その行を描くすべての版が、
+空白 2 つでも 1 つでも同じに描きます。
+違いがあっても、描画が無視する、テキストの中の空白の連なりだけです。
+そのため [決まり 1](./printed-form.ja.md#1-記号の横の空白)が、
+空白 1 つを与えます。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 の行が、U+2028 でも U+2029 でも、quadrant、Gantt、user journey、sequence、
 use case、pie、gitGraph の図の `accTitle:` の行について、

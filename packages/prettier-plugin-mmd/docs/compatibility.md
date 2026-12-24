@@ -8581,24 +8581,30 @@ as written where one does. `title T`, U+2028, and `%%{x}%%` is printed
 `title T %%{x}%%`, and the same line with two spaces after the directive is
 printed as it is. In the diagram types named here other than usecase, a
 directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
-stands in the line. A directive that holds a line break, a `;`, or a U+2028 or
-U+2029 that a `}%%` closes is not cut, and counts as any other directive (see
+stands in the line, except for the spaces and tabs right before it, which are
+printed as one space in every line but the `accTitle:` line of a pie chart or a
+gitGraph (see
+[Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)).
+A directive that holds a line break, a `;`, or a U+2028 or U+2029 that a `}%%`
+closes is not cut, and counts as any other directive (see
 [Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)):
 `title T`, U+00A0, `%%{init: {a;b}}%%`, and two spaces is printed
 `title T %%{init: {a;b}}%%`. In a usecase diagram, where a U+2028 or a U+2029
-cuts the last directive, the run before the directives stays as written and the
-spaces and tabs after the last directive are left out: `accTitle: T`, U+00A0,
-`%%{init: {`, a U+2028, and `}}%%` is printed as it is. In the diagram types
-named here other than usecase, whitespace other than a space or a tab between
-two directives or after the last directive stays as written, with the spaces and
-tabs after it: `title T`, a space, `%%{x}%%`, U+00A0, `%%{y}%%`, and a space is
-printed as it is, and so is `title T`, a space, `%%{x}%%`, U+00A0, and a space.
-Directives that touch each other count as one directive: `title T`, U+00A0,
-`%%{x}%%`, and `%%{y}%%` is printed `title T %%{x}%%%%{y}%%`, with or without
-spaces and tabs after the last. The run before a directive that another
-directive follows after a space or a tab keeps whitespace other than spaces and
-tabs as written, and so does U+0085, which is no whitespace to mermaid.js:
-`title T`, U+00A0, `%%{x}%%`, a space, and `%%{y}%%` is printed as it is.
+cuts the last directive, the run before the directives stays as written, except
+for the spaces and tabs of an `accDescr:` line that touch the cut directive,
+which are printed as one space, and the spaces and tabs after the last directive
+are left out: `accTitle: T`, U+00A0, `%%{init: {`, a U+2028, and `}}%%` is
+printed as it is. In the diagram types named here other than usecase, whitespace
+other than a space or a tab between two directives or after the last directive
+stays as written, with the spaces and tabs after it: `title T`, a space,
+`%%{x}%%`, U+00A0, `%%{y}%%`, and a space is printed as it is, and so is
+`title T`, a space, `%%{x}%%`, U+00A0, and a space. Directives that touch each
+other count as one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is
+printed `title T %%{x}%%%%{y}%%`, with or without spaces and tabs after the
+last. The run before a directive that another directive follows after a space or
+a tab keeps whitespace other than spaces and tabs as written, and so does
+U+0085, which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a
+space, and `%%{y}%%` is printed as it is.
 
 The diagram types named here are those that this paragraph changes. In the
 recorded pairs, mermaid.js draws the text of their lines the same with the
@@ -9206,26 +9212,27 @@ the same form prints with `%%{x}%%`; `spaces after it left out` is the written
 line without the spaces and tabs at its end; `rejected` is a text that
 mermaid.js rejects; a dash marks a form that this table does not give. A text
 that is the directive alone has the forms without `T` and the spaces before the
-directive.
+directive. `one space` is the written line with one space in the place of the
+two before the directive.
 
-| Texts                                                                                                                                                                                         | `T  %%{init: {\u2028}}%%` | `T  %%{init: {\u2028}}%%  ` |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------- |
-| the `title`, `accTitle:`, and `accDescr:` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, and an info diagram | as written                | as written                  |
-| the `title` of a Wardley map and of a railroad diagram                                                                                                                                        | as written                | as written                  |
-| the `accTitle:` and `accDescr:` of a Wardley map and of a railroad diagram                                                                                                                    | as written                | as written                  |
-| the `title` of a quadrant chart                                                                                                                                                               | as written                | spaces after it left out    |
-| the `accTitle:` and `accDescr:` of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram; the last event of a line of a timeline                  | as written                | spaces after it left out    |
-| the `title` of a Gantt chart, a user journey, a timeline, and a sequence diagram; the date format and the axis format of a Gantt chart                                                        | as written                | spaces after it left out    |
-| the `title` of a Venn diagram                                                                                                                                                                 | as written                | as written                  |
-| the `title` and the `accDescription` of a C4 diagram                                                                                                                                          | as written                | as written                  |
-| the text of a node of a mindmap after a shape, with the directive alone                                                                                                                       | rejected                  | rejected                    |
-| the `accTitle:` and `accDescr:` of a use case diagram                                                                                                                                         | as written                | –                           |
-| the text of a node of an ishikawa diagram and of a treeView                                                                                                                                   | as written                | –                           |
-| the text of a node of a mindmap without a shape                                                                                                                                               | rejected                  | rejected                    |
-| the text of a card of a kanban board                                                                                                                                                          | rejected                  | rejected                    |
-| the second description of a state alias                                                                                                                                                       | as written                | as written                  |
-| a card of a kanban board and a bare node of a mindmap, with the directive alone                                                                                                               | rejected                  | rejected                    |
-| the description of a task of a user journey, the text before the first colon                                                                                                                  | as without it             | as without it               |
+| Texts                                                                                                                                                                                                                                                              | `T  %%{init: {\u2028}}%%` | `T  %%{init: {\u2028}}%%  ` |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | --------------------------- |
+| the `accTitle:` of a pie chart and a gitGraph                                                                                                                                                                                                                      | as written                | as written                  |
+| the `title` and `accDescr:` of a pie chart and a gitGraph; the `title`, `accTitle:`, and `accDescr:` of a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram | one space                 | one space                   |
+| the `title` of a quadrant chart                                                                                                                                                                                                                                    | as written                | spaces after it left out    |
+| the `accTitle:` and `accDescr:` of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram; the last event of a line of a timeline                                                                                       | as written                | spaces after it left out    |
+| the `title` of a Gantt chart, a user journey, a timeline, and a sequence diagram; the date format and the axis format of a Gantt chart                                                                                                                             | as written                | spaces after it left out    |
+| the `title` of a Venn diagram                                                                                                                                                                                                                                      | as written                | as written                  |
+| the `title` and the `accDescription` of a C4 diagram                                                                                                                                                                                                               | as written                | as written                  |
+| the text of a node of a mindmap after a shape, with the directive alone                                                                                                                                                                                            | rejected                  | rejected                    |
+| the `accTitle:` of a use case diagram                                                                                                                                                                                                                              | as written                | –                           |
+| the `accDescr:` of a use case diagram                                                                                                                                                                                                                              | one space                 | as without it               |
+| the text of a node of an ishikawa diagram and of a treeView                                                                                                                                                                                                        | as written                | –                           |
+| the text of a node of a mindmap without a shape                                                                                                                                                                                                                    | rejected                  | rejected                    |
+| the text of a card of a kanban board                                                                                                                                                                                                                               | rejected                  | rejected                    |
+| the second description of a state alias                                                                                                                                                                                                                            | as written                | as written                  |
+| a card of a kanban board and a bare node of a mindmap, with the directive alone                                                                                                                                                                                    | rejected                  | rejected                    |
+| the description of a task of a user journey, the text before the first colon                                                                                                                                                                                       | as without it             | as without it               |
 
 A U+2028 or a U+2029 in the argument of a directive ends the argument for
 mermaid.js, and the directive ends after the whitespace that follows it, unless
@@ -9239,6 +9246,13 @@ and `}}%%`, and one space gives `T`, a space, and `}}%%`. The `title` element of
 the SVG holds the title, and the run stays as written in it, as the runs inside
 the value of an `accTitle:` line do (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
+In the `title` and `accDescr:` lines of a pie chart and a gitGraph, the
+`accDescr:` line of a use case diagram, and the `title`, `accTitle:`, and
+`accDescr:` lines of a radar chart, a packet diagram, an architecture diagram, a
+cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a
+railroad diagram, every version that counts draws the line with one space as it
+draws it with two, but for the run inside a text, which the drawing ignores, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space.
 The rows of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 name the versions that draw the two titles differently, for a U+2029 as well as
