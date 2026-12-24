@@ -596,9 +596,9 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state a\u2028[[choice]]\n",
   ],
   [
-    "U+2028 at the end of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A fill:#f00\u2028\nB\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00\u2028\n  B\n",
+    "U+2029 before a word of a style statement that a version draws as a description",
+    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029direction\n",
+    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029direction\n",
   ],
   [
     "U+2028 before an arrow of a state",
@@ -615,6 +615,26 @@ const examples: readonly (readonly [string, string, string])[] = [
  */
 const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
   [
+    [
+      "U+2028 at the end of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00\u2028\nB\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n  B\n",
+    ],
+    [
+      "U+2029 after the comma of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f, stroke-width: 4px\n",
+    ],
+    [
+      "U+2029 before the first style of a style statement of a state",
+      "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
+      "stateDiagram-v2\n  A\n  style A fill: #f00\n",
+    ],
+    [
+      "U+2028 before a comma of a style statement of a state that a comment line breaks",
+      "stateDiagram-v2\nA\nstyle A\n%% x\nfill:red\u2028,stroke:blue\n",
+      "stateDiagram-v2\n  A\n  style A\n    %% x\n    fill: red, stroke: blue\n",
+    ],
     [
       "a state line starting with a directive before U+2028",
       "stateDiagram-v2\n%%{wrap foo}%%\u2028A",
@@ -10338,39 +10358,54 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A\n  classDef c fill:\u2029#f00\n  class A c\n",
   ],
   [
-    "U+2029 after the comma of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00,\u2029stroke:#00f,stroke-width:4px\n",
-  ],
-  [
     "U+2029 after the colon of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:\u2029#f00\n",
-    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00\n",
   ],
   [
     "U+2029 before the colon of the second style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:#f00,stroke\u2029:#00f\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00,stroke\u2029:#00f\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f\n",
   ],
   [
     "U+2029 before the colon of the first style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill\u2029:#f00\n",
-    "stateDiagram-v2\n  A\n  style A fill\u2029:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00\n",
   ],
   [
-    "U+2029 inside the value of a style statement of a state",
+    "U+2029 after the colon of the second style of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A stroke:#00f,stroke-width:\u20294px\n",
-    "stateDiagram-v2\n  A\n  style A stroke:#00f,stroke-width:\u20294px\n",
+    "stateDiagram-v2\n  A\n  style A stroke: #00f, stroke-width: 4px\n",
+  ],
+  [
+    "U+2029 between two words of a value of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A font-family:Times\u2029New,fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A font-family:Times\u2029New,fill:#f00\n",
+  ],
+  [
+    "U+2029 before a comma inside a string of a style statement of a state",
+    "stateDiagram-v2\nA\nstyle A content:'a\u2029,b',fill:red\n",
+    "stateDiagram-v2\n  A\n  style A content:'a\u2029,b',fill:red\n",
+  ],
+  [
+    "U+2029 before the comma of a style statement of a state with one colon",
+    "stateDiagram-v2\nA\nstyle A fill:red\u2029,b\n",
+    "stateDiagram-v2\n  A\n  style A fill:red\u2029,b\n",
+  ],
+  [
+    "U+2029 after the colon of a style statement of a state with a directive",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00 %%{init: {}}%%\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00 %%{init: {}}%%\n",
+  ],
+  [
+    "U+2029 beside the colon of a style on a line with a semicolon of a state",
+    "stateDiagram-v2\nA\nstyle A fill:\u2029#f00;\n",
+    "stateDiagram-v2\n  A\n  style A fill:\u2029#f00;\n",
   ],
   [
     "U+2029 before the comma of a style statement of a state",
     "stateDiagram-v2\nA\nstyle A fill:#f00\u2029,stroke:#00f\n",
-    "stateDiagram-v2\n  A\n  style A fill:#f00\u2029,stroke:#00f\n",
-  ],
-  [
-    "U+2029 before the first style of a style statement of a state",
-    "stateDiagram-v2\nA\nstyle A\u2029fill:#f00\n",
-    "stateDiagram-v2\n  A\n  style A\u2029fill:#f00\n",
+    "stateDiagram-v2\n  A\n  style A fill: #f00, stroke: #00f\n",
   ],
   [
     "U+2029 between an arrow and an id",
@@ -41727,12 +41762,17 @@ describe("style semicolons", () => {
     [
       "style semicolons: state before U+2028",
       "stateDiagram-v2\nstyle A fill:#f00;\u2028\n",
-      "stateDiagram-v2\n  style A fill:#f00\u2028\n",
+      "stateDiagram-v2\n  style A fill: #f00\n",
+    ],
+    [
+      "style semicolons: state after a comment line, before U+2028",
+      "stateDiagram-v2\nclassDef c\n%% x\nfill:red;\u2028\n",
+      "stateDiagram-v2\n  classDef c\n    %% x\n    fill: red\n",
     ],
     [
       "style semicolons: state before U+2029",
       "stateDiagram-v2\nstyle A fill:#f00;\u2029\n",
-      "stateDiagram-v2\n  style A fill:#f00\u2029\n",
+      "stateDiagram-v2\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: er before U+2028",

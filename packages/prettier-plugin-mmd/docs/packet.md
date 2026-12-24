@@ -692,14 +692,14 @@ packet
 Use shared Root directive attachment and preserve opaque content, order,
 component boundaries and value-internal text. Swapping two `init` directives
 that set the same option changes the drawing. Within a printed line, place a
-directive as under [Directives](./flowchart.md#directives). When formatting
-splits units that were on the same line, a directive in their gap moves with the
-following unit: its right boundary stays touching or separated, while its left
-contact is broken; where the written directive touches the header, leaving it
-there, as in `packet%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+directive as under [Directives](./flowchart.md#directives). A closed directive
+that stands on one line between the header and a statement, or between two
+statements, is printed on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `packet %%{wrap}%%accDescr {}`, `%%{wrap}%%` is printed on a line between
+`packet` and `accDescr {}`. A directive that is not closed, or that stands with
+a comment, moves with the following unit: its right boundary stays touching or
+separated, while its left contact is broken.
 
 [fixture: packet/global-directives/header-to-body]
 

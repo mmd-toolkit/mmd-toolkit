@@ -177,6 +177,12 @@ export interface AtomLayout {
    * (docs/sequence.md, Line separators).
    */
   readonly keptSeparatorGaps?: ReadonlySet<number>
+  /**
+   * The starts of the atoms before which a gap with U+2028 or U+2029 follows
+   * the gap rules, although neither a mark nor a word stands after it (see
+   * `printsSeparatorGapAsSpaces`).
+   */
+  readonly spacedSeparatorGaps?: ReadonlySet<number>
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
   /**
@@ -569,16 +575,19 @@ export function printAtoms(
           (written.includes("\u2028") || written.includes("\u2029")) &&
             layout.joinedBefore?.has(atom.start) !== true &&
             (layout.keptSeparatorGaps?.has(atom.start) === true ||
-              !printsSeparatorGapAsSpaces(
-                source,
-                previous.end,
-                atom.start,
-                atom.doc === undefined
-                  ? writtenWithRespellings(source, atom.start, atom.end).charAt(
-                      0,
-                    )
-                  : source.text.charAt(atom.start),
-              ))
+              (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
+                !printsSeparatorGapAsSpaces(
+                  source,
+                  previous.end,
+                  atom.start,
+                  atom.doc === undefined
+                    ? writtenWithRespellings(
+                        source,
+                        atom.start,
+                        atom.end,
+                      ).charAt(0)
+                    : source.text.charAt(atom.start),
+                )))
             ? written
             : inStyleRuleStretch
               ? written === ""

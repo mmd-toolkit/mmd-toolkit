@@ -30,7 +30,6 @@ import {
   linesHoldKeptSemicolon,
   spansKeptBreaks,
   isInsideStyleRuleStretch,
-  spansLines,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -68,6 +67,8 @@ import {
 import {
   findStateKeptLines,
   findStateSemicolonLines,
+  printsStyleCommas,
+  standsBeforeStyleComma,
 } from "./state-kept-lines.ts"
 import {
   addCssClassRules,
@@ -76,7 +77,6 @@ import {
   printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
-  styleUnitsCanCompact,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -498,6 +498,7 @@ export function layoutStateStatement(
       collapsesWordGaps: true,
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
+      readsSeparators: printedStyled.type === "StateStyleStatement",
       keepsParenthesisPadding:
         printedStyled.type === "StateStyleStatement" &&
         readsStyleAsDescription(source, printedStyled.styles),
@@ -514,6 +515,7 @@ export function layoutStateStatement(
       ),
     ),
     outdented: new Set(),
+    spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
     printsColonsSpaced,
   }
@@ -1437,8 +1439,8 @@ function statementRules(
  * except around a `,` that a comment or the parentheses of `url(` holds (see
  * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
  * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `styleUnitsCanCompact` refuses
- * stays as written, as in ER.
+ * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
+ * as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1448,20 +1450,7 @@ function addStyleCommaRules(
   const styles = statement.styles.filter((style) => style !== null)
   if (
     styles.length !== statement.styles.length ||
-    !styleUnitsCanCompact(
-      source,
-      statement.range[0],
-      statement.range[1],
-      styles,
-      // As where the styles are printed (see `layoutStateStatementUnits`), a comment or
-      // a directive before them on a line of its own leaves them to be spaced.
-      spansLines(source, statement.range[0], statement.range[1]) &&
-        !linesHoldKeptSemicolon(source, statement.range[0], statement.range[1]),
-    ) ||
-    // mermaid.js 10.9.8 draws the commas of such a `style` as the characters
-    // of a description, so a space after one changes the drawing there.
-    (statement.type === "StateStyleStatement" &&
-      readsStyleAsDescription(source, styles))
+    !printsStyleCommas(source, statement, styles)
   ) {
     return
   }
@@ -1529,6 +1518,25 @@ function findCommasInKeptRegions(
       found.push({ comma, styleStart: styles[index].range[0] })
   }
   return found
+}
+
+/**
+ * The `,` of a `style` statement before which a U+2028 or U+2029 goes away with
+ * the spaces there (see `standsBeforeStyleComma`).
+ */
+function findSpacedStyleCommas(
+  source: Source,
+  statement: StateStatement,
+): ReadonlySet<number> {
+  if (statement.type !== "StateStyleStatement") return new Set()
+  const commas = statement.styles
+    .slice(0, -1)
+    .flatMap((style) => (style === null ? [] : [style.range[1]]))
+    .map((end) => findStructuralToken(source, end)?.range[0])
+    .filter((comma) => comma !== undefined)
+  return new Set(
+    commas.filter((comma) => standsBeforeStyleComma(source, statement, comma)),
+  )
 }
 
 /**
