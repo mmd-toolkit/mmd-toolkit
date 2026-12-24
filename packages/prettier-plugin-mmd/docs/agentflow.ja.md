@@ -467,8 +467,12 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
+ソースの同じ行で、ほかの文の後でブロックを閉じる `end` も同じです。
+`flow F; flow G; A[x;] --> B; end end%% c` の最後の `end` は、
+`end %% c` として 1 行に印字します。
 
 [fixture: comments/comment-touching-global]
+[fixture: comments/comment-touching-end-after-statements-on-line]
 
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。

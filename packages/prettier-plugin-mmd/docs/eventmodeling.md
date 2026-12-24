@@ -1467,11 +1467,29 @@ A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. A `/* */` comment after the dot
 of a [qualified name](#qualified-names), and one inside a [type tag](#type-tags)
-or right after it, stays touching. A wide space, a U+2028, or a U+2029 before a
-comment becomes one space, except in the title, the accTitle, and the accDescr
-of the header line and of a frame statement, where it belongs to the value and
-stays as written (see [Title](#title)). Outside these values, the lexer of
-mermaid.js reads a wide space before a comment as whitespace between units (see
+or right after it, stays touching. So does a comment that touches an `accTitle:`
+or an `accDescr:` line, or a directive on such a line: mermaid.js reads a space
+there into the accessibility text, which changes the `<title>` or the `<desc>`
+of the figure, as a space before a directive does (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
+A comment that touches a `title` line has the space: eventmodeling draws no
+title, and the Db holds none (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: eventmodeling/comments/title-touching-comment-spaced] [fixture:
+eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
+eventmodeling/comments/acctitle-touching-comment-kept] [fixture:
+eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
+eventmodeling/comments/frame-acctitle-touching-comment-kept] [fixture:
+eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
+eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
+eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+
+A wide space, a U+2028, or a U+2029 before a comment becomes one space, except
+in the title, the accTitle, and the accDescr of the header line and of a frame
+statement, where it belongs to the value and stays as written (see
+[Title](#title)). Outside these values, the lexer of mermaid.js reads a wide
+space before a comment as whitespace between units (see
 [Native hidden forms and comments](../../spec/docs/diagrams/eventmodeling.md#native-hidden-forms-and-comments)).
 A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F,
 U+205F, U+3000, and U+FEFF; each of them has a row after a frame statement at

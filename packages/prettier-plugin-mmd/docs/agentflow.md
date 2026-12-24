@@ -433,9 +433,13 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
 The `global` that opens a block and the `end` that closes one are no names, so
-`global%% c` is printed `global %% c`.
+`global%% c` is printed `global %% c`. So is an `end` that closes a block after
+other statements of its source line, as the last one of
+`flow F; flow G; A[x;] --> B; end end%% c`, which is printed `end %% c` on a
+line of its own.
 
-[fixture: comments/comment-touching-global]
+[fixture: comments/comment-touching-global] [fixture:
+comments/comment-touching-end-after-statements-on-line]
 
 A name that ends with the keyword `end` or `global` takes the whitespace after
 it, also before a comment: `flow Front end %% c` is printed

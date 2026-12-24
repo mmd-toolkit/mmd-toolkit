@@ -15,6 +15,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import { printAccessibilityLine } from "./accessibility-form.ts"
 import { endsWithSpaceTakingKeyword } from "./agentflow-layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
@@ -34,6 +35,7 @@ import {
   isLineSeparator,
   findTokenStartingAt,
   findTriviaAt,
+  findTokenEndingBefore,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
@@ -1176,10 +1178,7 @@ function staysTouching(
   if (statement !== undefined && isTextLine(statement)) {
     // An accessibility line of an eventmodeling diagram, which reads the space.
     if (type === "EventmodelingDiagram")
-      return (
-        !statement.type.endsWith("TitleStatement") ||
-        statement.type.includes("Acc")
-      )
+      return isEventModelAccessibilityLine(statement)
     // A hidden form in a title or an accessibility line of a pie chart, which
     // 10.9.8 reads as text.
     return (
@@ -1353,7 +1352,7 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
     item.type === "Comment" &&
     !isFirstOnItsLine(source, item.range[0]) &&
     (!isWhitespace(source.text[item.range[0] - 1]) ||
-      followsTreeDescriptionBlock(source, item.range[0])) &&
+      followsTreeDescriptionLine(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
     !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
@@ -1383,18 +1382,42 @@ function startsALineWithDirectives(
 
 /**
  * Whether the comment at `offset` follows a description block of a treemap or a
- * treeView. The whitespace between them is carried to the next row as its
- * indentation, so a space is printed for it where the block is written on one
- * line, where the whitespace is part of the value (docs/treemap.md and
+ * treeView that is printed as an `accDescr:` line. The whitespace between them
+ * is carried to the next row as its indentation, and in the line it is part of
+ * the value, so a space is printed for it (docs/treemap.md and
  * docs/treeview.md, Comments).
  */
-function followsTreeDescriptionBlock(source: Source, offset: number): boolean {
+function followsTreeDescriptionLine(source: Source, offset: number): boolean {
   const { body } = source.root
+  if (body.type !== "TreemapDiagram" && body.type !== "TreeviewDiagram") {
+    return false
+  }
+  const statement = findStatementBefore(body, offset)
+  return statement !== undefined && printsDescriptionLine(source, statement)
+}
+
+/**
+ * Whether the statement is a description block of a treemap or a treeView that
+ * is printed as an `accDescr:` line (see `printAccessibilityLine`). A block
+ * that keeps its braces is rejected with a space after the `}`.
+ */
+function printsDescriptionLine(source: Source, statement: Node): boolean {
   return (
-    (body.type === "TreemapDiagram" || body.type === "TreeviewDiagram") &&
-    findStatementBefore(body, offset)?.type.endsWith(
-      "AccDescrBlockStatement",
-    ) === true
+    statement.type.endsWith("AccDescrBlockStatement") &&
+    printAccessibilityLine(source, statement, statement.range[0]) !== undefined
+  )
+}
+
+/**
+ * Whether the statement is an `accTitle:` or an `accDescr:` line of an
+ * eventmodeling diagram. mermaid.js reads the whitespace at its end into the
+ * accessibility text, so that nothing printed after the line stands apart from
+ * it (docs/compatibility.md, Directives at the end of a line).
+ */
+function isEventModelAccessibilityLine(statement: Node): boolean {
+  return (
+    statement.type === "EventmodelingAccTitleStatement" ||
+    statement.type === "EventmodelingAccDescrStatement"
   )
 }
 
@@ -1418,16 +1441,16 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // A line that starts after the statement is printed with no space in it,
     // and a U+0085 before the comment is kept as the title is written with it.
     if (source.text[offset - 1] === "\u0085") return true
-    let end = statement?.range[1] ?? 0
-    while (end > 0 && isWhitespace(source.text[end - 1])) end--
     return !(
       statement !== undefined &&
-      !startsALineWithDirectives(source, end, offset) &&
+      !startsALineWithDirectives(
+        source,
+        textEndOf(source, statement),
+        offset,
+      ) &&
       (statement.type.endsWith("TitleStatement") ||
         statement.type.endsWith("AccDescrStatement") ||
-        // A `;` in the block can make the line one that the line rule reads.
-        (statement.type.endsWith("AccDescrBlockStatement") &&
-          !source.text.slice(...statement.range).includes(";")))
+        printsDescriptionLine(source, statement))
     )
   }
   // A `%%{` right after a directive is rejected once a space stands there.
@@ -1435,6 +1458,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     return true
   }
   if (isHashThatFreesSemicolon(source, offset)) return true
+  if (
+    statement !== undefined &&
+    isEventModelAccessibilityLine(statement) &&
+    !startsALineWithDirectives(source, textEndOf(source, statement), offset)
+  )
+    return true
   if (
     body.type === "AgentflowDiagram" &&
     followsSpaceTakingName(source, offset)
@@ -1444,7 +1473,9 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // Those versions read a text that is no statement, or a `;`, together
     // with the `%%`, and reject the line with a space there.
     return (
-      statement?.type === "VennIgnoredText" || source.text[offset - 1] === ";"
+      statement?.type === "VennIgnoredText" ||
+      (source.text[offset - 1] === ";" &&
+        !isDroppedSemicolon(source, offset - 1))
     )
   }
   if (statement === undefined) {
@@ -1490,10 +1521,22 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     statement.type === "StateClickStatement" ||
     statement.type === "GitgraphAccTitleStatement" ||
     statement.type === "GitgraphAccDescrStatement" ||
-    statement.type === "PieTitleStatement" ||
-    statement.type === "PieAccTitleStatement" ||
-    statement.type === "PieAccDescrStatement"
+    // A title or an accessibility line without a text is printed with one space
+    // between its keyword and a directive, so a comment that touches the
+    // directive there touches no text.
+    ((statement.type === "PieTitleStatement" ||
+      statement.type === "PieAccTitleStatement" ||
+      statement.type === "PieAccDescrStatement") &&
+      ((statement.value !== null && statement.value.value.trim() !== "") ||
+        findDirectiveEndingAt(source, offset) === undefined))
   )
+}
+
+/** Where the statement ends, without the whitespace at its end. */
+function textEndOf(source: Source, statement: Node): number {
+  let end = statement.range[1]
+  while (end > 0 && isWhitespace(source.text[end - 1])) end--
+  return end
 }
 
 /**
@@ -1527,9 +1570,12 @@ function transitionReadsComment(
 function followsSpaceTakingName(source: Source, offset: number): boolean {
   let end = offset
   while (end > 0 && " \t;".includes(source.text[end - 1])) end--
+  // `end` that closes a block and `global` that opens one are no names,
+  // whatever else their source line holds before the printer splits it.
+  const last = findTokenEndingBefore(source, end)
+  if (last?.type === "Keyword" && last.range[1] === end) return false
   const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
-  // `end` closes a block and `global` opens one: they are no names.
-  return text !== "end" && text !== "global" && endsWithSpaceTakingKeyword(text)
+  return endsWithSpaceTakingKeyword(text)
 }
 
 /**

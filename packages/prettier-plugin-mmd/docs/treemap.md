@@ -1799,9 +1799,22 @@ a comment and its surrounding statements alike inside `if (a) { … }`.
 treemap/comments/aligned-protected-title]
 
 A comment that touches the text of a `title`, `accTitle:`, or `accDescr:` line
-has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`.
-Elsewhere a comment that touches stays touching, since mermaid.js reads
-whitespace there as indentation.
+has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`,
+and so does one that touches a description block that is
+[printed as a line](./compatibility.md#a-description-block-on-one-line) with a
+`:`. Elsewhere a comment that touches stays touching, since mermaid.js reads
+whitespace there as indentation. So after the `}` of a description block that
+keeps its braces, a comment stands against the `}`, also where the written text
+has whitespace there.
+
+[fixture: treemap/comments/kept-empty-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-empty-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-lines-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-lines-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-commented-block-comment-at-end-kept] [fixture:
+treemap/comments/kept-commented-block-comment-before-row-kept] [fixture:
+treemap/comments/kept-block-spaced-comment-joined] [fixture:
+treemap/comments/semicolon-block-line-comment-spaced]
 
 Keep inline comments on their line and preserve content, marks, order and
 ownership; spaces and tabs at the end of a comment line are dropped under

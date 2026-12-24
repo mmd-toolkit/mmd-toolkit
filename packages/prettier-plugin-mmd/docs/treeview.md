@@ -2869,9 +2869,22 @@ Prettier indents a comment and the statement beside it alike, as with
 treeview/comments/aligned-protected-title]
 
 A comment that touches the text of a `title`, `accTitle:`, or `accDescr:` line
-has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`.
-Elsewhere a comment that touches stays touching, since mermaid.js reads
-whitespace there as indentation.
+has one space before it too, as Prettier prints `x = 1;// c` as `x = 1; // c`,
+and so does one that touches a description block that is
+[printed as a line](./compatibility.md#a-description-block-on-one-line) with a
+`:`. Elsewhere a comment that touches stays touching, since mermaid.js reads
+whitespace there as indentation. So after the `}` of a description block that
+keeps its braces, a comment stands against the `}`, also where the written text
+has whitespace there.
+
+[fixture: treeview/comments/kept-empty-block-comment-at-end-kept] [fixture:
+treeview/comments/kept-empty-block-comment-before-node-kept] [fixture:
+treeview/comments/kept-lines-block-comment-at-end-kept] [fixture:
+treeview/comments/kept-lines-block-comment-before-node-kept] [fixture:
+treeview/comments/kept-commented-block-comment-at-end-kept] [fixture:
+treeview/comments/kept-commented-block-comment-before-node-kept] [fixture:
+treeview/comments/kept-block-spaced-comment-joined] [fixture:
+treeview/comments/semicolon-block-line-comment-spaced]
 
 Keep inline comments on their line, preserving marks and contents, including
 native LS/PS; spaces and tabs at the end of a comment line are dropped under

@@ -331,7 +331,11 @@ venn-beta
 単独のコメントは次の文にそろえ、末尾では最後の文にそろえます。
 その段の理由は、[Indentation](#indentation) を参照してください。
 前のものに接する後続コメントの前にも空白 1 つを置きます。
-ただし `;` の後は接したまま残します。
+ただし、行に残る `;` の後は接したまま残します。
+`style` 文の末尾の `;` のように整形ツールが落とす `;` は印字されないので、
+コメントは値の後に空白 1 つを置きます。
+`style A fill:#abc;%% c` は `style A fill: #abc %% c` と印字します
+[fixture: venn/comments/comment-touching-after-dropped-semicolon]。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。

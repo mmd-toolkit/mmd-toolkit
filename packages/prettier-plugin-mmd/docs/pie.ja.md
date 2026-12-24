@@ -835,6 +835,13 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 `title`、`accTitle:`、`accDescr:` の行のテキストに接する `%%` は、
 接したまま残します。
 10.9.8 が空白を置いた形を違って描くためです。
+`title %%{x}%%%% c` のように行にテキストがない場合、
+コメントが接するのはディレクティブでテキストではないので、
+`title %%{x}%% %% c` と空白 1 つを置きます。
+
+[fixture: pie/comments/title-without-text-directive-comment-spaced]
+[fixture: pie/comments/acctitle-without-text-directive-comment-spaced]
+[fixture: pie/comments/accdescr-without-text-directive-comment-spaced]
 
 [fixture: pie/comments/touching-after-keyword-line-kept]
 

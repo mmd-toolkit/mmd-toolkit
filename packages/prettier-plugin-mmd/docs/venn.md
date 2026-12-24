@@ -307,7 +307,11 @@ venn-beta
 
 Standalone comments align with the next statement, or the last statement at EOF.
 [Indentation](#indentation) gives the reason for their level. A trailing comment
-that touches what precedes it has one space before it too, except after a `;`.
+that touches what precedes it has one space before it too, except after a `;`
+that stays on the line. A `;` that the formatter drops, as the one that ends a
+`style` statement, is not printed, so the comment has one space after the value:
+`style A fill:#abc;%% c` is printed `style A fill: #abc %% c` [fixture:
+venn/comments/comment-touching-after-dropped-semicolon].
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A swallowed `VennIgnoredText`

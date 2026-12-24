@@ -1548,6 +1548,28 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [修飾名](#qualified-names)のドットの後ろの `/* */` コメントと、
 [型タグ](#type-tags)の中や直後のコメントは、接したまま残します。
+`accTitle:` か `accDescr:` の行、
+またはその行のディレクティブに接するコメントも、接したまま残します。
+mermaid.js はそこの空白をアクセシビリティのテキストに読み込むので、
+ディレクティブの前の空白と同じく、
+図の `<title>` か `<desc>` が変わります（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`title` の行に接するコメントの前には、空白を置きます。
+eventmodeling は title を描かず、
+Db も持たないためです（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+
+[fixture: eventmodeling/comments/title-touching-comment-spaced]
+[fixture: eventmodeling/comments/frame-title-touching-comment-spaced]
+[fixture: eventmodeling/comments/acctitle-touching-comment-kept]
+[fixture: eventmodeling/comments/accdescr-touching-comment-kept]
+[fixture: eventmodeling/comments/frame-acctitle-touching-comment-kept]
+[fixture: eventmodeling/comments/entity-accdescr-touching-comment-kept]
+[fixture: eventmodeling/comments/acctitle-directive-touching-comment-kept]
+[fixture: eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+
 コメントの前にある幅のある空白、U+2028、U+2029 は、空白 1 つにします。
 ただし、ヘッダー行とフレーム文の行の title、accTitle、accDescr では、
 値に属するので、書かれたまま残します（[Title](#title) を参照）。
