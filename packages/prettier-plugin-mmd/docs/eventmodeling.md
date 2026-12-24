@@ -1085,7 +1085,8 @@ the runs of a statement that holds a directive.
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/header-line-directive-inner-runs-kept] [fixture:
-eventmodeling/title/header-line-title-inner-tabs-one-space] [fixture:
+eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+[fixture: eventmodeling/title/header-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/frame-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/frame-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/header-line-accdescr-inner-spaces-one-space] [fixture:

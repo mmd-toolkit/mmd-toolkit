@@ -7414,13 +7414,14 @@ eventmodeling の数える版すべてで描いて同じでした（詳しくは
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
-行にディレクティブがないときは、その説明は行末の空白とタブを失い、
+文の中にディレクティブがないときは、その説明は行末の空白とタブを失い、
 中のほかの連なりは空白 1 つになります。
 同じ理由で、
 読み手に届かない Db の違いです（詳しくは [Title](./eventmodeling.ja.md#title)
 を参照）。
 
 [fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。

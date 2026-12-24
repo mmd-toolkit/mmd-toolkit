@@ -7278,12 +7278,14 @@ eventmodeling and was the same (see
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
-Where the line holds no directive, that description loses the spaces and tabs at
-its end, and each other run of them in it becomes one space, a difference of the
-Db that no reader gets for the same reason (see
+Where the statement holds no directive, that description loses the spaces and
+tabs at its end, and each other run of them in it becomes one space, a
+difference of the Db that no reader gets for the same reason (see
 [Title](./eventmodeling.md#title)).
 
 [fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture:
+eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
