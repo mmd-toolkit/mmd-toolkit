@@ -1419,6 +1419,8 @@ cynefin-beta
 キーワードの直後の隙間は、書かれたままの空白を保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#x"}}%%` の後では、
 `cynefin-beta ;complex "A"` の空白を保ちます。
+`;` がキーワードに接する `cynefin-beta; complex "A"` は、
+対象にするどの版も拒否します。
 
 [fixture: semicolons/ignored-semicolon-space-before-attached]
 [fixture: semicolons/ignored-semicolon-space-both-attached]
