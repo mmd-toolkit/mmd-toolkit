@@ -1041,7 +1041,8 @@ function findCommentRegions(
    * Whether an empty line follows the region, past the directive lines where
    * they are no text, on a line that no `;` keeps: the comment line then goes
    * to a line of its own (docs/compatibility.md, A comment line after U+2028 or
-   * U+2029).
+   * U+2029). Where the line before the region ends with a literal, which is
+   * where directive lines are text, a line of spaces or tabs is no empty line.
    */
   function precedesEmptyLine(
     region: { readonly start: number; readonly end: number },
@@ -1066,10 +1067,13 @@ function findCommentRegions(
           continue
         }
         // mermaid.js reads any other character, such as U+00A0, as part of
-        // the value that the line before the region ends with.
+        // the value that the line before the region ends with, and it reads
+        // spaces and tabs as part of a literal.
         const character = text[offset]
-        if (character !== " " && character !== "\t" && character !== "\r")
-          return false
+        const isBlank =
+          character === "\r" ||
+          (!directivesAreText && (character === " " || character === "\t"))
+        if (!isBlank) return false
         offset++
       }
       if (directives === 0) return true

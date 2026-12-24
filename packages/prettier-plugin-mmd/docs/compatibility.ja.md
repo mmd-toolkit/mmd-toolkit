@@ -19977,8 +19977,10 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 整形は止まりません。
 ここでの空行は、空白とタブだけの行です。
 U+00A0 などの別の文字の行は、空行ではありません。
-`style` のスタイルのような値の後では、
-mermaid.js がその文字を値の一部として読みます。
+`style` のスタイルのような、テキストとして書かれる値で終わる行の後では、
+何も文字がない行だけが空行です。
+mermaid.js は、次の行の文字を、空白とタブも含めて、
+値の一部として読むことがあります。
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment]
 [test: treemap: a title with a `;` inside, a directive, U+2028, three spaces, a comment, and an empty line]
@@ -20022,6 +20024,17 @@ mermaid.js がその文字を値の一部として読みます。
 [test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
 [test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
 [test: class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped]
 [test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
 [test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
 [test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]

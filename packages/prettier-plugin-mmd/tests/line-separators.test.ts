@@ -8797,6 +8797,61 @@ describe("a comment line that an empty line follows", () => {
       "classDiagram\n  class A\n  style A fill:red\u2028%% c\n\u00a0\n  class D\n",
     ],
     [
+      "flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA\nclassDef x fill:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A\n  classDef x fill:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red\u2028%% c\n \nD\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red\u2028%% c\n \n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n \nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n \n  class D\n",
+    ],
+    [
+      "class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nclassDef x fill:red\u2028%% c\n \nclass D\n",
+      "classDiagram\n  class A\n  classDef x fill:red\u2028%% c\n \n  class D\n",
+    ],
+    [
+      "flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA\nstyle A fill:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A\n  style A fill:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA\nclassDef x fill:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A\n  classDef x fill:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays",
+      "flowchart LR\nA-->B\nlinkStyle 0 stroke:red\u2028%% c\n\t\nD\n",
+      "flowchart LR\n  A --> B\n  linkStyle 0 stroke:red\u2028%% c\n\t\n  D\n",
+    ],
+    [
+      "class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nstyle A fill:red\u2028%% c\n\t\nclass D\n",
+      "classDiagram\n  class A\n  style A fill:red\u2028%% c\n\t\n  class D\n",
+    ],
+    [
+      "class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays",
+      "classDiagram\nclass A\nclassDef x fill:red\u2028%% c\n\t\nclass D\n",
+      "classDiagram\n  class A\n  classDef x fill:red\u2028%% c\n\t\n  class D\n",
+    ],
+    [
+      "flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped",
+      "flowchart LR\nA\u2028%% c\n \t\nB\n",
+      "flowchart LR\n  A\n  %% c\n\n  B\n",
+    ],
+    [
       "flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped",
       "flowchart LR\nA\u2028%% c\n\nB\n",
       "flowchart LR\n  A\n  %% c\n\n  B\n",

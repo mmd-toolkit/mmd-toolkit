@@ -19915,8 +19915,10 @@ goes on past the comment line keep the U+2028 or U+2029 also where an empty line
 follows it, as the head of a composite block does in `block:G`, U+2028, `%% c`,
 an empty line, `b`, and `end`. The formatter does not stop. An empty line here
 is a line of only spaces and tabs. A line of another character, such as U+00A0,
-is none: after a value such as the styles of a `style`, mermaid.js reads that
-character as part of the value.
+is none. After a line that ends with a value that is written as text, such as
+the styles of a `style`, only a line with no character is an empty line:
+mermaid.js can read the characters of the next line, spaces and tabs too, as
+part of the value.
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces,
 and a comment] [test: treemap: a title with a `;` inside, a directive, U+2028,
@@ -19971,11 +19973,27 @@ dropped]
 node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a
 line of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
 comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
-[test: flowchart: a node, U+2028, a comment line, and an empty line before a
-node: the U+2028 is dropped] [test: class: a class statement, U+2028, a comment
-line, and an empty line before a class statement: the U+2028 is dropped] [test:
-block: a node, U+2028, a comment line, and an empty line before a node: the
-U+2028 is dropped] [test: block: a node, U+2028, a comment line, a directive
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before
+a node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a
+comment line, and a line of a space before a node: the U+2028 stays] [test:
+flowchart: a link style, U+2028, a comment line, and a line of a space before a
+node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
+line of a space before a class statement: the U+2028 stays] [test: class: a
+class definition, U+2028, a comment line, and a line of a space before a class
+statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line,
+and a line of a tab before a node: the U+2028 stays] [test: flowchart: a class
+definition, U+2028, a comment line, and a line of a tab before a node: the
+U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
+of a tab before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab
+before a class statement: the U+2028 stays] [test: flowchart: a node, U+2028, a
+comment line, and a line of a space and a tab before a node: the U+2028 is
+dropped] [test: flowchart: a node, U+2028, a comment line, and an empty line
+before a node: the U+2028 is dropped] [test: class: a class statement, U+2028, a
+comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node:
+the U+2028 is dropped] [test: block: a node, U+2028, a comment line, a directive
 line, and an empty line before a node: the U+2028 is dropped] [test: flowchart:
 a subgraph header, U+2028, a comment line, and an empty line before its node:
 the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
