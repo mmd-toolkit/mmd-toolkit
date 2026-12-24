@@ -348,12 +348,15 @@ as in `"a;b"` or `#35;`, ends no line, so `connector click F#35;   [T]` is
 printed `connector click F#35; [T]`. In two forms those rules are not applied:
 
 - The name runs over a line break after its text, since a `click` reads on to
-  the whitespace that ends it, as in a line `flow F click [T]` that its body
-  follows, or a line `connector click F%%{init: {}}%%` that a line `; flow Z`
-  follows. That line break and what stands before it in the name stay as
-  written, since mermaid.js rejects both texts with the line break removed. What
-  follows on the next lines is printed as any other text is, so a `;` there is
-  dropped, and its line can stay empty.
+  the whitespace that ends it and none stands before the line break, as in a
+  line `flow F click [T]` that its body follows, or a line
+  `connector click F%%{init: {}}%%` that a line `; flow Z` follows. That line
+  break and what stands before it in the name stay as written, since mermaid.js
+  rejects both texts with the line break removed. A `;` on the next line is
+  dropped as after any other text, and its line can stay empty. Where the name
+  holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`, its line is
+  one that is printed as written, and the `;` stays (see
+  [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
   after the text of the name, is not closed. It takes what follows it, to the
   end of the text or a word of a later line, so those rules move nothing beside
@@ -363,8 +366,11 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
 [fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
 names-and-headings/name-heading-needed-space-line-break-kept] [fixture:
-names-and-headings/name-heading-semicolon-in-name-line-break-kept] [fixture:
-names-and-headings/name-heading-click-id-unclosed-directive-kept]
+names-and-headings/name-heading-spaces-before-directive-and-line-break]
+[fixture:
+names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
+[fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was

@@ -375,18 +375,22 @@ click の id を終わらせる文字と、
 `connector H click [T]` の行に続く `connector I "" J  [T]` の行は、
 `connector I "" J["T"]` になります。
 `"a;b"` や `#35;` のような名前の中の `;` は、行を終わらせません。
-そのため `connector click F#35;   [T]` は `connector click F#35; [T]` になります。
+そのため `connector click F#35;   [T]` は `connector click F#35; [T]`
+になります。
 次の 2 つの形には、この決まりを当てません。
 
 - 名前の本文の後で、名前が改行をまたぐ形。
-  `click` は自分を終わらせる空白まで読み進めるためで、
+  `click` は自分を終わらせる空白まで読み進め、その空白が改行の前にないためで、
   `flow F click [T]` の行に本体が続く場合や、
-  `connector click F%%{init: {}}%%` の行に `; flow Z` の行が続く場合が
-  これに当たります。
+  `connector click F%%{init: {}}%%` の行に `; flow Z`
+  の行が続く場合がこれに当たります。
   その改行と、名前の中でその前にあるものは、書かれたまま残します。
   改行を取り除くと、mermaid.js はどちらのテキストも拒否します。
-  次の行からは、ほかのテキストと同じに印字します。
-  そのためそこの `;` は落とし、その行は空のまま残ることがあります。
+  次の行の `;` は、ほかのテキストの後と同じに落とし、
+  その行は空のまま残ることがあります。
+  `connector "a;b" click F%%{init: {}}%%` のように名前も `;` を含むときは、
+  その行は書かれたまま印字する行なので、次の行の `;` も残します。
+  詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 - 名前の本文の後の、最初の改行か、名前の一部でない `;` までに、
   閉じていないディレクティブがある形。
   このディレクティブは後ろのテキストを、テキストの終わりまでか、
@@ -396,6 +400,8 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 [fixture: names-and-headings/name-heading-needed-space-line-break-kept]
+[fixture: names-and-headings/name-heading-spaces-before-directive-and-line-break]
+[fixture: names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 
