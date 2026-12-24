@@ -7379,6 +7379,14 @@ user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
 changes with one space in place of a form feed before a comment after the text
 of a title]
 
+An eventmodeling diagram leaves out the spaces and tabs at the end of a `title`
+line that holds a directive too, and keeps those of an `accTitle:` and an
+`accDescr:` line as written (see [Title](./eventmodeling.md#title) and
+[Accessibility lines](./eventmodeling.md#accessibility-lines)).
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
+eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 A no-break space, U+3000, U+2003, U+2028, and U+2029 are no spaces or tabs, and
 a title that holds a directive or `%%` text is not printed alike by every
 diagram type. The table gives what each group of diagram types prints after

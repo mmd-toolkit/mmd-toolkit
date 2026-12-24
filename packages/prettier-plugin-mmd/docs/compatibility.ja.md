@@ -7524,6 +7524,15 @@ user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
 changes with one space in place of a form feed before a comment after the text
 of a title]
 
+eventmodeling 図も、ディレクティブを持つ `title` の行では、
+行末の空白とタブを落とします。
+`accTitle:` と `accDescr:` の行のものは、
+書かれたまま残します（詳しくは [Title](./eventmodeling.ja.md#title) と
+[Accessibility lines](./eventmodeling.ja.md#accessibility-lines) を参照）。
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped]
+[fixture: eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 改行しない空白、U+3000、U+2003、U+2028、U+2029 は空白でもタブでもなく、
 ディレクティブや `%%` のテキストを含むタイトルは、
 図の種類によって同じには印字されません。

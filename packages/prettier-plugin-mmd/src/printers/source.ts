@@ -691,8 +691,11 @@ export function trimLineEndsAfterWordArguments(
  * The types of the title and accessibility lines of the diagram types that the
  * Langium grammar reads.
  */
-const langiumLineTypes: ReadonlySet<string> = new Set(
-  [
+const langiumLineTypes: ReadonlySet<string> = new Set([
+  // The accessibility lines of an event modeling diagram stay as written
+  // (docs/eventmodeling.md, Accessibility lines).
+  "EventmodelingTitleStatement",
+  ...[
     "Architecture",
     "Cynefin",
     "Gitgraph",
@@ -709,16 +712,17 @@ const langiumLineTypes: ReadonlySet<string> = new Set(
       (line) => `${diagram}${line}Statement`,
     ),
   ),
-)
+])
 
 /**
  * The text without the spaces and tabs at the end of each title or
  * accessibility line that holds a directive, in the diagram types of the
- * Langium grammar, or undefined where there is none. No drawing shows them. The
- * line is read without them before it is printed, so that it is printed the
- * same with and without them: the tree keeps a directive that ends such a line
- * inside the statement only where something follows it (docs/compatibility.md,
- * Texts after a keyword that are drawn the same).
+ * Langium grammar (of an event modeling diagram, a title line only), or
+ * undefined where there is none. No drawing shows them. The line is read
+ * without them before it is printed, so that it is printed the same with and
+ * without them: the tree keeps a directive that ends such a line inside the
+ * statement only where something follows it (docs/compatibility.md, Texts after
+ * a keyword that are drawn the same).
  */
 export function trimLineEndsAfterDirectives(
   text: string,

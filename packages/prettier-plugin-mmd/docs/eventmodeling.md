@@ -1038,6 +1038,15 @@ from the next physical line.
 
 [fixture: eventmodeling/title/title-exact-padding-and-quotes]
 
+The spaces and tabs at the end of a `title` line that holds a directive are left
+out, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no
+whitespace at the end of a line and eventmodeling draws no title:
+`eventmodeling title T %%{init: {}}%%` followed by two spaces is printed without
+them.
+
+[fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
+eventmodeling/title/title-directive-after-text-end-blanks-dropped]
+
 One space is added in one place: after a directive that starts the text of a
 `title`, or the text after the colon of an `accDescr:`, where whitespace stands
 before the directive and the directive touches that text.
