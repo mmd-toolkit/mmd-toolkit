@@ -19909,7 +19909,15 @@ there. On a line that no `;` keeps, it goes to a line of its own where an empty
 line follows it, or where only comment lines, directive lines, and lines of
 whitespace follow it to the end of the text, and stays as written where a
 statement follows it with no empty line between (see
-[Title](./treemap.md#title)). The formatter does not stop.
+[Title](./treemap.md#title)). A header, a block opening, and a statement that
+goes on past the comment line keep the U+2028 or U+2029 also where an empty line
+follows it, as the head of a composite block does in `block:G`, U+2028, `%% c`,
+an empty line, `b`, and `end`. The formatter does not stop. An empty line here
+is a line of only spaces and tabs. A line of another character, such as U+00A0,
+is none. After a line that ends with a value that is written as text, such as
+the styles of a `style`, only a line with no character is an empty line:
+mermaid.js can read the characters of the next line, spaces and tabs too, as
+part of the value.
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces,
 and a comment] [test: treemap: a title with a `;` inside, a directive, U+2028,
@@ -19951,6 +19959,44 @@ between] [test: a radar chart: a title that ends with a `;`, U+2029, a comment,
 and an empty line] [test: a radar chart: a title that ends with a `;`, U+2029,
 and a comment at the end of the text] [test: a radar chart: a U+2028 or U+2029
 before a comment at the end of the text, after a title or an accessibility line]
+
+[test: flowchart: a node, U+2028, a comment line, and a directive line at the
+end of the text: the U+2028 is dropped] [test: flowchart: a node, U+2028, two
+comment lines, and a directive line at the end of the text: the U+2028 is
+dropped] [test: class: a node, U+2028, a comment line, and a directive line at
+the end of the text: the U+2028 is dropped] [test: class: a node, U+2028, two
+comment lines, and a directive line at the end of the text: the U+2028 is
+dropped]
+
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a
+node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a
+line of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before
+a node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a
+comment line, and a line of a space before a node: the U+2028 stays] [test:
+flowchart: a link style, U+2028, a comment line, and a line of a space before a
+node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
+line of a space before a class statement: the U+2028 stays] [test: class: a
+class definition, U+2028, a comment line, and a line of a space before a class
+statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line,
+and a line of a tab before a node: the U+2028 stays] [test: flowchart: a class
+definition, U+2028, a comment line, and a line of a tab before a node: the
+U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
+of a tab before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab
+before a class statement: the U+2028 stays] [test: flowchart: a node, U+2028, a
+comment line, and a line of a space and a tab before a node: the U+2028 is
+dropped] [test: flowchart: a node, U+2028, a comment line, and an empty line
+before a node: the U+2028 is dropped] [test: class: a class statement, U+2028, a
+comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node:
+the U+2028 is dropped] [test: block: a node, U+2028, a comment line, a directive
+line, and an empty line before a node: the U+2028 is dropped] [test: flowchart:
+a subgraph header, U+2028, a comment line, and an empty line before its node:
+the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
+line, and the arrow that goes on the statement: the U+2028 stays]
 
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
