@@ -3393,11 +3393,10 @@ radar-beta
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な YAML、字下げされた囲み記号、HTML の危険、
-整形で囲み記号が生じる本文は保ちます。
+不正な YAML、HTML の危険、整形で囲み記号が生じる本文は保ちます。
 `tabWidth` 0 でも YAML の入れ子とブロックスカラーは共有の正の最小幅を使います。
 Prettier は不正な YAML を読めません。
-字下げされた囲み記号、整形で生じる囲み記号、HTML の危険、最小幅の理由は、
+整形で生じる囲み記号、HTML の危険、最小幅の理由は、
 [フロントマター](./compatibility.ja.md#フロントマター)にあります。
 HTML の危険は、
 [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
@@ -3413,7 +3412,7 @@ HTML の危険は、
 
 [fixture: radar/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: radar/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: radar/frontmatter-yaml/frontmatter-indented]
 
 [fixture: radar/frontmatter-yaml/frontmatter-positive-minimum]
 

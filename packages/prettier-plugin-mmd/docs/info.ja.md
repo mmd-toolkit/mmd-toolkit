@@ -884,8 +884,7 @@ info showInfo
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-不正な本文、字下げされた区切りの本文、HTML による問題がある本文、
-区切りを生む本文は保ちます。
+不正な本文、HTML による問題がある本文、区切りを生む本文は保ちます。
 等価な YAML の引用符変更も Mermaid の HTML 変換で不正になりうるためです。
 幅0でも YAML は共有の正の最小値を保ちます。
 空の info Db とは別に埋め込まれた設定と `title` を確認します。
@@ -895,7 +894,7 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 
 [fixture: info/frontmatter-yaml/frontmatter-delimiter-padding]
 
-[fixture: info/frontmatter-yaml/frontmatter-indent-kept]
+[fixture: info/frontmatter-yaml/frontmatter-indent]
 
 [fixture: info/frontmatter-yaml/frontmatter-html-kept]
 

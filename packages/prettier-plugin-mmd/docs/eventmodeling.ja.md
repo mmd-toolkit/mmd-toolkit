@@ -2181,7 +2181,7 @@ data D {
 ### Frontmatter yaml
 
 安全な本物の先頭フロントマターだけに共有 YAML 整形処理を使います。
-壊れた YAML、字下げした囲み、HTML 引用符の危険、
+壊れた YAML、HTML 引用符の危険、
 囲みを作る本文は既存保護条件により原文を保ちます。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
@@ -2207,7 +2207,7 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 
 [fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
-[fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
+[fixture: eventmodeling/frontmatter-yaml/indented-fences]
 
 入力（エスケープ表記）:
 `"---\ntitle: 'YamlTitle'\nconfig: {eventmodeling: {padding: 12}}\n---\neventmodeling tf 01 evt Alpha"`

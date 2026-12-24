@@ -5293,17 +5293,16 @@ frontmatter-yaml/padded-delimiters-around-kept-yaml] [fixture:
 frontmatter-yaml/padded-delimiters-and-blank-lines] [fixture:
 frontmatter-yaml/padded-delimiters-before-kept-text]
 
-The YAML is kept as written when Prettier cannot read it, and when the `---`
-lines are indented: the `---` lines keep their indentation, and a body at the
-first column between indented `---` lines would look broken. It is also kept as
-written when a line of the formatted YAML is a `---` line, which would end the
-frontmatter early: Prettier prints `--- !!map` after a `%YAML` directive as
-`---` and `!!map` on two lines. It is also kept as written when it contains a
-`<` followed by a letter, a digit, or `_`: mermaid.js rewrites `="..."` inside
-HTML tags over the whole text, frontmatter included, before it reads the YAML,
-and changing the quotes of such a value can change what mermaid.js reads. For
-example, every version that counts rejects `title: '<a b="c">'` after rewriting
-the attribute quotes to `'`, with
+The indent of the `---` lines is not printed (see
+[Frontmatter](./compatibility.md#frontmatter)). The YAML is kept as written when
+Prettier cannot read it. It is also kept as written when a line of the formatted
+YAML is a `---` line, which would end the frontmatter early: Prettier prints
+`--- !!map` after a `%YAML` directive as `---` and `!!map` on two lines. It is
+also kept as written when it contains a `<` followed by a letter, a digit, or
+`_`: mermaid.js rewrites `="..."` inside HTML tags over the whole text,
+frontmatter included, before it reads the YAML, and changing the quotes of such
+a value can change what mermaid.js reads. For example, every version that counts
+rejects `title: '<a b="c">'` after rewriting the attribute quotes to `'`, with
 `YAMLException: bad indentation of a mapping entry` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -5422,7 +5421,7 @@ flowchart LR
 ```
 
 Input
-([frontmatter-yaml/indented-delimiters-kept-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-input.mmd)):
+([frontmatter-yaml/indented-delimiters-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-input.mmd)):
 
 ```mmd
   ---
@@ -5434,13 +5433,13 @@ A
 ```
 
 Output
-([frontmatter-yaml/indented-delimiters-kept-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-kept-output.mmd)):
+([frontmatter-yaml/indented-delimiters-output.mmd](../tests/fixtures/flowchart/frontmatter-yaml/indented-delimiters-output.mmd)):
 
 ```mmd
+---
+title: |
   ---
-  title: |
-      ---
-  ---
+---
 flowchart LR
   A
 ```

@@ -20981,8 +20981,23 @@ ishikawa/frontmatter-yaml/zero-width-nested-title] [fixture:
 ishikawa/frontmatter-yaml/zero-width-nested-config] [fixture:
 flowchart/frontmatter-yaml/zero-width-nested-title]
 
-The YAML is kept as written when the `---` lines are indented, and when a line
-of the formatted YAML has the form of a `---` line (the specification's
+Indented `---` lines are printed without their indent, and each line of the YAML
+that starts with that indent is printed without it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the start of a
+line. mermaid.js takes the indent from the same lines before it reads the YAML
+([frontmatter.ts](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagram-api/frontmatter.ts#L38-L45)),
+so the values do not change, and every version that counts that reads the
+written text draws the printed one the same. A line with only a part of the
+indent stays as written, and where a line would become a `---` line, the
+frontmatter stays as written.
+
+[fixture: flowchart/frontmatter-yaml/indented-delimiters] [fixture:
+flowchart/frontmatter-yaml/indented-block-text] [fixture:
+flowchart/frontmatter-yaml/indented-delimiters-shallow-body] [fixture:
+flowchart/frontmatter-yaml/indented-delimiters-before-delimiter-line]
+
+The YAML is kept as written when a line of the formatted YAML has the form of a
+`---` line (the specification's
 [Frontmatter](../../spec/docs/common.md#frontmatter)), which would end the
 frontmatter early. Prettier prints such lines: it prints `--- !!map` after a
 `%YAML` directive as `---` and `!!map` on two lines. A `--- !!map` line after a
@@ -20990,7 +21005,7 @@ frontmatter early. Prettier prints such lines: it prints `--- !!map` after a
 version of mermaid.js that counts accepts it and rejects the two lines (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: flowchart/frontmatter-yaml/indented-delimiters-kept] [fixture:
+[fixture: flowchart/frontmatter-yaml/indented-delimiters] [fixture:
 flowchart/frontmatter-yaml/delimiter-line-kept]
 
 The YAML is kept as written when it contains a `<` followed by an ASCII letter,

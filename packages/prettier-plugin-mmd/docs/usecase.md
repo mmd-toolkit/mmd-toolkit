@@ -2223,9 +2223,9 @@ line, spaces around it]
 
 Safe configuration is formatted with Prettier's YAML formatter, as Prettier does
 for YAML anywhere ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)),
-while malformed bodies, indented delimiters, HTML tag starts in
-written/formatted YAML and formatted delimiter hazards retain their reading. The
-`---` lines are printed without the spaces and tabs at their ends, as
+while malformed bodies, HTML tag starts in written/formatted YAML and formatted
+delimiter hazards retain their reading. The `---` lines are printed without the
+spaces and tabs at their ends, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS. Keep comments
 and directives before the header; frontmatter title is not an accessibility

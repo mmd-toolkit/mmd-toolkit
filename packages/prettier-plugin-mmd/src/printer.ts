@@ -57,6 +57,7 @@ function embed(
       () => print("body"),
       document.source,
       await formatFrontmatterYaml(
+        document.source,
         frontmatter,
         textToDoc,
         // Prettier passes `embed` the resolved options, as it passes
