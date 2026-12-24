@@ -123,9 +123,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "packet Markdown: final-comment",
     input: '```mermaid\npacket\n0:"Comment host"%% final  \n```\n',
-    output: '```mermaid\npacket\n  0: "Comment host"%% final\n```\n',
+    output: '```mermaid\npacket\n  0: "Comment host" %% final\n```\n',
     payloadInput: 'packet\n0:"Comment host"%% final  ',
-    payloadOutput: 'packet\n  0: "Comment host"%% final\n',
+    payloadOutput: 'packet\n  0: "Comment host" %% final\n',
     options: {},
     hostTrims: true,
   },
