@@ -985,6 +985,17 @@ Mermaid は本文内の字下げを受理し、変換前の値に含めます。
 固定している mermaid.js の版を上げるときは、
 各場合の両方のテキストを描き直してから、例外を残します。
 
+data ブロックの閉じる `}` に接するディレクティブは、
+値の `}` の後ろに改行を残します。
+ディレクティブの前に空白を 1 つ置くと、値にその改行は残りません。
+この空白を置く規則は、次の節にあります。
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+レンダラーは本文を `}` より先まで読まず、
+対象にするどの版も両方の形を同じに描きます。
+この違いも、同じ関数が戻します。
+
+[fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
+
 [fixture: eventmodeling/final-newline/final-block-padding-kept]
 
 入力（エスケープ表記）:
@@ -2178,7 +2189,7 @@ data D {
 ### Frontmatter yaml
 
 安全な本物の先頭フロントマターだけに共有 YAML 整形処理を使います。
-壊れた YAML、字下げした囲み、HTML 引用符の危険、
+壊れた YAML、HTML 引用符の危険、
 囲みを作る本文は既存保護条件により原文を保ちます。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
@@ -2204,7 +2215,7 @@ YAML の入れ子は幅 0 でも正の最小字下げを使います。
 
 [fixture: eventmodeling/frontmatter-yaml/delimiter-padding]
 
-[fixture: eventmodeling/frontmatter-yaml/indented-fences-kept]
+[fixture: eventmodeling/frontmatter-yaml/indented-fences]
 
 入力（エスケープ表記）:
 `"---\ntitle: 'YamlTitle'\nconfig: {eventmodeling: {padding: 12}}\n---\neventmodeling tf 01 evt Alpha"`

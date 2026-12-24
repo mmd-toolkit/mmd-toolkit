@@ -100,10 +100,11 @@ function withoutClosedDirectives(
  * closed directives, as it is written without its quotes: a directive at an end
  * of the text is then one that stands between two units, so it has a space
  * where the gap beside the string has one, which is before it after other text
- * on the printed line, except after `:::`, and after it where more than a `,`
- * or a `:::` follows the string on that line (docs/requirement.md, Directives).
- * `node` is the statement that holds the string, and `after` the offset where
- * the string ends.
+ * on the printed line, except after `:::`, and after it where more than a `,`,
+ * a `:::`, or the `:` of a point of a quadrant chart follows the string on that
+ * line (docs/requirement.md, Directives; docs/quadrant.md, Quotes). `node` is
+ * the statement that holds the string, and `after` the offset where the string
+ * ends.
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
  * inside a name, which the specification rejects without the quotes
  * (directive-as-token-boundary).
@@ -134,8 +135,7 @@ function directiveTextWithoutQuotes(
   const before = textRead(source, lineFrom, start).trimEnd()
   const spaceBefore = before !== "" && !before.endsWith(":::")
   const rest = textRead(source, after, lineTo).trimStart()
-  const followed =
-    rest !== "" && !rest.startsWith(",") && !rest.startsWith(":::")
+  const followed = rest !== "" && !rest.startsWith(",") && !rest.startsWith(":")
   return [
     source.text.slice(from, leadingEnd),
     spaceBefore && leadingEnd > from ? " " : "",
@@ -147,8 +147,9 @@ function directiveTextWithoutQuotes(
 
 /**
  * The range of the printed line that holds the text from `start` to `end` of
- * the requirement statement `node`: the statement joins its lines, but for the
- * line breaks that it keeps (see `findKeptBreaks`).
+ * the statement `node` of a requirement or quadrant diagram: the statement
+ * joins its lines, but for the line breaks that it keeps (see
+ * `findKeptBreaks`).
  */
 function findPrintedLine(
   source: Source,
@@ -629,10 +630,10 @@ const quadrantReserved: ReadonlySet<string> = new Set([
 /**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
  * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-`, none of the parts a word that the lexer
- * reads as a unit of its own (a `-` ends a word, so a part after it starts a
- * word again), and no `x-axis` or `y-axis`, which the lexer reads across the
- * `-`. A letter after a digit or a `_` would start a word again, so none
+ * parts may be joined by a single `-` or `_`, none of the parts a word that the
+ * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
+ * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
+ * across the `-`. A letter after a digit would start a word again, so none
  * follows one.
  */
 function quadrantLabel(text: string): string | undefined {
@@ -640,26 +641,28 @@ function quadrantLabel(text: string): string | undefined {
   return !lower.includes("x-axis") &&
     !lower.includes("y-axis") &&
     text.split(" ").every((word) =>
-      word.split("-").every((part) => {
-        const letters = [...part].findIndex(
-          (character) => character >= "0" && character <= "9",
-        )
-        const head = letters === -1 ? part : part.slice(0, letters)
-        const tail = letters === -1 ? "" : part.slice(letters)
-        return (
-          head !== "" &&
-          [...head].every(
-            (character) =>
-              (character >= "a" && character <= "z") ||
-              (character >= "A" && character <= "Z"),
-          ) &&
-          [...tail].every(
+      word.split("-").every((dashed) =>
+        dashed.split("_").every((part) => {
+          const letters = [...part].findIndex(
             (character) => character >= "0" && character <= "9",
-          ) &&
-          !quadrantReserved.has(part.toLowerCase()) &&
-          !part.toLowerCase().startsWith("quadrant")
-        )
-      }),
+          )
+          const head = letters === -1 ? part : part.slice(0, letters)
+          const tail = letters === -1 ? "" : part.slice(letters)
+          return (
+            head !== "" &&
+            [...head].every(
+              (character) =>
+                (character >= "a" && character <= "z") ||
+                (character >= "A" && character <= "Z"),
+            ) &&
+            [...tail].every(
+              (character) => character >= "0" && character <= "9",
+            ) &&
+            !quadrantReserved.has(part.toLowerCase()) &&
+            !part.toLowerCase().startsWith("quadrant")
+          )
+        }),
+      ),
     )
     ? text
     : undefined
@@ -1987,7 +1990,9 @@ function respell(
       const tail = written.slice(closing + 1)
       const inner = written.slice(1, closing)
       const read =
-        node.type.startsWith("Requirement") && closing >= 1
+        (node.type.startsWith("Requirement") ||
+          node.type.startsWith("Quadrant")) &&
+        closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
       holdsDirective = read !== inner

@@ -3503,7 +3503,7 @@ architecture-beta
 ### Frontmatter yaml
 
 安全な実際のフロントマターだけを、共有の保護条件付きの YAML 整形で整えます。
-不正な YAML、字下げした囲み、HTML の危険、整形で囲みができる本文は保ちます。
+不正な YAML、HTML の危険、整形で囲みができる本文は保ちます。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
@@ -3529,7 +3529,7 @@ YAML は `tabWidth` 0 でも共有の正の最小字下げ幅を使います。
 
 [fixture: architecture/frontmatter-yaml/frontmatter-html-guard]
 
-[fixture: architecture/frontmatter-yaml/frontmatter-indented-keep]
+[fixture: architecture/frontmatter-yaml/frontmatter-indented]
 
 [fixture: architecture/frontmatter-yaml/frontmatter-safe]
 

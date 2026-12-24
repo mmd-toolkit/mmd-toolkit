@@ -62,10 +62,12 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
-  startsMark,
   textRead,
 } from "./source.ts"
-import { findStateSemicolonLines } from "./state-kept-lines.ts"
+import {
+  findStateKeptLines,
+  findStateSemicolonLines,
+} from "./state-kept-lines.ts"
 import {
   addCssClassRules,
   collectTextEndEdits,
@@ -227,41 +229,10 @@ export function layoutStateHeader(source: Source, keyword: Token): AtomLayout {
  * semicolons protect it, when text that
  * mermaid.js does not read stands before its `{` and is read by its place
  * (see `hasReadOtherwiseTextBeforeBody`), or when it follows a state name
- * (see `isStateNameStatement`).
+ * (see `isStateNameStatement`). On a line that is printed as written, a gap
+ * that holds U+2028 or U+2029 keeps it (docs/state.md, Line separators).
  */
 export function layoutBodyOpening(
-  source: Source,
-  statement: StateBodyStatement,
-  opening: Token,
-  followsStateName: boolean,
-): AtomLayout {
-  return keepingGapsBeforeWords(
-    source,
-    layoutBodyOpeningUnits(source, statement, opening, followsStateName),
-  )
-}
-
-/**
- * The layout with the gaps that hold a U+2028 or U+2029 kept as written
- * before every unit that starts with no mark: a state diagram prints such a
- * gap as spaces only before a mark (docs/state.md, Line separators).
- */
-function keepingGapsBeforeWords(
-  source: Source,
-  layout: AtomLayout,
-): AtomLayout {
-  return {
-    ...layout,
-    keptSeparatorGaps: new Set(
-      layout.atoms
-        .filter((atom) => !startsMark(source.text.charAt(atom.start)))
-        .map((atom) => atom.start),
-    ),
-  }
-}
-
-/** The layout of the line that opens a body, before the gaps before words are kept. */
-function layoutBodyOpeningUnits(
   source: Source,
   statement: StateBodyStatement,
   opening: Token,
@@ -285,6 +256,7 @@ function layoutBodyOpeningUnits(
     ),
     findAliasCommentGapStretches(source, statement),
   )
+  const { verbatim } = findStateKeptLines(source)
   return alignBlockOpeningLine(
     source,
     {
@@ -292,6 +264,11 @@ function layoutBodyOpeningUnits(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
+      keptSeparatorGaps: new Set(
+        atoms
+          .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
+          .map((atom) => atom.start),
+      ),
     },
     opening.range[0],
   )
@@ -433,26 +410,6 @@ function holdsBrace(source: Source, start: number, end: number): boolean {
  *   definition, are kept as written (docs/state.md, Notes and Aliases).
  */
 export function layoutStateStatement(
-  source: Source,
-  statement: StateSimpleStatement | StateBodyStatement,
-  end: number,
-  followsStateName: boolean,
-  noteIndentation: string,
-): AtomLayout {
-  return keepingGapsBeforeWords(
-    source,
-    layoutStateStatementUnits(
-      source,
-      statement,
-      end,
-      followsStateName,
-      noteIndentation,
-    ),
-  )
-}
-
-/** The layout of the units of a statement, before the gaps before words are kept. */
-function layoutStateStatementUnits(
   source: Source,
   statement: StateSimpleStatement | StateBodyStatement,
   end: number,

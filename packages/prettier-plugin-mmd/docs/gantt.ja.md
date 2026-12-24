@@ -2217,10 +2217,11 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、[flowchart](./flowchart.ja.md#ディレクティブ) と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-`section`、`todayMarker`、`tickInterval` の行以外では、行の最後の単位の後に、
-空白かタブを挟んで続くディレクティブは、前に空白 1 つを置いて印字し、
-最後のディレクティブの後の空白とタブは除きます。
-`weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と印字します。
+`section`、`todayMarker`、`tickInterval` の行以外では、
+行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
+前に空白 1 つを置いて印字し、最後のディレクティブの後の空白とタブは除きます。
+`weekday monday   %%{x}%%  ` は `weekday monday %%{x}%%` と、
+`axisFormat %d%%{x}%%` は `axisFormat %d %%{x}%%` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -2236,6 +2237,17 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 詳しくは[タイトルとセクション](#タイトルとセクション)と、
 [設定](#設定)を参照してください。
 `off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
+その行の値にディレクティブが接し、後ろに何もないときは、
+前に空白 1 つを置きます。
+行にテキストのないキーワードと `dateFormat` の `D` では、
+接したディレクティブは接したままにします。
+詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照してください。
+
+[fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-date-format-d-touching-kept]
+[fixture: directives/line-end-keyword-before-next-line-touching-kept]
 
 [fixture: directives/after-statement-blanks-dropped]
 [fixture: directives/line-end-section-run-kept]
@@ -2245,7 +2257,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
-[fixture: directives/after-header-touching-kept]
+[fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides-collapsed]
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]

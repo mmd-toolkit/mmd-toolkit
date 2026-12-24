@@ -78,6 +78,7 @@ import {
 } from "./text-runs.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -314,6 +315,21 @@ export function relocatedWhitespaceStart(
 }
 
 /**
+ * The space before each directive that ends a text and touches what precedes
+ * it, in a diagram that prints one there (see `takesSpaceAtLineEnd`).
+ */
+function spaceBeforeEndDirectives(
+  source: Source,
+  text: Range,
+): readonly TextEdit[] {
+  return findTriviaBetween(source, ...text)
+    .filter(
+      (item) => item.type === "Directive" && takesSpaceAtLineEnd(source, item),
+    )
+    .map(({ range }) => ({ range: [range[0], range[0]], replacement: " " }))
+}
+
+/**
  * Shared compact line forms never read the next physical line (docs/pie.md,
  * Accessibility lines; docs/gitgraph.md, Title and common values).
  */
@@ -505,6 +521,8 @@ export function layoutCommonLine(
       [valueStart, valueEnd],
       statement.type.includes("AccTitle") ? "kept" : "collapsed",
       isWhitespace,
+      undefined,
+      spaceBeforeEndDirectives(source, [valueStart, valueEnd]),
     )
   }
   // The runs inside the text are drawn as one space (docs/compatibility.md,

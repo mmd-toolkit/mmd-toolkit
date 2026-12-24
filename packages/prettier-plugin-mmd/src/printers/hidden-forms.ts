@@ -10,9 +10,9 @@ import {
   lineEndOf,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import { readGap } from "./gap.ts"
+import { readGap, takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, findTriviaBetween } from "./source.ts"
+import { findFirstIndex, findTriviaBetween, isHiddenForm } from "./source.ts"
 
 const { literalline } = builders
 
@@ -298,12 +298,22 @@ export function hiddenBlockRules<Statement extends Node>(
 }
 
 /**
+ * Whether a hidden form touches what stands before it and ends its line, where
+ * one space stands before it (docs/printed-form.md, The whitespace beside a
+ * mark).
+ */
+export function needsSpaceBefore(source: Source, item: Node): boolean {
+  return isHiddenForm(item) && takesSpaceAtLineEnd(source, item)
+}
+
+/**
  * A hidden token consumes LF outside its node range; moving or trimming that
  * gap can reject input. Hidden openers keep authored contact instead of an
  * ordinary spacing rule (diagrams/pie.md and diagrams/gitgraph.md, Hidden YAML
  * and Hidden DIRECTIVE; docs/pie.md and docs/gitgraph.md, Hidden yaml).
  */
 export function protectHiddenGaps(
+  source: Source,
   layout: AtomLayout,
   hidden: readonly Node[],
 ): AtomLayout {
@@ -312,6 +322,7 @@ export function protectHiddenGaps(
   const textGapsBefore = new Set(layout.textGapsBefore)
   for (const item of hidden) {
     rules.delete(item.range[0])
+    if (needsSpaceBefore(source, item)) rules.set(item.range[0], "space")
     const next =
       layout.atoms[
         findFirstIndex(layout.atoms, (atom) => atom.start >= item.range[1])

@@ -360,6 +360,7 @@ function layoutComponents(
     if (token?.value === "`") inTag = !inTag
   }
   const protectedLayout = protectHiddenGaps(
+    source,
     {
       atoms: protectSemicolonPrefixes(source, start, end, atoms),
       rules,

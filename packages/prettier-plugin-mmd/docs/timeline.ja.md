@@ -1890,9 +1890,21 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]
 [fixture: directives/after-header-on-same-line]
-[fixture: directives/after-header-touching-kept]
+[fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides-collapsed]
 [fixture: directives/statement-after-directive-line]
+
+印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
+前に空白 1 つを置いて印字します。
+ただし、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+が挙げる所は除きます。
+`2020 : a%%{x}%%` は `2020 : a %%{x}%%` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+Prettier は、行の中で何かの後ろに続くブロックコメントの前に、
+空白を 1 つ置くからです（`x = 1;/* c */` は `x = 1; /* c */` と印字されます）。
+
+[fixture: directives/line-end-touching-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

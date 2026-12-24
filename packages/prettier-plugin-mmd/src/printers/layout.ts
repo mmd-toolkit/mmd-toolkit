@@ -637,6 +637,17 @@ export function findDescriptionOpening(
     : findTokenStartingAt(source, opening)
 }
 
+/**
+ * The rule of the gap before the colon of a radar or cynefin header, which
+ * takes no space before it. A colon that is left out changes nothing around it
+ * (docs/compatibility.md, The colon after a header).
+ */
+export function headerColonRules(
+  colon: Token | undefined,
+): ReadonlyMap<number, GapRule> {
+  return colon?.value === ":" ? new Map([[colon.range[0], "none"]]) : new Map()
+}
+
 /** Fails when a token that the tree implies is missing. */
 export function expectToken(token: Token | undefined, what: string): Token {
   if (token === undefined) {
