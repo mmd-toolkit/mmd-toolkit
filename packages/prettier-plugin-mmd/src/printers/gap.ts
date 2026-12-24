@@ -1,8 +1,14 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type {
+  Node,
+  Range,
+  StateTransitionStatement,
+  Token,
+} from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
   isDroppedSemicolon,
+  isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
@@ -28,6 +34,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
+  skipRemoved,
   standsAgainst,
   textRead,
 } from "./source.ts"
@@ -670,6 +677,7 @@ export function readGapElement(
     const breaksLine =
       isLineSeparator(character) &&
       (isFollowedByJoiningRegion(source, offset + 1) ||
+        startsLastCommentRegion(source, offset + 1) ||
         (source.commentsEndAtLineSeparators &&
           findCommentEndingAt(source, offset) !== undefined))
     return { element: { kind: "whitespace", breaksLine }, end: offset + 1 }
@@ -821,6 +829,32 @@ function scanLines(
 }
 
 /**
+ * Whether the region of a comment line of a state diagram that joins no lines
+ * starts at `offset`: mermaid.js reads the U+2028 or U+2029 before it as a
+ * line end when it removes the region, so a directive of the region stands on a
+ * line of its own. Where a line break of the region stands before its first
+ * directive or comment, that line break ends the line, and the character gives
+ * no break of its own (docs/state.md, Line separators).
+ */
+function startsLastCommentRegion(source: Source, offset: number): boolean {
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    !source.joiningRegions.some(
+      (region) => region.start === offset && !region.hasTextAfter,
+    )
+  )
+    return false
+  let position = offset
+  while (
+    position < source.text.length &&
+    source.text[position] !== "\n" &&
+    isWhitespace(source.text[position])
+  )
+    position++
+  return source.text[position] !== "\n"
+}
+
+/**
  * Whether the comment line of a region that joins lines starts at `offset`
  * after nothing but whitespace and directives on the same line.
  */
@@ -920,7 +954,10 @@ function toRun(
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
     const space =
-      spacePending || part.spaceBefore || isTouchingDirective(source, part.item)
+      spacePending ||
+      part.spaceBefore ||
+      isTouchingComment(source, part.item) ||
+      isTouchingDirective(source, part.item)
     const beforeComment =
       dropsSeparatorsBeforeComments &&
       parts
@@ -1233,6 +1270,127 @@ function isUnclosedOpening(source: Source, offset: number): boolean {
   )
 }
 
+/**
+ * Whether the item is a directive that takes a space before it at the end of a
+ * line.
+ */
+function isTouchingDirective(source: Source, item: GapItem): boolean {
+  return (
+    item.type === "Directive" &&
+    "closed" in item &&
+    takesSpaceAtLineEnd(source, item)
+  )
+}
+
+/**
+ * The diagram types that print one space before a comment that touches what
+ * stands before it. The others keep such a comment as written.
+ */
+const commentSpacedBodies: ReadonlySet<string> = new Set([
+  "C4Diagram",
+  "ClassDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "IshikawaDiagram",
+  "KanbanDiagram",
+  "MindmapDiagram",
+  "RequirementDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+])
+
+/**
+ * Whether the item is a comment that touches what stands before it on its
+ * line, in a diagram that prints a space there: a comment after something on
+ * its line has one space before it (docs/printed-form.md, The whitespace
+ * beside a mark).
+ */
+function isTouchingComment(source: Source, item: GapItem): boolean {
+  return (
+    item.type === "Comment" &&
+    commentSpacedBodies.has(source.root.body.type) &&
+    !isFirstOnItsLine(source, item.range[0]) &&
+    !isWhitespace(source.text[item.range[0] - 1]) &&
+    !belongsToDirective(source, item.range[0]) &&
+    !isOnALineReadToItsEnd(source, item.range[0])
+  )
+}
+
+/**
+ * Whether a version that counts reads a `%%` that touches the statement before
+ * `offset` as a part of it, so that a space printed before the `%%` changes
+ * what that version draws: a state without a description, a state named with
+ * `as`, a transition that ends with `;`, or a `click` of a state diagram
+ * (docs/state.md, Kept as written), an `accTitle:` or an `accDescr:` line of a
+ * gitGraph (docs/gitgraph.md, Comments), and a timeline header with a direction
+ * (docs/timeline.md, Comments).
+ */
+function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset)
+  if (statement === undefined) {
+    return followsTimelineDirection(source, offset)
+  }
+  // The `{` of an alias definition can stand on a later line than its id.
+  const end =
+    statement.type === "StateAliasDefinitionStatement" &&
+    statement.body !== null
+      ? statement.id?.range[1]
+      : statement.range[1]
+  if (end === undefined || skipRemoved(source, end) !== offset) return false
+  return (
+    // Those versions reject a state with `:::`.
+    (statement.type === "StateDefinitionStatement" &&
+      statement.reference.cssClass === null) ||
+    statement.type === "StateAliasDefinitionStatement" ||
+    (statement.type === "StateTransitionStatement" &&
+      transitionReadsComment(source, statement)) ||
+    statement.type === "StateClickStatement" ||
+    statement.type === "GitgraphAccTitleStatement" ||
+    statement.type === "GitgraphAccDescrStatement"
+  )
+}
+
+/**
+ * Whether those versions read the `%%` that touches the transition as a state:
+ * after the `;` that ends it, and, in the braces of a composite state, after
+ * the state on the right of its arrow (docs/state.md, Kept as written).
+ */
+function transitionReadsComment(
+  source: Source,
+  statement: StateTransitionStatement,
+): boolean {
+  if (source.text[statement.range[1] - 1] === ";") return true
+  const { body } = source.root
+  if (body.type !== "StateDiagram") return false
+  const [start] = statement.range
+  const isTopLevel =
+    body.body[findFirstIndex(body.body, (item) => item.range[0] >= start)] ===
+    statement
+  return (
+    !isTopLevel &&
+    statement.to.cssClass === null &&
+    statement.to.state.type !== "StateTerminal"
+  )
+}
+
+/**
+ * Whether the direction of a timeline header stands before `offset`, with
+ * nothing but directives between them.
+ */
+function followsTimelineDirection(source: Source, offset: number): boolean {
+  const { body, directives } = source.root
+  if (body.type !== "TimelineDiagram" || body.direction === null) return false
+  let end = offset
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[1] >= end);
+    directives[index]?.range[1] === end;
+    index--
+  ) {
+    end = directives[index].range[0]
+  }
+  return source.text.startsWith(body.direction, end - body.direction.length)
+}
+
 /** The innermost statement that starts last before `offset`. */
 function findStatementBefore(parent: Node, offset: number): Node | undefined {
   if (!("body" in parent) || !Array.isArray(parent.body)) return undefined
@@ -1246,14 +1404,25 @@ function findStatementBefore(parent: Node, offset: number): Node | undefined {
 }
 
 /**
- * Whether the item is a directive that takes a space before it at the end of a
- * line.
+ * Whether a comment that starts at `offset` belongs to a directive before it:
+ * one that holds a U+2028 or a U+2029 and holds `offset` or ends there, or one
+ * that is not closed on the same line. Such a comment stays as written, since it
+ * can be the closing mark of the directive (`%%{init: {` U+2028 `}}%%`) or text
+ * of the shape that the directive stands in.
  */
-function isTouchingDirective(source: Source, item: GapItem): boolean {
+function belongsToDirective(source: Source, offset: number): boolean {
+  const { directives } = source.root
+  const next = findFirstIndex(directives, (item) => item.range[1] >= offset)
+  const holder = directives[next]
+  if (holder !== undefined && holder.range[0] < offset) {
+    const text = source.text.slice(...holder.range)
+    if (text.includes("\u2028") || text.includes("\u2029")) return true
+  }
+  const before = directives[next - 1]
   return (
-    item.type === "Directive" &&
-    "closed" in item &&
-    takesSpaceAtLineEnd(source, item)
+    before !== undefined &&
+    !before.closed &&
+    !source.text.slice(before.range[1], offset).includes("\n")
   )
 }
 
