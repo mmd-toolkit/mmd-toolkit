@@ -385,21 +385,32 @@ requirementDiagram
 
 ### 名前
 
-引用符で囲まれた名前が平易な 1 語なら、引用符なしで印字します。
+mermaid.js が引用符なしでも同じに読む requirement と element の名前は、
+引用符なしで印字します。
 mermaid.js は `"r"` と `r` を同じ名前として読み、
 その文書の例は名前を引用符なしで書いています。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
-図のキーワードである名前や、`-` など、英字、数字、`_` 以外の文字を含む名前は、
-引用符を残します。
+引用符のない名前は、ASCII の英字、数字、`_` で始まります。
+`:`、`,`、`{`、`<`、`>`、`-`、`=`、`"` は持てず、末尾の空白は名前に入りません。
+そのため、これらを持つ名前は引用符を残します。
+最初の語が図のキーワードである名前（`element.x`）も、
+そのキーワードとして読まれるので残します。
 `direction` で終わる名前と、`TB`、`BT`、`RL`、`LR` で始まる名前も、
 大文字小文字を問わず引用符を残します。
 字句解析器は、`direction`、空白（改行も含みます）、向きの名前を 1 行として読み、
 引用符を外した名前は、前の行か後の行と結ばれるためです。
+タブや、空白以外の空白文字を持つ名前と、`%%` を持つ名前も、引用符を残します。
+引用符がないと、その文字はすき間や改行に見え、
+`%%` はコメントの始まりに見えるためです。
+`style`、`classDef`、`class` の文が指す名前は、ASCII の英字、数字、
+`_` からなる 1 語のときだけ引用符なしで印字します。
+字句解析器が、そこではその形の語として読むためです。
 
 [fixture: names/plain-names-without-quotes]
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/names-read-the-same-without-quotes]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
@@ -467,7 +478,7 @@ requirement "a - b: c, d {" {
 requirementDiagram
   requirement "a - b: c, d {" {
   }
-  "x  y" - satisfies -> z
+  x  y - satisfies -> z
 ```
 
 ### 関係文の空白
@@ -642,8 +653,9 @@ mermaid.js は、
 [fixture: class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
-引用符で囲まれたクラスが平易な 1 語なら、[名前](#名前) の名前と同じく、
-引用符なしで印字します。
+引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
+詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
+を参照してください。
 
 [fixture: class-lists/quoted-names-and-classes]
 

@@ -15842,11 +15842,13 @@ ER 図では、ASCII の英字、数字、`_` からなる語で、英字か `_`
 [fixture: er/subgraphs/quoted-and-number-ids]
 [fixture: er/subgraphs/title-in-quotes-kept]
 
-requirement 図では、名前、クラス、`style`、`classDef`、`class` の文の名前は、
-ASCII の英字、数字、`_` からなる 1 語で、
-字句解析器が独立した単位として読む語（キーワード、requirement と関係の種類、
-risk、検証方法、向きで、大文字小文字は問いません）のいずれでもない場合に、
-引用符なしで印字します。
+requirement 図では、requirement と element の名前は、
+mermaid.js が引用符なしでも同じに読む場合に引用符なしで印字します。
+詳しくは [名前](./requirement.ja.md#名前)を参照してください。
+クラスと、`style`、`classDef`、`class` の文の名前は、ASCII の英字、数字、
+`_` からなる 1 語で、字句解析器が独立した単位として読む語（キーワード、
+requirement と関係の種類、risk、検証方法、向きで、
+大文字小文字は問いません）のいずれでもない場合に、引用符なしで印字します。
 id、テキスト、type、docRef は、同じ文字からなる語を空白で区切った形で、
 最初の語がそれらの語のいずれでもない場合に、引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
