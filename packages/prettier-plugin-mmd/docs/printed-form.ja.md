@@ -1434,6 +1434,8 @@ Db を変えても描くものを変えない整形は、例外とする。
 
 - eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
+- eventmodeling の実体の種類の短い綴りと、2 桁のフレーム番号。
+  [Authored spellings](./eventmodeling.ja.md#authored-spellings) が定める。
 - 対象になる state の note の段落の、余白の変更。
   [ノート](./state.ja.md#ノート) が定める。
 - スタイルの、キーのコロンと `,` のまわりの空白、
