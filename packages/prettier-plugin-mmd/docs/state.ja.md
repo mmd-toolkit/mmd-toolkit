@@ -1743,7 +1743,8 @@ Prettier がブロックの中の行をそう印字するためです。
 その行のディレクティブの後の空白は、書かれたまま残します。
 その行のコメントの末尾の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により落とします。
-ただし、`%%` の後に空白しかない場合は除きます。
+ただし、後に何もない `%%` の後の空白は、
+[`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-kept]

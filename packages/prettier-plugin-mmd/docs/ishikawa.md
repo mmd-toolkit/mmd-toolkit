@@ -276,8 +276,9 @@ A separating blank after a diagram comment remains one, including after an
 attached header comment, touching or spaced, also when a directive before the
 comment contains a line feed that mermaid.js removes (see
 [Comments](#comments)); the complete terminal gap after a final line of `%%`
-alone stays written, while after a final comment with text the empty lines are
-dropped (see [Final newline](#final-newline)).
+alone with no whitespace after the mark stays written, while after a final
+comment with text the empty lines are dropped (see
+[Final newline](#final-newline)).
 
 [fixture: ishikawa/blank-lines/blank-comment-accepted] [fixture:
 ishikawa/blank-lines/blank-header-comment-accepted] [fixture:
@@ -360,7 +361,8 @@ ishikawa/comments/comment-header-touch]
 
 Marks and contents remain whole; spaces and tabs at the end of a comment line
 are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-except where only whitespace follows `%%`.
+except after a `%%` with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 
 [fixture: ishikawa/comments/comment-spaces] [fixture:
 ishikawa/comments/comments-bare-braces] [fixture:
@@ -1369,10 +1371,13 @@ ishikawa/header-only-blank] [corpus fixture: ishikawa/header-only-lf] [fixture:
 ishikawa/final-newline/accepted-spaces-header] [fixture:
 ishikawa/final-newline/multiple-final-lf]
 
-Rejected bare headers gain no rescuing newline. A final line of `%%` alone keeps
-the gap after it as written, and one line break ends the text, which the printer
-adds where the gap does not end with one. After a final comment with text,
-spaces and tabs at the end of its line are dropped under
+Rejected bare headers gain no rescuing newline. A final line of `%%` alone, with
+no space or tab after the mark, keeps the gap after it as written, and one line
+break ends the text, which the printer adds where the gap does not end with one.
+Where spaces or tabs follow the mark, they are dropped with the empty lines
+after the line (see
+[A line of `%%` alone](./compatibility.md#a-line-of--alone)). After a final
+comment with text, spaces and tabs at the end of its line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); every other
 whitespace character of the specification (a no-break space, U+3000, U+2028, and
 U+2029 among them), U+0085, U+180E, and U+200B stay, on a line of its own and on

@@ -1,4 +1,5 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Comment, Node, Range, Token } from "@mmd-toolkit/ast"
+import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
@@ -513,6 +514,20 @@ function countGapsBeforePercentBrace(
   return parts.slice(1, index + 1).filter((part) => part.spaceBefore).length
 }
 
+/**
+ * Whether the printed comment is a comment line that mermaid.js removes (see
+ * `isCommentLine`): not where the printer leaves out the whitespace after a
+ * `%%` with nothing else, which makes it a line of `%%` alone.
+ */
+function isPrintedAsCommentLine(
+  source: Source,
+  comment: Pick<Comment, "type" | "mark" | "range">,
+): boolean {
+  if (!isCommentLine(source.text, source.root, comment)) return false
+  const written = source.text.slice(comment.range[0], comment.range[1])
+  return written.trimEnd() !== "%%" || keepsEndWhitespace(source, comment)
+}
+
 /** The line of the gap that holds the parts of `line`, printed as `run`. */
 function toItemLine(
   source: Source,
@@ -531,7 +546,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isCommentLine(source.text, source.root, part.item),
+        !isPrintedAsCommentLine(source, part.item),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -544,7 +559,7 @@ function toItemLine(
         (part) =>
           part.item.type === "Directive" ||
           (part.item.type === "Comment" &&
-            isCommentLine(source.text, source.root, part.item)),
+            isPrintedAsCommentLine(source, part.item)),
       ),
   }
 }
@@ -856,9 +871,7 @@ function startsWithCommentLine(
   parts: readonly Part[],
 ): boolean {
   const first = parts.at(0)?.item
-  return (
-    first?.type === "Comment" && isCommentLine(source.text, source.root, first)
-  )
+  return first?.type === "Comment" && isPrintedAsCommentLine(source, first)
 }
 
 /** Makes an empty scanned line. */
@@ -956,7 +969,7 @@ function toRun(
     )
     if (
       endsWithSpaceOrTab(written) &&
-      !keepsEndWhitespace(printed.item, written)
+      !keepsEndWhitespace(source, printed.item)
     ) {
       doc.push(trim)
       docWithSemicolonsAgainstItems.push(trim)
@@ -985,12 +998,7 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    endsWithWhitespace:
-      tail !== "" ||
-      keepsEndWhitespace(
-        printed.item,
-        source.text.slice(printed.item.range[0], printed.item.range[1]),
-      ),
+    endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
   }
 }
 
@@ -1125,19 +1133,144 @@ export function printAbsentItems(
 }
 
 /**
+ * A value of a diagram that is read off its tree once, however many comments
+ * ask for it.
+ */
+function readOnce<T>(read: (diagram: Node) => T): (diagram: Node) => T {
+  const values = new WeakMap<Node, T>()
+  return (diagram) => {
+    let value = values.get(diagram)
+    if (value === undefined) {
+      value = read(diagram)
+      values.set(diagram, value)
+    }
+    return value
+  }
+}
+
+/** Where the first node of the diagram starts, or infinity without one. */
+const findFirstNodeStart = readOnce((diagram) => {
+  let start = Infinity
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (node !== diagram) start = Math.min(start, node.range[0])
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return start
+})
+
+/**
+ * The braces of the classes and namespaces of the diagram that no other such
+ * braces hold, in source order.
+ */
+const findClassBraces = readOnce((diagram) => {
+  const ranges: Range[] = []
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (
+        (node.type === "ClassDeclaration" && node.members !== null) ||
+        node.type === "ClassNamespaceStatement"
+      ) {
+        const last = ranges.at(-1)
+        if (last === undefined || node.range[0] >= last[1])
+          ranges.push(node.range)
+      }
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return ranges
+})
+
+/**
  * Whether the spaces and tabs at the end of an item stay at the end of its line.
  * The hardline that ends the line removes the whitespace after a comment
- * (docs/printed-form.md, rule 1). A `%%` or a `;` with nothing but whitespace
- * after it keeps it: mermaid.js removes a comment line only where something
- * follows the `%%`, and rejects a bare `;` in ABNF.
+ * (docs/printed-form.md, rule 1). A `;` with nothing but whitespace after it
+ * keeps it, since mermaid.js rejects a bare `;` in ABNF, and so does a `%%`
+ * where it cannot stand alone (see `keepsWhitespaceAfterPercent`).
  */
 export function keepsEndWhitespace(
-  item: { readonly type: string },
-  written: string,
+  source: Source,
+  item: { readonly type: string; readonly range: Range },
 ): boolean {
+  const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
   const text = written.trimEnd()
-  return item.type !== "Comment" || text === "%%" || text === ";"
+  return (
+    item.type !== "Comment" ||
+    text === ";" ||
+    (text === "%%" && keepsWhitespaceAfterPercent(source, item.range[0]))
+  )
+}
+
+/**
+ * Whether the whitespace after a `%%` with nothing else after it, which starts
+ * at the offset, is read, or is kept for a `%%` that stands after something on
+ * its line. mermaid.js removes a comment line only where something follows the
+ * `%%`, so a line of `%%` alone goes to the grammar of the diagram, which in the
+ * cases below rejects it or draws something else, in a version that counts or in
+ * the parser (docs/compatibility.md, A line of `%%` alone).
+ */
+function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
+  let before = offset
+  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+  if (before > 0 && source.text[before - 1] !== "\n") return true
+  const { body } = source.root
+  switch (body.type) {
+    case "BlockDiagram":
+    case "C4Diagram":
+    case "ErDiagram":
+    case "FlowchartDiagram":
+    case "InfoDiagram":
+    case "SankeyDiagram":
+      return true
+    case "GanttDiagram":
+    case "JourneyDiagram":
+    case "RequirementDiagram":
+    case "TimelineDiagram":
+    case "UsecaseDiagram":
+      return offset < body.range[0]
+    case "ArchitectureDiagram":
+    case "IshikawaDiagram":
+    case "KanbanDiagram":
+    case "MindmapDiagram":
+      // A blank line before the first node is not printed.
+      return (
+        offset > findFirstNodeStart(body) &&
+        isFollowedByBlankLineAndText(source.text, offset)
+      )
+    case "ClassDiagram":
+      return isInClassBraces(body, offset)
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether a line of only whitespace follows the line of the `%%` at the offset,
+ * and a line with anything else follows later.
+ */
+function isFollowedByBlankLineAndText(text: string, offset: number): boolean {
+  let lineFeeds = 0
+  for (let at = offset + "%%".length; at < text.length; at++) {
+    if (text[at] === "\n") lineFeeds++
+    else if (text[at].trim() !== "") return lineFeeds > 1
+  }
+  return false
+}
+
+/**
+ * Whether the offset is inside the braces of a class or a namespace of the
+ * diagram.
+ */
+function isInClassBraces(diagram: Node, offset: number): boolean {
+  const ranges = findClassBraces(diagram)
+  const after = findFirstIndex(ranges, (range) => range[0] >= offset)
+  return after > 0 && offset < ranges[after - 1][1]
 }
 
 /**

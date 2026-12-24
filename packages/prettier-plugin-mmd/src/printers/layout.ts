@@ -952,9 +952,8 @@ export function indentDescriptionLines(
 export function findCommentEndEdits(source: Source, range: Range): TextEdit[] {
   const edits: TextEdit[] = []
   for (const item of findTriviaBetween(source, ...range)) {
-    const [from, to] = item.range
-    const written = source.text.slice(from, to)
-    if (item.type !== "Comment" || keepsEndWhitespace(item, written)) continue
+    const [, to] = item.range
+    if (item.type !== "Comment" || keepsEndWhitespace(source, item)) continue
     if (to < source.text.length && source.text[to] !== "\n") continue
     let trimmed = to
     while (

@@ -821,11 +821,13 @@ inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written. The spaces and
 tabs at the end of the line of a comment are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native comments keep LS/PS as content; strings/blocks
-own percent text while line values stop before it. Common removed regions retain
-complete source spans. Retained prefixes override ordinary alignment. The first
-column reads better than the written indentation, for the reasons that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+comments keep LS/PS as content; strings/blocks own percent text while line
+values stop before it. Common removed regions retain complete source spans.
+Retained prefixes override ordinary alignment. The first column reads better
+than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

@@ -1480,11 +1480,7 @@ export function printBlock<Statement extends Positioned>(
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
-              item.range[1] === stretch.end &&
-              keepsEndWhitespace(
-                item,
-                source.text.slice(item.range[0], item.range[1]),
-              ),
+              item.range[1] === stretch.end && keepsEndWhitespace(source, item),
           )),
     }
   }
