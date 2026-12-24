@@ -1418,6 +1418,14 @@ notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
 notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
 notes/over-lines-text-ends-trimmed] [fixture: notes/later-tab-margin-kept]
 
+Where a style sheet of the settings declares `white-space` in a rule other than
+the rule of the figure, only the first content line is aligned: the margins of
+the later lines then reach the label, and some of the versions that count draw
+them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: notes/white-space-declared-margins-kept]
+
 Only ordinary text, inline emphasis, backtick code closed on the same physical
 line, bare autolinks on one physical line, and exact `<br/>` forms after other
 text on that line qualify within the paragraph. Their contents stay written;

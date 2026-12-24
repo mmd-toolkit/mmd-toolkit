@@ -1570,6 +1570,16 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 [fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/later-tab-margin-kept]
 
+設定のスタイルシートが、
+図そのものの規則でない規則で `white-space` を宣言するときは、
+内容の最初の行だけをそろえます。
+後ろの行の余白がラベルに届き、対象にする版の一部がそれを描くためです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: notes/white-space-declared-margins-kept]
+
 段落内で対象になるのは、通常のテキスト、行内の強調、
 同じ物理行で閉じるバッククォートのコード、
 括弧を使わず 1 つの物理行に収まる自動リンク、

@@ -70,6 +70,7 @@ import {
   printStylesTail,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
+import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription, readStyles } from "./style-text.ts"
 
 /**
@@ -1031,11 +1032,16 @@ function noteTextLines(
     holdsJoiningRegion(source, ...statement.range)
   )
     return null
+  // A `white-space` of the settings can keep the margins of the later lines in
+  // the drawing, so only the first line is aligned there.
+  const paragraph =
+    settingsDeclareWhiteSpace(source) === "everywhere"
+      ? null
+      : paragraphNoteTextLines(source, text, indentation)
   return withoutOuterNoteSpaces(
     source,
     text,
-    paragraphNoteTextLines(source, text, indentation) ??
-      firstNoteTextLine(source, text, indentation) ?? [text],
+    paragraph ?? firstNoteTextLine(source, text, indentation) ?? [text],
   )
 }
 
