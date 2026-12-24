@@ -12,6 +12,7 @@ import {
   collectAtoms,
   collectValueNodes,
   expectToken,
+  headerColonRules,
   keptAsWritten,
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
@@ -60,7 +61,7 @@ export function layoutRadarHeader(
     source,
     {
       atoms,
-      rules: new Map(colon?.value === ":" ? [[colon.range[0], "none"]] : []),
+      rules: headerColonRules(source, keyword, colon),
       outdented: new Set(),
       lineBreaks: "kept",
     },

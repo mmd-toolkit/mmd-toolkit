@@ -218,7 +218,7 @@ const dropsFormFeed: readonly Case[] = [
   ],
 ]
 
-/** The statements with a second `;` that stays, so that the whole line stays as written. */
+/** The statements with a second `;` that stays, so that the whole line stays as written, in a class diagram. */
 const keepsSecondSemicolon: readonly Case[] = [
   [
     "the style of a class diagram",
@@ -230,20 +230,19 @@ const keepsSecondSemicolon: readonly Case[] = [
     "classDiagram\nclass A:::k\nclassDef k fill:#F9F;%%{init: {}}%%;@\n",
     "classDiagram\n  class A:::k\n  classDef k fill:#F9F;%%{init: {}}%%;@\n",
   ],
+]
+
+/** Such statements in a flowchart, where the whitespace at the end is left out. */
+const dropsAfterSecondSemicolon: readonly Case[] = [
   [
     "the style of a flowchart",
     "flowchart LR\nA-->B\nstyle A fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00 ;%%{init: {}}%%;@\n",
+    "flowchart LR\n  A --> B\n  style A fill:#f00 ;%%{init: {}}%%;\n",
   ],
   [
     "the classDef of a flowchart",
     "flowchart LR\nA-->B\nclassDef k fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  classDef k fill:#f00 ;%%{init: {}}%%;@\n",
-  ],
-  [
-    "the classDef of a treemap",
-    'treemap\nclassDef aa fill:#F9F;%%{init: {}}%%;@\n"A"\n',
-    'treemap\n  classDef aa fill:#F9F;%%{init: {}}%%;@\n  "A"\n',
+    "flowchart LR\n  A --> B\n  classDef k fill:#f00 ;%%{init: {}}%%;\n",
   ],
 ]
 
@@ -488,6 +487,29 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
+  it("leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays", async () => {
+    for (const blanks of ["", " ", "\t", " \t ", "\u000c"]) {
+      const formatted = await formatMermaid(
+        `treemap\nclassDef aa fill:#F9F;%%{init: {}}%%;${blanks}\n"A"\n`,
+      )
+      expect(formatted, JSON.stringify(blanks)).toBe(
+        'treemap\n  classDef aa fill:#F9F;%%{init: {}}%%;\n  "A"\n',
+      )
+    }
+  })
+
+  it("leaves out the whitespace after the last `;` of a flowchart line that holds another `;` that stays", async () => {
+    for (const blanks of [" ", "\t", " \t ", "\u000c"]) {
+      for (const [title, input, output] of dropsAfterSecondSemicolon) {
+        const formatted = await formatMermaid(input.replace("@", blanks))
+        expect(formatted, `${JSON.stringify(blanks)} after ${title}`).toBe(
+          output,
+        )
+        expect(await formatMermaid(formatted), `${title} twice`).toBe(formatted)
+      }
+    }
+  })
+
   it("leaves out the whitespace after a directive at the end of the classDef of a treemap", async () => {
     for (const blanks of ["", " ", "\t", "\u000c", "  "]) {
       const formatted = await formatMermaid(
@@ -610,9 +632,9 @@ describe("the whitespace at the end of a style", () => {
 /** Fixed failures where a directive follows the end of a style. */
 const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
   [
-    "agentflow style: a vertical tab before a semicolon and a directive becomes a space, and the color is in lower case",
+    "agentflow style: a vertical tab and a semicolon before a directive become a space, and the color is in lower case",
     "agentflow-beta TB\nflow F\nA --> B\nend\nstyle A fill:#F9F\u000b;%%{init: {}}%%\n",
-    "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill:#f9f ;%%{init: {}}%%\n",
+    "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
     "agentflow style: a vertical tab before a directive that a no-break space follows",
@@ -620,9 +642,9 @@ const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  flow F\n    A --> B\n  end\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
-    "block style: a vertical tab before a semicolon and a directive",
+    "block style: a vertical tab and a semicolon before a directive",
     "block-beta\nA B\nstyle A fill:#F9F\u000b;%%{init: {}}%%\n",
-    "block-beta\n  A B\n  style A fill:#f9f ;%%{init: {}}%%\n",
+    "block-beta\n  A B\n  style A fill: #f9f %%{init: {}}%%\n",
   ],
   [
     "state classDef: a no-break space before a directive",
@@ -647,17 +669,17 @@ const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
   [
     "state classDef entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:#F9F;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:#F9F;%%{init: {}}%%;\f\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:#F9F;%%{init: {}}%%;\n",
   ],
   [
     "state classDef final entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:red,stroke:#ABC;%%{init: {}}%%;\n",
   ],
   [
     "state style entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nstyle A fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  style A fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
+    "stateDiagram-v2\n  A --> B\n  style A fill:red,stroke:#ABC;%%{init: {}}%%;\n",
   ],
 ]
 

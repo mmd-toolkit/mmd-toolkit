@@ -319,6 +319,7 @@ export function protectHiddenGaps(
 ): AtomLayout {
   const rules = new Map(layout.rules)
   const writtenGapsBefore = new Set<number>()
+  const textGapsBefore = new Set(layout.textGapsBefore)
   for (const item of hidden) {
     rules.delete(item.range[0])
     if (needsSpaceBefore(source, item)) rules.set(item.range[0], "space")
@@ -326,7 +327,11 @@ export function protectHiddenGaps(
       layout.atoms[
         findFirstIndex(layout.atoms, (atom) => atom.start >= item.range[1])
       ]
-    if (next !== undefined) writtenGapsBefore.add(next.start)
+    if (next !== undefined) {
+      writtenGapsBefore.add(next.start)
+      // A run of spaces and tabs is one space, on the same side of the form.
+      textGapsBefore.add(next.start)
+    }
   }
-  return { ...layout, rules, writtenGapsBefore }
+  return { ...layout, rules, writtenGapsBefore, textGapsBefore }
 }

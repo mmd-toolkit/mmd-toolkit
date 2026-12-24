@@ -89,6 +89,7 @@ import {
   isStructural,
   isWhitespace,
   skipRemoved,
+  isLineSeparator,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -139,6 +140,61 @@ type CommonStatement = (
 ) & {
   readonly textAfter?: readonly Node[]
   readonly textBeforeOpen?: readonly Node[]
+}
+
+/**
+ * The diagram types where one space stands before a directive that a U+2028 or
+ * a U+2029 cuts in a title or an accessibility line, as before any other
+ * directive: every version that counts draws the line the same. In the other
+ * types a version that counts draws the whitespace written there
+ * (docs/compatibility.md, Directives that hold a line break or a semicolon).
+ */
+const cutDirectiveSpacedBodies: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "WardleyDiagram",
+])
+
+/**
+ * Those of the types above where a version that counts shows the runs inside an
+ * `accTitle` in a tooltip, so that its line keeps the whitespace written there.
+ */
+const tooltipRunsBodies: ReadonlySet<string> = new Set([
+  "GitgraphDiagram",
+  "PieDiagram",
+])
+
+/**
+ * The edits that print one space for the spaces and tabs before a directive of
+ * a text that is not closed and holds a U+2028 or a U+2029.
+ */
+export function cutDirectiveGapEdits(
+  source: Source,
+  [start, end]: Range,
+): TextEdit[] {
+  return findTriviaBetween(source, start, end).flatMap((item) => {
+    const [from, to] = item.range
+    if (
+      item.type !== "Directive" ||
+      !("closed" in item) ||
+      item.closed ||
+      ![...source.text.slice(from, to)].some(isLineSeparator)
+    )
+      return []
+    let blanks = from
+    while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
+    return blanks === from
+      ? []
+      : [{ range: [blanks, from] as Range, replacement: " " }]
+  })
 }
 
 /**
@@ -354,6 +410,8 @@ export function layoutCommonLine(
       [value!.range[0], tail?.semicolon ?? value!.range[1]],
       isSpaceOrTab,
       true,
+      "ends",
+      true,
     )
   let valueStart = value?.range[0] ?? delimiter.range[1]
   let valueEnd = tail?.semicolon ?? value?.range[1] ?? valueStart
@@ -440,18 +498,28 @@ export function layoutCommonLine(
       atoms,
       trimmedTextDirectiveEdits(source, [delimiter.range[1], valueEnd]),
     )
+  if (
+    holdsTrivia &&
+    cutDirectiveSpacedBodies.has(source.root.body.type) &&
+    !(isAccTitle(statement) && tooltipRunsBodies.has(source.root.body.type))
+  )
+    replaceInAtoms(
+      source,
+      atoms,
+      cutDirectiveGapEdits(source, [valueStart, valueEnd]),
+    )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
   // keyword that are drawn the same). The runs inside an `accTitle` stay. The
-  // run before the last directive holds any whitespace of a line, which the
-  // line without blanks after the directive prints as one space too.
+  // run before the last directive holds any whitespace, a U+2028 or U+2029 too,
+  // which the line without blanks after the directive prints as one space too.
   if (endsInDirectives) {
     trimTextAfterKeyword(
       source,
       atoms,
       [valueStart, valueEnd],
       statement.type.includes("AccTitle") ? "kept" : "collapsed",
-      isInlineWhitespace,
+      isWhitespace,
       undefined,
       spaceBeforeEndDirectives(source, [valueStart, valueEnd]),
     )

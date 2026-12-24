@@ -32,6 +32,7 @@ import {
   classifyErStatement,
   findAttributeBraces,
   endBeforeTriviaAfterSeparators,
+  findDroppedSeparator,
   findEmptyBlockClosingGap,
   findSubgraphHeaderEnd,
   hasAttributeBlock,
@@ -45,7 +46,7 @@ import {
   layoutSubgraphOpening,
 } from "./er-layout.ts"
 import { expectToken, layoutKeywordHeader, toAsciiLowerCase } from "./layout.ts"
-import { isFirstOnItsLine, lineEndOf } from "./kept-lines.ts"
+import { findCommentAfter, isFirstOnItsLine, lineEndOf } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
@@ -262,8 +263,14 @@ function printedErEnd(source: Source, statement: ErStatement): number {
   if (
     statement.type === "ErStyleStatement" ||
     statement.type === "ErClassDefStatement"
-  )
-    return endBeforeTriviaAfterSeparators(source, statement)
+  ) {
+    const last = statement.styles.at(-1)
+    const separator =
+      last === undefined ? -1 : findDroppedSeparator(source, last, from)
+    return separator >= 0 && findCommentAfter(source, separator) !== undefined
+      ? separator
+      : endBeforeTriviaAfterSeparators(source, statement)
+  }
   if (statement.type !== "ErSubgraphStatement") return from
   const lineEnd = lineEndOf(source, from)
   let end = from
@@ -442,6 +449,8 @@ function statementBlockRules(
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
     keptIndentationOf: (statement) =>
+      isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
+    writtenIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
   }
 }

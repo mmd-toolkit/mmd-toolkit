@@ -16,6 +16,7 @@ import {
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import type { Source, Trivia } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   findDirectiveRangeAt,
   findFirstIndex,
@@ -606,6 +607,26 @@ export function findDescriptionOpening(
   return opening === undefined
     ? findStructuralToken(source, keyword.range[1])
     : findTokenStartingAt(source, opening)
+}
+
+/**
+ * The rule of the gap before the colon of a radar or cynefin header: a colon
+ * that stays takes no space before it. Where the colon is left out, the
+ * directives before it end the line, and stand one space after the header
+ * (docs/compatibility.md, The colon after a header; Directives at the end of a
+ * line).
+ */
+export function headerColonRules(
+  source: Source,
+  header: Token,
+  colon: Token | undefined,
+): ReadonlyMap<number, GapRule> {
+  if (colon?.value !== ":") return new Map()
+  const [start] = colon.range
+  const endsWithDirectives =
+    findRespellings(source).get(start)?.text === "" &&
+    source.text.slice(header.range[1], start).trim() !== ""
+  return new Map([[start, endsWithDirectives ? "single" : "none"]])
 }
 
 /** Fails when a token that the tree implies is missing. */

@@ -16,14 +16,17 @@ indented one. A colon right after the header word is removed: mermaid.js reads
 `cynefin-beta:` and `cynefin-beta` as the same header, and the examples in its
 documentation write the header without the colon 3 times against none (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). The
-colon stays where a hidden form or a global directive lies between it and the
-word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
-not closed touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+colon is removed too where a closed directive lies between it and the word, and
+the directive then ends the line, one space after the word:
+`cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
+a `;`, the `---` of a hidden YAML block, or a directive that is not closed
+touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
 unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
 stay as written.
 
 [fixture: cynefin/header/colon-removed] [fixture:
+cynefin/header/colon-after-directive-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
 cynefin/header/colon-directive-before-hidden-yaml-kept]
@@ -283,14 +286,16 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives). A gap after a hidden form stays
-where the form would touch what follows it: every version that counts rejects a
-hidden form that touches the domain after the arrow, as in
+under [Directives](./flowchart.md#directives). A run of spaces and tabs after a
+hidden form is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a
+hidden form stays where the form would touch what follows it: every version that
+counts rejects a hidden form that touches the domain after the arrow, as in
 `chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
 arrow, as in `chaotic %%{!x}%%--> confusion` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps] [fixture:
+cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -527,6 +532,9 @@ contact. Where only directives follow the text of a title, they are printed with
 one space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: cynefin/gram-title-inline-domain]
 
@@ -596,6 +604,9 @@ Where only directives follow the text of the value, they are printed with one
 space before each that has spaces or tabs before it, and the spaces and tabs
 after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [corpus fixture: cynefin/common-colon-block-priority]
 
@@ -968,10 +979,12 @@ cynefin-beta
 ### Retained prefix
 
 When textBeforeHeader is nonempty, use the shared keepsPrefix rule to retain the
-complete prefix through the header keyword. Preserve leading LF, passed trivia,
-second-scan directives and real/retained YAML order (the interior of a directive
-stays as written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives), with the leading LF before ignored YAML kept under
+prefix through the header keyword, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives. Preserve the leading LF before a `---` line, passed trivia, second-scan
+directives and real/retained YAML order (the interior of a directive stays as
+written, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives),
+with the leading LF before ignored YAML kept under
 [the rule for versions that count](./printed-form.md#the-versions-of-mermaidjs-that-count),
 which keeps a form when a counting version reads or draws its alternative
 differently. Cleaning that prefix can promote ignored YAML to effective

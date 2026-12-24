@@ -409,25 +409,27 @@ A description may hold quotes, tags, `%`, and keywords inside it.
 task-data/keywords-inside]
 
 A score or a person stands after one space, after a colon and after a comma
-alike; a colon and a comma touch what is before them. Prettier prints a comma
-with no space before it and one space after it, so
+alike; a colon and a comma touch a score or a person before them. Prettier
+prints a comma with no space before it and one space after it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-spacing for spaces and tabs between people's names. The space is written only
-before a value, and a colon after the score touches it: of the colons that the
-examples in the documentation of mermaid.js write with a space after them, none
-has a space before it (10 colons; step 3 of
+spacing for spaces and tabs between people's names. A colon after the score
+touches it: of the colons that the examples in the documentation of mermaid.js
+write with a space after them, none has a space before it (10 colons; step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is); counted as
 under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 
 [fixture: task-data/colon-spacing] [fixture: task-data/people-comma-spacing]
 
-An empty score or an empty person prints nothing, so no space stands before it:
-`A: : Me` is printed `A:: Me`, and `A: 3: a, ,b` is printed `A: 3: a,, b`. The
-empty people stay, since mermaid.js reads each as a name.
+An empty score or an empty person prints nothing, and one space stands between
+the colons or commas around it: Prettier prints the array `[a,,b]` of JavaScript
+as `[a, , b]`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives that space. `A::Me` is printed `A: : Me`, `A: 3: a,,b` is printed
+`A: 3: a, , b`, and `A: 3: a,,` is printed `A: 3: a, ,`. The empty people stay,
+since mermaid.js reads each as a name.
 
 [fixture: task-data/empty-score] [fixture: task-data/empty-people] [fixture:
-task-data/no-people-no-score]
+task-data/no-people-no-score] [fixture: task-data/empty-people-before-people]
 
 The score is printed as written; whitespace inside a person's name stays because
 changing it changes the drawing. Two people whose names differ only by a run of
@@ -517,8 +519,8 @@ Output
 
 ```mmd
 journey
-  A:: Me
-  B:: Me, You
+  A: : Me
+  B: : Me, You
 ```
 
 Input
@@ -551,7 +553,9 @@ task data.
 [fixture: ignored-data/third-colon-touches] [fixture:
 ignored-data/text-as-written] [fixture: ignored-data/four-colons]
 
-The text stands after an empty score or an empty person too.
+The text stands after an empty score or an empty person too. After an empty
+person, its colon stands one space after the colon or comma before it, as the
+other colons do.
 
 [fixture: ignored-data/after-empty-people]
 
