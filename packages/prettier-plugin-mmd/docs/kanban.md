@@ -1732,38 +1732,37 @@ where the text ended right after that character. Prettier ends a text with one
 line break. When terminal spaces and tabs are removed from an unfinished
 directive on a line of its own,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break. `%%{unfinished` and two spaces print `%%{unfinished` and a line break,
-and `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line break.
-A final line break follows the retained U+2028 or U+2029 at the end of an
-unfinished directive. On the line of a column, the whitespace after the
-directive stays up to the first line break instead: `S[x] %%{unfinished` and two
-spaces print as written, with a line break after them, and `S[x] %%{unfinished`
-with nothing after it gains a line break. On the line of a card that has a shape
-or a data block, and on the icon line and the class line of a card, the rest of
-the line after the directive stays as written where it holds a whitespace
+break. `%%{unfinished` and two spaces, or U+2028, print `%%{unfinished` and a
+line break. Where no argument follows the name, as there, or the argument is a
+word, all the whitespace that the directive takes is left out, U+2028 and U+2029
+included, on a line of its own and on the line of a statement, since mermaid.js
+removes it with the directive (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)):
+`S[x] %%{unfinished` and two spaces, and `A[x] %%{unfinished` and a no-break
+space, print without them, and `A[x] %%{unfinished` with nothing after it gains
+a line break. After a free-text argument, on the line of a column or of a card
+that has a shape or a data block, and on an icon line and a class line, the rest
+of the line after the directive stays as written where it holds a whitespace
 character that is no space or tab, or where the directive ends with a U+2028 or
-a U+2029; its spaces and tabs are dropped otherwise. What follows the first line
-break after the directive is dropped. Where whitespace follows the directive, or
-it ends with a U+2028 or a U+2029, one line break ends the text.
-`A[x] %%{unfinished` and two spaces print `A[x] %%{unfinished` and a line break.
+a U+2029; its spaces and tabs are dropped otherwise, as in `S[x] %%{init: {` and
+two spaces, which print `S[x] %%{init: {` and a line break. What follows the
+first line break after the directive is dropped. Where whitespace follows the
+directive, or it ends with a U+2028 or a U+2029, one line break ends the text.
 Prettier ends a text with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line break
-after the spaces. `A[x] %%{unfinished`, a no-break space, and nothing else print
-the no-break space after it and a line break, and `A[x] %%{unfinished`, U+3000,
-and two spaces print them as written, with a line break after them.
-`A[x] %%{unfinished` with nothing after it gains a line break too. A card with a
-bare id keeps its line as written, as a column and the icon line and the class
-line of a column do: `A`, two spaces, `%%{unfinished`, and two spaces print as
-written, with a line break after them. After the comment of a statement or of
-the header line, a last line of whitespace that holds no U+2028 or U+2029, that
-has no line break after it and no empty line before it is left out (`S[x] %% c`,
-a line break, and a line of two spaces print `S[x] %% c` and a line break),
-while one that a line break follows stays, and so does one after an empty line,
-with a line break added after it (`S[x] %% c`, a line break, an empty line, and
-a line of two spaces print `S[x] %% c`, the empty line, and the line of two
-spaces with a line break after it). Prettier omits blank lines at the end of a
-text and leaves one final line break. For the line of spaces and tabs with no
-U+2028 or U+2029, no following line break, and no preceding empty line,
+after the spaces. A card or a column with a bare id keeps the free text of such
+a directive and what follows it on its line as written: `A`, two spaces,
+`%%{init: {`, and two spaces print as written, with a line break after them.
+After the comment of a statement or of the header line, a last line of
+whitespace that holds no U+2028 or U+2029, that has no line break after it and
+no empty line before it is left out (`S[x] %% c`, a line break, and a line of
+two spaces print `S[x] %% c` and a line break), while one that a line break
+follows stays, and so does one after an empty line, with a line break added
+after it (`S[x] %% c`, a line break, an empty line, and a line of two spaces
+print `S[x] %% c`, the empty line, and the line of two spaces with a line break
+after it). Prettier omits blank lines at the end of a text and leaves one final
+line break. For the line of spaces and tabs with no U+2028 or U+2029, no
+following line break, and no preceding empty line,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore gives the
 omission and the line break after the comment. A last line that holds a U+2028
 or a U+2029, alone or beside whitespace, stays after the comment of the header
@@ -1808,119 +1807,100 @@ directive followed by U+0085] [test: an open directive followed by U+200B]
 by U+2003] [test: an open directive followed by U+1680] [test: an open directive
 followed by U+2000] [test: an open directive followed by U+200A] [test: an open
 directive followed by U+202F] [test: an open directive followed by U+205F]
-[test: an open directive on the line of a column and with nothing after it]
-[test: an open directive on the line of a column and followed by two spaces]
-[test: an open directive on the line of a column and followed by a tab] [test:
-an open directive on the line of a column and followed by a no-break space]
-[test: an open directive on the line of a column and followed by spaces and a
-line break] [test: an open directive on the line of a column and followed by
-empty lines] [test: an open directive on the line of a column and followed by a
-line break and spaces] [test: an open directive on the line of a column and
-followed by U+2028] [test: an open directive on the line of a column and
-followed by U+2028 and a space] [test: an open directive on the line of a card
-with nothing after it] [test: an open directive on the line of a card followed
-by two spaces] [test: an open directive on the line of a card with a data block
-and no shape followed by two spaces] [test: an open directive on the line of a
-card followed by a tab] [test: an open directive on the line of a card followed
-by a no-break space] [test: an open directive on the line of a card followed by
-U+3000] [test: an open directive on the line of a card followed by U+3000 and
-two spaces] [test: an open directive on the line of a card followed by two
-spaces and U+3000] [test: an open directive on the line of a card followed by
-U+2003] [test: an open directive on the line of a card followed by spaces and a
-line break] [test: an open directive on the line of a card followed by a line
-break and spaces] [test: an open directive on the line of a card followed by a
-line break and U+3000] [test: an open directive on the line of a card followed
-by CR and LF] [test: an open directive on the line of a card followed by CR]
-[test: an open directive on the line of a card followed by empty lines] [test:
-an open directive on the line of a card followed by U+2028] [test: an open
-directive on the line of a card followed by U+2028 and two spaces] [test: an
-open directive on the line of a card followed by U+2029] [test: an open
-directive on the line of a card followed by U+0085] [test: an open directive on
-the line of a card followed by U+0085 and two spaces] [test: an open directive
-on the line of a card with a bare id and followed by two spaces] [test: an open
-directive on the line of a card with a bare id after two spaces and followed by
-two spaces] [test: kanban class line: an open directive of a card followed by
-two spaces] [test: kanban class line: an open directive of a column followed by
-two spaces] [test: kanban icon line: an open directive of a card followed by two
-spaces] [test: kanban icon line: an open directive of a column followed by two
-spaces] [test: kanban class line: an open directive of a card followed by a tab]
-[test: kanban class line: an open directive of a card followed by U+3000 and two
-spaces] [test: a whitespace character that is no space or tab after an open
-directive of a kanban class line] [test: kanban icon line: an open directive of
-a card followed by a tab] [test: kanban icon line: an open directive of a card
-followed by U+3000 and two spaces] [test: kanban icon line: an open directive of
-a card with nothing after it] [test: kanban class line: an open directive of a
-card with nothing after it] [test: kanban icon line: an open directive of a card
-followed by a line break and U+3000] [test: kanban class line: an open directive
-of a card followed by a line break and U+3000] [test: kanban icon line: an open
-directive of a card followed by CR and LF] [test: kanban icon line: an open
-directive of a card followed by CR] [test: kanban icon line: an open directive
-of a card followed by empty lines] [test: kanban icon line: an open directive of
-a card followed by U+2028 and two spaces] [test: kanban icon line: an open
-directive of a card followed by U+0085] [test: kanban icon line: an open
-directive of a card followed by U+0085 and two spaces] [test: kanban class line:
-an open directive of a card followed by CR and LF] [test: kanban class line: an
-open directive of a card followed by CR] [test: kanban class line: an open
-directive of a card followed by empty lines] [test: kanban class line: an open
-directive of a card followed by U+2028 and two spaces] [test: kanban class line:
-an open directive of a card followed by U+0085] [test: kanban class line: an
-open directive of a card followed by U+0085 and two spaces] [test: a whitespace
-character that is no space or tab after an open directive of a kanban icon line]
-[test: an open directive on the line of a column with a bare id and followed by
-two spaces] [test: an open directive on the line of a column and followed by
-U+2029] [test: an open directive on the line of a column and followed by U+3000]
-[test: an open directive on the line of a column and followed by U+FEFF] [test:
-an open directive on the line of a column and followed by U+2003] [test: an open
-directive on the line of a column and followed by a vertical tab] [test: an open
-directive on the line of a column and followed by a form feed] [test: an open
-directive on the line of a column and followed by CR and LF] [test: an open
-directive on the line of a column and followed by U+0085] [test: an open
-directive on the line of a column and followed by U+180E] [test: an open
-directive on the line of a column and followed by U+200B] [test: a final line of
-%% alone, two empty lines, and a space in a kanban board] [test: a final line of
-%% alone and U+2029 in a kanban board] [test: a final comment with text and
-U+2029 in a kanban board] [test: a final comment after a statement and a last
-line of two spaces without a line break in a kanban board] [test: a final
-comment after a statement and a last line of a U+2028 without a line break in a
-kanban board] [test: a final comment after a statement and a last line of a
-U+2029 without a line break in a kanban board] [test: a final comment after a
-statement, an empty line, and a last line of a U+2028 in a kanban board] [test:
-a final comment after a statement and a last line of one space after a line
-break in a kanban board] [test: a final comment after a statement and a last
-line of a tab without a line break in a kanban board] [test: a final comment
-after a statement and a last line of a no-break space without a line break in a
-kanban board] [test: a final comment with text and empty lines in a kanban
-board] [test: a final comment after a statement, an empty line, and a last line
-of one space in a kanban board] [test: a final comment after a statement, two
-empty lines, and a last line of two spaces in a kanban board] [test: a final
-comment on the header line and a last line of one space without a line break in
-a kanban board] [test: a final comment on the header line and a last line of one
-space after a line break in a kanban board] [test: a final comment on the header
-line, an empty line, and a last line of one space in a kanban board] [test: a
-final comment on the header line and a last line of a U+2028 without a line
-break in a kanban board] [test: a final comment on the header line and a last
-line of a U+2029 without a line break in a kanban board] [test: a final comment
-after a card and a last line of a U+2028 without a line break in a kanban board]
-[test: a last line of a U+2028 after a line of %% alone in a kanban board]
-[test: a last line of a space and a U+2028 after a line of %% alone in a kanban
-board] [test: a last line of a U+2029 and a space after a line of %% alone in a
-kanban board] [test: a final comment after a statement and a last line of a
-space and a U+2028 without a line break in a kanban board] [test: a last line of
-one space without a line break after a line of %% alone in a kanban board]
-[test: a last line of one space after a line break, after a line of %% alone in
-a kanban board] [test: a last line of a U+2029 after a line of %% alone in a
-kanban board] [test: a last line of a U+2028 after a final comment on a line of
-its own in a kanban board] [test: a last line of a U+2029 after a final comment
-on a line of its own in a kanban board] [test: a last line of a space and a
-U+2028 after a final comment on a line of its own in a kanban board] [test: a
-last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final
-comment after a statement in a kanban board] [test: a last line that holds a
-U+2028 or a U+2029, alone or beside whitespace, a final comment after a card in
-a kanban board] [test: a last line that holds a U+2028 or a U+2029, alone or
-beside whitespace, a final comment after a card with a data block in a kanban
-board] [test: a last line that holds a U+2028 or a U+2029, alone or beside
-whitespace, a final comment after an icon line in a kanban board] [test: a last
-line that holds a U+2028 or a U+2029, alone or beside whitespace, a final
+[test: an open directive on the line of a card with nothing after it] [test: an
+open directive on the line of a card followed by two spaces] [test: an open
+directive on the line of a card with a data block and no shape followed by two
+spaces] [test: an open directive on the line of a card followed by a tab] [test:
+an open directive on the line of a card followed by a no-break space] [test: an
+open directive on the line of a card followed by U+3000] [test: an open
+directive on the line of a card followed by U+3000 and two spaces] [test: an
+open directive on the line of a card followed by two spaces and U+3000] [test:
+an open directive on the line of a card followed by U+2003] [test: an open
+directive on the line of a card followed by spaces and a line break] [test: an
+open directive on the line of a card followed by a line break and spaces] [test:
+an open directive on the line of a card followed by a line break and U+3000]
+[test: an open directive on the line of a card followed by CR and LF] [test: an
+open directive on the line of a card followed by CR] [test: an open directive on
+the line of a card followed by empty lines] [test: an open directive on the line
+of a card followed by U+2028] [test: an open directive on the line of a card
+followed by U+2028 and two spaces] [test: an open directive on the line of a
+card followed by U+2029] [test: an open directive on the line of a card followed
+by U+0085] [test: an open directive on the line of a card followed by U+0085 and
+two spaces] [test: an open directive on the line of a card with a bare id and
+followed by two spaces] [test: an open directive on the line of a card with a
+bare id after two spaces and followed by two spaces] [test: kanban class line:
+an open directive of a card followed by two spaces] [test: kanban class line: an
+open directive of a column followed by two spaces] [test: kanban icon line: an
+open directive of a card followed by two spaces] [test: kanban icon line: an
+open directive of a column followed by two spaces] [test: kanban class line: an
+open directive of a card followed by a tab] [test: kanban class line: an open
+directive of a card followed by U+3000 and two spaces] [test: a whitespace
+character that is no space or tab after an open directive of a kanban class
+line] [test: kanban icon line: an open directive of a card followed by a tab]
+[test: kanban icon line: an open directive of a card followed by U+3000 and two
+spaces] [test: kanban icon line: an open directive of a card with nothing after
+it] [test: kanban class line: an open directive of a card with nothing after it]
+[test: kanban icon line: an open directive of a card followed by a line break
+and U+3000] [test: kanban class line: an open directive of a card followed by a
+line break and U+3000] [test: kanban icon line: an open directive of a card
+followed by CR and LF] [test: kanban icon line: an open directive of a card
+followed by CR] [test: kanban icon line: an open directive of a card followed by
+empty lines] [test: kanban icon line: an open directive of a card followed by
+U+2028 and two spaces] [test: kanban icon line: an open directive of a card
+followed by U+0085] [test: kanban icon line: an open directive of a card
+followed by U+0085 and two spaces] [test: kanban class line: an open directive
+of a card followed by CR and LF] [test: kanban class line: an open directive of
+a card followed by CR] [test: kanban class line: an open directive of a card
+followed by empty lines] [test: kanban class line: an open directive of a card
+followed by U+2028 and two spaces] [test: kanban class line: an open directive
+of a card followed by U+0085] [test: kanban class line: an open directive of a
+card followed by U+0085 and two spaces] [test: a whitespace character that is no
+space or tab after an open directive of a kanban icon line] [test: an open
+directive on the line of a column with a bare id and followed by two spaces]
+[test: a final line of %% alone, two empty lines, and a space in a kanban board]
+[test: a final line of %% alone and U+2029 in a kanban board] [test: a final
+comment with text and U+2029 in a kanban board] [test: a final comment after a
+statement and a last line of two spaces without a line break in a kanban board]
+[test: a final comment after a statement and a last line of a U+2028 without a
+line break in a kanban board] [test: a final comment after a statement and a
+last line of a U+2029 without a line break in a kanban board] [test: a final
+comment after a statement, an empty line, and a last line of a U+2028 in a
+kanban board] [test: a final comment after a statement and a last line of one
+space after a line break in a kanban board] [test: a final comment after a
+statement and a last line of a tab without a line break in a kanban board]
+[test: a final comment after a statement and a last line of a no-break space
+without a line break in a kanban board] [test: a final comment with text and
+empty lines in a kanban board] [test: a final comment after a statement, an
+empty line, and a last line of one space in a kanban board] [test: a final
+comment after a statement, two empty lines, and a last line of two spaces in a
+kanban board] [test: a final comment on the header line and a last line of one
+space without a line break in a kanban board] [test: a final comment on the
+header line and a last line of one space after a line break in a kanban board]
+[test: a final comment on the header line, an empty line, and a last line of one
+space in a kanban board] [test: a final comment on the header line and a last
+line of a U+2028 without a line break in a kanban board] [test: a final comment
+on the header line and a last line of a U+2029 without a line break in a kanban
+board] [test: a final comment after a card and a last line of a U+2028 without a
+line break in a kanban board] [test: a last line of a U+2028 after a line of %%
+alone in a kanban board] [test: a last line of a space and a U+2028 after a line
+of %% alone in a kanban board] [test: a last line of a U+2029 and a space after
+a line of %% alone in a kanban board] [test: a final comment after a statement
+and a last line of a space and a U+2028 without a line break in a kanban board]
+[test: a last line of one space without a line break after a line of %% alone in
+a kanban board] [test: a last line of one space after a line break, after a line
+of %% alone in a kanban board] [test: a last line of a U+2029 after a line of %%
+alone in a kanban board] [test: a last line of a U+2028 after a final comment on
+a line of its own in a kanban board] [test: a last line of a U+2029 after a
+final comment on a line of its own in a kanban board] [test: a last line of a
+space and a U+2028 after a final comment on a line of its own in a kanban board]
+[test: a last line that holds a U+2028 or a U+2029, alone or beside whitespace,
+a final comment after a statement in a kanban board] [test: a last line that
+holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a
+card in a kanban board] [test: a last line that holds a U+2028 or a U+2029,
+alone or beside whitespace, a final comment after a card with a data block in a
+kanban board] [test: a last line that holds a U+2028 or a U+2029, alone or
+beside whitespace, a final comment after an icon line in a kanban board] [test:
+a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final
 comment on the header line of a kanban board] [test: a last line that holds a
 U+2028 or a U+2029, alone or beside whitespace, a final line of %% alone in a
 kanban board] [test: a last line that holds a U+2028 or a U+2029, alone or

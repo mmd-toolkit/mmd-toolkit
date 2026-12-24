@@ -648,9 +648,22 @@ export function readArgument(directive: Directive): string {
 }
 
 /**
+ * Whether the whitespace after a directive that is not closed, U+2028 and
+ * U+2029 included, is no part of an argument: the argument is a word, which
+ * starts with a word character, or nothing follows the name (common.md, Where a
+ * directive is).
+ */
+function takesAllWhitespace(directive: Directive): boolean {
+  const rest = directive.value.trimStart().slice(directive.name.length)
+  if (directive.name !== "" && rest.trim() === "") return true
+  return isWordCharacter(readArgument(directive)[0])
+}
+
+/**
  * The text without the whitespace before a line break, and at the end of the
  * text, that a directive that is not closed takes after an argument that is a
- * word, or undefined where there is none. mermaid.js removes all the
+ * word, or after its name where it has none, or undefined where there is
+ * none. mermaid.js removes all the
  * whitespace after the argument with the directive, so both texts are read the
  * same. After free text a U+2028 or U+2029 ends the argument, so nothing is
  * left out there (docs/compatibility.md, A line that a directive that is not
@@ -664,10 +677,7 @@ export function trimLineEndsAfterWordArguments(
   let copied = 0
   for (const directive of directives) {
     const taken = findTakenWhitespace(text, directive)
-    // The argument is a word where it starts with a word character
-    // (common.md, Where a directive is).
-    if (taken === undefined || !isWordCharacter(readArgument(directive)[0]))
-      continue
+    if (taken === undefined || !takesAllWhitespace(directive)) continue
     let lineStart = taken.start
     for (let at = taken.start; at <= taken.end; at++) {
       if (at < text.length && text[at] !== "\n") continue

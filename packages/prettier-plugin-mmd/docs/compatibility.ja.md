@@ -17817,8 +17817,8 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-行が、語の引数の後にディレクティブが取る空白で終わるときは、
-その空白を印字しません。
+行が、語の引数の後や、引数のないディレクティブの名前の後に、
+ディレクティブが取る空白で終わるときは、その空白を印字しません。
 半角空白とタブは、
 行末の形を与える [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って落とし、
 U+2028、U+2029 などのほかの空白文字は、
@@ -17826,6 +17826,8 @@ U+2028、U+2029 などのほかの空白文字は、
 mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
 描画は同じです。
 `%%{x y`、U+2028、改行、`A` は、`%%{x y`、改行、`A` と印字します。
+テキストの末尾の `%%{unfinished` と U+2028 は、
+`%%{unfinished` と改行を印字します。
 改行と次の行の字下げは残ります。
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
