@@ -623,8 +623,12 @@ and `Done` is no tag.
 task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
 An empty item is kept, since removing the comma of an empty item changes the
-SVG: the commas stay, and an empty item prints nothing, so `a :,1d` is printed
-`a : , 1d` and `a : 1d,` keeps its comma.
+SVG: the commas stay, an empty item prints nothing, and one space stands between
+the colon or the commas around it, as Prettier prints the array `[a,,b]` of
+JavaScript as `[a, , b]`
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): `a :,1d` is
+printed `a : , 1d`, `a : a1,,1d` is printed `a : a1, , 1d`, and `a : 1d,` keeps
+its comma.
 
 [fixture: task-data/empty-items]
 
