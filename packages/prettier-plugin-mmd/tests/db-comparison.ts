@@ -16,6 +16,7 @@ import {
   directionStatementDiagramTypes,
 } from "./direction-statement-differences.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
+import { eventmodelingSpellingDbForFormattingComparison } from "./eventmodeling-spelling-differences.ts"
 import {
   labelTypeDbForFormattingComparison,
   labelTypeDiagramTypes,
@@ -162,6 +163,10 @@ function restoreDifferences(
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
+    )
+    restored(
+      "eventmodeling.md#authored-spellings",
+      eventmodelingSpellingDbForFormattingComparison(before, compared),
     )
     return compared
   }

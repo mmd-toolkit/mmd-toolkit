@@ -497,27 +497,44 @@ entity Root.Child
 
 ### Authored spellings
 
-Retain the authored short or long frame keyword, all nine entity-type words and
-every digit-string spelling. A frame keyword alias is kept even where changing
-it leaves the comparison Db equal. A frame number from `01` to `09` is printed
-as written, since [rule 3](./printed-form.md#3-a-spelling) gives the form that
-the examples in the documentation of mermaid.js use: the 50 numbers that they
-write after `tf`, `timeframe`, `rf`, and `resetframe` are all `01` to `07`, with
-a zero before the digit, and none is in another form. A frame number without a
-zero before the digit (`tf 1`) is printed as written. A frame number stays as
-written also where another frame number or a source (`->> 02`) of the text
-writes the same number with another number of zeros, since mermaid.js reads two
-spellings as two names: `tf 01` and `tf 1` would become two frames of one name,
-which every version that counts rejects or draws differently, and `tf 2` with
-`->> 02`, or `tf 02` with `->> 2`, would become a source that finds its frame,
-which every version that counts draws differently where a time frame holds the
-source and the pinned mermaid.js draws differently where a reset frame holds it
-(see
+A frame keyword and an entity type that have two spellings are printed with the
+short one, and a frame number with two digits, since
+[rule 3](./printed-form.md#3-a-spelling) gives the form that the examples in the
+documentation of mermaid.js use: they write `tf` 35 times and `timeframe` 18,
+`rf` 8 and `resetframe` 1, `evt` 19 and `event` 7, `cmd` 9 and `command` 6,
+`pcr` 3 and `processor` 2, `rmo` 4 and `readmodel` never, and all 62 numbers
+that they write after a frame keyword have two digits. Every version that counts
+that reads eventmodeling draws the two spellings the same. So
+`timeframe 001 event` is printed `tf 01 evt`, and a source (`->> 1`) and the
+number of a `note` or of a `gwt` take the same form as the number of their
+frame. The Db holds the entity type and the number as written, so this changes
+the Db and not the drawing, an exception of the kind that this section defines.
+The pinned mermaid.js reads the two words of an entity type in the same cases,
+for the
+[swimlane](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L233-L288)
+and for the
+[colors](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L290-L328),
+and it uses a frame number to tell
+[frames apart](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L139-L151)
+and to find the
+[sources](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/eventmodeling/db.ts#L104-L112)
+of a frame.
+
+A frame number stays as written where another frame number or a source
+(`->> 02`) of the text writes the same number with another number of zeros,
+since mermaid.js reads two spellings as two names: `tf 01` and `tf 1` would
+become two frames of one name, which every version that counts rejects or draws
+differently, and `tf 2` with `->> 02`, or `tf 02` with `->> 2`, would become a
+source that finds its frame, which every version that counts draws differently
+where a time frame holds the source and the pinned mermaid.js draws differently
+where a reset frame holds it (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: eventmodeling/authored-spellings/alias-retained]
+[fixture: eventmodeling/authored-spellings/alias-short-spelling]
 
-[fixture: eventmodeling/authored-spellings/frame-number-without-zero-kept]
+[fixture: eventmodeling/authored-spellings/frame-number-padded]
+
+[fixture: eventmodeling/authored-spellings/frame-number-references-padded]
 
 [fixture: eventmodeling/authored-spellings/frame-numbers-of-one-value-kept]
 
@@ -535,18 +552,18 @@ eventmodeling/authored-spellings/source-writes-frame-number-without-zeros-kept]
 
 [fixture: eventmodeling/authored-spellings/numeric-identity-zeroes]
 
-[fixture: eventmodeling/authored-spellings/nine-entity-types-preserved]
+[fixture: eventmodeling/authored-spellings/nine-entity-types-short-spelling]
 
 Input (escaped):
 `"eventmodeling timeframe 001 event Alpha resetframe 02 command Beta"`.
 
 Output
-([authored-spellings/alias-retained-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-retained-output.mmd)):
+([authored-spellings/alias-short-spelling-output.mmd](../tests/fixtures/eventmodeling/authored-spellings/alias-short-spelling-output.mmd)):
 
 ```mmd
 eventmodeling
-timeframe 001 event Alpha
-resetframe 02 command Beta
+tf 01 evt Alpha
+rf 02 cmd Beta
 ```
 
 ### Declarations and notes
@@ -693,7 +710,7 @@ gwt 99
     evt Alpha
     cmd Beta
   when
-    command Buy
+    cmd Buy
   then
     ui Screen
     rmo View
@@ -2020,7 +2037,7 @@ Output
 
 ```mmd
 eventmodeling
-tf 001 evt VeryLongNamespace.VeryLongEventName ->> 002 ->> 003 ->> 004 [[LongDataName]] `text` {a very long authored payload}
+tf 01 evt VeryLongNamespace.VeryLongEventName ->> 02 ->> 03 ->> 04 [[LongDataName]] `text` {a very long authored payload}
 ```
 
 ### Quotes

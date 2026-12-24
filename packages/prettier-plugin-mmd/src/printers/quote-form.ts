@@ -433,6 +433,36 @@ const requirementReserved: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * A name of a requirement or an element that a requirement diagram reads the
+ * same without quotes, where it stands in the statement context: its lexer
+ * reads an unquoted name there from an ASCII word character up to `:`, `,`,
+ * `{`, `<`, `>`, `-`, `=`, or the end of the line, without the whitespace at
+ * its end. A name whose first word is a keyword is read as that keyword. A
+ * tab or another whitespace character than the space would look like a gap or
+ * a line break without the quotes, and a `%%` like the start of a comment
+ * (docs/requirement.md, Names).
+ */
+function requirementName(text: string): string | undefined {
+  let firstWord = ""
+  for (const character of text) {
+    if (!isWordCharacter(character)) break
+    firstWord += character
+  }
+  return firstWord !== "" &&
+    !text.endsWith(" ") &&
+    !text.includes("%%") &&
+    [...text].every(
+      (character) =>
+        character === " " ||
+        (character.trim() !== "" && !`:,{<>-="`.includes(character)),
+    ) &&
+    !requirementReserved.has(firstWord.toLowerCase()) &&
+    !joinsDirectionLine(text, { ignoreCase: true })
+    ? text
+    : undefined
+}
+
+/**
  * The words of a Wardley map that its lexer reads as a unit of its own, in
  * lower case and without a boundary after them: a name that starts with one of
  * them is read as the unit and the rest of the name.
@@ -1427,19 +1457,19 @@ const quoteRules: Readonly<
   },
   RequirementClassShorthandStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementElementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementRelationshipStatement: {
-    left: bare(wordWithout(requirementReserved, { digits: true })),
-    right: bare(wordWithout(requirementReserved, { digits: true })),
+    left: bare(requirementName),
+    right: bare(requirementName),
   },
   RequirementRequirementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementStyleStatement: {
     names: bare(wordWithout(requirementReserved, { digits: true })),

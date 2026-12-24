@@ -1826,7 +1826,7 @@ mermaid.js が description からそれらを取り除いて同じ図を描く�
 ここでは `##` がノードと description の間の記号です。
 description の末尾の空白とタブも同じ理由で除きます。
 （[行末の空白](#trailing-whitespace)を参照）。
-description の残りの原文は、空白だけの値、LS・PS、
+description の残りの原文は、LS・PS、
 `%` の文字と注釈らしい文字を含めて丸ごと保ちます。
 mermaid.js は description の末尾の空白とタブを除いても、同じ図を描くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -3436,14 +3436,16 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 裸名か description で終わる行では、末尾の空白とタブを除きます。
 mermaid.js は節点の名前と description の両端の空白を除くので、
 除いても Db と図は同じです。
-空白とタブだけの description、引用符で囲む名前の中の空白、それ以外の空白文字は、
-書かれたまま保ち、
+そのため、行を終える空白とタブだけの description は除き、`##` だけを印字します。
+引用符で囲む名前の中の空白と、それ以外の空白文字は書かれたまま保ち、
 独立した comment のテキストは [Comments](#comments) に従います。
 名前や description の後に続くディレクティブの前の隙間は、
 字下げの形でも罫線の形でも空白 1 つにします。
 mermaid.js は値を読む前にディレクティブを取り除き、
 値の末尾の空白とタブを落とすので、この隙間は Db にも図にもありません。
 `R   %%{x}%%` は title と同じ形の `R %%{x}%%` と印字します。
+ディレクティブの前の、空白とタブだけの description もこの隙間で、
+`R ##   %%{x}%%` は `R ## %%{x}%%` と印字します。
 複数のディレクティブも title の末尾と同じように印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `R   %%{x}%%   %%{y}%%  ` は `R %%{x}%% %%{y}%%` と印字します。
@@ -3536,9 +3538,11 @@ U+3000 でも同じです。
 
 [fixture: treeview/trailing-whitespace/trailing-description-dropped]
 
-[fixture: treeview/trailing-whitespace/trailing-description-blank-kept]
+[fixture: treeview/trailing-whitespace/trailing-description-blank-dropped]
 
 [fixture: treeview/trailing-whitespace/trailing-directive-gap-one-space]
+
+[fixture: treeview/trailing-whitespace/blank-description-directive-gap]
 
 [fixture: treeview/carried-indentation/box-redraw-carried-run-directive-gap]
 
@@ -4039,8 +4043,9 @@ Prettier はファイルを改行 1 つで終えるので、
 Prettier はファイルを改行 1 つで終えるので、
 引用名に接する未完ディレクティブの後の、最後の改行 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-U+2028 か U+2029 で終わる未完ディレクティブの後にも、最後の改行 1 つが続きます。
-`%%{unfinished` と U+2028 は `%%{unfinished`、U+2028、改行を印字します。
+ディレクティブの名前の後ろの U+2028 と U+2029 は、
+mermaid.js がディレクティブと一緒に取り除くので、ほかの空白と同じく落とします。
+`%%{unfinished` と U+2028 は `%%{unfinished` と改行を印字します。
 拒否される未使用の字下げの連なりは、両端の空白を除いて受理させません。
 
 [fixture: treeview/final-newline/eof-node]
