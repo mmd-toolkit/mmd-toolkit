@@ -10,11 +10,18 @@ import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
-import { hasSubgraphWithoutOuterLink } from "./flowchart-clusters.ts"
+import {
+  directionsKeptAsTD,
+  hasSubgraphWithoutOuterLink,
+} from "./flowchart-clusters.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import { joinsNextLine } from "./kept-lines.ts"
-import { keywordSpellings } from "./keyword-spellings.ts"
+import {
+  erClassKeywordSpellings,
+  erStyleKeywordSpellings,
+  keywordSpellings,
+} from "./keyword-spellings.ts"
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
@@ -64,6 +71,17 @@ const directionSpellings: Readonly<
 const shortHeaderNames: Readonly<Record<string, string>> = {
   ishikawa: "ishikawa",
   treemap: "treemap",
+}
+
+/**
+ * The names of a header with `-beta` that are printed in lower case, as the
+ * examples write them, by the diagram type: every version that counts that
+ * reads the name in another case reads it the same in lower case
+ * (docs/compatibility.md, The names of a header).
+ */
+const betaHeaderNames: Readonly<Record<string, string>> = {
+  sankey: "sankey-beta",
+  xychart: "xychart-beta",
 }
 
 /**
@@ -125,6 +143,14 @@ const keywordAliases: Readonly<
     Rel_Left: "Rel_L",
     Rel_Right: "Rel_R",
     Rel_Up: "Rel_U",
+  },
+  eventmodeling: {
+    command: "cmd",
+    event: "evt",
+    processor: "pcr",
+    readmodel: "rmo",
+    resetframe: "rf",
+    timeframe: "tf",
   },
   gitGraph: { switch: "checkout" },
 }
@@ -343,6 +369,29 @@ function collectRanges(
   }
 }
 
+/**
+ * Whether mermaid.js 10.9.8 rejects an ER diagram for a `:` that no
+ * relationship stands before: one of a `:::`, or one of a style of a `classDef`
+ * or a `style` statement.
+ */
+function isRejectedByVersionsWithoutStyling(source: Source): boolean {
+  return (
+    source.root.tokens.some(
+      (token) => source.text.slice(...token.range) === ":::",
+    ) || holdsColonInStyles(source, source.root)
+  )
+}
+
+/** Whether a style below `node` holds a `:`. */
+function holdsColonInStyles(source: Source, node: Node): boolean {
+  if (node.type !== "ErClassDefStatement" && node.type !== "ErStyleStatement") {
+    return childrenOf(node).some((child) => holdsColonInStyles(source, child))
+  }
+  return node.styles.some((style) =>
+    source.text.slice(...style.range).includes(":"),
+  )
+}
+
 /** Records the respelling of the numbers below `node` that have a field above. */
 function collectNumbers(
   source: Source,
@@ -368,6 +417,50 @@ function collectNumbers(
 }
 
 /**
+ * The frame numbers of an eventmodeling diagram with two digits, as the
+ * examples of the pinned mermaid.js write them: zeros are added or left out at
+ * the start. mermaid.js reads two spellings of one number as two names, so the
+ * numbers that the text writes with different counts of zeros stay as written
+ * (docs/eventmodeling.md, Authored spellings).
+ */
+function findFrameNumberRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  const frames = body.body.flatMap((statement) => {
+    switch (statement.type) {
+      case "EventmodelingTimeFrameStatement":
+      case "EventmodelingResetFrameStatement":
+        return [
+          statement.name,
+          ...statement.sourceFrames.map((reference) => reference.frame),
+        ]
+      case "EventmodelingNoteStatement":
+      case "EventmodelingGwtStatement":
+        return [statement.sourceFrame]
+      default:
+        return []
+    }
+  })
+  /** The spellings of each number that the text writes. */
+  const spellings = new Map<string, Set<string>>()
+  for (const { range } of frames) {
+    const written = source.text.slice(...range)
+    const number = numberWithoutLeadingZeros(written) ?? written
+    spellings.set(number, (spellings.get(number) ?? new Set()).add(written))
+  }
+  for (const { range } of frames) {
+    const written = source.text.slice(...range)
+    const number = numberWithoutLeadingZeros(written)
+    if (number === undefined || spellings.get(number)!.size > 1) continue
+    const text = number.padStart(2, "0")
+    if (text !== written) found.set(range[0], { end: range[1], text })
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -386,23 +479,66 @@ function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
     }
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    if (source.root.diagramType === "stateDiagram") {
+      findRightOfRespellings(source, map)
+    }
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
+    findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     found = { byStart: map, starts: [...map.keys()].sort((a, b) => a - b) }
     respellingsOfSource.set(source, found)
   }
   return found
+}
+
+/**
+ * Records `TB` for the `TD` of a direction statement of a flowchart, a
+ * swimlane diagram, and an agentflow diagram, except where some versions that
+ * count draw the two differently (docs/flowchart.md, Direction).
+ */
+function findDirectionStatementRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const statements = findNodes(
+    source.root,
+    (node) =>
+      node.type === "FlowchartDirectionStatement" ||
+      node.type === "AgentflowDirectionStatement",
+  )
+  if (statements.length === 0) return
+  const kept = directionsKeptAsTD(source)
+  for (const statement of statements) {
+    if (
+      (statement.type !== "FlowchartDirectionStatement" &&
+        statement.type !== "AgentflowDirectionStatement") ||
+      statement.direction !== "TD" ||
+      kept.has(statement.range[0])
+    )
+      continue
+    // The value is the first token `TD` after the text that mermaid.js does
+    // not read before the statement, which can be `TD` itself.
+    let token = findStructuralToken(
+      source,
+      statement.textBefore?.range[1] ?? statement.range[0],
+    )
+    while (token !== undefined && token.value !== "TD")
+      token = findStructuralToken(source, token.range[1])
+    if (token !== undefined && token.range[1] <= statement.range[1])
+      found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
 }
 
 /**
@@ -417,6 +553,24 @@ function findTokenRespellings(
 ): void {
   const type = source.root.diagramType
   const spellings = keywordSpellings[type] ?? {}
+  // mermaid.js 10.9.8 reads the words of these statements as entities, so their
+  // keywords are respelled only in a text that it rejects. In the body of a
+  // subgraph, mermaid.js lists the keyword as a node of the subgraph, as
+  // written, and an entity of that name is drawn inside it (docs/er.md,
+  // Subgraphs).
+  const stylingSpellings: Readonly<Record<string, string>> =
+    type === "er" && isRejectedByVersionsWithoutStyling(source)
+      ? {
+          ...erClassKeywordSpellings,
+          ...(source.text.includes("#") ? {} : erStyleKeywordSpellings),
+        }
+      : {}
+  const subgraphs: Range[] = []
+  collectRanges(
+    source.root,
+    (name) => name === "ErSubgraphStatement",
+    subgraphs,
+  )
   const tokens = source.root.tokens
   const headerIndex = tokens.findIndex((token) => token.type === "Keyword")
   // The direction of a header is the keyword that follows it.
@@ -487,12 +641,20 @@ function findTokenRespellings(
           keepsRootOnHeaderLineOf(source)
         )
           ? shortName
-          : undefined
+          : betaHeaderNames[type] === toAsciiLowerCase(text)
+            ? betaHeaderNames[type]
+            : undefined
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex
           ? headerDirectionSpelling(source, type, text)
-          : (keywordAliases[type]?.[text] ?? spellings[text.toLowerCase()])
+          : (keywordAliases[type]?.[text] ??
+            spellings[text.toLowerCase()] ??
+            (subgraphs.some(
+              ([from, to]) => from <= token.range[0] && token.range[1] <= to,
+            )
+              ? undefined
+              : stylingSpellings[text.toLowerCase()]))
     } else if (token.type === "Punctuator") {
       respelled =
         headerColonTypes.has(type) &&
@@ -536,6 +698,32 @@ function isTouchedAfter(source: Source, offset: number): boolean {
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Records the respelling of the position of a note on the right, `RIGHT OF` as
+ * `right of`. mermaid.js compares the position of a note with `left of` as
+ * written and draws every other one on the right, so another case of `left of`
+ * stays (docs/state.md, Keyword case).
+ */
+function findRightOfRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const tokens = source.root.tokens
+  for (const [index, token] of tokens.entries()) {
+    if (token.type !== "Keyword" || token.value.toLowerCase() !== "right") {
+      continue
+    }
+    const next = tokens[index + 1]
+    if (next?.type !== "Keyword" || next.value.toLowerCase() !== "of") continue
+    for (const keyword of [token, next]) {
+      const text = keyword.value.toLowerCase()
+      if (keyword.value !== text) {
+        found.set(keyword.range[0], { text, end: keyword.range[1] })
+      }
+    }
+  }
 }
 
 /**

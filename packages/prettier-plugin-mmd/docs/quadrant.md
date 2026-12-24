@@ -1071,12 +1071,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab] [fixture:
@@ -1104,19 +1108,18 @@ multi-line-values/brace-after-a-directive]
 
 ### Keyword case
 
-The keywords `title`, `x-axis`, `y-axis`, and `quadrant-1` to `quadrant-4` are
-printed in the case that the examples in the documentation of mermaid.js use
-(see
+The keywords `title`, `x-axis`, `y-axis`, `accTitle`, `accDescr`, and
+`quadrant-1` to `quadrant-4` are printed in the case that the examples in the
+documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 mermaid.js reads them in any case (`Title` and `X-Axis` start statements), and
-the Db is the same. `accTitle` and `accDescr` are printed in the case written,
-which the examples do not use, and so is `classDef` (see
+the Db is the same. `classDef` is printed in the case written (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The name of a
 class keeps its case.
 
 [fixture: keyword-case/statement-keywords-one-form] [fixture:
 keyword-case/quadrant-3-4-one-form] [fixture:
-keyword-case/accessibility-keywords-kept]
+keyword-case/accessibility-keywords-one-form]
 
 Input
 ([keyword-case/statement-keywords-one-form-input.mmd](../tests/fixtures/quadrant/keyword-case/statement-keywords-one-form-input.mmd)):

@@ -196,7 +196,10 @@ export function findLinesWithOwnSemicolons(
   visitOwnSemicolons(
     source,
     [0, source.text.length],
-    (offset) => isLastOnItsLine(source, offset),
+    (offset) =>
+      isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
+      isDroppedSemicolon(source, offset, ignored),
     (offset) => lines.add(lineStartOf(source, offset)),
     ignored,
   )
@@ -542,6 +545,7 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
     const line = lineStartOf(source, offset)
+    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -553,6 +557,33 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/**
+ * Whether the `;` at `offset`, one that the line rule ignores, ends a `style`
+ * or `classDef` statement right before a U+2028 or U+2029 and is left out of
+ * its line: mermaid.js removes it before it reads the line, and takes no other
+ * `;` in its place (docs/compatibility.md, A line that a `;` ends). Before a
+ * comment line the `;` stays: mermaid.js removes such a line with the
+ * character before it, so the line is read as written with its `;`.
+ */
+export function isDroppedBeforeSeparator(
+  source: Source,
+  offset: number,
+): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
+  let after = offset + 1
+  while (isSpaceOrTab(source.text[after])) after++
+  return (
+    isLineSeparator(source.text[after]) &&
+    !source.root.comments.some(
+      (comment) =>
+        comment.range[0] > after &&
+        source.text.slice(after, comment.range[0]).trim() === "",
+    ) &&
+    endsStyleStatement(source, offset) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /** The `title` and accessibility statements of each source. */
@@ -1085,6 +1116,25 @@ function findSeparatorBeforeCommentTerminator(
 }
 
 /**
+ * Whether only hidden text, closed directives or a `%%` comment, follows the
+ * ignored `;` at `offset`, the only `;` of its line, which ends a `classDef` or
+ * `style` statement: without it mermaid.js reads the same text (common.md, The
+ * `style` and `classDef` lines). Not in an ER diagram, where the style goes on
+ * over the next line without the `;` (docs/er.md).
+ */
+function precedesOnlyHiddenText(source: Source, offset: number): boolean {
+  const start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const rest = source.text.slice(offset + 1, end).trim()
+  return (
+    source.root.body.type !== "ErDiagram" &&
+    rest.startsWith("%%") &&
+    source.text.slice(start, end).split(";").length === 2 &&
+    endsStyleStatement(source, offset)
+  )
+}
+
+/**
  * Keep the style terminator when removing it would change what mermaid.js
  * reads after a removed comment line (see
  * `findSeparatorBeforeCommentTerminator`), with the characters before it kept
@@ -1161,8 +1211,8 @@ function findSeparatorBeforeTerminator(source: Source, offset: number): number {
  * written where dropping the character could change what mermaid.js reads: the
  * style takes text after the line feed (a comment line with a statement after
  * it, or whitespace between the character and the line feed, joins the next
- * line to the style), and where a comment or a directive follows the character
- * on its line, since the SVG that mermaid.js draws holds the character there.
+ * line to the style), and where a directive, or a comment other than one that
+ * `leavesNoTextOfTheStyleAfter` names, follows the character on its line.
  * Other whitespace, such as a no-break space, is text of the style, and so is a
  * `;` that the style holds: the line rule may read it (docs/er.md, Semicolons
  * at the end of a style statement).
@@ -1183,19 +1233,84 @@ export function findSeparatorEndingStyle(
 }
 
 /**
- * Whether what stands from `end` to the end of the line at `lineEnd` leaves no
- * text of the style: whitespace only. A comment or a directive after the
- * character stays where it is written, with the character: mermaid.js keeps
- * the character in the text of the style, and the style attribute of the
- * figure holds it, which no whitespace of CSS is (docs/er.md, Semicolons at the
- * end of a style statement).
+ * Whether the character can be dropped from a style that text follows on its
+ * line, from `end` to the end of the line at `lineEnd`: whitespace only, or one
+ * character followed by a comment that only comment lines and blank lines
+ * follow, in a statement that names no entity with attributes. Any other
+ * comment or a directive stays where it is written, with the character:
+ * mermaid.js keeps the character in the text of the style, and the style
+ * attribute of the figure can hold it (docs/er.md, Semicolons at the end of a
+ * style statement).
  */
 function leavesNoTextOfTheStyleAfter(
   source: Source,
   end: number,
   lineEnd: number,
 ): boolean {
-  return source.text.slice(end, lineEnd).trim() === ""
+  if (source.text.slice(end, lineEnd).trim() === "") return true
+  return (
+    source.joiningRegions.some(
+      (region) =>
+        !region.hasTextAfter &&
+        end <= region.comment.range[0] &&
+        source.text.slice(end, region.comment.range[0]).trim() === "" &&
+        holdsOneSeparator(source, end, region.comment.range[0]),
+    ) &&
+    !findStylesOfEntitiesWithAttributes(source).some(
+      ([from, to]) => from < end && end <= to,
+    )
+  )
+}
+
+/**
+ * Whether one U+2028 or U+2029, not two, stands in the whitespace that runs
+ * from before `end` to the comment at `comment`.
+ */
+function holdsOneSeparator(
+  source: Source,
+  end: number,
+  comment: number,
+): boolean {
+  const first = findSeparatorRunStart(source, 0, end)
+  if (first < 0) return false
+  const run = source.text.slice(first, comment)
+  const rest = run.slice(1)
+  return !rest.includes("\u2028") && !rest.includes("\u2029")
+}
+
+/** The ranges of `findStylesOfEntitiesWithAttributes` of each source. */
+const stylesOfAttributesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The ranges of the `style` statements of an ER diagram that name an entity
+ * with attributes. mermaid.js holds a U+2028 or U+2029 that ends such a style
+ * in the style of the groups around the box of the entity, also where the text
+ * ends after it, so the character changes what the SVG holds (docs/er.md,
+ * Semicolons at the end of a style statement).
+ */
+function findStylesOfEntitiesWithAttributes(source: Source): readonly Range[] {
+  const cached = stylesOfAttributesBySource.get(source)
+  if (cached !== undefined) return cached
+  const names = new Set<string>()
+  for (const node of nodesOf(source)) {
+    if (
+      node.type === "ErEntityStatement" &&
+      node.attributes?.some((item) => item.type === "ErAttribute") === true
+    ) {
+      names.add(
+        node.name.type === "ErIdentifier" ? node.name.name : node.name.value,
+      )
+    }
+  }
+  const ranges = nodesOf(source)
+    .filter(
+      (node) =>
+        node.type === "ErStyleStatement" &&
+        node.entities.some((entity) => names.has(entity.name)),
+    )
+    .map((node) => node.range)
+  stylesOfAttributesBySource.set(source, ranges)
+  return ranges
 }
 
 /**
@@ -1235,7 +1350,8 @@ export function findSeparatorRunStart(
 
 /**
  * Whether the printer drops the `;` at `offset`: one that the line rule
- * ignores at the end of its line, which is dropped as a `;` that separates
+ * ignores at the end of its line, or right before a U+2028 or U+2029 (see
+ * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
  * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). Not one
  * right after a comment: with whitespace after it, the `;` lies inside the
@@ -1258,7 +1374,11 @@ export function isDroppedSemicolon(
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
   if (
-    !isLastOnItsLine(source, offset) ||
+    !(
+      isLastOnItsLine(source, offset) ||
+      isDroppedBeforeSeparator(source, offset) ||
+      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
+    ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)
@@ -1269,10 +1389,52 @@ export function isDroppedSemicolon(
   if (ignored.has(offset)) {
     return (
       kind === "separators" ||
-      (kind === "text" && endsStyleStatement(source, offset))
+      (kind === "text" &&
+        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+const accDescrBlocks = new WeakMap<Source, readonly Node[]>()
+
+/** The `accDescr` blocks, found once per source. */
+function accDescrBlocksOf(source: Source): readonly Node[] {
+  let blocks = accDescrBlocks.get(source)
+  if (blocks === undefined) {
+    blocks = nodesOf(source).filter((node) =>
+      node.type.endsWith("AccDescrBlockStatement"),
+    )
+    accDescrBlocks.set(source, blocks)
+  }
+  return blocks
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
+ * token of its line and follows the `}` or the `end` that closes a block, so
+ * that dropping it makes the line rule ignore no other `;` (docs/state.md,
+ * Composite states; docs/er.md, Statements one per line). The `}` of an
+ * `accDescr` block closes no block: the `;` after it stays.
+ */
+function closesBlock(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  const semicolons = findTokensBetween(
+    source,
+    line,
+    lineEndOf(source, offset),
+  ).filter((token) => token.value.includes(";"))
+  if (semicolons.length !== 1) return false
+  const closer = findTokenEndingBefore(source, offset)
+  return (
+    closer !== undefined &&
+    !accDescrBlocksOf(source).some(
+      ({ range }) => range[0] < closer.range[0] && closer.range[1] <= range[1],
+    ) &&
+    closer.range[0] >= line &&
+    ((closer.type === "Punctuator" && closer.value === "}") ||
+      (closer.type === "Keyword" && closer.value.toLowerCase() === "end"))
+  )
 }
 
 /**
@@ -1711,10 +1873,57 @@ export function withJoinedLines(
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
     .filter((line) => kept.unjoined?.has(line) !== true)
+  const printedByBlocks = findLinesPrintedByDescriptionBlocks(
+    source,
+    joinedLines,
+  )
   return {
     ...kept,
-    verbatim: new Set([...kept.verbatim, ...joinedLines]),
+    verbatim: new Set([
+      ...kept.verbatim,
+      ...joinedLines.filter((line) => !printedByBlocks.has(line)),
+    ]),
   }
+}
+
+/**
+ * The lines among `joinedLines` that the layout of an `accDescr {` block
+ * prints: those that a directive joins after the line where the block starts,
+ * where nothing but whitespace follows the block on its last line. The layout
+ * keeps what such a directive joins, so the other lines of the block are
+ * indented as in any block (docs/compatibility.md, A line that a directive
+ * that is not closed joins).
+ */
+function findLinesPrintedByDescriptionBlocks(
+  source: Source,
+  joinedLines: readonly number[],
+): ReadonlySet<number> {
+  const printed = new Set<number>()
+  if (joinedLines.length === 0) return printed
+  const blocks = findNodes(source.root, (node) =>
+    node.type.endsWith("AccDescrBlockStatement"),
+  )
+  const joinedByRegions = new Set(
+    [...source.removedLineFeeds]
+      .filter((lineFeed) =>
+        source.joiningRegions.some(
+          (region) => region.start <= lineFeed && lineFeed < region.end,
+        ),
+      )
+      .map((lineFeed) => lineStartOf(source, lineFeed)),
+  )
+  for (const block of blocks) {
+    const [start, end] = block.range
+    let offset = end
+    while (offset < source.text.length && isSpaceOrTab(source.text[offset]))
+      offset++
+    if (!isAtLineEnd(source, offset)) continue
+    const openingLine = lineStartOf(source, start)
+    for (const line of joinedLines)
+      if (openingLine < line && line < end && !joinedByRegions.has(line))
+        printed.add(line)
+  }
+  return printed
 }
 
 /**
@@ -2517,6 +2726,8 @@ export function joiningChangesIgnoredSemicolon(
  *   between them. A comment takes the rest of its line, and a directive that a
  *   joined line keeps beside other text changes the whitespace that remains
  *   when mermaid.js removes it.
+ * - The line break before the `{` of a body of a state diagram stays where a
+ *   comment touches the `{` (see `isBraceReadWithComment`).
  */
 export function findKeptBreaks(
   source: Source,
@@ -2559,11 +2770,35 @@ export function findKeptBreaks(
       mergedAlone = alone
     }
   }
-  if (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1))) {
+  if (
+    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+    isBraceReadWithComment(source, end - 1)
+  ) {
     const last = lines.at(-1)!.breakBefore
     if (last !== null) kept.add(last)
   }
   return kept
+}
+
+/**
+ * Whether `offset` is the `{` of a body of a state diagram that is the first
+ * character of its line that mermaid.js reads, and a `%%` comment touches it.
+ * Versions that count skip such a `{` together with the comment, and read it as
+ * the start of the body where something stands before it on its line or a space
+ * stands after it (docs/state.md, Composite states).
+ */
+export function isBraceReadWithComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    source.text[offset] !== "{" ||
+    textRead(source, lineStartOf(source, offset), offset).trim() !== ""
+  )
+    return false
+  const next = findTriviaAt(source, skipRemoved(source, offset + 1))
+  return next?.type === "Comment" && next.mark === "%%"
 }
 
 /**

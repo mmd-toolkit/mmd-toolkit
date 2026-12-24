@@ -63,9 +63,9 @@ type Label = AgentflowLabel | FlowchartLabel
 
 /**
  * Records, for each link whose label is plain text (letters, digits, spaces,
- * `_`, `,`, `?`, and `!`; a label in quotes counts when the printer writes it
- * without them, which `found` holds already), the label in the form of the
- * diagram type: the stretch from the arrow to the second `|` becomes the
+ * `_`, `,`, `?`, `!`, and `%%`; a label in quotes counts when the printer writes
+ * it without them, which `found` holds already), and for each markdown label of
+ * a swimlane diagram, the label in the form of the diagram type: the stretch from the arrow to the second `|` becomes the
  * stretch from the opening arrow to the closing arrow, or the other way round,
  * with the arrows that mermaid.js reads the same. Only whitespace lies between
  * the tokens of the stretch.
@@ -105,7 +105,9 @@ export function findLinkLabelRespellings(
         label = child
       }
     }
-    if (arrow === null || label === null || label.kind === "markdown") continue
+    if (arrow === null || label === null) continue
+    const isMarkdown = label.kind === "markdown"
+    if (isMarkdown && form !== "pipes") continue
     // A label in quotes that is printed without them is a text here, in the
     // form that the printer writes (quote-form.ts).
     const unquoted =
@@ -118,7 +120,10 @@ export function findLinkLabelRespellings(
     const text = unquoted?.text ?? source.text.slice(...label.range)
     if (
       text.trim() === "" ||
-      [...text].some((character) => !plainLabelCharacters.includes(character))
+      (!isMarkdown &&
+        [...text.replaceAll("%%", "")].some(
+          (character) => !plainLabelCharacters.includes(character),
+        ))
     ) {
       continue
     }

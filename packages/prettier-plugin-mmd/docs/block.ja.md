@@ -1121,8 +1121,8 @@ block arrow がそれを書かれたまま使うからです。
 [test: block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [test: a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written]
 [test: a color before two semicolons in a class definition of one line stays as written]
-[test: a color before a semicolon that the line rule ignores, a directive after it, in a style statement of one line]
-[test: a color before a semicolon that the line rule ignores, a directive after it, in a class definition of one line]
+[test: a color, without the semicolon after it that the line rule ignores, before a directive, in a style statement of one line]
+[test: a color, without the semicolon after it that the line rule ignores, before a directive, in a class definition of one line]
 [test: a color before a semicolon that the line rule ignores, a comment after it, in a style statement of one line]
 [test: a color before a semicolon that the line rule ignores, a directive after it, in a class definition that a line break joins]
 [test: a color before a semicolon that the line rule ignores, in a style statement that a comment line after U+2028 cuts]
@@ -1643,9 +1643,14 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。
@@ -1733,7 +1738,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
   [test: style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`]
 
-U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]

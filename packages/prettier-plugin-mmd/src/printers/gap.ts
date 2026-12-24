@@ -7,6 +7,7 @@ import type {
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
+  isBraceReadWithComment,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
@@ -947,7 +948,7 @@ function toRun(
   let firstPrinted: Part | undefined, printed: Part | undefined
   const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
-    const space =
+    const space: boolean =
       spacePending || part.spaceBefore || isTouchingComment(source, part.item)
     const beforeComment =
       dropsSeparatorsBeforeComments &&
@@ -957,9 +958,18 @@ function toRun(
         .every((following) => following.item.type === "Comment")
     if (
       part.separates &&
-      !(keepsSeparatorsBeforeItems && index < lastItem && !beforeComment)
+      !(
+        keepsSeparatorsBeforeItems &&
+        index < lastItem &&
+        !beforeComment &&
+        // mermaid.js reads the text without a `;` that the line rule ignores.
+        part.item.type !== "IgnoredSemicolon"
+      )
     ) {
-      spacePending = true
+      // A dropped `;` that the line rule ignores is no whitespace: what touches
+      // it, as a directive does, stays touching.
+      if (part.item.type === "IgnoredSemicolon") spacePending = space
+      else spacePending = true
       continue
     }
     if (printed === undefined) spaceBefore = space
@@ -1068,11 +1078,13 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
  * `offset` as a part of it, so that a space printed before the `%%` changes
  * what that version draws: a state without a description, a state named with
  * `as`, a transition that ends with `;`, or a `click` of a state diagram
- * (docs/state.md, Kept as written), an `accTitle:` or an `accDescr:` line of a
+ * (docs/state.md, Kept as written), the `{` of a body that starts a line there
+ * (docs/state.md, Composite states), an `accTitle:` or an `accDescr:` line of a
  * gitGraph (docs/gitgraph.md, Comments), and a timeline header with a direction
  * (docs/timeline.md, Comments).
  */
 function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
+  if (isBraceReadWithComment(source, previousRead(source, offset))) return true
   const statement = findStatementBefore(source.root.body, offset)
   if (statement === undefined) {
     return followsTimelineDirection(source, offset)

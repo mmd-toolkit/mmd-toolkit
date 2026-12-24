@@ -113,8 +113,8 @@ because columns have no grammatical meaning. useTabs uses one tab, even at width
 zero. Prettier prints a nested block of JavaScript with no indentation at
 `--tab-width 0`, and with one tab per level at `--use-tabs`, also at
 `--tab-width 0`. Entry continuation lines use two steps; written value columns,
-hidden interiors/closers and retained prefixes keep their own rules.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts entry
+hidden interiors/closers and the hidden forms of a retained prefix keep their
+own rules. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts entry
 continuation lines one level deeper than the line that opens their braced list,
 two levels below the header, as Prettier prints the lines inside a block.
 
@@ -2304,15 +2304,15 @@ chart]
 A directive at the start of the text has one space after it also where
 whitespace separates it from a second directive, and in an `accTitle:` or
 `accDescr:` line, as a block comment between two things has. Only the gaps up to
-the text change there. A title and an `accDescr:` line leave out the spaces and
-tabs at the end of the line, which mermaid.js draws the same, since
+the text change there. A title and an accessibility line leave out the spaces
+and tabs at the end of the line, which mermaid.js draws the same, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) has no whitespace at
 the end of a line: `title %%{x}%%  %%{y}%%  T  ` is printed
-`title %%{x}%% %%{y}%% T`. An `accTitle:` line keeps them:
-`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `.
+`title %%{x}%% %%{y}%% T`. `accTitle: %%{x}%%  T  ` is printed
+`accTitle: %%{x}%% T`.
 
 [fixture: title/title-directives-apart-then-text-space-added] [fixture:
-accessibility-lines/acctitle-directive-before-text-end-blanks-kept]
+accessibility-lines/acctitle-directive-before-text-end-blanks-dropped]
 
 Input (escaped): `"radar-beta\ntitle\t  Topic  words\t \n"`.
 
@@ -2367,7 +2367,16 @@ is printed as no gap even where the line stays as written:
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
   spaces and tabs follow the last one, one space is printed before each
   directive that has spaces or tabs before it, and the spaces and tabs after the
-  last one are left out, whatever the spaces and tabs at the end of the line.
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive changes nothing here, as in a
+  title: `accTitle: T;  %%{x}%%  %%{y}%%` is printed
+  `accTitle: T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
+
+  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -3491,12 +3500,16 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -3894,11 +3907,13 @@ radar-beta%%{}%% axis A%%{}%%
 
 ### Retained prefix
 
-When textBeforeHeader is present, keep the complete prefix through the header
-keyword: leading LF, comment columns, passed bare-line trivia, second-scan forms
-and real/hidden YAML order, since every version that counts draws the title
-`Ignored title`, where the written form draws none, when the leading LF before
-the hidden YAML with `title: Ignored title` is removed (see
+When textBeforeHeader is present, keep the prefix through the header keyword,
+laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: the leading LF before a `---` line, passed bare-line trivia, second-scan
+forms and real/hidden YAML order, since every version that counts draws the
+title `Ignored title`, where the written form draws none, when the leading LF
+before the hidden YAML with `title: Ignored title` is removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting.
 
@@ -4035,7 +4050,7 @@ of empty lines as one and drop the empty lines at the start and at the end of a
 body. A line of whitespace only is printed empty, since Prettier leaves no
 whitespace at the end of a line. Required hidden LFs follow shared boundary
 rules first; values, descriptions, directive/hidden interiors, common-region
-joins and retained prefixes remain written.
+joins remain written.
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -4104,9 +4119,9 @@ minimum indentation. Prettier cannot read malformed YAML, and the reasons for
 the indented fences, the fence that formatting would create, the HTML hazards,
 and the minimum are under [Frontmatter](./compatibility.md#frontmatter) and
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter).
-Hidden YAML and retained prefixes stay opaque. This keeps effective data
-separate from ignored text; do not move drawing settings into statement options
-or remove empty body titles that restore the frontmatter fallback.
+Hidden YAML stays opaque. This keeps effective data separate from ignored text;
+do not move drawing settings into statement options or remove empty body titles
+that restore the frontmatter fallback.
 
 [fixture: radar/frontmatter-yaml/frontmatter-safe]
 

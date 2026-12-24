@@ -327,10 +327,13 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
 [corpus fixture: er/gram-empty-backquotes-twice]
 
-`}` の行で `}` の前にあるディレクティブはそこに書かれたまま残し、
-`}` の後にあるものは、その前に書かれた空白を保ちます。
+`}` の行で `}` の前にあるディレクティブは、ブロックの中の行に単独で置き、
+`}` はその次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
+`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
 
-[fixture: attribute-blocks/directive-on-closing-line-kept]
+[fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
 
 ブロックの中のコメント行と空行は、
@@ -412,7 +415,7 @@ erDiagram
 ```
 
 入力
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -422,13 +425,14 @@ int a
 ```
 
 出力
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### 属性の空白
@@ -548,26 +552,16 @@ mermaid.js は前後の行を 1 行として読みます。
 関係のカーディナリティと線は、普通の行と同じく記号で印字し、
 その間の空白は書かれたままにします。
 `A only one to zero or more B` は `A || -- o{ B` と印字します。
-そのような行の style や classDef の色は、
-その行でコンマが色に続くとき（空白を挟んでもです）と、
-行の規則が無視する `;` が続かない、文の最後の行の最後の色について、
-[色](#色)と同じに印字します。
-そこでは色は小文字になります。
-色に空白の後で文字が続くときは、コメント行の後でも、色を書かれたまま残します。
-色の後ろにその行でコメント領域が続くときも、色を書かれたまま残します。
-次の行がコンマで始まるときと、コメント行の後でテキストが終わるときも同じです。
+そのような行の style や classDef の色は、[色](#色)と同じに印字します。
+色の後ろに `,` が続くか、スタイルのテキストが色の後ろで終わり、
+間の文字が mermaid.js がスタイルから落とすものだけのときは、
+コメント行を挟んでいても、色は小文字になります。
+色にほかの文字が続くときは、コメント行の後でも、色を書かれたまま残します。
 色の後ろにスタイルのテキストが続くときは、
 スタイルのテキストが色の後ろに保つ U+2028 や U+2029 が、
 色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
-スタイルのテキストが色の後ろで終わるとき（U+2028 か U+2029、`%% c`、改行、
-`;`）は、整形ツールは色を書かれたまま残します。
-`;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
-垂直タブとフォームフィードのほかの幅のある空白、U+2028、
-U+2029 が色を `;` から離すときも、書かれたまま残します。
-空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
-その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
 スタイルの中の空白は書かれたままです（`style A fill:#F00,   stroke:#ABC`、
 U+2028、`%% c` は、コンマの後の連なりを残します）。
 
@@ -579,7 +573,7 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color before a comma that follows it after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comment line after U+2028 and a comma at the start of the next line in a style]
 [test: a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style]
-[test: the last color of a style before a comment line after U+2028 at the end of the text]
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
 [test: a color before the semicolon that the line rule ignores in a class definition that whitespace and a line break join]
 [test: a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition]
 [test: whitespace between the statements of a line that a comment line after U+2028 joins with the next line]
@@ -757,8 +751,11 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-無視される `;` は、行規則がそれを無視する根拠となる行に残します。
-`"style:#x" end;` の `end` は、前の実体と同じ行に、大文字でも残します。
+subgraph を閉じる `end` の後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
+その `;` を消し、`end` は単独の行に置きます。
+`"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -772,8 +769,8 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 を参照してください。
 
 [test: an end; on a line of its own in a subgraph of an ER diagram]
-[fixture: statements-one-per-line/closing-end-ignored-semicolon-kept]
-[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
@@ -1116,15 +1113,13 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 行の上で後ろに文を従えているときは、`}` や `end` が単独の行に移り、
 文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
-後ろに文がなければ、ほかのブロックと同じく単独の行に置きますが、
-同じ行の後ろに行の規則が無視する `;` が続く場合は例外です。
-`"Alpha" { int x "style:#x" };` のように、
-その `;` は同じ行の前のテキストによって無視されるので、`}` もその行に残します。
-`}` の前で改行すると、`;` がそのテキストのない行に残り、構文エラーになります。
+後ろに文がなければ、ほかのブロックと同じく単独の行に置き、その直後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` は消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
-[fixture: statements-one-per-line/semicolon-after-block-closing-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -1288,8 +1283,22 @@ erDiagram
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
+`:::` か、`classDef` 文か `style` 文のスタイルの `:` がある本文では、`CLASS`、
+`CLASSDEF`、`STYLE` を `class`、`classDef`、`style` と印字します。
+固定した版の mermaid.js の文書の例は、この形を、
+ほかの書き方の少なくとも倍は多く書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がこの形を与えます。
+対象にする版の一部は、この 3 つの文を持たず、語をエンティティとして読むので、
+名前の大文字小文字が保たれます。
+そうした版は、上の `:` がある本文を拒否し、本文を読める場合は、
+大文字小文字を変えると別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`classDef` と `style` は、本文に `#` があるときも、
+書かれた大文字小文字を保ちます。
+subgraph の本体では、3 つとも保ちます。
+[subgraph](#subgraph) を参照してください。
 属性のキーは、大文字小文字を変えると図が変わるため、
 書かれた大文字小文字を保ちます。
 詳しくは
@@ -1298,6 +1307,11 @@ erDiagram
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
 [fixture: whitespace-between-tokens/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
+[fixture: styles-and-classes/keyword-case-hash-kept]
+[fixture: styles-and-classes/keyword-case-semicolon-one-form]
+[fixture: styles-and-classes/keyword-case-class-suffix-one-form]
+[fixture: styles-and-classes/keyword-case-without-colon-kept]
 [fixture: relationship-spacing/cardinality-words-case-one-form]
 
 `class` と `subgraph` のキーワードに `-` で始まる単位が接する場合と、
@@ -1392,9 +1406,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1814,10 +1828,12 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 本体の文は 1 段深く置き、`end` は、
 subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照）、
 書かれた大文字小文字のまま印字します。
-本体の `class`、`classDef`、`style` 文のキーワードは、subgraph の外と同じく、
-書かれたまま残します。
-mermaid.js は、それを書かれたまま subgraph のノードに並べます。
+本体の `class`、`classDef`、`style` 文のキーワードは、書かれたまま残します。
+mermaid.js は、それを書かれたまま subgraph のノードに並べ、
+同じ名前のエンティティは subgraph の中に描くので、
+その名前のエンティティがあるときは、大文字小文字を変えると図が変わります。
 
+[fixture: subgraphs/statement-keyword-entity-name-kept]
 [fixture: subgraphs/statement-keywords-case-kept]
 [fixture: subgraphs/class-keyword-case-kept]
 
@@ -1862,7 +1878,7 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 subgraph の中で行に単独で置かれたコメントとディレクティブは、
 `subgraph` の行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-`end` の前にあるディレクティブは、その行に残します。
+同じ行で `end` の前にあるディレクティブも、同じように自分の行に置きます。
 
 [fixture: subgraphs/directive-and-comment-lines]
 
@@ -2072,7 +2088,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
-[fixture: styles-and-classes/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 `style A ::b` のように `::` で始まるスタイルでは、
@@ -2370,15 +2386,16 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ブロックの頭と終わりでは 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
 ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -2619,9 +2636,15 @@ accTitle: direction BT
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3032,6 +3055,20 @@ mermaid.js は ER 図のスタイルを空白なしで読むので、
 [fixture: colors/color-words-as-read]
 [fixture: colors/color-word-over-ignored-semicolon]
 
+mermaid.js の描画は ER 図の各スタイルから、
+改行しない空白や U+3000 など JavaScript が切り落とす空白を落とすので、
+色は効きます。
+そのため、色と `,` の間やスタイルの終わりまでの間が、そのような文字だけなら、
+色は小文字になります。
+`style A fill:#F9F` に改行しない空白が続く文は、
+`style A fill: #f9f` とその空白を印字します。
+そのような文字の後ろにテキストが続くときは、文字はスタイルの中にあるので、
+色は書かれたまま残します。
+
+[test: ER the color before a no-break space at the end of a style is printed in lower case]
+[test: ER the color before a U+3000 and a comma is printed in lower case]
+[test: ER a color before a no-break space and more text stays as written]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/er/colors/colors-in-lower-case-input.mmd)):
 
@@ -3273,9 +3310,10 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
-ディレクティブの後の改行は、最後の style の末尾に空白があるときと同じく、
-style の続きになります。
+同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
+`;` を保ちます。
+ディレクティブの前に空白があると、ディレクティブの後の改行は、
+最後の style の末尾に空白があるときと同じく、style の続きになります。
 詳しくは [スタイルとクラス](#スタイルとクラス) を参照してください。
 次の行は書かれた桁に残り、その行の中身は最後の style に属します。
 そのため `classDef c fill:#f00; %%{init: {}}%%` の次の `B` は、
@@ -3284,6 +3322,7 @@ style の続きになります。
 を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-kept]
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
@@ -3449,11 +3488,32 @@ Sは、文や、テキストを終えるディレクティブの行の前に、�
 または文やディレクティブの行の前にコメント行があるときは、行を書かれたままにし、
 連なりもそのままにします（[複数行の文](#複数行の文)を参照）。
 
+例外は、`classDef` の文と、属性を持たないエンティティだけを指す `style` の文で、
+文字が 1 つで、その後ろがコメントとコメント行と空行だけの場合です。
+このときは文字を落とし、コメントを次の行に置きます。
+`style A fill:#F00`、U+2028、`%% c` は、`style A fill: #f00` と、
+次の行の `%% c` に印字します。
+理由は
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+と同じで、そこでは文字の有無で mermaid.js の描く SVG が変わりません。
+
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
+[test: ER a style that no semicolon ends drops U+2029 before a comment and a comment line]
+[test: ER a style that no semicolon ends drops the U+2028 before two spaces and a comment that ends the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a tab and a comment that ends the text]
+[test: ER a style of an entity without attributes beside one with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with an empty attribute block drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style of a quoted entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style that lists an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a classDef of an entity with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a comment and an empty line at the end of the text]
+
 | 行で文字の後にあるもの              | E: テキストが終わる、またはコメント行で終わる                | S: 文が続く、またはディレクティブの行で終わる                                                              |
 | ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | 何もない                            | 落とす                                                       | 落とす。文字の後に空白があって文が続くとき、文やディレクティブの行の前にコメント行があるときは書かれたまま |
 | ノーブレークスペース                | テキストが終わるときは書かれたまま、コメント行の前では落とす | 書かれたまま                                                                                               |
-| コメント、文字 1 つ                 | 文字を残す                                                   | 書かれたまま                                                                                               |
+| コメント、文字 1 つ                 | 文字を残すか落とす（表の前の段落）                           | 書かれたまま                                                                                               |
 | コメント、文字 2 つ                 | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 文字に接するディレクティブ          | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 空白の後のディレクティブ、文字 1 つ | 文字を残す                                                   | 書かれたまま                                                                                               |
@@ -3467,7 +3527,8 @@ style が `;` を含む行も、書かれたまま残します。
 改行かコメント領域がつなぐ文の色と連なりは、
 [属性の空白](#属性の空白)と[複数行の文](#複数行の文)のとおりに印字します。
 文字を落とすと mermaid.js の読む値が変わるおそれのあるときも、行を残します。
-文字の後に同じ行でコメントかディレクティブが続くときも、行を残します。
+文字の後に同じ行でコメントかディレクティブが続くときも、
+上の例外を除いて行を残します。
 mermaid.js は、その文字を style のテキストに残します。
 属性を持つエンティティへの `style` では、
 コメントとディレクティブのどちらが続く場合も、描く SVG が、
@@ -3482,7 +3543,9 @@ SVG は同じではありません（書かれた形は `style="fill:red\u2028"`
 [印字する形の決め方](./printed-form.ja.md)を参照）。
 そのため、そこでは、コメントやディレクティブが後に続く文字は style に残ります。
 2 つ目の文字と、その間の空白も残り、コメントやディレクティブは同じ行に残ります。
-属性を持たないエンティティへの `style` と、`classDef` でも、文字は残ります。
+属性を持たないエンティティへの `style` と、`classDef` でも、
+ディレクティブが後に続く文字は残ります。
+コメントだけが続いてテキストが終わる場合は、上のとおり落とします。
 そこでは、コメントかディレクティブの後でテキストが終わる場合、
 文字のあるテキストとないテキストは同じ SVG を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3526,8 +3589,8 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line]
 [test: ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text]
 [test: ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text]
-[test: ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space]
-[test: ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints two spaces between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints a tab between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
 [test: ER a style that no semicolon ends keeps the two characters before a comment on their line that a statement follows]
 [test: ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line]
@@ -3556,7 +3619,7 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the whitespace between two U+2028 or U+2029 and a comment]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 before a directive that a comment line follows]
 [test: ER a classDef that no semicolon ends keeps two U+2028 or U+2029 and a no-break space before a comment]
-[test: ER a style that no semicolon ends keeps U+2029 before a comment and a comment line]
+[test: ER a style of an entity with attributes keeps U+2029 before a comment and a comment line]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a statement follows]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a comment line follow]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a statement follow]
@@ -3584,7 +3647,8 @@ mermaid.js は、最後のスタイルの直後にある U+2028 や U+2029 を�
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 の種類の違いです。
 テストは ER 図のスタイルを、末尾のその文字を除いて比べます。
-文字の後に同じ行でコメントかディレクティブが続くときは、整形は文字を残します。
+文字の後に同じ行でコメントかディレクティブが続くときは、
+上のコメントの場合を除いて、整形は文字を残します。
 
 ### 複数行の文
 
@@ -3648,31 +3712,26 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF）と、
 `;` がある文では、行末の連なりと、スタイルのコロンの周りと、
 スタイルのテキストの中の連なりと、
 コンマの前の幅のある空白（ノーブレークスペース、U+1680、U+2000 から U+200A、
-U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、色とともに書かれたまま残します。
+U+202F、U+205F、U+3000、U+FEFF）と U+2028 は、書かれたまま残し、
+色は次のように印字します。
 `classDef` と `style` の行の終わりの連なりは、コメント行の前でも残します。
 対象にする版の一部が、改行がすぐ後ろに続く `classDef c` と `style` を拒否し、
 残りの版はどちらの形も読まないからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-色は、コンマが色に続くとき（空白と改行を挟んでもです）と、
-その行で `;` が続かない文の最後の色について、[色](#色)と同じに印字します。
+色は[色](#色)と同じに印字します。
+色の後ろに `,` が続くか、スタイルのテキストが色の後ろで終わり、
+間の文字が空白だけなら、色は小文字になります。
+その空白の後ろに、スタイルのテキストを終える `;` があっても同じです。
 色に空白の後で文字が続くときは、[色](#色)と同じく書かれたまま残します。
-`;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）と、
-垂直タブとフォームフィードのほかの幅のある空白、U+2028、
-U+2029 が色を `;` から離すときも、書かれたまま残します。
-色の後の行に残る `;` は、mermaid.js にとって、色と合わせて実体の符号です。
-`#ABC;` の文字は色の桁ではなく実体の名前なので、小文字にしません。
+色の後の行に残る `;` が色に接するとき（`#ABC;`、`#ABC;;`、`#ABC; ;`）も、
+書かれたまま残します。
+mermaid.js はそれを色と合わせて実体の符号として読むので、
+`#ABC;` の文字は色の桁ではなく実体の名前だからです。
 [色](#色)が、色でないテキストは書かれたまま残すと定めています。
-空白、タブ、垂直タブ、フォームフィードが色を `;` から離すときは、
-その行でコメント領域が色に続かなければ、[色](#色)と同じに印字します。
-続けば、色を書かれたまま残します。
-スタイルのテキストが色の後ろに残す U+2028 か U+2029 が、
-後ろにスタイルのテキストが続くとき、
-色をその文字が接する語にするからです（[属性の空白](#属性の空白)を参照）。
-U+00A0、U+2028、U+2029 が、
-スタイルのテキストを終える `;` から色を離すとき（`classDef c` と `%% c`
-の行の後の `fill:#ABC`、その文字、`;`）は、色を書かれたまま印字します。
+コメント領域の前の色は、領域の後ろにスタイルのテキストの何が続くかで決まります。
+詳しくは [属性の空白](#属性の空白)を参照してください。
 
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
@@ -3721,7 +3780,7 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts]
 [test: a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts]
 [test: a tab before a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: U+2028 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: U+2028 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]
@@ -3733,26 +3792,26 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: two no-break spaces after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: U+3000 after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: two tabs after a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: a no-break space before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+3000 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: a no-break space before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+3000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a color that a line break separates from a semicolon on a line of its own is printed in lower case in a style]
 [test: a vertical tab before a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a form feed before a comma in a class definition that whitespace and a line break join is printed as one space]
-[test: U+1680 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2000 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2001 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2002 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2003 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2004 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2005 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2006 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2007 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2008 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+2009 before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+200A before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+202F before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+205F before a comma in a class definition that whitespace and a line break join stays as written, with the color]
-[test: U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, with the color]
+[test: U+1680 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2000 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2001 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2002 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2003 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2004 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2005 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2006 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2007 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2008 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+2009 before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+200A before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+202F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+205F before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
+[test: U+FEFF before a comma in a class definition that whitespace and a line break join stays as written, and the color is in lower case]
 [test: a vertical tab after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a form feed after a comma in a class definition that whitespace and a line break join is printed as one space]
 [test: a no-break space after a comma in a class definition that whitespace and a line break join is printed as one space]

@@ -127,10 +127,12 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` は、同じ行の後ろに行の規則が無視する `;` が続く場合、
-最後の文の行に残します（`state "style:#x" as S { B --> C };`）。
+`}` の直後の、行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` を消し、`}` は単独の行に置きます。
+`state "style:#x" as S { B --> C };` は `;` なしで印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -242,6 +244,26 @@ U+2028 と U+2029 はコメントにとって行の終わりなので、
 [fixture: composite-states/alias-directive-gap-one-space]
 [test: state: a no-break space before a comment after the id of an alias definition]
 [test: state: U+2028 before a comment after the id of an alias definition]
+
+行の始めにあり、`%%` のコメントが接している `{` は、その行に残します。
+コメントは接したままにし、`{` の横のディレクティブも書かれたまま印字します。
+`state X` の次の行の `{%% c` は、そのまま印字します。
+mermaid.js 10.9.8 と 11.7.0 は、そのような `{` をコメントと一緒に読み飛ばし、
+X の本体を描きません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形は、
+`{` を名前の行に置くか、コメントの前に空白を置く形で、
+どちらでも `{` が本体を開きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+名前の行に書かれた `{` と、コメントの前に空白がある `{` は、
+対象にするどの版でも本体を開きます。
+そのため、`state X {%% c` と、`state X` の次の行の `{ %% c` は、
+`state X { %% c` と印字します。
+
+[fixture: composite-states/brace-touched-by-comment-kept]
+[fixture: composite-states/brace-comment-one-space]
+[test: state: a U+2028 before a `{` that a comment touches]
 
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
@@ -410,7 +432,18 @@ stateDiagram
 その中には、`<<choice>>`、`<<fork>>`、`<<join>>` と印字する `<<CHOICE>>`、
 `<<FORK>>`、`<<JOIN>>`、`accTitle:`、`accDescr:` と印字する `ACCTITLE:`、
 `ACCDESCR:` と、`AS`、`END`、`DIRECTION TB` があります。
-ノートの位置、`LEFT OF` と `RIGHT OF` は書かれたまま残します。
+右側のノートの位置 `RIGHT OF` は、例が書くとおりの `right of` と印字します。
+mermaid.js は、位置が書かれたまま `left of` のノートだけを左に描き、
+ほかのノートはすべて右に描きます。
+コードは固定した版の
+[dataFetcher.ts](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/dataFetcher.ts#L437-L440)
+を参照してください。
+対象にする版はすべて、`note RIGHT OF` と `note right of` を同じに描きます。
+描いた結果は
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+にあります。
+位置は書かれた綴りのまま持つので、整形後の文章の Db はそこだけ違いますが、
+描画は変わりません。
 `LEFT OF` は残します。
 `state "x" AS y` の後では、対象にする版の mermaid.js のすべてが、
 `note LEFT OF y: left` と `note left of y: left` の形状を違って描くからです。
@@ -420,6 +453,7 @@ stateDiagram
 
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
+[fixture: keyword-case/note-right-of-one-form]
 
 入力（エスケープ表記）:
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -434,7 +468,7 @@ stateDiagram-v2
   state "x" as y
   direction TB
   note LEFT OF y : left
-  note RIGHT OF y : right
+  note right of y : right
   note left of y
     body
   end note
@@ -911,11 +945,13 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `STATE A {` は `state A {`、`DIRECTION lr` は `direction LR`、
 `<<CHOICE>>` は `<<choice>>` です。
-表にないキーワード（`STYLE`、`CLASSDEF`、`HIDE EMPTY DESCRIPTION`）は、
-書かれた大文字小文字を保ちます。
+表にないキーワード（`STYLE`、`CLASSDEF`）は、書かれた大文字小文字を保ちます。
+例が書かない `scale`、`width`、`hide empty description` は、
+文法の綴りの小文字で印字します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
-`LEFT OF` のようなノートの位置は、
+左側のノートの位置 `LEFT OF` は、
 大文字小文字を変えると対象にするどの版でも図が変わるため、書かれたまま残します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -1255,7 +1291,7 @@ stateDiagram-v2
     B
   }
   note Left Of A : x
-  HIDE EMPTY DESCRIPTION
+  hide empty description
 ```
 
 ### 矢印の前後の空白
@@ -1581,7 +1617,8 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
 何も描きません。
 本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
-ノートに `;` とコメントがなく、ディレクティブがヘッダ行にしかないときは、
+ノートにコメントがなく、ディレクティブがヘッダ行にしかなく、
+`;` がヘッダ行にないときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
 前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
 
@@ -1589,7 +1626,7 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 [fixture: notes/over-lines-block-text-ends-trimmed]
 [fixture: notes/prose-trailing-spaces] [fixture: notes/whitespace-only-body]
 [fixture: notes/later-tab-margin-kept]
-[fixture: notes/over-lines-semicolon-text-ends-kept]
+[fixture: notes/over-lines-semicolon-text-ends-trimmed]
 [fixture: notes/over-lines-comment-text-ends-kept]
 [fixture: notes/over-lines-directive-text-ends-kept]
 [fixture: notes/over-lines-directive-on-header-line]
@@ -1604,13 +1641,19 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 内容がある最初の行だけは、Mermaid が取り除く行頭のタブも対象です。
 後続行の余白にタブがある本文は、この段落の規則から外します。
 そのほかのテキストと改行、最後以外の行の末尾の空白は保ちます。
-`useTabs` でも本文には ASCII 空白を使い、
+`useTabs` でも本文の余白には ASCII 空白を使います。
+後続行の余白のタブは本文の一部で、
+折り返すノートでは対象にする版の一部がそのタブを描くためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+1 行目の余白は、後続行と同じにします。
 `tabWidth: 0` では行頭の空白をなくします。
 本文の段は、ノートの階層と `tabWidth` で決まります。
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four]
-[fixture: notes/prose-use-tabs] [fixture: notes/prose-zero-width]
-[fixture: notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept]
+[fixture: notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs]
+[fixture: notes/prose-zero-width] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/prose-tab-margin-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/later-tab-margin-kept]
 
@@ -1764,16 +1807,22 @@ stateDiagram-v2
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-ノートにコメント、セミコロン、保護された結合領域があるか、
-ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
-セミコロンで終わる文字参照も、この保護の対象です。
-その本文の 1 行目は余白を書かれたまま残します。
-ヘッダ行のディレクティブがあるだけでは、本文を原文のまま保ちません。
+ノートにコメントか保護された結合領域がある場合と、
+ヘッダ行より後にディレクティブがある場合と、ヘッダ行に `;` がある場合は、
+本文全体を原文のまま保ちます。
+ヘッダ行のディレクティブは、この限りではありません。
 mermaid.js はノートを読む前にそれを取り除くからです。
+`;` を含む本文は、その `;` がセミコロンで終わる文字参照のものでも、
+ほかの本文と同じにそろえます。
+`x;y` は、余白がどうであっても、ヘッダより 1 段深く印字します。
+書かれたまま残す本文の 1 行目は、余白を書かれたまま残します。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
 [fixture: notes/over-lines-directive-on-header-line-end-spaces]
+[fixture: notes/one-line-body-with-semicolon-aligned]
+[fixture: notes/several-line-body-with-semicolon-aligned]
+[fixture: notes/header-line-semicolon-kept]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -2498,9 +2547,15 @@ stateDiagram-v2
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2650,9 +2705,14 @@ Db も別のスタイルを持ちます。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
+行の唯一の `;` の後ろにディレクティブが続く場合は、
+その `;` を消してディレクティブを残します。
+mermaid.js は、その `;` のない行を読むからです。
+`;` に接するディレクティブは、スタイルに接したままにします。
+`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 同じ行で `%%` のテキストが続く場合も保ちます。
 ここではスタイルの文字列の一部です。
@@ -2739,7 +2799,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 
   [test: style semicolons: state, a `;` and U+2028 or U+2029 before a `;`]
 
-U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [test: style semicolons: state before U+2028]
 [test: style semicolons: state before U+2029]
@@ -3324,6 +3388,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - `{` の直前の `%%` と空の説明ブロック。
   `{` まで。
 
+- 行の始めにあり、コメントが接している `{`。
+
 - `{` を含み、`state` の名前の後に続く文の行。
 
 - 空白でキーワードになる id に接した矢印と `:`。
@@ -3352,7 +3418,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。
-`scale`、`width`、`classDef` は書かれたままです。
+`classDef` は書かれたままです。
 `style`、`click`、`href` は、
 大文字小文字を変えると対象にする版の一部で図が変わるので残します。
 詳しくは
@@ -3364,7 +3430,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 を参照してください。
 `left of` は、大文字小文字を変えると図が変わるので残します。
 詳しくは [Keyword case](#keyword-case) を参照してください。
-`right of` は書かれたままです。
 `stateDiagram` と `stateDiagram-v2` は、
 大文字小文字を変えた形を mermaid.js が拒否するので残します。
 

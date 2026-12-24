@@ -2164,15 +2164,14 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 `accTitle:` と `accDescr:` の行でも、2 つのものの間のブロックコメントと同じに、
 後ろに空白を 1 つ置きます。
 そこで変えるのはテキストまでの隙間だけです。
-title と `accDescr:` の行は、行末の空白とタブを除きます。
+title とアクセシビリティの行は、行末の空白とタブを除きます。
 mermaid.js の描画は同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に空白を置きません。
 `title %%{x}%%  %%{y}%%  T  ` は `title %%{x}%% %%{y}%% T` と印字します。
-`accTitle:` の行は残します。
-`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T  ` と印字します。
+`accTitle: %%{x}%%  T  ` は `accTitle: %%{x}%% T` と印字します。
 
 [fixture: title/title-directives-apart-then-text-space-added]
-[fixture: accessibility/acctitle-directive-before-text-end-blanks-kept]
+[fixture: accessibility/acctitle-directive-before-text-end-blanks-dropped]
 
 [test: the accTitle: of a Wardley map
 with a directive that holds a line break or a semicolon]
@@ -3027,9 +3026,15 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 整形器はテキストの行末にあるほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
@@ -3634,8 +3639,11 @@ YAML は字下げでブロックスカラーと入れ子の値を表すので、
 入れ子でなくなった `config` の値では図が違って描かれます。
 詳しくは [フロントマター](./compatibility.ja.md#フロントマター)
 を参照してください。
-`textBeforeHeader` があれば、先頭 LF、通過した注釈、2 回目の走査で読む形、
-実形と保持形の順を含め、完全な前置部分を保ちます。
+`textBeforeHeader` があれば、`---` の行の前の先頭 LF、通過した注釈、
+2 回目の走査で読む形、実形と保持形の順を含め、前置部分を保ちます。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
 共有の `keepsPrefix` により、
 無視する YAML が実フロントマターになって設定や title を変えることを防ぎます。
 実フロントマターと、その後に保持される囲みを入れ替えると、図が変わります。

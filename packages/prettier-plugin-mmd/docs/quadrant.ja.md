@@ -1135,9 +1135,15 @@ quadrantChart
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1169,20 +1175,19 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 ### キーワードの大文字小文字
 
-キーワード `title`、`x-axis`、`y-axis`、`quadrant-1` から `quadrant-4` は、
+キーワード `title`、`x-axis`、`y-axis`、`accTitle`、`accDescr`、
+`quadrant-1` から `quadrant-4` は、
 mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどれも大文字小文字を問わずに読み、Db は同じです。
 `Title` と `X-Axis` も文を始めます。
-例に使われていない `accTitle` と `accDescr` は、
-書かれた大文字小文字のまま印字します。
-`classDef` も同じです。
+`classDef` は、書かれた大文字小文字のまま印字します。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 クラスの名前は、大文字小文字も残します。
 
 [fixture: keyword-case/statement-keywords-one-form]
 [fixture: keyword-case/quadrant-3-4-one-form]
-[fixture: keyword-case/accessibility-keywords-kept]
+[fixture: keyword-case/accessibility-keywords-one-form]
 
 入力
 ([keyword-case/statement-keywords-one-form-input.mmd](../tests/fixtures/quadrant/keyword-case/statement-keywords-one-form-input.mmd)):

@@ -649,7 +649,11 @@ Prettier は、行末の空白とタブを落とすので、タスクのデー�
 [fixture: task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
 空の項目は、そのコンマを除くと SVG が変わるので残します。
-`,` は残り、空の項目は何も印字しないので、`a :,1d` は `a : , 1d` になり、
+`,` は残り、空の項目は何も印字せず、
+その前後のコロンや `,` の間には空白 1 つを置きます。
+Prettier は JavaScript の配列 `[a,,b]` を `[a, , b]`
+と印字します（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`a :,1d` は `a : , 1d` に、`a : a1,,1d` は `a : a1, , 1d` になり、
 `a : 1d,` は `,` を保ちます。
 
 [fixture: task-data/empty-items]
@@ -1241,15 +1245,15 @@ gantt
 ### キーワードの大文字小文字
 
 キーワード `axisFormat`、`dateFormat`、`excludes`、`section`、`tickInterval`、
-`title`、`weekday`、`weekend` は、
-mermaid.js の文書の例が使う大文字小文字で印字します。
+`title`、`todayMarker`、`weekday`、`weekend`、`click`、`call`、`href`、
+`accTitle`、`accDescr` は、mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどの大文字小文字でも読み、Db は同じです。
-それ以外のキーワード（`TodayMarker`、`Includes`、`INCLUSIVEENDDATES`、
-アクセシビリティのキーワード）は、書かれた大文字小文字を保ちます。
+例が書かない `includes` と `inclusiveEndDates` は、文法の綴りで印字します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 
 [fixture: keyword-case/keywords-one-form]
-[fixture: keyword-case/click-keywords-kept]
+[fixture: keyword-case/click-keywords-one-form]
 
 ヘッダーの `gantt` は小文字だけが検出され、タスクのタグは `active`、`done`、
 `crit`、`milestone`、`vert` の大文字小文字のとおりに読まれるので、
@@ -1290,17 +1294,17 @@ gantt
   dateFormat YYYY
   axisFormat %m
   tickInterval 1week
-  TodayMarker off
+  todayMarker off
   title T
   section S
     excludes weekends
-    Includes monday
-    INCLUSIVEENDDATES
+    includes monday
+    inclusiveEndDates
     weekday monday
     weekend friday
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### click 文
@@ -1375,7 +1379,10 @@ mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の�
 Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置きます。
 呼び出しの引数の `,` の前後の空白とタブにも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
-引用符の中の空白は残し、空の部分を含む引数も書かれたままにします。
+空の部分も、引数の末尾を除いて、前の `,` の後ろの空白を置きます。
+`click A call f(x,,y)` は `click A call f(x, , y)`、
+`f(x, )` は `f(x,)` になります。
+引用符の中の空白は残します。
 空白だけの引数は落とします。
 関数は、引用符の中の空白を引数の一部として受け取ります。
 `click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
@@ -1909,9 +1916,15 @@ gantt
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 整形器は、
 テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、

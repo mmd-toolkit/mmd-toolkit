@@ -1,0 +1,13 @@
+eventmodeling
+tf 01 evt Alpha
+rf 02 cmd Beta ->> 01
+note 01 {
+  Submit
+}
+gwt 02
+  given
+    evt Alpha
+  when
+    cmd Beta
+  then
+    rmo Gamma
