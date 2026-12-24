@@ -1760,9 +1760,9 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
 precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. A comment that touches the
-direction of a header stays touching: 10.9.8 and 11.7.0 read the direction as
-the text of a period, so that a space before the `%%` would change the text they
-draw (see
+direction of a header stays touching, also with directives between the two:
+10.9.8 and 11.7.0 read the direction as the text of a period, so that a space
+before the `%%` would change the text they draw (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After a period, whitespace written before the `#` is part of the period, and
 stays as it is (see [Periods and events](#periods-and-events)).
@@ -1771,7 +1771,9 @@ stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section] [fixture:
-comments/after-direction-kept]
+comments/after-direction-kept] [fixture:
+comments/after-direction-and-directive-kept] [fixture:
+comments/after-direction-and-open-directive-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 

@@ -769,9 +769,12 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
 
 /**
  * Whether only whitespace lies between a directive that is not closed and
- * the `;` at `offset` on their line.
+ * the character at `offset` on their line.
  */
-function isAfterUnclosedDirective(source: Source, offset: number): boolean {
+export function isAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
   let position = offset
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
