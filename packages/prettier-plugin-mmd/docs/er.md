@@ -289,6 +289,7 @@ before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
 that holds a `;`, where its `}` goes to a line of its own.
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
+attribute-blocks/directive-after-opening-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
 attribute-blocks/subgraph-header-line-spaces-after-brace] [fixture:
 attribute-blocks/accessibility-line-spaces-after-brace] [fixture:

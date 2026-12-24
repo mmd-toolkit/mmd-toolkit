@@ -271,6 +271,7 @@ mermaid.js が拒否します。
 `;` を含む行では `}` が単独の行に移ります。
 
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace]
+[fixture: attribute-blocks/directive-after-opening-brace]
 [fixture: attribute-blocks/block-on-one-line-space-before-the-closing-brace]
 [fixture: attribute-blocks/subgraph-header-line-spaces-after-brace]
 [fixture: attribute-blocks/accessibility-line-spaces-after-brace]

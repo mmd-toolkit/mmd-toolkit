@@ -323,12 +323,15 @@ function printAttributeBlock(
   )
   // An attribute on the line of its `{` stands after one space, as Prettier
   // prints the inside of braces on one line, also where the source has none,
-  // unless a joining region keeps that line (docs/er.md, Attribute blocks).
-  const after = source.text[opening.range[1]]
+  // directly or after directives, unless a joining region keeps that line
+  // (docs/er.md, Attribute blocks). Whitespace after the directives gives the
+  // space by itself.
+  let content = opening.range[1]
+  while (skipRemoved(source, content) > content)
+    content = skipRemoved(source, content)
   const touchesBrace =
     block.continuesOpeningLine &&
-    !isWhitespace(after) &&
-    after !== "%" &&
+    !isWhitespace(source.text[content]) &&
     !opensJoinedLine(source, statement, opening)
   return printClosedBlock(
     openingLine(touchesBrace ? [opened, " "] : opened, block, false),
