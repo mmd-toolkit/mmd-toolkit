@@ -1450,11 +1450,6 @@
   `systemBoundary S (t)` as `systemBoundary S(t)`, as a node writes `A[t]`.
   mermaid.js reads the same diagram either way.
 
-  > **NOTE:**\
-  > Overturned in the next release: the title of an `agentflow` `flow` or
-  > `connector` touches a name that holds an empty string or `click` too, as in
-  > `connector I "" J["T"]`.
-
 - [#59](https://github.com/mmd-toolkit/mmd-toolkit/pull/59) [`4a6be00`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4a6be00cd4dc012d5a75e17540419e6d81eaf4de) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Attach a sequence participant's `@{ ... }` data block to its id.
   `participant A @{ "type": "queue" }` now prints as
   `participant A@{ "type": "queue" }`, the form in the Mermaid documentation.
