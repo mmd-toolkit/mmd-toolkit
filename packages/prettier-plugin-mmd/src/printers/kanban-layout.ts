@@ -33,6 +33,7 @@ import {
   isWhitespace,
   textRead,
 } from "./source.ts"
+import { printedStretch } from "./spelling.ts"
 
 /** The leaves printed as written (docs/kanban.md, Labels and Data blocks). */
 export const kanbanValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -242,7 +243,13 @@ function layoutKanbanText(
     }
   }
   const written = source.text.slice(...cssClass.range)
-  const text = joinDecorationWords(written)
+  // A class of whitespace only draws as one space does (docs/kanban.md, Icons
+  // and classes); a line separator stays.
+  const blank =
+    written.trim() === "" &&
+    !written.includes("\u2028") &&
+    !written.includes("\u2029")
+  const text = blank ? " " : joinDecorationWords(written)
   if (text === written) {
     return keptWithDirectiveEnd(source, start, line.range[1])
   }
@@ -345,7 +352,12 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   if (line.leading !== null || !isPlainLine(source, ...line.range))
     return undefined
   if (node.type === "KanbanIconStatement")
-    return printDecoration(source, node.range, node.icon.range)
+    return printedStretch(
+      source,
+      node.range[0],
+      node.range[1],
+      printDecoration(source, node.range, node.icon.range),
+    )
   if (node.type === "KanbanClassStatement" || node.data.length > 0)
     return undefined
   const { id, shape } = node

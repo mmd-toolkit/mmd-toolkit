@@ -79,8 +79,8 @@ export function printIshikawa(
   )
   const lines = ishikawaLines(source, diagram, keyword.range[1])
   const semicolonLines = findLinesWithIgnoredSemicolonNextToSemicolon(source)
-  // Where the written indentation does not show the tree by nesting alone,
-  // the nodes keep it (see `indentationShowsTree`).
+  // Where a version that counts reads another tree from the written
+  // indentation, the nodes keep it (see `indentationShowsTree`).
   const keepsWrittenIndentation = !indentationShowsTree(lines)
   const placements = new Map(
     lines.map((line) => {

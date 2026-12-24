@@ -26,6 +26,7 @@ import {
   lineEndOf,
   lineStartOf,
   completeKeptLines,
+  findLinesWithEndDecidedBySemicolon,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -158,6 +159,11 @@ export interface BlockRules<Statement extends Positioned> {
   readonly joiningRegionPrintedByLayout?: (region: JoiningRegion) => boolean
   /** The lines whose statements stay together (see `KeptLines`). */
   readonly kept: KeptLines
+  /**
+   * Whether the printed text of a statement ends in a space where the written
+   * one ends in other whitespace, so that the space is kept.
+   */
+  readonly endsWithPrintedSpace?: (statement: Statement) => boolean
   /** Overrides ordinary blank placement before a statement, when supplied. */
   readonly blankBeforeStatement?: (statement: Statement, gap: Gap) => boolean
   /**
@@ -1344,6 +1350,32 @@ export function printBlock<Statement extends Positioned>(
     )
   }
 
+  /** Whether a statement is a `style`, `classDef`, or `linkStyle` statement. */
+  function isStyleOrClassDef(statement: Statement): boolean {
+    const { type = "" } =
+      rules.onlyStatementOf?.(statement)?.statement ?? statement
+    return type.endsWith("StyleStatement") || type.endsWith("ClassDefStatement")
+  }
+
+  /**
+   * `written` without the spaces, tabs, and form feeds after its last `;`,
+   * where the line rule of mermaid.js ignores that `;`, unless the `;` at
+   * that place decides where the line that ends at `end` ends, as after a
+   * directive that is not closed (docs/compatibility.md, Whitespace at the
+   * end of a style).
+   */
+  function trimAfterSemicolon(written: string, end: number): string {
+    let length = written.length
+    while (length > 0 && " \t\f".includes(written[length - 1])) length--
+    let sourceEnd = end
+    while (" \t\f".includes(source.text[sourceEnd - 1])) sourceEnd--
+    return written[length - 1] !== ";" ||
+      !source.ignoredSemicolons.has(sourceEnd - 1) ||
+      findLinesWithEndDecidedBySemicolon(source).has(lineStartOf(source, end))
+      ? written
+      : written.slice(0, length)
+  }
+
   /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
@@ -1396,6 +1428,12 @@ export function printBlock<Statement extends Positioned>(
           stretch.end,
           rules.relocatedWhitespace ?? [],
         )
+      // A class diagram keeps the whitespace in the value of its style.
+      if (
+        !source.root.diagramType.startsWith("class") &&
+        covered.some(isStyleOrClassDef)
+      )
+        written = trimAfterSemicolon(written, stretch.end)
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -1649,9 +1687,9 @@ export function printBlock<Statement extends Positioned>(
         blankBefore:
           rules.blankBeforeStatement?.(statement, gap) ??
           (hasBodyLines() && gap.blankAfter),
-        endsWithWhitespace: endsWithSpaceOrTab(
-          source.text.slice(printedStartOf(statement), end),
-        ),
+        endsWithWhitespace:
+          rules.endsWithPrintedSpace?.(statement) === true ||
+          endsWithSpaceOrTab(source.text.slice(printedStartOf(statement), end)),
       })
       next++
       offset = end

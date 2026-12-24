@@ -26,19 +26,20 @@
 mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み、
 文書の例はコロンのない見出しを 3 回使い、ある形は使わないためです。
 （[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)を参照）。
-コロンと語の間に隠れた形か大域的なディレクティブがあるときと、`;`、
-隠れた YAML ブロックの `---`、閉じていないディレクティブがコロンに接するときは、
-コロンを残します。
-`radar-beta%%{wrap}%%:axis North` は、文を次の行に移し、
-コロンを残して印字します。
+コロンと語の間に閉じたディレクティブ（隠れた形を含む）があっても、
+コロンを除きます。
+`radar-beta%%{wrap}%%:axis North` は、`radar-beta%%{wrap}%%` と、
+次の行の文として印字します。
+`;`、隠れた YAML ブロックの `---`、
+閉じていないディレクティブがコロンに接するときは、コロンを残します。
 閉じたディレクティブの前、コロンの前、またはその両側にある空白とタブは、
 印字から除きます。
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
-`radar-beta %%{x}%% :` は `radar-beta%%{x}%%:` と印字し、
+`radar-beta %%{x}%% :` は `radar-beta%%{x}%%` と印字し、
 空白の代わりにタブがあっても同じです。
-`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%:` と印字します。
+`radar-beta %%{x}%% %%{y}%% :` は `radar-beta%%{x}%%%%{y}%%` と印字します。
 2 つのディレクティブの間の空白かタブも同じです。
-`radar-beta%%{x}%% %%{y}%%:` は `radar-beta%%{x}%%%%{y}%%:` と印字します。
+`radar-beta%%{x}%% %%{y}%%:` は `radar-beta%%{x}%%%%{y}%%` と印字します。
 コロンがなければ空白は残ります。
 `radar-beta %%{x}%%` と `radar-beta%%{x}%% %%{y}%%` は変えません。
 隙間は、[ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じく印字します。
@@ -123,7 +124,8 @@ Prettier は、入れ子の JavaScript のブロックを、
 `--tab-width 0` では字下げなしで、
 `--use-tabs` では `--tab-width 0` でも 1 段につき 1 タブで印字します。
 項目の継続行は 2 段です。
-値の継続列、隠れた形の内側と閉じ記号、保持する前置部分は各規則に従います。
+値の継続列、隠れた形の内側と閉じ記号、
+保持する前置部分の隠れた形は各規則に従います。
 項目の継続行は、波括弧のリストを開く行より 1 段深く置きます。
 ヘッダーからは 2 段深い位置です。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この段を与えます。
@@ -221,10 +223,11 @@ axis・curve・options の群には可視改行を追加しません。
 その文法では拒否されるためです。
 全体のディレクティブのある隙間は、
 [Global directives](#global-directives)のとおりに印字します。
-隠れた形のある隙間は、
-書かれた接触を保ちます（[Hidden forms](#hidden-forms)を参照）。
-`axis North %%{!x}%%  , South` の `%%{!x}%%` とカンマの間の空白 2
-個を削除すると、対象にする版はどれも `South` 軸のない図を描くためです。
+隠れた形のある隙間は、書かれた接触を保ち、
+形の後に続く空白とタブは空白 1
+つにします（[Hidden forms](#hidden-forms)を参照）。
+`axis North %%{!x}%% , South` の `%%{!x}%%` とカンマの間の空白を削除すると、
+対象にする版はどれも `South` 軸のない図を描くためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -678,12 +681,15 @@ U+205F、U+3000、U+FEFF のどれかです。
   その後ろからディレクティブかコメントまでの、空白とタブの連なりを、
   それぞれ空白 1 つで印字します。
 - ディレクティブの前に U+2028 か U+2029 があり、ディレクティブが互いに接して、
-  最後のディレクティブに行末が接するときは、空白 1 つで印字します。
+  コメントが続かないときは、その文字を隣の空白とタブと合わせて空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
+  mermaid.js はディレクティブを除いてテキストを切り詰めるため、
+  空白 1 つにすると、見えない行や段落の境界を残さずにテキストと隔てられます。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブにコメントが続かず、
-  最後のディレクティブの後に空白かタブが続くとき、
-  または最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  行を書かれたままにします。
+  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
+  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブの後にコメントが続くときは、
   コメント領域が次の行を結びます。
@@ -969,7 +975,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of a radar chart]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: released output that the document does not state: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
@@ -1906,6 +1912,15 @@ U+205F、U+3000、U+FEFF のどれかです。
   それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
   行末の空白とタブの有無にかかわらず、
   最後のディレクティブの後の空白とタブを除いて印字します。
+  題と同じく、最初のディレクティブより前のテキストの `;` は何も変えません。
+  `accTitle: T;  %%{x}%%  %%{y}%%` は `accTitle: T; %%{x}%% %%{y}%%`
+  と印字します。
+  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+  各コメントの前に空白 1 つを置き、行末の空白を残さずに印字します。
+
+  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+
 - ディレクティブの前に幅のある空白があり、ディレクティブが互いに接して、
   最後のディレクティブに行末かコメントが接するときは、その文字を、
   同じ連なりの残りとともに空白 1 つで印字します。
@@ -1917,9 +1932,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   それぞれ空白 1 つで印字します。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブにコメントが続かず、
-  最後のディレクティブの後に空白かタブが続くとき、
-  または最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  行を書かれたままにします。
+  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
+  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
 - 幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。
 - 最後のディレクティブの後に幅のある空白があるときは、
@@ -3152,8 +3167,11 @@ radar-beta%%{}%% axis A%%{}%%
 
 ### Retained prefix
 
-`textBeforeHeader` があれば、見出しキーワードまでの前置部分全体を保ちます。
-先頭 LF、コメントの列、渡された単独行の注釈類、再走査の形、
+`textBeforeHeader` があれば、見出しキーワードまでの前置部分を保ちます。
+そのまわりの行の整え方は、
+[隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+にあります。
+`---` の行の前の先頭 LF、渡された単独行の注釈類、再走査の形、
 実際の・隠れた YAML の順を含みます。
 `title: Ignored title` の隠れた YAML の前の先頭 LF を削除すると、
 対象にする版はどれも、
@@ -3289,7 +3307,7 @@ radar-beta
 Prettier がコードに対してそうするのと同じです。
 空白だけの行は空行にしますが、Prettier が行末に空白を残さないためです。
 隠れた形に必要な LF には先に共有の境界規則を適用します。
-値、説明、ディレクティブ・隠れた形の内部、共通領域の接合、前置部分は保ちます。
+値、説明、ディレクティブ・隠れた形の内部、共通領域の接合は保ちます。
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -3320,8 +3338,8 @@ radar-beta
 値の外側の無害な ASCII 空白を除きます。
 Prettier が JavaScript、CSS、YAML で行末に空白を残さないためです。
 共通の行値は、共有の規則に従って両端の空白を除きます。
-値の物理継続行、ディレクティブ・隠れた形の内部、保護区間、
-保持する前置部分は残し、コメントは [Comments](#comments) に従います。
+値の物理継続行、ディレクティブ・隠れた形の内部、保護区間は残し、
+コメントは [Comments](#comments) に従います。
 隠れた形の閉じ記号後の空白は、文が必要とする所で残します。
 テキストの終わりでは除きます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
@@ -3364,7 +3382,7 @@ Prettier は不正な YAML を読めません。
 HTML の危険は、
 [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
 にもあります。
-隠れた YAML と保持する前置部分は不透明なままです。
+隠れた YAML は不透明なままです。
 有効な設定と無視される文字を分けるためです。
 描画設定を option の文へ移しません。
 代わりに使うフロントマターの値を復活させる、本文の空の title も削除しません。
