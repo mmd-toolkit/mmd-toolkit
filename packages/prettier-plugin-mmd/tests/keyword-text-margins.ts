@@ -9,10 +9,12 @@ import { withoutBlanks } from "./db-values.ts"
  * spaces and tabs at the end, together with
  * the spaces that the formatter adds at the start of a text that has none, each
  * after a directive; or the spaces that the formatter adds after the
- * directives that start a description written after a space or a tab.
+ * directives that start a description written after a space or a tab; or, for
+ * a description of an eventmodeling diagram, those directive spaces, or the
+ * spaces and tabs at the end with each other run of them as one space.
  */
 type Ends =
-  "both" | "end" | "space" | "end-and-start-space" | "added-after-directive"
+  "both" | "end" | "space" | "end-and-start-space" | "eventmodeling-description"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type:
@@ -30,8 +32,9 @@ type Ends =
  * one: two sections that differ by their whitespace are two sections; and the
  * description of an `accDescr:` line of an eventmodeling diagram, which
  * mermaid.js reads with the keyword and to which the formatter adds spaces
- * after the directives that start the text (docs/compatibility.md, Texts after
- * a keyword that are drawn the same).
+ * after the directives that start the text, or leaves out the spaces and tabs
+ * at its end and prints each other run as one space (docs/eventmodeling.md,
+ * Title).
  */
 const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
   [
@@ -71,7 +74,7 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     ["stateDiagram", new Map<string, Ends>([["description", "end"]])],
     [
       "eventmodeling",
-      new Map<string, Ends>([["accDescr", "added-after-directive"]]),
+      new Map<string, Ends>([["accDescr", "eventmodeling-description"]]),
     ],
   ],
 )
@@ -115,6 +118,23 @@ function addsSpacesBeforeText(written: string, printed: string): boolean {
   )
 }
 
+/**
+ * The text with each run of spaces and tabs as one space, and without the run
+ * at its end.
+ */
+function withRunsAsOneSpace(text: string): string {
+  const trimmed = withoutTrailingBlanks(text)
+  let result = ""
+  let start = 0
+  while (start < trimmed.length) {
+    let end = start
+    while (trimmed[end] === " " || trimmed[end] === "\t") end++
+    result += end > start ? " " : trimmed[start]
+    start = Math.max(end, start + 1)
+  }
+  return result
+}
+
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
   if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
@@ -129,8 +149,11 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
         withoutLeadingSpaces(printedTrimmed) === trimmed)
     )
   }
-  if (ends === "added-after-directive")
-    return addsSpacesBeforeText(written, printed)
+  if (ends === "eventmodeling-description")
+    return (
+      withRunsAsOneSpace(written) === withRunsAsOneSpace(printed) ||
+      addsSpacesBeforeText(written, printed)
+    )
   return (
     printed === written ||
     (written === withoutTrailingBlanks(written) && printed === `${written} `)

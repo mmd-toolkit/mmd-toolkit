@@ -7270,6 +7270,13 @@ eventmodeling and was the same (see
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
+Where the line holds no directive, that description loses the spaces and tabs at
+its end, and each other run of them in it becomes one space, a difference of the
+Db that no reader gets for the same reason (see
+[Title](./eventmodeling.md#title)).
+
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
 `2004: a: b` is printed `2004 : a : b`, except after the word `title` or
@@ -9272,25 +9279,25 @@ Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
 of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type, except the `title`, the `accDescr:`, and the `accDescr { }` block
-of an eventmodeling diagram (see [Title](./eventmodeling.md#title)), and the
-texts that these diagram types draw without the runs: the labels of the groups
-and services and the icon texts of an architecture diagram, the labels of a
-quadrant chart and a radar chart, the shape labels, other than those of block
-arrows, of a block diagram whose settings do not set `flowchart.htmlLabels` to
-false, as defined below, the titles of the flows of an agentflow diagram with
-the exceptions below, the types of the attributes of an ER diagram, the texts of
-a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
-`as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
-defined below), the labels, technologies, types, and descriptions among the
-arguments of a C4 diagram, the items of a Cynefin diagram, the literals of an
-ishikawa diagram, the labels of the fields of a packet diagram that are written
-with a single position or with a range whose two ends are the same and that has
-only whitespace and the `-` between them (`0-0`, which is printed as the
-position alone), the labels of the `set` and `union` statements of a Venn
-diagram, the links of a Wardley map, the names of a treemap, and the strings and
-special sequences of a railroad diagram. A string of spaces and tabs only is
-printed as one space: `["   "]` is printed `[" "]`.
+diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
+[Title](./eventmodeling.md#title)), and the texts that these diagram types draw
+without the runs: the labels of the groups and services and the icon texts of an
+architecture diagram, the labels of a quadrant chart and a radar chart, the
+shape labels, other than those of block arrows, of a block diagram whose
+settings do not set `flowchart.htmlLabels` to false, as defined below, the
+titles of the flows of an agentflow diagram with the exceptions below, the types
+of the attributes of an ER diagram, the texts of a sequence diagram (the
+messages, notes, blocks, boxes, and descriptions after `as`; a run of tabs alone
+in one that mermaid.js wraps stays as written, as defined below), the labels,
+technologies, types, and descriptions among the arguments of a C4 diagram, the
+items of a Cynefin diagram, the literals of an ishikawa diagram, the labels of
+the fields of a packet diagram that are written with a single position or with a
+range whose two ends are the same and that has only whitespace and the `-`
+between them (`0-0`, which is printed as the position alone), the labels of the
+`set` and `union` statements of a Venn diagram, the links of a Wardley map, the
+names of a treemap, and the strings and special sequences of a railroad diagram.
+A string of spaces and tabs only is printed as one space: `["   "]` is printed
+`[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the

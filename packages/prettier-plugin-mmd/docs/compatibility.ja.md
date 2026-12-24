@@ -7406,6 +7406,14 @@ eventmodeling の数える版すべてで描いて同じでした（詳しくは
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
+行にディレクティブがないときは、その説明は行末の空白とタブを失い、
+中のほかの連なりは空白 1 つになります。
+同じ理由で、
+読み手に届かない Db の違いです（詳しくは [Title](./eventmodeling.ja.md#title)
+を参照）。
+
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
 `2004: a: b` は `2004 : a : b` と印字します。
@@ -9369,9 +9377,9 @@ HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 対象は、すべての図種の `title` と `accDescr` です。
-ただし、eventmodeling 図の `title`、`accDescr:`、
-`accDescr { }` ブロックは除きます（[Title](./eventmodeling.ja.md#title)
-を参照）。
+ただし、
+eventmodeling 図の `accDescr { }`
+ブロックは除きます（[Title](./eventmodeling.ja.md#title) を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、下で定義するとおり、
