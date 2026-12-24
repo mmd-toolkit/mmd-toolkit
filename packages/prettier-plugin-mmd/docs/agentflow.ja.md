@@ -315,6 +315,13 @@ mermaid.js がそこの空白を trim するからです。
 `connector I "" J @{ a: 1 }` は `connector I "" J@{ a: 1 }` になります。
 ディレクティブやコメントを持つ名前は、[ディレクティブ](#directives)のとおり、
 その空白を残します。
+ほかの名前では、その空白のうち、mermaid.js が名前を読むのに要るものを残します。
+click の id を終わらせる文字と、
+名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
+そのため `connector click F  [T]` は `connector click F ["T"]` に、
+`connector ""  [T]` は `connector "" ["T"]` になります。
+題もデータブロックもない名前を終わらせるディレクティブの前でも同じで、
+ディレクティブの前に印字する空白が、そのうちの最後の 1 文字になります。
 名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
 12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
@@ -324,6 +331,9 @@ mermaid.js がそこの空白を trim するからです。
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches]
 [fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-click-id-spaces]
+[fixture: names-and-headings/name-heading-multi-part-required-space]
+[fixture: names-and-headings/name-heading-multi-part-directive-end]
 
 名前を終わらせるディレクティブや、
 名前とタイトルやデータブロックの間のディレクティブは、

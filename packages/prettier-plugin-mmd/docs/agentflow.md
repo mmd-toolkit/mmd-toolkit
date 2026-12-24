@@ -290,15 +290,24 @@ touch it, as they touch a name of one part, since mermaid.js trims the
 whitespace there: `flow F "" G [T]` is printed `flow F "" G["T"]`,
 `flow F "" [T]` is printed `flow F ""["T"]`, and `connector I "" J @{ a: 1 }` is
 printed `connector I "" J@{ a: 1 }`. A name that holds a directive or a comment
-keeps that whitespace, as under [Directives](#directives). Between the texts of
-a name, an empty string stays as written: without the string, or, in a flow
+keeps that whitespace, as under [Directives](#directives). In the other names,
+what mermaid.js needs to read the name stays of it: the character that ends a
+click id, and one character where the name has no other text, since a name needs
+one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
+`connector ""  [T]` is printed `connector "" ["T"]`. The same stays before a
+directive that ends a name with no title or data block, where the space printed
+before the directive is the last of these characters. Between the texts of a
+name, an empty string stays as written: without the string, or, in a flow
 heading, with another run of spaces before or after it, 12.0.0 and 12.3.0 draw
 another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
 names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
-[fixture: names-and-headings/name-heading-title-multi-part-name-kept]
+[fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
+names-and-headings/name-heading-click-id-spaces] [fixture:
+names-and-headings/name-heading-multi-part-required-space] [fixture:
+names-and-headings/name-heading-multi-part-directive-end]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was

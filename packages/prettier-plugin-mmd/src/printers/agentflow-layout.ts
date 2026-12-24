@@ -219,24 +219,32 @@ export function layoutContainerHeader(
       )
     }
   } else if (name.parts.length > 1) {
-    const suffixStart =
-      node.title === null && node.data.length === 0
-        ? undefined
-        : findSuffixStart(source, node, name)
-    nameEnd = suffixStart ?? findNamePrintedEnd(source, name)
-    // A click-context exit is outside the last Name fragment. Preserve its
-    // exact character before a title/data suffix, including a physical LF;
-    // it is no ordinary title gap. The whitespace before the suffix of
-    // another name is trimmed by mermaid.js, so the `[` or `@{` touches the
-    // name, unless it holds a directive or a comment (diagrams/agentflow.md,
-    // Names, strings, and click text; docs/agentflow.md, Names and headings).
-    if (
-      suffixStart !== undefined &&
-      !endsWithClickFragment(source, name) &&
-      findTriviaBetween(source, name.range[0], name.range[1]).length === 0
-    ) {
-      nameEnd = findNameTextEnd(source, nameStart, suffixStart)
-      touchUnlessTrivia(source, nameEnd, suffixStart, rules)
+    if (node.title === null && node.data.length === 0) {
+      // The directives that end a name of several parts stand as they do
+      // after a name of one part (docs/agentflow.md, Names and headings).
+      const headingEnd = findHeadingNameEnd(source, name)
+      endingDirectives = findEndingDirectives(source, nameStart, headingEnd)
+      nameEnd = findTextEndBefore(
+        source,
+        nameStart,
+        headingEnd,
+        endingDirectives,
+      )
+    } else {
+      const suffixStart = findSuffixStart(source, node, name)
+      nameEnd = suffixStart
+      // mermaid.js trims the whitespace before the suffix, so the `[` or `@{`
+      // touches what the name needs (see `findRequiredNameEnd`), unless the
+      // name holds a directive or a comment. The character that leaves a click
+      // context stays as written, also a physical LF (diagrams/agentflow.md,
+      // Names, strings, and click text; docs/agentflow.md, Names and
+      // headings).
+      if (
+        findTriviaBetween(source, name.range[0], name.range[1]).length === 0
+      ) {
+        nameEnd = findRequiredNameEnd(source, name, suffixStart)
+        touchUnlessTrivia(source, nameEnd, suffixStart, rules)
+      }
     }
   }
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
@@ -312,10 +320,34 @@ export function findHeadingNameEnd(
     findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
       textEnd
   if (!besideDirective) return end
+  // What the name needs stays with it, but for its last character, which the
+  // space that is printed before the directive stands for.
+  textEnd = Math.max(textEnd, findRequiredNameEnd(source, name, textEnd) - 1)
   return source.text[skipDirectivesAt(source, end)] === ";" &&
     endsEntityName(source, textEnd)
     ? end
     : textEnd
+}
+
+/**
+ * The shortest end of the name, in the text before `end`, with which it is
+ * still read: after its last character that is no whitespace, then the
+ * whitespace character that leaves a click context that is pending there, and
+ * one more where no text fragment stands before, since a name needs one
+ * (diagrams/agentflow.md, Names, strings, and click text).
+ */
+function findRequiredNameEnd(
+  source: Source,
+  name: AgentflowName,
+  end: number,
+): number {
+  let position = findNameTextEnd(source, name.range[0], end)
+  const parts = name.parts.filter((part) => part.range[0] < position)
+  const leavesClick = endsWithClickFragment(source, parts)
+  const needsText = !parts.some((part) => part.type === "AgentflowLabel")
+  if (leavesClick) position = skipRemoved(source, position) + 1
+  if (needsText) position = skipRemoved(source, position) + 1
+  return position
 }
 
 /**
@@ -565,7 +597,7 @@ function findEndingDirectives(
  * strings, and click text; docs/agentflow.md, Names and headings).
  */
 function findNamePrintedEnd(source: Source, name: AgentflowName): number {
-  if (!endsWithClickFragment(source, name)) {
+  if (!endsWithClickFragment(source, name.parts)) {
     const beforeComment = findCommentAfterDroppedSemicolon(source, name)
     if (beforeComment !== undefined) return beforeComment
     const last = name.parts.at(-1)
@@ -747,11 +779,14 @@ function endsTheInput(source: Source, offset: number): boolean {
  * its id. Read the kinds the AST already recognizes
  * (diagrams/agentflow.md, Names, strings, and click text).
  */
-function endsWithClickFragment(source: Source, name: AgentflowName): boolean {
+function endsWithClickFragment(
+  source: Source,
+  parts: AgentflowName["parts"],
+): boolean {
   let click = false
   let lastWasClick = false
   let previous: AgentflowName["parts"][number] | undefined
-  for (const part of name.parts) {
+  for (const part of parts) {
     if (part.type === "AgentflowLabel") {
       lastWasClick =
         click &&
