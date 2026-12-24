@@ -3,8 +3,10 @@ import { util } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
+import { placeInPrinted } from "./directive-interior.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -213,22 +215,26 @@ function startsItsPrintedLine(
 }
 
 /**
- * The width that puts a colon where it stands: that of the name from `from` to
- * `nameEnd`, or, where a directive in the name holds a line break, that of the
- * line of the colon up to `nameEnd`, which is printed as written, less the
- * indentation of the first line of the task.
+ * The name from `from` to `nameEnd` as printed after `indentWidth` columns, the
+ * indentation of the first line of the task, one item per line. A line break in
+ * a name is in a directive, whose lines move or stay (docs/flowchart.md,
+ * Directives).
  */
-function findNameWidth(
+function printedName(
   source: Source,
   from: number,
   nameEnd: number,
   indentWidth: number,
-): number {
-  const name = source.text.slice(from, nameEnd)
-  const lastBreak = name.lastIndexOf("\n")
-  return lastBreak === -1
-    ? util.getStringWidth(name)
-    : util.getStringWidth(name.slice(lastBreak + 1)) - indentWidth
+  tabWidth: number,
+): string[] {
+  return placeInPrinted(
+    " ".repeat(indentWidth) + source.text.slice(from, nameEnd),
+    source,
+    from,
+    nameEnd,
+    " ".repeat(significantIndentationWidth(tabWidth)),
+    from,
+  ).split("\n")
 }
 
 /**
@@ -243,6 +249,7 @@ export function readColonRow<Statement extends Task>(
   kept: KeptLines,
   stays: KeptLines,
   indentWidth: number,
+  options: ParserOptions<MermaidAst>,
   isNoName: (from: number, nameEnd: number) => boolean,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
@@ -272,7 +279,9 @@ export function readColonRow<Statement extends Task>(
     return null
   if (isNoName(from, nameEnd)) return null
   const padding = source.text.slice(nameEnd, colon)
-  const nameWidth = findNameWidth(source, from, nameEnd, indentWidth)
+  const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
+  // The colon stands after the last line of the name.
+  const nameWidth = util.getStringWidth(name[name.length - 1]) - indentWidth
   // The statements after the task on its line are printed on lines of their
   // own, unless the line is one whose statements stay together.
   let dataEnd = lineEndOf(source, colon)
@@ -289,7 +298,7 @@ export function readColonRow<Statement extends Task>(
     nameWidth,
     column: nameWidth + padding.length,
     padded: padding !== "" && padding !== " ",
-    holdsTab: source.text.slice(from, nameEnd).includes("\t"),
+    holdsTab: name.some((line) => line.includes("\t")),
     widthFromColon: util.getStringWidth(source.text.slice(colon, dataEnd)),
     staysAsWritten: stays.verbatim.has(lineStartOf(source, task.range[0])),
   }
