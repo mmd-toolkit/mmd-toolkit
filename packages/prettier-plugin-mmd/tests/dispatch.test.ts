@@ -46,8 +46,8 @@ describe("dispatch to diagram printers", () => {
       "@mmd-toolkit/parser",
     )
     parse.mockImplementation(actual.parse)
-    expect(await formatMermaid("eventmodeling tf 007evt Dispatch")).toBe(
-      "eventmodeling\ntf 007 evt Dispatch\n",
+    expect(await formatMermaid("eventmodeling tf 07evt Dispatch")).toBe(
+      "eventmodeling\ntf 07 evt Dispatch\n",
     )
   })
   it("registers both cynefin header forms", async () => {
