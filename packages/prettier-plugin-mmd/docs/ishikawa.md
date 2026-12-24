@@ -268,9 +268,8 @@ ishikawa/blank-lines/blank-around-trivia]
 A separating blank after a diagram comment remains one, including after an
 attached header comment, touching or spaced, also when a directive before the
 comment contains a line feed that mermaid.js removes (see
-[Comments](#comments)); the complete terminal gap after a final line of `%%`
-alone stays written, while after a final comment with text the empty lines are
-dropped (see [Final newline](#final-newline)).
+[Comments](#comments)); the empty lines after a final comment, a line of `%%`
+alone included, are dropped (see [Final newline](#final-newline)).
 
 [fixture: ishikawa/blank-lines/blank-comment-accepted] [fixture:
 ishikawa/blank-lines/blank-header-comment-accepted] [fixture:
@@ -1380,10 +1379,13 @@ ishikawa/header-only-blank] [corpus fixture: ishikawa/header-only-lf] [fixture:
 ishikawa/final-newline/accepted-spaces-header] [fixture:
 ishikawa/final-newline/multiple-final-lf]
 
-Rejected bare headers gain no rescuing newline. A final line of `%%` alone keeps
-the gap after it as written, and one line break ends the text, which the printer
-adds where the gap does not end with one. After a final comment with text,
-spaces and tabs at the end of its line are dropped under
+Rejected bare headers gain no rescuing newline. The empty lines after a final
+line of `%%` alone are dropped, as Prettier drops blank lines at the end of a
+text, and so are the lines there that hold only whitespace, U+2028 and U+2029
+included, after a `%%` alone and after a comment with text: `ishikawa`, ` R`, a
+line of `%%`, and a line of one U+3000 print `ishikawa`, `  R`, and `  %%`, each
+followed by a line break, and mermaid.js draws both texts alike. After a final
+comment with text, spaces and tabs at the end of its line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); every other
 whitespace character of the specification (a no-break space, U+3000, U+2028, and
 U+2029 among them), U+0085, U+180E, and U+200B stay on a comment line, and on
@@ -1428,18 +1430,21 @@ followed by U+2000] [test: an open directive followed by U+200A] [test: an open
 directive followed by U+202F] [test: an open directive followed by U+205F]
 [test: a final line of %% alone, two empty lines, and a space in an ishikawa
 diagram] [test: a final line of %% alone and U+2028 in an ishikawa diagram]
-[test: a final comment with text and a tab on a line of its own in an ishikawa
-diagram] [test: a final comment with text and empty lines in an ishikawa
-diagram] [test: a final comment with text and a no-break space on a line of its
-own in an ishikawa diagram] [test: a final comment with text and U+3000 on a
+[test: a final line of %% alone and a line of a no-break space in an ishikawa
+diagram] [test: a final line of %% alone and a line of U+3000 in an ishikawa
+diagram] [test: a final line of %% alone and a line of U+2028 in an ishikawa
+diagram] [test: a final comment with text and a tab on a line of its own in an
+ishikawa diagram] [test: a final comment with text and empty lines in an
+ishikawa diagram] [test: a final comment with text and a no-break space on a
 line of its own in an ishikawa diagram] [test: a final comment with text and
-U+2028 on a line of its own in an ishikawa diagram] [test: a final comment with
-text and U+2029 on a line of its own in an ishikawa diagram] [test: a final
-comment with text and two spaces after a node in an ishikawa diagram] [test: a
-final comment with text and each whitespace character on a line of its own in an
-ishikawa diagram] [test: a final comment with text and each whitespace character
-after a node in an ishikawa diagram] [test: a final comment with text and a
-no-break space after a node in an ishikawa diagram]
+U+3000 on a line of its own in an ishikawa diagram] [test: a final comment with
+text and U+2028 on a line of its own in an ishikawa diagram] [test: a final
+comment with text and U+2029 on a line of its own in an ishikawa diagram] [test:
+a final comment with text and two spaces after a node in an ishikawa diagram]
+[test: a final comment with text and each whitespace character on a line of its
+own in an ishikawa diagram] [test: a final comment with text and each whitespace
+character after a node in an ishikawa diagram] [test: a final comment with text
+and a no-break space after a node in an ishikawa diagram]
 
 Input (escaped):
 

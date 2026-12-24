@@ -11888,7 +11888,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: selected-terminal-separator",
       "kanban\n R[x]%% style:#fill;\u2029",
-      "kanban\n  R[x] %% style:#fill;\u2029\n",
+      "kanban\n  R[x] %% style:#fill;\n",
     ],
     [
       "kanban: comment-line-then-directive-item",
@@ -44197,7 +44197,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final line of %% alone, two empty lines, and a space in a kanban board",
       "kanban\n S\n%%\n\n ",
-      "kanban\n  S\n%%\n\n \n",
+      "kanban\n  S\n  %%\n",
     ],
     [
       "a final line of %% alone and U+2029 in a kanban board",
@@ -44230,9 +44230,24 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
       'C4Context\n  Person(a, "A")\n  %% c\n',
     ],
     [
+      "a final line of %% alone and a line of a no-break space in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u00a0",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+3000 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u3000",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
+      "a final line of %% alone and a line of U+2028 in an ishikawa diagram",
+      "ishikawa\nR\n  A\n%%\n\u2028",
+      "ishikawa\n  R\n    A\n    %%\n",
+    ],
+    [
       "a final line of %% alone, two empty lines, and a space in an ishikawa diagram",
       "ishikawa\nR\n  A\n%%\n\n ",
-      "ishikawa\n  R\n    A\n    %%\n\n \n",
+      "ishikawa\n  R\n    A\n    %%\n",
     ],
     [
       "a final line of %% alone and U+2028 in an ishikawa diagram",
@@ -44267,7 +44282,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment after a statement and a last line of one space after a line break in a kanban board",
       "kanban\n  S[x] %% c\n \n",
-      "kanban\n  S[x] %% c\n \n",
+      "kanban\n  S[x] %% c\n",
     ],
     [
       "a final comment with text and empty lines in a kanban board",
@@ -44367,7 +44382,7 @@ const kanbanGapAfterCommentExamples: readonly (readonly [
   [
     "a comment after a shape and empty lines at the end of a kanban board",
     "kanban\n  S\n    A[x] %% c\n\n\n",
-    "kanban\n  S\n    A[x] %% c\n\n\n",
+    "kanban\n  S\n    A[x] %% c\n",
   ],
   [
     "a comment after a data block that holds an icon and empty lines in a kanban board",
@@ -45008,27 +45023,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a statement, an empty line, and a last line of one space in a kanban board",
     "kanban\n  S[x] %% c\n\n ",
-    "kanban\n  S[x] %% c\n\n \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, two empty lines, and a last line of two spaces in a kanban board",
     "kanban\n  S[x] %% c\n\n\n  ",
-    "kanban\n  S[x] %% c\n\n\n  \n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2028",
-    "kanban\n  S[x] %% c\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2029 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n\u2029",
-    "kanban\n  S[x] %% c\n\u2029\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement, an empty line, and a last line of a U+2028 in a kanban board",
     "kanban\n  S[x] %% c\n\n\u2028",
-    "kanban\n  S[x] %% c\n\n\u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a C4 diagram",
@@ -45073,7 +45088,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a card and a last line of a U+2028 without a line break in a kanban board",
     "kanban\n  S\n    A[y] %% c\n\u2028",
-    "kanban\n  S\n    A[y] %% c\n\u2028\n",
+    "kanban\n  S\n    A[y] %% c\n",
   ],
   [
     "a last line of one space without a line break after a line of %% alone in a kanban board",
@@ -45083,27 +45098,27 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of one space after a line break, after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \n",
-    "kanban\n  S\n%%\n \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029",
-    "kanban\n  S\n%%\n\u2029\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a space and a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n \u2028",
-    "kanban\n  S\n%%\n \u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a last line of a U+2029 and a space after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2029 ",
-    "kanban\n  S\n%%\n\u2029 \n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a kanban board",
     "kanban\n  S[x] %% c\n \u2028",
-    "kanban\n  S[x] %% c\n \u2028\n",
+    "kanban\n  S[x] %% c\n",
   ],
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a C4 diagram",
@@ -45113,7 +45128,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a last line of a U+2028 after a line of %% alone in a kanban board",
     "kanban\n  S\n%%\n\u2028",
-    "kanban\n  S\n%%\n\u2028\n",
+    "kanban\n  S\n  %%\n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of one space without a line break in a C4 diagram",
@@ -45138,22 +45153,22 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment on the header line and a last line of one space after a line break in a kanban board",
     "kanban %% c\n \n",
-    "kanban %% c\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line, an empty line, and a last line of one space in a kanban board",
     "kanban %% c\n\n ",
-    "kanban %% c\n\n \n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2028 without a line break in a kanban board",
     "kanban %% c\n\u2028",
-    "kanban %% c\n\u2028\n",
+    "kanban %% c\n",
   ],
   [
     "a final comment on the header line and a last line of a U+2029 without a line break in a kanban board",
     "kanban %% c\n\u2029",
-    "kanban %% c\n\u2029\n",
+    "kanban %% c\n",
   ],
 ]
 
@@ -45352,7 +45367,7 @@ const kanbanGapAfterDecorationExamples: readonly (readonly [
   [
     "a comment after the icon line of a card and empty lines at the end of a kanban board",
     "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
-    "kanban\n  S\n    A\n    ::icon(fa) %% c\n\n\n",
+    "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
   ],
   [
     "a comment after the class line of a card and empty lines in a kanban board",
@@ -45622,45 +45637,45 @@ describe("the whitespace between a directive and the comment on a line of a dire
 /**
  * The places that the clauses of the last line that holds a U+2028 or a U+2029
  * name (docs/kanban.md and docs/c4.md, Final newline): after the comment of
- * these the last line stays, with a line break added where none follows, and
- * after the others it is left out.
+ * the C4 places marked `kept` the last line stays, with a line break added where
+ * none follows, and in a kanban board and after the other places it is left out.
  */
 const lastLineWithASeparatorPlaces = [
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a statement in a kanban board",
     base: "kanban\n  S[x] %% c\n",
     printed: "kanban\n  S[x] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card in a kanban board",
     base: "kanban\n  S\n    A[y] %% c\n",
     printed: "kanban\n  S\n    A[y] %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card with a data block in a kanban board",
     base: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
     printed: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an icon line in a kanban board",
     base: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
     printed: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on the header line of a kanban board",
     base: "kanban %% c\n",
     printed: "kanban %% c\n",
-    kept: true,
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final line of %% alone in a kanban board",
     base: "kanban\n  S\n%%\n",
-    printed: "kanban\n  S\n%%\n",
-    kept: true,
+    printed: "kanban\n  S\n  %%\n",
+    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an element call in a C4 diagram",
