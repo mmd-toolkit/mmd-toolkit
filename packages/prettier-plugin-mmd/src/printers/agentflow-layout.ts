@@ -119,8 +119,8 @@ export function layoutContainerHeader(
   // that they stand as directives after a unit do (see below).
   let endingDirectives: readonly Atom[] = []
   // Where this is false, the heading is printed without the rules for the
-  // whitespace after its name (see `keepsNameOnOneLine`).
-  const onOneLine = keepsNameOnOneLine(source, name)
+  // whitespace after its name (see `keepsNameEndOnItsLine`).
+  const endsOnItsLine = keepsNameEndOnItsLine(source, name)
   // Only an ordinary single-fragment heading shares flowchart's heading
   // rules. Erased click/empty forms and their context-exit gaps are Name text
   // (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
@@ -152,14 +152,14 @@ export function layoutContainerHeader(
     // holds no directive and no comment.
     const hasSuffix =
       node.title !== null ||
-      (node.data.length > 0 && (onOneLine || holdsNoTrivia))
+      (node.data.length > 0 && (endsOnItsLine || holdsNoTrivia))
     if (hasSuffix) {
       if (holdsNoTrivia) {
         nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
-        endingDirectives = onOneLine
+        endingDirectives = endsOnItsLine
           ? findEndingDirectives(source, nameStart, nameEnd)
           : []
         nameEnd = findTextEndBefore(
@@ -206,8 +206,9 @@ export function layoutContainerHeader(
         nameEnd = before.end
         endingDirectives = before.endingDirectives
         const first = endingDirectives.at(0)
-        if (!onOneLine && first !== undefined) rules.set(first.start, "none")
-      } else if (onOneLine) {
+        if (!endsOnItsLine && first !== undefined)
+          rules.set(first.start, "none")
+      } else if (endsOnItsLine) {
         const split = splitHeadingName(source, name, nameStart)
         nameEnd = split.end
         endingDirectives = split.endingDirectives
@@ -225,7 +226,7 @@ export function layoutContainerHeader(
     const endsInTrivia =
       findTriviaBetween(source, name.range[0], nameEnd).at(-1)?.range[1] ===
       nameEnd
-    if (hasSuffix && (onOneLine || !endsInTrivia)) {
+    if (hasSuffix && (endsOnItsLine || !endsInTrivia)) {
       touchUnlessTrivia(
         source,
         nameEnd,
@@ -234,7 +235,7 @@ export function layoutContainerHeader(
       )
     }
   } else if (name.parts.length > 1) {
-    if (!onOneLine) {
+    if (!endsOnItsLine) {
       // A click-context exit is outside the last Name fragment. Its exact
       // character stays before a title or data block, also a physical LF
       // (diagrams/agentflow.md, Names, strings, and click text).
@@ -320,36 +321,23 @@ function touchUnlessTrivia(
 }
 
 /**
- * Whether the rules for the whitespace after a heading name apply: the name
- * does not continue on a next line, no directive up to the first `;` or line
- * break after its start is unclosed, and the whitespace that the name needs
- * (see `readNameNeeds`) stands before that `;` or line break. A line break
- * inside a directive ends no line (docs/agentflow.md, Names and headings).
+ * Whether the rules for the whitespace after a heading name apply: what ends
+ * the name stands on the line of the text of the name, no directive up to there
+ * is unclosed, and the whitespace that the name needs (see `readNameNeeds`)
+ * stands after that text on that line. A line break before the text, or inside
+ * a directive, is not looked at, nor is a `;` of the name (docs/agentflow.md,
+ * Names and headings).
  */
-function keepsNameOnOneLine(source: Source, name: AgentflowName): boolean {
-  let position = name.range[0]
-  let textEnd = position
-  let isSpaced = false
-  while (position < source.text.length) {
-    const item = findTriviaBetween(source, position, position + 1).at(0)
-    if (item !== undefined) {
-      if (item.type === "Directive" && !item.closed) return false
-      position = item.range[1]
-      continue
-    }
-    const character = source.text[position]
-    if (character === ";" || character === "\n" || character === "\r") break
-    if (isWhitespace(character)) isSpaced = true
-    else if (position >= name.range[1]) break
-    else {
-      textEnd = position + 1
-      isSpaced = false
-    }
-    position++
-  }
-  const rest = source.text.slice(position, name.range[1])
-  if (rest.includes("\n") || rest.includes("\r")) return false
+function keepsNameEndOnItsLine(source: Source, name: AgentflowName): boolean {
+  const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
+  const tailEnd = findNameTailEnd(source, textEnd)
+  const isUnclosed = findTriviaBetween(source, name.range[0], tailEnd).some(
+    (item) => item.type === "Directive" && !item.closed,
+  )
+  const rest = source.text.slice(tailEnd, name.range[1])
+  if (isUnclosed || rest.includes("\n") || rest.includes("\r")) return false
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  const isSpaced = skipDirectivesAt(source, textEnd) < tailEnd
   return isSpaced || (!needsText && !endsInClick)
 }
 
@@ -382,14 +370,14 @@ function splitHeadingName(
  * that ends like an entity before a `;` that is printed, which would join it
  * without them (docs/agentflow.md, Names and headings). A name that needs
  * whitespace after its text is ended by `findNeededNameEnd`. A name for which
- * `keepsNameOnOneLine` is false ends where it is written to.
+ * `keepsNameEndOnItsLine` is false ends where it is written to.
  */
 export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
 ): number {
   const end = findNamePrintedEnd(source, name)
-  if (!keepsNameOnOneLine(source, name)) return end
+  if (!keepsNameEndOnItsLine(source, name)) return end
   const neededEnd = findNeededNameEnd(source, name, end)
   if (neededEnd !== undefined) return neededEnd
   const next = skipBlanks(source, end, source.text.length)

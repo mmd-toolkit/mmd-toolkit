@@ -9,6 +9,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { lineEndOf } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -190,7 +191,15 @@ function printContainer(
       end: endKeyword.range[0],
       isTopLevel: false,
     },
-    agentflowBlockRules(source, options),
+    {
+      ...agentflowBlockRules(source, options),
+      // Where only whitespace follows the header on its line, nothing is there
+      // to keep, and a kept line of its own would drop the space that the name
+      // of the header needs (docs/agentflow.md, Names and headings).
+      keepsOpeningLine:
+        source.text.slice(headerEnd, lineEndOf(source, headerEnd)).trim() !==
+        "",
+    },
   )
   const headerDoc = printAtoms(
     source,

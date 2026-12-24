@@ -366,25 +366,37 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-multi-part-directive-end]
+[fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
 複数の部分からなる名前、ディレクティブを持つ名前、
 名前に要る文字についての上と下の決まりは、
-名前とそれを終わらせるものが 1 行に収まる所に当てます。
-次の 3 つの形には当てず、名前の後ろの空白と改行は書かれたまま残します。
+名前の本文とそれを終わらせるものが 1 行に収まる所に当てます。
+名前が前の行から始まる場合も同じです。
+`connector H click [T]` の行に続く `connector I "" J  [T]` の行は、
+`connector I "" J["T"]` になります。
+`"a;b"` や `#35;` のような名前の中の `;` は、行を終わらせません。
+そのため `connector click F#35;   [T]` は `connector click F#35; [T]` になります。
+次の 2 つの形には、この決まりを当てません。
 
-- 名前が改行をまたぐ形。
+- 名前の本文の後で、名前が改行をまたぐ形。
   `click` は自分を終わらせる空白まで読み進めるためで、
-  `flow F click [T]` の行に本体が続く場合がこれに当たります。
-  改行は名前の一部で、取り除くと mermaid.js はこのテキストを拒否します。
-- 名前に要る空白を改行が担う形。
-  `connector click F%%{init: {}}%%` の行に `; flow Z` の行が続く場合です。
-  改行を取り除くと、mermaid.js はこのテキストを拒否します。
-- 名前の始まりから最初の `;` か改行までに、閉じていないディレクティブがある形。
+  `flow F click [T]` の行に本体が続く場合や、
+  `connector click F%%{init: {}}%%` の行に `; flow Z` の行が続く場合が
+  これに当たります。
+  その改行と、名前の中でその前にあるものは、書かれたまま残します。
+  改行を取り除くと、mermaid.js はどちらのテキストも拒否します。
+  次の行からは、ほかのテキストと同じに印字します。
+  そのためそこの `;` は落とし、その行は空のまま残ることがあります。
+- 名前の本文の後の、最初の改行か、名前の一部でない `;` までに、
+  閉じていないディレクティブがある形。
   このディレクティブは後ろのテキストを、テキストの終わりまでか、
-  後の行の単語まで取り込むので、隣のものは動かしません。
+  後の行の単語まで取り込むので、この決まりでは隣のものを動かしません。
 
+[fixture: names-and-headings/name-heading-line-break-before-text-touches]
+[fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 [fixture: names-and-headings/name-heading-needed-space-line-break-kept]
+[fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 
 名前を終わらせるディレクティブや、
