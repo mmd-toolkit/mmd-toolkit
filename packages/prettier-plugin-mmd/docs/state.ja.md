@@ -924,7 +924,7 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-directive-run-collapsed]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
-ただし、`style` 文で `,` と、`:` で始まるスタイルの間にあるものは、
+ただし、`style` 文で `,` と、その後のスタイルの間にあるものは、
 空白とタブと同じに印字します。
 ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
 
@@ -3221,14 +3221,30 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 矢印や `{` のようなほかのものの前の隙間も残します（`state a b`、U+2028、`{`）。
 行末の隙間は、`%` で始まる行の前にあれば残します。
 
-`style` 文では、U+2028 と U+2029 は、スタイルの中、最初のスタイルの前、
-語で始まるスタイルの前では、書かれたまま残します。
-文の終わりにあるものも残します。
-`style A`、U+2029、`fill:#f00` と、`style A fill:#f00,`、U+2029、
-`stroke:#00f` は、書かれたまま残ります。
-`,` と、`:` で始まるスタイルの間にあるものは、空白とタブと同じに印字します。
+`style` 文では、最初のスタイル、`,` の後のスタイル、
+行末が後ろに続く U+2028 と U+2029 は、空白とタブと同じに印字します。
+スタイルの `:` の横と、2 つのスタイルの間の `,` の前にあるものも同じです。
 ただし、[行区切り](./sequence.ja.md#行区切り)が行全体を残す所は除きます。
-`style A fill:red,`、U+2029、`:b` は `style A fill: red, : b` に印字します。
+`style A`、U+2029、`fill:#f00` は `style A fill: #f00` に印字し、
+`style A fill:`、U+2029、`#f00` も同じです。
+`style A fill:#f00`、U+2029、
+`,stroke:#00f` は `style A fill: #f00, stroke: #00f` に印字します。
+mermaid.js はこの空白を取り除きます。
+詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照してください。
+自分の `;` かディレクティブを持つ文は、スタイルの中のものを残します。
+そこの空白を残すのと同じです。
+値の 2 つの語の間にあるものは、残します。
+`style A font-family:Times`、U+2029、`New` がその例で、対象にする版の一部は、
+そこを空白にすると別の図を描きます。
+文字列の中の `,` の前と、`:` が 1 つ以下の行の `,` の前にあるものも残します。
+行の最初の `:` より後の語の前にあり、それより後ろに `:` がないものもそうです。
+`style A fill:#f00,`、U+2029、`direction` がその例です。
+対象にする版の一部は、そうした行を説明の付いた状態として読み、
+`:` より後ろを描くからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
 [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
@@ -3293,9 +3309,15 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 [test: U+2029 after the colon of a style statement of a state]
 [test: U+2029 before the colon of the second style of a style statement of a state]
 [test: U+2029 before the colon of the first style of a style statement of a state]
-[test: U+2029 inside the value of a style statement of a state]
+[test: U+2029 after the colon of the second style of a style statement of a state]
+[test: U+2029 between two words of a value of a style statement of a state]
+[test: U+2029 before a comma inside a string of a style statement of a state]
+[test: U+2029 before the comma of a style statement of a state with one colon]
+[test: U+2029 after the colon of a style statement of a state with a directive]
+[test: U+2029 beside the colon of a style on a line with a semicolon of a state]
 [test: U+2029 before the comma of a style statement of a state]
 [test: U+2029 before the first style of a style statement of a state]
+[test: U+2029 before a word of a style statement that a version draws as a description]
 [test: U+2029 at the start of a line before the bracket of a state]
 [test: U+2028 before the colon in a classDef line of a state stays]
 [test: a line that holds only U+2028] [test: U+2028 at the start of a line

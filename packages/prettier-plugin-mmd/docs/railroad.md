@@ -73,7 +73,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  %%{wrap}%% r = "x";
+  %%{wrap}%%
+  r = "x";
 ```
 
 Input (escaped): `"railroad-abnf-beta%%{!heading}%%\nr=\"x\";"`.
@@ -1808,11 +1809,16 @@ semicolon, U+2029, a directive, two spaces, and a comment]
 
 Print every Root directive from its source span once at its owner position.
 Outside ordinary IR call gaps, place a directive within a printed line as under
-[Directives](./flowchart.md#directives). When formatting splits units that were
-on the same line, a directive in their gap moves with the following unit: its
-right boundary stays touching or separated, while its left contact is broken. A
-protected line keeps its layout as written. Use one body step for ordinary
-standalone directives.
+[Directives](./flowchart.md#directives). A closed directive that stands on one
+line between the header and a statement, or between two statements, is printed
+on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says:
+in `a = terminal("x"); %%{wrap}%% b = terminal("y");`, `%%{wrap}%%` is printed
+on a line between `a = terminal("x");` and `b = terminal("y");`. A directive
+that is not closed, or that stands with a comment, moves with the following
+unit: its right boundary stays touching or separated, while its left contact is
+broken. A protected line keeps its layout as written. Use one body step for
+ordinary standalone directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Do not format their contents as JSON or collect them before the
