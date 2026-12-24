@@ -4242,11 +4242,11 @@ together, so that the shallowest stands one level inside the line that holds the
 spaces and tabs that they all start with give way to that level, and what stands
 beyond them follows it. A `}%%` alone on its line stands at the level of the
 line of the `%%{`, and one that follows text moves with its line. A level is
-`tabWidth` spaces, or with `useTabs` a tab. mermaid.js reads no value from such
-lines: JSON has no `*` outside a string and no line break inside one, so it
-cannot read an argument that holds them, and the whitespace before a `*` is part
-of nothing that it reads. In a flowchart, every version that counts draws the
-moved directive as the written one (see
+`tabWidth` spaces (one where `tabWidth` is 0), or with `useTabs` a tab.
+mermaid.js reads no value from such lines: JSON has no `*` outside a string and
+no line break inside one, so it cannot read an argument that holds them, and the
+whitespace before a `*` is part of nothing that it reads. In a flowchart, every
+version that counts draws the moved directive as the written one (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: directives/directive-star-interior-moved] [fixture:
@@ -4283,11 +4283,13 @@ eventmodeling/global-directives/directive-star-interior-after-frame-name-moved]
 [fixture: mindmap/directives/directive-star-interior-before-node-moved]
 [fixture: sequence/directives/directive-star-interior-after-closer-moved]
 
-Where a Gantt task or a journey task has the colons of its section lined up, the
-width of a name that such a directive spreads over lines is that of the line of
-its `}%%` as it is printed.
+Where the colons of a Gantt section are lined up, the width of a name that such
+a directive spreads over lines is that of its last line as it is printed.
 
-[fixture: gantt/directives/directive-star-interior-in-name-aligned]
+[fixture: gantt/directives/directive-star-interior-in-name-aligned] [fixture:
+gantt/directives/directive-star-interior-in-name-before-text-aligned] [fixture:
+gantt/directives/directive-star-interior-tab-in-name-aligned] [fixture:
+gantt/directives/directive-star-interior-two-in-name-aligned]
 
 [fixture: directives/directive-star-interior-in-style-line-moved] [fixture:
 directives/directive-star-interior-in-kept-line-moved] [fixture:
@@ -4310,11 +4312,32 @@ directives/directive-star-interior-unclosed-kept] [test: U+2028 in a directive
 whose lines start with `*`] [test: moves a line of a directive with the U+2029
 before its closer]
 
-The content of a directive is kept as written. The interior of a directive stays
-as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written, except where the
-interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`.
+Nothing moves in text that is printed as written as a whole:
+
+- the [error pseudo-diagram](./compatibility.md#the-error-pseudo-diagram)
+- the
+  [lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+- a diagram over the
+  [default size limit](./eventmodeling.md#default-size-branches)
+- what follows a
+  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+
+The same characters in the frontmatter are no directive and stay too, and a
+directive that stays is not taken for one that moves where both read the same.
+
+[fixture: error/as-written/directive-star-interior-kept] [fixture:
+packet/retained-prefix/prefix-directive-star-interior-kept] [fixture:
+eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
+[fixture: frontmatter-yaml/directive-star-interior-after-tag-kept] [fixture:
+frontmatter-yaml/directive-star-interior-in-title-kept] [fixture:
+directives/directive-star-interior-same-text-inside-kept-moved]
+
+Apart from the whitespace that starts such lines, the content of a directive is
+kept as written. The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`.
 
 [fixture: directives/compat-malformed-directive-kept] [fixture:
 directives/content-kept]

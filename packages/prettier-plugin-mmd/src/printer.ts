@@ -3,7 +3,6 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
-import { placeDirectiveLines } from "./printers/directive-interior.ts"
 import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
 
@@ -57,12 +56,13 @@ function embed(
       node,
       () => print("body"),
       document.source,
+      // Prettier passes `embed` the resolved options, as it passes `print`;
+      // its types name them `Options`, with optional widths.
+      options as ParserOptions<MermaidAst>,
       await formatFrontmatterYaml(
         document.source,
         frontmatter,
         textToDoc,
-        // Prettier passes `embed` the resolved options, as it passes
-        // `print`; its types name them `Options`, with optional widths.
         options as ParserOptions<MermaidAst>,
       ),
       document.textRules?.plan?.(
@@ -93,13 +93,7 @@ export const mermaidPrinter: Printer<MermaidAst> = {
         `prettier-plugin-mmd: the top node is a ${JSON.stringify(document.type)} node, not a document`,
       )
     }
-    if (isPathOfType(path, "FormattedDocument")) {
-      return placeDirectiveLines(
-        path.call(print, "root"),
-        document.source,
-        options,
-      )
-    }
+    if (isPathOfType(path, "FormattedDocument")) return path.call(print, "root")
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
     if (isPathOfType(path, "Root")) {
@@ -115,6 +109,7 @@ export const mermaidPrinter: Printer<MermaidAst> = {
         path.node,
         () => path.call(print, "body"),
         document.source,
+        options,
         undefined,
         document.textRules?.plan?.(document.source, options),
         document.textRules?.keepsPrefix?.(document.source),

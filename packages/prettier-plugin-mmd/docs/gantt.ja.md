@@ -503,6 +503,10 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 名前の中にタブがあるセクションも、そのままにします。
 タブはエディターの次のタブ位置まで進むので、
 Prettier が数えるどの幅でもコロンをそろえられないからです。
+動くディレクティブの行の先頭のタブは、プリンターが置き換えるので、
+これに含めません（[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照）。
+
+[fixture: directives/directive-star-interior-tab-in-name-aligned]
 
 [fixture: task-data/colon-column-tab-in-name-kept]
 [fixture: task-data/colon-column-single-space-kept]
@@ -512,12 +516,17 @@ Prettier が数えるどの幅でもコロンをそろえられないからで�
 [fixture: task-data/colon-column-white-space-comment-aligned]
 
 名前の中のディレクティブは、改行を含むことがあります。
-その中の行は書かれたまま印字するので、そのようなタスクのコロンは、
-コロンのある行の上で、ほかのタスクと同じ列に置きます。
-名前の幅は、その行の頭から数え、タスクの 1 行目の字下げの分を引きます。
+そのようなタスクのコロンは、名前の最後の行の上で、
+ほかのタスクと同じ列に置きます。
+名前の幅は、印字したその行の幅から、
+タスクの 1 行目の字下げの分を引いたものです。
+その行は、ディレクティブの行を動かすか残すかした後の行です。
+詳しくは、[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照してください。
 コロンを動かさない節では、この形の名前がコロンに接していれば、
 ほかの名前と同じく空白を 1 つ入れます。
 
+[fixture: directives/directive-star-interior-in-name-before-text-aligned]
+[fixture: directives/directive-star-interior-two-in-name-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-touching-aligned]
 [fixture: task-data/colon-column-task-directive-over-lines-padded-aligned]
@@ -585,7 +594,7 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 行頭から始まるタスクの桁そろえの空白は、その行の最初の `:` より前にあり、
 規則が読むのは、その後ろの空白だけだからです。
 名前と、同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅は、
-書かれたままの幅です。
+印字した幅です。
 コロンをテキスト上でそろえるので、名前の中のディレクティブも幅に数え、
 データの後の `%%` のテキストやディレクティブも `printWidth` に数えます。
 プラグインが数えるのは、図の行だけです。

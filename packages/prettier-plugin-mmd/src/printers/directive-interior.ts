@@ -10,6 +10,8 @@ import { isSpaceOrTab } from "./source.ts"
 const { mapDoc, replaceEndOfLine, willBreak } = prettierDoc.utils
 const { printDocToString } = prettierDoc.printer
 
+const rangesBySource = new WeakMap<Source, readonly Range[]>()
+
 /**
  * The lines of a directive whose interior has no form of rule 1: the text
  * after the `%%{` on its line, the lines after it without the spaces and tabs
@@ -89,10 +91,12 @@ function sharedStart(margins: readonly string[]): number {
 /**
  * The ranges of the directives of the tree, in source order: the root's
  * directives and the hidden ones that a diagram type keeps as ignored text of
- * kind `directive`. The same characters in a comment or a string are not
- * among them.
+ * kind `directive`, one of each that starts at a place. The same characters in
+ * a comment or a string are not among them.
  */
 function directiveRangesOf(source: Source): readonly Range[] {
+  const cached = rangesBySource.get(source)
+  if (cached !== undefined) return cached
   const ranges: Range[] = source.root.directives.map(
     (directive) => directive.range,
   )
@@ -104,14 +108,72 @@ function directiveRangesOf(source: Source): readonly Range[] {
     )
       ranges.push(node.range)
   })
-  return ranges.sort((a, b) => a[0] - b[0])
+  ranges.sort((a, b) => a[0] - b[0])
+  const unique = ranges.filter(
+    (range, index) => ranges[index - 1]?.[0] !== range[0],
+  )
+  rangesBySource.set(source, unique)
+  return unique
 }
 
 /**
- * Places the lines of the directives that `readStarDirective` reads: the
- * shallowest stands one level inside the line that holds the `%%{`, each keeps
- * its depth beside the others, and a `}%%` alone on its line stands at the
- * level of that line, as the lines of a data block and their `}` do.
+ * `printed`, what is printed for the source from `from` to `to`, with the lines
+ * of the directives that `readStarDirective` reads placed: the shallowest
+ * stands one `unit` inside the line that holds the `%%{`, each keeps its depth
+ * beside the others, and a `}%%` alone on its line stands at the level of that
+ * line, as the lines of a data block and their `}` do.
+ *
+ * Every directive of the stretch is found in turn, the ones that stay too, so
+ * that none is taken for another that reads the same. The ones before
+ * `movesFrom` stay.
+ */
+export function placeInPrinted(
+  printed: string,
+  source: Source,
+  from: number,
+  to: number,
+  unit: string,
+  movesFrom: number,
+): string {
+  const ranges = directiveRangesOf(source).filter(
+    (range) => from <= range[0] && range[0] < to,
+  )
+  let placed = ""
+  let offset = 0
+  for (const [index, range] of ranges.entries()) {
+    const text = source.text.slice(...range)
+    const at = printed.indexOf(text, offset)
+    if (at === -1) continue
+    placed += printed.slice(offset, at)
+    offset = at
+    const directive = range[0] < movesFrom ? undefined : readStarDirective(text)
+    if (directive === undefined) {
+      // One that stays is passed over whole, unless a directive stands inside
+      // it, which is looked for next.
+      const next = ranges[index + 1]
+      if (next === undefined || next[0] >= range[1]) {
+        placed += text
+        offset += text.length
+      }
+      continue
+    }
+    const line = placed.slice(placed.lastIndexOf("\n") + 1)
+    const level = line.slice(0, countMargin(line))
+    const lines = [
+      directive.first,
+      ...directive.rows.map((row) => level + unit + row),
+    ]
+    if (directive.closer !== undefined) lines.push(level + directive.closer)
+    placed += lines.join("\n")
+    offset += text.length
+  }
+  return placed + printed.slice(offset)
+}
+
+/**
+ * Places the lines of the directives in `doc`, which prints the source from
+ * `from` on, after `before`, which holds no directive to look for. The
+ * directives before `movesFrom` are printed as written there and stay.
  *
  * The level is read from the printed text, since a line stands where the
  * printer of the diagram type, a kept line, or the alignment before it put it.
@@ -121,42 +183,38 @@ export function placeDirectiveLines(
   doc: Doc,
   source: Source,
   options: ParserOptions<MermaidAst>,
+  from: number,
+  movesFrom: number,
+  before?: Doc,
 ): Doc {
-  // Only the ones that move are looked for, so that one inside a hidden form
-  // that stays is found too.
-  const moving = directiveRangesOf(source).flatMap((range) => {
-    const text = source.text.slice(range[0], range[1])
-    const directive = readStarDirective(text)
-    return directive === undefined ? [] : [{ text, directive }]
-  })
-  if (moving.length === 0) return doc
+  const moves = directiveRangesOf(source).some(
+    (range) =>
+      movesFrom <= range[0] &&
+      readStarDirective(source.text.slice(...range)) !== undefined,
+  )
+  if (!moves) return doc
   // `printDocToString` reads `endOfLine`, which the type of its options leaves
   // out.
   const lineFeedOptions = { ...options, endOfLine: "lf" }
-  const printed = printDocToString(breakGroups(doc), lineFeedOptions).formatted
-  const unit = significantIndentationOf(options, 1)
-  let placed = ""
-  let offset = 0
-  // The frontmatter holds no directive, but its text can hold the same
-  // characters.
-  if (source.root.frontmatter !== null) {
-    const closing = printed.indexOf("\n---", "---".length)
-    offset = closing + "\n---".length
-    placed = printed.slice(0, offset)
+
+  /** The text that Prettier prints for `part`. */
+  function print(part: Doc): string {
+    return printDocToString(breakGroups(part), lineFeedOptions).formatted
   }
-  for (const { text, directive } of moving) {
-    const at = printed.indexOf(text, offset)
-    if (at === -1) continue
-    placed += printed.slice(offset, at)
-    offset = at + text.length
-    const line = placed.slice(placed.lastIndexOf("\n") + 1)
-    const level = line.slice(0, countMargin(line))
-    const rows = directive.rows.map((row) => level + unit + row)
-    const lines = [directive.first, ...rows]
-    if (directive.closer !== undefined) lines.push(level + directive.closer)
-    placed += lines.join("\n")
-  }
-  return replaceEndOfLine(placed + printed.slice(offset))
+
+  const printed = print(doc)
+  const skipped = before === undefined ? 0 : print(before).length
+  return replaceEndOfLine(
+    printed.slice(0, skipped) +
+      placeInPrinted(
+        printed.slice(skipped),
+        source,
+        from,
+        source.text.length,
+        significantIndentationOf(options, 1),
+        movesFrom,
+      ),
+  )
 }
 
 /**

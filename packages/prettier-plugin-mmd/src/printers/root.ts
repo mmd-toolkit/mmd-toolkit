@@ -1,6 +1,8 @@
-import type { Doc } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
 import { utils } from "prettier/doc"
 import type { Frontmatter, Root } from "@mmd-toolkit/ast"
+import type { MermaidAst } from "../parser.ts"
+import { placeDirectiveLines } from "./directive-interior.ts"
 import { readGap } from "./gap.ts"
 import {
   readFrontmatterText,
@@ -15,7 +17,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab, isWhitespace } from "./source.ts"
+import { findTokensBetween, isSpaceOrTab, isWhitespace } from "./source.ts"
 
 const { replaceEndOfLine } = utils
 
@@ -39,18 +41,22 @@ export type RootTextPlan = (
  * it as written; see `printFrontmatter`. The lines before the diagram start
  * at the first column; empty lines at the start of the text are dropped, and
  * runs of empty lines between the lines become one.
+ *
+ * The lines of a directive are placed in what is laid out here, and in none of
+ * the text that is printed as written (see `placeDirectiveLines`).
  */
 export function printRoot(
   root: Root,
   printBody: () => Doc,
   source: Source,
+  options: ParserOptions<MermaidAst>,
   yamlDoc?: Doc,
   planText?: RootTextPlan,
   keepsPrefix = false,
 ): Doc {
   const lines: Line[] = []
   let offset = 0
-  let frontmatterDoc: Doc | undefined
+  let frontmatterDoc: Doc | undefined, laidOut: Doc | undefined
   if (root.frontmatter !== null) {
     const end = findFrontmatterEnd(source, root.frontmatter)
     frontmatterDoc = printFrontmatter(source, root.frontmatter, yamlDoc)
@@ -73,7 +79,13 @@ export function printRoot(
     return [
       frontmatterDoc ?? "",
       printRetainedPrefix(source, offset, root.body.range[0]),
-      printBody(),
+      placeDirectiveLines(
+        printBody(),
+        source,
+        options,
+        root.body.range[0],
+        findHeaderStart(source),
+      ),
     ]
   }
   const gap = readGap(source, offset, root.body.range[0], false)
@@ -105,7 +117,7 @@ export function printRoot(
 
   /** Build the ordinary root only if its text plan requests that layout. */
   function print(): Doc {
-    return joinLines(
+    laidOut = joinLines(
       [
         ...lines,
         {
@@ -116,11 +128,38 @@ export function printRoot(
       ],
       "",
     )
+    return laidOut
   }
 
-  return planText === undefined
-    ? print()
-    : planText(print, offset, frontmatterDoc)
+  const chosen =
+    planText === undefined ? print() : planText(print, offset, frontmatterDoc)
+  // A plan that keeps the diagram as written gives back another document.
+  return chosen === laidOut
+    ? placeDirectiveLines(
+        chosen,
+        source,
+        options,
+        offset,
+        offset,
+        frontmatterDoc,
+      )
+    : chosen
+}
+
+/**
+ * Where the header keyword starts, after the lines before it that hold a hidden
+ * form. Those lines are part of the body.
+ */
+function findHeaderStart(source: Source): number {
+  const { body } = source.root
+  const hidden =
+    "textBeforeHeader" in body ? body.textBeforeHeader.at(-1) : undefined
+  const header = findTokensBetween(
+    source,
+    hidden?.range[1] ?? body.range[0],
+    body.range[1],
+  ).find((token) => token.type === "Keyword")
+  return header?.range[0] ?? body.range[0]
 }
 
 /**

@@ -4469,7 +4469,8 @@ JavaScript はこの行を揃え、CSS は書かれたまま印字するため�
 それより先にあるものは後に続けます。
 `}%%` だけの行は `%%{` の行の段に立ち、テキストの後の `}%%` は、
 その行と一緒に動きます。
-1 段は `tabWidth` 個の空白で、`useTabs` ではタブです。
+1 段は `tabWidth` 個の空白 (`tabWidth` が 0 なら 1 個) で、
+`useTabs` ではタブです。
 mermaid.js はこの行から値を読みません。
 JSON は文字列の外に `*` を持たず、文字列の中に改行を持たないので、
 この行を持つ引数は読めず、`*` の前の空白は読まれるものの一部ではありません。
@@ -4513,10 +4514,13 @@ eventmodeling/global-directives/directive-star-interior-after-frame-name-moved]
 [fixture: mindmap/directives/directive-star-interior-before-node-moved]
 [fixture: sequence/directives/directive-star-interior-after-closer-moved]
 
-Gantt のタスクや journey のタスクで節のコロンを揃えるとき、
-このディレクティブが複数行に広げる名前の幅は、印字した `}%%` の行の幅です。
+Gantt の節のコロンを揃えるとき、このディレクティブが複数行に広げる名前の幅は、
+印字した最後の行の幅です。
 
 [fixture: gantt/directives/directive-star-interior-in-name-aligned]
+[fixture: gantt/directives/directive-star-interior-in-name-before-text-aligned]
+[fixture: gantt/directives/directive-star-interior-tab-in-name-aligned]
+[fixture: gantt/directives/directive-star-interior-two-in-name-aligned]
 
 [fixture: directives/directive-star-interior-in-style-line-moved]
 [fixture: directives/directive-star-interior-in-kept-line-moved]
@@ -4536,7 +4540,25 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: U+2028 in a directive whose lines start with `*`]
 [test: moves a line of a directive with the U+2029 before its closer]
 
-ディレクティブの中身は書かれたまま残します。
+全体を書かれたまま印字するテキストでは、何も動きません。
+当たるのは次の 4 つで、4 つ目は、その後のテキストです。
+
+- [エラーの疑似的な図](./compatibility.ja.md#error-擬似図)
+- [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
+- [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
+- [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
+
+フロントマターの中の同じ文字はディレクティブではないので、動きません。
+残すディレクティブを、同じ文字の動くディレクティブと取り違えることもありません。
+
+[fixture: error/as-written/directive-star-interior-kept]
+[fixture: packet/retained-prefix/prefix-directive-star-interior-kept]
+[fixture: eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
+[fixture: frontmatter-yaml/directive-star-interior-after-tag-kept]
+[fixture: frontmatter-yaml/directive-star-interior-in-title-kept]
+[fixture: directives/directive-star-interior-same-text-inside-kept-moved]
+
+行の先頭の空白を除けば、ディレクティブの中身は書かれたまま残します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
