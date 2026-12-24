@@ -14216,6 +14216,8 @@ Prettier の `singleQuote` オプションは読みません。
 `"` の間でエスケープが必要になるか、
 mermaid.js が別の読み方をする文字（`#35;` などのエンティティ、HTML、
 Markdown 文字列）を含むからです。
+Wardley の図の名前が `'` のままになる場合はこれより少なく、
+[名前と引用](./wardley.ja.md#名前と引用)が示します。
 Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
 数える版のすべてが、
 [規則 3](./printed-form.ja.md#3-綴り)なら印字する `+"moving">` を拒否します。

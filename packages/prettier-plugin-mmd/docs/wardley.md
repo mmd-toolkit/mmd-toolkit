@@ -242,16 +242,19 @@ name of a component is its id in the Db, and a pipeline finds its component by
 the exact id, so a name with another run of whitespace is another name: the Db
 holds the id with the whitespace as written, and mermaid.js rejects a pipeline
 whose name differs from its component's by a tab for a space. A string of a name
-between `'` is printed between `"` unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
-[Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
-`"`: the examples in the documentation of mermaid.js write 408 of the 409
-strings of the ten diagram types that read both quotes in `"`. The label of a
-link (`+'moving'>`) stays between `'`, the only quote that mermaid.js reads
-there.
+between `'` is printed between `"`, as [rule 3](./printed-form.md#3-a-spelling)
+gives (the examples in the documentation of mermaid.js write 408 of the 409
+strings of the ten diagram types that read both quotes in `"`), and
+`singleQuote` is not read. The `\'` of such a string is written `'`: between `"`
+it needs no escape. A string stays between `'` where its text holds a `"`, which
+would need an escape between `"`, as Prettier writes such a string between `'`
+in JavaScript. It also stays where its text ends with `=`: mermaid.js rewrites a
+`="` inside what it reads as an HTML tag, so the form between `"` can draw
+another name, or be rejected. The label of a link (`+'moving'>`) stays between
+`'`, the only quote that mermaid.js reads there.
 
-[fixture: names-and-quotes/single-quote-sensitive-kept]
+[fixture: names-and-quotes/single-quote-sensitive-kept] [fixture:
+names-and-quotes/single-quote-names-with-marks]
 
 [corpus fixture: wardley/space-name-values] [corpus fixture:
 wardley/gram-reference-same-whitespace]

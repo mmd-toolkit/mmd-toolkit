@@ -269,6 +269,55 @@ function doubleQuoted(text: string): string | undefined {
     : `"${content}"`
 }
 
+/** The fields of the statements of a Wardley map that hold a name. */
+const wardleyNameFields: readonly string[] = [
+  "component",
+  "from",
+  "name",
+  "parent",
+  "secondName",
+  "to",
+]
+
+/**
+ * A name of a Wardley map between `'`, printed between `"`: unless its text
+ * holds a `"`, which would need an escape, or ends with `=`, since mermaid.js
+ * rewrites the `="` of what it reads as an HTML tag. The `\'` of the text needs
+ * no escape between `"` (docs/wardley.md, Names and quotes).
+ */
+function doubleQuotedName(text: string): string | undefined {
+  if (text.length < 2 || !text.startsWith("'") || !text.endsWith("'")) {
+    return undefined
+  }
+  const content = text.slice(1, -1)
+  if (content.includes('"') || content.endsWith("=")) return undefined
+  let printed = ""
+  for (let index = 0; index < content.length; index++) {
+    if (content[index] !== "\\") {
+      printed += content[index]
+      continue
+    }
+    index++
+    printed += content[index] === "'" ? "'" : `\\${content[index]}`
+  }
+  return `"${printed}"`
+}
+
+/** Records the starts of the strings below `node` that are a name of a map. */
+function collectWardleyNames(node: Node, found: Set<number>): void {
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child === null || child === undefined) continue
+      const item = child as Node
+      if (item.type === "StringLiteral" && wardleyNameFields.includes(key)) {
+        found.add(item.range[0])
+      }
+      collectWardleyNames(item, found)
+    }
+  }
+}
+
 /** Records the ranges of the outermost nodes below `node` of a wanted type. */
 function collectRanges(
   node: Node,
@@ -398,6 +447,9 @@ function findTokenRespellings(
       ? -1
       : afterHeader
 
+  const names = new Set<number>()
+  if (type === "wardley") collectWardleyNames(source.root, names)
+
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
   collectRanges(source.root, (name) => name === "WardleyArrow", arrows)
@@ -443,7 +495,9 @@ function findTokenRespellings(
         ([from, to]) => from <= token.range[0] && token.range[1] <= to,
       )
     ) {
-      respelled = doubleQuoted(text)
+      respelled = names.has(token.range[0])
+        ? doubleQuotedName(text)
+        : doubleQuoted(text)
     }
     if (respelled !== undefined && respelled !== text) {
       found.set(token.range[0], { end: token.range[1], text: respelled })
