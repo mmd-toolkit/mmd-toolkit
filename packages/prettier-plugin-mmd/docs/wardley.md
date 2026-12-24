@@ -877,10 +877,15 @@ and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and the end of the line touches the last one, it is printed as one space.
+  and no comment follows them, the character is printed as one space with the
+  spaces and tabs beside it, and the spaces and tabs after the last directive
+  are left out: mermaid.js removes the directives and trims the text, and the
+  one space separates the text from them without a hidden line or paragraph
+  boundary.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a U+2028 or U+2029 stands before the directives and a comment follows
   the last one, the comment region joins the next line of the source (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
@@ -2706,8 +2711,9 @@ the line stays as written:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a wide space stands between two directives, the line stays as written,
   whatever follows the last one.
 - Where a wide space stands after the last directive, also after spaces or tabs,

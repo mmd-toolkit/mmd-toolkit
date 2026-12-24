@@ -338,6 +338,8 @@ export function layoutCommonLine(
       [value!.range[0], tail?.semicolon ?? value!.range[1]],
       isSpaceOrTab,
       true,
+      "ends",
+      true,
     )
   let valueStart = value?.range[0] ?? delimiter.range[1]
   let valueEnd = tail?.semicolon ?? value?.range[1] ?? valueStart
@@ -427,15 +429,15 @@ export function layoutCommonLine(
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
   // keyword that are drawn the same). The runs inside an `accTitle` stay. The
-  // run before the last directive holds any whitespace of a line, which the
-  // line without blanks after the directive prints as one space too.
+  // run before the last directive holds any whitespace, a U+2028 or U+2029 too,
+  // which the line without blanks after the directive prints as one space too.
   if (endsInDirectives) {
     trimTextAfterKeyword(
       source,
       atoms,
       [valueStart, valueEnd],
       statement.type.includes("AccTitle") ? "kept" : "collapsed",
-      isInlineWhitespace,
+      isWhitespace,
     )
   }
   // The runs inside the text are drawn as one space (docs/compatibility.md,
