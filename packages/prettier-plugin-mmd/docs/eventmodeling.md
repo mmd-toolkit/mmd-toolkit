@@ -287,8 +287,9 @@ on each side. Rule 1 gives it for spaces and tabs: the `->>` stands between two
 things, and Prettier prints `x = a+b;` as `x = a + b;`, with one space on each
 side of the mark, as the table of rule 1 prints `A-->B` in a flowchart as
 `A --> B`. Preserve every source, its order and leading zeroes; do not reverse
-or resolve references. A comment beside an arrow keeps whether whitespace stands
-before and after it, and a run of spaces and tabs there is printed as one space.
+or resolve references. A comment beside an arrow has one space before it, also
+where it was written touching, and keeps whether whitespace stands after it; a
+run of spaces and tabs there is printed as one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment
 between two things one space on each side for spaces and tabs, as Prettier
 prints `x = a/*c*/+/*d*/b;` as `x = a /*c*/ + /*d*/ b;`, and the touching form
@@ -455,12 +456,15 @@ Prettier prints a member access as `a.b` in JavaScript whatever whitespace
 stands around the dot, such as a space, a line break, a form feed, a no-break
 space, or U+3000 (`x = a . b;` is printed `x = a.b;`). The dot connects the
 existing identifier segments rather than starting another component. Keep each
-complete identifier's spelling because changing it changes the drawing; a
-comment or a hidden form beside the dot keeps whether whitespace stands before
-it, and a comment keeps whether whitespace stands after it: a run of spaces and
-tabs there is printed as one space, also after a hidden form. After a hidden
-consumed LF, a `title` segment gains no new padding, since the padded form is
-rejected (see [Indentation](#indentation)).
+complete identifier's spelling because changing it changes the drawing. A
+comment before the dot has one space before it, also where it was written
+touching. A comment after the dot and a hidden form beside the dot keep whether
+whitespace stands before them: Prettier prints `x = a./*d*/b;` as
+`x = a./*d*/ b;`, with the comment touching the dot. A comment keeps whether
+whitespace stands after it. A run of spaces and tabs there is printed as one
+space, also after a hidden form. After a hidden consumed LF, a `title` segment
+gains no new padding, since the padded form is rejected (see
+[Indentation](#indentation)).
 
 [test: eventmodeling/qualified-names/qualified-padded] [test:
 eventmodeling/qualified-names/qualified-form-feed]
@@ -1363,10 +1367,12 @@ prints every line inside a block at one level, whatever it holds. Its later
 lines keep their columns, as Prettier keeps the later lines of a block comment
 as written where they do not all, the line of the closing mark included, start
 with `*` (in a block, `    /* x` and `  y */` are printed `  /* x` and
-`  y */`). Required opening gaps and common successors keep their authored
-boundaries. `eventmodeling`, `%%{{x}}%%` and ` accDescr: D` on lines of their
-own stay, with one space before `accDescr`, since every version of mermaid.js
-that counts rejects the line without that space (see
+`  y */`). A directive whose lines all start with `*` is the exception: its
+lines move as [Directives](./flowchart.md#directives) says. Required opening
+gaps and common successors keep their authored boundaries. `eventmodeling`,
+`%%{{x}}%%` and ` accDescr: D` on lines of their own stay, with one space before
+`accDescr`, since every version of mermaid.js that counts rejects the line
+without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A fallback percent comment stays a comment.
 
@@ -1389,7 +1395,7 @@ eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
 
 [fixture: eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed]
 
-[fixture: eventmodeling/hidden-forms/body-directive-star-interior-kept]
+[fixture: eventmodeling/hidden-forms/body-directive-star-interior-moved]
 
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 
@@ -1459,12 +1465,33 @@ on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: eventmodeling/comments/comment-lines-between-gwt-items]
 
-A comment that touches what precedes it stays touching. A wide space, a U+2028,
-or a U+2029 before a comment becomes one space, except in the title, the
-accTitle, and the accDescr of the header line and of a frame statement, where it
-belongs to the value and stays as written (see [Title](#title)). Outside these
-values, the lexer of mermaid.js reads a wide space before a comment as
-whitespace between units (see
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. A `/* */` comment after the dot
+of a [qualified name](#qualified-names), and one inside a [type tag](#type-tags)
+or right after it, stays touching. So does a comment that touches an `accTitle:`
+or an `accDescr:` line, or a directive on such a line: mermaid.js reads a space
+there into the accessibility text, which changes the `<title>` or the `<desc>`
+of the figure, as a space before a directive does (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
+A comment that touches a `title` line has the space: eventmodeling draws no
+title, and the Db holds none (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+
+[fixture: eventmodeling/comments/title-touching-comment-spaced] [fixture:
+eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
+eventmodeling/comments/acctitle-touching-comment-kept] [fixture:
+eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
+eventmodeling/comments/frame-acctitle-touching-comment-kept] [fixture:
+eventmodeling/comments/entity-accdescr-touching-comment-kept] [fixture:
+eventmodeling/comments/acctitle-directive-touching-comment-kept] [fixture:
+eventmodeling/comments/acctitle-next-line-directive-comment-spaced]
+
+A wide space, a U+2028, or a U+2029 before a comment becomes one space, except
+in the title, the accTitle, and the accDescr of the header line and of a frame
+statement, where it belongs to the value and stays as written (see
+[Title](#title)). Outside these values, the lexer of mermaid.js reads a wide
+space before a comment as whitespace between units (see
 [Native hidden forms and comments](../../spec/docs/diagrams/eventmodeling.md#native-hidden-forms-and-comments)).
 A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F,
 U+205F, U+3000, and U+FEFF; each of them has a row after a frame statement at
@@ -1897,7 +1924,9 @@ code, and [flowchart](./flowchart.md#blank-lines),
 and drop the empty lines at the start and the end of the body. Whitespace-only
 ordinary lines become empty; data interiors follow [Data blocks](#data-blocks).
 Description, hidden and directive interiors, retained prefixes and common
-consumed-LF boundaries remain as written.
+consumed-LF boundaries remain as written. A directive whose lines after the
+first start with `*` is the exception: the spaces at the start of those lines
+change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: eventmodeling/blank-lines/ordinary-blanks-bounded]
 
