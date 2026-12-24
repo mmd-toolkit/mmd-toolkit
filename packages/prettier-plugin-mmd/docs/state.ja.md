@@ -1545,8 +1545,8 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 そのほかのテキスト、改行、末尾の空白は保ちます。
 段落の前後にある空行と空白だけの行は、原文を正確に保ちます。
 `useTabs` でも本文の余白には ASCII 空白を使います。
-後続行の余白のタブは本文の一部として描かれ、
-タブの余白は対象にする版のすべてで違う図になるためです（詳しくは
+後続行の余白のタブは本文の一部で、
+折り返すノートでは対象にする版の一部がそのタブを描くためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 1 行目の余白は、後続行と同じにします。
@@ -1554,8 +1554,9 @@ mermaid.js がこれらのラベルに使う Markdown パーサー Marked でノ
 本文の段は、ノートの階層と `tabWidth` で決まります。
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four]
-[fixture: notes/prose-use-tabs] [fixture: notes/prose-zero-width]
-[fixture: notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept]
+[fixture: notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs]
+[fixture: notes/prose-zero-width] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/prose-tab-margin-kept]
 [fixture: notes/over-lines-text-ends-kept]
 [fixture: notes/later-tab-margin-kept]
 

@@ -1395,16 +1395,17 @@ may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
 breaks and trailing spaces. Empty and whitespace-only rows before or after the
 paragraph stay exactly as written. Use ASCII spaces even with `useTabs`: a tab
-in the margin of a later line is drawn as part of the text, so the margins with
-tabs draw another figure in every version that counts (see
+in the margin of a later line is a part of the text, and a note that wraps draws
+it in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and the first line takes the margin of the later ones. Use no leading spaces at
 `tabWidth: 0`. Nesting and `tabWidth` determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
-notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
-notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
-notes/over-lines-text-ends-kept] [fixture: notes/later-tab-margin-kept]
+notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs] [fixture:
+notes/prose-zero-width] [fixture: notes/prose-one-trailing-space] [fixture:
+notes/prose-tab-margin-kept] [fixture: notes/over-lines-text-ends-kept]
+[fixture: notes/later-tab-margin-kept]
 
 Only ordinary text, inline emphasis, backtick code closed on the same physical
 line, bare autolinks on one physical line, and exact `<br/>` forms after other
