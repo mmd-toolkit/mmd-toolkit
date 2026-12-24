@@ -9586,6 +9586,46 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state X {\n    state "" "direction LR" as A\n  }\n',
   ],
   [
+    "U+2028 before the string of a state statement after a transition on its line in a composite state stays",
+    'stateDiagram-v2\nstate X {\n[*] --> B; state\u2028"x direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    [*] --> B; state\u2028"x direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement after a state description on its line in a composite state stays",
+    'stateDiagram-v2\nstate X {\nB : y; state\u2028"x direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    B : y; state\u2028"x direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement after a divider on its line in a composite state stays",
+    'stateDiagram-v2\nstate X {\n--; state\u2028"x direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    --; state\u2028"x direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement after a labeled transition on its line in a composite state stays",
+    'stateDiagram-v2\nstate X {\nB --> D : e; state\u2028"x direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    B --> D : e; state\u2028"x direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before the string of a state statement after a directive on its line in a composite state is a space",
+    'stateDiagram-v2\nstate X {\n%%{x}%% state\u2028"x direction LR" as A\n}\n',
+    'stateDiagram-v2\n  state X {\n    %%{x}%% state "x direction LR" as A\n  }\n',
+  ],
+  [
+    "U+2028 before a direction line that repeats the direction right before another U+2028 stays",
+    "stateDiagram-v2\nA : direction TB\u2028: direction TB\u2028: direction TB\n",
+    "stateDiagram-v2\n  A : direction TB\u2028: direction TB\u2028: direction TB\n",
+  ],
+  [
+    "U+2028 before a repeated direction that a no-break space and U+2028 follow stays",
+    "stateDiagram-v2\nA : direction TB\u2028: direction TB\u00a0\u2028: x\n",
+    "stateDiagram-v2\n  A : direction TB\u2028: direction TB\u00a0\u2028: x\n",
+  ],
+  [
+    "U+2028 before a repeated direction that text follows before the next U+2028 is a space",
+    "stateDiagram-v2\nA : direction TB\u2028: direction TB y\u2028: x\n",
+    "stateDiagram-v2\n  A : direction TB : direction TB y\u2028: x\n",
+  ],
+  [
     "U+2028 before the colon of a state that takes a direction line from an earlier one stays",
     "stateDiagram-v2\nA : direction LR\u2028: direction TB\n",
     "stateDiagram-v2\n  A : direction LR\u2028: direction TB\n",

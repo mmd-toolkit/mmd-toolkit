@@ -2926,9 +2926,19 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 `A : direction TB`、U+2028、
 `: direction LR` は `A : direction TB : direction LR` に印字し、
 `A : direction LR`、U+2028、`: direction TB` は残します。
-もう 1 つは、複合状態の本体で行の先頭にある `state` 文の、
-引用符で囲んだ名前の前の隙間です。
+ただし、そのテキストの先頭の隙間は、同じ値がその後に続き、
+値のすぐ後に次の U+2028 か U+2029 があるときは残します。
+間にあってよいのは、行を終わらせない空白とディレクティブだけです。
+そこを空白にすると、2 回目の整形は方向の行のテキストを後の値から読み、
+次の文字も空白にするためです。
+そのため `A : direction TB`、U+2028、`: direction TB`、U+2028、`: x` は、
+書かれたまま残ります。
+もう 1 つは、複合状態の本体で、同じ行の前に空白、タブ、
+ディレクティブしかない `state` 文の、引用符で囲んだ名前の前の隙間です。
 そこでは、方向の行より先に `state` が読まれます。
+`B : y; state`、U+2028、`"x direction LR" as A` のように、
+行に別の文が先にあるときは残します。
+空白にすると、行が方向の行になるためです。
 
 後ろにほかの U+2028 と U+2029 を挟まずに `direction` とその値が続かない隙間は、
 ほかと同じに印字します。
@@ -2956,6 +2966,14 @@ mermaid.js は、大文字小文字を問わない `direction` の後に、空�
 
 [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
 [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
+[test: U+2028 before a direction line that repeats the direction right before another U+2028 stays]
+[test: U+2028 before a repeated direction that a no-break space and U+2028 follow stays]
+[test: U+2028 before a repeated direction that text follows before the next U+2028 is a space]
+[test: U+2028 before the string of a state statement after a transition on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a state description on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a divider on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a labeled transition on its line in a composite state stays]
+[test: U+2028 before the string of a state statement after a directive on its line in a composite state is a space]
 [test: U+2028 before the colon of a state that takes a direction line from an earlier one stays]
 [test: U+2028 before the colon of a line of a state after its direction line]
 [test: U+2029 before the colon of a line of a state after its direction line]

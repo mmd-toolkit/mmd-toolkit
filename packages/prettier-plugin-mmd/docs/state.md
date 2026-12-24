@@ -2698,15 +2698,23 @@ after the value of a direction line, where no value that is tried before that
 value follows (`TB`, `BT`, `RL`, and `LR` are tried in this order):
 `A : direction TB`, U+2028, and `: direction LR` is printed
 `A : direction TB : direction LR`, while `A : direction LR`, U+2028, and
-`: direction TB` stays. The other stands before the quoted name of a `state`
-statement on a line of its own in the body of a composite state, where `state`
-is read before a direction line. A gap that no `direction` with such a value
-follows on the line with no other U+2028 or U+2029 between is printed as any
-other, unless [Line separators](./sequence.md#line-separators) keeps it:
-`A : direction TB`, U+2028, and `: x` is printed `A : direction TB : x`, `A`,
-U+2028, and `: the direction of travel` is printed `A: the direction of travel`,
-and `A`, U+2028, and `: redirection` is printed `A: redirection`. In a
-`classDef` statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
+`: direction TB` stays. The gap at the start of that text also stays where the
+same value follows it right before another U+2028 or U+2029, with only
+whitespace that ends no line and directives between: with a space there, a
+second formatting would read the text of the direction line from the later value
+and print the next character as a space too, so `A : direction TB`, U+2028,
+`: direction TB`, U+2028, and `: x` stays. The other stands before the quoted
+name of a `state` statement that only spaces, tabs, and directives precede on
+its line in the body of a composite state, where `state` is read before a
+direction line. After another statement on the line, as in `B : y; state`,
+U+2028, and `"x direction LR" as A`, it stays, since a space there makes the
+line a direction line. A gap that no `direction` with such a value follows on
+the line with no other U+2028 or U+2029 between is printed as any other, unless
+[Line separators](./sequence.md#line-separators) keeps it: `A : direction TB`,
+U+2028, and `: x` is printed `A : direction TB : x`, `A`, U+2028, and
+`: the direction of travel` is printed `A: the direction of travel`, and `A`,
+U+2028, and `: redirection` is printed `A: redirection`. In a `classDef`
+statement, `classDef c fill:#f00,stroke`, U+2029, and `:#00f`, and
 `classDef c fill:`, U+2029, and `#f00`, are drawn differently with a space in
 every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -2724,16 +2732,27 @@ keeps the whole line: `style A fill:red,`, U+2029, and `:b` is printed
 
 [test: U+2028 before the string of a state statement with a direction in a
 composite state is a space] [test: U+2028 before the colon of a state after a
-direction line that no later value changes is a space] [test: U+2028 before the
-colon of a state that takes a direction line from an earlier one stays] [test:
-U+2028 before the colon of a line of a state after its direction line] [test:
-U+2029 before the colon of a line of a state after its direction line] [test:
-U+2028 before the colon of a line of a state after direction and its value]
-[test: U+2028 before the initial and final state mark of a state after its
-direction line] [test: U+2028 before the string of a state statement with a
-direction that a directive splits stays] [test: U+2029 before the colon of a
-state with the direction value BT stays] [test: U+2028 before the colon of a
-state with direction and a value inside words stays] [test: U+2028 before the
+direction line that no later value changes is a space] [test: U+2028 before a
+direction line that repeats the direction right before another U+2028 stays]
+[test: U+2028 before a repeated direction that a no-break space and U+2028
+follow stays] [test: U+2028 before a repeated direction that text follows before
+the next U+2028 is a space] [test: U+2028 before the string of a state statement
+after a transition on its line in a composite state stays] [test: U+2028 before
+the string of a state statement after a state description on its line in a
+composite state stays] [test: U+2028 before the string of a state statement
+after a divider on its line in a composite state stays] [test: U+2028 before the
+string of a state statement after a labeled transition on its line in a
+composite state stays] [test: U+2028 before the string of a state statement
+after a directive on its line in a composite state is a space] [test: U+2028
+before the colon of a state that takes a direction line from an earlier one
+stays] [test: U+2028 before the colon of a line of a state after its direction
+line] [test: U+2029 before the colon of a line of a state after its direction
+line] [test: U+2028 before the colon of a line of a state after direction and
+its value] [test: U+2028 before the initial and final state mark of a state
+after its direction line] [test: U+2028 before the string of a state statement
+with a direction that a directive splits stays] [test: U+2029 before the colon
+of a state with the direction value BT stays] [test: U+2028 before the colon of
+a state with direction and a value inside words stays] [test: U+2028 before the
 string of a state statement] [test: U+2028 before the bracket of a state
 statement] [test: U+2028 before the colon of a state] [test: U+2029 before the
 colon of a state] [test: U+2028 before the colon of a state after an arrow]
