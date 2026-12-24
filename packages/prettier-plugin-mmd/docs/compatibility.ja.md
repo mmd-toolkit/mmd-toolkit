@@ -8586,8 +8586,6 @@ mermaid.js は行の最後のディレクティブを、
 その前の隙間を空白 1 つにします。
 上の節が書かれたままになる理由として挙げるものは、どれもこの形にします。
 次は例です。
-`<`: `title A  <b  %%{z}%%` はそのまま印字し、
-`title A  <b  %%{z}%%  ` は `title A  <b %%{z}%%` と印字します。
 行の規則が無視する `;`: Gantt 図とタイムラインの
 `title style:#x;  b  C  %%{z}%%`。
 フロントマターかディレクティブが
@@ -8612,22 +8610,6 @@ mermaid.js はタイトルを読む前にディレクティブを取り除き、
 行末には空白もタブも残しません。
 Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字します。
 
-[fixture: gantt/titles-and-sections/title-angle-text-gap-kept]
-[fixture: gantt/titles-and-sections/title-angle-text-blanks-gap-one-space]
-[fixture: journey/titles-and-sections/title-angle-text-gap-kept]
-[fixture: journey/titles-and-sections/title-angle-text-blanks-gap-one-space]
-[fixture: timeline/titles-and-sections/title-angle-text-gap-kept]
-[fixture: timeline/titles-and-sections/title-angle-text-blanks-gap-one-space]
-[fixture: sequence/title/title-angle-text-gap-kept]
-[fixture: sequence/title/title-angle-text-blanks-gap-one-space]
-[fixture: venn/title/title-angle-text-gap-kept]
-[fixture: venn/title/title-angle-text-blanks-gap-one-space]
-[fixture: c4/title-and-accdescription/title-angle-text-gap-kept]
-[fixture: c4/title-and-accdescription/title-angle-text-blanks-gap-one-space]
-[fixture: c4/title-and-accdescription/description-angle-text-gap-kept]
-[fixture: c4/title-and-accdescription/description-angle-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-white-space-text-gap-kept]
@@ -8695,6 +8677,27 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字しま
 [test: C4 title with a U+2029 in its text and a directive at its end, two spaces after the directive]
 [test: C4 accDescription with a U+2029 in its text and a directive at its end, no blanks after the directive]
 [test: C4 accDescription with a U+2029 in its text and a directive at its end, two spaces after the directive]
+
+これらのタイトルと ishikawa のリテラルは HTML ではないので、
+`<` は何も残しません。
+`title A  <b  %%{z}%%` は `title A <b %%{z}%%` と印字します。
+
+[fixture: gantt/titles-and-sections/title-angle-text-gap-one-space]
+[fixture: gantt/titles-and-sections/title-angle-text-blanks-gap-one-space]
+[fixture: journey/titles-and-sections/title-angle-text-gap-one-space]
+[fixture: journey/titles-and-sections/title-angle-text-blanks-gap-one-space]
+[fixture: timeline/titles-and-sections/title-angle-text-gap-one-space]
+[fixture: timeline/titles-and-sections/title-angle-text-blanks-gap-one-space]
+[fixture: sequence/title/title-angle-text-gap-one-space]
+[fixture: sequence/title/title-angle-text-blanks-gap-one-space]
+[fixture: venn/title/title-angle-text-gap-one-space]
+[fixture: venn/title/title-angle-text-blanks-gap-one-space]
+[fixture: c4/title-and-accdescription/title-angle-text-gap-one-space]
+[fixture: c4/title-and-accdescription/title-angle-text-blanks-gap-one-space]
+[fixture: c4/title-and-accdescription/description-angle-text-gap-one-space]
+[fixture: c4/title-and-accdescription/description-angle-text-blanks-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 
 pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、
 treeView、info、railroad の図の `title`、`accTitle:`、`accDescr:` の行と、
@@ -10081,8 +10084,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   sequence と journey の `title` も同じです。
   この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
   テキストがどの `;` を含んでも、どの `;` の前にあっても残ります。
-  `title <b>a  b</b>;  c` は変えません。
-  宣言した `white-space` が届くテキストも変えません。
+  宣言した `white-space` が届くテキストは変えません。
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
   pie の `title a  b;  c` と `title a  style:#b;`、`A ->> B: a  style:#x;  b`、
@@ -10117,7 +10119,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: pie/title/title-semicolon-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]
   [fixture: journey/titles-and-sections/title-before-hash-white-space-runs-kept]
-  [fixture: pie/title/title-semicolon-html-tag-runs-kept]
+  [fixture: pie/title/title-semicolon-html-tag-runs-collapsed]
   [fixture: radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
 
   次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
@@ -10128,8 +10130,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
   この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
   ここでも残ります。
-  `loop <b>a  b</b> style:#x;;`、`loop a  b %%{x}%% c  style:#b;;`、
-  `loop a<tab><tab>style:#b;;` は変えません。
+  `loop a  b %%{x}%% c  style:#b;;`、`loop a<tab><tab>style:#b;;` は変えません。
   宣言した `white-space` が届くテキストは、語の間の連なりを残します。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるときの、
   `box a  style:#b;;` と `flow F[a  style:#b];;` がその例です。
@@ -10156,13 +10157,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/box-text-adjacent-semicolons-white-space-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-white-space-runs-collapsed]
   [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
-  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-directive-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-adjacent-semicolons-tab-runs-kept]
-  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-kept]
-  [fixture: ishikawa/node-text/adjacent-semicolons-html-tag-runs-kept]
-  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-kept]
-  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-collapsed]
+  [fixture: ishikawa/node-text/adjacent-semicolons-html-tag-runs-collapsed]
+  [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-markdown-runs-kept]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
@@ -10173,10 +10174,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
 
-- `<` を含むテキストと、
+- 次の次の段落が挙げる、連なりを保つタグを含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
   つのプロパティ）を与えうるテキスト。
-  `<` は、空白を保つ HTML タグ（`<pre>`）を始めるかもしれません。
+
   CSS がテキストに届くのは、次の 2 つの場合です。
   図のフロントマターかディレクティブが 2 つのどちらかを宣言するとき、CSS は、
   アクセシビリティのテキストと、下に挙げるテキストを除く、
@@ -10205,14 +10206,67 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   そのため、どれも宣言のある図でも空白 1 つで印字します。
   ただし、ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
   ブロックが折り返されるので、宣言のない図と同じに、書かれたまま残します。
-  また、これらのうち `<` を含むテキストは書かれたまま残します。
+  また、これらのうち連なりを保つタグを含むテキストは、書かれたまま残します。
   図の規則に直接ある宣言が届くテキストは、それより少なく、
   下の `fontFamily` の段落が定めます。
 
-  [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept]
-  [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-kept]
-  [fixture: sequence/whitespace-between-tokens/links-html-tag-runs-kept]
-  [fixture: sequence/whitespace-between-tokens/properties-html-tag-runs-kept]
+  ほかの場合なら連なりを空白 1 つで印字するテキストのうち、次のものは、
+  一部のタグがあると連なりを残します。
+  mermaid.js が HTML として描くことがある、block 図のブロックのラベルと、
+  flowchart の subgraph のタイトルと agentflow 図のフローのタイトルは、`<pre>`、
+  `<textarea>` があるときと、タグと `style` 属性があるとき残します。
+  architecture 図のサービスのアイコンのテキストと、
+  `$$…$$` の数式を持つ（mermaid.js が HTML として描く） sequence
+  図のメッセージとノートのテキストと `as` の後の名前も同じで、
+  これらは `<listing>`、`<xmp>`、`<plaintext>` があるときも残します。
+  architecture 図のグループとサービスのタイトルは、
+  mermaid.js が SVG のテキストとして描いて `<br>` で切るので、
+  `<br>` があるとき残します。
+  ここでのタグは、名前である ASCII の英字が続く `<` で、
+  大文字でも小文字でも同じです。
+  ラベル、アイコンのテキスト、数式を持つテキストの `<pre>` の中の連なりと、
+  architecture 図のタイトルの `<br/>` の横の連なりは、対象にする版のどれかで、
+  空白 1 つとは別の図を描きます。
+  `style` 属性は、値に `>` を持つ属性の後でも、
+  プロパティの名前を CSS のエスケープで書いても、
+  `white-space` を宣言できるので、整形器は宣言を読まずに連なりを残します。
+  ほかのタグは連なりを残しません。
+  これらのテキストの `<b>`、`<i>`、`<code>`、`<p>` の中と、
+  ブロックのラベルと subgraph やフローのタイトルの `<br/>` の横では、
+  連なりでも空白 1 つでも図は同じでした。
+  ほかのすべてのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
+  その横が連なりでも空白 1 つでも、
+  その図種で対象にするどの版でも図は同じでした。
+  block 図の `class` 文のクラスと `rect` の色も同じで、
+  SVG の違いは属性の値の中の空白だけです。
+
+  [fixture: architecture/text-icons/icon-text-tag-runs-kept]
+  [fixture: architecture/label-content/group-title-tag-runs-kept]
+  [fixture: block/shapes/label-tag-runs-kept]
+  [fixture: flowchart/subgraph-header/title-tag-runs-kept]
+  [fixture: agentflow/containers/flow-title-tag-runs-kept]
+  [fixture: block/shapes/label-textarea-tag-runs-kept]
+  [fixture: block/shapes/label-white-space-tag-runs-kept]
+  [fixture: block/shapes/label-style-after-angle-bracket-tag-runs-kept]
+  [fixture: block/shapes/label-escaped-style-property-tag-runs-kept]
+  [fixture: block/shapes/label-style-attribute-tag-runs-kept]
+  [fixture: block/shapes/label-bold-tag-runs-collapsed]
+  [fixture: block/shapes/label-line-break-tag-runs-collapsed]
+  [fixture: architecture/label-content/group-title-pre-tag-runs-collapsed]
+  [fixture: architecture/label-content/service-title-line-break-tag-runs-kept]
+  [fixture: architecture/text-icons/icon-text-listing-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/note-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/alias-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-formula-bold-tag-runs-collapsed]
+  [fixture: block/shapes/label-less-than-runs-collapsed]
+  [fixture: block/styles/class-name-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
+
+  [fixture: sequence/whitespace-between-tokens/html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/links-html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/properties-html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/details-html-tag-runs-kept]
   [fixture: block/shapes/white-space-in-label-runs-collapsed]
   [fixture: block/shapes/white-space-in-comment-runs-collapsed]
@@ -10235,8 +10289,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-block-text-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-  [fixture: sequence/whitespace-between-tokens/block-text-html-tag-runs-kept]
-  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-message-runs-kept]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-link-runs-kept]
   [fixture: sequence/whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]
@@ -19550,7 +19604,7 @@ mermaid.js は sankey 図を CSV として読みます。
   [fixture: quotes/strings-runs-collapsed]
   [fixture: quotes/title-with-line-break-runs-kept]
   [fixture: quotes/title-with-directive-runs-kept]
-  [fixture: quotes/title-with-tag-runs-kept]
+  [fixture: quotes/title-with-tag-runs-collapsed]
   [fixture: quotes/title-with-white-space-runs-kept]
   [fixture: quotes/title-with-directive-at-ends-runs-kept]
   [fixture: quotes/title-with-white-space-frontmatter-runs-kept]

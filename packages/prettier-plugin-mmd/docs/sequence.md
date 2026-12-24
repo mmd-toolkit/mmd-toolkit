@@ -477,9 +477,8 @@ text of a `details` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A run outside the name and the URL of a `link`, such as a run beside the `@` of
 `link A: Docs   @   https://x.y`, and a run outside the strings of the JSON, is
-printed as one space. A text with a `<` stays as written there too, also the
-text of a block. So does a text in a diagram whose frontmatter or directives
-declare
+printed as one space. A text stays as written in a diagram whose frontmatter or
+directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 but for the text of a block and the color of a `rect`, which are printed there
 as in a diagram without the declaration (see
@@ -487,16 +486,17 @@ as in a diagram without the declaration (see
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
 whitespace-between-tokens/values-of-other-statements-runs-collapsed] [fixture:
-whitespace-between-tokens/html-tag-runs-kept] [fixture:
-whitespace-between-tokens/link-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/links-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/properties-html-tag-runs-kept] [fixture:
+whitespace-between-tokens/html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/link-html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/links-html-tag-runs-collapsed] [fixture:
+whitespace-between-tokens/properties-html-tag-runs-collapsed] [fixture:
 whitespace-between-tokens/escaped-theme-css-runs-kept] [fixture:
 whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
 [fixture:
 whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept] [fixture:
-whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+[fixture:
+whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 [fixture:
