@@ -817,16 +817,17 @@ so multiline calls end their last argument without a trailing comma.
 
 Keep `terminal`, `nonterminal` and `special` together with their quoted value as
 a compact unit. A block comment written on the line between the constructor and
-`(` or between the value and `)` stays on that line, since a comment does not
-break a call that fits on its line: `terminal/* call */("x")` is printed
-`terminal /* call */ ("x")`. The unit has no whitespace before its `(` or inside
-its parentheses, a line break included, as rule 1 prints the `(` and the
-parentheses of a call that fits on its line: `f (a)` and `f( a )` are printed
-`f(a);`, and so is a call written with a line break before its `(`, after it,
-and before its `)`. A comment that a line break stands beside, a `%%` comment, a
-global directive, or a native hidden form at any boundary between the
-constructor, opening parenthesis, value and closing parenthesis makes that leaf
-call multiline. String contents retain their physical newlines and written
+`(`, between `(` and the value, or between the value and `)` stays on that line,
+since a comment does not break a call that fits on its line:
+`terminal/* call */("x")` is printed `terminal /* call */ ("x")`. The unit has
+no whitespace before its `(` or inside its parentheses, a line break included,
+as rule 1 prints the `(` and the parentheses of a call that fits on its line:
+`f (a)` and `f( a )` are printed `f(a);`, and so is a call written with a line
+break before its `(`, after it, and before its `)`. A comment that a line break
+stands beside, a block comment that holds a line break, a `%%` comment, a global
+directive, or a native hidden form at any boundary between the constructor,
+opening parenthesis, value and closing parenthesis makes that leaf call
+multiline. String contents retain their physical newlines and written
 continuation columns.
 
 [fixture: railroad/calls/ir-singletons]

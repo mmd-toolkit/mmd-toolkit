@@ -1609,6 +1609,11 @@
   layouts and block-body indentation where rendering is preserved, and align
   `timeline` continuation events and description blocks.
 
+  > **NOTE:**\
+  > Overturned in the next release: a `terminal`, `nonterminal`, or `special`
+  > call of a `railroad` diagram stays on one line around a block comment, as in
+  > `terminal("x" /* c */)`.
+
 ## 0.1.0
 
 ### Minor Changes

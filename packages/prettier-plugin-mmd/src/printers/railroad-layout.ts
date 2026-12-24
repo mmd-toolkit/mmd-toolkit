@@ -417,7 +417,7 @@ function printCall(
     gapOptions,
   )
 
-  /** Whether a gap holds more than block comments written on the line. */
+  /** Whether a gap holds more than block comments that stand on one line. */
   function breaksLeaf(gap: Gap, start: number, end: number): boolean {
     return (
       hasCallTrivia(gap) &&
@@ -425,7 +425,9 @@ function printCall(
         hidden.some((node) => start <= node.range[0] && node.range[1] <= end) ||
         findTriviaBetween(source, start, end).some(
           (item) =>
-            item.type !== "Comment" || source.text[item.range[0]] !== "/",
+            item.type !== "Comment" ||
+            source.text[item.range[0]] !== "/" ||
+            source.text.slice(...item.range).includes("\n"),
         ))
     )
   }
