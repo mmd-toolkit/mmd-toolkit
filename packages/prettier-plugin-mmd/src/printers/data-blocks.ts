@@ -483,10 +483,10 @@ function isOneLine(text: string): boolean {
 /**
  * The block of one line printed with one space inside each end, `@{ shape:
  * circle }`, and a block of nothing but spaces and tabs, or of nothing, as
- * `@{ }`; undefined where it stays as written. These diagram types read the
- * text inside `@{` and `}` as the lines of a YAML flow mapping
- * (docs/flowchart.md, Data blocks), so the spaces and tabs at its ends carry no
- * meaning. A block is padded only if
+ * `@{}`, or as `@{ }` in a sequence diagram, which rejects `@{}`; undefined
+ * where it stays as written. These diagram types read the text inside `@{` and
+ * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), so
+ * the spaces and tabs at its ends carry no meaning. A block is padded only if
  *
  * - it is one of `paddedTypes`;
  * - it is on no kept line (see `KeptLines`);
@@ -519,7 +519,7 @@ function padDataBlock(
   let end = text.length - 1
   while (start < end && (text[start] === " " || text[start] === "\t")) start++
   while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
-  if (start === end) return "@{ }"
+  if (start === end) return block.type === "SequenceDataBlock" ? "@{ }" : "@{}"
   return ["@{ ", text.slice(start, end), " }"]
 }
 
