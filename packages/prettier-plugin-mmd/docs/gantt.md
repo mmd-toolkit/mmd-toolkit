@@ -623,8 +623,12 @@ and `Done` is no tag.
 task-data/after-until-forms] [fixture: keyword-case/tags-case-kept]
 
 An empty item is kept, since removing the comma of an empty item changes the
-SVG: the commas stay, and an empty item prints nothing, so `a :,1d` is printed
-`a : , 1d` and `a : 1d,` keeps its comma.
+SVG: the commas stay, an empty item prints nothing, and one space stands between
+the colon or the commas around it, as Prettier prints the array `[a,,b]` of
+JavaScript as `[a, , b]`
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): `a :,1d` is
+printed `a : , 1d`, `a : a1,,1d` is printed `a : a1, , 1d`, and `a : 1d,` keeps
+its comma.
 
 [fixture: task-data/empty-items]
 
@@ -1321,16 +1325,17 @@ same arguments (see
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
 spacing for spaces and tabs beside commas between call arguments. The whitespace
-inside quotes stays, and so do arguments with an empty part; blank arguments are
-dropped. The function gets the whitespace inside quotes as part of its argument:
-`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
-and a space before the `,`, where `click A call f("a, b", c)` gives it an
-argument without them, and `click A call f("Alpha  Beta")` gives it the argument
-`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
-one space between them. A run of whitespace inside an argument without quotes
-stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
-two spaces, and `b`, where `click A call f(a b)` gives it one space between them
-(see
+inside quotes stays. An empty part keeps the space after the `,` before it,
+except at the end of the arguments: `f(x,,y)` is printed `f(x, , y)`, and
+`f(x, )` is printed `f(x,)`; blank arguments are dropped. The function gets the
+whitespace inside quotes as part of its argument: `click A call f(" a , b ", c)`
+gives `f` an argument with a space at each end and a space before the `,`, where
+`click A call f("a, b", c)` gives it an argument without them, and
+`click A call f("Alpha  Beta")` gives it the argument `Alpha`, two spaces, and
+`Beta`, where `click A call f("Alpha Beta")` gives it one space between them. A
+run of whitespace inside an argument without quotes stays for the same reason:
+`click A call f(a  b)` gives `f` the argument `a`, two spaces, and `b`, where
+`click A call f(a b)` gives it one space between them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
@@ -1833,12 +1838,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

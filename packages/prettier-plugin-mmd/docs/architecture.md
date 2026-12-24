@@ -67,7 +67,7 @@ say, as [pie](./pie.md#indentation), [packet](./packet.md#indentation),
 [radar](./radar.md#indentation), and [wardley](./wardley.md#indentation) print
 it, and as Prettier indents JavaScript: in `if (a) { b }` there are zero spaces
 before `b` at `tabWidth: 0` and one tab with `useTabs`. Other value continuation
-columns, hidden closers and retained prefixes stay written.
+columns, hidden closers and the hidden forms of a retained prefix stay written.
 
 [fixture: architecture/indentation/indent-four]
 
@@ -2704,7 +2704,16 @@ stays as written:
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
   spaces and tabs follow the last one, one space is printed before each
   directive that has spaces or tabs before it, and the spaces and tabs after the
-  last one are left out, whatever the spaces and tabs at the end of the line.
+  last one are left out, whatever the spaces and tabs at the end of the line. A
+  `;` in the text before the first directive changes nothing here, as in a
+  title: `accTitle: T;  %%{x}%%  %%{y}%%` is printed
+  `accTitle: T; %%{x}%% %%{y}%%`.
+  [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form:
+  Prettier prints JavaScript `x = 1  /* a */  /* b */  ` with one space before
+  each comment and none at the end of the line.
+
+  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+
 - Where a wide space stands before the directives, they touch one another, and
   the end of the line or a comment touches the last one, the character is
   printed as one space with the rest of its run. So it does where a U+2028 or
@@ -3951,27 +3960,31 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-The whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Rule 1 gives the level of the description text and
-comment lines: the Db holds no indentation of them, so they are lines inside a
-block and stand one level inside the line that holds the `{`. Rule 1 keeps the
-line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. Directives and shared removed
-comment regions keep their complete source. The interior of a directive stays as
-written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written, except where the
-interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. A separate closer aligns with the line
-that holds the `{`; the first closing brace still ends the value.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Rule 1
+gives the level of the description text and comment lines: the Db holds no
+indentation of them, so they are lines inside a block and stand one level inside
+the line that holds the `{`. Rule 1 keeps the line breaks between the lines of
+text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. Directives and
+shared removed comment regions keep their complete source. The interior of a
+directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. A separate closer aligns with the line that holds the `{`; the
+first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -4465,11 +4478,13 @@ YAML uses the shared positive minimum indentation at tabWidth zero. At
 `tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
 the diagram differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix, including leading LF, comments, passed bare trivia,
-second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML, some
-of the versions that count read the block as frontmatter and reject the text,
-which they accept with it (see
+retain the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, comments, passed bare
+trivia, second-scan forms and real/hidden order: cleanup could promote ignored
+YAML into effective data. Without the line feed before a `---` block of invalid
+YAML, some of the versions that count read the block as frontmatter and reject
+the text, which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]

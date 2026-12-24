@@ -432,6 +432,36 @@ const requirementReserved: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * A name of a requirement or an element that a requirement diagram reads the
+ * same without quotes, where it stands in the statement context: its lexer
+ * reads an unquoted name there from an ASCII word character up to `:`, `,`,
+ * `{`, `<`, `>`, `-`, `=`, or the end of the line, without the whitespace at
+ * its end. A name whose first word is a keyword is read as that keyword. A
+ * tab or another whitespace character than the space would look like a gap or
+ * a line break without the quotes, and a `%%` like the start of a comment
+ * (docs/requirement.md, Names).
+ */
+function requirementName(text: string): string | undefined {
+  let firstWord = ""
+  for (const character of text) {
+    if (!isWordCharacter(character)) break
+    firstWord += character
+  }
+  return firstWord !== "" &&
+    !text.endsWith(" ") &&
+    !text.includes("%%") &&
+    [...text].every(
+      (character) =>
+        character === " " ||
+        (character.trim() !== "" && !`:,{<>-="`.includes(character)),
+    ) &&
+    !requirementReserved.has(firstWord.toLowerCase()) &&
+    !joinsDirectionLine(text, { ignoreCase: true })
+    ? text
+    : undefined
+}
+
+/**
  * The words of a Wardley map that its lexer reads as a unit of its own, in
  * lower case and without a boundary after them: a name that starts with one of
  * them is read as the unit and the rest of the name.
@@ -764,11 +794,6 @@ function vennLabel(written: string): string | undefined {
     : undefined
 }
 
-/** Whether the text of a venn diagram has no explicit targets. */
-function isImplicitText(node: Node): boolean {
-  return (node as Node & { targets?: unknown }).targets === null
-}
-
 /**
  * The words of a use case diagram that its lexer reads as a unit of its own,
  * written in these cases: a name of the same letters is read as the unit.
@@ -971,11 +996,6 @@ function shapeText(text: string): string | undefined {
  */
 function dashFollows(_before: string, after: string): boolean {
   return after.startsWith("-")
-}
-
-/** Whether a plot of an XY chart is a line. */
-function isLine(node: Node): boolean {
-  return (node as Node & { kind?: string }).kind === "line"
 }
 
 /** Whether a link of a Wardley map has an arrow between its names. */
@@ -1412,15 +1432,12 @@ const quoteRules: Readonly<
     sets: bare(vennName),
   },
   VennTextStatement: {
-    id: bare(vennName, { when: isImplicitText }),
-    label: quoted(vennLabel, {
-      when: isImplicitText,
-      wrapped: ["[", "]"],
-      standsAlone: true,
-    }),
+    targets: bare(vennName),
+    id: bare(vennName),
+    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
   },
   XychartBand: { categories: bare(xychartCategory) },
-  XychartPlotStatement: { title: quoted(xychartText, { when: isLine }) },
+  XychartPlotStatement: { title: quoted(xychartText) },
   XychartTitleStatement: { value: quoted(xychartText) },
   XychartXAxisStatement: { title: quoted(xychartText) },
   XychartYAxisStatement: { title: quoted(xychartText) },
@@ -1439,19 +1456,19 @@ const quoteRules: Readonly<
   },
   RequirementClassShorthandStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementElementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementRelationshipStatement: {
-    left: bare(wordWithout(requirementReserved, { digits: true })),
-    right: bare(wordWithout(requirementReserved, { digits: true })),
+    left: bare(requirementName),
+    right: bare(requirementName),
   },
   RequirementRequirementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(requirementName),
   },
   RequirementStyleStatement: {
     names: bare(wordWithout(requirementReserved, { digits: true })),

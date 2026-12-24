@@ -174,17 +174,16 @@ between items and none at the start or end of a block or the text, treating
 lines of spaces and tabs as blank lines.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
 to ordinary blank lines, including those beside comments. Quoted values,
-directive/hidden interiors and retained prefixes keep their authored blanks
-because those belong to source values or lexical roles. The interior of a
-directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. After a hidden form consumes LF, keep one spare LF only when a
-following statement needs it: removing it between statements is rejected. At the
-document end use one configured final newline; directly after the header remove
-blank lines, since the header needs no EOL before its first statement. The
-blank-line and text-end rows of
+directive and hidden interiors keep their authored blanks because those belong
+to source values or lexical roles. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written, except where the interior has
+several lines and every line after the first, the line of the closing mark
+included, starts with `*`. After a hidden form consumes LF, keep one spare LF
+only when a following statement needs it: removing it between statements is
+rejected. At the document end use one configured final newline; directly after
+the header remove blank lines, since the header needs no EOL before its first
+statement. The blank-line and text-end rows of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) give these edges:
 Prettier drops the empty lines at the start and the end of a block and ends the
 text with one line break. Elsewhere apply the ordinary blank-line rules after
@@ -550,6 +549,9 @@ empty/whitespace-only titles print bare `title`. Where only directives follow
 the text of a title, they are printed with one space before each that has spaces
 or tabs before it, and the spaces and tabs after the last one are left out (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+before each: Prettier prints JavaScript `x = 1  /* a */  /* b */` with one space
+before each comment.
 
 [fixture: title-and-common-values/title-directives-end-blanks-dropped]
 
@@ -624,14 +626,18 @@ figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-With a space in place of a no-break space at the end of a line that is not the
-last, some of the versions that count give the figure another description of the
-diagram, so the character stays (see
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. With a space in place of a
+no-break space at the end of a line that is not the last, some of the versions
+that count give the figure another description of the diagram, so the character
+stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -833,8 +839,8 @@ tabs at the end of the line of a comment are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
 whitespace follows `%%`. Native comments keep LS/PS as content; strings/blocks
 own percent text while line values stop before it. Common removed regions retain
-complete source spans. Retained prefixes override ordinary alignment. The first
-column reads better than the written indentation, for the reasons that
+complete source spans. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1167,10 +1173,12 @@ malformed, indented, HTML-hazard or delimiter-producing YAML as written; with
 `title: <a` in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the
 accessibility line is printed as written. YAML uses the shared positive
 indentation minimum even at tabWidth zero. If retained preheader hidden text
-exists, keep the entire prefix, including leading LF, comments, bare-line
-trivia, second-scan forms and real/hidden order: removing the leading LF from
-the prefix with `title: Ignored` makes every version that counts draw the title
-`Ignored` where the written form draws none (see
+exists, keep the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, comments, bare-line trivia,
+second-scan forms and real/hidden order: removing the leading LF from the prefix
+with `title: Ignored` makes every version that counts draw the title `Ignored`
+where the written form draws none (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Hidden forms never enter the YAML formatter.
 
