@@ -20,6 +20,7 @@ import type { StateBodyStatement } from "./state-layout.ts"
 import {
   classifyStateStatement,
   findBodyBraces,
+  findStateLineReplacements,
   findStatePrintedEnd,
   hasBodyBlock,
   isStateNameStatement,
@@ -181,6 +182,8 @@ function stateBlockRules(source: Source): BlockRules<StateStatement> {
   return {
     kept: findStateKeptLines(source),
     printedEnd: (statement) => findStatePrintedEnd(source, statement),
+    writtenReplacements: (statement) =>
+      findStateLineReplacements(source, statement),
     holdsStatements: (statement) => {
       const classified = classifyStateStatement(statement)
       return (

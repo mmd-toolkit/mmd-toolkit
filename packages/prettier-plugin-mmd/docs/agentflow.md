@@ -806,18 +806,52 @@ agentflow-beta TB
 
 ### Single space gaps
 
-Unlike flowchart
-[Whitespace between tokens](./flowchart.md#whitespace-between-tokens), never
-normalize the required single-whitespace-character gaps after
-style/classDef/class/linkStyle, before class values and interpolation names, or
-before tooltips. The grammar consumes exactly one whitespace character;
-following whitespace is value text, and a second character where a token is
-expected can reject. Tabs used as that character remain tabs. Preserve
-first-style leading whitespace even across directives, empty style-list items,
-escaped classDef commas, order and repetition. Swapping two styles that set the
-same property in a `style` list, in a `classDef` list, in a numbered `linkStyle`
-list, or in a `linkStyle default` list changes the drawing. The first-style
-whitespace does not collapse as in flowchart. Each style has no whitespace
+In `style`, `classDef`, `class`, `linkStyle`, and click statements, the grammar
+takes exactly one whitespace character in the gaps after the keyword, before the
+styles, before a class value or an interpolation name, and before a tooltip or a
+target, and a second character where a token is expected can reject. A tab that
+is the whole of the gap between two words or marks of such a statement is
+printed as one space: a tab between `class` and `A` gives `class A c`. A tab
+beside a directive is no such gap. This follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
+flowchart prints one space in the same gaps, and every version that counts draws
+the figure, the link, and the tooltip the same with either character (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: single-space-gaps/classdef-first-tab] [fixture:
+single-space-gaps/tab-gaps-spaced] [fixture:
+single-space-gaps/link-style-tab-gaps-spaced]
+
+Whitespace after that one character, before the first style of a `style`, a
+`classDef`, or a `linkStyle`, is text of that style. The spaces and tabs there
+are left out: `style A  fill:red` is printed `style A fill: red` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+They stay before a `fill` that starts the first style of a `linkStyle` with link
+numbers, and before a `stroke:` that starts the first style of any `linkStyle`,
+since every version that counts draws `linkStyle 0  fill:red` differently with
+one space, and `linkStyle 0  stroke:red` where the look is `handDrawn` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: single-space-gaps/style-first-spaces] [fixture:
+single-space-gaps/linkstyle-first-spaces] [fixture:
+single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
+
+A directive before the first style has a space on each side, as in
+[flowchart](./flowchart.md#whitespace-between-tokens):
+`style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill:red`,
+and every version that counts draws the figure the same. This follows
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have).
+Before such a `fill` or `stroke:` of a `linkStyle`, the statement stays as
+written.
+
+[fixture: single-space-gaps/style-directive-gap] [fixture:
+single-space-gaps/style-directive-before-the-styles-spaced] [fixture:
+single-space-gaps/link-style-directive-before-the-styles-spaced]
+
+Empty style-list items, escaped classDef commas, and the order and repetition of
+styles stay as written. Swapping two styles that set the same property in a
+`style` list, in a `classDef` list, in a numbered `linkStyle` list, or in a
+`linkStyle default` list changes the drawing. Each style has no whitespace
 before the colon of its key and one space after it where the value is not empty.
 The colon gives a style its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it, for spaces
@@ -1058,17 +1092,16 @@ stays as well, and the whitespace after it goes, as in
 [fixture: single-space-gaps/class-def-colon-hex-escape-space-kept] [fixture:
 single-space-gaps/style-colon-hex-escape-space-kept]
 
-A statement stays as written where a directive or a comment stands inside it,
-before the end of its last style, where a style is all whitespace, or where a
-style holds a line break, U+2028, or U+2029, or its line holds a kept `;`. A
-directive or a comment after the last style is no part of the statement, which
-is formatted as usual (see
+The styles of a statement stay as written where a directive or a comment stands
+inside it, before the end of its last style, where a style is all whitespace, or
+where a style holds a line break, U+2028, or U+2029, or its line holds a kept
+`;`. A directive or a comment after the last style is no part of the statement,
+which is formatted as usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/classdef-first-tab] [fixture:
 single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture: single-space-gaps/linkstyle-first-spaces] [fixture:
-single-space-gaps/style-directive-gap] [fixture:
 single-space-gaps/style-first-spaces] [fixture:
 single-space-gaps/styles-inner-gaps] [fixture:
 single-space-gaps/style-comma-before-dropped] [fixture:
@@ -1109,7 +1142,8 @@ single-space-gaps/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: single-space-gaps/style-colon-after-comma-directive-kept]
 
 The tab after linkStyle and the tab before an interpolation name each supply the
-grammar's required single whitespace character; both remain written.
+grammar's required single whitespace character; both are printed as one space
+(see [Single space gaps](#single-space-gaps)).
 
 [fixture: single-space-gaps/linkstyle-required-tab] [fixture:
 single-space-gaps/interpolate-required-tab]
@@ -1135,7 +1169,7 @@ Output
 ```mmd
 agentflow-beta TB
   A
-  class	A	c
+  class A c
 ```
 
 ### Arrows
@@ -1259,10 +1293,11 @@ its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that
 touches stays touching. The closing pipe stands on a line of its own, one level
 deeper than the arrow (`A -->|x %% c` and `    | B`). Where the comment holds a
 `;`, the characters before it are printed as one space in the same way, and the
-spaces and tabs after the `;` stay as well: `A -->|x  %% c;` and two spaces, a
-line break, and `| B` print `A -->|x %% c;`, the two spaces, and `| B` one level
-deeper. Where the label goes on after the line break of the comment, the spaces
-and tabs before the comment stay.
+spaces and tabs after the `;` are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as in the label of a
+vertex: `A -->|x  %% c;` and two spaces, a line break, and `| B` print
+`A -->|x %% c;` and `| B` one level deeper. Where the label goes on after the
+line break of the comment, the spaces and tabs before the comment stay.
 
 [fixture: edge-labels/label-comment-ends-label] [fixture:
 edge-labels/label-comment-semicolon-ends-label] [fixture:
@@ -2013,10 +2048,9 @@ directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-kept]
 
 Keep the content of a directive that is not closed, and the semicolons that stop
-a directive. Name text, first-style whitespace and the padding before a label
-comment that the label goes on after override generic gap collapse.
-Token-internal directives remain specified failures; formatting never repairs
-accepted text or data placements.
+a directive. Name text and the padding before a label comment that the label
+goes on after override generic gap collapse. Token-internal directives remain
+specified failures; formatting never repairs accepted text or data placements.
 
 [fixture: directives/directive-eof]
 
@@ -2620,9 +2654,10 @@ while an all-whitespace style still needs a written whitespace character. Remove
 harmless exterior and trailing style padding; keep all-whitespace styles,
 including the last style after commas (including escaped classDef commas),
 directives, ignored semicolons and split empty-description groups. Extra
-first-style whitespace is leading value text and stays. Name endings follow
-Names and headings. The padding before a label comment that the label goes on
-after, strings, data, directives and later value columns stay; comments follow
+first-style whitespace is leading value text, which is left out as
+[Single space gaps](#single-space-gaps) describes. Name endings follow Names and
+headings. The padding before a label comment that the label goes on after,
+strings, data, directives and later value columns stay; comments follow
 [Comments](#comments). Forbidden class/callback/title padding remains rejected;
 the size guard overrides trimming. For the quoted vertex label with `before`, a
 comment-looking line, and `after` at the 50000-unit boundary, `A` stays at
@@ -3005,7 +3040,8 @@ Reuse callback value retention from
 [Whitespace between tokens](./flowchart.md#whitespace-between-tokens) and
 [Multi-line statements](./flowchart.md#multi-line-statements): whitespace before
 call parentheses belongs to its name. Normalize the harmless first click-keyword
-gap; keep the id/list/value suffix and multiline columns, including href/call
+gap and a tab that is a whole gap (see [Single space gaps](#single-space-gaps));
+keep the id/list/value suffix and multiline columns, including href/call
 presence, targets, punctuation/numeric/prototype ids, holes, URL/tooltip
 whitespace and a second call supplying arguments. A tooltip keeps its internal
 runs of whitespace. The `title` attribute that holds the tooltip keeps the run,
@@ -3017,14 +3053,15 @@ attribute, where `click A cb "tip"` calls `cb` and has `title="tip"` in every
 version that counts, with either layout (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Agentflow retains each erased click/empty description/string/markdown/call in
-textBeforeUrl/textBeforeTooltip with its exact source gaps. Every one but click
-can stand on either side of href. Agentflow has no prefix field before a
-callback name or target. The single whitespace characters required before
-tooltips and targets stay written; terminal empty descriptions are following
-statements. The erased prefixes are kept; the specification accepts them, and
-flowchart's rule for the reserved word `click`, which rejects such input, does
-not apply to Agentflow. An erased part changes nothing in the drawing and can be
-a mistake that only its author can correct, so it reads better printed (see
+textBeforeUrl/textBeforeTooltip with its source gaps, apart from a tab that is a
+whole gap. Every one but click can stand on either side of href. Agentflow has
+no prefix field before a callback name or target. The one whitespace character
+required before a tooltip or a target stays one character, and a tab there is
+printed as one space; terminal empty descriptions are following statements. The
+erased prefixes are kept; the specification accepts them, and flowchart's rule
+for the reserved word `click`, which rejects such input, does not apply to
+Agentflow. An erased part changes nothing in the drawing and can be a mistake
+that only its author can correct, so it reads better printed (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 
 [corpus fixture: agentflow/gram-url-tooltip-whitespace-only]
@@ -3051,8 +3088,8 @@ string of a click href] [test: agentflow: U+2029 before the string after the id
 of a click] [test: agentflow: U+2029 before the tooltip after the string of a
 click]
 
-A tab before a fixed link target also stays written, and directives inside a
-retained click prefix keep their touching gaps.
+A tab before a fixed link target is printed as one space, as before a tooltip,
+and directives inside a retained click prefix keep their touching gaps.
 
 [fixture: click-statements/target-required-tab] [fixture:
 click-statements/prefix-with-directive]
