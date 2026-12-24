@@ -50019,6 +50019,41 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "erDiagram\ndirection\u2029%%{x}%%\nLR\n",
       "erDiagram\n  direction\u2029%%{x}%%\n    LR\n",
     ],
+    [
+      "an empty class body",
+      "classDiagram\nclass A {%%{x}%%\u2028\n}\n",
+      "classDiagram\n  class A { %%{x}%%}\n",
+    ],
+    [
+      "an empty attribute block of an er entity",
+      "erDiagram\nA {%%{x}%%\u2028\n}\n",
+      "erDiagram\n  A {%%{x}%%}\n",
+    ],
+    [
+      "an empty accDescr block of a sequence diagram",
+      "sequenceDiagram\naccDescr {%%{x}%%\u2028\n}\n",
+      "sequenceDiagram\n  accDescr {%%{x}%%}\n",
+    ],
+    [
+      "the brace of a composite state",
+      "stateDiagram-v2\nstate D %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    A\n  }\n",
+    ],
+    [
+      "an empty composite state, the separator before the brace",
+      "stateDiagram-v2\nstate D {%%{x}%%\n\u2028}\n",
+      "stateDiagram-v2\n  state D {%%{x}%%}\n",
+    ],
+    [
+      "a state description, the separator before the colon",
+      "stateDiagram-v2\nA %%{x}%%\n%%{y}%%\u2028: x\n",
+      "stateDiagram-v2\n  A%%{x}%%%%{y}%%: x\n",
+    ],
+    [
+      "the brace after a state name keeps the separator and the line break",
+      "stateDiagram-v2\nstate a\nstate b %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state a\n  state b %%{x}%%\u2028\n{\n    A\n  }\n",
+    ],
   ])("%s", async (_name, input, output) => {
     expect(await format(input)).toBe(output)
     expect(await format(output)).toBe(output)

@@ -16947,9 +16947,14 @@ formatter joins the next line onto it, in every diagram type:
 directive is printed as beside any directive within a line. A U+2028 or a U+2029
 beside the directive is printed as written and keeps the line break, except
 where the formatter prints it as a space: before the `{` of an `accDescr` block
-and of a C4 boundary, in an `accTitle` or `accDescr` line of flowchart and of
-agentflow, and in the statements of an eventmodeling diagram other than its
-title and its accessibility statements. There the line break is joined too.
+and of a C4 boundary, between the braces of an empty `accDescr` block, class
+body, or ER attribute block, in an `accTitle` or `accDescr` line of flowchart
+and of agentflow, in the statements of an eventmodeling diagram other than its
+title and its accessibility statements, and in a state diagram before the `{` of
+a composite state whose opening line is not kept as written (see
+[Composite states](./state.md#composite-states)), on the line of the `}` of an
+empty one, and where [Line separators](./state.md#line-separators) prints it as
+spaces and tabs are. There the line break is joined too.
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:
@@ -16962,7 +16967,12 @@ accDescr block] [test: a flowchart accTitle, the separator before the directive]
 [test: an agentflow accDescr, the separator after the directive] [test: the
 brace of a C4 boundary] [test: an eventmodeling frame] [test: a requirement
 header keeps the separator and the line break] [test: an er direction keeps the
-separator and the line break]
+separator and the line break] [test: an empty class body] [test: an empty
+attribute block of an er entity] [test: an empty accDescr block of a sequence
+diagram] [test: the brace of a composite state] [test: an empty composite state,
+the separator before the brace] [test: a state description, the separator before
+the colon] [test: the brace after a state name keeps the separator and the line
+break]
 
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the

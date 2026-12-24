@@ -269,11 +269,7 @@ function layoutBodyOpeningUnits(
 ): AtomLayout {
   const start = statement.range[0]
   const end = opening.range[1]
-  if (
-    holdsJoiningRegion(source, start, end) ||
-    hasReadOtherwiseTextBeforeBody(statement) ||
-    followsStateName
-  ) {
+  if (keepsBodyOpening(source, statement, opening, followsStateName)) {
     return keptAsWritten(start, end)
   }
   const rules = new Map<number, GapRule>([[opening.range[0], "space"]])
@@ -299,6 +295,59 @@ function layoutBodyOpeningUnits(
     },
     opening.range[0],
   )
+}
+
+/**
+ * Whether the line that opens a body stays as written (see
+ * `layoutBodyOpening`).
+ */
+function keepsBodyOpening(
+  source: Source,
+  statement: StateBodyStatement,
+  opening: Token,
+  followsStateName: boolean,
+): boolean {
+  return (
+    followsStateName ||
+    holdsJoiningRegion(source, statement.range[0], opening.range[1]) ||
+    hasReadOtherwiseTextBeforeBody(statement)
+  )
+}
+
+/**
+ * Where the `{` stands of each body in `statements`, nested ones included,
+ * whose opening line stays as written.
+ */
+export function findKeptBodyOpenings(
+  source: Source,
+  statements: readonly StateStatement[],
+): ReadonlySet<number> {
+  const kept = new Set<number>()
+  for (const [index, statement] of statements.entries()) {
+    const classified = classifyStateStatement(statement)
+    if (classified?.kind !== "body" || classified.statement.body === null) {
+      continue
+    }
+    const { opening } = findBodyBraces(source, classified.statement)
+    const previous = index > 0 ? statements[index - 1] : null
+    if (
+      keepsBodyOpening(
+        source,
+        classified.statement,
+        opening,
+        isStateNameStatement(previous),
+      )
+    ) {
+      kept.add(opening.range[0])
+    }
+    for (const offset of findKeptBodyOpenings(
+      source,
+      classified.statement.body,
+    )) {
+      kept.add(offset)
+    }
+  }
+  return kept
 }
 
 /**

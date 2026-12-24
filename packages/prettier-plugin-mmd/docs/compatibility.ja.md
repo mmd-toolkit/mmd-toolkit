@@ -17056,9 +17056,16 @@ CSS の `margin: 1px /* c */` と `2px;` の 2 行を 1 行にします。
 ディレクティブの横の U+2028 と U+2029 は書かれたまま印字するので、
 改行も残します。
 ただし、整形器がこの文字を空白で印字する所では、改行もつなぎます。
-`accDescr` ブロックと C4 の boundary の `{` の前、
+`accDescr` ブロックと C4 の boundary の `{` の前、空の `accDescr` ブロック、
+空の class の本体、空の ER の属性ブロックの波括弧の間、
 flowchart と agentflow の `accTitle` と `accDescr` の行、
 title とアクセシビリティの文を除く eventmodeling 図の文が、その所です。
+state 図では、次の所です。
+開きの行を書かれたまま残さない複合状態の、
+`{` の前です（[複合状態](./state.ja.md#複合状態)を参照）。
+空の複合状態の、`}` がある行です。
+[行区切り文字](./state.ja.md#行区切り文字)が、
+スペースやタブと同じに印字する所です。
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one]
 [fixture: state/multi-line-statements/brace-after-directive-joined]
@@ -17073,6 +17080,12 @@ title とアクセシビリティの文を除く eventmodeling 図の文が、�
 [test: the brace of a C4 boundary] [test: an eventmodeling frame]
 [test: a requirement header keeps the separator and the line break]
 [test: an er direction keeps the separator and the line break]
+[test: an empty class body] [test: an empty attribute block of an er entity]
+[test: an empty accDescr block of a sequence diagram]
+[test: the brace of a composite state]
+[test: an empty composite state, the separator before the brace]
+[test: a state description, the separator before the colon]
+[test: the brace after a state name keeps the separator and the line break]
 
 つないでできた行は、1 行に書いた文と同じに印字します。
 行末の空白は落とすので、
