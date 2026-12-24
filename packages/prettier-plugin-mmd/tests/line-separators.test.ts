@@ -43146,8 +43146,8 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     ],
     [
       "pie title: a directive that a U+2028 cuts, with three spaces after it",
-      "pie\ntitle T  %%{init: {\u2028}}   \n\"a\" : 1\n",
-      "pie\n  title T %%{init: {\u2028}}\n  \"a\": 1\n",
+      'pie\ntitle T  %%{init: {\u2028}}   \n"a" : 1\n',
+      'pie\n  title T %%{init: {\u2028}}\n  "a": 1\n',
     ],
     [
       "radar title: a directive that a U+2029 cuts, with two tabs after it",
@@ -43161,8 +43161,8 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     ],
     [
       "c4 title: a directive that a U+2028 cuts, with three spaces after it",
-      "C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, \"b\")\n",
-      "C4Context\n  title T %%{init: {\u2028}}\n  Person(a, \"b\")\n",
+      'C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, "b")\n',
+      'C4Context\n  title T %%{init: {\u2028}}\n  Person(a, "b")\n',
     ],
     [
       "the message of a participant whose name starts with title: a directive that holds a U+2028 after two spaces",
