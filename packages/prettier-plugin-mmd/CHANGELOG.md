@@ -1469,11 +1469,6 @@
   > Overturned in 0.9.0: the `;` that ends a `style` of a `state`
   > diagram stays, as in `style A fill:red;`.
 
-  > **NOTE:**\
-  > Overturned in the next release: the `;` of an `erDiagram` statement that
-  > follows a directive touching its style is dropped too, as in
-  > `style A fill: blue%%{init: {}}%%`.
-
 - [#59](https://github.com/mmd-toolkit/mmd-toolkit/pull/59) [`4a6be00`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4a6be00cd4dc012d5a75e17540419e6d81eaf4de) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop the `;` that ends a `classDef` line in `treemap`, as in the other diagram
   types. `classDef important fill:#f96;` now prints as
   `classDef important fill:#f96`. The `;` stays where it is needed: after a
