@@ -5,6 +5,7 @@ import type {
   C4RelationshipStatement,
   C4UpdateStatement,
   Node,
+  Range,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
@@ -29,6 +30,7 @@ import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findFirstIndex,
   findTokensBetween,
   findTriviaAt,
   isBracketPadding,
@@ -48,6 +50,93 @@ import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
+
+/** The statements of a requirement diagram whose names the style lexer reads. */
+const styleStatementTypes: ReadonlySet<string> = new Set([
+  "RequirementClassDefStatement",
+  "RequirementClassStatement",
+  "RequirementStyleStatement",
+])
+
+/**
+ * The closed directives that lie between `from` and `to`, which mermaid.js
+ * removes before it reads the text.
+ */
+function closedDirectivesBetween(
+  source: Source,
+  from: number,
+  to: number,
+): readonly Range[] {
+  const { directives } = source.root
+  const ranges: Range[] = []
+  for (
+    let index = findFirstIndex(directives, (item) => item.range[0] >= from);
+    index < directives.length && directives[index].range[1] <= to;
+    index++
+  ) {
+    if (directives[index].closed) ranges.push(directives[index].range)
+  }
+  return ranges
+}
+
+/** The text from `from` to `to` without the closed directives in it. */
+function withoutClosedDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): string {
+  let text = ""
+  let position = from
+  for (const [start, end] of closedDirectivesBetween(source, from, to)) {
+    text += source.text.slice(position, start)
+    position = end
+  }
+  return text + source.text.slice(position, to)
+}
+
+/**
+ * The string at `start`, whose text lies between `from` and `to` and holds
+ * closed directives, as it is written without its quotes: a directive at an end
+ * of the text is then one that stands between two units, so it has a space
+ * where the gap beside the string has one, which is before it after other text
+ * on the line, except after `:::`, and after it where `followed` says that more
+ * than a `,` or a `:::` follows the string (docs/requirement.md, Directives).
+ * Undefined in a `style`, `classDef`, or `class` statement with a directive
+ * inside a name, which the specification rejects without the quotes
+ * (directive-as-token-boundary).
+ */
+function directiveTextWithoutQuotes(
+  source: Source,
+  node: Node,
+  start: number,
+  from: number,
+  to: number,
+  followed: boolean,
+): string | undefined {
+  const ranges = closedDirectivesBetween(source, from, to)
+  let leadingEnd = from
+  for (const range of ranges) {
+    if (range[0] === leadingEnd) leadingEnd = range[1]
+  }
+  let trailingStart = to
+  for (let index = ranges.length - 1; index >= 0; index--) {
+    if (ranges[index][1] === trailingStart) trailingStart = ranges[index][0]
+  }
+  if (
+    styleStatementTypes.has(node.type) &&
+    ranges.some(([at, end]) => at >= leadingEnd && end <= trailingStart)
+  )
+    return undefined
+  const before = textRead(source, lineStartOf(source, start), start).trimEnd()
+  const spaceBefore = before !== "" && !before.endsWith(":::")
+  return [
+    source.text.slice(from, leadingEnd),
+    spaceBefore && leadingEnd > from ? " " : "",
+    source.text.slice(leadingEnd, trailingStart),
+    followed && trailingStart < to ? " " : "",
+    source.text.slice(trailingStart, to),
+  ].join("")
+}
 
 /**
  * The text that a printer writes for a text in the form of the examples, or
@@ -1341,7 +1430,12 @@ const quoteRules: Readonly<
       { keepsQuotesForTab: true },
     ),
   },
+  RequirementClassShorthandStatement: {
+    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    name: bare(wordWithout(requirementReserved, { digits: true })),
+  },
   RequirementElementStatement: {
+    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
     name: bare(wordWithout(requirementReserved, { digits: true })),
   },
   RequirementRelationshipStatement: {
@@ -1459,9 +1553,28 @@ function isKept(source: Source, offset: number): boolean {
           lineEndOf(source, offset),
           offset,
         )
-      : kept.joined.has(line) || kept.verbatim.has(line)) ||
-    joinsNextLine(source, offset)
+      : (kept.joined.has(line) &&
+          !(
+            kept.ownIndentation?.has(line) !== true &&
+            keptForDirectiveSemicolons(source, line, offset)
+          )) ||
+        kept.verbatim.has(line)) || joinsNextLine(source, offset)
   )
+}
+
+/**
+ * Whether every `;` of a line of a requirement diagram lies in a closed
+ * directive. mermaid.js removes the directive before it reads the line, so
+ * such a `;` keeps no text in its quotes (docs/requirement.md, Directives).
+ */
+function keptForDirectiveSemicolons(
+  source: Source,
+  line: number,
+  offset: number,
+): boolean {
+  if (source.root.diagramType !== "requirement") return false
+  const text = withoutClosedDirectives(source, line, lineEndOf(source, offset))
+  return !text.includes(";")
 }
 
 /**
@@ -1712,6 +1825,9 @@ function respell(
   // Where the string ends: the label of a name that a space and a bracket
   // follow holds that space, which the printer drops (the tail of the string).
   let stringEnd = item.range[1]
+  // Whether the string holds directives that the text read leaves out; the
+  // text is then printed as written (docs/requirement.md, Directives).
+  let holdsDirective = false
   if (isString) {
     // A directive or a comment region inside the string, or a text that
     // follows it, is no part of the content. A string between `'` is the
@@ -1725,6 +1841,12 @@ function respell(
     } else {
       const closing = written.lastIndexOf(written[0])
       const tail = written.slice(closing + 1)
+      const inner = written.slice(1, closing)
+      const read =
+        node.type.startsWith("Requirement") && closing >= 1
+          ? withoutClosedDirectives(source, start + 1, start + closing)
+          : inner
+      holdsDirective = read !== inner
       if (
         !(
           written.startsWith('"') ||
@@ -1736,10 +1858,10 @@ function respell(
           [...tail].every(isSpaceOrTab) ||
           printsSeparatorGapAsSpaces(source, start + closing + 1, end)
         ) ||
-        content !== written.slice(1, closing) + tail
+        content !== read + tail
       )
         return
-      text = written.slice(1, closing)
+      text = inner
       stringEnd = start + closing + 1
     }
   } else if (typeof content === "string" && written !== content) {
@@ -1755,20 +1877,36 @@ function respell(
   const readsAsWritten =
     runs === "written" ||
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
+  const judged = holdsDirective
+    ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
+    : text
   const read = rule.text(
     readsAsWritten
-      ? text
+      ? judged
       : item.type === "ArchitectureLabel"
-        ? collapseLabelRuns(text, false)
-        : collapseRuns(text),
+        ? collapseLabelRuns(judged, false)
+        : collapseRuns(judged),
   )
-  const printed = runs === "kept" && read !== undefined ? text : read
+  let printed =
+    (runs === "kept" || holdsDirective) && read !== undefined ? text : read
   // What follows is the first character after blanks and removed text,
   // including the terminal whitespace taken by an unclosed directive.
   const textEnd = rule.wrapped === undefined ? stringEnd : end
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
   const after = next < lineEnd ? source.text[next] : undefined
+  if (holdsDirective && printed !== undefined) {
+    printed = directiveTextWithoutQuotes(
+      source,
+      node,
+      start,
+      start + 1,
+      stringEnd - 1,
+      after !== undefined &&
+        after !== "," &&
+        !source.text.startsWith(":::", next),
+    )
+  }
   if (
     rule.afterTextOnItsLine === true &&
     startsItsLine(source, start) &&

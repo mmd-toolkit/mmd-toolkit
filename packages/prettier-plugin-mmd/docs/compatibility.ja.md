@@ -7188,7 +7188,7 @@ treemap の図は、ディレクティブを始めない `%%` の後ろでは文
 [fixture: er/styles-and-classes/directive-touching-last-style]
 [fixture: flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
-[fixture: treemap/styles/directive-line-kept]
+[fixture: treemap/styles/directive-line-formatted]
 [fixture: flowchart/colors/colors-next-to-comment-marks-and-directives]
 [fixture: agentflow/single-space-gaps/style-directive-before-the-styles-kept]
 [fixture: flowchart/whitespace-between-tokens/style-directive-before-the-styles]
@@ -10060,8 +10060,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   sequence と journey の `title` も同じです。
   この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
   テキストがどの `;` を含んでも、どの `;` の前にあっても残ります。
-  `title <b>a  b</b>;  c` は変えません。
-  宣言した `white-space` が届くテキストも変えません。
+  宣言した `white-space` が届くテキストは変えません。
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
   pie の `title a  b;  c` と `title a  style:#b;`、`A ->> B: a  style:#x;  b`、
@@ -10099,8 +10098,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
   この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
   ここでも残ります。
-  `loop <b>a  b</b> style:#x;;`、`loop a  b %%{x}%% c  style:#b;;`、
-  `loop a<tab><tab>style:#b;;` は変えません。
+  `loop a  b %%{x}%% c  style:#b;;`、`loop a<tab><tab>style:#b;;` は変えません。
   宣言した `white-space` が届くテキストは、語の間の連なりを残します。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるときの、
   `box a  style:#b;;` と `flow F[a  style:#b];;` がその例です。
@@ -10133,7 +10131,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture: ishikawa/node-text/adjacent-semicolons-html-tag-runs-collapsed]
   [fixture: usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-collapsed]
-  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-markdown-runs-kept]
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
@@ -10160,8 +10158,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
   [fixture: railroad/semicolons/word-line-text-runs-kept]
 
-- mermaid.js が HTML として描くことがあり、空白を保ちうるタグ（`<pre>`、
-  `<br/>`）を含むテキストと、
+- 次の次の段落が挙げる、連なりを保つタグを含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
   つのプロパティ）を与えうるテキスト。
 
@@ -10193,22 +10190,32 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   そのため、どれも宣言のある図でも空白 1 つで印字します。
   ただし、ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
   ブロックが折り返されるので、宣言のない図と同じに、書かれたまま残します。
-  また、これらのうち HTML になりうるテキストがタグを含むときは、
-  書かれたまま残します。
+  また、これらのうち連なりを保つタグを含むテキストは、書かれたまま残します。
   図の規則に直接ある宣言が届くテキストは、それより少なく、
   下の `fontFamily` の段落が定めます。
 
-  ほかの場合なら連なりを空白 1 つで印字するテキストのうち、
-  mermaid.js が HTML として描くことがあるのは、
-  architecture 図のサービスのタイトルとアイコンのテキスト、グループのタイトル、
-  block 図のブロックのラベル、flowchart の subgraph のタイトル、
-  agentflow 図のフローのタイトルです。
-  そこでのタグは、HTML がタグを始める形、つまり ASCII の英字、`/`、`!`、
-  `?` が続く `<` です。
-  アイコンのテキスト、ブロックのラベル、
-  subgraph やフローのタイトルの `<pre>` の横の連なりと、
-  グループのラベルの `<br/>` の横の連なりは、空白 1 つとは別の図を描きます。
-  ほかのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
+  ほかの場合なら連なりを空白 1 つで印字するテキストのうち、次のものは、
+  一部のタグがあると連なりを残します。
+  mermaid.js が HTML として描くことがある、block 図のブロックのラベルと、
+  flowchart の subgraph のタイトルと agentflow 図のフローのタイトルは、`<pre>`、
+  `<textarea>`、`white-space` を含むタグがあるとき残します。
+  architecture 図のサービスのアイコンのテキストと、
+  `$$…$$` の数式を持つ（mermaid.js が HTML として描く） sequence
+  図のメッセージとノートのテキストと `as` の後の名前も同じで、
+  これらは `<listing>`、`<xmp>`、`<plaintext>` があるときも残します。
+  architecture 図のグループとサービスのタイトルは、
+  mermaid.js が SVG のテキストとして描いて `<br>` で切るので、
+  `<br>` があるとき残します。
+  ここでのタグは、名前である ASCII の英字が続く `<` で、
+  大文字でも小文字でも同じです。
+  ラベル、アイコンのテキスト、数式を持つテキストの `<pre>` の中の連なりと、
+  architecture 図のタイトルの `<br/>` の横の連なりは、対象にする版のどれかで、
+  空白 1 つとは別の図を描きます。
+  ほかのタグは連なりを残しません。
+  これらのテキストの `<b>`、`<i>`、`<code>`、`<p>` の中と、
+  ブロックのラベルと subgraph やフローのタイトルの `<br/>` の横では、
+  連なりでも空白 1 つでも図は同じでした。
+  ほかのすべてのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
   その横が連なりでも空白 1 つでも、
   その図種で対象にするどの版でも図は同じでした。
   block 図の `class` 文のクラスと `rect` の色も同じで、
@@ -10218,7 +10225,18 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: architecture/label-content/group-title-tag-runs-kept]
   [fixture: block/shapes/label-tag-runs-kept]
   [fixture: flowchart/subgraph-header/title-tag-runs-kept]
-  [fixture: agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: agentflow/containers/flow-title-tag-runs-kept]
+  [fixture: block/shapes/label-textarea-tag-runs-kept]
+  [fixture: block/shapes/label-white-space-tag-runs-kept]
+  [fixture: block/shapes/label-bold-tag-runs-collapsed]
+  [fixture: block/shapes/label-line-break-tag-runs-collapsed]
+  [fixture: architecture/label-content/group-title-pre-tag-runs-collapsed]
+  [fixture: architecture/label-content/service-title-line-break-tag-runs-kept]
+  [fixture: architecture/text-icons/icon-text-listing-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/note-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/alias-formula-tag-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-formula-bold-tag-runs-collapsed]
   [fixture: block/shapes/label-less-than-runs-collapsed]
   [fixture: block/styles/class-name-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
@@ -22089,8 +22107,9 @@ treemap で対象にする版で同じに描かれました（詳しくは
 class style は、[Styles](./treemap.ja.md#styles) に従って印字します。
 コロン、コンマ、語の間の連なり、末尾の空白を整えます。
 名前と値のまわりの空白以外も印字で変わるスタイルは、書かれたまま残します。
-それは、コンマの間や最後の後ろにある空のスタイルと、`;` を持つスタイルと、
-ディレクティブのある行のスタイルです。
+それは、コンマの間や最後の後ろにある空のスタイルと、`;`、ディレクティブ、
+コメントのいずれかを持つスタイルと、
+`#` があって残る `;` もある行のスタイルです。
 class の再定義、空代入、未解決の selector、元順を保ちます。
 
 同じ class の同じ性質を指定する 2 つのクラス定義を入れ替えると、図が変わります。

@@ -7070,7 +7070,7 @@ er/styles-and-classes/directive-before-next-line] [fixture:
 er/styles-and-classes/directive-touching-last-style] [fixture:
 flowchart/whitespace-between-tokens/class-def-comment-mark-and-directive-after-last-style-formatted]
 [fixture: requirement/directives/class-def-after-statement-at-end-of-line]
-[fixture: treemap/styles/directive-line-kept] [fixture:
+[fixture: treemap/styles/directive-line-formatted] [fixture:
 flowchart/colors/colors-next-to-comment-marks-and-directives] [fixture:
 agentflow/single-space-gaps/style-directive-before-the-styles-kept] [fixture:
 flowchart/whitespace-between-tokens/style-directive-before-the-styles] [fixture:
@@ -9985,10 +9985,9 @@ These stay as written:
   `A ->> B: a style:#x;  b`, and so is the `title` of a sequence diagram and of
   a user journey. What another item of this section, or the document of the
   diagram type, keeps as written stays so whatever `;` the text holds or stands
-  before: `title <b>a  b</b>;  c` is not changed, and neither is a text that a
-  declared `white-space` reaches (see the item of this list on `<` and
-  `white-space`). With `"themeCSS": "* { white-space: pre }"` in a directive,
-  `title a  b;  c` and `title a  style:#b;` of a pie chart,
+  before: a text that a declared `white-space` reaches (see the item of this
+  list on `<` and `white-space`). With `"themeCSS": "* { white-space: pre }"` in
+  a directive, `title a  b;  c` and `title a  style:#b;` of a pie chart,
   `A ->> B: a  style:#x;  b`, and the `title` of a sequence diagram and of a
   user journey are not changed, and the `title` of a radar chart, which no
   declaration reaches, is printed `title a style:#b;`.
@@ -10025,11 +10024,11 @@ These stay as written:
   box of a sequence diagram. `loop a  style:#b;;` is printed
   `loop a style:#b;;`. What another item of this section, or the document of the
   diagram type, keeps as written stays so here too:
-  `loop <b>a  b</b> style:#x;;`, `loop a  b %%{x}%% c  style:#b;;`, and
-  `loop a<tab><tab>style:#b;;` are not changed. The runs between the words of a
-  text that a declared `white-space` reaches stay, as in `box a  style:#b;;` and
-  `flow F[a  style:#b];;` with `"themeCSS": "* { white-space: pre }"` in a
-  directive, and so do those of the title of a flow that mermaid.js wraps (see
+  `loop a  b %%{x}%% c  style:#b;;` and `loop a<tab><tab>style:#b;;` are not
+  changed. The runs between the words of a text that a declared `white-space`
+  reaches stay, as in `box a  style:#b;;` and `flow F[a  style:#b];;` with
+  `"themeCSS": "* { white-space: pre }"` in a directive, and so do those of the
+  title of a flow that mermaid.js wraps (see
   [Containers](./agentflow.md#containers)), as in ``flow F["`a  style:#b`"];;``,
   and in `flow F[a  style:#b];;` with `F@{ view: "collapsed" }` or with
   `"layout": "swimlane"`. A declaration reaches neither the `accDescr:` line of
@@ -10067,7 +10066,7 @@ These stay as written:
   [fixture:
   usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture:
-  agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture:
   agentflow/containers/flow-title-adjacent-semicolons-markdown-runs-kept]
   [fixture:
@@ -10095,10 +10094,10 @@ These stay as written:
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
   railroad/semicolons/word-line-text-runs-kept]
 
-- A text that mermaid.js can draw as HTML and that holds a tag, which can keep
-  the whitespace (`<pre>`, `<br/>`), and a text that CSS can give `white-space`
-  or `white-space-collapse`, the two properties that keep the runs of a text.
-  CSS reaches a text in one of two ways: the frontmatter or a directive of the
+- A text that holds a tag that keeps its runs, as the paragraph after the next
+  one names them, and a text that CSS can give `white-space` or
+  `white-space-collapse`, the two properties that keep the runs of a text. CSS
+  reaches a text in one of two ways: the frontmatter or a directive of the
   diagram declares one of the properties, which reaches every text that the
   diagram draws but the accessibility texts and the texts named below, or a
   statement of the diagram names one in its styles and is written for the node
@@ -10124,30 +10123,50 @@ These stay as written:
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
-  does without the declaration, since a block wraps. A text among them that can
-  be HTML and holds a tag stays as written. A declaration that stands directly
-  in the rule of the figure reaches fewer texts, as the paragraph on the
-  `fontFamily` below defines.
+  does without the declaration, since a block wraps. A text among them that
+  holds a tag that keeps its runs stays as written. A declaration that stands
+  directly in the rule of the figure reaches fewer texts, as the paragraph on
+  the `fontFamily` below defines.
 
-  Of the texts whose runs are otherwise printed as one space, mermaid.js can
-  draw these as HTML: the titles and the icon texts of the services and the
-  titles of the groups of an architecture diagram, the labels of the blocks of a
-  block diagram, and the titles of the subgraphs of a flowchart and of the flows
-  of an agentflow diagram. A tag there is a `<` that an ASCII letter, `/`, `!`,
-  or `?` follows, as HTML starts one. A run beside a `<pre>` in an icon text, a
-  block label, or a title of a subgraph or of a flow, and beside a `<br/>` in
-  the label of a group, draws another figure than one space does. In every other
-  text a `<` is a character like any other and keeps no run: the figure was the
-  same with a run and with one space beside it in every version that counts for
-  the type, in the class of a `class` statement of a block diagram and the color
-  of a `rect` too, where the SVG differs only in the whitespace inside the value
-  of an attribute.
+  Of the texts whose runs are otherwise printed as one space, some tags keep the
+  runs in these. The label of a block of a block diagram and the title of a
+  subgraph of a flowchart and of a flow of an agentflow diagram, which
+  mermaid.js can draw as HTML, keep them where they hold a `<pre>`, a
+  `<textarea>`, or a tag that holds `white-space`. So does the icon text of a
+  service of an architecture diagram, and the text of a message and of a note
+  and the name after `as` of a sequence diagram where it holds a `$$…$$`
+  formula, which mermaid.js draws as HTML too; these keep them also where they
+  hold a `<listing>`, an `<xmp>`, or a `<plaintext>`. The titles of the groups
+  and of the services of an architecture diagram, which mermaid.js draws as SVG
+  text and cuts at `<br>`, keep them where they hold a `<br>`. A tag here is a
+  `<` that ASCII letters follow, its name, written in either case. Some version
+  that counts draws another figure than for one space for a run inside a `<pre>`
+  of a label, of an icon text, or of a text with a formula, and beside a `<br/>`
+  in a title of an architecture diagram. Another tag keeps no run: the figure
+  was the same with a run and with one space in a `<b>`, an `<i>`, a `<code>`,
+  and a `<p>` in each of these texts, and beside a `<br/>` in a block label and
+  in a title of a subgraph or of a flow. In every other text a `<` is a
+  character like any other and keeps no run: the figure was the same with a run
+  and with one space beside it in every version that counts for the type, in the
+  class of a `class` statement of a block diagram and the color of a `rect` too,
+  where the SVG differs only in the whitespace inside the value of an attribute.
 
   [fixture: architecture/text-icons/icon-text-tag-runs-kept] [fixture:
   architecture/label-content/group-title-tag-runs-kept] [fixture:
   block/shapes/label-tag-runs-kept] [fixture:
   flowchart/subgraph-header/title-tag-runs-kept] [fixture:
-  agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  agentflow/containers/flow-title-tag-runs-kept] [fixture:
+  block/shapes/label-textarea-tag-runs-kept] [fixture:
+  block/shapes/label-white-space-tag-runs-kept] [fixture:
+  block/shapes/label-bold-tag-runs-collapsed] [fixture:
+  block/shapes/label-line-break-tag-runs-collapsed] [fixture:
+  architecture/label-content/group-title-pre-tag-runs-collapsed] [fixture:
+  architecture/label-content/service-title-line-break-tag-runs-kept] [fixture:
+  architecture/text-icons/icon-text-listing-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/message-formula-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/note-formula-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/alias-formula-tag-runs-kept] [fixture:
+  sequence/whitespace-between-tokens/message-formula-bold-tag-runs-collapsed]
   [fixture: block/shapes/label-less-than-runs-collapsed] [fixture:
   block/styles/class-name-tag-runs-collapsed] [fixture:
   sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
@@ -21963,14 +21982,15 @@ are printed as [Styles](./treemap.md#styles) says: the colon, the commas, the
 runs between words, and the whitespace at the end are tidied, and a style stays
 as written where printing it could change more than the whitespace around the
 names and the values (an empty style between two commas or after the last one, a
-style that holds a `;`, or a directive on its line). Retain repeated classes,
-empty assignments, unresolved selectors and source order. Swapping two class
-definitions of one class that set the same property changes the drawing.
-Swapping two `title` assignments changes the drawing. Swapping two `accTitle`
-lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
-text. Common values and description blocks use shared exterior spacing while
-retaining internal text and trivia, except that a run of spaces and tabs inside
-the text of a `title` or an `accDescr` is printed as one space (see
+style that holds a `;`, a directive, or a comment, and a style on a line that
+holds a `#` and a `;` that stays). Retain repeated classes, empty assignments,
+unresolved selectors and source order. Swapping two class definitions of one
+class that set the same property changes the drawing. Swapping two `title`
+assignments changes the drawing. Swapping two `accTitle` lines, two `accDescr`
+lines, or two `accDescr` blocks changes the accessible text. Common values and
+description blocks use shared exterior spacing while retaining internal text and
+trivia, except that a run of spaces and tabs inside the text of a `title` or an
+`accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Every semicolon stays, and the protected segments of a statement over several
 lines retain their columns without extra indentation inside them.
