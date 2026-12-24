@@ -288,7 +288,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-node-u2029",
     input: 'treeView-beta\n"R"%%{unfinished\u2029',
-    output: 'treeView-beta\n  "R"%%{unfinished\u2029\n',
+    output: 'treeView-beta\n  "R"%%{unfinished\n',
     options: {},
   },
   {
@@ -318,7 +318,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-title-u2029",
     input: "treeView-beta\ntitle T%%{unfinished\u2029",
-    output: "treeView-beta\n  title T%%{unfinished\u2029\n",
+    output: "treeView-beta\n  title T%%{unfinished\n",
     options: {},
   },
   {
@@ -330,7 +330,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-acctitle-u2029",
     input: "treeView-beta\naccTitle: T%%{unfinished\u2029",
-    output: "treeView-beta\n  accTitle: T%%{unfinished\u2029\n",
+    output: "treeView-beta\n  accTitle: T%%{unfinished\n",
     options: {},
   },
   {
@@ -342,7 +342,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-accdescr-u2029",
     input: "treeView-beta\naccDescr: T%%{unfinished\u2029",
-    output: "treeView-beta\n  accDescr: T%%{unfinished\u2029\n",
+    output: "treeView-beta\n  accDescr: T%%{unfinished\n",
     options: {},
   },
   {
@@ -354,7 +354,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-class-u2029",
     input: "treeView-beta\nR :::x%%{unfinished\u2029",
-    output: "treeView-beta\n  R :::x%%{unfinished\u2029\n",
+    output: "treeView-beta\n  R :::x%%{unfinished\n",
     options: {},
   },
   {
@@ -390,7 +390,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-node-u2028",
     input: 'treeView-beta\n"R"%%{unfinished\u2028',
-    output: 'treeView-beta\n  "R"%%{unfinished\u2028\n',
+    output: 'treeView-beta\n  "R"%%{unfinished\n',
     options: {},
   },
   {
@@ -480,25 +480,25 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-u2028",
     input: 'treeView-beta\n"R"\n%%{unfinished\u2028',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u2028\n',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\n',
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-u2029",
     input: 'treeView-beta\n"R"\n%%{unfinished\u2029',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u2029\n',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\n',
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-space-u2028",
     input: 'treeView-beta\n"R"\n%%{unfinished \u2028',
-    output: 'treeView-beta\n  "R"\n%%{unfinished \u2028\n',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\n',
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-u2028-space",
     input: 'treeView-beta\n"R"\n%%{unfinished\u2028 ',
-    output: 'treeView-beta\n  "R"\n%%{unfinished\u2028\n',
+    output: 'treeView-beta\n  "R"\n%%{unfinished\n',
     options: {},
   },
   {
@@ -532,13 +532,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/directives/unclosed-final-whitespace-ls",
     input: "treeView-beta\nroot\n├── child\n%%{wrap\u2028\n",
-    output: "treeView-beta\nroot\n└── child\n%%{wrap\u2028\n",
+    output: "treeView-beta\nroot\n\u2514\u2500\u2500 child\n%%{wrap\n",
     options: {},
   },
   {
     name: "treeview/directives/unclosed-final-whitespace-ps",
     input: "treeView-beta\nroot\n├── child\n%%{wrap\u2029\n",
-    output: "treeView-beta\nroot\n└── child\n%%{wrap\u2029\n",
+    output: "treeView-beta\nroot\n\u2514\u2500\u2500 child\n%%{wrap\n",
     options: {},
   },
   {
