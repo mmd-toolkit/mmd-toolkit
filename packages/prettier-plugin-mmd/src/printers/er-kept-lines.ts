@@ -13,6 +13,7 @@ import {
 import {
   holdsDirection,
   holdsDirectionOnlyWhenJoined,
+  sharesLineWithSemicolonOrPercents,
   holdsStatementAfter,
 } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
@@ -613,7 +614,11 @@ function findAccessibilityLines(
       appendItems(lines, findAccessibilityLines(source, statement.body))
     } else if (
       isAccessibilityStatement(statement) &&
-      holdsDirection(source, directionStatementOf(source, statement))
+      holdsDirection(source, directionStatementOf(source, statement)) &&
+      // A statement that the printer brings to its `:` at the first column
+      // of a line of its own needs no line kept as written.
+      (!isDirectionBroughtToTheColon(source, statement) ||
+        sharesLineWithSemicolonOrPercents(source, statement.range[0]))
     ) {
       lines.push(lineStartOf(source, statement.range[0]))
     }

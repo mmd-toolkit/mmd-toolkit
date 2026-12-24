@@ -1,5 +1,5 @@
 import type { Range } from "@mmd-toolkit/ast"
-import { lineEndOf } from "./kept-lines.ts"
+import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { spansLinesThatCannotJoin, toAsciiLowerCase } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -203,4 +203,22 @@ function isLineEnd(character: string): boolean {
     character === "\u2028" ||
     character === "\u2029"
   )
+}
+
+/**
+ * Whether the line of `start` holds a `;` or a `%%`. A statement that follows
+ * another on such a line cannot be moved to a line of its own: a `;` is read
+ * by the whole line, and a directive is kept on the line of the statement,
+ * where mermaid.js removes it and leaves the statement after an indentation.
+ */
+export function sharesLineWithSemicolonOrPercents(
+  source: Source,
+  start: number,
+): boolean {
+  const lineEnd = source.text.indexOf("\n", start)
+  const line = source.text.slice(
+    lineStartOf(source, start),
+    lineEnd < 0 ? source.text.length : lineEnd,
+  )
+  return line.includes(";") || line.includes("%%")
 }
