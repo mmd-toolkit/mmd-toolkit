@@ -8072,7 +8072,10 @@ The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 `T\u2028`, `T  \u2028`, `T\u2029`, and `T\u2028  ` of that table are for a line
 that a statement follows directly or after which the text ends, as the same rows
 of the first table are. A line of directives only is not in the table: the
-Langium types print it as written, mermaid.js rejects it in a Gantt chart, a
+Langium types leave out the spaces and tabs after the last directive, as in a
+title of directives only, and print one space before the first one, but where
+whitespace stands between two directives, they keep the whitespace before the
+last directive as written. mermaid.js rejects such a line in a Gantt chart, a
 user journey, and a timeline, and in a quadrant chart, a sequence diagram, and a
 C4 diagram the next line is its value. In a C4 diagram, an `accTitle:` line of
 directives only leaves an empty `accTitle` and the next line is the title of the
@@ -8115,7 +8118,9 @@ the column (see the pie and gitGraph row of
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and [Accessibility lines](./pie.md#accessibility-lines)).
 
-[corpus fixture: quadrant/db-grid-ideographic-acc-title] [corpus fixture:
+[fixture: pie/accessibility-lines/directives-only-blanks-dropped] [fixture:
+pie/accessibility-lines/directives-only-blanks-between-kept] [corpus fixture:
+quadrant/db-grid-ideographic-acc-title] [corpus fixture:
 quadrant/db-grid-ideographic-acc-descr] [corpus fixture:
 quadrant/db-grid-tab-acc-title] [corpus fixture:
 quadrant/db-acc-title-comment-kept] [corpus fixture:

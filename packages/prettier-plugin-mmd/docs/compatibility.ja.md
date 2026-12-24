@@ -8240,9 +8240,13 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 `T\u2028`、`T  \u2028`、`T\u2029`、`T\u2028  `）は、その行のすぐ後に文が続くか、
 そこでテキストが終わるときについてのもので、最初の表の同じ行と同じです。
 ディレクティブだけの行は表にありません。
-Langium の型は書かれたまま印字します。
-mermaid.js は、Gantt、user journey、timeline では拒否し、quadrant、sequence、
-C4 では次の行を値として読みます。
+Langium の型は、ディレクティブだけのタイトルと同じく、
+最後のディレクティブの後ろの空白とタブを除き、
+最初のディレクティブの前には空白 1 つを置きます。
+ただし、2 つのディレクティブの間に空白があるときは、
+最後のディレクティブより前の空白を書かれたまま残します。
+そのような行を mermaid.js は、Gantt、user journey、timeline では拒否し、
+quadrant、sequence、C4 では次の行を値として読みます。
 C4 では、ディレクティブだけの `accTitle:` の行は `accTitle` を空にし、
 次の行が図の title になり（C4 では `accTitle:` が図の title を設定します）、
 `accDescr:` の行では次の行が `accDescr` になります。
@@ -8285,6 +8289,8 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 の pie と gitGraph の行を参照してください。
 [Accessibility lines](./pie.ja.md#accessibility-lines)も参照してください。
 
+[fixture: pie/accessibility-lines/directives-only-blanks-dropped]
+[fixture: pie/accessibility-lines/directives-only-blanks-between-kept]
 [corpus fixture: quadrant/db-grid-ideographic-acc-title]
 [corpus fixture: quadrant/db-grid-ideographic-acc-descr]
 [corpus fixture: quadrant/db-grid-tab-acc-title]
