@@ -267,7 +267,8 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
-   * grammar then requires a newline before the first child.
+   * grammar then requires a newline before the first child, and when nothing
+   * but whitespace is left on the opening line to keep.
    */
   readonly keepsOpeningLine?: boolean
   /**
@@ -1666,11 +1667,7 @@ export function printBlock<Statement extends Positioned>(
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
-              item.range[1] === stretch.end &&
-              keepsEndWhitespace(
-                item,
-                source.text.slice(item.range[0], item.range[1]),
-              ),
+              item.range[1] === stretch.end && keepsEndWhitespace(source, item),
           )),
     }
   }

@@ -4164,8 +4164,10 @@ touches stays touching.
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Preserve marks and text;
 spaces and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Pipeline comments use child depth.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Pipeline
+comments use child depth.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 between two pipeline children of the same depth at their level, as Prettier
 prints a comment line between two lines of the same depth inside a block.

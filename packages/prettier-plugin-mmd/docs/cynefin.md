@@ -1111,10 +1111,12 @@ A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`. Keep marks and contents; spaces
 and tabs at the end of a comment line are dropped under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
-whitespace follows `%%`. Native comments end at CR/LF, with LS/PS as content.
-Shared comment-region joins retain interior columns, aligning only the first
-printed line; moving them can change ownership.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except after a `%%`
+with nothing else after it where
+[A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them. Native
+comments end at CR/LF, with LS/PS as content. Shared comment-region joins retain
+interior columns, aligning only the first printed line; moving them can change
+ownership.
 
 [fixture: cynefin/comments/comment-prefix]
 

@@ -266,6 +266,38 @@ function endsWithDroppedSemicolon(
 }
 
 /**
+ * Whether the printer puts a space after every `:` of a `classDef` or a `style`
+ * statement from `start` to `end`: each style is spaced at the `:` of its key,
+ * and no other `:` stands in the statement. On a line printed so, no `:` is
+ * followed by a `#` before whitespace, so the line rule ignores no `;` of it
+ * (see `findKeptBreaks`).
+ */
+export function printsEveryColonSpaced(
+  source: Source,
+  start: number,
+  end: number,
+  styles: readonly (Node | null)[],
+): boolean {
+  const written = styles.filter((style) => style !== null)
+  if (written.length === 0 || written.length !== styles.length) return false
+  let colons = 0
+  for (
+    let at = source.text.indexOf(":", start);
+    at >= 0 && at < end;
+    at = source.text.indexOf(":", at + 1)
+  ) {
+    colons++
+  }
+  return (
+    colons === written.length &&
+    written.every((style) =>
+      source.text.slice(style.range[0], style.range[1]).includes(":"),
+    ) &&
+    styleUnitsCanCompact(source, start, end, written)
+  )
+}
+
+/**
  * ER and requirement discard simple same-line style-unit padding. Keep trivia,
  * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
  * line that holds a `;` of its own, not one that separates statements and is
