@@ -430,14 +430,3 @@ export const c4UnreachedTextFields: Readonly<
 > = {
   C4RelationshipStatement: ["descr"],
 }
-
-/**
- * The arguments of a C4 statement that are texts also where they are named
- * (`$descr="D"`), and stand at the place that their name has: mermaid.js reads
- * a named `label` or `type` at the place of another argument in a way that
- * depends on that place.
- */
-export const c4NamedTextFields: ReadonlySet<string> = new Set([
-  "techn",
-  "descr",
-])

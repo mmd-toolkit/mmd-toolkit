@@ -3102,12 +3102,16 @@ label and its type) and the figure.
 
 [test: data blocks: flowchart one line with no-break spaces at the ends]
 
-A block that holds nothing but spaces and tabs, or nothing, is printed `@{ }`:
+A block that holds nothing but spaces and tabs, or nothing, is printed `@{}`:
 mermaid.js reads an empty flow mapping, so the Db and the figure are the same
-for `A@{}`, `A@{   }`, and `A@{ }`. In a sequence diagram `@{}` is rejected, and
-`@{   }` is accepted.
+for `A@{}`, `A@{   }`, and `A@{ }`, and
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+braces that hold nothing, as Prettier prints `x = { }` as `x = {}`. A sequence
+diagram rejects `@{}` and accepts `@{   }`, so there the block is printed
+`@{ }`.
 
-[fixture: data-blocks/one-line-space-only-padded]
+[fixture: data-blocks/one-line-space-only-padded] [fixture:
+sequence/multi-line-values/data-one-line-space-only]
 
 The block stays as written
 
@@ -3537,7 +3541,7 @@ node line wherever the author wrote them shallower than it.
 A block without body text, whose lines are empty or hold spaces only, has no
 shallowest text line, so there is no distance to move its lines by, and it stays
 as written. mermaid.js rejects such a block over several lines, while it accepts
-the block `@{ }` on one line. A block on one line is therefore not printed for
+the block `@{}` on one line. A block on one line is therefore not printed for
 it: mermaid.js would draw a figure from a text that it rejects.
 
 [fixture: usecase/json-tables/empty-body-kept] [fixture:
@@ -3955,10 +3959,16 @@ an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form with the flowchart and the swimlane diagram as its precedent. A
 comment line after a U+2028 or U+2029 joins the next line to its line where the
-lexer reads something after the comment line besides those `;`: a statement or a
-directive, or a `;` on the line right after the comment line, which stays with
-the line that the comment line joins, as written: `B --> C`, U+2028, `%% c`, a
-line feed, and `;` are printed as they are. Where only `;`, whitespace, and
+lexer reads something after the comment line besides those `;`: a statement, or
+a `;` on the line right after the comment line, which stays with the line that
+the comment line joins, as written: `B --> C`, U+2028, `%% c`, a line feed, and
+`;` are printed as they are. Where an empty line follows the comment line, the
+comment line goes to a line of its own instead (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A directive on a later line counts only where the line before the comment line
+holds a `;` or ends with a value that is written as text, such as the styles of
+a `style`: where only a line of `%%{x}%%` follows `B --> C`, U+2028, and `%% c`,
+the comment line goes to a line of its own. Where only `;`, whitespace, and
 comment lines follow, and no `;` stands on the line right after the comment
 line, the `;` and the comment lines after it are no text: what stands before the
 comment line is printed as it is without them, and a second formatting finds the
@@ -3971,7 +3981,8 @@ the same form to agentflow, sequence, quadrant, and XY diagrams from that
 flowchart and swimlane precedent. In every other diagram type a `;` is text or a
 statement of its own, and it counts as text after the comment line wherever it
 stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
-printed as they are in a state diagram, a block diagram, and a treeView.
+printed as they are in a state diagram and a treeView; a block diagram gives the
+comment line a line of its own there.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement
