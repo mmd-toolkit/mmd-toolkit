@@ -2695,6 +2695,7 @@ multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
+[fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
 [fixture:
 multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture:
