@@ -2784,13 +2784,20 @@ hash comment line, U+2028, a directive touching a comment] [test: state: a hash
 comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
 comment line, U+2029, a directive, two spaces, and a comment]
 
-A line that holds U+2028 or U+2029 inside a token, a comment, or a directive is
-kept as written, except that the second description of an alias on it loses the
-whitespace at its start and at the end of the line as on other lines (see
-[Aliases](#aliases)): `state "d" as A : x`, two spaces, U+2028, and two spaces
-is printed without the two spaces after the U+2028. The U+2028 and the two
-spaces before it stay: removing the separator changes the description that the
-Db holds for the state, and the drawing of the state changes with it.
+A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
+stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
+printed as on other lines: `A`, U+2028, `: b`, U+2028, and `: c` is printed
+`A: b`, U+2028, and `: c`. Elsewhere the line that holds it is kept as written,
+except that the second description of an alias on it loses the whitespace at its
+start and at the end of the line as on other lines (see [Aliases](#aliases)):
+`state "d" as A : x`, two spaces, U+2028, and two spaces is printed without the
+two spaces after the U+2028. The U+2028 and the two spaces before it stay:
+removing the separator changes the description that the Db holds for the state,
+and the drawing of the state changes with it.
+
+[test: U+2028 before a colon of a state is a space, and one before a colon in
+the text after it stays] [test: U+2028 before a word in the text of a state
+keeps the U+2028 before its colon]
 
 [test: a second description of an alias with spaces after a U+2028] [test: a
 second description of an alias with spaces before its text on a U+2028 line]
