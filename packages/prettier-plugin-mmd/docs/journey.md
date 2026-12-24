@@ -758,10 +758,10 @@ a journey title, with a directive after the last]
 Where a declared `white-space` reaches the title, the spaces and tabs before
 that `;` and after it stay as written: mermaid.js removes the `;` and reads what
 stands on both sides of it as the end of the title, which draws them. With such
-a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#` of
-the title, the `;` and the whitespace beside it are in the comment that the `#`
-starts, so they are printed as without the declaration, and only the whitespace
-before the `#` stays: `title a   b style:#x  ;  ` is printed
+a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#`
+that starts a comment in the title, the `;` and the whitespace beside it are in
+that comment, so they are printed as without the declaration, and only the
+whitespace before the `#` stays: `title a   b style:#x  ;  ` is printed
 `title a   b style:#x;`.
 
 [fixture:
