@@ -294,14 +294,22 @@ keeps that whitespace, as under [Directives](#directives). In the other names,
 what mermaid.js needs to read the name stays of it: the character that ends a
 click id, and one character where the name has no other text, since a name needs
 one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
-`connector ""  [T]` is printed `connector "" ["T"]`. The same stays before a
-directive that ends a name with no title or data block, where the space printed
-before the directive is the last of these characters. What the name needs stays
-after the directive where it is written there: `connector ""%%{init: {}}%%`
-followed by three spaces keeps one of them, without which mermaid.js rejects the
-text. Between the texts of a name, an empty string stays as written: without the
-string, or, in a flow heading, with another run of spaces before or after it,
-12.0.0 and 12.3.0 draw another figure (see
+`connector ""  [T]` is printed `connector "" ["T"]`. In a name with no title or
+data block that directives end, or that a `;` that is dropped follows, and that
+no comment follows on its line, these characters are counted on the printed
+line: the one space that is printed before a directive is one of them, and the
+whitespace that goes with the `;` or ends the line is none. Only as many written
+characters as are then missing stay with the name, before its first directive,
+and after a directive where those are not enough. So
+`connector ""  %%{init: {}}%% ;` is printed `connector "" %%{init: {}}%%`, and
+`connector click "" %%{init: {}}%% ;`, which needs two, is printed
+`connector click "" %%{init: {}}%%` followed by one space: without it mermaid.js
+rejects the text. The end of the input ends a click id by itself, so
+`connector click F ;` is printed `connector click F` there, and keeps one space
+where a statement follows. A no-break space before the first directive stays, as
+a character of the name. Between the texts of a name, an empty string stays as
+written: without the string, or, in a flow heading, with another run of spaces
+before or after it, 12.0.0 and 12.3.0 draw another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
@@ -310,8 +318,24 @@ names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 names-and-headings/name-heading-click-id-spaces] [fixture:
 names-and-headings/name-heading-multi-part-required-space] [fixture:
 names-and-headings/name-heading-multi-part-required-space-after-directive]
-[fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
-[fixture: names-and-headings/name-heading-click-id-unclosed-directive] [fixture:
+[fixture: names-and-headings/name-heading-needed-space-semicolon] [fixture:
+names-and-headings/name-heading-needed-space-directive] [fixture:
+names-and-headings/name-heading-needed-space-two-directives] [fixture:
+names-and-headings/name-heading-needed-space-multiline-directive] [fixture:
+names-and-headings/name-heading-needed-space-comment] [fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-id] [fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-id-directive]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-empty-string]
+[fixture:
+names-and-headings/name-heading-needed-space-end-of-text-click-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-title-two-empty-strings]
+[test: agentflow: no-break space after the exit of a click id before a directive
+and a semicolon] [test: agentflow: no-break space after an empty string before a
+directive and a semicolon] [test: agentflow: no-break space that ends a click id
+before a directive] [test: agentflow: no-break space between a directive and the
+semicolon after a click id] [fixture:
+names-and-headings/name-heading-click-id-directive-before-semicolon] [fixture:
+names-and-headings/name-heading-click-id-unclosed-directive] [fixture:
 names-and-headings/name-heading-multi-part-directive-end]
 
 A directive that ends the name, or stands between the name and its title or data

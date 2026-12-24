@@ -320,11 +320,23 @@ click の id を終わらせる文字と、
 名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
 そのため `connector click F  [T]` は `connector click F ["T"]` に、
 `connector ""  [T]` は `connector "" ["T"]` になります。
-題もデータブロックもない名前を終わらせるディレクティブの前でも同じで、
-ディレクティブの前に印字する空白が、そのうちの最後の 1 文字になります。
-要る空白がディレクティブの後に書いてあれば、そこに残します。
-後ろに空白が 3 つ続く `connector ""%%{init: {}}%%` は、そのうち 1 つを残します。
-なくすと、mermaid.js がテキストを拒否します。
+題もデータブロックもない名前が、ディレクティブで終わるか、
+落とされる `;` の前にあり、同じ行にコメントが続かないときは、
+要る文字を印字する行の上で数えます。
+ディレクティブの前に印字する 1 つの空白は、要る文字に数えます。
+`;` と一緒に落ちる空白と、行末の空白は数えません。
+それで足りない分だけ、書かれた文字を名前に残します。
+先に最初のディレクティブの前の文字を残し、
+足りなければディレクティブの後の文字を残します。
+そのため `connector ""  %%{init: {}}%% ;` は `connector "" %%{init: {}}%%`
+になります。
+2 文字が要る `connector click "" %%{init: {}}%% ;` は、
+`connector click "" %%{init: {}}%%` に空白を 1 つ続けた形になります。
+この空白がないと、mermaid.js はテキストを拒否します。
+入力の終わりはそれだけで click の id を終わらせるので、
+そこでは `connector click F ;` は `connector click F` になります。
+後ろに文が続くときは、空白を 1 つ残します。
+最初のディレクティブより前の改行しない空白は、名前の文字として残します。
 名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
 12.0.0 と 12.3.0 は違う図を描くためです（詳しくは
@@ -337,6 +349,20 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-click-id-spaces]
 [fixture: names-and-headings/name-heading-multi-part-required-space]
 [fixture: names-and-headings/name-heading-multi-part-required-space-after-directive]
+[fixture: names-and-headings/name-heading-needed-space-semicolon]
+[fixture: names-and-headings/name-heading-needed-space-directive]
+[fixture: names-and-headings/name-heading-needed-space-two-directives]
+[fixture: names-and-headings/name-heading-needed-space-multiline-directive]
+[fixture: names-and-headings/name-heading-needed-space-comment]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-id]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-id-directive]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-end-of-text-click-empty-string]
+[fixture: names-and-headings/name-heading-needed-space-title-two-empty-strings]
+[test: agentflow: no-break space after the exit of a click id before a directive and a semicolon]
+[test: agentflow: no-break space after an empty string before a directive and a semicolon]
+[test: agentflow: no-break space that ends a click id before a directive]
+[test: agentflow: no-break space between a directive and the semicolon after a click id]
 [fixture: names-and-headings/name-heading-click-id-directive-before-semicolon]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive]
 [fixture: names-and-headings/name-heading-multi-part-directive-end]

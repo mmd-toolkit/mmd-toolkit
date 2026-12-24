@@ -981,4 +981,44 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output:
       'agentflow-beta TB\n  A\n  B\n  click A href click "/u" \n  %%{init: {}}%% %%{init: {}}%%\n\n  B\n',
   },
+  {
+    name: "agentflow: no-break space after the exit of a click id before a directive and a semicolon",
+    input: "agentflow-beta\nconnector click A \u00a0%%{init: {}}%% ;",
+    output: "agentflow-beta\n  connector click A \u00a0%%{init: {}}%%\n",
+  },
+  {
+    name: "agentflow: no-break space before a directive and a semicolon that a statement follows",
+    input: "agentflow-beta\nconnector click A \u00a0%%{init: {}}%% ;\nB\n",
+    output: "agentflow-beta\n  connector click A \u00a0%%{init: {}}%%\n  B\n",
+  },
+  {
+    name: "agentflow: no-break space after an empty string before a directive and a semicolon",
+    input: 'agentflow-beta\nconnector "" \u00a0%%{init: {}}%% ;',
+    output: 'agentflow-beta\n  connector "" \u00a0%%{init: {}}%%\n',
+  },
+  {
+    name: "agentflow: no-break space after an empty string after click before a directive and a semicolon",
+    input: 'agentflow-beta\nconnector click "" \u00a0%%{init: {}}%% ;',
+    output: 'agentflow-beta\n  connector click "" \u00a0%%{init: {}}%%\n',
+  },
+  {
+    name: "agentflow: no-break space that ends a click id before a directive",
+    input: "agentflow-beta\nconnector click F\u00a0%%{init: {}}%%  \nB\n",
+    output: "agentflow-beta\n  connector click F\u00a0%%{init: {}}%%\n  B\n",
+  },
+  {
+    name: "agentflow: no-break space after an empty string before a semicolon and a comment",
+    input: 'agentflow-beta\nconnector ""\u00a0; %% c\nB\n',
+    output: 'agentflow-beta\n  connector ""\u00a0 %% c\n  B\n',
+  },
+  {
+    name: "agentflow: no-break space after an empty string after click before a comment",
+    input: 'agentflow-beta\nconnector click "" \u00a0 ; %% c\nB\n',
+    output: 'agentflow-beta\n  connector click "" \u00a0 %% c\n  B\n',
+  },
+  {
+    name: "agentflow: no-break space between a directive and the semicolon after a click id",
+    input: "agentflow-beta\nconnector click F %%{init: {}}%% \u00a0 ;",
+    output: "agentflow-beta\n  connector click F %%{init: {}}%%\n",
+  },
 ]
