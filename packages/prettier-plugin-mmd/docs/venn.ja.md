@@ -1469,6 +1469,8 @@ Prettier はこの行末の空白とタブを除くので、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 名前の中の空白は、除くと SVG が変わるので残します（`set " A "` は、
 `A` の前後に空白のある集合）。
 style の文字列の中の空白は書かれたまま残します。
@@ -1486,7 +1488,7 @@ Prettier は、CSS の文字列の内側を書かれたまま印字します。
 [fixture: venn/trailing-whitespace/trailing-exterior]
 [fixture: venn/trailing-whitespace/trailing-in-values]
 [corpus fixture: venn/db-quoted-padding]
-[fixture: venn/trailing-whitespace/directive-star-interior-kept]
+[fixture: venn/trailing-whitespace/directive-star-interior-moved]
 
 入力 `"venn-beta \nset A \n"` は `"venn-beta\nset A\n"` になり、
 `title T  ` は `title T` と印字します。

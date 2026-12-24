@@ -1431,6 +1431,8 @@ Prettier も、ブロックコメントの 2 行目以降を、
 それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
 書かれたまま残します。
 ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
+行がすべて `*` で始まるディレクティブは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
 必須の開始部分の隙間と共通文の前方境界は原文どおりです。
 `eventmodeling`、`%%{{x}}%%`、` accDescr: D` を各行に置いた形は、
 `accDescr` の前の空白 1 つも残します。
@@ -1457,7 +1459,7 @@ Prettier は `x = 1; // c` のように文の後に書かれたコメントを�
 
 [fixture: eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed]
 
-[fixture: eventmodeling/hidden-forms/body-directive-star-interior-kept]
+[fixture: eventmodeling/hidden-forms/body-directive-star-interior-moved]
 
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 
@@ -1970,6 +1972,9 @@ Prettier がコードに行うのと同じです。
 data の内部は [データブロック](#data-blocks) の規則に従います。
 説明、隠れた形、ディレクティブの内部、保持する前置部分、
 共通文の消費 LF 境界は原文どおりです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: eventmodeling/blank-lines/ordinary-blanks-bounded]
 

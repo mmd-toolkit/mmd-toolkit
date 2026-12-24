@@ -323,6 +323,9 @@ Prettier が関数本体の文を印字する形です。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 引用符とバックスラッシュは最初の閉じ波括弧を保護しません。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
@@ -627,10 +630,12 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 保護区間は列合わせより優先します。
 
 [fixture: info/comments/comments-align]
-[fixture: info/comments/directive-star-interior-kept]
+[fixture: info/comments/directive-star-interior-moved]
 
 [fixture: info/comments/comments-inline]
 [fixture: info/comments/inline-gap-run-before-comment]
@@ -690,11 +695,13 @@ EOF に達するディレクティブの中身も保ちます。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 収集、再整形、削除はしません。
 info の Db が空でも `init` は設定を変えうるためです。
 
 [fixture: info/global-directives/global-colon-brace]
-[fixture: info/global-directives/directive-star-interior-kept]
+[fixture: info/global-directives/directive-star-interior-moved]
 
 [fixture: info/global-directives/global-inside-values]
 
@@ -806,6 +813,9 @@ Prettier はブロックの先頭の空行を除き、テキストの終わり�
 それ以外は予備の LF の後に通常の空行の規則を適用し、連続空行を1行、
 空白だけの行を空行にします。
 予備の LF は文法の要件です。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。

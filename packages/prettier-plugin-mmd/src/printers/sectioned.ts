@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { keepDirectivesPlaced } from "./directive-interior.ts"
 import { builders } from "prettier/doc"
 import type { Node, Token } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
@@ -181,7 +182,7 @@ function printStatement<Statement extends Node>(
   // The line breaks inside the statement stand at the level of the statement,
   // which is one more than the block's under a section; its first line gets
   // that from the line break before it (see `BlockRules.extraIndentationOf`).
-  return isDeeper ? indent(printed) : printed
+  return isDeeper ? indent(keepDirectivesPlaced(printed)) : printed
 }
 
 /** Prints a statement laid out on its lines at `depth`. */

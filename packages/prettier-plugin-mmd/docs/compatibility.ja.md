@@ -2219,6 +2219,8 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [eventmodeling](./eventmodeling.ja.md#authored-spellings)                      | `eventmodeling\ntf 2 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.15.0、11.17.2、12.0.0、12.3.0        | 11.15.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                          |
 | [eventmodeling](./eventmodeling.ja.md#authored-spellings)                      | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 2\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `eventmodeling\ntf 02 cmd A\ntf 10 evt B ->> 02\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.15.0、11.17.2、12.0.0、12.3.0        | 11.15.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                          |
 | [eventmodeling](./eventmodeling.ja.md#authored-spellings)                      | `eventmodeling\ntf 1 cmd A\nrf 2 evt B ->> 1\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `eventmodeling\ntf 1 cmd A\nrf 2 evt B ->> 01\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.15.0、11.17.2、12.0.0、12.3.0        | 12.3.0 は違って描き、ほかの版は同じに描く                                                                                              |
+| [flowchart](./flowchart.ja.md#ディレクティブ)                                  | `flowchart LR\n%%{x\n * a\n * b\n}%%\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `flowchart LR\n  %%{x\n    * a\n    * b\n  }%%\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [flowchart](./flowchart.ja.md#ディレクティブ)                                  | `flowchart LR\n%%{init: {"theme": "forest"}\n * a\n}%%\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `flowchart LR\n  %%{init: {"theme": "forest"}\n    * a\n  }%%\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [eventmodeling](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)  | `eventmodeling accDescr: %%{init: {}}%%D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `eventmodeling accDescr: %%{init: {}}%% D\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 11.15.0、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [eventmodeling](./printed-form.ja.md#4-どの決まりも形を決めない所)             | `eventmodeling accDescr {first\nsecond}\n  tf 01 evt A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `eventmodeling accDescr {\n    first\n    second\n  }\n  tf 01 evt A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.15.0、11.17.2、12.0.0、12.3.0        | 11.15.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                          |
 | [eventmodeling](./printed-form.ja.md#4-どの決まりも形を決めない所)             | `eventmodeling\n  tf 01 evt A accDescr {first\nsecond}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `eventmodeling\n  tf 01 evt A accDescr {\n    first\n    second\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.15.0、11.17.2、12.0.0、12.3.0        | 11.15.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                          |
@@ -5160,12 +5162,14 @@ JSON でない participant のデータブロック、設定の知らないキ�
 [corpus fixture: flowchart/div-data-unknown-shape]
 [corpus fixture: flowchart/frontmatter-invalid-yaml]
 
-ディレクティブは書かれたまま残します。
+ディレクティブは、1 つの場合を除いて、書かれたまま残します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは行を動かし、行の先頭の空白だけが変わります。
+詳しくは[ディレクティブ](./flowchart.ja.md#ディレクティブ)を参照してください。
 flowchart、agentflow、kanban、sequence の 1 行のデータブロックは、
 両端の内側に空白を 1 つずつ置いて印字し、
 [データブロック](./flowchart.ja.md#データブロック)が定める場合は、
@@ -5175,7 +5179,7 @@ flowchart、agentflow、kanban、sequence の 1 行のデータブロックは�
 [fixture: flowchart/data-blocks/one-line-space-only-padded]
 [fixture: flowchart/data-blocks/one-line-touching-blocks-kept]
 [fixture: flowchart/data-blocks/one-line-separate-blocks-padded]
-[fixture: flowchart/directives/directive-star-interior-kept]
+[fixture: flowchart/directives/directive-star-interior-moved]
 
 flowchart、agentflow、kanban では、
 その行が `printWidth` より長い 1 行のデータブロックは、
@@ -15411,6 +15415,7 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 開き波かっこの前のディレクティブにも同じ規則を適用します。
 
 [fixture: flowchart/accessibility-lines/block-hidden-line-break]
+[fixture: flowchart/accessibility-lines/block-hidden-star-lines]
 [fixture: flowchart/accessibility-lines/block-hidden-direction-gap]
 [fixture: flowchart/accessibility-lines/block-prefix-hidden-line-break]
 [fixture: treeview/description-blocks/block-hidden-box-glyph]
@@ -17045,6 +17050,9 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 LF の前に必要な空白を含め、各隙間の最初の行末を保ち、
 値とディレクティブの内部は分割しません。
 コメントで結合される領域、セミコロンの保護、図種ごとの値の境界を優先します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture: block/multi-line-statements/comment-lines-empty-line-and-directive-after-classdef-kept]
@@ -17892,6 +17900,10 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
 
   `style` 文か `classDef` 文を終わらせ、U+2028 か U+2029 が直後に続く `;` は、
   行末の場合と同じく落とします。
+  ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+  その行の先頭の空白が変わります。
+  詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ)
+  を参照してください。
   mermaid.js は行を読む前にその `;` を除くので、行は、
   `;` のない同じ行と同じに印字します。
   文字の後にコメントの行が続くときと、
@@ -19646,6 +19658,9 @@ event の先頭のディレクティブの後ろに空白を足し、それら�
 `accDescr` ブロック内の後続のテキスト行は、
 LF 直後の空白とタブだけを置き換えて字下げします。
 テキストと指令の内容は書かれたまま残します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 改行と空行は[説明ブロックの字下げ](#説明ブロックの字下げ)に、
 行末は[説明ブロックの行末の空白](#説明ブロックの行末の空白)に従います。
 
@@ -21191,6 +21206,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 ブロックを開く行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロック内の各行をその深さに置くためです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: c4/accessibility-lines/colon-trivia-continuations]
 [fixture: c4/description-blocks/block-directive-lines]
@@ -21352,6 +21370,9 @@ Prettier は `if (a) {\nx();\n}` を `if (a) {\n  x();\n}\n` と印字します�
 ほかの文字は書かれたままです。
 セミコロンは全て残し、共有の区間保持の経路で、
 交差する値と注釈類全体を保護します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: ishikawa/node-text/values-opaque]
 [fixture: ishikawa/inline-directives/directive-in-value]
@@ -22876,6 +22897,9 @@ LS と PS は図固有の行コメントの内容として保ちます。
 コメントのテキストは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が除く、
 行末の空白とタブを除き、書かれたまま残します。
 `%%` の後が空白だけのときは、その空白を保ちます。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 詳しくは[コメント](./railroad.ja.md#コメント)を参照してください。
 裸の ABNF `;` は句読点であり、終端の直後は LF または EOF にします。
 規則の必須の可視 `;` は安全な場所で定義に付けます。
@@ -23344,6 +23368,9 @@ GWT の節と項目は設定の字下げで入れ子にします。
 成立している LF
 や隠れた形の境界を保ちます（[Indentation](./eventmodeling.ja.md#indentation) と
 [Semicolons](./eventmodeling.ja.md#semicolons)を参照）。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: eventmodeling/header/accdescr-on-header-line-kept]
 [fixture: eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]

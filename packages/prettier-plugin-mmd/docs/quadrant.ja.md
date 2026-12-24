@@ -994,6 +994,9 @@ mermaid.js が複数行にわたって読む文は、
 動かすと mermaid.js がテキストを拒否する所などで、配置を書かれたまま残します。
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label]
 [fixture: multi-line-statements/accessibility-trivia-continuations]

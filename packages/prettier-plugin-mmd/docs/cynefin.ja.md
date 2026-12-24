@@ -728,7 +728,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 空ブロックの両方の波括弧に接するディレクティブは、接したまま残します。
-Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
+Prettier は `x = { /*c*/ };` を `x = {/*c*/};` と印字します。
 そのため、波括弧の中のコメントだけには、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -736,6 +736,8 @@ Prettier は `x = {  /*c*/  };` を `x = {/*c*/};` と印字します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 空ブロック内のコメント・ディレクティブは共有の配置を保ちます。
 値内の図固有の形に見える文字も値のままにします。
 
@@ -743,7 +745,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: description-blocks/blank-line-run-collapsed]
 [fixture: description-blocks/blank-lines-at-the-start-dropped]
 [fixture: description-blocks/blank-lines-at-the-end-dropped]
-[fixture: cynefin/description-blocks/directive-star-interior-kept]
+[fixture: cynefin/description-blocks/directive-star-interior-moved]
 
 [corpus fixture: cynefin/line-block-values]
 
@@ -807,7 +809,9 @@ cynefin-beta
 Prettier も、ブロックコメントの 2 行目以降を、
 それが閉じる記号の行も含めてすべて `*` で始まるのでなければ、
 書かれたまま残します。
-ブロックの中の `    /* x` と `  y */` は、`  /* x` と `  y */` と印字されます。
+ブロックの中の ` /* x` と ` y */` は、` /* x` と ` y */` と印字されます。
+行がすべて `*` で始まるディレクティブは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
 項目先頭の形とその後のラベルは、保持した LF の後で項目の段にそろえます。
 一つの一致範囲、後の有効な閉じ記号、別々の一致範囲、
 失敗してコメントになった形を保ちます。
@@ -822,7 +826,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 [fixture: cynefin/hidden-forms/hidden-body-after-domain]
 
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-kept]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved]
 
 [fixture: cynefin/hidden-forms/hidden-body-after-last-item]
 
@@ -1089,6 +1093,8 @@ cynefin-beta
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 同じ印字行の中のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 元は同じ行にあった単位を別の行へ分けるときは、
@@ -1106,7 +1112,7 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れたディレクティブは別の形として扱います。
 
 [fixture: cynefin/global-directives/header-to-body]
-[fixture: cynefin/global-directives/directive-star-interior-kept]
+[fixture: cynefin/global-directives/directive-star-interior-moved]
 
 [fixture: cynefin/global-directives/global-component-gaps]
 
@@ -1206,6 +1212,9 @@ Prettier は普通の空行の連なりを空行 1 行にし、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形にします。
 値、説明、隠れた形・ディレクティブ内部、保持された前置部分、結合される領域、
 セミコロンの保護、隠れた形に要る LF は各規則に従います。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: cynefin/blank-lines/blanks-between-items]
 
@@ -1240,6 +1249,9 @@ Prettier は普通の行末に、空白とタブを残しません。
 保護区間は保ち、コメントは [Comments](#comments) に従います。
 全物理行の両端の空白の除去は値や受理を変え得るので、所有ノードごとに決めます。
 複数行の引用符の項目の中の行末の空白とタブは、書かれたまま残します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 

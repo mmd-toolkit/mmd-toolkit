@@ -1,4 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Doc } from "prettier"
+import { printWrittenText } from "./directive-interior.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
   findLinesEndedBySemicolon,
@@ -353,7 +355,7 @@ export function printAccessibilityLine(
   printedFrom: number,
   keepsFollowingOnItsLine = false,
   omitted: readonly Range[] = [],
-): string | undefined {
+): Doc | undefined {
   const block = readDescriptionBlock(source, statement, omitted)
   if (
     block === undefined ||
@@ -387,11 +389,12 @@ export function printAccessibilityLine(
         textOf(source, token),
     )
     .join("")
-  return `${printedToken(source, block.keyword)}: ${
+  const line = `${printedToken(source, block.keyword)}: ${
     staysAsWritten(source, ...block.value)
       ? block.text
       : collapseRuns(block.text)
   }${trailingDirectives}`
+  return printWrittenText(source, ...statement.range, line)
 }
 
 /**

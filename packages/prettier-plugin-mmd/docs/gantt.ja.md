@@ -1736,6 +1736,9 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 その文より 1 段深くそろえます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]

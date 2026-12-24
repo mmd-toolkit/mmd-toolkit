@@ -611,6 +611,9 @@ Prettier がブロックを閉じる行を印字する形です。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 引用符、バックスラッシュ、
 隠れた形に見える文字列も最初の閉じ波括弧を保護しません。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: packet/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: packet/description-blocks/brace-on-a-later-line]
@@ -773,6 +776,8 @@ packet
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -780,7 +785,7 @@ Prettier がブロックの中の行をそう印字するためです。
 図固有の隠れた `DIRECTIVE` は別の所有ノードのままです。
 
 [fixture: packet/global-directives/global-positions]
-[fixture: packet/global-directives/directive-star-interior-kept]
+[fixture: packet/global-directives/directive-star-interior-moved]
 
 [fixture: packet/global-directives/global-in-values]
 
@@ -1061,6 +1066,9 @@ Prettier が Markdown の `\n\nA\n\n\n\nB\n\n\n` を `A\n\nB\n` と印字する�
 それ以外は予備の LF の後に通常の空行の規則を適用し、連続空行を1行、
 空白だけの行を空行にします。
 予備の LF は文法の要件です。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。
@@ -1105,6 +1113,9 @@ packet
 
 通常の行末を揃えるため、見出し、
 完成したブロックと説明の閉じの後の無害な外側 ASCII 余白を除きます。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 共通の行値は共有の簡潔な配置に従います。
 値の継続行、ディレクティブ、隠れた形の内部と保護区間を保ち、
 コメントは [Comments](#comments) に従います。

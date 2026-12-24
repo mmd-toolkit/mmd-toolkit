@@ -43219,12 +43219,12 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "usecase accTitle: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccTitle: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
-      "usecase-beta\n  accTitle: a   b style:#x; %%{x\n}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: a   b style:#x; %%{x\n  }%%\n  actor A\n",
     ],
     [
       "usecase accDescr: a `;` that the line rule ignores and a directive over a line break",
       "usecase-beta\naccDescr: a   b style:#x  ;  %%{x\n}%%{B}\nactor A\n",
-      "usecase-beta\n  accDescr: a b style:#x; %%{x\n}%%\n  actor A\n",
+      "usecase-beta\n  accDescr: a b style:#x; %%{x\n  }%%\n  actor A\n",
     ],
   ]
 
@@ -49968,5 +49968,12 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
       const text = `sequenceDiagram\n  title %%{init: {${separator}}}%% A  b\n  A ->> B: x\n`
       await expectKept(text, text)
     },
+  )
+})
+
+it("moves a line of a directive with the U+2029 before its closer", async () => {
+  await expectKept(
+    "timeline\n%%{x\n * a\n * b\u2029}%%\n",
+    "timeline\n  %%{x\n    * a\n    * b\u2029}%%\n",
   )
 })

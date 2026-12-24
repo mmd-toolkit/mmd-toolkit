@@ -1337,9 +1337,10 @@ stay as written. The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. The spaces inside a name stay because trimming them changes the
-SVG (`set " A "` is the set whose name has a space before and after `A`); the
-spaces inside a style string stay as written.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. The spaces inside a name stay because trimming them changes the SVG
+(`set " A "` is the set whose name has a space before and after `A`); the spaces
+inside a style string stay as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form:
 Prettier prints the inside of a string in CSS as written. A run of spaces and
 tabs inside a label other than that of a `text` statement, or inside a title
@@ -1355,7 +1356,7 @@ venn/trailing-whitespace/trailing-comment] [fixture:
 venn/trailing-whitespace/trailing-exterior] [fixture:
 venn/trailing-whitespace/trailing-in-values] [corpus fixture:
 venn/db-quoted-padding] [fixture:
-venn/trailing-whitespace/directive-star-interior-kept]
+venn/trailing-whitespace/directive-star-interior-moved]
 
 Input `"venn-beta \nset A \n"` prints `"venn-beta\nset A\n"`; `title T  ` prints
 `title T`.

@@ -162,10 +162,10 @@ that can stand between two tokens or after the last one, a block comment
 (`/* c */`). Between two units, the whitespace beside it is that of the row A
 comment between two things, what Prettier prints beside a block comment at the
 same place, as `x = a/*c*/+b;` is printed `x = a /*c*/ + b;`, `x = [/*c*/1];` is
-printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`.
-After the last unit of a line, it is that of the row A comment after something
-on its line: one space before the directive and none after it at the end of the
-line, as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a;   /*c*/   ` is printed
+printed `x = [/*c*/ 1];`, and `x = { /*c*/ };` is printed `x = {/*c*/};`. After
+the last unit of a line, it is that of the row A comment after something on its
+line: one space before the directive and none after it at the end of the line,
+as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a; /*c*/ ` is printed
 `x = a; /*c*/`, and `x = a /*c*/ /*d*/` is printed `x = a; /*c*/ /*d*/`. Where
 that last unit opens a block whose lines stand one level deeper, as a `{` does
 and as the `(` of a railroad `sequence`, `choice`, `optional`, `oneOrMore`, or
@@ -173,7 +173,7 @@ and as the `(` of a railroad `sequence`, `choice`, `optional`, `oneOrMore`, or
 inside the block, as Prettier moves a block comment after a `{` at the end of a
 line into the block: `x = { /*c*/`, a line break, `a: 1,`, a line break, and
 `};` is printed `x = {`, then `/*c*/` and `a: 1,` one level in on lines of their
-own, and `};`, and so are `if (a) { /*c*/` and `a {   /*c*/` of CSS. Where
+own, and `};`, and so are `if (a) { /*c*/` and `a { /*c*/` of CSS. Where
 mermaid.js reads the whitespace on the two sides of a directive as one gap of an
 exact width, where a space before a directive at the end of a line changes what
 it draws or a version that counts rejects it, and where it rejects a text
@@ -181,35 +181,37 @@ without the whitespace after a hidden form at the end of a line, it decides
 instead (see
 [Where mermaid.js decides against the whitespace](#where-mermaidjs-decides-against-the-whitespace)).
 The interior of a directive, between `%%{` and `}%%`, stays as written, as the
-interior of a block comment does: Prettier prints `/*init:   {`, an empty line,
-`  "a":  1  `, and `}*/` in JavaScript and in CSS as written, with its line
-breaks, its empty lines, the columns of its lines, and the spaces and tabs at
-the ends of its lines. Where an interior has several lines and every line after
-the first, the line of the closing mark included, starts with `*`, JavaScript
-aligns the lines and CSS prints them as written, so this row gives no form for
-that interior. It stays as written for another reason. In a comment of
-JavaScript such a `*` is a margin, and the text of the line begins after it. In
-a directive nothing makes it a margin: it can be the mark of a list, whose
-column says the level of the item. The alignment takes the levels away: Prettier
-prints `  * a` and `      * b` in a comment of JavaScript as ` * a` and ` * b`,
-and keeps their columns in a comment of CSS, Markdown, and HTML. A comment that
-another tool reads as configuration stays as written in JavaScript too:
-`/*eslint   no-console:  ["error",{allow:[ "warn" ]}]*/` and
-`/* global   a,   b */`, which ESLint reads as settings, are printed as they
-stand. The text between `%%{` and `}%%` that mermaid.js leaves out without
-reading it as a directive (`%%{!note}%%` in a cynefin diagram) is such an
-interior too, and so is the text of a directive that is not closed, up to where
-mermaid.js ends the directive, with the whitespace that the directive takes
-after its last word; only where the argument is a word is the whitespace at the
-end of a line left out (see
+interior of a block comment does: Prettier prints `/*init: {`, an empty line,
+`"a": 1`, and `}*/` in JavaScript and in CSS as written, with its line breaks,
+its empty lines, the columns of its lines, and the spaces and tabs at the ends
+of its lines. Where an interior has several lines and every line after the
+first, the line of the closing mark included, starts with `*`, JavaScript aligns
+the lines and CSS prints them as written, so this row gives no form for that
+interior. In a directive,
+[rule 2](#2-a-gap-of-a-kind-that-prettier-does-not-have) gives it (see
+[Directives](./flowchart.md#directives)). It stays as written for another
+reason. In a comment of JavaScript such a `*` is a margin, and the text of the
+line begins after it. In a directive nothing makes it a margin: it can be the
+mark of a list, whose column says the level of the item. The alignment takes the
+levels away: Prettier prints ` * a` and ` * b` in a comment of JavaScript as
+` * a` and ` * b`, and keeps their columns in a comment of CSS, Markdown, and
+HTML. A comment that another tool reads as configuration stays as written in
+JavaScript too: `/*eslint no-console: ["error",{allow:[ "warn" ]}]*/` and
+`/* global a, b */`, which ESLint reads as settings, are printed as they stand.
+The text between `%%{` and `}%%` that mermaid.js leaves out without reading it
+as a directive (`%%{!note}%%` in a cynefin diagram) is such an interior too, and
+so is the text of a directive that is not closed, up to where mermaid.js ends
+the directive, with the whitespace that the directive takes after its last word;
+only where the argument is a word is the whitespace at the end of a line left
+out (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 Prettier prints a comment of Markdown that is not closed the same way:
-`<!-- x:   [a,b]`, two empty lines, `   y  `, and `  z` stay as written. A
-whitespace character in an interior that is no space or tab stays, as Prettier
-keeps a U+2028 inside a block comment of JavaScript and CSS. The text inside a
-template literal of JavaScript stays as written, and so does a line of a value
-that spreads over several lines where mermaid.js draws the whitespace of that
-line, as Prettier keeps the whitespace at the end of the lines inside a template
+`<!-- x: [a,b]`, two empty lines, `y`, and ` z` stay as written. A whitespace
+character in an interior that is no space or tab stays, as Prettier keeps a
+U+2028 inside a block comment of JavaScript and CSS. The text inside a template
+literal of JavaScript stays as written, and so does a line of a value that
+spreads over several lines where mermaid.js draws the whitespace of that line,
+as Prettier keeps the whitespace at the end of the lines inside a template
 literal: a line inside the quotes of an argument of a `click` call written over
 lines, which the function gets with the argument. Where mermaid.js reads the
 whitespace of a line into the Db and draws the same without it, the line is no

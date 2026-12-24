@@ -2,6 +2,7 @@ import type { Doc, ParserOptions } from "prettier"
 import { builders, utils } from "prettier/doc"
 import type { StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
+import { placeDirectives, printWrittenText } from "./directive-interior.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
 import { walk } from "./layout.ts"
@@ -52,11 +53,16 @@ export interface Line {
  * `blankBefore`. See `lineBreakBetween`.
  */
 export function joinLines(lines: readonly Line[], indentation: string): Doc {
-  return lines.map((line, index) =>
-    index === 0
-      ? line.doc
-      : [lineBreakBetween(lines[index - 1], line, indentation), line.doc],
-  )
+  return lines.map((line, index) => {
+    const doc = placeDirectives(
+      line.doc,
+      line.writtenIndentation,
+      line.extraIndentation,
+    )
+    return index === 0
+      ? doc
+      : [lineBreakBetween(lines[index - 1], line, indentation), doc]
+  })
 }
 
 /**
@@ -185,14 +191,20 @@ export function significantIndentationOf(
 /**
  * Prints the source between two offsets as written, with the spellings that
  * are printed in one form replaced (docs/compatibility.md, Spellings that are
- * drawn the same). Its inner lines keep their source columns.
+ * drawn the same). Its inner lines keep their source columns, but for those
+ * of a directive that `printDirective` moves.
  */
 export function printAsWritten(
   source: Source,
   start: number,
   end: number,
 ): Doc {
-  return replaceEndOfLine(writtenWithRespellings(source, start, end))
+  return printWrittenText(
+    source,
+    start,
+    end,
+    writtenWithRespellings(source, start, end),
+  )
 }
 
 /**

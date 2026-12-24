@@ -1354,10 +1354,12 @@ prints every line inside a block at one level, whatever it holds. Its later
 lines keep their columns, as Prettier keeps the later lines of a block comment
 as written where they do not all, the line of the closing mark included, start
 with `*` (in a block, `    /* x` and `  y */` are printed `  /* x` and
-`  y */`). Required opening gaps and common successors keep their authored
-boundaries. `eventmodeling`, `%%{{x}}%%` and ` accDescr: D` on lines of their
-own stay, with one space before `accDescr`, since every version of mermaid.js
-that counts rejects the line without that space (see
+`  y */`). A directive whose lines all start with `*` is the exception: its
+lines move as [Directives](./flowchart.md#directives) says. Required opening
+gaps and common successors keep their authored boundaries. `eventmodeling`,
+`%%{{x}}%%` and ` accDescr: D` on lines of their own stay, with one space before
+`accDescr`, since every version of mermaid.js that counts rejects the line
+without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A fallback percent comment stays a comment.
 
@@ -1380,7 +1382,7 @@ eventmodeling/hidden-forms/native-after-description-block-end-stays-on-its-line]
 
 [fixture: eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed]
 
-[fixture: eventmodeling/hidden-forms/body-directive-star-interior-kept]
+[fixture: eventmodeling/hidden-forms/body-directive-star-interior-moved]
 
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 
@@ -1886,7 +1888,9 @@ code, and [flowchart](./flowchart.md#blank-lines),
 and drop the empty lines at the start and the end of the body. Whitespace-only
 ordinary lines become empty; data interiors follow [Data blocks](#data-blocks).
 Description, hidden and directive interiors, retained prefixes and common
-consumed-LF boundaries remain as written.
+consumed-LF boundaries remain as written. A directive whose lines after the
+first start with `*` is the exception: the spaces at the start of those lines
+change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: eventmodeling/blank-lines/ordinary-blanks-bounded]
 

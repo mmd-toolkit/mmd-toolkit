@@ -564,6 +564,15 @@ ishikawa
       B
 ```
 
+The interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says.
+
+[fixture: ishikawa/standalone-directives/directive-star-interior-moved]
+
 ### Inline directives
 
 Literal-side directive gaps remain exactly written because removing directives
@@ -1080,7 +1089,9 @@ ishikawa/physical-lines/data-looking-lines]
 In contrast, removed multiline directives and common comment regions can join
 physical lines into one literal, so their complete regions, internal blanks and
 later continuation columns remain written. This keeps the tree and value text
-rather than treating every physical line as a node.
+rather than treating every physical line as a node. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [test: ishikawa: joined-common-region] [test: ishikawa:
 joined-deeper-continuation]

@@ -996,10 +996,11 @@ Directive interiors stay written. The interior of a directive stays as written
 under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
 prints the interior of a block comment as written, except where the interior has
 several lines and every line after the first, the line of the closing mark
-included, starts with `*`.
+included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail] [fixture:
-xychart/multi-line-statements/directive-star-interior-kept]
+xychart/multi-line-statements/directive-star-interior-moved]
 
 A comment line takes the rest of the line it stands on, so the joined
 `title A %% c B` has the title `A`, where the statement with the comment line

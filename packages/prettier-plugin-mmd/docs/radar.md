@@ -3526,8 +3526,10 @@ or a directive stands on a line of its own before the `{`, the line of its own
 that the `{` stands on, which stands at the level of that comment or directive
 (the [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
 give that level). Directives and shared removed comment regions keep their
-complete source. The first closing brace still ends the value. A block on one
-line that holds only directives has no space inside its braces (see
+complete source. The first closing brace still ends the value. A directive whose
+lines after the first start with `*` is the exception: the spaces at the start
+of those lines change, as [Directives](./flowchart.md#directives) says. A block
+on one line that holds only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: radar/description-blocks/empty-block-directive-braces] [fixture:
@@ -4050,7 +4052,9 @@ of empty lines as one and drop the empty lines at the start and at the end of a
 body. A line of whitespace only is printed empty, since Prettier leaves no
 whitespace at the end of a line. Required hidden LFs follow shared boundary
 rules first; values, descriptions, directive/hidden interiors, common-region
-joins remain written.
+joins remain written. A directive whose lines after the first start with `*` is
+the exception: the spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: radar/blank-lines/blanks-ordinary]
 
@@ -4084,6 +4088,9 @@ directive/hidden interiors, protected segments and retained prefixes; comments
 follow [Comments](#comments). Hidden closer padding remains where a statement
 needs it. At the end of the text it is left out (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+A directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: radar/trailing-whitespace/trailing-safe]
 

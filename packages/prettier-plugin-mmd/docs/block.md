@@ -1628,6 +1628,9 @@ reason for that column. A text in quotes that spreads over several lines stays
 on its lines: `["first`, a line break, and ` raw"]` draws another figure than
 `["first raw"]`. Preserve first gap-line tails and complete directive interiors;
 block-arrow directions remain as written, except for the whitespace after a `,`.
+A directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 multi-line-statements/comment-line-before-width-kept] [test: block:

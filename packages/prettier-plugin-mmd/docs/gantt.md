@@ -1671,7 +1671,9 @@ Keep trivia line breaks in click, weekday/weekend, includes/excludes and
 accessibility line statements. Place later structural parts and standalone
 comments or directives one continuation level inside their statement, also under
 a section. Preserve each gap's first line tail and complete directive interiors;
-quoted strings, call names and arguments remain whole.
+quoted strings, call names and arguments remain whole. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]

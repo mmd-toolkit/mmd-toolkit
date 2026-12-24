@@ -2810,6 +2810,9 @@ mermaid.js は、
 行を動かす形は、mermaid.js は拒否するため、その行を元の位置に残します。
 flowchartはコロンの後のコメントを読み飛ばして後の値を読みます。
 通常の結合が使えない場合も、従来の継続行の規則を保つためです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
 [fixture: accessibility-lines/next-line-comment-kept]
 [fixture: accessibility-lines/description-comment-continuation]
@@ -3543,6 +3546,9 @@ YAML は、普通のスカラーと引用符のスカラーの末尾の改行と
 
 - ブロックに `%%{` がないこと。
   ディレクティブのテキストと桁は書かれたまま保ちます。
+  ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+  その行の先頭の空白が変わります。
+  詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
   [fixture: data-blocks/directive-inside-kept]
 
@@ -4432,16 +4438,68 @@ Db も描画も同じです。
 
 [fixture: directives/ignored-semicolon-and-directive-in-gap]
 
+ディレクティブの 2 行目以降がどれも空白の後に `*` で始まるときは、
+ブロックコメントの閉じる行と同じく `}%%` だけの行もそう数えて、
+規則 1 は形を与えません。
+JavaScript はこの行を揃え、CSS は書かれたまま印字するためです。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が、
+データブロックの形を与えます（[データブロック](#データブロック)を参照）。
+行を同じ数の空白だけ動かし、
+最も浅い行が `%%{` を持つ行の 1 段内側に立つようにして、
+行どうしの深さの差は保ちます。
+`}%%` だけの行はその行の段に立ち、テキストの後の `}%%` は、
+その行と一緒に動きます。
+`useTabs` では 1 段はタブで、最も浅い行より深い分の空白はタブの後に置きます。
+mermaid.js はこの行から値を読みません。
+JSON は文字列の外に `*` を持たず、文字列の中に改行を持たないので、
+この行を持つ引数は読めず、`*` の前の空白は読まれるものの一部ではありません。
+flowchart では、対象にする版のすべてが、動かしたディレクティブを、
+書かれたままのものと同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+
+[fixture: directives/directive-star-interior-moved]
+[fixture: directives/directive-interior-closer-only-moved]
+[fixture: directives/directive-star-interior-moved-inward]
+[fixture: directives/directive-star-interior-attached-closer-moved]
+[fixture: directives/directive-star-interior-after-argument-moved]
+[fixture: directives/directive-star-interior-in-statement-moved]
+[fixture: directives/directive-star-interior-zero-width-moved]
+[fixture: directives/directive-star-interior-use-tabs-moved] [fixture:
+directives/directive-star-interior-in-multiline-string-moved]
+
+ほかの理由で書かれたまま残す行の中でも、この行は動かします。
+mermaid.js は行を読む前にディレクティブを取り除くためです。
+
+[fixture: directives/directive-star-interior-in-style-line-moved]
+[fixture: directives/directive-star-interior-in-kept-line-moved]
+
+2 行目以降（`}%%` だけの行を除く）の 1 つでも、空白と `*` 以外で始まるときは、
+行の桁を保ちます。
+移動は空白を数えますが、タブは空白ではなく、
+どの行も `*` で始まるのでない内部の形は、規則 1 が与えます。
+`}%%` で閉じないときも、桁を保ちます。
+U+2028 か U+2029 が引数を終え、その後にテキストが続くときは閉じません。
+
+[fixture: directives/directive-star-interior-tab-kept]
+[fixture: directives/directive-star-interior-empty-line-kept]
+[fixture: directives/directive-interior-not-all-stars-kept]
+
+[fixture: directives/directive-star-interior-unclosed-kept]
+
 ディレクティブの中身は書かれたまま残します。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
 [fixture: directives/compat-malformed-directive-kept]
 [fixture: directives/content-kept]
-[fixture: flowchart/directives/directive-star-interior-kept]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

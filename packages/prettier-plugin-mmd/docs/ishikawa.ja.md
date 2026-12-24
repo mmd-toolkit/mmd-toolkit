@@ -586,6 +586,15 @@ ishikawa
       B
 ```
 
+ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+書かれたまま残します。
+Prettier は、ブロックコメントの内部を書かれたまま印字します。
+ただし、内部が複数行で、2 行目以降が、
+閉じる記号の行も含めてすべて `*` で始まるものは別で、
+その行は[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに動かします。
+
+[fixture: ishikawa/standalone-directives/directive-star-interior-moved]
+
 ### Inline directives
 
 テキスト中のディレクティブの両側の空白は、書かれたとおり保ちます。
@@ -1112,6 +1121,9 @@ ishikawa
 物理行を 1 つのテキストにつなぐことがあります。
 その領域全体、内部の空行、後の継続列を保ちます。
 物理行を一律に節点とせず、木と値のテキストを保つためです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [test: ishikawa: joined-common-region]
 [test: ishikawa: joined-deeper-continuation]

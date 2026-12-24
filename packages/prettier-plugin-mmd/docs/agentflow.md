@@ -1903,11 +1903,12 @@ directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. An empty line inside a quoted label stays as written because
-removing it changes the drawing, with either layout. The empty lines inside a
-metadata block and inside a directive change nothing that is drawn. One empty
-line between two entries of a data block stays: it is where rule 1 leaves it, as
-Prettier keeps one empty line between two properties of a JavaScript object.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. An empty line inside a quoted label stays as written because removing it
+changes the drawing, with either layout. The empty lines inside a metadata block
+and inside a directive change nothing that is drawn. One empty line between two
+entries of a data block stays: it is where rule 1 leaves it, as Prettier keeps
+one empty line between two properties of a JavaScript object.
 
 [fixture: blank-lines/data-block-entry-gap-kept]
 
@@ -1916,7 +1917,7 @@ blank-line-pairing divergence applies. Default size branches override ordinary
 blank layout.
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line] [fixture:
-agentflow/blank-lines/directive-star-interior-kept]
+agentflow/blank-lines/directive-star-interior-moved]
 
 [fixture: blank-lines/blank-comment-looking-content] [fixture:
 blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -2014,10 +2015,11 @@ under [Directives](./flowchart.md#directives). The interior of a directive stays
 as written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the interior of a block comment as written, except where the
 interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. Standalone directives stand at the depth
-of the neighbouring statements, except the line of directives that touch each
-other right after a click statement that holds an erased `click` and ends its
-line, which stands at the first column (see
+closing mark included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. Standalone directives stand at the
+depth of the neighbouring statements, except the line of directives that touch
+each other right after a click statement that holds an erased `click` and ends
+its line, which stands at the first column (see
 [Click statements](#click-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
@@ -2059,7 +2061,7 @@ directives/node-after-link-label-one-space] [fixture:
 directives/link-label-directive-touching-text-space-added] [fixture:
 directives/label-starting-apart-directive-touching-kept] [fixture:
 directives/quoted-label-directive-touching-quote-kept] [fixture:
-agentflow/directives/directive-star-interior-kept]
+agentflow/directives/directive-star-interior-moved]
 
 Keep the content of a directive that is not closed, and the semicolons that stop
 a directive. Name text and the padding before a label comment that the label

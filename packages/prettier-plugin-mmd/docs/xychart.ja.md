@@ -1055,9 +1055,11 @@ title、ヘッダー、軸、プロット、アクセシビリティの行の文
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 
 [fixture: multi-line-statements/bare-title-multiline-directive-tail]
-[fixture: xychart/multi-line-statements/directive-star-interior-kept]
+[fixture: xychart/multi-line-statements/directive-star-interior-moved]
 
 コメント行は、置かれた行の残りを取り込むので、
 つないだ `title A %% c B` の title は `A` ですが、

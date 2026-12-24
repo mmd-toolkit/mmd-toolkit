@@ -2048,6 +2048,8 @@ Prettier は、空行の連なりを 1 行にし、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 引用符付きのラベルの内部の空行は、取り除くと、どちらの配置でも図が変わるため、
 書かれたまま残します。
 データブロックとディレクティブの内部の空行は、描かれるものを変えません。
@@ -2063,7 +2065,7 @@ agentflowのコメントはLFを残し、後続の空行を取りません。
 既定のサイズによる分岐が通常の空行規則に優先します。
 
 [corpus fixture: agentflow/lex-brace-string-keeps-blank-line]
-[fixture: agentflow/blank-lines/directive-star-interior-kept]
+[fixture: agentflow/blank-lines/directive-star-interior-moved]
 
 [fixture: blank-lines/blank-comment-looking-content]
 [fixture: blank-lines/blank-runs] [fixture: blank-lines/blank-value]
@@ -2162,6 +2164,8 @@ agentflow-beta TB
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 独立したディレクティブを揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、ブロックを開く行より 1 段深く置きます。
@@ -2216,7 +2220,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-gap] [fixture: directives/directive-header]
 [fixture: directives/directive-multiline] [fixture: directives/directive-touch]
 [fixture: directives/directive-value] [fixture: directives/directives-align]
-[fixture: agentflow/directives/directive-star-interior-kept]
+[fixture: agentflow/directives/directive-star-interior-moved]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
 名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。

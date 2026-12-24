@@ -7,8 +7,11 @@ import { leadingSpaces } from "./db-values.ts"
  * own at the column of its statement, in spaces, puts a `}` that follows text
  * on a line of its own, prints a block of one line with one space inside each
  * end, and prints a block of one line that is too long on lines, one entry on
- * each (docs/flowchart.md, Data blocks); every other character stays. A text that is not such a change stays as it is, so
- * that the comparison reports it.
+ * each (docs/flowchart.md, Data blocks); every other character stays. The same
+ * list holds the directives, of which the formatter moves the lines after the
+ * first where all of them start with `*` (docs/flowchart.md, Directives; see
+ * `isDirectiveMove`). A text that is not such a change stays as it is, so that
+ * the comparison reports it.
  */
 export function dataBlockEmbeddedForFormattingComparison(
   before: readonly string[],
@@ -191,6 +194,36 @@ function withoutHeadPadding(block: string): string {
 }
 
 /**
+ * Whether `after` is the directive `before` with the lines after its first
+ * moved by one number of spaces: each starts with spaces and then `*` and
+ * keeps its text, and a `}%%` alone on its line has only spaces before it,
+ * however many. With `useTabs` the printed lines start with the tabs of their
+ * level, as many on each, before the spaces.
+ */
+function isDirectiveMove(before: string, after: string): boolean {
+  const rowsBefore = before.split("\n")
+  const rowsAfter = after.split("\n")
+  if (rowsBefore.length !== rowsAfter.length || rowsBefore[0] !== rowsAfter[0])
+    return false
+  let shift: number | undefined, level: number | undefined
+  for (let index = 1; index < rowsBefore.length; index++) {
+    let tabs = 0
+    while (rowsAfter[index][tabs] === "\t") tabs++
+    const printedRow = rowsAfter[index].slice(tabs)
+    const written = rowsBefore[index].slice(leadingSpaces(rowsBefore[index]))
+    if (written !== printedRow.slice(leadingSpaces(printedRow))) return false
+    if (index === rowsBefore.length - 1 && written === "}%%") continue
+    if (!written.startsWith("*")) return false
+    const rowShift =
+      leadingSpaces(printedRow) - leadingSpaces(rowsBefore[index])
+    shift ??= rowShift
+    level ??= tabs
+    if (rowShift !== shift || tabs !== level) return false
+  }
+  return true
+}
+
+/**
  * Whether `after` is `before` with its lines moved by one number of spaces:
  * the same rows, the same first row, the same text in each row that holds
  * text, a blank row as wide as the move leaves it (empty where it leaves none),
@@ -199,6 +232,7 @@ function withoutHeadPadding(block: string): string {
  */
 function isAllowedMove(before: string, after: string): boolean {
   if (before === after) return true
+  if (before.startsWith("%%{")) return isDirectiveMove(before, after)
   const head = withoutHeadPadding(before)
   if (head !== before) return isAllowedMove(head, after)
   if (!before.includes("\n") && !after.includes("\n"))

@@ -3148,6 +3148,8 @@ treeView-beta
   A%%{init: {}}%%B
 ```
 
+[fixture: treeview/directives/directive-star-interior-moved]
+
 ### Semicolons
 
 すべてのセミコロンを残します。
@@ -3286,6 +3288,9 @@ Prettier は項目間の普通の空行を最大 1 個にし、端の空行を�
 値、ディレクティブとコメント領域の内部は保ち、
 Unicode だけの名前を空行扱いしません。
 本文を保つ図は原文の境界を保ちます。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: treeview/blank-lines/blank-collapse]
 

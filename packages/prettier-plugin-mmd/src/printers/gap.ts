@@ -6,6 +6,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
+import { printDirective } from "./directive-interior.ts"
 import {
   isBraceReadWithComment,
   isDroppedSemicolon,
@@ -1362,11 +1363,14 @@ function includesLineSeparator(text: string): boolean {
 }
 
 /**
- * Prints an item as written: its source text. A directive may span lines;
- * its inner lines keep their source columns.
+ * Prints an item: its source text. A directive may span lines (see
+ * `printDirective`).
  */
 function printItem(source: Source, item: GapItem): Doc {
-  return replaceEndOfLine(source.text.slice(item.range[0], item.range[1]))
+  const text = source.text.slice(item.range[0], item.range[1])
+  return item.type === "Directive"
+    ? printDirective(text)
+    : replaceEndOfLine(text)
 }
 
 /**

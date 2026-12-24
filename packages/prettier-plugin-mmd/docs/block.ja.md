@@ -1789,6 +1789,9 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 `["first`、改行、` raw"]` は `["first raw"]` と別の図を描くからです。
 各隙間の最初の行の末尾と指令の内部全体を残します。
 block-arrow の方向は、`,` の後の空白を除いて原文のままです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: multi-line-statements/comment-line-before-width-kept]

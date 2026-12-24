@@ -1436,8 +1436,11 @@ Directives keep their complete source, since mermaid.js does not parse their
 content (see
 [Embedded data is not checked](./compatibility.md#embedded-data-is-not-checked)).
 A block with only a comment or a directive keeps its contents for the reasons
-under [Comments](#comments) and [Global directives](#global-directives). A block
-on one line that holds only directives has no space inside its braces (see
+under [Comments](#comments) and [Global directives](#global-directives). A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says. A block on one line that holds
+only directives has no space inside its braces (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: railroad/description-blocks/empty-block-directive-braces] [fixture:
