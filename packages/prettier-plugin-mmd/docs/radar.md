@@ -630,10 +630,15 @@ and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and the end of the line touches the last one, it is printed as one space.
+  and no comment follows them, the character is printed as one space with the
+  spaces and tabs beside it, and the spaces and tabs after the last directive
+  are left out: mermaid.js removes the directives and trims the text, and the
+  one space separates the text from them without a hidden line or paragraph
+  boundary.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a U+2028 or U+2029 stands before the directives and a comment follows
   the last one, the comment region joins the next line of the source (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
@@ -934,86 +939,86 @@ title of a radar chart] [test: two semicolons after the semicolon that the line
 rule ignores, a directive after them, in a title of a radar chart] [test: U+2028
 and a directive after the semicolon that the line rule ignores, in a title of a
 radar chart] [test: U+2029 and a directive after the semicolon that the line
-rule ignores, in a title of a radar chart] [test: released output that the
-document does not state: U+2028, a directive and spaces after the semicolon that
-the line rule ignores, in a title of a radar chart] [test: two semicolons that
-the line rule does not ignore, spaces and a directive after them, in a title of
-a radar chart] [test: released output that the document does not state: text and
-a semicolon after the semicolon that the line rule does not ignore, spaces and a
-directive after them, in a title of a radar chart] [test: released output that
-the document does not state: a tab and a directive after the semicolon that the
-line rule ignores, in a title of a radar chart] [test: released output that the
-document does not state: a no-break space and a directive after the semicolon
-that the line rule ignores, in a title of a radar chart] [test: released output
-that the document does not state: spaces and a directive that a comment touches
+rule ignores, in a title of a radar chart] [test: U+2028, a directive and spaces
 after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: spaces and two directives with spaces between them after the semicolon
-that the line rule ignores, in a title of a radar chart] [test: a semicolon at
-the end of a title with whitespace around its text, of a radar chart] [test: a
-semicolon in the text of a title, spaces and a directive after it, of a radar
-chart] [test: spaces around a semicolon in the text of a title, a directive
-after it, of a radar chart] [test: U+000B between two directives, spaces after
-the last, in a title of a radar chart] [test: U+000B after the last directive
-and spaces of a title of a radar chart] [test: U+000C between two directives,
-spaces after the last, in a title of a radar chart] [test: U+000C after the last
-directive and spaces of a title of a radar chart] [test: a no-break space after
-the last directive and spaces of a title of a radar chart] [test: U+1680 between
-two directives, spaces after the last, in a title of a radar chart] [test:
-U+1680 after the last directive and spaces of a title of a radar chart] [test:
-U+2000 between two directives, spaces after the last, in a title of a radar
-chart] [test: U+2000 after the last directive and spaces of a title of a radar
-chart] [test: U+2001 between two directives, spaces after the last, in a title
-of a radar chart] [test: U+2001 after the last directive and spaces of a title
-of a radar chart] [test: U+2002 between two directives, spaces after the last,
-in a title of a radar chart] [test: U+2002 after the last directive and spaces
-of a title of a radar chart] [test: U+2003 between two directives, spaces after
-the last, in a title of a radar chart] [test: U+2003 after the last directive
-and spaces of a title of a radar chart] [test: U+2004 between two directives,
-spaces after the last, in a title of a radar chart] [test: U+2004 after the last
-directive and spaces of a title of a radar chart] [test: U+2005 between two
-directives, spaces after the last, in a title of a radar chart] [test: U+2005
-after the last directive and spaces of a title of a radar chart] [test: U+2006
+[test: two semicolons that the line rule does not ignore, spaces and a directive
+after them, in a title of a radar chart] [test: released output that the
+document does not state: text and a semicolon after the semicolon that the line
+rule does not ignore, spaces and a directive after them, in a title of a radar
+chart] [test: released output that the document does not state: a tab and a
+directive after the semicolon that the line rule ignores, in a title of a radar
+chart] [test: released output that the document does not state: a no-break space
+and a directive after the semicolon that the line rule ignores, in a title of a
+radar chart] [test: released output that the document does not state: spaces and
+a directive that a comment touches after the semicolon that the line rule
+ignores, in a title of a radar chart] [test: spaces and two directives with
+spaces between them after the semicolon that the line rule ignores, in a title
+of a radar chart] [test: a semicolon at the end of a title with whitespace
+around its text, of a radar chart] [test: a semicolon in the text of a title,
+spaces and a directive after it, of a radar chart] [test: spaces around a
+semicolon in the text of a title, a directive after it, of a radar chart] [test:
+U+000B between two directives, spaces after the last, in a title of a radar
+chart] [test: U+000B after the last directive and spaces of a title of a radar
+chart] [test: U+000C between two directives, spaces after the last, in a title
+of a radar chart] [test: U+000C after the last directive and spaces of a title
+of a radar chart] [test: a no-break space after the last directive and spaces of
+a title of a radar chart] [test: U+1680 between two directives, spaces after the
+last, in a title of a radar chart] [test: U+1680 after the last directive and
+spaces of a title of a radar chart] [test: U+2000 between two directives, spaces
+after the last, in a title of a radar chart] [test: U+2000 after the last
+directive and spaces of a title of a radar chart] [test: U+2001 between two
+directives, spaces after the last, in a title of a radar chart] [test: U+2001
+after the last directive and spaces of a title of a radar chart] [test: U+2002
 between two directives, spaces after the last, in a title of a radar chart]
-[test: U+2006 after the last directive and spaces of a title of a radar chart]
-[test: U+2007 between two directives, spaces after the last, in a title of a
-radar chart] [test: U+2007 after the last directive and spaces of a title of a
-radar chart] [test: U+2008 between two directives, spaces after the last, in a
-title of a radar chart] [test: U+2008 after the last directive and spaces of a
-title of a radar chart] [test: U+2009 between two directives, spaces after the
-last, in a title of a radar chart] [test: U+2009 after the last directive and
-spaces of a title of a radar chart] [test: U+200A between two directives, spaces
-after the last, in a title of a radar chart] [test: U+200A after the last
-directive and spaces of a title of a radar chart] [test: U+202F between two
-directives, spaces after the last, in a title of a radar chart] [test: U+202F
-after the last directive and spaces of a title of a radar chart] [test: U+205F
+[test: U+2002 after the last directive and spaces of a title of a radar chart]
+[test: U+2003 between two directives, spaces after the last, in a title of a
+radar chart] [test: U+2003 after the last directive and spaces of a title of a
+radar chart] [test: U+2004 between two directives, spaces after the last, in a
+title of a radar chart] [test: U+2004 after the last directive and spaces of a
+title of a radar chart] [test: U+2005 between two directives, spaces after the
+last, in a title of a radar chart] [test: U+2005 after the last directive and
+spaces of a title of a radar chart] [test: U+2006 between two directives, spaces
+after the last, in a title of a radar chart] [test: U+2006 after the last
+directive and spaces of a title of a radar chart] [test: U+2007 between two
+directives, spaces after the last, in a title of a radar chart] [test: U+2007
+after the last directive and spaces of a title of a radar chart] [test: U+2008
 between two directives, spaces after the last, in a title of a radar chart]
-[test: U+205F after the last directive and spaces of a title of a radar chart]
-[test: U+3000 after the last directive and spaces of a title of a radar chart]
-[test: U+FEFF between two directives, spaces after the last, in a title of a
-radar chart] [test: U+FEFF after the last directive and spaces of a title of a
-radar chart] [test: U+2028 after the last directive and spaces of a title of a
-radar chart] [test: U+2029 after the last directive and spaces of a title of a
-radar chart] [test: a no-break space between two directives, a comment touching
-the last, in a title of a radar chart] [test: a no-break space between two
-directives, a space and a comment after the last, in a title of a radar chart]
-[test: a no-break space between two directives, spaces and a comment after the
-last, in a title of a radar chart] [test: a no-break space after the last
-directive, a comment touching it, in a title of a radar chart] [test: a no-break
-space after the last directive, spaces and a comment after it, in a title of a
-radar chart] [test: a no-break space after the last directive and spaces, spaces
-and a comment after it, in a title of a radar chart] [test: a no-break space
-after the last directive and a tab, spaces and a comment after it, in a title of
-a radar chart] [test: U+2003 between two directives, a comment touching the
-last, in a title of a radar chart] [test: U+2003 between two directives, a space
-and a comment after the last, in a title of a radar chart] [test: U+2003 between
-two directives, spaces and a comment after the last, in a title of a radar
-chart] [test: U+2003 after the last directive, a comment touching it, in a title
-of a radar chart] [test: U+2003 after the last directive, spaces and a comment
-after it, in a title of a radar chart] [test: U+2003 after the last directive
-and spaces, spaces and a comment after it, in a title of a radar chart] [test:
-U+2003 after the last directive and a tab, spaces and a comment after it, in a
-title of a radar chart] [test: a semicolon in the text, a no-break space between
-two directives, in a title of a radar chart] [test: a semicolon in the text, a
+[test: U+2008 after the last directive and spaces of a title of a radar chart]
+[test: U+2009 between two directives, spaces after the last, in a title of a
+radar chart] [test: U+2009 after the last directive and spaces of a title of a
+radar chart] [test: U+200A between two directives, spaces after the last, in a
+title of a radar chart] [test: U+200A after the last directive and spaces of a
+title of a radar chart] [test: U+202F between two directives, spaces after the
+last, in a title of a radar chart] [test: U+202F after the last directive and
+spaces of a title of a radar chart] [test: U+205F between two directives, spaces
+after the last, in a title of a radar chart] [test: U+205F after the last
+directive and spaces of a title of a radar chart] [test: U+3000 after the last
+directive and spaces of a title of a radar chart] [test: U+FEFF between two
+directives, spaces after the last, in a title of a radar chart] [test: U+FEFF
+after the last directive and spaces of a title of a radar chart] [test: U+2028
+after the last directive and spaces of a title of a radar chart] [test: U+2029
+after the last directive and spaces of a title of a radar chart] [test: a
+no-break space between two directives, a comment touching the last, in a title
+of a radar chart] [test: a no-break space between two directives, a space and a
+comment after the last, in a title of a radar chart] [test: a no-break space
+between two directives, spaces and a comment after the last, in a title of a
+radar chart] [test: a no-break space after the last directive, a comment
+touching it, in a title of a radar chart] [test: a no-break space after the last
+directive, spaces and a comment after it, in a title of a radar chart] [test: a
+no-break space after the last directive and spaces, spaces and a comment after
+it, in a title of a radar chart] [test: a no-break space after the last
+directive and a tab, spaces and a comment after it, in a title of a radar chart]
+[test: U+2003 between two directives, a comment touching the last, in a title of
+a radar chart] [test: U+2003 between two directives, a space and a comment after
+the last, in a title of a radar chart] [test: U+2003 between two directives,
+spaces and a comment after the last, in a title of a radar chart] [test: U+2003
+after the last directive, a comment touching it, in a title of a radar chart]
+[test: U+2003 after the last directive, spaces and a comment after it, in a
+title of a radar chart] [test: U+2003 after the last directive and spaces,
+spaces and a comment after it, in a title of a radar chart] [test: U+2003 after
+the last directive and a tab, spaces and a comment after it, in a title of a
+radar chart] [test: a semicolon in the text, a no-break space between two
+directives, in a title of a radar chart] [test: a semicolon in the text, a
 no-break space after the last directive, in a title of a radar chart] [test: a
 semicolon inside the directive, a no-break space after it, in a title of a radar
 chart] [test: U+000B between a semicolon that the line rule ignores and a second
@@ -2371,8 +2376,9 @@ is printed as no gap even where the line stays as written:
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs follow the last one, or spaces or tabs and
-  another directive follow the first one, the line stays as written.
+  last one, and spaces or tabs and another directive follow the first one, the
+  character stays, each run of spaces and tabs before a directive is printed as
+  one space, and the spaces and tabs after the last one are left out.
 - Where a wide space stands between two directives, the line stays as written,
   whatever follows the last one.
 - Where a wide space stands after the last directive, also after spaces or tabs,

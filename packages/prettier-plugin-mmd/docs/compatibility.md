@@ -8595,13 +8595,14 @@ directive. This holds where only spaces and tabs stand between the directives
 and after the last of them, and in a usecase diagram where only whitespace
 stands there, a U+2028 or U+2029 included: `accTitle: T`, U+2028, and `%%{x}%%`
 is printed `accTitle: T %%{x}%%`. In the diagram types named here other than
-usecase, a U+2028 or a U+2029 in that run is the exception where no directive of
-the line is cut by one, as `%%{init: {`, a U+2028, and `}}%%` is cut, which
-leaves `}}%%` in the text: it is printed as one space only where no space or tab
-follows the last directive and none separates two directives, and the line stays
-as written where one does. `title T`, U+2028, and `%%{x}%%` is printed
-`title T %%{x}%%`, and the same line with two spaces after the directive is
-printed as it is. In the diagram types named here other than usecase, a
+usecase, a U+2028 or a U+2029 in that run is printed as one space with it too,
+unless a directive of the line is cut by one, as `%%{init: {`, a U+2028, and
+`}}%%` is cut, which leaves `}}%%` in the text, or a space or a tab separates
+two directives: `title T`, U+2028, and `%%{x}%%` is printed `title T %%{x}%%`,
+and so is the same line with two spaces after the directive. Where a space or a
+tab separates two directives, the character stays, each run of spaces and tabs
+before a directive is printed as one space, and the spaces and tabs after the
+last one are left out. In the diagram types named here other than usecase, a
 directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
 stands in the line. A directive that holds a line break, a `;`, or a U+2028 or
 U+2029 that a `}%%` closes is not cut, and counts as any other directive (see

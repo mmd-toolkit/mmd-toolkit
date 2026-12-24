@@ -824,6 +824,12 @@ export function trimmedTextEnd(
  * character of the text, as it is in the lines of the diagram types of
  * `common-layout.ts`, so it does not stop the text; a `;` after it does.
  *
+ * `allowsSeparatorBeforeDirectives` tells that a U+2028 or U+2029 among the
+ * whitespace right before the first directive does not stop the text either, as
+ * in the lines of the diagram types of `common-layout.ts`: mermaid.js reads
+ * them up to a line feed or a carriage return, and trims the text. One inside
+ * the text still does.
+ *
  * What stands inside a directive is no character of the text: mermaid.js removes
  * the directive whole before it reads the text, so a directive that holds a line
  * break, a `;`, a U+2028, or a U+2029 ends the text as any other does.
@@ -838,6 +844,7 @@ export function endsWithDirectives(
   isBlank: (character: string) => boolean = isSpaceOrTab,
   allowsSemicolonInText = false,
   openSeparator: "ends" | "removed" = "ends",
+  allowsSeparatorBeforeDirectives = false,
 ): boolean {
   if (hasTriviaBesidesTrailingDirectives(source, from, to, isBlank))
     return false
@@ -862,8 +869,11 @@ export function endsWithDirectives(
   let blanksStart = contentEnd
   while (blanksStart > from && isBlank(source.text[blanksStart - 1]))
     blanksStart--
+  let textEnd = blanksStart
+  if (allowsSeparatorBeforeDirectives)
+    while (textEnd > from && isWhitespace(source.text[textEnd - 1])) textEnd--
   if (
-    [...source.text.slice(from, blanksStart)].some(isLineSeparator) ||
+    [...source.text.slice(from, textEnd)].some(isLineSeparator) ||
     (openSeparator === "ends" &&
       trivia.some(
         (item) =>

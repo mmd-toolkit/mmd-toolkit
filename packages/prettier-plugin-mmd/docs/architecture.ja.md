@@ -875,17 +875,19 @@ U+205F、U+3000、U+FEFF のどれかです。
   その後ろからディレクティブかコメントまでの、空白とタブの連なりを、
   それぞれ空白 1 つで印字します。
 - ディレクティブの前に U+2028 か U+2029 があり、ディレクティブが互いに接して、
-  最後のディレクティブに行末が接するときは、空白 1 つで印字し、
-  テキストと末尾のディレクティブの間に、見えない行や段落の境界を残しません。
+  コメントが続かないときは、その文字を隣の空白とタブと合わせて空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
+  mermaid.js はディレクティブを除いてテキストを切り詰めるため、
+  空白 1 つにすると、見えない行や段落の境界を残さずにテキストと隔てられます。
 
   [test: architecture title: U+2028 before a closed directive at the end of the text]
   [test: architecture title: U+2029 before an unclosed directive at the end of the text]
 
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブにコメントが続かず、
-  最後のディレクティブの後に空白かタブが続くとき、
-  または最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  行を書かれたままにします。
+  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
+  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブの後にコメントが続くときは、
   コメント領域が次の行を結びます。
@@ -1168,7 +1170,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of an architecture diagram]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: released output that the document does not state: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
 [test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
@@ -2128,9 +2130,9 @@ U+205F、U+3000、U+FEFF のどれかです。
   それぞれ空白 1 つで印字します。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブにコメントが続かず、
-  最後のディレクティブの後に空白かタブが続くとき、
-  または最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  行を書かれたままにします。
+  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
+  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+  最後のディレクティブの後の空白とタブは除きます。
 - 幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。
 - 最後のディレクティブの後に幅のある空白があるときは、
