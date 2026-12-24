@@ -191,6 +191,11 @@ const textEndsExamples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\nstate "d" as A : x\u00a0\n',
     'stateDiagram-v2\n  state "d" as A : x\u00a0\n',
   ],
+  [
+    "a no-break space before the second description of a state with an alias",
+    'stateDiagram-v2\nstate "d" as A :  \u00a0x  \n',
+    'stateDiagram-v2\n  state "d" as A :  \u00a0x\n',
+  ],
 ]
 
 describe("the text of a statement with a no-break space at its end, read with a Jison grammar", () => {
@@ -4558,10 +4563,10 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%%T",
+      "%%{x}%% T",
     ],
   ],
   [

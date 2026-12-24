@@ -1962,32 +1962,63 @@ Prettier は 2 つのものの間のキーワードを、前後 1 つずつの�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 別名の `as` にもこの形を与えます。
 
-[fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
-[fixture: aliases/id-kept]
+[fixture: aliases/second-description-leading-whitespace]
+[fixture: aliases/tabs-between-parts] [fixture: aliases/id-kept]
 
 文字列の前後の、mermaid.js が読まない `""` も、同じように離します。
 空白とタブについては、この空白も、続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は CSS の `content:"a""b"` を `content: "a" "b";` と印字します。
 `asA` は `as` ではなく、拒否されます。
-別名の `:` は空白 1 つの後に置き、その後の説明は書かれたままにします。
+別名の 2 つ目の説明の前の `:` は、前後を 1 つずつの空白にします。
 mermaid.js の文書の例に 2 つ目の説明を書くものがなく、
 コロンは 2 つのものの間に置く記号として印字するからです。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 を参照してください。
-2 つ目の説明、つまり `:` の後のテキストは、末尾のスペースとタブを除き、
-書かれたまま残します。
-mermaid.js は、説明を末尾のスペースとタブを除いて描きます。
-（[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その記号の前後に空白を 1 つずつ与えます。
+Prettier は `y=c?d:e` を `y = c ? d : e;` と印字します。
+mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
+先頭と末尾のスペースとタブを除いて描くので、先頭のものはその空白 1 つにし、
+末尾のものは除きます。
+`state "d" as A :two` と `state "d" as A :   two   ` は、
+どちらも `state "d" as A : two` と印字します（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照）。
+説明の先頭のディレクティブは、`:`、互い、後ろのテキストから、
+空白 1 つで離します。
+説明の残りは、書かれたまま残します。
 末尾のノーブレークスペースは、除くと描画が変わるので、
 残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
+説明が、ノーブレークスペースなど、
+スペースでもタブでもない空白文字で始まるときと、
+2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
+宣言した `white-space` が説明に届くときと、
+図の `classDef` か `style` が `white-space` か `white-space-collapse`
+を挙げるときは、両端の空白を書かれたまま残します。
+指定が説明に届くと、mermaid.js がその空白を描くためです。
+行の規則が読みうる行で `:` が `#` に接するときは、
+`:` の後に書かれたものを残します。
+そこに空白を入れると、
+mermaid.js が行末の `;` を無視するかどうかが変わるためです。
+`state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
-[fixture: aliases/second-description-kept]
+[fixture: aliases/second-description-leading-whitespace]
+[fixture: aliases/second-description-leading-tab]
+[fixture: aliases/second-description-leading-directive]
 [fixture: aliases/second-description-trailing-whitespace-dropped]
 [fixture: aliases/second-description-trailing-tab-dropped]
-[fixture: aliases/second-description-leading-tab-kept]
+[fixture: aliases/second-description-second-colon]
+[fixture: aliases/second-description-white-space-kept]
+[test: a no-break space before the second description of a state with an alias]
+[fixture: aliases/second-description-line-rule-colon-kept]
+[fixture: aliases/second-description-white-space-classdef-kept]
+[fixture: aliases/second-description-white-space-collapse-kept]
+[fixture: aliases/second-description-white-space-style-kept]
+[test: a second description of an alias that a directive ends with blanks on a U+2028 line]
+[test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
 `flowchart.htmlLabels` が `false` のとき、対象にする版の一部が、
@@ -2029,7 +2060,7 @@ Prettier が `y=c?d:e` を `y = c ? d : e;` と印字する形で、
 後ろのテキストは説明です。
 
 入力
-([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
+([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -2043,12 +2074,12 @@ state "d" as F
 ```
 
 出力
-([aliases/second-description-kept-output.mmd](../tests/fixtures/state/aliases/second-description-kept-output.mmd)):
+([aliases/second-description-leading-whitespace-output.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  state "Long name" as A :short
-  state "d" as B :  two spaces
+  state "Long name" as A : short
+  state "d" as B : two spaces
   state "" "y" "" as C
   state "d" as D {
     E
@@ -2962,11 +2993,16 @@ stateDiagram-v2
 [test: state: a hash comment line, U+2029, a directive, two spaces, and a comment]
 
 U+2028 か U+2029 を含む行は、書かれたまま残します。
-別名の 2 つ目の説明も、その文字の後の空白も含めて残します。
-`state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、書かれたまま残します。
+ただし、その行の別名の 2 つ目の説明は、ほかの行と同じく、
+先頭の空白と行末の空白を除きます（[別名](#別名)を参照）。
+`state "d" as A : x`、空白 2 つ、U+2028、空白 2 つは、
+U+2028 の後の空白 2 つを除いて印字します。
+U+2028 とその前の空白 2 つは残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
 
 [test: a second description of an alias with spaces after a U+2028]
+[test: a second description of an alias with spaces before its text on a U+2028 line]
+[test: a second description of an alias that a U+2028 starts]
 
 U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。
@@ -3228,17 +3264,16 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明（別名の定義の 2 つ目の説明では、
-  テキストの前のスペースとタブを除きます）、ラベル、ノート、`as` の後の id、
-  擬似状態の名前、スタイル（キーのコロンと `,` の前後の空白と、文字列、
-  コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明では、両端のスペースとタブを除きます）、
+  ラベル、ノート、`as` の後の id、擬似状態の名前、
+  スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `class` 文の CSS クラス、`accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
-  [fixture: aliases/id-kept] [fixture: aliases/second-description-kept]
-  [fixture: aliases/second-description-leading-tab-kept]
+  [fixture: aliases/id-kept]
+  [fixture: aliases/second-description-inner-run-kept]
 
 - 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 

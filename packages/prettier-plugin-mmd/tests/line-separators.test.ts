@@ -633,7 +633,27 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "a second description of an alias with spaces after a U+2028",
     'stateDiagram-v2\nstate "d" as A : x  \u2028  \nB\n',
-    'stateDiagram-v2\n  state "d" as A : x  \u2028  \n  B\n',
+    'stateDiagram-v2\n  state "d" as A : x  \u2028\n  B\n',
+  ],
+  [
+    "a second description of an alias with spaces before its text on a U+2028 line",
+    'stateDiagram-v2\nstate "d" as A :  x\u2028\nB\n',
+    'stateDiagram-v2\n  state "d" as A : x\u2028\n  B\n',
+  ],
+  [
+    "a second description of an alias that a directive ends with blanks on a U+2028 line",
+    'stateDiagram-v2\nstate "d" as A :\u2028two %%{x}%%  \n',
+    'stateDiagram-v2\n  state "d" as A :\u2028two %%{x}%%\n',
+  ],
+  [
+    "a second description of an alias with blanks around its text and a directive on a U+2028 line",
+    'stateDiagram-v2\nstate "d" as A :  two  \u2028 x  %%{x}%%  \n',
+    'stateDiagram-v2\n  state "d" as A : two  \u2028 x %%{x}%%\n',
+  ],
+  [
+    "a second description of an alias that a U+2028 starts",
+    'stateDiagram-v2\nstate "d" as A :  \u2028x\nB\n',
+    'stateDiagram-v2\n  state "d" as A :  \u2028x\n  B\n',
   ],
 ]
 
