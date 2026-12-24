@@ -593,7 +593,7 @@ venn-beta
 
 ### Quotes
 
-The names of sets, the id of a text without targets, the targets of a `style`,
+The names of sets, the targets and the id of a text, the targets of a `style`,
 and the value of a style property are printed without quotes, and a bracket
 label is printed in quotes, as the examples in the documentation of mermaid.js
 write them (see
@@ -626,11 +626,12 @@ or a comment inside it stay as written.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 
-A text with targets stays as written in its targets, its id, and its label,
-since the examples write none; only the spaces next to the brackets of its label
-are dropped, as in any label. A name that a `%` follows keeps its quotes, where
-what follows is the first character after the spaces, tabs, and directives that
-come after the name (see
+The targets, the id, and the label of a text with targets are the same parts as
+in the other statements and take the same forms: `text "A", B "item"[Note]` is
+printed `text A, B item["Note"]` (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+name that a `%` follows keeps its quotes, where what follows is the first
+character after the spaces, tabs, and directives that come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `set "B"%%{init: {}}%%` is printed `set B%%{init: {}}%%`, and `set "B" %% c`
 keeps its quotes. So does a name and a label on a line that the printer writes

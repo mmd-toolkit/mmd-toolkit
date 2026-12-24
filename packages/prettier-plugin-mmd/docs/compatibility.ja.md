@@ -15972,8 +15972,8 @@ mermaid.js は引用符のないテキストの空白を落とすので、
 どこで始まる場合も該当します。
 そのため、`"a-line"` と `"Line"` は引用符を残し、
 `"line1"` と `"Barcelona"` は外します。
-bar のタイトルは例にないので書かれたまま残し、
-そのキーワード以外の単位に接するタイトルも同じにします。
+bar のタイトルは、line のタイトルと同じに引用符で囲みます。
+キーワード以外の単位に接するタイトルは、書かれたまま残します。
 
 [fixture: xychart/quotes/titles-in-quotes]
 [fixture: xychart/quotes/categories-without-quotes]
@@ -16002,7 +16002,7 @@ mermaid.js はそのような値の語を空白 1 つでつなぐので、
 ノーブレークスペースを除いて印字します。
 空白だけのラベル、`%%` を含むラベル、
 内部にディレクティブやコメントがあるラベルは、書かれたまま残します。
-対象のあるテキストは、例にないので書かれたまま残します。
+対象のあるテキストの対象、id、ラベルも、同じ形で印字します。
 
 [fixture: venn/quotes/names-without-quotes]
 [fixture: venn/quotes/names-that-need-quotes]

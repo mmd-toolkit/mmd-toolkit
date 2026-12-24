@@ -689,8 +689,11 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 
-対象のある text は、文書の例にないため、対象、id、ラベルを書かれたまま保ちます。
-ほかのラベルと同じく、ラベルの括弧に接する空白だけは除きます。
+対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
+同じ形で印字します。
+`text "A", B "item"[Note]` は `text A, B item["Note"]`
+と印字します（[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照）。
 名前の後に `%` が続く場合は引用符を保ちます。
 ここで後に続く文字とは、名前の後の空白、タブ、
 ディレクティブを除いた最初の文字です。

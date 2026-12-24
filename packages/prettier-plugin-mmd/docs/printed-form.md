@@ -1083,6 +1083,14 @@ and where it does not.
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
+- In an XY chart, the title of a bar that is one word stands in quotes, as the
+  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
+- In a Venn diagram, a text that names its sets has quotes where the same parts
+  have them in the other statements: `text "A", B "item"[Note]` is
+  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
+  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
+  are the same parts there, and a spelling of their own in this one statement
+  would make a reader look for a difference that is not there.
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1106,14 +1114,6 @@ Until it does, the document of the diagram type says what it prints.
   comma separates nothing, and Prettier leaves it out of the arguments of
   GraphQL, where it means nothing either. A list of commas alone is one comma,
   since the statement needs a list.
-- In an XY chart, the title of a bar that is one word stands in quotes, as the
-  title of a line does: `bar Costs [1, 2]` is `bar "Costs" [1, 2]`.
-- In a Venn diagram, a text that names its sets has quotes where the same parts
-  have them in the other statements: `text "A", B "item"[Note]` is
-  `text A, B item["Note"]`, as `style "A" fill: red` is `style A fill: red` and
-  `text "item"[Note]` is `text item["Note"]`. The names, the id, and the label
-  are the same parts there, and a spelling of their own in this one statement
-  would make a reader look for a difference that is not there.
 - In a C4 diagram, a text written as a positional argument that is printed as
   written today (the description of a node and of a relationship, the arguments
   of `RelIndex` after the index and the two ends, the sprite, the tags, the
