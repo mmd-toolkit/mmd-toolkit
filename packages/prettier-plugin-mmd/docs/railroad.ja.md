@@ -903,7 +903,7 @@ railroad-peg-beta
 値の中のセミコロンは、この配置を妨げません。
 注釈類の内容は[コメント](#コメント)、[共有ディレクティブ](#共有-directive)、
 [隠れた形の保持](#hidden-form-の保持)の規則で保ちます。
-`style` や `classDef` を含む行と無視されるセミコロンは、保護した配置を使います。
+無視されるセミコロンは、保護した配置を使います。
 EBNF、ABNF、PEG では、最外周の選択の代入直後と、
 `|` や `/` の前に作者が書いた改行を保ち、続きは 1 段深く置きます。
 区切り記号は後の選択肢とまとめるため、その直後の通常の改行はつなげます。
@@ -1785,8 +1785,7 @@ Prettier は `a = 1; ` を `a = 1;` と印字しますが、
 
 コメント行の次の行に規則、ディレクティブの行、`;` があるときは、`;`、文字、
 コメント行を書かれたまま残します。
-行に `style` か `classDef` があるか、`;` で終わるために、
-最後まで書かれたまま残る文の中にあるときも、
+行が `;` で終わるために、最後まで書かれたまま残る文の中にあるときも、
 書かれたまま残します（セミコロンを参照）。
 `r=("x" ; `、U+2028、`%% style:#x;`、空の行、`"y");` はそのままで、
 文字の前に無視される `;` があるときもそうです。
@@ -1882,7 +1881,7 @@ Prettier は `a = 1; ` を `a = 1;` と印字しますが、
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
-保護された `style` や `classDef` の行などは、配置を書かれたまま残します。
+保護された行は、配置を書かれたまま残します。
 通常の独立したディレクティブを本文で1段字下げします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -2304,10 +2303,14 @@ railroad-peg-beta
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
-railroad では、大域的なディレクティブを除いた後の原文の行に、
-文字列 style または classDef があれば、その行を書かれたまま保ちます。
-行の中のすべての文、コメント、図固有の隠れた形と、その間の空白を含みます。
-前後の行とは結合しません。
+`;` を含む行は、
+[`;` を含む行](./compatibility.ja.md#-を含む行)のとおりに印字します。
+mermaid.js は、`style` か `classDef` を含む行で、
+`:` の後に空白なしで `#` が続くと、行の最後の `;` を無視することがあります。
+railroad では、この `;` が必須の規則終端や ABNF のコメント印になりうるので、
+整形しても、無視される `;` を変えません。
+そのような `:` と `#` の間の隙間は、空白の有無を保ちます。
+結合すると無視される `;` が変わる行は、結合しません。
 ABNF では、`style=(":"` と `)%%{!#}%% ;` の間の改行を保ちます。
 PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ちます。
 それぞれを結合した `style=(":")%%{!#}%% ;` と
@@ -2315,21 +2318,16 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 対象にする版の mermaid.js のすべてが拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
-ディレクティブの除去で、これらの文字列が複数の物理行をまたいでできる場合は、
-またがる行をすべて保ちます。
+
+そのような `:` と `#` がある文の呼び出しは、引数の行に分けません。
+
+[fixture: railroad/semicolons/ir-style-call-not-broken]
 
 [fixture: railroad/semicolons/native-terminal-value]
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/ebnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/abnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/peg-word-unclosed-directive-lines]
-
-ここでいう行は、mermaid.js が1行として読む範囲全体です。
-U+2028 や U+2029 の後のコメント行が、語を含む行の前、後、
-両方のテキストをつなぐ場合も、つながる原文の行をすべて保ちます。
-U+2028 の後のコメント行を次の原文の行につなぐと、拒否されます。
-最初の行の字下げは本文の1段に揃え、中身と2行目以降の列は書かれたままです。
-
 [test: railroad/semicolons/ir-style-comment-before-ls]
 [test: railroad/semicolons/ir-style-comment-after-ls]
 [test: railroad/semicolons/ir-style-comment-both-ls]
@@ -2354,25 +2352,6 @@ U+2028 の後のコメント行を次の原文の行につなぐと、拒否さ�
 [test: railroad/semicolons/peg-classdef-comment-before-ps]
 [test: railroad/semicolons/peg-classdef-comment-after-ps]
 [test: railroad/semicolons/peg-classdef-comment-both-ps]
-
-共有の行を保持する配置に従い、
-その行をまたぐ文や不可分な値・注釈類も全体を保ちます。
-2行目以降の列は書かれたままです。
-
-mermaid.js は、これらの文字列を含む行の最後のセミコロンを無視し得ます。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
-railroad では、規則の必須終端や ABNF のコメントの印がその対象になり得ます。
-行を変えると規則が拒否されたり、コメントの中身がコードとして読まれたりするため、
-原文の行を保つことで両方の句読点を守ります。
-内容を移した後の行規則の効き方は予測しません。
-
-払うものは、規則名、文字列、コメントに style や classDef を含む行が、
-後にコロンやハッシュ記号がなくても整形されないことです。
-その他の行は通常の規則に従います。
-除かれる大域的なディレクティブの中にしかない語は、行を保つ対象にしません。
-ディレクティブの除去で接する文字は対象にします。
-ヘッダの前の行にある大域的なディレクティブも同じように除かれ、
-その後の本文の行は、従来どおり保つか整形します。
 
 [fixture: railroad/semicolons/ir-word-after-leading-directive]
 [fixture: railroad/semicolons/abnf-comment-marker-spaced]
@@ -2723,7 +2702,7 @@ railroad-peg-beta
 
 ```mmd
 railroad-beta
-  style=terminal(":" )/*#*/;
+  style = terminal(":" )/*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ;"`。
@@ -2733,8 +2712,8 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  style=(":"
-)%%{!#}%% ;
+  style = (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-beta\n   r=terminal(\"a;b\");"`。
@@ -2764,8 +2743,8 @@ railroad-beta
 
 ```mmd
 railroad-beta
-  /*style*/r=terminal(":"
-)/*#*/;
+  /*style*/r = terminal(":"
+  )/*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`。
@@ -2775,8 +2754,8 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r=(":"
-)(*#*);
+  (*style*)r = (":"
+  )(*#*);
 ```
 
 入力（エスケープ表記）:
@@ -2787,8 +2766,8 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r=(":"
-)%%{!#}%% ;
+  %%{!style}%% r = (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -2799,8 +2778,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r<-(":"
-)%%{!#}%% ;
+  %%{!style}%% r <- (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -2812,8 +2791,8 @@ railroad-peg-beta
 ```mmd
 railroad-beta
   /*x
-style*/r=terminal(":"
-)/*#*/;
+style*/r = terminal(":"
+  )/*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`。
@@ -2822,8 +2801,9 @@ style*/r=terminal(":"
 ([semicolons/ir-header-leading-c-output.mmd](../tests/fixtures/railroad/semicolons/ir-header-leading-c-output.mmd)):
 
 ```mmd
-railroad-beta /*style*/r=terminal(":"
-)/*#*/;
+railroad-beta
+  /*style*/r = terminal(":"
+  )/*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2834,8 +2814,8 @@ railroad-beta /*style*/r=terminal(":"
 
 ```mmd
 railroad-beta
-  a=terminal("style");b=terminal(":"
-)/*#*/;
+  a = terminal("style");
+  b = terminal(":")/*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2846,8 +2826,8 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  accDescr{style} b=(":"
-)/*#*/;
+  accDescr: style
+  b = (":")/*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2858,8 +2838,8 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  accDescr{style} b=(":"
-)%%{!#}%% ;
+  accDescr: style
+  b = (":")%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -2870,8 +2850,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  style<-"a";b<-(":"
-)%%{!#}%% ;
+  style <- "a";
+  b <- (":")%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -2882,8 +2862,8 @@ railroad-peg-beta
 
 ```mmd
 railroad-beta
-  accDescr{style} %%{!keep}%% b=terminal(":"
-)/*#*/;
+  accDescr { style } %%{!keep}%% b = terminal(":"
+  )/*#*/;
 ```
 
 入力（エスケープ表記）:
@@ -2894,8 +2874,9 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  a="x";(*classDef*) b=(":"
-)(*#*);
+  a = "x";
+  (*classDef*) b = (":"
+  )(*#*);
 ```
 
 入力（エスケープ表記）:
@@ -2917,8 +2898,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r<-("sty%%{wrap}%%le:"
-)%%{!#}%% ;
+  r <- ("sty%%{wrap}%%le:"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr=?style:#?\n;"`。
@@ -2928,8 +2909,8 @@ railroad-peg-beta
 
 ```mmd
 railroad-ebnf-beta
-  r=?style:#?
-;
+  r = ?style:#?
+  ;
 ```
 
 入力（エスケープ表記）: `"railroad-beta\nstyle\n=terminal(\":#\");"`。
@@ -2940,7 +2921,7 @@ railroad-ebnf-beta
 ```mmd
 railroad-beta
   style
-=terminal(":#");
+    = terminal(":#");
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nstyle=(\":\" )%%{!#}%% ; c\n;"`。
@@ -2950,7 +2931,7 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  style=(":" )%%{!#}%% ; c
+  style = (":" )%%{!#}%% ; c
 ;
 ```
 
@@ -2961,8 +2942,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-abnf-beta
-  style=(":"
-)%%{!#}%% ; c
+  style = (":"
+  )%%{!#}%% ; c
 ;
 ```
 
@@ -2974,7 +2955,9 @@ railroad-abnf-beta
 
 ```mmd
 railroad-beta
-  a=terminal( "x" );style=terminal( "y" );b=terminal( "z" );
+  a = terminal("x");
+  style = terminal("y");
+  b = terminal("z");
 ```
 
 入力（エスケープ表記）:
@@ -2985,7 +2968,8 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  accDescr{note} style=( "x" );
+  accDescr: note
+  style = ("x");
 ```
 
 入力（エスケープ表記）: `"railroad-peg-beta\n r<-( \"style\" );"`。
@@ -2995,7 +2979,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r<-( "style" );
+  r <- ("style");
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\n myclassDef=( \"x\" );"`。
@@ -3005,7 +2989,7 @@ railroad-peg-beta
 
 ```mmd
 railroad-ebnf-beta
-  myclassDef=( "x" );
+  myclassDef = ("x");
 ```
 
 入力（エスケープ表記）:
@@ -3016,7 +3000,7 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-beta
-  /*style*/  /*kept*/
+  /*style*/ /*kept*/
   r = terminal("x");
 ```
 
@@ -3028,8 +3012,8 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  r=( "class%%{init:
-{}}%%Def" );
+  r = ("class%%{init:
+{}}%%Def");
 ```
 
 入力（エスケープ表記）:
@@ -3041,7 +3025,7 @@ railroad-ebnf-beta
 ```mmd
 railroad-abnf-beta
   a = ("x");
-  style=( "y" );
+  style = ("y");
   b = ("z");
 ```
 
@@ -3052,10 +3036,7 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r<-(
-"classDef"
-"x"
-);
+  r <- ("classDef" "x");
 ```
 
 ### 空行
