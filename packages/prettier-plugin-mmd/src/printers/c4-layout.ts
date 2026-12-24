@@ -39,6 +39,7 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  isAtLineEnd,
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
@@ -50,6 +51,7 @@ import {
   textRead,
 } from "./source.ts"
 import {
+  spaceDirectivesEndingText,
   accessibilityRules,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
@@ -509,11 +511,14 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     const atoms: Atom[] = [{ start, end }]
     const { value } = statement
     if (value !== null) {
-      const afterKeyword =
+      // A title that a declared `white-space` reaches shows the blanks of the
+      // text in the drawing, so nothing before its directives changes.
+      const showsBlanks =
         statement.type === "C4TitleStatement" &&
         isReachedByWhiteSpace(source, ...value.range)
-          ? []
-          : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
+      const afterKeyword = showsBlanks
+        ? []
+        : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
       // The runs of the text after the directives at its start are one space,
       // as without the directives (docs/compatibility.md, Runs of whitespace
       // in a text that are drawn the same).
@@ -528,6 +533,8 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
           ),
         ].sort((a, b) => a.range[0] - b.range[0]),
       )
+      if (!showsBlanks && isAtLineEnd(source, end))
+        spaceDirectivesEndingText(source, atoms, separator + 1, end)
     }
     return { ...keptAsWritten(start, end), atoms }
   }
@@ -551,6 +558,8 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     undefined,
     "start",
   )
+  if (isAtLineEnd(source, end))
+    spaceDirectivesEndingText(source, atoms, separator + 1, end)
   return {
     atoms,
     rules: new Map([[separator + 1, "space"]]),

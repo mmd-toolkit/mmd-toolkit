@@ -4123,17 +4123,33 @@ directive, a run becoming one space.
 
 [fixture: directives/in-line-rule-stretch]
 
-A directive at the start or at the end of a printed line keeps whether its gap
-with the unit beside it holds whitespace, a run becoming one space: no unit
-stands on its other side, and the gap needs no rule of its own. A run of spaces
-and tabs becomes one space as
+A directive at the end of a printed line has one space before it, also where it
+touches the unit before it: `A --> B%%{x}%%` is printed `A --> B %%{x}%%`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space, as
+Prettier prints a block comment that follows something on its line with one
+space before it (`x = 1;/* c */` is printed `x = 1; /* c */`). A directive that
+touches a `;` there stays touching it, and so does one where mermaid.js rejects
+the space or reads it into something that it draws otherwise, as after the id of
+a subgraph without a title (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
+
+[fixture: directives/line-end-touching-spaced] [fixture:
+directives/line-end-swimlane-touching-spaced] [fixture:
+directives/line-end-semicolon-touching-kept] [fixture:
+directives/line-end-subgraph-touching-kept]
+
+A directive at the start of a printed line keeps whether its gap with the unit
+after it holds whitespace, a run becoming one space: no unit stands before it,
+and the gap needs no rule of its own. A run of spaces and tabs becomes one
+space, at either end of a line, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line (`x = a;   /*c*/` is printed
 `x = a; /*c*/`), and one between two block comments (`x = a   /*c*/   /*d*/` is
 printed `x = a; /*c*/ /*d*/`), so the unit beside a directive can be another
-directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`. A run that
-holds a U+2028 or U+2029 becomes one space too, beside a unit or beside another
-directive, with the same Db and the same drawing.
+directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, while
+directives that touch each other stay touching. A run that holds a U+2028 or
+U+2029 becomes one space too, beside a unit or beside another directive, with
+the same Db and the same drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the

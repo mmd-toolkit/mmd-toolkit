@@ -307,6 +307,23 @@ function holdsStatements(node: MermaidAst): boolean {
 }
 
 /**
+ * Whether one space before a directive after the statement draws the same
+ * (docs/compatibility.md, Directives at the end of a line).
+ */
+function spacesLineEndDirectives(statement: SequenceStatement): boolean {
+  switch (statement.type) {
+    case "SequenceAutonumberStatement":
+      return false
+    case "SequenceParticipantStatement":
+      return statement.data === null || statement.alias !== null
+    case "SequenceTitleStatement":
+      return statement.value.value.trim() !== ""
+    default:
+      return true
+  }
+}
+
+/**
  * The block rules of a sequence diagram (see `BlockRules`): the blocks and
  * boxes hold statements, and no statement is dropped.
  */
@@ -316,6 +333,8 @@ function sequenceBlockRules(
 ): BlockRules<SequenceStatement> {
   return {
     kept: findSequenceKeptLines(source),
+    spacesLineEndDirectives,
+    spacesOpeningLineDirectives: true,
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(

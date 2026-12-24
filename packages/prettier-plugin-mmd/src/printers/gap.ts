@@ -1166,7 +1166,7 @@ function printBracedDirectives(
 }
 
 /** Whether a text holds a U+2028 or a U+2029. */
-function includesLineSeparator(text: string): boolean {
+export function includesLineSeparator(text: string): boolean {
   return text.includes("\u2028") || text.includes("\u2029")
 }
 

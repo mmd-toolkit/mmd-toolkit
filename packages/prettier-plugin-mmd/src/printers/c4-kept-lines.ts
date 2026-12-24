@@ -11,10 +11,13 @@ import {
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
   isCommentLine,
+  isSpaceOrTab,
+  isStructural,
   isWhitespace,
 } from "./source.ts"
 
@@ -37,6 +40,11 @@ export function findC4KeptLines(source: Source): KeptLines {
   const joined = new Set(findLinesWithOwnSemicolons(source))
   /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
   const textLines = new Set<number>()
+  /**
+   * The parts of the text that a directive can stand inside of: each call and
+   * text, and each boundary up to its `{`.
+   */
+  const units: Range[] = []
 
   /** Keeps a null block attached to the closing brace on its written line. */
   function visit(statements: readonly C4Statement[]): void {
@@ -46,7 +54,15 @@ export function findC4KeptLines(source: Source): KeptLines {
         statement.type === "C4AccDescrStatement"
       )
         textLines.add(lineStartOf(source, statement.range[0]))
-      if (statement.type === "C4BoundaryStatement") {
+      if (statement.type !== "C4BoundaryStatement") units.push(statement.range)
+      else {
+        const opening = findTokensBetween(source, ...statement.range).find(
+          (token) => token.value === "{" && isStructural(source, token),
+        )
+        units.push([
+          statement.range[0],
+          opening?.range[1] ?? statement.range[1],
+        ])
         visit(statement.body)
         const last = statement.body.at(-1)
         if (
@@ -78,8 +94,21 @@ export function findC4KeptLines(source: Source): KeptLines {
     const next = nonDirectiveTokens[first]
     // Directive removal supplies no separator. Keep same-line neighbours
     // together while their layouts still format ordinary structural gaps
-    // (docs/c4.md, Directives and Argument spacing).
-    if (next !== undefined && next.range[0] < end) joined.add(line)
+    // (docs/c4.md, Directives and Argument spacing). A directive that only
+    // directives follow on its line, and that stands inside no statement, has
+    // no neighbour to keep.
+    if (
+      next !== undefined &&
+      next.range[0] < end &&
+      !(
+        onlyTriviaFollows(source, directive.range[1]) &&
+        units.every(
+          ([start, unitEnd]) =>
+            directive.range[0] < start || directive.range[0] >= unitEnd,
+        )
+      )
+    )
+      joined.add(line)
   }
   const kept: KeptLines = {
     joined,
@@ -88,6 +117,18 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/** Whether nothing but spaces, tabs, and directives follows on the line. */
+function onlyTriviaFollows(source: Source, offset: number): boolean {
+  let position = offset
+  while (position < source.text.length && source.text[position] !== "\n") {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) position = directive[1]
+    else if (isSpaceOrTab(source.text[position])) position++
+    else return false
+  }
+  return true
 }
 
 /**

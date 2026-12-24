@@ -12,12 +12,30 @@ import {
   layoutTimelineStatement,
 } from "./timeline-layout.ts"
 
+/**
+ * Whether one space before a directive after the statement draws the same
+ * (docs/compatibility.md, Directives at the end of a line).
+ */
+function spacesLineEndDirectives(statement: TimelineStatement): boolean {
+  switch (statement.type) {
+    case "TimelineSectionStatement":
+      return false
+    case "TimelineTitleStatement":
+      return statement.value.value.trim() !== ""
+    case "TimelineEventStatement":
+      return statement.events.some((event) => event.value.trim() !== "")
+    default:
+      return true
+  }
+}
+
 /** The timeline as a diagram that a `section` groups. */
 const timelineDiagram: SectionedDiagram<TimelineStatement> = {
   name: "timeline",
   statementsOf: (node) => (node.type === "TimelineDiagram" ? node.body : null),
   isSection: (statement) => statement.type === "TimelineSectionStatement",
   keptLines: findTimelineKeptLines,
+  spacesLineEndDirectives,
   printedEnd: (_source, statement) => statement.range[1],
   layoutHeader: layoutTimelineHeader,
   layoutStatement: layoutTimelineStatement,

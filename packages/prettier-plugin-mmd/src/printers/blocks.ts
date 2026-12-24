@@ -8,6 +8,7 @@ import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
+  includesLineSeparator,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
   printAbsentItems,
@@ -84,6 +85,14 @@ export interface OnlyStatement {
  * is the statement type of the diagram type.
  */
 export interface BlockRules<Statement extends Positioned> {
+  /**
+   * Whether the directives after the statement at the end of its line stand one
+   * space after it (docs/compatibility.md, Directives at the end of a line).
+   * Without it, they stay as the source has them.
+   */
+  readonly spacesLineEndDirectives?: (statement: Statement) => boolean
+  /** The same for the directives at the end of the line that opens the block. */
+  readonly spacesOpeningLineDirectives?: boolean
   /**
    * Disjoint source-ordered structure ranges replaced by the docs, excluding
    * trivia.
@@ -960,6 +969,50 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * The items after a statement at the end of its line, with one space before
+   * them where they are directives that the rules set apart (see
+   * `BlockRules.spacesLineEndDirectives`).
+   */
+  function atLineEnd(
+    run: ItemRun | null,
+    previous: Statement | undefined,
+  ): ItemRun | null {
+    if (previous === undefined) return run
+    return spaced(
+      run,
+      rules.printedEnd(previous),
+      rules.spacesLineEndDirectives?.(previous) === true,
+    )
+  }
+
+  /**
+   * The items at the end of the line that `end` stands on, with one space
+   * before them where `setsApart` and they are directives: a directive is read
+   * as a block comment there (docs/printed-form.md, rule 1).
+   */
+  function spaced(
+    run: ItemRun | null,
+    end: number,
+    setsApart: boolean,
+  ): ItemRun | null {
+    if (
+      !setsApart ||
+      run === null ||
+      !run.printsOnlyAbsentItems ||
+      run.startsWithIgnoredSemicolon ||
+      // A directive that is not closed stays as written.
+      findClosedDirectiveRangeStartingAt(source, run.range[0]) === undefined ||
+      // A space that the value before them holds is printed with it, and
+      // another whitespace character stays as written.
+      source.text[run.range[0] - 1].trim() === "" ||
+      isKept(end - 1) ||
+      includesLineSeparator(source.text.slice(end, run.range[0]))
+    )
+      return run
+    return { ...run, spaceBefore: true }
+  }
+
+  /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
    * statement after the gap, or the number of statements for the last gap, and
@@ -977,8 +1030,13 @@ export function printBlock<Statement extends Positioned>(
     const printedPrevious = printedBefore(nextIndex)
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
-    if (lines.length === 0) headerTrailing = gap.trailing
-    else appendTrailing(lines, gap.trailing)
+    if (lines.length === 0)
+      headerTrailing = spaced(
+        gap.trailing,
+        bounds.start,
+        rules.spacesOpeningLineDirectives === true,
+      )
+    else appendTrailing(lines, atLineEnd(gap.trailing, previous))
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&

@@ -34,6 +34,8 @@ export interface SectionedDiagram<Statement extends Node> {
   readonly isSection: (statement: Statement) => boolean
   /** The kept lines of a source (see `KeptLines`). */
   readonly keptLines: (source: Source) => KeptLines
+  /** See `BlockRules.spacesLineEndDirectives`. */
+  readonly spacesLineEndDirectives: (statement: Statement) => boolean
   /** Where the printed text of a statement ends (see `BlockRules`). */
   readonly printedEnd: (source: Source, statement: Statement) => number
   /**
@@ -211,6 +213,8 @@ function statementBlockRules<Statement extends Node>(
 ): BlockRules<Statement> {
   return {
     kept: diagram.keptLines(source),
+    spacesLineEndDirectives: diagram.spacesLineEndDirectives,
+    spacesOpeningLineDirectives: true,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
