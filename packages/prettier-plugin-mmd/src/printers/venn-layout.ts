@@ -199,7 +199,7 @@ export function layoutVennStatement(
       statement.value.range,
       "collapsed",
       undefined,
-      "both",
+      true,
     )
   }
   // mermaid.js joins the words of a value that is not a string with one space,

@@ -254,7 +254,7 @@ function layoutTimelineStatementUnits(
       : null,
     "collapsed",
     undefined,
-    "both",
+    true,
   )
   const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)

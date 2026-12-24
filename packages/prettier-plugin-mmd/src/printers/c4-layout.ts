@@ -655,7 +655,7 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     [separator + 1, end],
     "collapsed",
     undefined,
-    "start",
+    true,
   )
   return {
     atoms,

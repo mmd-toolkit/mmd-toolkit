@@ -237,7 +237,7 @@ export function layoutGanttStatement(
     text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
-    statement.type === "GanttTitleStatement" ? "both" : undefined,
+    statement.type === "GanttTitleStatement",
   )
   if (statement.type === "GanttClickStatement") {
     normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)

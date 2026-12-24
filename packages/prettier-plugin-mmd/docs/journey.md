@@ -619,12 +619,13 @@ A directive before the text of the title gets no space there either where it
 touches the text (`title %%{init: {}}%%T` is not changed), since the space would
 add a blank that is drawn. `title   My trip  ` is printed `title My trip`, and
 `title    My  trip  ` where one stands is printed `title    My  trip`. The
-spaces and tabs at the end of the value stand at the end of the line, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
-Prettier removes spaces and tabs at the end of a line. The name of a `section`
-is printed as written, the whitespace at its start and at its end included:
-every version that counts draws two sections whose names differ by it apart, and
-as one section once it is left out (see
+spaces and tabs at the end of the value stay as written too where that
+declaration reaches the title, which draws them. Elsewhere they stand at the end
+of the line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives none, as Prettier removes spaces and tabs at the end of a line. The name
+of a `section` is printed as written, the whitespace at its start and at its end
+included: every version that counts draws two sections whose names differ by it
+apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A title of spaces and tabs only stays as written, with the `#` that follows it,
 if there is one. For `title` followed by two spaces, a tab, and a space, every
@@ -640,7 +641,7 @@ titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/title-white-space-start-blanks-kept] [fixture:
-titles-and-sections/title-white-space-end-blanks-dropped] [fixture:
+titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a

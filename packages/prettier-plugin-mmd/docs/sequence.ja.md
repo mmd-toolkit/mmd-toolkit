@@ -1409,7 +1409,7 @@ sequenceDiagram
 [fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
 [test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
 [fixture: title/title-white-space-start-blanks-kept]
-[fixture: title/title-white-space-end-blanks-dropped]
+[fixture: title/title-white-space-end-blanks-kept]
 [fixture: title/title-white-space-runs-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
@@ -1450,9 +1450,9 @@ sequenceDiagram
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
-末尾の空白とタブを除き、
 フロントマターもディレクティブも `white-space`
-をタイトルについて宣言しない図では先頭の空白とタブも除いて、タイトルを描きます。
+をタイトルについて宣言しない図では、先頭と末尾の空白とタブを除いて、
+タイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 そのため、`title`、改行、`A->>B: x` は `title A->>B: x` と印字し、
 次の行がタイトルになることが見えます。

@@ -334,7 +334,7 @@ function layoutTitle(
       [text.start, end],
       "collapsedBeforeEndingDirectives",
       undefined,
-      "start",
+      true,
     )
   }
   return {

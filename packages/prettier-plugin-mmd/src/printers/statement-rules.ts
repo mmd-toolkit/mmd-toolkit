@@ -1257,15 +1257,6 @@ function findGapBeforeFirstDirective(
 }
 
 /**
- * Which blanks of the text after a keyword a declared `white-space` makes the
- * drawing show: `"start"` the ones before the text, `"both"` the ones before it
- * and at its end. A text that no declared `white-space` reaches, and a text of
- * a statement that passes none, is drawn the same without them
- * (docs/compatibility.md, Texts after a keyword that are drawn the same).
- */
-export type WhiteSpaceBlanks = "start" | "both"
-
-/**
  * Leaves the spaces and tabs at the start of the text that a statement holds
  * after its keyword out of what is printed, and those at its end: a title, a
  * setting. The keyword takes one whitespace character, and mermaid.js keeps the
@@ -1289,6 +1280,11 @@ export type WhiteSpaceBlanks = "start" | "both"
  * (docs/compatibility.md, Texts after a keyword that are drawn the same).
  * `runs` tells which of the runs of spaces and tabs inside the text are printed
  * as one space (see `TextRuns`). `isBlank` is the one of `collectTextEndEdits`.
+ * `drawnByWhiteSpace` says that a declared `white-space` that reaches the text
+ * makes the drawing show the blanks at its start and at its end: nothing of it
+ * is changed there. A text of a statement that does not pass it is drawn the
+ * same without them (docs/compatibility.md, Texts after a keyword that are
+ * drawn the same).
  */
 export function trimTextAfterKeyword(
   source: Source,
@@ -1296,7 +1292,7 @@ export function trimTextAfterKeyword(
   text: Range | null,
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
-  drawnBlanks?: WhiteSpaceBlanks,
+  drawnByWhiteSpace = false,
 ): void {
   if (text === null) return
   const [from, to] = text
@@ -1304,16 +1300,13 @@ export function trimTextAfterKeyword(
   if (textStart.start >= to) return
   const { start, skipsDirective } = textStart
   // Where a declared `white-space` keeps the blanks of the text in the drawing,
-  // the ones that it draws stay as written (see `WhiteSpaceBlanks`).
-  const reached =
-    drawnBlanks !== undefined && isReachedByWhiteSpace(source, from, to)
-  const edits: TextEdit[] = reached ? [] : leadingBlankEdits(source, textStart)
-  if (!(reached && drawnBlanks === "both")) {
-    appendItems(
-      edits,
-      collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
-    )
-  }
+  // the text stays as written.
+  if (drawnByWhiteSpace && isReachedByWhiteSpace(source, from, to)) return
+  const edits = leadingBlankEdits(source, textStart)
+  appendItems(
+    edits,
+    collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
+  )
   replaceInAtoms(source, atoms, edits)
 }
 
