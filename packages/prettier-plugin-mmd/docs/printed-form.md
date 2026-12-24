@@ -360,8 +360,8 @@ of ISO 14977.
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 railroad/comments/ebnf-positions]
 
-The lines between two `---` lines before a header or in the body of a diagram,
-which mermaid.js leaves out without reading them as YAML (see
+The lines that mermaid.js leaves out without reading them as YAML, between two
+`---` lines before a header or in the body of a diagram (see
 [Hidden yaml](./pie.md#hidden-yaml) of a pie chart), are printed as the lines of
 a comment are: each keeps its column and the runs of whitespace in it, the empty
 lines among them stay, and nothing in them is formatted, also where they could
