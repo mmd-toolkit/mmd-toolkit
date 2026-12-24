@@ -572,13 +572,16 @@ period に接するコメントは、ほかの接するコメントと同じく�
 印字はこの 2 つを分けず、次の文までの間にある指令だけの行を、
 すべて 1 列目に置きます。
 規則を 2 つにしないためです。
-語の行の終わりに指令がある場合、指令は空白 1 つの後に印字されます。
+語の行の終わりに指令があり、後に指令だけの行が続く場合を考えます。
+コメント行が先にあってもなくても、指令は空白 1 つの後に印字されます。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照してください。
-印字した文では語が単独ではなくなるため、後に続く指令だけの行は、
-ほかの period の後と同じように字下げします。
-その間にコメント行が続く場合、行は書かれたままです。
+印字した文では、語が単独ではなくなります。
+そのため、その行はほかの period の後と同じように字下げします。
+次の行、またはコメント行の後に文が続く場合、指令は語に接したままです。
+向きのあるヘッダーの行でも接したままなので、そこでは語は単独のままで、
+後に続く指令だけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
 [fixture: periods-and-events/section-word-then-directive-line]
@@ -591,6 +594,12 @@ period に接するコメントは、ほかの接するコメントと同じく�
 [fixture: periods-and-events/section-word-with-directive-then-directive-line]
 [fixture:
 periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
+[fixture: periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
+[fixture: periods-and-events/title-word-with-directive-then-statement]
+[fixture: periods-and-events/title-word-with-directive-then-comment-line-then-statement]
+[fixture: periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
+[fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):

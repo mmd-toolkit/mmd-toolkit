@@ -14,6 +14,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import { collectValueNodes } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -43,6 +44,10 @@ import {
 
 const { trim } = builders
 const { replaceEndOfLine } = utils
+
+const wardleyNameTypes: ReadonlySet<Node["type"]> = new Set([
+  "WardleyIdentifier",
+])
 
 /**
  * What a gap prints: comments, directives, and the tokens that the grammar
@@ -1114,6 +1119,10 @@ export function takesSpaceAtLineEnd(
   const [offset, end] = item.range
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
+  // After a `%%`: the space would make a comment of it, which mermaid.js
+  // removes. Directives that touch each other count as one, so this also keeps
+  // them touching.
+  if (source.text.startsWith("%%", offset - 2)) return false
   if (place !== undefined) return !staysTouchingAfter(place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
   // `staysTouching` first: it holds for all but the first of directives that
@@ -1159,12 +1168,17 @@ function staysTouching(
   )
     return true
   const statement = findStatementBefore(source.root.body, offset)
-  // The component `title` of an `evolve` statement: with the space, the
-  // header-like words are a title line (diagrams/wardley.md, Names).
+  // A Wardley name that is the word `title`: with the space, the word is the
+  // keyword of a title line (diagrams/wardley.md, Keyword and name boundaries).
   if (
-    statement?.type === "WardleyEvolveStatement" &&
-    statement.component.range[1] === offset &&
-    source.text.slice(...statement.component.range) === "title"
+    type === "WardleyDiagram" &&
+    statement !== undefined &&
+    collectValueNodes(statement, wardleyNameTypes).some(
+      (node) =>
+        node.type === "WardleyIdentifier" &&
+        node.name === "title" &&
+        node.range[1] === offset,
+    )
   )
     return true
   // A directive after the value of a section of a pie chart that a statement
@@ -1609,7 +1623,11 @@ export function printAbsentItems(
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
-      ? run.spaceAfter && !isWhitespace(source.text.charAt(end + 1))
+      ? run.spaceAfter &&
+        !isWhitespace(source.text.charAt(end + 1)) &&
+        // A hidden form stands against the directive before it once the colon
+        // is gone, as the next format prints it.
+        findHiddenFormStartingAt(source, end + 1) === undefined
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(end)) &&

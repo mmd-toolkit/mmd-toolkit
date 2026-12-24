@@ -3,6 +3,7 @@ import type { TimelineStatement } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { SectionedDiagram } from "./sectioned.ts"
 import { printSectionedDiagram } from "./sectioned.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findClosedDirectiveRangeStartingAt } from "./source.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
@@ -24,12 +25,15 @@ const timelineDiagram: SectionedDiagram<TimelineStatement> = {
   layoutStatement: layoutTimelineStatement,
   readsCommentsByWhitespaceBefore: false,
   // A directive on the line of the period is printed after a space, so the
-  // word is no longer bare in the printed text (docs/compatibility.md,
-  // Directives at the end of a line).
+  // word is no longer bare in the printed text, unless the line is one that
+  // stays as written (docs/compatibility.md, Directives at the end of a line).
   readsDirectiveLineWhitespaceAfter: (source, statement) =>
     isBareKeywordPeriod(statement) &&
-    findClosedDirectiveRangeStartingAt(source, statement.range[1]) ===
-      undefined,
+    (findClosedDirectiveRangeStartingAt(source, statement.range[1]) ===
+      undefined ||
+      findTimelineKeptLines(source).joined.has(
+        lineStartOf(source, statement.range[0]),
+      )),
   staysOnHeaderLine: staysOnTimelineHeaderLine,
 }
 

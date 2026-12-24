@@ -543,11 +543,14 @@ section, and change the drawing in every version that counts (see
 After an empty line the whitespace is not read. The printer does not tell the
 two apart: every line of only a directive in the gap before the next statement
 stands at the first column, which is one rule instead of two. Where a directive
-ends the line of the word, it is printed after one space (see
+ends the line of the word and a line of only a directive follows, with comment
+lines before it or without, the directive is printed after one space (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
-so the word is no longer bare in the printed text, and the lines of only a
-directive after it are indented as those after any other period. Where a comment
-line follows in the gap, the lines stay as written.
+so the word is no longer bare in the printed text, and those lines are indented
+as those after any other period. Where a statement comes next, on the next line
+or after comment lines, the directive stays touching the word. It stays touching
+on a line of the header with a direction too, so there the word stays bare and
+the lines of only a directive after it stand at the first column.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -559,6 +562,16 @@ periods-and-events/section-word-then-comment-line-then-directive-line] [fixture:
 periods-and-events/title-word-with-directive-then-directive-line] [fixture:
 periods-and-events/section-word-with-directive-then-directive-line] [fixture:
 periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
+[fixture:
+periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
+[fixture: periods-and-events/title-word-with-directive-then-statement] [fixture:
+periods-and-events/title-word-with-directive-then-comment-line-then-statement]
+[fixture:
+periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
+[fixture:
+periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):

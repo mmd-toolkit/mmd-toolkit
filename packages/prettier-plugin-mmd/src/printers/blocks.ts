@@ -1478,24 +1478,21 @@ export function printBlock<Statement extends Positioned>(
 
   /**
    * The start of the first directive in `[from, to)` that takes a space before
-   * it at the end of a line split after `last`: it touches what precedes it, a
-   * `;` or a closing, and only directives follow it.
+   * it at the end of a line split after `last`: only `;`, spaces, and tabs
+   * stand before it in the range, and only directives follow it.
    */
   function findSplitLineEndDirective(
     from: number,
     to: number,
     last: Statement,
   ): number | undefined {
-    let position = from
-    while (
-      position < to &&
-      (source.text[position] === ";" || isSpaceOrTab(source.text[position]))
-    )
-      position++
+    let position = skipSpacesAndTabs(source, from)
+    while (position < to && source.text[position] === ";")
+      position = skipSpacesAndTabs(source, position + 1)
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
     for (;;) {
-      while (rest < to && isSpaceOrTab(source.text[rest])) rest++
+      rest = skipSpacesAndTabs(source, rest)
       const following = findClosedDirectiveRangeStartingAt(source, rest)
       if (rest >= to || following === undefined) break
       rest = following[1]
