@@ -27,6 +27,8 @@ interface NoteClosingTokens {
  * Checks authored note bodies even when trimming leaves the raw Db unchanged.
  * Only verified ASCII-space margins of attached multiline paragraph notes are
  * restored for comparison; every other Db field remains the actual after value.
+ * The spaces and tabs that the printer drops at the ends of a body are not a
+ * change of it.
  * First-row-only margins keep raw Db comparison strict. Other changed bodies
  * must meet the paragraph allowance or throw. Line endings follow the
  * formatter's existing CR/CRLF normalization (docs/state.md, Notes).
@@ -62,9 +64,13 @@ export function stateDbForFormattingComparison(
     }
     if (body === null || nextBody === null)
       throw new Error("state note body boundaries changed while formatting")
-    const text = written.slice(...body)
     const nextText = printed.slice(...nextBody)
-    if (text === nextText) continue
+    if (written.slice(...body) === nextText) continue
+    // Padding that the printer drops at the ends of a body is not a change of
+    // it, also where the text starts on the header line.
+    const text = withDroppedOuterPadding(written.slice(...body), nextText)
+    if (text === nextText && !isKeptAsWritten(written, beforeRoot, note))
+      continue
     if (
       closing === null ||
       nextClosing === null ||
@@ -130,6 +136,36 @@ export function stateNotePositionDbForFormattingComparison(
       return { ...current, position: written }
     }),
   }
+}
+
+/**
+ * mermaid.js trims the note text, so a blank row around the body may be printed
+ * empty, and the last row with text without the spaces and tabs at its end.
+ * Returns the written body with what was dropped that way left out.
+ */
+function withDroppedOuterPadding(before: string, after: string): string {
+  const rows = before.split("\n")
+  const printed = after.split("\n")
+  if (rows.length !== printed.length) return before
+  const first = rows.findIndex((row) => withoutEndPadding(row) !== "")
+  const last = rows.findLastIndex((row) => withoutEndPadding(row) !== "")
+  return rows
+    .map((row, index) => {
+      if (first < 0 || index < first || index > last)
+        return printed[index] === "" && withoutEndPadding(row) === "" ? "" : row
+      return index === last &&
+        withoutEndPadding(printed[index]) === printed[index]
+        ? withoutEndPadding(row)
+        : row
+    })
+    .join("\n")
+}
+
+/** The text without the spaces and tabs at its end. */
+function withoutEndPadding(value: string): string {
+  let end = value.length
+  while (value[end - 1] === " " || value[end - 1] === "\t") end--
+  return value.slice(0, end)
 }
 
 /** A trimmed first-row margin needs no Db allowance; every later byte stays. */
@@ -211,7 +247,11 @@ function bodyRange(
   return [openingLine + 1, end]
 }
 
-/** The note's header and closer stay on single lines without owned trivia. */
+/**
+ * The note's header and closer stay on single lines, without owned trivia but
+ * the directives of the header line, which mermaid.js removes before it reads
+ * the note.
+ */
 function hasPlainEdges(
   source: string,
   root: Root,
@@ -222,14 +262,40 @@ function hasPlainEdges(
   const headerEnd = source.indexOf("\n", note.range[0])
   const closeStart = source.lastIndexOf("\n", closing.end.range[0] - 1) + 1
   const closerGap = source.slice(closing.end.range[1], closing.note.range[0])
+  let headerText = source.slice(note.state.range[1], headerEnd)
+  for (const directive of root.directives.toReversed()) {
+    const [start, end] = directive.range
+    if (start >= note.state.range[1] && end <= headerEnd)
+      headerText =
+        headerText.slice(0, start - note.state.range[1]) +
+        headerText.slice(end - note.state.range[1])
+  }
   return (
     note.state.range[1] <= headerEnd &&
-    source.slice(note.state.range[1], headerEnd).trim() === "" &&
+    headerText.trim() === "" &&
     source.slice(closeStart, closing.end.range[0]).trim() === "" &&
     !closerGap.includes("\n") &&
     closerGap.trim() === "" &&
-    !source.slice(...note.range).includes(";") &&
-    ![...root.comments, ...root.directives].some(
+    !isKeptAsWritten(source, root, note)
+  )
+}
+
+/**
+ * Whether the body stays as written: the note holds a semicolon, a comment, or a
+ * directive after its header line.
+ */
+function isKeptAsWritten(
+  source: string,
+  root: Root,
+  note: StateNoteStatement,
+): boolean {
+  const headerEnd = source.indexOf("\n", note.range[0])
+  return (
+    source.slice(...note.range).includes(";") ||
+    [
+      ...root.comments,
+      ...root.directives.filter((directive) => directive.range[1] > headerEnd),
+    ].some(
       (item) => note.range[0] <= item.range[0] && item.range[0] < note.range[1],
     )
   )
