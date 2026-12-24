@@ -463,12 +463,11 @@ that the line rule ignores is different, whether or not it stays: mermaid.js
 removes it before it reads the line, so it reads the whitespace after that `;`
 as that of the name. A comment stays against such a `;`, also past directives:
 `flow style:#end;%% c` and `flow style:#end;%%{x}%%%% c` are not changed. Where
-only spaces and tabs stand between such a `;` and the comment, or the directives
-that the comment touches, the printer leaves out the `;` with them:
-`flow style:#end; %%{x}%%%% c` is printed `flow style:#end%%{x}%%%% c`. A `;` at
-the end of the text is dropped with the whitespace before it. A keyword is a
-keyword where a unit of the name starts, by the lexical rules that agentflow
-reuses from flowchart
+only spaces and tabs stand between such a `;` and the comment, the printer
+leaves out the `;` with them: `flow style:#end; %% c` is printed
+`flow style:#end%% c`. A `;` at the end of the text is dropped with the
+whitespace before it. A keyword is a keyword where a unit of the name starts, by
+the lexical rules that agentflow reuses from flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
 whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
