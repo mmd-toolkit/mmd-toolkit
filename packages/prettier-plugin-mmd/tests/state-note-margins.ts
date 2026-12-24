@@ -252,8 +252,8 @@ function hasPlainEdges(
 }
 
 /**
- * Whether the body stays as written: the note holds a semicolon, a comment, or a
- * directive after its header line.
+ * Whether the body stays as written: the header line holds a semicolon, or the
+ * note holds a comment or a directive after its header line.
  */
 function isKeptAsWritten(
   source: string,
@@ -262,7 +262,7 @@ function isKeptAsWritten(
 ): boolean {
   const headerEnd = source.indexOf("\n", note.range[0])
   return (
-    source.slice(...note.range).includes(";") ||
+    source.slice(note.range[0], headerEnd).includes(";") ||
     [
       ...root.comments,
       ...root.directives.filter((directive) => directive.range[1] > headerEnd),
@@ -299,7 +299,6 @@ function isAllowedBodyChange(before: string, after: string): boolean {
       (index < lastContent && row.endsWith("  ")) ||
       content.startsWith("<br/>") ||
       withoutBreakTags.includes("%%") ||
-      withoutBreakTags.includes(";") ||
       [...withoutBreakTags].some(
         (character) =>
           "~[]<>\\".includes(character) ||
