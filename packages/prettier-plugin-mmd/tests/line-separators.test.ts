@@ -50123,6 +50123,27 @@ describe("a header colon after a directive that is not closed", () => {
       "radar-beta%%{x y\u00a0:\n  %% c\n",
     )
   })
+
+  it("a header colon after a directive that is not closed, before a comment with U+2028 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:%% c\u2028\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:%% c\u2028\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment line with U+2029 in a cynefin diagram", async () => {
+    await expectKept(
+      'cynefin-beta%%{x y:\n%% c\u2029\ncomplex\n"A"\n',
+      'cynefin-beta%%{x y:\n  %% c\u2029\n  complex\n    "A"\n',
+    )
+  })
+
+  it("a header colon after a directive that is not closed, before a comment with U+2028 in a radar diagram", async () => {
+    await expectKept(
+      "radar-beta%%{x y:\n%% c\u2028\naxis a\n",
+      "radar-beta%%{x y\n  %% c\u2028\n  axis a\n",
+    )
+  })
 })
 
 describe("a directive that touches the `{` of an ER attribute block, before a line separator", () => {

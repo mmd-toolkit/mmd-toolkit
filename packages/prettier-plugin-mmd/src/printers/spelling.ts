@@ -14,6 +14,7 @@ import {
   directionsKeptAsTD,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import { isAfterUnclosedDirective, joinsNextLine } from "./kept-lines.ts"
@@ -739,7 +740,10 @@ function findRightOfRespellings(
  * formatting would drop without the colon, and where a statement is the first
  * thing after the colon, the directives that are not closed left out: without
  * the colon the directive would take the whitespace or the line break after it,
- * and the statement would join the header.
+ * and the statement would join the header. The colon of a cynefin header stays
+ * also where that first thing is a comment that holds a U+2028 or a U+2029: some
+ * versions that count reject the header without the colon (docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count).
  */
 function keepsColonAfterUnclosedDirective(
   source: Source,
@@ -755,7 +759,13 @@ function keepsColonAfterUnclosedDirective(
     if (item?.type === "Directive" && !item.closed) position = item.range[1]
     else if (item === undefined && isWhitespace(source.text[position]))
       position++
-    else return item === undefined
+    else
+      return (
+        item === undefined ||
+        (source.root.body.type === "CynefinDiagram" &&
+          item.type === "Comment" &&
+          includesLineSeparator(source.text.slice(...item.range)))
+      )
   }
   return false
 }
