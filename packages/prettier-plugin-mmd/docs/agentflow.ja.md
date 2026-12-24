@@ -577,6 +577,12 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `connector Front end ; %%{x}%%` は `connector Front end; %%{x}%%` と印字し、
 ディレクティブが閉じていなくても同じです。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
+行の中で手前にプリンタが残す `;` があるときも、
+行の規則が無視する `;` は残します。
+落とすと行の規則が手前の `;` を無視するようになり、
+mermaid.js がテキストを拒否するためです。
+`A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end;%% c`
+と印字します。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
 規則は flowchart の規則 10〜12、16、17、20、21 で、
@@ -601,6 +607,9 @@ id の連なりの中（`Front-end`、`Front9end`、
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
+[fixture:
+names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-name]
