@@ -10080,6 +10080,14 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
   [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
   [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
+  [fixture: railroad/title/title-with-semicolon-runs-collapsed]
+  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/peg-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-collapsed]
+  [fixture: railroad/semicolons/word-line-text-runs-collapsed]
   [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
@@ -10143,27 +10151,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
-- 次の場所では、どの `;` でも、それを含むテキスト。
-  railroad の `title` の行と `accDescr:` の行、EBNF、ABNF、
-  PEG で書いた railroad の文字列、EBNF の特殊シーケンスです。
-  そこでは `title a  b;c  d` を変えません。
-
-  [fixture: railroad/title/title-with-semicolon-runs-kept]
-  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
-  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-
-- [railroad のセミコロン](./railroad.ja.md#セミコロン)
-  の節が書かれたまま残す行のテキスト。
-  残す理由が行のどこにあるかは問いません。
-  `style` か `classDef` という語が `title a  style` の連なりを残し、
-  行に `;` は要りません。
+- railroad で、原文の区間を保護する `;` の前のテキスト。
+  `r = terminal("a  style:#b");;` では、
+  テキストの外の 2 つ目の `;` が連なりを残します。
 
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
-  [fixture: railroad/semicolons/word-line-text-runs-kept]
 
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
@@ -11858,8 +11850,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: quadrant/titles-and-accessibility-statements/text-inner-whitespace-kept]
 
 - C4 の文の引数のうち、label、technology、type、description でないもの（sprite、
-  tags、リンク）と、本来の位置にない名前付き属性。
-  mermaid.js の読み方は、その場所によって変わります。
+  tags、リンク）と、`$label`、`$techn`、`$type`、`$descr` 以外の名前付き属性、
+  別名の位置にあるこれら 4 つの名前付き属性。
   （[引数の形](./c4.ja.md#引数の形)を参照してください）。
   これらの値の中の連なりは、書かれたまま残します。
 
@@ -14701,9 +14693,6 @@ gitGraph 図と C4 図では、
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
 `accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
-railroad 図は、`style` と `;` の両方がある行を、
-書かれたままにします（詳しくは
-[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
 ディレクティブは、
 原文で `;` との間にスペースかタブがあれば `;` の後ろにスペース 1 つで、
@@ -16085,8 +16074,8 @@ markdown 文字列でなくなるため、
 [fixture: kanban/quotes/labels-that-need-quotes]
 
 C4 図では、要素や境界の alias と、関係や `UpdateRelStyle` の両端は、
-ASCII の英字、数字、`_`、`-`、`.` と、それらの間の空白からなり、
-直後に `,` が続く場合に、引用符なしで印字します。
+直後に `,` が続き、引用符を外しても同じに読まれる場合に、
+引用符なしで印字します（[Quotes](./c4.ja.md#quotes)）。
 label、technology、type、要素の description は、引用符で囲んで印字します。
 引用符のない引数は次の `,` まで続き、
 mermaid.js は ASCII の空白の後でだけ文字列を読むため、空白、タブ、改行、
@@ -17063,9 +17052,6 @@ user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレ
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
-railroad 図は、`style` と `;` の両方がある行を、
-書かれたままにします（詳しくは
-[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 Gantt 図のセクション名の末尾の空白は、
 mermaid.js がほかのセクション名と比べる名前の一部です。
 `section style:#x;y; `（末尾に空白 1 つ）から空白を除くと、
@@ -17707,7 +17693,7 @@ ER 図では、そのような行にある、複数行の属性ブロックを�
 ブロックとして印字し、行の単位の間の空白は通常どおり整形します。
 [属性ブロック](./er.ja.md#属性ブロック)を参照してください。
 `"style:#x" ;`、U+2028、` A {`、改行、`}` は、`"style:#x"; `、U+2028、
-` A { }` になります。
+` A {}` になります。
 波括弧の間に属性があるときは、行は ` A {` で終わります。
 セミコロンと U+2028 や U+2029 は、行の規則が読む位置に残し、
 ほかの印の隣の通常の空白は、その位置を変えません。
@@ -17766,7 +17752,7 @@ ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 そのような行にある ER の実体が複数行の属性ブロックを持つときは、
 ブロックとして印字します（[属性ブロック](./er.ja.md#属性ブロック)を参照）。
 `%%{wrap foo`、改行、`A {`、改行、`}` は、`%%{wrap foo`、改行、
-`A { }` になります。
+`A {}` になります。
 
 [fixture: er/attribute-blocks/written-line-unclosed-directive]
 
@@ -18616,7 +18602,7 @@ mermaid.js は、一部の ER の行を、置かれた場所や周りの空白�
 mermaid.js が行をどう読むかを決めないかぎり、通常どおり整形します。
 空でないブロックでは、`{` の後ろにあるものは書かれたまま残り、
 その後の属性と `}` はほかの実体と同じに置きます。
-そのため、`1A {`、改行、`}` は、`1A { }` になります。
+そのため、`1A {`、改行、`}` は、`1A {}` になります。
 
 [fixture: er/attribute-blocks/written-line-number-name]
 [fixture: er/attribute-blocks/written-line-tilde-line]
@@ -19982,7 +19968,16 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 空白だけの行しか続かないときに自分の行に置かれ、
 間に空行を挟まずに文が続くときは、
 書かれたまま残ります（[Title](./treemap.ja.md#title)を参照）。
+ヘッダー、ブロックを開く行、コメント行の後も続く文は、
+コメント行の後に空行があるときも U+2028 か U+2029 を残します。
+`block:G`、U+2028、`%% c`、空行、`b`、`end` の複合ブロックの頭がその例です。
 整形は止まりません。
+ここでの空行は、空白とタブだけの行です。
+U+00A0 などの別の文字の行は、空行ではありません。
+`style` のスタイルのような、テキストとして書かれる値で終わる行の後では、
+何も文字がない行だけが空行です。
+mermaid.js は、次の行の文字を、空白とタブも含めて、
+値の一部として読むことがあります。
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment]
 [test: treemap: a title with a `;` inside, a directive, U+2028, three spaces, a comment, and an empty line]
@@ -20017,6 +20012,32 @@ kanban の section のテキスト `S[x;]` で、U+2028 か U+2029 の後のコ�
 [test: a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line]
 [test: a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text]
 [test: a radar chart: a U+2028 or U+2029 before a comment at the end of the text, after a title or an accessibility line]
+
+[test: flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
+[test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
+[test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays]
 
 コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
 コメント行とその後の各行を、普通の行と同じように置きます。
@@ -20863,10 +20884,19 @@ Prettier がブロック内の各行をその深さに置くためです。
 
 呼び出しの行、見出しの行、境界を開く行、境界を閉じる `}` の行、
 `accDescr {` ブロックの `}` の行を終えるコメントの後は、
-復帰用の空白行と末尾の隙間も含めて全体を保ちます。
+復帰用の空白行も含めて全体を保ちます。
 単独のコメントの後と、`title`、`accTitle:`、`accDescr:`、
 `accDescription` の行を終える `%%` のテキストの後の隙間は、
 通常の空行と同じに扱います。
+字下げしたディレクティブの行だけがある隙間も同じです。
+図の末尾の空白、タブ、改行だけの隙間と、
+中身のある `accDescr {` ブロックの `}` の後の隙間も同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、行は空にするか、
+閉じ括弧の前と末尾では落とし、対象にするどの版も同じに描きます。
+1 段の幅がないとき（`useTabs` なしの `tabWidth: 0`）は、
+ブロックに与える字下げがないので、
+ディレクティブの行がある隙間は書かれたまま残します。
+mermaid.js が、字下げのないディレクティブの行を拒否するためです。
 後に文が続く場合、呼び出し、見出し、境界を開く行、
 境界を閉じる `}` の行のコメントの後では、空白だけの行を保ちます。
 コメントが改行を取るため、
@@ -20888,6 +20918,10 @@ Prettier がブロック内の各行をその深さに置くためです。
 範囲の外は、この図種の通常の規則に従います。
 字下げと値の外の末尾空白は印字処理が整えます。
 
+[fixture: c4/indentation/zero-width-directive-after-header-comment]
+[fixture: c4/indentation/zero-width-directive-after-call-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-opening-comment]
+[fixture: c4/indentation/zero-width-directive-after-boundary-closing-comment]
 [fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
 [fixture: c4/blank-lines/comment-blank-after]
 [fixture: c4/final-newline/comment-eof-gap]
@@ -22454,7 +22488,7 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 引数をさらに1段深く置きます。
 [コメント](./railroad.ja.md#コメント)を参照。
 値の中のセミコロンは、この配置を妨げません。
-`style` や `classDef` を含む行と無視されるセミコロンは、保護した配置を使います。
+無視されるセミコロンは、保護した配置を使います。
 EBNF、ABNF、PEG は平坦な配置を保ちます。
 行は折り返しません。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
@@ -22527,10 +22561,7 @@ LS と PS は図固有の行コメントの内容として保ちます。
 その他のセミコロンは共有の区間保護に従い、交差する値も保ちます。
 保護した区間の最初の行は他の平坦な図種と同じく本文の1段に揃え、
 2行目以降は書かれた列を保ちます。
-大域的なディレクティブを除いた後に文字列 style または classDef
-を含む原文の行は、すべての文、コメント、図固有の隠れた形、
-内部の空白を書かれたまま保ちます。
-前後の行とは結合しません。
+railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 `accDescr { style:#x } r = 2;*4"tail"` と `;` だけの行について、
 規則が与える形は、説明をコロンの形にし、
 文を自分の行に置いて `;` をその終わりに付けた形です。
@@ -22541,17 +22572,12 @@ LS と PS は図固有の行コメントの内容として保ちます。
 を参照してください。
 コロンの形については、
 [説明ブロック](./railroad.ja.md#説明ブロック)を参照してください。
-ディレクティブの除去で語が複数の行をまたいでできる場合は、
-その行をすべて保ちます。
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/ebnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/abnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/peg-word-unclosed-directive-lines]
 
-ここでいう行は、mermaid.js が1行として読む範囲全体です。
-U+2028 や U+2029 の後のコメント行が語を含む行の前、後、両方をつなぐ場合は、
-つながる原文の行をすべて保ちます。
 最初の行の字下げは本文の1段に揃え、中身と2行目以降の列は書かれたままです。
 
 [test: railroad/semicolons/ir-style-comment-before-ls]

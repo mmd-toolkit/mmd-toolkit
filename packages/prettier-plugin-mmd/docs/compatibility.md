@@ -10006,6 +10006,14 @@ These stay as written:
   wardley/accessibility/description-with-semicolon-runs-collapsed] [fixture:
   wardley/semicolon-labels/label-with-semicolon-runs-collapsed] [fixture:
   wardley/flows/flow-label-with-semicolon-runs-collapsed] [fixture:
+  railroad/title/title-with-semicolon-runs-collapsed] [fixture:
+  railroad/accessibility-lines/description-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/abnf-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/peg-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
+  railroad/special-sequences/ebnf-with-semicolon-runs-collapsed] [fixture:
+  railroad/semicolons/word-line-text-runs-collapsed] [fixture:
   flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture:
   flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
@@ -10078,26 +10086,11 @@ These stay as written:
   agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
-- A text that holds any `;`, in these places: the `title` line and the
-  `accDescr:` line of a railroad diagram, a string of a railroad diagram in
-  EBNF, ABNF, or PEG, and a special sequence in EBNF. `title a  b;c  d` is not
-  changed there.
+- A text before a `;` that protects its source segment in a railroad diagram: in
+  `r = terminal("a  style:#b");;` the second `;`, outside the text, keeps the
+  runs.
 
-  [fixture: railroad/title/title-with-semicolon-runs-kept] [fixture:
-  railroad/accessibility-lines/description-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/ebnf-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/abnf-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/peg-string-with-semicolon-runs-kept] [fixture:
-  railroad/quotes/ir-string-with-semicolon-runs-collapsed] [fixture:
-  railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-
-- A text on a line that the section Semicolons of
-  [railroad diagrams](./railroad.md#semicolons) keeps as written, whatever on
-  the line it is kept for: the word `style` or `classDef` keeps the runs of
-  `title a  style` in a railroad diagram, with no `;` on the line.
-
-  [fixture: railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
-  railroad/semicolons/word-line-text-runs-kept]
+  [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
 
 - A text with a `<`, which may start an HTML tag that keeps the whitespace
   (`<pre>`), and a text that CSS can give `white-space` or
@@ -11895,9 +11888,9 @@ These stay as written:
   quadrant/titles-and-accessibility-statements/text-inner-whitespace-kept]
 
 - The arguments of a C4 statement that are not a label, a technology, a type, or
-  a description (the sprite, the tags, the link), and a named attribute at
-  another place than its own, which mermaid.js reads in a way that depends on
-  the place (see [Argument forms](./c4.md#argument-forms)). A run in one of
+  a description (the sprite, the tags, the link), and a named attribute other
+  than `$label`, `$techn`, `$type`, and `$descr`, or one of these at the place
+  of an alias (see [Argument forms](./c4.md#argument-forms)). A run in one of
   these values stays as written.
 
   [fixture: c4/named-attributes/named-text-places-runs-collapsed] [fixture:
@@ -14592,9 +14585,7 @@ and of the next ones is a space, a tab, a no-break space, U+3000, a vertical
 tab, a form feed, or U+FEFF; a line feed, a carriage return, U+2028, and U+2029
 are none of it. `accDescr { a   b style:#x  ; }` is printed
 `accDescr { a b style:#x; }` in a pie, gitGraph, C4, use case, architecture,
-cynefin, info, packet, radar, treemap, and treeView diagram. A railroad diagram
-keeps a line that holds both `style` and a `;` as written (see
-[Semicolons in a railroad diagram](./railroad.md#semicolons)). What stands after
+cynefin, info, packet, radar, treemap, and treeView diagram. What stands after
 that `;` is printed as it is after the text of a line: a directive is one space
 after the `;` where the source has spaces or tabs between them, and touches it
 where it has none, and each directive after the first is placed the same way
@@ -16081,9 +16072,9 @@ mindmap/shapes/markdown-string] [fixture: kanban/quotes/labels-without-quotes]
 [fixture: kanban/quotes/labels-that-need-quotes]
 
 In a C4 diagram the alias of an element or a boundary, and the two ends of a
-relationship and of `UpdateRelStyle`, are printed without quotes where they are
-ASCII letters, digits, `_`, `-`, and `.`, with spaces between them, and a `,`
-follows them right away; the label, the technology, the type, and the
+relationship and of `UpdateRelStyle`, are printed without quotes where a `,`
+follows them right away and the text without quotes is read the same, as
+[Quotes](./c4.md#quotes) says; the label, the technology, the type, and the
 description of an element are printed in quotes. An argument without quotes runs
 to the next `,`, and mermaid.js reads a string only after ASCII spaces, so an
 alias that a space, a tab, a line break, or another string follows, and the last
@@ -16954,13 +16945,11 @@ comment follow the `;`, the line is printed as the other titles are:
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
 `title a b style:#x %%{x}%%;`, and `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`. A railroad diagram keeps a line that
-holds both `style` and a `;` as written (see
-[Semicolons in a railroad diagram](./railroad.md#semicolons)). The whitespace at
-the end of a Gantt section name is part of the name that mermaid.js compares
-with the names of the other sections, so removing it from `section style:#x;y; `
-(a space at its end) changes the drawing in every version that counts where
-another section has the name without it, and the name stays as written (see
+printed `title a   b %%{x}%% c style:#x;`. The whitespace at the end of a Gantt
+section name is part of the name that mermaid.js compares with the names of the
+other sections, so removing it from `section style:#x;y; ` (a space at its end)
+changes the drawing in every version that counts where another section has the
+name without it, and the name stays as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter also keeps the space at the end of `todayMarker style:#x; `. A `;`
 that the line rule does not ignore is part of the text and stays where it is.
@@ -17746,7 +17735,7 @@ In an ER diagram, an entity on such a line that holds an attribute block over
 several lines is printed as a block, and the whitespace between the units of the
 line is formatted as usual (see [Attribute blocks](./er.md#attribute-blocks)):
 `"style:#x" ;`, U+2028, ` A {`, a line break, and `}` become `"style:#x"; `,
-U+2028, ` A { }`, and with an attribute between the braces the line ends with
+U+2028, ` A {}`, and with an attribute between the braces the line ends with
 ` A {`. The semicolon and U+2028 or U+2029 stay where the line rule reads them,
 but ordinary spacing beside the other marks leaves those positions unchanged.
 Under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), for spaces and
@@ -17805,7 +17794,7 @@ it is.
 An ER entity on such a line that holds an attribute block over several lines is
 printed as a block (see [Attribute blocks](./er.md#attribute-blocks)):
 `%%{wrap foo`, a line break, `A {`, a line break, and `}` become `%%{wrap foo`,
-a line break, and `A { }`.
+a line break, and `A {}`.
 
 [fixture: er/attribute-blocks/written-line-unclosed-directive]
 
@@ -18646,7 +18635,7 @@ statements of the line stay together on it, with the whitespace between their
 units formatted as usual where it does not decide how mermaid.js reads the line,
 what follows the `{` on its line stays as written in a nonempty block, and the
 attributes after it and the `}` stand as those of any entity, so that `1A {`, a
-line break, and `}` become `1A { }`.
+line break, and `}` become `1A {}`.
 
 [fixture: er/attribute-blocks/written-line-number-name] [fixture:
 er/attribute-blocks/written-line-tilde-line] [test: an empty attribute block
@@ -19921,7 +19910,15 @@ there. On a line that no `;` keeps, it goes to a line of its own where an empty
 line follows it, or where only comment lines, directive lines, and lines of
 whitespace follow it to the end of the text, and stays as written where a
 statement follows it with no empty line between (see
-[Title](./treemap.md#title)). The formatter does not stop.
+[Title](./treemap.md#title)). A header, a block opening, and a statement that
+goes on past the comment line keep the U+2028 or U+2029 also where an empty line
+follows it, as the head of a composite block does in `block:G`, U+2028, `%% c`,
+an empty line, `b`, and `end`. The formatter does not stop. An empty line here
+is a line of only spaces and tabs. A line of another character, such as U+00A0,
+is none. After a line that ends with a value that is written as text, such as
+the styles of a `style`, only a line with no character is an empty line:
+mermaid.js can read the characters of the next line, spaces and tabs too, as
+part of the value.
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces,
 and a comment] [test: treemap: a title with a `;` inside, a directive, U+2028,
@@ -19963,6 +19960,44 @@ between] [test: a radar chart: a title that ends with a `;`, U+2029, a comment,
 and an empty line] [test: a radar chart: a title that ends with a `;`, U+2029,
 and a comment at the end of the text] [test: a radar chart: a U+2028 or U+2029
 before a comment at the end of the text, after a title or an accessibility line]
+
+[test: flowchart: a node, U+2028, a comment line, and a directive line at the
+end of the text: the U+2028 is dropped] [test: flowchart: a node, U+2028, two
+comment lines, and a directive line at the end of the text: the U+2028 is
+dropped] [test: class: a node, U+2028, a comment line, and a directive line at
+the end of the text: the U+2028 is dropped] [test: class: a node, U+2028, two
+comment lines, and a directive line at the end of the text: the U+2028 is
+dropped]
+
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a
+node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a
+line of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before
+a node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a
+comment line, and a line of a space before a node: the U+2028 stays] [test:
+flowchart: a link style, U+2028, a comment line, and a line of a space before a
+node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
+line of a space before a class statement: the U+2028 stays] [test: class: a
+class definition, U+2028, a comment line, and a line of a space before a class
+statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line,
+and a line of a tab before a node: the U+2028 stays] [test: flowchart: a class
+definition, U+2028, a comment line, and a line of a tab before a node: the
+U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
+of a tab before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab
+before a class statement: the U+2028 stays] [test: flowchart: a node, U+2028, a
+comment line, and a line of a space and a tab before a node: the U+2028 is
+dropped] [test: flowchart: a node, U+2028, a comment line, and an empty line
+before a node: the U+2028 is dropped] [test: class: a class statement, U+2028, a
+comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node:
+the U+2028 is dropped] [test: block: a node, U+2028, a comment line, a directive
+line, and an empty line before a node: the U+2028 is dropped] [test: flowchart:
+a subgraph header, U+2028, a comment line, and an empty line before its node:
+the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
+line, and the arrow that goes on the statement: the U+2028 stays]
 
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
@@ -20850,14 +20885,21 @@ c4/accessibility-lines/acc-colon-comment]
 
 A comment that ends the line of a call, of the header, of the opening line of a
 boundary, of the `}` that closes one, or of the `}` of an `accDescr {` block
-retains its complete following gap, including whitespace-only recovery lines and
-the terminal gap; after a comment on a line of its own, and after the `%%` text
-of a `title`, `accTitle:`, `accDescr:`, or `accDescription` line, the gap is the
-ordinary one. Before a following statement, a whitespace-only recovery line
-after a comment on a call, on the header, on the opening line of a boundary, or
-on the `}` that closes a boundary stays: the comment takes the line break, and
-every version that counts rejects the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
+retains its following gap, including whitespace-only recovery lines; after a
+comment on a line of its own, and after the `%%` text of a `title`, `accTitle:`,
+`accDescr:`, or `accDescription` line, the gap is the ordinary one. So is a gap
+that holds only lines of indented directives, one of only spaces, tabs, and line
+breaks at the end of the diagram, and one after the `}` of an `accDescr {` block
+with a text: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) then
+prints a line empty, or leaves it out before a closing brace and at the end, and
+every version that counts draws the same. Where a level has no width
+(`tabWidth: 0` without `useTabs`), the block has no indentation to give, and a
+gap with lines of directives stays as written there, since mermaid.js rejects a
+line of a directive without indentation. Before a following statement, a
+whitespace-only recovery line after a comment on a call, on the header, on the
+opening line of a boundary, or on the `}` that closes a boundary stays: the
+comment takes the line break, and every version that counts rejects the form
+that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
@@ -20871,10 +20913,13 @@ that stretch keep whether they hold whitespace, a run becoming one space, and
 the rest of the segment follows the ordinary rules of this diagram. Indentation
 and exterior trailing whitespace remain printer whitespace.
 
-[fixture: c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery]
-[fixture: c4/blank-lines/comment-blank-after] [fixture:
-c4/final-newline/comment-eof-gap] [fixture:
-c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
+[fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
+c4/indentation/zero-width-directive-after-call-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-opening-comment] [fixture:
+c4/indentation/zero-width-directive-after-boundary-closing-comment] [fixture:
+c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery] [fixture:
+c4/blank-lines/comment-blank-after] [fixture: c4/final-newline/comment-eof-gap]
+[fixture: c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
 c4/line-rule-and-semicolons/semicolon-suffix-spacing] [fixture:
 c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments]
 
@@ -22317,9 +22362,8 @@ global directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; lines containing `style` or `classDef` and ignored semicolons
-retain their protected layout. EBNF, ABNF and PEG keep their flat layout. A line
-is not wrapped
+this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
+PEG keep their flat layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -22379,28 +22423,20 @@ stays attached where safe. Ordinary IR rules retain semicolons inside values
 without freezing their layout; every other authored semicolon stays under shared
 segment protection, including crossing values. Each protected segment's first
 line uses one body step, matching other flat diagrams; its later lines keep
-their written columns. Railroad lines containing the literal string `style` or
-`classDef` after global directive removal stay as written, including every
-statement, comment, native hidden form and inner gap. They do not join their
-neighbors. In `accDescr { style:#x } r = 2;*4"tail"` followed by a line of a
-`;`, the form that the rules give, with the description in the form with a colon
-(see [Description blocks](./railroad.md#description-blocks)) and the statement
-on a line of its own with its `;` at the end (`accDescr: style:#x` and
+their written columns. A railroad line that holds a `;` follows
+[Lines that hold a `;`](#lines-that-hold-a-). In
+`accDescr { style:#x } r = 2;*4"tail"` followed by a line of a `;`, the form
+that the rules give, with the description in the form with a colon (see
+[Description blocks](./railroad.md#description-blocks)) and the statement on a
+line of its own with its `;` at the end (`accDescr: style:#x` and
 `r = 2;*4"tail";`), is rejected in every version that counts, so the lines stay
 as written (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A removed directive forming a word across lines keeps all those lines.
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/ebnf-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/abnf-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/peg-word-unclosed-directive-lines]
-
-A line is the complete range that mermaid.js reads as one line. When a comment
-line after U+2028 or U+2029 joins text before or after the line containing the
-word, or on both sides, retain every connected source line. Only the first
-source line receives one body indentation step; the contents and later source
-columns remain written.
 
 [test: railroad/semicolons/ir-style-comment-before-ls] [test:
 railroad/semicolons/ir-style-comment-after-ls] [test:
