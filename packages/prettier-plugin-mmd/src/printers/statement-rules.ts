@@ -13,6 +13,8 @@ import {
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
+  holdsSeparatorsBesideColonOnly,
+  isColonGapCharacter,
   isHexDigit,
   readStyles,
   paddingBeforeParenthesisEdit,
@@ -273,6 +275,7 @@ export function styleUnitsCanCompact(
   end: number,
   styles: readonly Node[],
   formatsBesideDirectiveOrSemicolon = false,
+  readsSeparators = false,
 ): boolean {
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
@@ -288,8 +291,9 @@ export function styleUnitsCanCompact(
       const text = source.text.slice(...style.range)
       return (
         !text.includes("\n") &&
-        !text.includes("\u2028") &&
-        !text.includes("\u2029")
+        ((!text.includes("\u2028") && !text.includes("\u2029")) ||
+          (readsSeparators &&
+            holdsSeparatorsBesideColonOnly(source, style.range)))
       )
     }) &&
     !(
@@ -448,6 +452,12 @@ export interface StyleListUse {
    * its `:` (see `addColonEdit`). Only with `readsRules`.
    */
   readonly dropsGapBeforeFirstColon?: boolean
+  /**
+   * The statement is a `style` of a state diagram: a U+2028 or U+2029 beside
+   * the `:` of a style goes away with the spaces and tabs there, and does not
+   * keep the styles as written (see `holdsSeparatorsBesideColonOnly`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /**
@@ -595,6 +605,7 @@ export function normalizeStyleList(
     readsMemberText = false,
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
+    readsSeparators = false,
   }: StyleListUse = {},
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
@@ -610,6 +621,7 @@ export function normalizeStyleList(
       statement.range[1],
       styles,
       formatsBesideDirectiveOrSemicolon,
+      readsSeparators,
     )
   ) {
     return
@@ -661,6 +673,7 @@ export function normalizeStyleList(
           : [],
         reading,
         dropsGapBeforeColon: dropsGapBeforeFirstColon && previousEnd === -1,
+        readsSeparators,
       })
       if (collapsesWordGaps) {
         addWordGapEdits(
@@ -1795,10 +1808,17 @@ export function addColonEdit(
     labelStyleNames = [],
     reading,
     dropsGapBeforeColon = false,
+    readsSeparators = false,
   }: ColonEditUse = {},
 ): void {
   if (reading?.role === "inside") return
-  const gap = findColonGap(source, start, end, reading?.colon)
+  const gap = findColonGap(
+    source,
+    start,
+    end,
+    reading?.colon,
+    readsSeparators ? isColonGapCharacter : isSpaceOrTab,
+  )
   if (gap === undefined) return
   const { nameEnd, colon, valueStart } = gap
   if (
@@ -1835,6 +1855,11 @@ export interface ColonEditUse {
    * `StyleListUse.dropsGapBeforeFirstColon`).
    */
   readonly dropsGapBeforeColon?: boolean
+  /**
+   * U+2028 and U+2029 beside the `:` go away with the spaces and tabs (see
+   * `StyleListUse.readsSeparators`).
+   */
+  readonly readsSeparators?: boolean
 }
 
 /** Where the first `:` of a style stands, and the text around it. */
@@ -1864,6 +1889,7 @@ function findColonGap(
   start: number,
   end: number,
   colon = findStyleColon(source, start, end),
+  isBlank = isSpaceOrTab,
 ): ColonGap | undefined {
   // The colon's padding cannot replace an indivisible removed item. Keep the
   // style as written, including escapes beside it (docs/state.md,
@@ -1871,12 +1897,15 @@ function findColonGap(
   if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
   if (colon === -1) return undefined
+  // A U+2028 or U+2029 before a style is no part of its name.
+  let nameStart = start
+  while (nameStart < colon && isBlank(text[nameStart])) nameStart++
   let valueStart = colon + 1
-  while (valueStart < end && isSpaceOrTab(text[valueStart])) valueStart++
+  while (valueStart < end && isBlank(text[valueStart])) valueStart++
   let nameEnd = colon
-  while (nameEnd > start && isSpaceOrTab(text[nameEnd - 1])) nameEnd--
-  if (nameEnd === start && colon > start) return undefined
-  const name = text.slice(start, nameEnd)
+  while (nameEnd > nameStart && isBlank(text[nameEnd - 1])) nameEnd--
+  if (nameEnd === nameStart && colon > nameStart) return undefined
+  const name = text.slice(nameStart, nameEnd)
   const keepsSpace =
     nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
   return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }

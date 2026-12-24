@@ -1,5 +1,9 @@
 import { appendItems } from "./collections.ts"
-import type { Range, StateStatement } from "@mmd-toolkit/ast"
+import type {
+  Range,
+  StateStatement,
+  StateStyleStatement,
+} from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -16,6 +20,12 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { styleUnitsCanCompact } from "./statement-rules.ts"
+import {
+  holdsSeparatorsBesideColonOnly,
+  readsStyleAsDescription,
+  readStyles,
+} from "./style-text.ts"
 import {
   findFirstIndex,
   findSeparatorGapAround,
@@ -107,7 +117,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   const compactedInteriors: Range[] = []
   const classDefLines = new Set<number>()
-  const styleLines = new Set<number>()
+  const styleLines = new Map<number, StateStyleStatement>()
   // Empty descriptions have no text whose reading a separator can change.
   // Keep other separators on the same line protected (docs/state.md,
   // Line separators and Multi-line values).
@@ -115,7 +125,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (node.type === "StateClassDefStatement")
       classDefLines.add(lineStartOf(source, node.range[0]))
     if (node.type === "StateStyleStatement")
-      styleLines.add(lineStartOf(source, node.range[0]))
+      styleLines.set(lineStartOf(source, node.range[0]), node)
     if (
       node.type !== "StateAccDescrBlockStatement" ||
       node.value !== null ||
@@ -147,7 +157,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         source,
         line,
         offset,
-        styleLines.has(line),
+        styleLines.get(line),
       )
       if (gapEnd === undefined || classDefLines.has(line)) lines.add(line)
       else offset = gapEnd
@@ -184,7 +194,11 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
  * (`separatorsDecideLineRule`). The gap
  *
  * - ends its line, with no `%` as the next character of the text, which could
- *   start a comment line that joins the lines; or
+ *   start a comment line that joins the lines;
+ * - stands beside the `:` of a style, in a `style` statement
+ *   (`holdsSeparatorsBesideColonOnly`), or before a `,` between two styles
+ *   (`standsBeforeStyleComma`), with no direction line that can start after it;
+ *   or
  * - stands before a mark (`isSeparatorGapBeforeMark`), with no direction line
  *   that can start after it (`holdsDirectionLine`); or
  * - stands before a word, with no direction line on the line, and, in a
@@ -199,7 +213,7 @@ function separatorGapReadAsSpacesEnd(
   source: Source,
   line: number,
   offset: number,
-  isStyleLine: boolean,
+  style: StateStyleStatement | undefined,
 ): number | undefined {
   const { start, end } = findSeparatorGapAround(
     source,
@@ -207,10 +221,28 @@ function separatorGapReadAsSpacesEnd(
     offset + 1,
     line,
   )
-  if (standsInText(source, offset) || separatorsDecideLineRule(source, end))
-    return undefined
+  if (separatorsDecideLineRule(source, end)) return undefined
   const next = source.text.charAt(end)
   const before = source.text.slice(line, start).trim()
+  const value = style?.styles.find(
+    (item) =>
+      item !== null && item.range[0] <= offset && offset < item.range[1],
+  )
+  if (value) {
+    return holdsSeparatorsBesideColonOnly(source, value.range) &&
+      !holdsDirectionLine(source, end) &&
+      !readsAcrossGap(source, before, end)
+      ? offset
+      : undefined
+  }
+  if (standsInText(source, offset)) return undefined
+  if (next === "," && style !== undefined) {
+    return standsBeforeStyleComma(source, style, end) &&
+      !holdsDirectionLine(source, end) &&
+      !readsAcrossGap(source, before, end)
+      ? end
+      : undefined
+  }
   if (isSeparatorGapBeforeMark(source, start, end)) {
     return holdsDirectionLine(source, end) ||
       readsAcrossGap(source, before, end)
@@ -224,7 +256,7 @@ function separatorGapReadAsSpacesEnd(
   // `:` as a state with a description (see `readsStyleAsDescription`), so what
   // stands after the first `:` of such a line is drawn.
   if (
-    isStyleLine &&
+    style !== undefined &&
     before.includes(":") &&
     !source.text.slice(end, lineEndOf(source, end)).includes(":")
   )
@@ -234,6 +266,44 @@ function separatorGapReadAsSpacesEnd(
     !readsAcrossGap(source, before, end)
     ? end
     : undefined
+}
+
+/**
+ * Whether the `,` at `comma` stands between two styles of `style` where the
+ * printer removes the whitespace before it: every style is there, the line
+ * holds two `:` at least (see `readsStyleAsDescription`), and no string,
+ * comment, or `url(` holds the `,`.
+ */
+export function standsBeforeStyleComma(
+  source: Source,
+  style: StateStyleStatement,
+  comma: number,
+): boolean {
+  const styles = style.styles.filter((item) => item !== null)
+  const first = styles.at(0)
+  const last = styles.at(-1)
+  if (
+    styles.length !== style.styles.length ||
+    first === undefined ||
+    last === undefined ||
+    !styleUnitsCanCompact(
+      source,
+      style.range[0],
+      style.range[1],
+      styles,
+      false,
+      true,
+    ) ||
+    readsStyleAsDescription(source, styles)
+  )
+    return false
+  const next = styles.findIndex((item) => item.range[0] > comma)
+  const reading = readStyles(source, first.range[0], last.range[1])[next]
+  return (
+    reading !== undefined &&
+    !reading.startsInString &&
+    !reading.startsInKeptRegion
+  )
 }
 
 /** Whether a token, a comment, or a directive holds the character at `offset`. */
