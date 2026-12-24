@@ -13,9 +13,9 @@ export const directionStatementDiagramTypes: ReadonlySet<string> = new Set([
  * Checks the subgraphs and flows of a formatted diagram even though the `TD`
  * of a direction statement is printed `TB`. mermaid.js keeps the written word
  * in the Db and draws the two the same except where the formatter keeps `TD`
- * (docs/compatibility.md, The direction of a header), so a direction that was
- * `TD` and is `TB` is restored from the written Db. Every other difference
- * stays.
+ * (docs/compatibility.md, The direction of a header or a `direction`
+ * statement), so a direction that was `TD` and is `TB` is restored from the
+ * written Db. Every other difference stays.
  */
 export function directionStatementDbForFormattingComparison(
   before: DbSummary | null,

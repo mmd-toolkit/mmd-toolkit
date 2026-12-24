@@ -217,7 +217,7 @@ function restoreDifferences(
     )
   if (directionStatementDiagramTypes.has(type))
     restored(
-      "compatibility.md#the-direction-of-a-header",
+      "compatibility.md#the-direction-of-a-header-or-a-direction-statement",
       directionStatementDbForFormattingComparison(before, compared),
     )
   if (clickCallDiagramTypes.has(type))

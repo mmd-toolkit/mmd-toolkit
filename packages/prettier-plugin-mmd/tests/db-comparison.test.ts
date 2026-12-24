@@ -60,7 +60,7 @@ describe("the kinds of exception that restore a Db", () => {
     ["state/notes/prose-zero-width", ["state.md#notes"]],
     [
       "flowchart/direction/statement-td-printed-tb",
-      ["compatibility.md#the-direction-of-a-header"],
+      ["compatibility.md#the-direction-of-a-header-or-a-direction-statement"],
     ],
   ])("%s", (id, kinds) => {
     expect(kindsOfFixture(id)).toEqual(kinds)

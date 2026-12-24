@@ -54,9 +54,9 @@ syntax repair, and the specification already defines the exceptional readings.
 The header stands at column one, so it is easy to find. Unlike the header of a
 flowchart, a header direction `TD` is printed `TB`, the direction that the
 examples in the documentation of mermaid.js use (10 times, and `TD` never; see
-[The direction of a header](./compatibility.md#the-direction-of-a-header)): the
-diagram type is later than the version of mermaid.js that made `TD` behave as
-`TB`, so every version that counts and reads it draws the two the same (see
+[The direction of a header or a `direction` statement](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)):
+the diagram type is later than the version of mermaid.js that made `TD` behave
+as `TB`, so every version that counts and reads it draws the two the same (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
