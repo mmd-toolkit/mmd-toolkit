@@ -46,8 +46,13 @@ kind of the colon after a header, see
 touch each other before a colon, and with no colon keep whether whitespace
 separates them, a run becoming one space. The colon stays before an unclosed
 directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
-written. Hidden forms, global trivia and protected semicolon segments keep their
-source boundaries instead. Empty bodies remain empty.
+written. So does `radar-beta%%{x y:`, a line break, and `axis a`: the colon
+after a directive that is not closed stays where a statement is what comes first
+after it, since without it the directive would take the line break, and where
+the whitespace before it holds a character other than a space or a tab (see
+[The colon after a header](./compatibility.md#the-colon-after-a-header)). Hidden
+forms, global trivia and protected semicolon segments keep their source
+boundaries instead. Empty bodies remain empty.
 
 Apart from the whitespace between two directives before the colon and the
 whitespace right before the colon, a colon that is left out changes nothing
@@ -71,7 +76,8 @@ radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive] [fixture:
 radar/header/colon-dropped-before-hidden-form-touching]
 
-[fixture: radar/header/colon-removed] [fixture:
+[fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
+radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-yaml-kept] [fixture:
 radar/header/colon-directive-before-hidden-yaml-kept] [fixture:

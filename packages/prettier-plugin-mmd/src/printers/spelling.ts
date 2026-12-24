@@ -14,9 +14,10 @@ import {
   directionsKeptAsTD,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
-import { joinsNextLine } from "./kept-lines.ts"
+import { isAfterUnclosedDirective, joinsNextLine } from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -31,6 +32,9 @@ import {
   findDirectiveRangesBetween,
   findStructuralToken,
   findTokenStartingAt,
+  findTriviaAt,
+  isSpaceOrTab,
+  isWhitespace,
   isWordCharacter,
   skipRemovedBeforeLineRule,
   textRead,
@@ -684,7 +688,9 @@ function findTokenRespellings(
         headerColonTypes.has(type) &&
         index === colonIndex &&
         text === ":" &&
-        !isTouchedAfter(source, token.range[1])
+        !isTouchedAfter(source, token.range[1]) &&
+        (type === "gitGraph" ||
+          !keepsColonAfterUnclosedDirective(source, token.range[0]))
           ? ""
           : punctuationAliases[type]?.[text]
     } else if (
@@ -748,6 +754,44 @@ function findRightOfRespellings(
       }
     }
   }
+}
+
+/**
+ * Whether the colon of a radar or cynefin header at `offset` stays because only
+ * whitespace separates it from a directive that is not closed before it on its
+ * line (docs/compatibility.md, The colon after a header). It stays where that
+ * whitespace holds a character other than a space or a tab, which a second
+ * formatting would drop without the colon, and where a statement is the first
+ * thing after the colon, the directives that are not closed left out: without
+ * the colon the directive would take the whitespace or the line break after it,
+ * and the statement would join the header. The colon of a cynefin header stays
+ * also where that first thing is a comment that holds a U+2028 or a U+2029: some
+ * versions that count reject the header without the colon (docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count).
+ */
+function keepsColonAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
+  if (!isAfterUnclosedDirective(source, offset)) return false
+  const before = source.text.slice(0, offset)
+  const gap = before.slice(before.trimEnd().length)
+  if ([...gap].some((character) => !isSpaceOrTab(character))) return true
+  let position = offset + 1
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else
+      return (
+        item === undefined ||
+        (source.root.body.type === "CynefinDiagram" &&
+          item.type === "Comment" &&
+          includesLineSeparator(source.text.slice(...item.range)))
+      )
+  }
+  return false
 }
 
 /**
