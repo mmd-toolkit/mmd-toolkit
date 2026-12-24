@@ -1826,7 +1826,7 @@ mermaid.js が description からそれらを取り除いて同じ図を描く�
 ここでは `##` がノードと description の間の記号です。
 description の末尾の空白とタブも同じ理由で除きます。
 （[行末の空白](#trailing-whitespace)を参照）。
-description の残りの原文は、空白だけの値、LS・PS、
+description の残りの原文は、LS・PS、
 `%` の文字と注釈らしい文字を含めて丸ごと保ちます。
 mermaid.js は description の末尾の空白とタブを除いても、同じ図を描くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -3419,8 +3419,8 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 裸名か description で終わる行では、末尾の空白とタブを除きます。
 mermaid.js は節点の名前と description の両端の空白を除くので、
 除いても Db と図は同じです。
-空白とタブだけの description、引用符で囲む名前の中の空白、それ以外の空白文字は、
-書かれたまま保ち、
+そのため、行を終える空白とタブだけの description は除き、`##` だけを印字します。
+引用符で囲む名前の中の空白と、それ以外の空白文字は書かれたまま保ち、
 独立した comment のテキストは [Comments](#comments) に従います。
 名前や description の後に続くディレクティブの前の隙間は、
 字下げの形でも罫線の形でも空白 1 つにします。
@@ -3519,7 +3519,7 @@ U+3000 でも同じです。
 
 [fixture: treeview/trailing-whitespace/trailing-description-dropped]
 
-[fixture: treeview/trailing-whitespace/trailing-description-blank-kept]
+[fixture: treeview/trailing-whitespace/trailing-description-blank-dropped]
 
 [fixture: treeview/trailing-whitespace/trailing-directive-gap-one-space]
 

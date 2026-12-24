@@ -1845,9 +1845,9 @@ figure, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
 space on each side of another mark between two things, here the node and its
 description. The spaces and tabs at the end of the description go for the same
 reason (see [Trailing whitespace](#trailing-whitespace)). Keep the rest of the
-description literal, including whitespace-only text, LS/PS, percent text and
-apparent annotation syntax. The spaces and tabs at the end of a description are
-trimmed by mermaid.js without changing the figure, so
+description literal, including LS/PS, percent text and apparent annotation
+syntax. The spaces and tabs at the end of a description are trimmed by
+mermaid.js without changing the figure, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects a line
 without that tail. Percent text and annotation-looking text after `##` stay in
 the description because treating them as separate comments or annotations
@@ -3373,15 +3373,16 @@ treeview/decorations/box-redraw-annotation-blank-after-inline-directive]
 
 The spaces and tabs at the end of a line are left out where the line ends with a
 bare name or a description: mermaid.js trims the name and the description of a
-node, so the Db and the figure are the same without them. A description of
-spaces and tabs only, the whitespace inside a quoted name, and every other
-whitespace character stay as written; the text of a standalone comment follows
-[Comments](#comments). The gap before a directive that follows a name or a
-description is one space in the indented form and in the form with branch
-characters: mermaid.js removes the directive before it reads the value and drops
-the spaces and tabs at the end of the value, so the gap is in neither the Db nor
-the figure, and `R   %%{x}%%` is printed `R %%{x}%%`, the form of a title.
-Several directives are printed as at the end of a title (see
+node, so the Db and the figure are the same without them. So a description of
+spaces and tabs only that ends its line is left out, and the `##` stands alone.
+The whitespace inside a quoted name and every other whitespace character stay as
+written; the text of a standalone comment follows [Comments](#comments). The gap
+before a directive that follows a name or a description is one space in the
+indented form and in the form with branch characters: mermaid.js removes the
+directive before it reads the value and drops the spaces and tabs at the end of
+the value, so the gap is in neither the Db nor the figure, and `R   %%{x}%%` is
+printed `R %%{x}%%`, the form of a title. Several directives are printed as at
+the end of a title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `R   %%{x}%%   %%{y}%%  ` is printed `R %%{x}%% %%{y}%%`.
 
@@ -3464,7 +3465,7 @@ tails are not shown in code blocks.
 
 [fixture: treeview/trailing-whitespace/trailing-description-dropped]
 
-[fixture: treeview/trailing-whitespace/trailing-description-blank-kept]
+[fixture: treeview/trailing-whitespace/trailing-description-blank-dropped]
 
 [fixture: treeview/trailing-whitespace/trailing-directive-gap-one-space]
 

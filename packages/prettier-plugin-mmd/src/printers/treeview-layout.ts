@@ -284,8 +284,9 @@ function trimAtomEnd(source: Source, atom: Atom): Atom {
 /**
  * The atoms of a node with the spaces and tabs after the `##` of a description
  * left out of the description, which mermaid.js trims (docs/treeview.md,
- * Descriptions). A description of spaces and tabs only stays as written.
- * `texts` receives the start of each description whose padding was left out.
+ * Descriptions). A description of spaces and tabs only that ends its line is
+ * left out whole. `texts` receives the start of each description whose padding
+ * was left out.
  */
 function trimDescriptionPadding(
   source: Source,
@@ -293,8 +294,9 @@ function trimDescriptionPadding(
   atoms: readonly Atom[],
   texts: Set<number>,
 ): Atom[] {
-  return atoms.map((written, index) => {
+  return atoms.flatMap((written, index) => {
     let atom = written
+    const last = index === atoms.length - 1
     const described = item.annotations.some(
       (annotation) =>
         annotation.type === "TreeviewDescriptionAnnotation" &&
@@ -305,9 +307,14 @@ function trimDescriptionPadding(
       if (start !== written.end) {
         texts.add(start)
         atom = { ...written, start }
+      } else if (
+        last &&
+        findTriviaBetween(source, written.end, written.end + 1).length === 0
+      ) {
+        return []
       }
     }
-    return index === atoms.length - 1 ? trimAtomEnd(source, atom) : atom
+    return [last ? trimAtomEnd(source, atom) : atom]
   })
 }
 
