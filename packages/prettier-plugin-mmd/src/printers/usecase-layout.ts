@@ -15,6 +15,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { semicolonSegmentEnd } from "./kept-lines.ts"
 import {
+  emptyBracesRule,
   collectAtoms,
   collectValueNodes,
   dropPaddings,
@@ -764,7 +765,12 @@ function addMetadataRules(
   )
   const closing = expectToken(tokens.at(-1), "the native metadata closer")
   outdented.add(closing.range[0])
-  rules.set(closing.range[0], "space")
+  const opening = expectToken(tokens[0], "the native metadata opener")
+  const inside =
+    metadata.properties.length === 0
+      ? emptyBracesRule(source, opening, closing)
+      : undefined
+  rules.set(closing.range[0], inside ?? "space")
   for (const property of metadata.properties) {
     rules.set(property.key.range[0], "space")
     rules.set(property.value.range[0], "space")
