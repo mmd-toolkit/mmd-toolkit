@@ -14689,7 +14689,7 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 2 つ目は、コロンの前の空白に、U+2028 や改行しない空白のような、
 空白とタブ以外の文字がある場合です。
 コロンを除くと、2 回目の整形でその文字が落ちます。
-そのため、コメント行や閉じたディレクティブが先に来る場合は、
+そのため、コメントや閉じたディレクティブが先に来る場合は、
 ディレクティブのない見出しと同じく除きます。
 閉じたディレクティブがキーワードとコロンの間にあっても残しません。
 後ろがディレクティブだけなら、そのディレクティブが行の終わりになるので、
@@ -14738,6 +14738,9 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 [fixture: radar/header/colon-before-unclosed-directive-and-statement-kept]
 [fixture: radar/header/colon-after-unclosed-directive-before-comment-removed]
 [fixture: radar/header/colon-after-unclosed-directive-before-directive-removed]
+[fixture: cynefin/header/colon-after-unclosed-directive-before-comment-removed]
+[fixture: cynefin/header/colon-after-unclosed-directive-before-touching-comment-removed]
+[fixture: cynefin/header/colon-after-unclosed-directive-before-directive-removed]
 [test: a header colon after a directive that is not closed and U+2028]
 [test: a header colon after a directive that is not closed and a no-break space before a comment]
 [fixture: cynefin/header/colon-removed]

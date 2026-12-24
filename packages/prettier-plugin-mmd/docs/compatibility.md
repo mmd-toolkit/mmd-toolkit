@@ -14572,7 +14572,7 @@ the directives that are not closed left out, as in `radar-beta%%{x y:` before an
 line break, and the statement would join the header. In the second, the
 whitespace before the colon holds a character other than a space or a tab, such
 as U+2028 or a no-break space, which a second formatting would drop without the
-colon. So before a comment line or a closed directive it is removed, as after a
+colon. So before a comment or a closed directive it is removed, as after a
 header without a directive. A directive that is closed between the keyword and
 the colon does not keep it. Where only directives follow, the directive then
 ends the line, so one space stands before it
@@ -14610,7 +14610,11 @@ cynefin/header/colon-after-unclosed-directive-line-break-kept] [fixture:
 radar/header/colon-after-unclosed-directive-same-line-kept] [fixture:
 radar/header/colon-before-unclosed-directive-and-statement-kept] [fixture:
 radar/header/colon-after-unclosed-directive-before-comment-removed] [fixture:
-radar/header/colon-after-unclosed-directive-before-directive-removed] [test: a
+radar/header/colon-after-unclosed-directive-before-directive-removed] [fixture:
+cynefin/header/colon-after-unclosed-directive-before-comment-removed] [fixture:
+cynefin/header/colon-after-unclosed-directive-before-touching-comment-removed]
+[fixture:
+cynefin/header/colon-after-unclosed-directive-before-directive-removed] [test: a
 header colon after a directive that is not closed and U+2028] [test: a header
 colon after a directive that is not closed and a no-break space before a
 comment] [fixture: cynefin/header/colon-removed] [fixture:

@@ -1453,13 +1453,17 @@ function findStatementBefore(parent: Node, offset: number): Node | undefined {
 }
 
 /**
- * Whether a comment that starts at `offset` belongs to a directive before it:
- * one that holds a U+2028 or a U+2029 and holds `offset` or ends there, or one
- * that is not closed on the same line. Such a comment stays as written, since it
- * can be the closing mark of the directive (`%%{init: {` U+2028 `}}%%`) or text
- * of the shape that the directive stands in.
+ * Whether a comment that starts at `commentStart` belongs to a directive before
+ * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
+ * or one that is not closed on the same line. Such a comment stays as written,
+ * since it can be the closing mark of the directive (`%%{init: {` U+2028
+ * `}}%%`) or text of the shape that the directive stands in. A colon that is
+ * left out before the comment does not part the two in the printed text.
  */
-function belongsToDirective(source: Source, offset: number): boolean {
+function belongsToDirective(source: Source, commentStart: number): boolean {
+  const offset = isLeftOutColon(source, commentStart - 1)
+    ? commentStart - 1
+    : commentStart
   const { directives } = source.root
   const next = findFirstIndex(directives, (item) => item.range[1] >= offset)
   const holder = directives[next]
