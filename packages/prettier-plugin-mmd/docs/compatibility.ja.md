@@ -17082,20 +17082,24 @@ subgraph の id と題の `]` には接したままにし、
 | Venn                              | テキストが行にない `title`                                                                                                                                             | 後ろに別の行が続くとき拒否される                                                                                                                                                                               | [fixture: venn/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                             |
 | Wardley                           | `title` という語 1 つの名前                                                                                                                                            | 拒否される                                                                                                                                                                                                     | [fixture: wardley/hidden-forms/evolve-title-touching-kept] [fixture: wardley/hidden-forms/title-names-touching-kept] [fixture: wardley/hidden-forms/link-target-title-touching-kept] [fixture: wardley/hidden-forms/flow-target-title-touching-kept]                                                   |
 
-`%%` の直後のディレクティブは、どの図の種類でも接したままにします。
-空白を置くと `%%` から別のコメントが始まります。
-mermaid.js はそれを取り除くので、描画が変わります。
-
-[fixture: flowchart/directives/line-end-after-percent-signs-touching-kept]
-[fixture: timeline/directives/line-end-after-percent-signs-touching-kept]
-[fixture: gantt/directives/line-end-after-percent-signs-touching-kept]
-
 `style`、`classDef`、`linkStyle` の値も、
 最後のスタイルの末尾で空白を取り込みます。
 確かめはこの空白を比べません。
 詳しくは [スタイルの末尾の空白](#スタイルの末尾の空白) を参照してください。
 空白がそれ以上のことをする所は、表に挙げています。
 ER の行と `linkStyle` の行が、その所です。
+
+行の先頭の `%%` の直後のディレクティブは、どの図の種類でも接したままにします。
+行は、改行、U+2028、U+2029 の後から始まります。
+`%%` の前に空白とディレクティブだけがある場合も同じです。
+空白を置くと、その行は mermaid.js が取り除くコメントになり、描画が変わります。
+行の途中では、空白を置いても描画は同じなので、ディレクティブは空白を取ります。
+
+[fixture: gantt/directives/line-end-percent-signs-at-line-start-kept]
+[fixture: gantt/directives/line-end-percent-signs-in-text-spaced]
+[fixture: flowchart/directives/line-end-percent-signs-in-text-spaced]
+[test: a directive after %% that follows a U+2028]
+[test: a directive after %% that follows a U+2029]
 
 複数の行にわたって書く値（説明ブロックやノートのテキスト、文字列、
 呼び出しの引数、ラベル、ブロックの矢印の向き、

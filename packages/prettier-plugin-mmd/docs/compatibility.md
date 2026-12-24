@@ -16967,18 +16967,22 @@ the space is rejected, or is read otherwise and drawn otherwise.
 | Venn                              | `title` with no text on its line                                                                                                                                                                                     | is rejected before another line                                                                                                                                                                                                                                            | [fixture: venn/directives/line-end-keyword-before-next-line-touching-kept]                                                                                                                                                                                                                             |
 | Wardley                           | a name that is the word `title`                                                                                                                                                                                      | is rejected                                                                                                                                                                                                                                                                | [fixture: wardley/hidden-forms/evolve-title-touching-kept] [fixture: wardley/hidden-forms/title-names-touching-kept] [fixture: wardley/hidden-forms/link-target-title-touching-kept] [fixture: wardley/hidden-forms/flow-target-title-touching-kept]                                                   |
 
-A directive right after `%%` stays touching in every diagram type: with the
-space, the `%%` starts a comment of its own, which mermaid.js removes, and the
-drawing changes.
-
-[fixture: flowchart/directives/line-end-after-percent-signs-touching-kept]
-[fixture: timeline/directives/line-end-after-percent-signs-touching-kept]
-[fixture: gantt/directives/line-end-after-percent-signs-touching-kept]
-
 The value of a `style`, a `classDef`, or a `linkStyle` takes the space too, at
 the end of its last style, which the comparison does not take (see
 [Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)); the ER
 row and the `linkStyle` rows above name the places where the space does more.
+
+A directive right after a `%%` that starts its line stays touching in every
+diagram type. The line starts after a line break, U+2028, or U+2029, also where
+only whitespace and directives stand before the `%%`. With the space, the line
+is a comment that mermaid.js removes, and the drawing changes. In the middle of
+a line the drawing is the same with the space, so the directive takes it.
+
+[fixture: gantt/directives/line-end-percent-signs-at-line-start-kept] [fixture:
+gantt/directives/line-end-percent-signs-in-text-spaced] [fixture:
+flowchart/directives/line-end-percent-signs-in-text-spaced] [test: a directive
+after %% that follows a U+2028] [test: a directive after %% that follows a
+U+2029]
 
 Inside a value written over several lines, such as the text of a description
 block or of a note, a string, the arguments of a call, a label, the direction of

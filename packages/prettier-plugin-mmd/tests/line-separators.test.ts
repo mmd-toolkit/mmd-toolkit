@@ -6249,6 +6249,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% that only a directive separates from a U+2028",
+    "timeline\nA\u2028%%{y}%%%%%%{x}%%\nB\n",
+    "timeline\n  A\u2028%%{y}%%%%%%{x}%%\n  B\n",
+  ],
+  [
+    "a directive after %% in a description block that is printed on one line",
+    "timeline\naccDescr {A\u2028%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: A\u2028%%%%{x}%%\n",
+  ],
+  [
     "a directive after %% that follows a U+2028",
     "timeline\nA\u2028%%%%{x}%%\nB\n",
     "timeline\n  A\u2028%%%%{x}%%\n  B\n",

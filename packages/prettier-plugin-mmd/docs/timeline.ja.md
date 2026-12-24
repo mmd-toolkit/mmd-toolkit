@@ -580,8 +580,9 @@ period に接するコメントは、ほかの接するコメントと同じく�
 印字した文では、語が単独ではなくなります。
 そのため、その行はほかの period の後と同じように字下げします。
 次の行、またはコメント行の後に文が続く場合、指令は語に接したままです。
-向きのあるヘッダーの行でも接したままなので、そこでは語は単独のままで、
-後に続く指令だけの行は 1 列目に置きます。
+語の行が書かれたまま残る場合も、指令は接したままです。
+向きのあるヘッダーの行と、`;` を持つ行がこれに当たります。
+そこでは語は単独のままで、後に続く指令だけの行は 1 列目に置きます。
 
 [fixture: periods-and-events/title-word-then-directive-line]
 [fixture: periods-and-events/section-word-then-directive-line]
@@ -600,6 +601,7 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/title-word-with-directive-then-comment-line-then-statement]
 [fixture: periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
 [fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):

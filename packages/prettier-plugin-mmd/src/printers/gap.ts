@@ -1088,6 +1088,32 @@ const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * Whether the directive at `offset` follows a `%%` that only whitespace and
+ * directives separate from the start of its line, which U+2028 and U+2029 end
+ * too. With a space between them, the line is a comment that mermaid.js
+ * removes (diagrams/common.md, Comments and directives). In the middle of a
+ * line, the `%%` is text with the space or without it.
+ */
+function followsLineStartPercents(source: Source, offset: number): boolean {
+  // A `%%` that closes a directive is none of its own.
+  if (
+    !source.text.startsWith("%%", offset - 2) ||
+    findClosedDirectiveRangeEndingAt(source, offset) !== undefined
+  )
+    return false
+  let position = offset - 2
+  for (;;) {
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    const before = source.text[position - 1]
+    if (directive !== undefined) position = directive[0]
+    else if (before === undefined || "\n\u2028\u2029".includes(before))
+      return true
+    else if (isWhitespace(before)) position--
+    else return false
+  }
+}
+
+/**
  * Whether one space stands before `item`, a directive that touches the text of
  * a description block which is printed with the `:`, in a diagram type that
  * prints one before it on such a line, so that a second format does not add it
@@ -1100,7 +1126,8 @@ export function takesSpaceAfterRewrittenText(
   const { type } = source.root.body
   return (
     (directiveSpacedBodies.has(type) || directiveSpacedBlockBodies.has(type)) &&
-    !source.ignoredSemicolons.has(item.range[0] - 1)
+    !source.ignoredSemicolons.has(item.range[0] - 1) &&
+    !followsLineStartPercents(source, item.range[0])
   )
 }
 
@@ -1119,10 +1146,7 @@ export function takesSpaceAtLineEnd(
   const [offset, end] = item.range
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
-  // After a `%%`: the space would make a comment of it, which mermaid.js
-  // removes. Directives that touch each other count as one, so this also keeps
-  // them touching.
-  if (source.text.startsWith("%%", offset - 2)) return false
+  if (followsLineStartPercents(source, offset)) return false
   if (place !== undefined) return !staysTouchingAfter(place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
   // `staysTouching` first: it holds for all but the first of directives that
