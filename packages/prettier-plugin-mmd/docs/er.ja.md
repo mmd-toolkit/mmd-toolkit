@@ -579,7 +579,7 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color before a comma that follows it after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comment line after U+2028 and a comma at the start of the next line in a style]
 [test: a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style]
-[test: the last color of a style before a comment line after U+2028 at the end of the text]
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
 [test: a color before the semicolon that the line rule ignores in a class definition that whitespace and a comment line break]
 [test: a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition]
 [test: whitespace between the statements of a line that a comment line after U+2028 joins with the next line]
@@ -757,8 +757,11 @@ mermaid.js は 1 行に続けて書かれた文も読みます。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
-無視される `;` は、行規則がそれを無視する根拠となる行に残します。
-`"style:#x" end;` の `end` は、前の実体と同じ行に、大文字でも残します。
+subgraph を閉じる `end` の後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、大文字でも、
+その `;` を消し、`end` は単独の行に置きます。
+`"style:#x" end;` は、`"style:#x"` と、次の行の `end` として印字します。
+対象にするどの版も、2 つのテキストを同じに描きます。
 `class` や `subgraph` と最初の名前の間に無視される `;` があるときは、
 隙間全体を書かれたまま残します。
 `class;-A a`、`subgraph;-x`、`subgraph;é` は、
@@ -772,8 +775,8 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 を参照してください。
 
 [test: an end; on a line of its own in a subgraph of an ER diagram]
-[fixture: statements-one-per-line/closing-end-ignored-semicolon-kept]
-[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-kept]
+[fixture: statements-one-per-line/closing-end-ignored-semicolon-dropped]
+[fixture: statements-one-per-line/closing-uppercase-end-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/class-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-dash-kept]
 [fixture: statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept]
@@ -1116,15 +1119,13 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 行の上で後ろに文を従えているときは、`}` や `end` が単独の行に移り、
 文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
-後ろに文がなければ、ほかのブロックと同じく単独の行に置きますが、
-同じ行の後ろに行の規則が無視する `;` が続く場合は例外です。
-`"Alpha" { int x "style:#x" };` のように、
-その `;` は同じ行の前のテキストによって無視されるので、`}` もその行に残します。
-`}` の前で改行すると、`;` がそのテキストのない行に残り、構文エラーになります。
+後ろに文がなければ、ほかのブロックと同じく単独の行に置き、その直後の、
+行の規則が無視する `;` がその行で唯一の `;` であれば、
+その `;` は消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-kept]
-[fixture: statements-one-per-line/semicolon-after-block-closing-kept]
+[fixture: statements-one-per-line/semicolon-after-block-closing-dropped]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -3273,9 +3274,10 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` を保ちます。
-ディレクティブの後の改行は、最後の style の末尾に空白があるときと同じく、
-style の続きになります。
+同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
+`;` を保ちます。
+ディレクティブの前に空白があると、ディレクティブの後の改行は、
+最後の style の末尾に空白があるときと同じく、style の続きになります。
 詳しくは [スタイルとクラス](#スタイルとクラス) を参照してください。
 次の行は書かれた桁に残り、その行の中身は最後の style に属します。
 そのため `classDef c fill:#f00; %%{init: {}}%%` の次の `B` は、
@@ -3284,6 +3286,7 @@ style の続きになります。
 を参照してください。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-kept]
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
@@ -3449,11 +3452,32 @@ Sは、文や、テキストを終えるディレクティブの行の前に、�
 または文やディレクティブの行の前にコメント行があるときは、行を書かれたままにし、
 連なりもそのままにします（[複数行の文](#複数行の文)を参照）。
 
+例外は、`classDef` の文と、属性を持たないエンティティだけを指す `style` の文で、
+文字が 1 つで、その後ろがコメントとコメント行と空行だけの場合です。
+このときは文字を落とし、コメントを次の行に置きます。
+`style A fill:#F00`、U+2028、`%% c` は、`style A fill: #f00` と、
+次の行の `%% c` に印字します。
+理由は
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+と同じで、そこでは文字の有無で mermaid.js の描く SVG が変わりません。
+
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
+[test: ER a style that no semicolon ends drops U+2029 before a comment and a comment line]
+[test: ER a style that no semicolon ends drops the U+2028 before two spaces and a comment that ends the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a tab and a comment that ends the text]
+[test: ER a style of an entity without attributes beside one with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with an empty attribute block drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style of a quoted entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style that lists an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a classDef of an entity with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a comment and an empty line at the end of the text]
+
 | 行で文字の後にあるもの              | E: テキストが終わる、またはコメント行で終わる                | S: 文が続く、またはディレクティブの行で終わる                                                              |
 | ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | 何もない                            | 落とす                                                       | 落とす。文字の後に空白があって文が続くとき、文やディレクティブの行の前にコメント行があるときは書かれたまま |
 | ノーブレークスペース                | テキストが終わるときは書かれたまま、コメント行の前では落とす | 書かれたまま                                                                                               |
-| コメント、文字 1 つ                 | 文字を残す                                                   | 書かれたまま                                                                                               |
+| コメント、文字 1 つ                 | 文字を残すか落とす（表の前の段落）                           | 書かれたまま                                                                                               |
 | コメント、文字 2 つ                 | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 文字に接するディレクティブ          | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 空白の後のディレクティブ、文字 1 つ | 文字を残す                                                   | 書かれたまま                                                                                               |
@@ -3467,7 +3491,8 @@ style が `;` を含む行も、書かれたまま残します。
 改行かコメント領域がつなぐ文の色と連なりは、
 [属性の空白](#属性の空白)と[複数行の文](#複数行の文)のとおりに印字します。
 文字を落とすと mermaid.js の読む値が変わるおそれのあるときも、行を残します。
-文字の後に同じ行でコメントかディレクティブが続くときも、行を残します。
+文字の後に同じ行でコメントかディレクティブが続くときも、
+上の例外を除いて行を残します。
 mermaid.js は、その文字を style のテキストに残します。
 属性を持つエンティティへの `style` では、
 コメントとディレクティブのどちらが続く場合も、描く SVG が、
@@ -3482,7 +3507,9 @@ SVG は同じではありません（書かれた形は `style="fill:red\u2028"`
 [印字する形の決め方](./printed-form.ja.md)を参照）。
 そのため、そこでは、コメントやディレクティブが後に続く文字は style に残ります。
 2 つ目の文字と、その間の空白も残り、コメントやディレクティブは同じ行に残ります。
-属性を持たないエンティティへの `style` と、`classDef` でも、文字は残ります。
+属性を持たないエンティティへの `style` と、`classDef` でも、
+ディレクティブが後に続く文字は残ります。
+コメントだけが続いてテキストが終わる場合は、上のとおり落とします。
 そこでは、コメントかディレクティブの後でテキストが終わる場合、
 文字のあるテキストとないテキストは同じ SVG を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3526,8 +3553,8 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line]
 [test: ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text]
 [test: ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text]
-[test: ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space]
-[test: ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints two spaces between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints a tab between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
 [test: ER a style that no semicolon ends keeps the two characters before a comment on their line that a statement follows]
 [test: ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line]
@@ -3556,7 +3583,7 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the whitespace between two U+2028 or U+2029 and a comment]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 before a directive that a comment line follows]
 [test: ER a classDef that no semicolon ends keeps two U+2028 or U+2029 and a no-break space before a comment]
-[test: ER a style that no semicolon ends keeps U+2029 before a comment and a comment line]
+[test: ER a style of an entity with attributes keeps U+2029 before a comment and a comment line]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a statement follows]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a comment line follow]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a statement follow]
@@ -3584,7 +3611,8 @@ mermaid.js は、最後のスタイルの直後にある U+2028 や U+2029 を�
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 の種類の違いです。
 テストは ER 図のスタイルを、末尾のその文字を除いて比べます。
-文字の後に同じ行でコメントかディレクティブが続くときは、整形は文字を残します。
+文字の後に同じ行でコメントかディレクティブが続くときは、
+上のコメントの場合を除いて、整形は文字を残します。
 
 ### 複数行の文
 

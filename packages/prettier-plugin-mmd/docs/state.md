@@ -124,10 +124,12 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 [fixture: composite-states/divider-on-own-line] [fixture:
 composite-states/split-directive-in-body]
 
-The `}` stays on the line of the last statement where a `;` that the line rule
-ignores follows it on the line (`state "style:#x" as S { B --> C };`).
+A `;` that the line rule ignores right after the `}`, where it is the only `;`
+of its line, is dropped, and the `}` goes to a line of its own:
+`state "style:#x" as S { B --> C };` is printed without the `;`. Every version
+that counts draws both texts the same.
 
-[fixture: composite-states/closing-brace-before-ignored-semicolon-kept]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 
 Input
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
@@ -1449,13 +1451,17 @@ Replace leading ASCII spaces with the body indentation; the first content line
 may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
 breaks, and the trailing spaces of each line but the last. Use ASCII spaces even
-with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
-determine the body level.
+with `useTabs`: a tab in the margin of a later line is a part of the text, and a
+note that wraps draws it in some of the versions that count (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the first line takes the margin of the later ones. Use no leading spaces at
+`tabWidth: 0`. Nesting and `tabWidth` determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
-notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
-notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
-notes/over-lines-text-ends-trimmed] [fixture: notes/later-tab-margin-kept]
+notes/prose-use-tabs] [fixture: notes/long-prose-use-tabs] [fixture:
+notes/prose-zero-width] [fixture: notes/prose-one-trailing-space] [fixture:
+notes/prose-tab-margin-kept] [fixture: notes/over-lines-text-ends-trimmed]
+[fixture: notes/later-tab-margin-kept]
 
 Where a style sheet of the settings declares `white-space` in a rule other than
 the rule of the figure, only the first content line is aligned: the margins of
@@ -2427,9 +2433,13 @@ the drawing in every version that counts (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/transition-semicolon-kept]
 
-A directive after the semicolon on the same line keeps the `;`.
+Where the only `;` of a line stands before a directive, it is dropped and the
+directive stays: mermaid.js reads the line without that `;`. A directive that
+touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
+`fill: #f00%%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
 Following `%%` text on the same line also keeps it; here it is part of the
 style.

@@ -159,6 +159,11 @@ export interface BlockRules<Statement extends Positioned> {
   readonly joiningRegionPrintedByLayout?: (region: JoiningRegion) => boolean
   /** The lines whose statements stay together (see `KeptLines`). */
   readonly kept: KeptLines
+  /**
+   * Whether the printed text of a statement ends in a space where the written
+   * one ends in other whitespace, so that the space is kept.
+   */
+  readonly endsWithPrintedSpace?: (statement: Statement) => boolean
   /** Overrides ordinary blank placement before a statement, when supplied. */
   readonly blankBeforeStatement?: (statement: Statement, gap: Gap) => boolean
   /**
@@ -1682,9 +1687,9 @@ export function printBlock<Statement extends Positioned>(
         blankBefore:
           rules.blankBeforeStatement?.(statement, gap) ??
           (hasBodyLines() && gap.blankAfter),
-        endsWithWhitespace: endsWithSpaceOrTab(
-          source.text.slice(printedStartOf(statement), end),
-        ),
+        endsWithWhitespace:
+          rules.endsWithPrintedSpace?.(statement) === true ||
+          endsWithSpaceOrTab(source.text.slice(printedStartOf(statement), end)),
       })
       next++
       offset = end
