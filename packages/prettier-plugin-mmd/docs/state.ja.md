@@ -209,6 +209,40 @@ mermaid.js が読まない `%%` を持つ X の本体を開きます。
 [fixture: composite-states/percent-before-body-drawn]
 [fixture: composite-states/percent-space-brace-comment]
 
+コメントより前は、ほかの場所と同じように印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行の中で何かの後に立つコメントの前に空白を 1 つ置き、
+Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
+行末には空白とタブを置きません。
+`state   X   %%   c` と次の行の `{` は、`state X %%   c` と `{` になり、
+コメント行が続く `state` の後の空白は落ちます。
+
+[fixture: composite-states/compat-comment-after-name-before-body]
+[fixture: composite-states/header-completion-after-comment]
+
+別名の定義は例外です。
+`state "d" as X` では、
+id と同じ行の `%%` のコメントとの間の空白とディレクティブを、
+書かれたまま印字します。
+後に `{` が同じ行か後の行で続く場合も同じです。
+mermaid.js 10.9.8 から 11.14.0 はそれらを id の一部として読み、
+その id は SVG の状態の要素の id になります。
+そのため、規則 1 が与える空白 1 つでは別の id になります。
+`state "d" as X   %%   c` と次の行の `{` は、書かれたままにします。
+U+2028 と U+2029 はコメントにとって行の終わりなので、
+その後のコメントはほかの場所と同じように印字し、
+コメントが後に無いディレクティブには空白 1 つを置きます。
+
+[fixture: composite-states/alias-comment-gap-before-body-kept]
+[fixture: composite-states/alias-comment-gap-before-same-line-brace-kept]
+[fixture: composite-states/alias-comment-gap-no-body-kept]
+[fixture: composite-states/alias-comment-gap-directive-kept]
+[fixture: composite-states/alias-comment-touching-kept]
+[fixture: composite-states/alias-comment-line-before-body]
+[fixture: composite-states/alias-directive-gap-one-space]
+[test: state: a no-break space before a comment after the id of an alias definition]
+[test: state: U+2028 before a comment after the id of an alias definition]
+
 `{` の前の空の説明ブロックも、書かれたまま残します。
 `state "d" as A` の次の行の `accDescr {} {` では id は `A` ですが、
 1 行に書くと id は `A accDescr {}` になり、
@@ -2895,6 +2929,57 @@ U+2028 か U+2029 を含む行は、書かれたまま残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
 
 [test: a second description of an alias with spaces after a U+2028]
+
+U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
+ディレクティブの行、空白だけの行に限るときは例外です。
+コメント行は独立した行に移り、その前の文字は出力しません。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+のとおりです。
+テキストの末尾の `A --> B : x`、U+2028、`%% c` は、`A --> B : x` と、
+次の行の `%% c` に出力します。
+`;` が保持する行は、書かれたままにします。
+その文字とコメント行の間の閉じたディレクティブも、独立した行に置きます。
+ディレクティブを除くと、
+コメント行はその文字の直後から始まるので
+([コメント行](../../spec/docs/common.ja.md#コメント行))、
+その文字で行が終わります。
+そのため、
+[印字の形の決め方の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が文を終わらせる文字について与えるとおり、改行として印字します。
+`A`、U+2028、`%%{x}%%`、改行、`%% c` は、`A`、`%%{x}%%`、
+`%% c` の 3 行になります。
+その文字の直後に、
+ノーブレークスペースなども含めた空白文字だけを挟んで改行がある場合は、
+その改行で行が終わり、空行は足しません。
+`A`、U+2028、改行、`%% c` は、`A` と `%% c` の 2 行になります。
+コメント行の中の U+2028 と U+2029 はコメントの文字なので、`A`、U+2028、`%% c`、
+U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力します。
+そこに閉じていないディレクティブがあれば、
+そのディレクティブが後の改行を取り込むので、その前の行、ディレクティブ、
+コメント行は書かれたままにします。
+
+[test: state: U+2028 before a comment line at the end of the text]
+[test: state: U+2029 before a comment line at the end of the text]
+[test: state: U+2028 before a directive and a comment line at the end of the text]
+[test: state: U+2028 before a comment line at the end of the text after a classDef]
+[test: state: U+2028 before a comment line at the end of the text after the header]
+[test: state: U+2028 before a last comment line on a line that a ; keeps]
+[test: state: U+2028 before a comment line that a statement follows]
+[test: state: U+2028 before a comment line that a directive follows]
+[test: state: U+2028 before a comment line that a directive over two lines follows]
+[test: state: U+2028 before a comment line that two directives and a comment follow]
+[test: state: U+2028 before a directive line and a comment line]
+[test: state: U+2028 before an unclosed directive and a comment line]
+[test: state: U+2028 before a comment line that an unclosed directive follows]
+[test: state: U+2028 before a comment line that a number-sign comment follows]
+[test: state: U+2028 and a line break before a last comment line]
+[test: state: U+2029, a carriage return, and a line break before a last comment line]
+[test: state: U+2028, spaces, and a line break before a last comment line]
+[test: state: U+2028, a no-break space, and a line break before a last comment line]
+[test: state: U+2028 and a line break before a directive and a last comment line]
+[test: state: U+2028 and an empty line before a last comment line]
+[test: state: U+2028 inside a last comment line after U+2028]
+[test: state: U+2028 at the end of a last comment line after U+2028]
 
 ただし、空白だけの説明ブロックの内側は保護する本文がないので縮めます。
 その内側以外に区切り文字があれば、行は書かれたまま残します。

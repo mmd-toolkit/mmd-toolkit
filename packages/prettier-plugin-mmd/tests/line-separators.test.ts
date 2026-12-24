@@ -216,6 +216,126 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
 const examples: readonly (readonly [string, string, string])[] = [
   ...colorWordsAsRead,
   [
+    "state: U+2028 and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2029, a carriage return, and a line break before a last comment line",
+    "stateDiagram-v2\n[*] --> A\u2029\r\n%% c\n",
+    "stateDiagram-v2\n  [*] --> A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, a no-break space, and a line break before a last comment line",
+    "stateDiagram-v2\nA\u2028\u00a0\n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028, spaces, and a line break before a last comment line",
+    "stateDiagram-v2\nA \u2028  \n%% c\n",
+    "stateDiagram-v2\n  A\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and a line break before a directive and a last comment line",
+    "stateDiagram-v2\nA\u2028\n%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 and an empty line before a last comment line",
+    "stateDiagram-v2\nA\u2028\n\n%% c\n",
+    "stateDiagram-v2\n  A\n\n  %% c\n",
+  ],
+  [
+    "state: U+2028 inside a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028%% d\n",
+  ],
+  [
+    "state: U+2028 at the end of a last comment line after U+2028",
+    "stateDiagram-v2\nA\u2028%% c\u2028\n",
+    "stateDiagram-v2\n  A\n  %% c\u2028\n",
+  ],
+  [
+    "state: a no-break space before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u00a0%% c\n{\nA\n}\n',
+    'stateDiagram-v2\n  state "d" as X\u00a0%% c\n  {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 before a comment after the id of an alias definition",
+    'stateDiagram-v2\nstate "d" as X\u2028%% c\n',
+    'stateDiagram-v2\n  state "d" as X\n  %% c\n',
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text",
+    "stateDiagram-v2\nA --> B : x\u2028%% c\n",
+    "stateDiagram-v2\n  A --> B : x\n  %% c\n",
+  ],
+  [
+    "state: U+2029 before a comment line at the end of the text",
+    "stateDiagram-v2\nA : x\u2029%% c\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a directive and a comment line at the end of the text",
+    "stateDiagram-v2\nA\u2028%%{x}%%\u2028%% c\n%% d\n\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after a classDef",
+    "stateDiagram-v2\nA\nclass A c\nclassDef c fill:#F00\u2028%% c\n",
+    "stateDiagram-v2\n  A\n  class A c\n  classDef c fill: #f00\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line at the end of the text after the header",
+    "stateDiagram-v2\u2028%% c\n",
+    "stateDiagram-v2\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a last comment line on a line that a ; keeps",
+    "stateDiagram-v2\nA;\u2028%% c\n",
+    "stateDiagram-v2\n  A;\u2028%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a directive over two lines follows",
+    "stateDiagram-v2\nA\u2028%% c\n%%{init: {\n}}%%\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{init: {\n}}%%\n",
+  ],
+  [
+    "state: U+2028 before a comment line that two directives and a comment follow",
+    "stateDiagram-v2\nA\u2028%% c\n%%{x}%% %%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  A\n  %% c\n  %%{x}%% %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: U+2028 before a directive line and a comment line",
+    "stateDiagram-v2\nA\u2028%%{x}%%\n%% c\n",
+    "stateDiagram-v2\n  A\n  %%{x}%%\n  %% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that an unclosed directive follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n%%{x\n",
+    "stateDiagram-v2\n  A: x\n  %% c\n  %%{x\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a number-sign comment follows",
+    "stateDiagram-v2\nA : x\u2028%% c\n# d\n",
+    "stateDiagram-v2\n  A : x\u2028%% c\n# d\n",
+  ],
+  [
+    "state: U+2028 before an unclosed directive and a comment line",
+    "stateDiagram-v2\nA : x\u2028%%{x\n%% c\n",
+    "stateDiagram-v2\n  A : x\u2028%%{x\n%% c\n",
+  ],
+  [
+    "state: U+2028 before a comment line that a statement follows",
+    "stateDiagram-v2\nA\u2028%% c\n\nC\n",
+    "stateDiagram-v2\n  A\u2028%% c\n\n  C\n",
+  ],
+  [
     "ignored semicolon trailing blanks: pie/nbsp",
     'pie\naccDescr: style fill:#f00 "A":1 ;\u00a0\n',
     'pie\n  accDescr: style fill:#f00 "A":1;\n',
