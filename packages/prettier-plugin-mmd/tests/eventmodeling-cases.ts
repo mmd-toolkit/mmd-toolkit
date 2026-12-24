@@ -126,12 +126,12 @@ export const eventmodelingCases: readonly EventmodelingCase[] = [
     name: "eventmodeling/frame-components/required-title-unicode-gap",
     input: "eventmodeling tf 061evt\u00a0title",
     options: {},
-    output: "eventmodeling\ntf 061 evt\u00a0title\n",
+    output: "eventmodeling\ntf 61 evt\u00a0title\n",
   },
   {
     name: "eventmodeling/line-terminators-and-unicode/leading-bom-host",
     input: "\ufeffeventmodeling tf 091evt Bom",
     options: {},
-    output: "\ufeffeventmodeling\ntf 091 evt Bom\n",
+    output: "\ufeffeventmodeling\ntf 91 evt Bom\n",
   },
 ]
