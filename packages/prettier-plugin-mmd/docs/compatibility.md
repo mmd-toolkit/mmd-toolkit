@@ -1099,8 +1099,12 @@ the result of a row names an `id`, the page held a `script` element of type
 | [agentflow](./compatibility.md#labels-that-are-drawn-the-same)                              | `agentflow-beta LR\nA[Ab 1 - c. d, e: f! g?]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `agentflow-beta LR\n  A["Ab 1 - c. d, e: f! g?"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
 | [agentflow](./compatibility.md#labels-that-are-drawn-the-same)                              | `agentflow-beta LR\nA-- "Ab 1 - c. d, e: f! g?" -->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `agentflow-beta LR\n  A -- Ab 1 - c. d, e: f! g? --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
 | [agentflow](./compatibility.md#labels-that-are-drawn-the-same)                              | `agentflow-beta LR\nflow F[Ab 1 - c. d, e: f! g?]\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta LR\n  flow F["Ab 1 - c. d, e: f! g?"]\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
-| [agentflow](./compatibility.md#the-direction-of-a-header)                                   | `agentflow-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
-| [agentflow](./compatibility.md#the-direction-of-a-header)                                   | `agentflow-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `agentflow-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
+| [agentflow](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)          | `agentflow-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
+| [agentflow](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)          | `agentflow-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `agentflow-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
+| [agentflow](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)          | `agentflow-beta LR\nflow S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `agentflow-beta LR\nflow S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
+| [flowchart](./flowchart.md#direction)                                                       | `flowchart LR\ndirection TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `flowchart LR\ndirection TB\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 reject the `TD`; the others draw them the same                                                                                                                |
+| [flowchart](./flowchart.md#direction)                                                       | `flowchart LR\nsubgraph S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `flowchart LR\nsubgraph S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 reject the `TD`; the others draw them the same                                                                                                                |
+| [swimlane](./flowchart.md#direction)                                                        | `swimlane-beta LR\nsubgraph S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `swimlane-beta LR\nsubgraph S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [agentflow](./compatibility.md#the-label-of-a-link)                                         | `agentflow-beta LR\nA-->\|text\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `agentflow-beta LR\n  A -- text --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
 | [agentflow](./compatibility.md#the-label-of-a-link)                                         | `agentflow-beta LR\nA--x\|text\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `agentflow-beta LR\n  A -- text --x B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0 and 12.3.0                           | drawn the same                                                                                                                                                                  |
 | [agentflow](./compatibility.md#a-description-block-on-one-line)                             | `agentflow-beta LR\naccDescr {a b}\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta LR\n  accDescr: a b\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 12.0.0 and 12.3.0                           | drawn the same, with the same description of the diagram                                                                                                                        |
@@ -3918,7 +3922,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [swimlane](./compatibility.md#labels-that-are-drawn-the-same)                               | `swimlane-beta LR\nA["Ab 1 - c. d, e: f! g?"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `swimlane-beta LR\n  A[Ab 1 - c. d, e: f! g?]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./compatibility.md#labels-that-are-drawn-the-same)                               | `swimlane-beta LR\nA-->\|"Ab 1 - c. d, e: f! g?"\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `swimlane-beta LR\n  A -->\|Ab 1 - c. d, e: f! g?\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./compatibility.md#labels-that-are-drawn-the-same)                               | `swimlane-beta LR\nsubgraph S["Ab 1 - c. d, e: f! g?"]\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  subgraph S[Ab 1 - c. d, e: f! g?]\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
-| [swimlane](./compatibility.md#the-direction-of-a-header)                                    | `swimlane-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `swimlane-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
+| [swimlane](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)           | `swimlane-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `swimlane-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./compatibility.md#the-label-of-a-link)                                          | `swimlane-beta LR\nA-- text -->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A -->\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./compatibility.md#the-label-of-a-link)                                          | `swimlane-beta LR\nA-. text .->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A -.->\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./compatibility.md#the-label-of-a-link)                                          | `swimlane-beta LR\nA== text ==>B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A ==>\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
@@ -3947,7 +3951,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [swimlane](./compatibility.md#styles-that-are-drawn-the-same)                               | `swimlane-beta LR\nA-->B\nclassDef k content:'a ,  b'   x   y\nclass A k\nlinkStyle 0 content:'a ,  b'   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  A --> B\n  classDef k content: 'a ,  b' x y\n  class A k\n  linkStyle 0 content: 'a ,  b' x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [swimlane](./compatibility.md#styles-that-are-drawn-the-same)                               | `swimlane-beta LR\nA-->B\nclassDef k content:'a ,  b'\tx\t\ty\nclass A k\nlinkStyle 0 content:'a ,  b'\tx\t\ty\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  A --> B\n  classDef k content: 'a ,  b' x y\n  class A k\n  linkStyle 0 content: 'a ,  b' x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [swimlane](./compatibility.md#styles-that-are-drawn-the-same)                               | `swimlane-beta LR\nA-->B\nstyle A content:'a ,  b'\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `swimlane-beta LR\n  A --> B\n  style A content: 'a, b'\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
-| [swimlane](./compatibility.md#the-direction-of-a-header)                                    | `swimlane-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `swimlane-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
+| [swimlane](./compatibility.md#the-direction-of-a-header-or-a-direction-statement)           | `swimlane-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `swimlane-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | drawn the same                                                                                                                                                                  |
 | [swimlane](./flowchart.md#whitespace-between-tokens)                                        | `swimlane-beta TB\nA\nclick A call fn  ()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `swimlane-beta TB\nA\nclick A call fn()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | every one calls another function                                                                                                                                                |
 | [swimlane](./flowchart.md#whitespace-between-tokens)                                        | `swimlane-beta TB\nA\nclick A call alpha  beta()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta TB\nA\nclick A call alpha beta()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | every one calls another function                                                                                                                                                |
 | [swimlane](./flowchart.md#whitespace-between-tokens)                                        | `swimlane-beta TB\nA\nclick A call f(" a , b ", c)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `swimlane-beta TB\nA\nclick A call f("a, b", c)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.16.1, 11.17.2, 12.0.0, and 12.3.0        | every one gives the function other arguments                                                                                                                                    |
@@ -5638,19 +5642,32 @@ er/accessibility-statements/accdescr-block-subgraph-line-end-blanks-kept]
 
 The spaces and tabs in the places below meet another rule. The table gives each
 place, what is written there, and what is printed: the spaces and tabs at the
-end of the line are dropped, and those before a directive, a `;` that the line
-rule ignores, or a U+2028 or a U+2029 are not at the end of a line and stay as
-written.
+end of the line are dropped. A run of them before a closed directive that only
+other directives or the `}` of the block follow on its line becomes one space,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line: mermaid.js removes the directive,
+so the run is whitespace at the end of a line of the description, and the figure
+and the accessible text are the same with one space. A directive that touches
+the text stays touching it. Those before a `;` that the line rule ignores, or
+before a U+2028 or a U+2029, are not at the end of a line and stay as written. A
+line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
+do. The lines of a description that keeps its columns, in a `subgraph`, a
+`flow`, or the `global` body, stay as written before a directive too.
 
 | Place                                                             | Written                                                     | Printed                |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | as written             |
+| Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
 | After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
 | After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
 | Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | as written             |
 | At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
 | Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
 
+[fixture: er/accessibility-statements/block-opening-text-run-before-directive]
+[test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]
+[fixture: er/accessibility-statements/block-run-before-directive-cases]
+[fixture:
+flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
 [fixture:
 architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
@@ -7355,6 +7372,15 @@ eventmodeling and was the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
+
+Where the statement holds no directive, that description loses the spaces and
+tabs at its end, and each other run of them in it becomes one space, a
+difference of the Db that no reader gets for the same reason (see
+[Title](./eventmodeling.md#title)).
+
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture:
+eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
@@ -9381,26 +9407,25 @@ Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
 of a block diagram, which no text draws, are values that follow one another, and
 rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
 `margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type, except the `title`, the `accDescr:`, and the `accDescr { }` block
-of an eventmodeling diagram (see [Title](./eventmodeling.md#title)), and the
-texts that these diagram types draw without the runs: the labels of the groups
-and services and the icon texts of an architecture diagram, the labels of a
-quadrant chart and a radar chart, the shape labels, other than those of block
-arrows, of a block diagram whose settings do not set `flowchart.htmlLabels` to
-false, as defined below, the titles of the flows of an agentflow diagram with
-the exceptions below, the types of the attributes of an ER diagram, the texts of
-a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
-`as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
-defined below), the labels, technologies, types, and descriptions among the
-arguments of a C4 diagram, the items and the labels of the transitions of a
-Cynefin diagram, the tags of a gitGraph, the literals of an ishikawa diagram,
-the labels of the fields of a packet diagram that are written with a single
-position or with a range whose two ends are the same and that has only
-whitespace and the `-` between them (`0-0`, which is printed as the position
-alone), the labels of the `set` and `union` statements of a Venn diagram, the
-links of a Wardley map, the names of a treemap, and the strings and special
-sequences of a railroad diagram. A string of spaces and tabs only is printed as
-one space: `["   "]` is printed `[" "]`.
+diagram type, except the `accDescr { }` block of an eventmodeling diagram (see
+[Title](./eventmodeling.md#title)), and the texts that these diagram types draw
+without the runs: the labels of the groups and services and the icon texts of an
+architecture diagram, the labels of a quadrant chart and a radar chart, the
+shape labels, other than those of block arrows, of a block diagram whose
+settings do not set `flowchart.htmlLabels` to false, as defined below, the
+titles of the flows of an agentflow diagram with the exceptions below, the types
+of the attributes of an ER diagram, the texts of a sequence diagram (the
+messages, notes, blocks, boxes, and descriptions after `as`; a run of tabs alone
+in one that mermaid.js wraps stays as written, as defined below), the labels,
+technologies, types, and descriptions among the arguments of a C4 diagram, the
+items and the labels of the transitions of a Cynefin diagram, the tags of a
+gitGraph, the literals of an ishikawa diagram, the labels of the fields of a
+packet diagram that are written with a single position or with a range whose two
+ends are the same and that has only whitespace and the `-` between them (`0-0`,
+which is printed as the position alone), the labels of the `set` and `union`
+statements of a Venn diagram, the links of a Wardley map, the names of a
+treemap, and the strings and special sequences of a railroad diagram. A string
+of spaces and tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -14404,7 +14429,7 @@ of a quadrant chart, and in the counts of a railroad ABNF repeat.
 [fixture: journey/task-data/score-forms-kept] [fixture:
 railroad/repeats/abnf-spellings] [fixture: quadrant/styles/style-colon-padding]
 
-### The direction of a header
+### The direction of a header or a `direction` statement
 
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 names the versions for each form of this section that it lists.
@@ -14415,18 +14440,22 @@ swimlane count is a single example. A direction that stands after a directive
 which follows the header is printed `TB` too (`agentflow-beta%%{x}%% TD` becomes
 `agentflow-beta %%{x}%% TB`) (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A `direction` statement stays as written in all of them. Where a subgraph or a
-container that no link joins to the outside holds, at any depth, one that has no
-`direction` statement of its own, has a member, and that no link joins to the
-outside, the `TD` of the outer one is not printed `TB`, since some of the
-versions and layouts that count lay the inner one out differently (see
-[Direction](./flowchart.md#direction)).
+The `TD` of a `direction` statement of a flowchart, a swimlane diagram, and an
+agentflow diagram is printed `TB` too, as the examples of the documentation
+write `TB` in such a statement 3 times and `TD` never (see
+[Direction](./flowchart.md#direction)). Where a subgraph or a container that no
+link joins to the outside holds, at any depth, one that has no `direction`
+statement of its own, has a member, and that no link joins to the outside, the
+`TD` of the outer one stays, since some of the versions and layouts that count
+lay the inner one out differently. mermaid.js keeps the written word of a
+`direction` statement in the Db, so a `TD` printed `TB` changes the Db and not
+the drawing: the kind of exception for the direction of a statement.
 
 [fixture: agentflow/header/header-direction-spelling] [fixture:
 agentflow/header/header-direction-spelling-after-directive] [fixture:
 flowchart/direction/swimlane-header-td-one-form-after-directive] [fixture:
 flowchart/direction/swimlane-header-td-one-form] [fixture:
-flowchart/direction/statement-td-kept-with-other-header] [fixture:
+flowchart/direction/statement-td-with-other-header] [fixture:
 flowchart/direction/statement-values-kept] [fixture:
 flowchart/direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
 agentflow/direction/direction-td-holding-flow]
@@ -14529,6 +14558,10 @@ same position is the position alone; the examples write the position alone 7
 times and the range with equal ends never, so `4-4` is printed `4`, unless
 something other than whitespace and the `-` lies between the ends (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+Eventmodeling has two spellings of a frame keyword and of four entity types, and
+prints the short one (see
+[Authored spellings](./eventmodeling.md#authored-spellings)).
 
 [fixture: gitgraph/checkout-aliases/alias-one-form] [fixture:
 c4/argument-forms/relationship-direction-long-forms] [fixture:
@@ -16044,16 +16077,17 @@ er/entities/names-next-to-a-direction-line] [fixture: er/entities/alias-tight]
 er/statements-one-per-line/role-then-entity] [fixture:
 er/subgraphs/quoted-and-number-ids] [fixture: er/subgraphs/title-in-quotes-kept]
 
-In a requirement diagram a name, a class, and the names of a `style`,
-`classDef`, or `class` statement are printed without quotes where they are one
-word of ASCII letters, digits, and `_` that is none of the words that the lexer
-reads as a unit of its own (the keywords, the kinds of a requirement and of a
-relationship, the risks, the verification methods, the directions, in any case),
-and the id, the text, the type, and the docRef where they are words with spaces
-between them whose first word is none of those words: `text: "the test text"` is
-printed `text: the test text`, and `text: "risk high"` stays in quotes, since
-removing the quotes from `risk high` is rejected in every version that counts
-(see
+In a requirement diagram the name of a requirement or an element is printed
+without quotes where mermaid.js reads it the same without them (see
+[Names](./requirement.md#names)), a class and the names of a `style`,
+`classDef`, or `class` statement where they are one word of ASCII letters,
+digits, and `_` that is none of the words that the lexer reads as a unit of its
+own (the keywords, the kinds of a requirement and of a relationship, the risks,
+the verification methods, the directions, in any case), and the id, the text,
+the type, and the docRef where they are words with spaces between them whose
+first word is none of those words: `text: "the test text"` is printed
+`text: the test text`, and `text: "risk high"` stays in quotes, since removing
+the quotes from `risk high` is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 A name that ends with `direction` or starts with `TB`, `BT`, `RL`, or `LR`, in
 any case, stays in quotes too, since removing the quotes from the relationship
@@ -16833,10 +16867,13 @@ row and the `linkStyle` rows above name the places where the space does more.
 Inside a value written over several lines, such as the text of a description
 block or of a note, a string, the arguments of a call, a label, the direction of
 a block arrow, or the icon of a mindmap node, the space before a directive at
-the end of a line is text of the value, as a space at the end of the line is,
-and such a value stays as written (see
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). In the YAML of a
-frontmatter, `%%{wrap}%%` is text of the YAML value, and no directive.
+the end of a line is text of the value, as a space at the end of the line is. No
+space is added where the directive touches the text, and such a value stays as
+written (see [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), except
+for the spaces and tabs that
+[Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
+leaves out of a description block. In the YAML of a frontmatter, `%%{wrap}%%` is
+text of the YAML value, and no directive.
 
 Two places leave the printed form, so that the space is no part of any place
 above. The formatter leaves out the `:` that follows the closing `---` of a
@@ -17091,21 +17128,21 @@ and `%%{y}%%` is printed `a b style:#x; %%{y}%%`, and with the no-break space at
 the end of its line it is printed `a b style:#x;`, as it is with a space there.
 Where the text keeps such a character at its end (see
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)),
-as the `title` of a timeline, a Gantt chart, and an ishikawa diagram does, the
-`;` and the character are part of the text, and the line is printed as one with
-text after the `;` is, a run of spaces and tabs as one space:
-`title a   b style:#x  ;` followed by a no-break space is printed
-`title a b style:#x ;` followed by it in a timeline. The `title` of a user
-journey keeps the character too, and a `#` starts a comment there, so the spaces
-before the `;` stay: the same line is printed `title a b style:#x  ;` followed
-by it. In the title of a user journey, where spaces and tabs, directives, or a
-comment follow the `;`, the line is printed as the other titles are:
-`title a   b style:#x  ;` is printed `title a b style:#x;`,
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
-`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
-`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`,
-`title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
-`title a b style:#x; %%{init: {"a": "b;c"}}%%`,
+as the `title` of a timeline and a Gantt chart does, and that of an ishikawa
+diagram where a directive follows the character, the `;` and the character are
+part of the text, and the line is printed as one with text after the `;` is, a
+run of spaces and tabs as one space: `title a   b style:#x  ;` followed by a
+no-break space is printed `title a b style:#x ;` followed by it in a timeline.
+The `title` of a user journey keeps the character too, and a `#` starts a
+comment there, so the spaces before the `;` stay: the same line is printed
+`title a b style:#x  ;` followed by it. In the title of a user journey, where
+spaces and tabs, directives, or a comment follow the `;`, the line is printed as
+the other titles are: `title a   b style:#x  ;` is printed
+`title a b style:#x;`, `title a   b style:#x  ;  %%{x}%%` is printed
+`title a b style:#x; %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
+`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
+`title a b style:#x;%% c`, `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%`
+is printed `title a b style:#x; %%{init: {"a": "b;c"}}%%`,
 `title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
 `title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
 they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
@@ -17152,26 +17189,30 @@ ignored semicolon in a title that keeps whitespace at its end] [test: a no-break
 space after an ignored semicolon at the end of a title that keeps whitespace at
 its end] [test: U+3000 and a directive after an ignored semicolon in a title
 that keeps whitespace at its end] [test: U+3000 after an ignored semicolon at
-the end of a title that keeps whitespace at its end] [test: U+200B and U+2028
-after an ignored semicolon, then a directive and a space at the end of an
-accessibility line] [test: a directive before an ignored semicolon, U+200B and
-U+2028, then a directive and a space at the end of an accessibility line] [test:
-U+200B and U+2028 after an ignored semicolon at the end of an accessibility
-line] [test: a directive inside the text and an ignored semicolon at the end of
-a line] [test: a directive inside the text, an ignored semicolon, and a
-directive at the end of a line] [test: a directive before an ignored semicolon
-at the end of a line] [test: a directive before an ignored semicolon and a
-directive after it at the end of a line] [test: U+2028 after an ignored
-semicolon at the end of a line, in a text line] [test: U+2029 after an ignored
-semicolon at the end of a line, in a text line] [test: U+2028 after an ignored
-semicolon at the end of an accessibility line] [test: U+2029 after an ignored
-semicolon at the end of an accessibility line] [test: spaces beside U+2028 after
-an ignored semicolon at the end of an accessibility line] [test: a directive and
-U+2028 after an ignored semicolon at the end of an accessibility line] [test:
-U+2028 and a directive after an ignored semicolon at the end of an accessibility
-line] [test: a directive before an ignored semicolon and U+2028 at the end of an
-accessibility line] [test: a directive inside the text, an ignored semicolon,
-and U+2028 at the end of an accessibility line] [fixture:
+the end of a title that keeps whitespace at its end] [test: ishikawa:
+ignored-semicolon-no-break-space-at-the-end-dropped] [test: ishikawa:
+ignored-semicolon-no-break-space-then-directive-kept] [test: ishikawa:
+ignored-semicolon-u3000-at-the-end-dropped] [test: ishikawa:
+ignored-semicolon-u3000-then-directive-kept] [test: U+200B and U+2028 after an
+ignored semicolon, then a directive and a space at the end of an accessibility
+line] [test: a directive before an ignored semicolon, U+200B and U+2028, then a
+directive and a space at the end of an accessibility line] [test: U+200B and
+U+2028 after an ignored semicolon at the end of an accessibility line] [test: a
+directive inside the text and an ignored semicolon at the end of a line] [test:
+a directive inside the text, an ignored semicolon, and a directive at the end of
+a line] [test: a directive before an ignored semicolon at the end of a line]
+[test: a directive before an ignored semicolon and a directive after it at the
+end of a line] [test: U+2028 after an ignored semicolon at the end of a line, in
+a text line] [test: U+2029 after an ignored semicolon at the end of a line, in a
+text line] [test: U+2028 after an ignored semicolon at the end of an
+accessibility line] [test: U+2029 after an ignored semicolon at the end of an
+accessibility line] [test: spaces beside U+2028 after an ignored semicolon at
+the end of an accessibility line] [test: a directive and U+2028 after an ignored
+semicolon at the end of an accessibility line] [test: U+2028 and a directive
+after an ignored semicolon at the end of an accessibility line] [test: a
+directive before an ignored semicolon and U+2028 at the end of an accessibility
+line] [test: a directive inside the text, an ignored semicolon, and U+2028 at
+the end of an accessibility line] [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-before-spaces-kept]
 [fixture:
 gantt/titles-and-sections/title-white-space-semicolon-after-spaces-kept]
@@ -17777,9 +17818,9 @@ written only where an item below says so. That is the case on a line that holds
   [Line rule and kept lines](./ishikawa.md#line-rule-and-kept-lines) and
   [Direction and accessibility](./usecase.md#direction-and-accessibility)):
   `title a   b style:#x  ;  ;` in an ishikawa diagram is printed
-  `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 after the
-  last `;` is none of these: an ishikawa line stays as written, and a use case
-  line is printed as
+  `title a b style:#x ;;`. A no-break space, a U+2028, or a U+2029 that ends the
+  line after the last `;` is left out of an ishikawa line, as at the end of any
+  text of that type, and a use case line is printed as
   [Direction and accessibility](./usecase.md#direction-and-accessibility) says.
   A directive that is not closed is one of those directives where its argument
   stops before a U+2028 or U+2029, which it takes as whitespace, and a `;`
@@ -17802,9 +17843,9 @@ written only where an item below says so. That is the case on a line that holds
   ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture:
   ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
-  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept] [test:
-  ishikawa: two-semicolons-u2028-after-the-last-kept] [test: ishikawa:
-  two-semicolons-u2029-after-the-last-kept] [fixture:
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-dropped] [test:
+  ishikawa: two-semicolons-u2028-after-the-last-dropped] [test: ishikawa:
+  two-semicolons-u2029-after-the-last-dropped] [fixture:
   usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
   [fixture:
   usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]
@@ -17987,21 +18028,27 @@ the argument is free text that takes the `}` and the text after it up to the
 next U+2028 or U+2029, or else the rest of the text, and the block is not
 closed: flowchart, swimlane, agentflow, sequence, state, and xychart read it as
 a block with an empty description, treeView reads `accDescr {` as the name of a
-node, and the other diagram types reject it. The formatter keeps every line of
-the block after the opening line as written where the `}` goes on the line of
-the directive. There too, the whitespace that the directive takes after a word
-argument at the end of a line is left out. Where the directive takes the `}`, it
-prints the line of the directive at the level of the statement, and agentflow
-keeps the block as written.
+node, and the other diagram types reject it. Where the `}` goes on the line of
+the directive, the lines of the block are printed as the lines of any block, the
+line of the directive among them, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one level deeper
+than the statement, as Prettier prints the lines inside a block; what goes on
+that line stays as written. Where another statement follows the `}` on that
+line, every line of the block after the opening line is kept as written. There
+too, the whitespace that the directive takes after a word argument at the end of
+a line is left out. Where the directive takes the `}`, the block is not closed
+and runs to the end of the text, so the line of the directive is one of its
+lines, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one
+level deeper than the statement.
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture:
 flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer] [fixture:
 xychart/directives/compat-unclosed-directive-takes-the-closer]
@@ -18019,13 +18066,16 @@ classes `AclassD` and `B`, and with a space in place of the U+2028, only `A`.
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 Where a line ends with the whitespace that a directive takes after a word
-argument, that whitespace is left out: spaces and tabs as
+argument, or after its name where no argument follows it, with or without the
+`:` after the name, that whitespace is left out: spaces and tabs as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line, and a U+2028, a U+2029, or another whitespace character for the reason of
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 mermaid.js removes all the whitespace after the argument with the directive, so
 it draws the same: `%%{x y`, U+2028, a line break, and `A` are printed `%%{x y`,
-a line break, and `A`. The line break and the indentation of the next line stay.
+a line break, and `A`, and `%%{unfinished` and U+2028 at the end of the text are
+printed `%%{unfinished` and a line break. The line break and the indentation of
+the next line stay.
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
 [fixture:
@@ -18036,6 +18086,14 @@ ideographic space at the end of a line after a word argument]
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
 closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument] [fixture:
+kanban/final-newline/open-directive-spaced-colon-and-no-argument] [test: a colon
+and no argument followed by U+2028 in a flowchart] [test: a spaced colon and no
+argument followed by U+2029 in a flowchart] [test: a colon and no argument
+followed by a no-break space on a kanban column] [test: a colon and no argument
+followed by U+3000 on a kanban card] [test: a spaced colon and no argument
+followed by a form feed on a kanban card]
 
 ## A `;` that the line rule ignores before the value of its statement
 
@@ -18537,6 +18595,27 @@ do in a block that holds nothing else.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
+
+Where only directives stand before the `}` on its line, they make a line of the
+block at that level, and the `}` goes to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints a comment before a closing `}` on a line of its own.
+
+[fixture: er/accessibility-statements/block-directive-line-with-closer]
+[fixture: requirement/empty-description-blocks/block-directive-line-with-closer]
+[fixture: state/descriptions-and-labels/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-directive-line-with-closer]
+[fixture: treemap/description-blocks/block-directive-line-with-closer] [fixture:
+treeview/description-blocks/block-directive-line-with-closer] [fixture:
+flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture:
+sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer] [fixture:
+wardley/accessibility/directive-before-block-closer]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -18571,13 +18650,15 @@ timeline/header-and-direction/description-block-over-lines-on-the-header-line-fo
 timeline/header-and-direction/description-block-comment-only-on-the-header-line]
 
 In a class diagram, a block that holds only comments and directives can stand on
-the header line (`classDiagram accDescr {`): its lines are printed at 4 columns
-and its `}` at 2, as if the statement stood on a line of its own. This is one
-level deeper than the 2 and 0 that rule 1 gives for a block that opens on the
-header line (see [Multi-line values](./class.md#multi-line-values)).
+the header line (`classDiagram accDescr {`): its lines are printed one level
+inside that line and a separate `}` at the level of the header, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a block
+that opens on that line (see [Multi-line values](./class.md#multi-line-values)).
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
+[fixture:
+class/multi-line-values/block-directive-line-with-closer-on-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -18735,8 +18816,9 @@ line.
 [fixture: state/notes/backslash-margins-kept] [fixture:
 state/notes/protected-tab-margins-kept] [fixture: state/notes/single-markup-row]
 
-Trivia, semicolons and protected joining regions keep the whole body written.
-This does not reformat general Markdown.
+Trivia, protected joining regions, and a `;` on the line of the header keep the
+whole body written; a body that holds a `;` aligns as any other (see
+[Notes](./state.md#notes)). This does not reformat general Markdown.
 
 [fixture: state/notes/html-note-kept] [fixture: state/notes/html-pre-first-line]
 [fixture: state/notes/html-break-first-line] [fixture:

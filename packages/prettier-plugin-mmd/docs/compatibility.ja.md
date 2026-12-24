@@ -1126,8 +1126,12 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [agentflow](./compatibility.ja.md#同じに描かれるラベル)                        | `agentflow-beta LR\nA[Ab 1 - c. d, e: f! g?]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `agentflow-beta LR\n  A["Ab 1 - c. d, e: f! g?"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#同じに描かれるラベル)                        | `agentflow-beta LR\nA-- "Ab 1 - c. d, e: f! g?" -->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `agentflow-beta LR\n  A -- Ab 1 - c. d, e: f! g? --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#同じに描かれるラベル)                        | `agentflow-beta LR\nflow F[Ab 1 - c. d, e: f! g?]\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta LR\n  flow F["Ab 1 - c. d, e: f! g?"]\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
-| [agentflow](./compatibility.ja.md#ヘッダーの向き)                              | `agentflow-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
-| [agentflow](./compatibility.ja.md#ヘッダーの向き)                              | `agentflow-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `agentflow-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
+| [agentflow](./compatibility.ja.md#ヘッダーと-direction-の文の向き)             | `agentflow-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
+| [agentflow](./compatibility.ja.md#ヘッダーと-direction-の文の向き)             | `agentflow-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `agentflow-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
+| [agentflow](./compatibility.ja.md#ヘッダーと-direction-の文の向き)             | `agentflow-beta LR\nflow S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `agentflow-beta LR\nflow S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
+| [flowchart](./flowchart.ja.md#方向)                                            | `flowchart LR\ndirection TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `flowchart LR\ndirection TB\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 と 11.7.0 は `TD` を拒否し、ほかは同じに描く                                                                                    |
+| [flowchart](./flowchart.ja.md#方向)                                            | `flowchart LR\nsubgraph S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `flowchart LR\nsubgraph S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 と 11.7.0 は `TD` を拒否し、ほかは同じに描く                                                                                    |
+| [swimlane](./flowchart.ja.md#方向)                                             | `swimlane-beta LR\nsubgraph S\ndirection TD\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `swimlane-beta LR\nsubgraph S\ndirection TB\nA-->B\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#リンクのラベル)                              | `agentflow-beta LR\nA-->\|text\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `agentflow-beta LR\n  A -- text --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#リンクのラベル)                              | `agentflow-beta LR\nA--x\|text\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `agentflow-beta LR\n  A -- text --x B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 12.0.0、12.3.0                          | 同じに描く                                                                                                                             |
 | [agentflow](./compatibility.ja.md#1-行の説明ブロック)                          | `agentflow-beta LR\naccDescr {a b}\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `agentflow-beta LR\n  accDescr: a b\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 12.0.0、12.3.0                          | 同じに描き、図の説明も同じ                                                                                                             |
@@ -3945,7 +3949,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [swimlane](./compatibility.ja.md#同じに描かれるラベル)                         | `swimlane-beta LR\nA["Ab 1 - c. d, e: f! g?"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `swimlane-beta LR\n  A[Ab 1 - c. d, e: f! g?]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./compatibility.ja.md#同じに描かれるラベル)                         | `swimlane-beta LR\nA-->\|"Ab 1 - c. d, e: f! g?"\|B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `swimlane-beta LR\n  A -->\|Ab 1 - c. d, e: f! g?\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./compatibility.ja.md#同じに描かれるラベル)                         | `swimlane-beta LR\nsubgraph S["Ab 1 - c. d, e: f! g?"]\nA\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  subgraph S[Ab 1 - c. d, e: f! g?]\n    A\n  end\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
-| [swimlane](./compatibility.ja.md#ヘッダーの向き)                               | `swimlane-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `swimlane-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
+| [swimlane](./compatibility.ja.md#ヘッダーと-direction-の文の向き)              | `swimlane-beta TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `swimlane-beta TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./compatibility.ja.md#リンクのラベル)                               | `swimlane-beta LR\nA-- text -->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A -->\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./compatibility.ja.md#リンクのラベル)                               | `swimlane-beta LR\nA-. text .->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A -.->\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./compatibility.ja.md#リンクのラベル)                               | `swimlane-beta LR\nA== text ==>B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta LR\n  A ==>\|text\| B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
@@ -3974,7 +3978,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [swimlane](./compatibility.ja.md#同じに描かれるスタイル)                       | `swimlane-beta LR\nA-->B\nclassDef k content:'a ,  b'   x   y\nclass A k\nlinkStyle 0 content:'a ,  b'   x   y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  A --> B\n  classDef k content: 'a ,  b' x y\n  class A k\n  linkStyle 0 content: 'a ,  b' x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 11.16.1、11.17.2、12.0.0、12.3.0        | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [swimlane](./compatibility.ja.md#同じに描かれるスタイル)                       | `swimlane-beta LR\nA-->B\nclassDef k content:'a ,  b'\tx\t\ty\nclass A k\nlinkStyle 0 content:'a ,  b'\tx\t\ty\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `swimlane-beta LR\n  A --> B\n  classDef k content: 'a ,  b' x y\n  class A k\n  linkStyle 0 content: 'a ,  b' x y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 11.16.1、11.17.2、12.0.0、12.3.0        | 画素は同じ。SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む                                                                   |
 | [swimlane](./compatibility.ja.md#同じに描かれるスタイル)                       | `swimlane-beta LR\nA-->B\nstyle A content:'a ,  b'\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `swimlane-beta LR\n  A --> B\n  style A content: 'a, b'\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
-| [swimlane](./compatibility.ja.md#ヘッダーの向き)                               | `swimlane-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `swimlane-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
+| [swimlane](./compatibility.ja.md#ヘッダーと-direction-の文の向き)              | `swimlane-beta%%{x}%% TD\nA-->B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `swimlane-beta %%{x}%% TB\n  A --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.16.1、11.17.2、12.0.0、12.3.0        | 同じに描く                                                                                                                             |
 | [swimlane](./flowchart.ja.md#トークンの間の空白)                               | `swimlane-beta TB\nA\nclick A call fn  ()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `swimlane-beta TB\nA\nclick A call fn()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.16.1、11.17.2、12.0.0、12.3.0        | どの版も、別の関数を呼ぶ                                                                                                               |
 | [swimlane](./flowchart.ja.md#トークンの間の空白)                               | `swimlane-beta TB\nA\nclick A call alpha  beta()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `swimlane-beta TB\nA\nclick A call alpha beta()\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.16.1、11.17.2、12.0.0、12.3.0        | どの版も、別の関数を呼ぶ                                                                                                               |
 | [swimlane](./flowchart.ja.md#トークンの間の空白)                               | `swimlane-beta TB\nA\nclick A call f(" a , b ", c)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `swimlane-beta TB\nA\nclick A call f("a, b", c)\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 11.16.1、11.17.2、12.0.0、12.3.0        | どの版も、関数は違う引数を受け取る                                                                                                     |
@@ -5694,18 +5698,36 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 
 行末の空白とタブが他の規則と出会う次の場所を、表に示します。
 表は、場所ごとに、書かれた形と印字した形を示します。
-行末の空白とタブは落とし、指令、行の規則が無視する `;`、
-U+2028 や U+2029 の前の空白は、行末にないので書かれたまま残します。
+行末の空白とタブは落とします。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+mermaid.js はディレクティブを除くので、その連なりは説明の行の行末の空白で、
+空白 1 つでも図とアクセシビリティのテキストは同じです。
+テキストに接するディレクティブは接したままです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白は、
+行末にないので書かれたまま残します。
+U+2028 か U+2029 を含む行は、行末の空白と同じく、書かれたままです。
+`subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
+ディレクティブの前も書かれたままです。
 
-| 場所                                   | 書かれた形                                        | 印字した形    |
-| -------------------------------------- | ------------------------------------------------- | ------------- |
-| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | 書かれたまま  |
-| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし |
-| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし |
-| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | 書かれたまま  |
-| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | `accDescr {x` |
-| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま  |
+| 場所                                   | 書かれた形                                        | 印字した形         |
+| -------------------------------------- | ------------------------------------------------- | ------------------ |
+| テキストの後の、その行で閉じる指令の前 | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%` |
+| その行で閉じる指令の後の、行末         | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし      |
+| 行の規則が無視する `;` の後の、行末    | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし      |
+| 行の規則が無視する `;` の前            | `style:#x`、空白 2 つ、`;`                        | 書かれたまま       |
+| `{` と同じ行のテキストの終わり         | `accDescr {x` と空白 2 つ                         | `accDescr {x`      |
+| U+2028 や U+2029 の前                  | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま       |
 
+[fixture:
+er/accessibility-statements/block-opening-text-run-before-directive]
+[test: accessibility blocks: er
+run-before-directive-on-a-separator-line-kept]
+[fixture: er/accessibility-statements/block-run-before-directive-cases]
+[fixture: flowchart/multi-line-values/accdescr-block-subgraph-directive-run-kept]
 [fixture: architecture/description-blocks/block-trailing-before-closed-directive]
 [fixture: cynefin/description-blocks/block-trailing-before-closed-directive]
 [fixture: info/description-blocks/block-trailing-before-closed-directive]
@@ -7497,6 +7519,15 @@ eventmodeling の数える版すべてで描いて同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
+
+文の中にディレクティブがないときは、その説明は行末の空白とタブを失い、
+中のほかの連なりは空白 1 つになります。
+同じ理由で、
+読み手に届かない Db の違いです（詳しくは [Title](./eventmodeling.ja.md#title)
+を参照）。
+
+[fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
@@ -9487,9 +9518,9 @@ HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 対象は、すべての図種の `title` と `accDescr` です。
-ただし、eventmodeling 図の `title`、`accDescr:`、
-`accDescr { }` ブロックは除きます（[Title](./eventmodeling.ja.md#title)
-を参照）。
+ただし、
+eventmodeling 図の `accDescr { }`
+ブロックは除きます（[Title](./eventmodeling.ja.md#title) を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、下で定義するとおり、
@@ -14490,7 +14521,7 @@ quadrant 図の `radius`、railroad の ABNF の繰り返しの回数にある�
 [fixture: railroad/repeats/abnf-spellings]
 [fixture: quadrant/styles/style-colon-padding]
 
-### ヘッダーの向き
+### ヘッダーと `direction` の文の向き
 
 この節の形のうち
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -14502,18 +14533,23 @@ swimlane の数は、1 つの例で数えたものです。
 ヘッダーに続くディレクティブの後にある方向も、`TB` と印字します。
 `agentflow-beta%%{x}%% TD` は `agentflow-beta %%{x}%% TB` になります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-どの図でも `direction` の文は書かれたまま残します。
+flowchart、swimlane、agentflow の図の `direction` の文の `TD` も、
+`TB` と印字します。
+mermaid.js の文書の例は、この文に `TB` を 3 回書き、
+`TD` は書かないからです（[方向](./flowchart.ja.md#方向)）。
 外とつながらない subgraph かコンテナーの中に、何段目であっても、
 自分の `direction` の文がなく、メンバーがあり、外とつながらないものがあるとき、
-外側の `TD` は `TB` と印字しません。
-対象にする版と配置の一部が、
-内側を違って並べるためです（[方向](./flowchart.ja.md#方向)）。
+外側の `TD` は残します。
+対象にする版と配置の一部が、内側を違って並べるためです。
+mermaid.js は `direction` の文に書かれた語を Db に保つので、
+`TD` を `TB` と印字すると、Db は変わり、図は変わりません。
+これは文の方向についての例外の種類です。
 
 [fixture: agentflow/header/header-direction-spelling]
 [fixture: agentflow/header/header-direction-spelling-after-directive]
 [fixture: flowchart/direction/swimlane-header-td-one-form-after-directive]
 [fixture: flowchart/direction/swimlane-header-td-one-form]
-[fixture: flowchart/direction/statement-td-kept-with-other-header]
+[fixture: flowchart/direction/statement-td-with-other-header]
 [fixture: flowchart/direction/statement-values-kept] [fixture:
 flowchart/direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
 agentflow/direction/direction-td-holding-flow]
@@ -14627,6 +14663,10 @@ packet 図の範囲の始まりと終わりが同じ位置のときは、その�
 両端の間に空白と `-` 以外がない限り、
 `4-4` は `4` と印字します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+eventmodeling は、フレームキーワードと 4 つの実体の種類に 2 つの綴りがあり、
+短い方を印字します（詳しくは
+[Authored spellings](./eventmodeling.ja.md#authored-spellings)を参照）。
 
 [fixture: gitgraph/checkout-aliases/alias-one-form]
 [fixture: c4/argument-forms/relationship-direction-long-forms]
@@ -16021,11 +16061,13 @@ ER 図では、ASCII の英字、数字、`_` からなる語で、英字か `_`
 [fixture: er/subgraphs/quoted-and-number-ids]
 [fixture: er/subgraphs/title-in-quotes-kept]
 
-requirement 図では、名前、クラス、`style`、`classDef`、`class` の文の名前は、
-ASCII の英字、数字、`_` からなる 1 語で、
-字句解析器が独立した単位として読む語（キーワード、requirement と関係の種類、
-risk、検証方法、向きで、大文字小文字は問いません）のいずれでもない場合に、
-引用符なしで印字します。
+requirement 図では、requirement と element の名前は、
+mermaid.js が引用符なしでも同じに読む場合に引用符なしで印字します。
+詳しくは [名前](./requirement.ja.md#名前)を参照してください。
+クラスと、`style`、`classDef`、`class` の文の名前は、ASCII の英字、数字、
+`_` からなる 1 語で、字句解析器が独立した単位として読む語（キーワード、
+requirement と関係の種類、risk、検証方法、向きで、
+大文字小文字は問いません）のいずれでもない場合に、引用符なしで印字します。
 id、テキスト、type、docRef は、同じ文字からなる語を空白で区切った形で、
 最初の語がそれらの語のいずれでもない場合に、引用符なしで印字します。
 `text: "the test text"` は `text: the test text` と印字し、
@@ -16924,8 +16966,11 @@ ER の行と `linkStyle` の行が、その所です。
 呼び出しの引数、ラベル、ブロックの矢印の向き、
 mindmap のノードのアイコン）の中では、行末のディレクティブの前の空白は、
 行末の空白と同じく、値のテキストです。
-そのような値は、
+ディレクティブがテキストに接する所には空白を足さず、そのような値は、
 書かれたまま残します（[規則 1](./printed-form.ja.md#1-記号の横の空白)を参照）。
+ただし、説明ブロックから落とす空白とタブは除きます。
+詳しくは [説明ブロックの行末の空白](#説明ブロックの行末の空白)
+を参照してください。
 frontmatter の YAML の中では、`%%{wrap}%%` は YAML の値のテキストで、
 ディレクティブではありません。
 
@@ -17210,8 +17255,9 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 を参照）、`;` とその文字はテキストの一部なので、
 `;` の後ろにテキストがある行と同じに印字し、
 空白とタブの連なりは空白 1 つにします。
-timeline 図と Gantt 図の `title` と、ishikawa 図の `title` がそれに当たり、
-timeline 図の `title a   b style:#x  ;` と no-break space は、
+timeline 図と Gantt 図の `title` と、
+その文字の後ろにディレクティブがあるときの ishikawa 図の `title`
+がそれに当たり、timeline 図の `title a   b style:#x  ;` と no-break space は、
 `title a b style:#x ;` と no-break space と印字します。
 user journey 図の `title` もその文字を残します。
 この図では `#` がコメントを始めるので、`;` の前の空白は残り、
@@ -17279,6 +17325,10 @@ U+200B の後ろに空白 1 つで置きます。
 [test: a no-break space after an ignored semicolon at the end of a title that keeps whitespace at its end]
 [test: U+3000 and a directive after an ignored semicolon in a title that keeps whitespace at its end]
 [test: U+3000 after an ignored semicolon at the end of a title that keeps whitespace at its end]
+[test: ishikawa: ignored-semicolon-no-break-space-at-the-end-dropped]
+[test: ishikawa: ignored-semicolon-no-break-space-then-directive-kept]
+[test: ishikawa: ignored-semicolon-u3000-at-the-end-dropped]
+[test: ishikawa: ignored-semicolon-u3000-then-directive-kept]
 [test: U+200B and U+2028 after an ignored semicolon, then a directive and a space at the end of an accessibility line]
 [test: a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line]
 [test: U+200B and U+2028 after an ignored semicolon at the end of an accessibility line]
@@ -17756,8 +17806,8 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   最後の `;` の前のテキストは、そこで終わるテキストと同じように印字します。
   ishikawa 図の `title a   b style:#x  ;  ;` は、
   `title a b style:#x ;;` と印字します。
-  最後の `;` の後ろにノーブレークスペース、U+2028、U+2029 があるときは、
-  そのどれでもないので、ishikawa の行は書かれたまま残ります。
+  最後の `;` の後ろのノーブレークスペース、U+2028、U+2029 で行が終わるとき、
+  ishikawa 図の行は、ほかのテキストの末尾と同じに、その文字を除きます。
   use case 図の行は、
   [方向とアクセシビリティ](./usecase.ja.md#direction-and-accessibility)
   の述べるとおりに印字します。
@@ -17783,9 +17833,9 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
-  [test: ishikawa: two-semicolons-no-break-space-after-the-last-kept]
-  [test: ishikawa: two-semicolons-u2028-after-the-last-kept]
-  [test: ishikawa: two-semicolons-u2029-after-the-last-kept]
+  [test: ishikawa: two-semicolons-no-break-space-after-the-last-dropped]
+  [test: ishikawa: two-semicolons-u2028-after-the-last-dropped]
+  [test: ishikawa: two-semicolons-u2029-after-the-last-dropped]
   [fixture: usecase/direction-and-accessibility/accdescr-two-semicolons-runs-collapsed]
   [fixture: usecase/direction-and-accessibility/acctitle-two-semicolons-runs-kept]
   [fixture: journey/titles-and-sections/title-ignored-semicolon-after-hash-next-to-semicolon-blanks-kept]
@@ -17964,17 +18014,23 @@ ER 図の `"style:#x" end; %%{x: w B` は、書かれたまま残ります。
 flowchart、swimlane、agentflow、sequence、state、xychart は、
 説明が空のブロックとして読み、
 treeView は `accDescr {` をノードの名前として読み、ほかの図種は拒否します。
-整形器は、`}` がディレクティブの行に乗るときは、
-開く行より後のブロックの行をすべて書かれたまま残します。
-ディレクティブが `}` を取り込むときは、ディレクティブの行を文の段に印字し、
-agentflow はブロックを書かれたまま残します。
+`}` がディレクティブの行に乗るとき、ブロックの行は、ディレクティブの行も含めて、
+ほかのブロックの行と同じく印字し、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により文より 1 段深く置きます。
+Prettier がブロック内の各行をその深さに置くためです。
+その行に乗るものは書かれたまま残します。
+その行の `}` の後に別の文が続くときは、
+開く行より後の行をすべて書かれたまま残します。
+ディレクティブが `}` を取り込むときは、ブロックは閉じず、
+文章の末尾まで続くので、ディレクティブの行もブロックの行です。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により、文より 1 段深く置きます。
 
 [fixture: er/accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: er/accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: er/accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: flowchart/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: flowchart/directives/swimlane-compat-unclosed-directive-takes-the-closer]
-[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer-kept]
+[fixture: agentflow/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: sequence/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: state/directives/compat-unclosed-directive-takes-the-closer]
 [fixture: xychart/directives/compat-unclosed-directive-takes-the-closer]
@@ -17993,8 +18049,9 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-行が、語の引数の後にディレクティブが取る空白で終わるときは、
-その空白を印字しません。
+行が、語の引数の後や、引数のないディレクティブの名前の後に、
+ディレクティブが取る空白で終わるときは、その空白を印字しません。
+名前の後に `:` があってもなくても同じです。
 半角空白とタブは、
 行末の形を与える [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って落とし、
 U+2028、U+2029 などのほかの空白文字は、
@@ -18002,6 +18059,8 @@ U+2028、U+2029 などのほかの空白文字は、
 mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
 描画は同じです。
 `%%{x y`、U+2028、改行、`A` は、`%%{x y`、改行、`A` と印字します。
+テキストの末尾の `%%{unfinished` と U+2028 は、
+`%%{unfinished` と改行を印字します。
 改行と次の行の字下げは残ります。
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
@@ -18013,6 +18072,14 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: U+2028 after a directive that is not closed]
 [test: U+2029 after a directive that is not closed]
 [test: U+2028 after a directive that is not closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument]
+[fixture: kanban/final-newline/open-directive-spaced-colon-and-no-argument]
+[test: a colon and no argument followed by U+2028 in a flowchart]
+[test: a spaced colon and no argument followed by U+2029 in a flowchart]
+[test: a colon and no argument followed by a no-break space on a kanban column]
+[test: a colon and no argument followed by U+3000 on a kanban card]
+[test: a spaced colon and no argument followed by a form feed on a kanban card]
 
 ## 行の規則が文の値の前で無視する `;`
 
@@ -18511,6 +18578,27 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
+
+行の `}` の前にディレクティブだけがある場合は、
+それをブロックの 1 行としてその段に置き、`}` は次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、行に単独で印字します。
+
+[fixture: er/accessibility-statements/block-directive-line-with-closer]
+[fixture:
+requirement/empty-description-blocks/block-directive-line-with-closer]
+[fixture: state/descriptions-and-labels/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-directive-line-with-closer]
+[fixture: treemap/description-blocks/block-directive-line-with-closer]
+[fixture: treeview/description-blocks/block-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-then-directive-line-with-closer]
+[fixture: flowchart/multi-line-values/block-text-and-directive-with-closer]
+[fixture: flowchart/multi-line-values/block-comment-blank-directive-with-closer]
+[fixture: flowchart/accessibility-lines/swimlane-directive-before-block-closer]
+[fixture: sequence/whitespace-between-tokens/directive-before-description-closer]
+[fixture: agentflow/accessibility/directive-before-block-closer]
+[fixture: wardley/accessibility/directive-before-block-closer]
+
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier がブロックの閉じ行を開始行と同じ段に印字するのと同じく、
 この閉じ行の段を与えます。
@@ -18547,12 +18635,14 @@ timeline で `accDescr {` がヘッダーの行の向きの後にあるときは
 
 class 図では、コメントとディレクティブだけを持つブロックを、
 見出しの行に書けます（`classDiagram accDescr {`）。
-その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
-見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+本文行は見出しの行より 1 段深く印字し、独立した `}` は見出しと同じ段に置きます。
+その行で開くブロックには、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 詳しくは[複数行の値](./class.ja.md#複数行の値)を参照してください。
 
 [fixture: class/multi-line-values/block-on-header-line-comment-indented]
 [fixture: class/multi-line-values/block-on-header-line-directive-indented]
+[fixture: class/multi-line-values/block-directive-line-with-closer-on-header-line]
 
 [corpus fixture: flowchart/db-acc-descr-block-two-lines-alone]
 
@@ -18715,8 +18805,10 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/protected-tab-margins-kept]
 [fixture: state/notes/single-markup-row]
 
-注釈類、セミコロン、保護された結合領域がある場合は、
+注釈類と保護された結合領域がある場合と、ヘッダ行に `;` がある場合は、
 本文全体を原文のまま保ちます。
+`;` を含む本文は、
+ほかの本文と同じにそろえます（[ノート](./state.ja.md#ノート)）。
 一般の Markdown は再整形しません。
 
 [fixture: state/notes/html-note-kept] [fixture: state/notes/html-pre-first-line]

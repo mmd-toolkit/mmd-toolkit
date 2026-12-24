@@ -28,49 +28,49 @@ interface MarkdownCase {
 const cases: readonly MarkdownCase[] = [
   {
     name: "eventmodeling Markdown: top-level",
-    input: "```mermaid\neventmodeling tf 083evt Fenced\n```\n",
-    output: "```mermaid\neventmodeling\ntf 083 evt Fenced\n```\n",
-    payloadInput: "eventmodeling tf 083evt Fenced",
-    payloadOutput: "eventmodeling\ntf 083 evt Fenced\n",
+    input: "```mermaid\neventmodeling tf 83evt Fenced\n```\n",
+    output: "```mermaid\neventmodeling\ntf 83 evt Fenced\n```\n",
+    payloadInput: "eventmodeling tf 83evt Fenced",
+    payloadOutput: "eventmodeling\ntf 83 evt Fenced\n",
     options: {},
   },
   {
     name: "eventmodeling Markdown: data-declaration",
     input:
-      "- item\n\n  ```mermaid\n  eventmodeling tf 074evt Host [[D]]\n    data D {\n     x\n  }\n  ```\n",
+      "- item\n\n  ```mermaid\n  eventmodeling tf 74evt Host [[D]]\n    data D {\n     x\n  }\n  ```\n",
     output:
-      "- item\n\n  ```mermaid\n  eventmodeling\n  tf 074 evt Host [[D]]\n  data D {\n    x\n  }\n  ```\n",
-    payloadInput: "eventmodeling tf 074evt Host [[D]]\n  data D {\n   x\n}",
-    payloadOutput: "eventmodeling\ntf 074 evt Host [[D]]\ndata D {\n  x\n}\n",
+      "- item\n\n  ```mermaid\n  eventmodeling\n  tf 74 evt Host [[D]]\n  data D {\n    x\n  }\n  ```\n",
+    payloadInput: "eventmodeling tf 74evt Host [[D]]\n  data D {\n   x\n}",
+    payloadOutput: "eventmodeling\ntf 74 evt Host [[D]]\ndata D {\n  x\n}\n",
     options: {},
   },
   {
     name: "eventmodeling Markdown: list",
     input:
-      "- item\n\n  ```mermaid\n  eventmodeling gwt 082 given evt Before then cmd After\n  ```\n",
+      "- item\n\n  ```mermaid\n  eventmodeling gwt 82 given evt Before then cmd After\n  ```\n",
     output:
-      "- item\n\n  ```mermaid\n  eventmodeling\n  gwt 082\n    given\n      evt Before\n    then\n      cmd After\n  ```\n",
-    payloadInput: "eventmodeling gwt 082 given evt Before then cmd After",
+      "- item\n\n  ```mermaid\n  eventmodeling\n  gwt 82\n    given\n      evt Before\n    then\n      cmd After\n  ```\n",
+    payloadInput: "eventmodeling gwt 82 given evt Before then cmd After",
     payloadOutput:
-      "eventmodeling\ngwt 082\n  given\n    evt Before\n  then\n    cmd After\n",
+      "eventmodeling\ngwt 82\n  given\n    evt Before\n  then\n    cmd After\n",
     options: {},
   },
   {
     name: "eventmodeling Markdown: quote",
     input:
-      "> ```mmd\n> eventmodeling note 081 {\n>    written columns\n> }\n> ```\n",
+      "> ```mmd\n> eventmodeling note 81 {\n>    written columns\n> }\n> ```\n",
     output:
-      "> ```mmd\n> eventmodeling\n> note 081 {\n>   written columns\n> }\n> ```\n",
-    payloadInput: "eventmodeling note 081 {\n   written columns\n}",
-    payloadOutput: "eventmodeling\nnote 081 {\n  written columns\n}\n",
+      "> ```mmd\n> eventmodeling\n> note 81 {\n>   written columns\n> }\n> ```\n",
+    payloadInput: "eventmodeling note 81 {\n   written columns\n}",
+    payloadOutput: "eventmodeling\nnote 81 {\n  written columns\n}\n",
     options: {},
   },
   {
     name: "eventmodeling Markdown: zero",
-    input: "```mermaid\neventmodeling  accDescr: Zero\ntf 080evt Zero\n```\n",
-    output: "```mermaid\neventmodeling  accDescr: Zero\ntf 080 evt Zero\n```\n",
-    payloadInput: "eventmodeling  accDescr: Zero\ntf 080evt Zero",
-    payloadOutput: "eventmodeling  accDescr: Zero\ntf 080 evt Zero\n",
+    input: "```mermaid\neventmodeling  accDescr: Zero\ntf 80evt Zero\n```\n",
+    output: "```mermaid\neventmodeling  accDescr: Zero\ntf 80 evt Zero\n```\n",
+    payloadInput: "eventmodeling  accDescr: Zero\ntf 80evt Zero",
+    payloadOutput: "eventmodeling  accDescr: Zero\ntf 80 evt Zero\n",
     options: {
       tabWidth: 0,
     },
@@ -78,12 +78,12 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "eventmodeling Markdown: tabs",
     input:
-      "```mermaid\neventmodeling gwt 079 given evt TabBefore then ui TabAfter\n```\n",
+      "```mermaid\neventmodeling gwt 79 given evt TabBefore then ui TabAfter\n```\n",
     output:
-      "```mermaid\neventmodeling\ngwt 079\n\tgiven\n\t\tevt TabBefore\n\tthen\n\t\tui TabAfter\n```\n",
-    payloadInput: "eventmodeling gwt 079 given evt TabBefore then ui TabAfter",
+      "```mermaid\neventmodeling\ngwt 79\n\tgiven\n\t\tevt TabBefore\n\tthen\n\t\tui TabAfter\n```\n",
+    payloadInput: "eventmodeling gwt 79 given evt TabBefore then ui TabAfter",
     payloadOutput:
-      "eventmodeling\ngwt 079\n\tgiven\n\t\tevt TabBefore\n\tthen\n\t\tui TabAfter\n",
+      "eventmodeling\ngwt 79\n\tgiven\n\t\tevt TabBefore\n\tthen\n\t\tui TabAfter\n",
     options: {
       useTabs: true,
     },
@@ -91,13 +91,13 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "eventmodeling Markdown: metadata",
     input:
-      "```mermaid\neventmodeling tf 078evt Metadata \t%%{wrap}%%  accDescr: Exact\n```\n",
+      "```mermaid\neventmodeling tf 78evt Metadata \t%%{wrap}%%  accDescr: Exact\n```\n",
     output:
-      "```mermaid\neventmodeling\ntf 078 evt Metadata \t%%{wrap}%%  accDescr: Exact\n```\n",
+      "```mermaid\neventmodeling\ntf 78 evt Metadata \t%%{wrap}%%  accDescr: Exact\n```\n",
     payloadInput:
-      "eventmodeling tf 078evt Metadata \t%%{wrap}%%  accDescr: Exact",
+      "eventmodeling tf 78evt Metadata \t%%{wrap}%%  accDescr: Exact",
     payloadOutput:
-      "eventmodeling\ntf 078 evt Metadata \t%%{wrap}%%  accDescr: Exact\n",
+      "eventmodeling\ntf 78 evt Metadata \t%%{wrap}%%  accDescr: Exact\n",
     options: {},
   },
   {
@@ -113,24 +113,24 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "eventmodeling Markdown: prefix",
     input:
-      "```mermaid\n\n---\ntitle: Ignored host event\n---\neventmodeling tf 077evt Prefix\n```\n",
+      "```mermaid\n\n---\ntitle: Ignored host event\n---\neventmodeling tf 77evt Prefix\n```\n",
     output:
-      "```mermaid\n\n---\ntitle: Ignored host event\n---\neventmodeling\ntf 077 evt Prefix\n```\n",
+      "```mermaid\n\n---\ntitle: Ignored host event\n---\neventmodeling\ntf 77 evt Prefix\n```\n",
     payloadInput:
-      "\n---\ntitle: Ignored host event\n---\neventmodeling tf 077evt Prefix",
+      "\n---\ntitle: Ignored host event\n---\neventmodeling tf 77evt Prefix",
     payloadOutput:
-      "\n---\ntitle: Ignored host event\n---\neventmodeling\ntf 077 evt Prefix\n",
+      "\n---\ntitle: Ignored host event\n---\neventmodeling\ntf 77 evt Prefix\n",
     options: {},
   },
   {
     name: "eventmodeling Markdown: frontmatter",
     input:
-      "```mermaid\n---\ntitle:   Host YAML\n---\neventmodeling tf 076evt Yaml\n```\n",
+      "```mermaid\n---\ntitle:   Host YAML\n---\neventmodeling tf 76evt Yaml\n```\n",
     output:
-      "```mermaid\n---\ntitle: Host YAML\n---\neventmodeling\ntf 076 evt Yaml\n```\n",
-    payloadInput: "---\ntitle:   Host YAML\n---\neventmodeling tf 076evt Yaml",
+      "```mermaid\n---\ntitle: Host YAML\n---\neventmodeling\ntf 76 evt Yaml\n```\n",
+    payloadInput: "---\ntitle:   Host YAML\n---\neventmodeling tf 76evt Yaml",
     payloadOutput:
-      "---\ntitle: Host YAML\n---\neventmodeling\ntf 076 evt Yaml\n",
+      "---\ntitle: Host YAML\n---\neventmodeling\ntf 76 evt Yaml\n",
     options: {},
   },
   {
@@ -144,10 +144,10 @@ const cases: readonly MarkdownCase[] = [
   },
   {
     name: "eventmodeling Markdown: rejected",
-    input: "```mermaid\neventmodeling  \ntf 075evt\n```\n",
-    output: "```mermaid\neventmodeling\ntf 075evt\n```\n",
-    payloadInput: "eventmodeling  \ntf 075evt",
-    payloadOutput: "eventmodeling\ntf 075evt\n",
+    input: "```mermaid\neventmodeling  \ntf 75evt\n```\n",
+    output: "```mermaid\neventmodeling\ntf 75evt\n```\n",
+    payloadInput: "eventmodeling  \ntf 75evt",
+    payloadOutput: "eventmodeling\ntf 75evt\n",
     options: {},
     rejected: true,
   },

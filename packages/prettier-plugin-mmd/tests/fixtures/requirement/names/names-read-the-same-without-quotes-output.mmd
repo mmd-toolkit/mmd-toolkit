@@ -1,0 +1,10 @@
+requirementDiagram
+  requirement a.b {
+  }
+  element my element {
+  }
+  a.b - satisfies -> x  y
+  "r#1" <- traces - "a/b;c"
+  a(b) - refines -> "element x.y"
+  a.b:::c
+  style "a.b" fill: red

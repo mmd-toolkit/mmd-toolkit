@@ -1583,7 +1583,8 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
 何も描きません。
 本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
-ノートに `;` とコメントがなく、ディレクティブがヘッダ行にしかないときは、
+ノートにコメントがなく、ディレクティブがヘッダ行にしかなく、
+`;` がヘッダ行にないときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
 前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
 
@@ -1591,7 +1592,7 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 [fixture: notes/over-lines-block-text-ends-trimmed]
 [fixture: notes/prose-trailing-spaces] [fixture: notes/whitespace-only-body]
 [fixture: notes/later-tab-margin-kept]
-[fixture: notes/over-lines-semicolon-text-ends-kept]
+[fixture: notes/over-lines-semicolon-text-ends-trimmed]
 [fixture: notes/over-lines-comment-text-ends-kept]
 [fixture: notes/over-lines-directive-text-ends-kept]
 [fixture: notes/over-lines-directive-on-header-line]
@@ -1772,16 +1773,22 @@ stateDiagram-v2
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-ノートにコメント、セミコロン、保護された結合領域があるか、
-ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
-セミコロンで終わる文字参照も、この保護の対象です。
-その本文の 1 行目は余白を書かれたまま残します。
-ヘッダ行のディレクティブがあるだけでは、本文を原文のまま保ちません。
+ノートにコメントか保護された結合領域がある場合と、
+ヘッダ行より後にディレクティブがある場合と、ヘッダ行に `;` がある場合は、
+本文全体を原文のまま保ちます。
+ヘッダ行のディレクティブは、この限りではありません。
 mermaid.js はノートを読む前にそれを取り除くからです。
+`;` を含む本文は、その `;` がセミコロンで終わる文字参照のものでも、
+ほかの本文と同じにそろえます。
+`x;y` は、余白がどうであっても、ヘッダより 1 段深く印字します。
+書かれたまま残す本文の 1 行目は、余白を書かれたまま残します。
 
 [fixture: comments/text-in-note-lines-kept]
 [fixture: notes/over-lines-directive-on-header-line]
 [fixture: notes/over-lines-directive-on-header-line-end-spaces]
+[fixture: notes/one-line-body-with-semicolon-aligned]
+[fixture: notes/several-line-body-with-semicolon-aligned]
+[fixture: notes/header-line-semicolon-kept]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -2506,9 +2513,15 @@ stateDiagram-v2
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 テキストの最後の行の行末にあるほかの空白（たとえば no-break space）は、
 落とします。
 ほかの行の行末では、no-break space と U+3000 は、

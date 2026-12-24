@@ -327,10 +327,13 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
 [corpus fixture: er/gram-empty-backquotes-twice]
 
-`}` の行で `}` の前にあるディレクティブはそこに書かれたまま残し、
-`}` の後にあるものは、その前に書かれた空白を保ちます。
+`}` の行で `}` の前にあるディレクティブは、ブロックの中の行に単独で置き、
+`}` はその次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
+`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
 
-[fixture: attribute-blocks/directive-on-closing-line-kept]
+[fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
 
 ブロックの中のコメント行と空行は、
@@ -412,7 +415,7 @@ erDiagram
 ```
 
 入力
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -422,13 +425,14 @@ int a
 ```
 
 出力
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### 属性の空白
@@ -1863,7 +1867,7 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 subgraph の中で行に単独で置かれたコメントとディレクティブは、
 `subgraph` の行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-`end` の前にあるディレクティブは、その行に残します。
+同じ行で `end` の前にあるディレクティブも、同じように自分の行に置きます。
 
 [fixture: subgraphs/directive-and-comment-lines]
 
@@ -2371,15 +2375,16 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ブロックの頭と終わりでは 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
 ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -2620,9 +2625,15 @@ accTitle: direction BT
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、

@@ -1428,15 +1428,15 @@ notes/markdown-unordered-list-kept]
 mermaid.js trims the text of a note over lines, so the spaces and tabs of the
 blank lines before and after the text, and those at the end of its last line,
 draw nothing. Where the body starts after a single-line header, `end note`
-starts its own line, and the note holds no `;`, no comment, and no directive but
-on its header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-drops them: those blank lines print as empty lines, and the last line ends at
-its last character.
+starts its own line, and the note holds no comment, no directive but on its
+header line, and no `;` on that line,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them: those
+blank lines print as empty lines, and the last line ends at its last character.
 
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
 [fixture: notes/whitespace-only-body] [fixture: notes/later-tab-margin-kept]
-[fixture: notes/over-lines-semicolon-text-ends-kept] [fixture:
+[fixture: notes/over-lines-semicolon-text-ends-trimmed] [fixture:
 notes/over-lines-comment-text-ends-kept] [fixture:
 notes/over-lines-directive-text-ends-kept] [fixture:
 notes/over-lines-directive-on-header-line]
@@ -1600,15 +1600,20 @@ paragraph alignment.
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-Notes containing comments, semicolons or protected joining regions, or a
-directive after their header line, keep their complete bodies as written. This
-includes semicolon-terminated entities. The first line of such a body keeps its
-margin as written. A directive on the header line does not keep the body as
-written: mermaid.js removes it before it reads the note.
+Notes containing comments or protected joining regions, or a directive after
+their header line, keep their complete bodies as written, and so does a note
+with a `;` on the line of its header. A directive on the header line does not:
+mermaid.js removes it before it reads the note. A body that holds a `;`, also in
+a semicolon-terminated entity, is aligned as any other: `x;y` with any margin is
+printed one level inside the header. The first line of a kept body keeps its
+margin as written.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
-notes/over-lines-directive-on-header-line-end-spaces] [corpus fixture:
+notes/over-lines-directive-on-header-line-end-spaces] [fixture:
+notes/one-line-body-with-semicolon-aligned] [fixture:
+notes/several-line-body-with-semicolon-aligned] [fixture:
+notes/header-line-semicolon-kept] [corpus fixture:
 state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block
@@ -2288,12 +2293,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-Other whitespace at the end of the last line of text, such as a no-break space,
-is dropped; at the end of another line of text, a no-break space and a U+3000
-change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. Other whitespace at the end of the
+last line of text, such as a no-break space, is dropped; at the end of another
+line of text, a no-break space and a U+3000 change the accessible text, so they
+stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
