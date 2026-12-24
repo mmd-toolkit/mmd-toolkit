@@ -18042,13 +18042,16 @@ classes `AclassD` and `B`, and with a space in place of the U+2028, only `A`.
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
 Where a line ends with the whitespace that a directive takes after a word
-argument, that whitespace is left out: spaces and tabs as
+argument, or after its name where no argument follows it, with or without the
+`:` after the name, that whitespace is left out: spaces and tabs as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line, and a U+2028, a U+2029, or another whitespace character for the reason of
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 mermaid.js removes all the whitespace after the argument with the directive, so
 it draws the same: `%%{x y`, U+2028, a line break, and `A` are printed `%%{x y`,
-a line break, and `A`. The line break and the indentation of the next line stay.
+a line break, and `A`, and `%%{unfinished` and U+2028 at the end of the text are
+printed `%%{unfinished` and a line break. The line break and the indentation of
+the next line stay.
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
 [fixture:
@@ -18059,6 +18062,14 @@ ideographic space at the end of a line after a word argument]
 [test: U+2028 after a directive that is not closed] [test: U+2029 after a
 directive that is not closed] [test: U+2028 after a directive that is not
 closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument] [fixture:
+kanban/final-newline/open-directive-spaced-colon-and-no-argument] [test: a colon
+and no argument followed by U+2028 in a flowchart] [test: a spaced colon and no
+argument followed by U+2029 in a flowchart] [test: a colon and no argument
+followed by a no-break space on a kanban column] [test: a colon and no argument
+followed by U+3000 on a kanban card] [test: a spaced colon and no argument
+followed by a form feed on a kanban card]
 
 ## A `;` that the line rule ignores before the value of its statement
 

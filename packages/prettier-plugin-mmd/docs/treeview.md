@@ -3974,10 +3974,11 @@ whitespace is removed. `%%{unfinished` and two spaces print `%%{unfinished` and
 a line break, and `"R"%%{unfinished` and two spaces print `"R"%%{unfinished` and
 a line break. Prettier ends a file with one line break, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the final line
-break after an unfinished directive that touches a quoted node name. The final
-line break follows an unfinished directive that ends in U+2028 or U+2029 as
-well: `%%{unfinished` and U+2028 print `%%{unfinished`, U+2028, and a line
-break. Rejected unused indentation runs are not trimmed into accepted input.
+break after an unfinished directive that touches a quoted node name. A U+2028 or
+a U+2029 after the name of the directive goes with the other whitespace, since
+mermaid.js removes it with the directive: `%%{unfinished` and U+2028 print
+`%%{unfinished` and a line break. Rejected unused indentation runs are not
+trimmed into accepted input.
 
 [fixture: treeview/final-newline/eof-node] [fixture:
 treeview/final-newline/eof-open-directive] [fixture:

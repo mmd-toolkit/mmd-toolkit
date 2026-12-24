@@ -18022,8 +18022,9 @@ namespace の中で `class A%%{init: {}` の後の U+2028 を空白にすると�
 
 [corpus fixture: class/unclosed-directive-separator-whitespace-5cfdfca6]
 
-行が、語の引数の後にディレクティブが取る空白で終わるときは、
-その空白を印字しません。
+行が、語の引数の後や、引数のないディレクティブの名前の後に、
+ディレクティブが取る空白で終わるときは、その空白を印字しません。
+名前の後に `:` があってもなくても同じです。
 半角空白とタブは、
 行末の形を与える [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って落とし、
 U+2028、U+2029 などのほかの空白文字は、
@@ -18031,6 +18032,8 @@ U+2028、U+2029 などのほかの空白文字は、
 mermaid.js は引数の後の空白をすべてディレクティブと一緒に取り除くので、
 描画は同じです。
 `%%{x y`、U+2028、改行、`A` は、`%%{x y`、改行、`A` と印字します。
+テキストの末尾の `%%{unfinished` と U+2028 は、
+`%%{unfinished` と改行を印字します。
 改行と次の行の字下げは残ります。
 
 [fixture: flowchart/directives/unclosed-word-argument-line-end-whitespace]
@@ -18042,6 +18045,14 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: U+2028 after a directive that is not closed]
 [test: U+2029 after a directive that is not closed]
 [test: U+2028 after a directive that is not closed, before two lines]
+
+[fixture: kanban/final-newline/open-directive-colon-and-no-argument]
+[fixture: kanban/final-newline/open-directive-spaced-colon-and-no-argument]
+[test: a colon and no argument followed by U+2028 in a flowchart]
+[test: a spaced colon and no argument followed by U+2029 in a flowchart]
+[test: a colon and no argument followed by a no-break space on a kanban column]
+[test: a colon and no argument followed by U+3000 on a kanban card]
+[test: a spaced colon and no argument followed by a form feed on a kanban card]
 
 ## 行の規則が文の値の前で無視する `;`
 
