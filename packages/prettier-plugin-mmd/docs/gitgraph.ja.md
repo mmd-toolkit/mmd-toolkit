@@ -442,7 +442,12 @@ gitGraph
 文字列と参照の両端・内部の空白、タブ、物理改行、Unicode、大小文字、エスケープ、
 HTML、entity を保持します。
 空値も leaf のままです。
-これらは同一性・参照による検索・tag の値に影響します。
+tag の中の空白とタブの連なりは、空白 1 つで印字します。
+tag は何からも参照されず、
+mermaid.js は同じに描くからです（詳しくは
+[同じに描かれる、テキストの中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+それ以外の綴りは、同一性と参照による検索に影響します。
 id が空白の連なりだけ違う 2 つの commit は 2 つで、連なりを空白 1 つにすると、
 対象にするどの版も 1 つしか描きません（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -453,6 +458,8 @@ commit の id の U+2028、U+2029、NBSP は、変えると図が変わるので
 エスケープを JavaScript として解釈しません。
 物理 CR の変換は別途埋め込み先が行います。
 
+[fixture: gitgraph/authored-values/tag-runs-collapsed]
+[fixture: gitgraph/authored-values/tag-runs-css-kept]
 [fixture: gitgraph/authored-values/inner-padding-change]
 [fixture: gitgraph/authored-values/ids-differing-by-a-run-kept]
 [fixture: gitgraph/authored-values/inner-runs-change]
