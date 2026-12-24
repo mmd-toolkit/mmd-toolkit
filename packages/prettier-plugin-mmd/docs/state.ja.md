@@ -1754,6 +1754,10 @@ Prettier がブロックの中の行をそう印字するためです。
 
 本文のない複数行のノートは、`note right of A` の次の行が `end note` の形で、
 空の本文として受理され、2 行を印字します。
+同じノートを 1 行で書くと `note right of A : ` になります。
+mermaid.js は、行の終わりの空白がないその形を拒否します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+行の終わりに空白を置きません。
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -2167,6 +2171,10 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/style-read-as-description-kept-v1]
 
 16 進数の色の直後に行規則が無視しない `;` がある場合、大文字と小文字を保ちます。
+小文字にすると 11.7.0、11.17.2、12.0.0、
+12.3.0 が図を違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 `classDef k fill: #F9F;` と `classDef k fill:#F9F;;` は `#F9F` を保ちます。
 その `;` の後に指令と行規則が無視する別の `;` が続き、
 後の `;` の後に何もない場合も、スペースや改ページが続く場合も同じです。
@@ -2532,6 +2540,11 @@ Db も別のスタイルを持ちます。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
+`classDef c fill:#f00;;` と `style A fill:#f00;;`
+とは違う図になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

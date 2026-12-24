@@ -1585,7 +1585,11 @@ notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
 A note over lines with no text, as in `note right of A` followed by a line
-`end note`, is accepted with the empty text, and prints its two lines.
+`end note`, is accepted with the empty text, and prints its two lines. On one
+line, the same note is `note right of A : `, which mermaid.js rejects without
+the space at its end, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts no space at the
+end of a line.
 
 [fixture: notes/over-lines-empty] [corpus fixture: state/lex-note-block-empty]
 
@@ -1974,9 +1978,12 @@ the `classDef` statement follows the color rule above.
 colors/style-read-as-description-kept-v1]
 
 A hexadecimal color immediately followed by a `;` that the line rule does not
-ignore keeps its case: `classDef k fill: #F9F;` and `classDef k fill:#F9F;;`
-keep `#F9F`. The `;` may stand before a directive and a later `;` that the line
-rule ignores, whether nothing, a space, or a form feed follows that later `;`:
+ignore keeps its case, since lower-casing it changes the figure in 11.7.0,
+11.17.2, 12.0.0, and 12.3.0 (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
+`classDef k fill: #F9F;` and `classDef k fill:#F9F;;` keep `#F9F`. The `;` may
+stand before a directive and a later `;` that the line rule ignores, whether
+nothing, a space, or a form feed follows that later `;`:
 `classDef k fill:#F9F;%%{init: {}}%%;` keeps `#F9F`.
 
 [fixture: colors/kept-entity-classdef] [fixture:
@@ -2319,7 +2326,10 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept.
+An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
+`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
+`style A fill: #f00`, the form without them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
