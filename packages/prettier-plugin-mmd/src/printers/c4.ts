@@ -160,7 +160,7 @@ function printStatements(
     ),
     source,
     { statements: units, ...bounds },
-    blockRules(source, keepsOpeningLine),
+    blockRules(source, keepsOpeningLine, indentationOf(options, 1) !== ""),
   )
 }
 
@@ -184,6 +184,7 @@ function keepsFollowingOnC4Line(
 function blockRules(
   source: Source,
   keepsOpeningLine: boolean,
+  indents: boolean,
 ): BlockRules<C4Unit> {
   return {
     kept: findC4KeptLines(source),
@@ -200,7 +201,7 @@ function blockRules(
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: true,
     keptGapEnd: (start, end, before) =>
-      c4KeptGapEnd(source, start, end, before),
+      c4KeptGapEnd(source, start, end, before, indents),
     keptGapEdits: (range) =>
       [
         ...findCommentEndEdits(source, range),

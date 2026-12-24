@@ -1836,14 +1836,15 @@ class/lex-bare-percent-line-between-statements]
 A directive is not whitespace, so the line is no line of only whitespace for
 mermaid.js as it stands; with the indentation, it would be. After a comment that
 takes the line breaks after it, where a line of only whitespace ends what the
-comment takes (see [Comments](#comments)), a line of directives keeps the
-indentation it was written with, also at the end of the text: with another, what
-the directives leave would be a line of only whitespace, or would no longer be
-one.
+comment takes (see [Comments](#comments)), a line of directives written without
+indentation stays without it, and one written with indentation takes that of the
+statements, also at the end of the text: indentation added or removed would make
+what the directives leave a line of only whitespace, or no longer one, and
+indentation of another width keeps it one.
 
 [fixture: directives/after-comment] [fixture:
-directives/after-comment-indentation-kept] [fixture:
-directives/after-comment-at-end-of-text-kept]
+directives/after-comment-indentation-aligned] [fixture:
+directives/after-comment-at-end-of-text]
 
 Input
 ([directives/bare-marker-input.mmd](../tests/fixtures/class/directives/bare-marker-input.mmd)):
@@ -2328,7 +2329,10 @@ style.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept.
+An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
+`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
+`style A fill: #f00`, the form without them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

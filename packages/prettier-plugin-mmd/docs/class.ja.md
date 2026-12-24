@@ -2054,14 +2054,15 @@ mermaid.js が取り除くコメント行の後のディレクティブだけの
 その行は空白だけの行ではありませんが、字下げすると空白だけの行になります。
 行送りを取るコメントの後では、空白だけの行が、
 コメントが取るものを終わらせます（[コメント](#コメント)を参照）。
-そこにあるディレクティブだけの行は、書かれた字下げのまま残し、
-本文の終わりでも同じです。
-別の字下げにすると、ディレクティブが残す空白だけの行が、できたり、
+そこにあるディレクティブだけの行は、字下げなしで書かれていれば字下げせず、
+字下げがあれば文の字下げにそろえ、本文の終わりでも同じです。
+字下げを加えたり除いたりすると、ディレクティブが残す空白だけの行が、できたり、
 なくなったりするからです。
+字下げの幅を変えても、空白だけの行のままです。
 
 [fixture: directives/after-comment]
-[fixture: directives/after-comment-indentation-kept]
-[fixture: directives/after-comment-at-end-of-text-kept]
+[fixture: directives/after-comment-indentation-aligned]
+[fixture: directives/after-comment-at-end-of-text]
 
 入力
 ([directives/bare-marker-input.mmd](../tests/fixtures/class/directives/bare-marker-input.mmd)):
@@ -2563,6 +2564,11 @@ mermaid.js は値の文字として読むか、拒否します。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
 無視される `;` が別の `;` の隣にある場合は、残します。
+`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
+`classDef c fill:#f00;;` と `style A fill:#f00;;`
+とは違う図になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 

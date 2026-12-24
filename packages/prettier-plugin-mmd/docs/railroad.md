@@ -856,21 +856,20 @@ Comments, global directives and native hidden forms stay at their argument
 boundaries while the surrounding calls use the structural layout. Their layout
 and gaps follow [Comments](#comments). Semicolons inside values do not prevent
 it. Keep trivia contents as described in [Comments](#comments),
-[Global directives](#global-directives) and [Hidden forms](#hidden-forms). Lines
-containing `style` or `classDef`, and ignored semicolons, retain their protected
-layout. EBNF, ABNF and PEG keep an authored line break after the assignment of
-an outermost choice and before its `|` or `/` separators. The continuation uses
-one extra level. The separator stays with the following alternative: a plain
-line break after it still joins. Prettier starts each line of a union type of
-TypeScript that it breaks with the `|`, also where the `|` was written at the
-end of the line before. Other expression padding remains compact, and
-single-line rules gain no new breaks. Rule 1 gives the compact padding for
-spaces and tabs: Prettier prints no whitespace inside parentheses, brackets, and
-braces that hold values alone (`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is
-printed `x = [1, 2];`), and a comma with none before it and one space after it.
-The braces of an EBNF `{expr}` hold terms alone, with no name given a value, as
-the array of `[ 1, 2 ]` does. `printWidth` controls no diagram line breaks,
-since a line is not wrapped
+[Global directives](#global-directives) and [Hidden forms](#hidden-forms).
+Ignored semicolons retain their protected layout. EBNF, ABNF and PEG keep an
+authored line break after the assignment of an outermost choice and before its
+`|` or `/` separators. The continuation uses one extra level. The separator
+stays with the following alternative: a plain line break after it still joins.
+Prettier starts each line of a union type of TypeScript that it breaks with the
+`|`, also where the `|` was written at the end of the line before. Other
+expression padding remains compact, and single-line rules gain no new breaks.
+Rule 1 gives the compact padding for spaces and tabs: Prettier prints no
+whitespace inside parentheses, brackets, and braces that hold values alone
+(`f( a )` is printed `f(a);`, `x = [ 1, 2 ]` is printed `x = [1, 2];`), and a
+comma with none before it and one space after it. The braces of an EBNF `{expr}`
+hold terms alone, with no name given a value, as the array of `[ 1, 2 ]` does.
+`printWidth` controls no diagram line breaks, since a line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/long-lines/ebnf-written-alternatives] [fixture:
@@ -1709,10 +1708,10 @@ atom or on a line of its own.
 Where a rule, a directive line, or a `;` stands on the line after the comment
 lines, the `;`, the character, and the comment lines stay as written. They stay
 also where they stand in a statement that is kept as written to its end because
-a line of it holds `style` or `classDef`, or ends with a `;` (see Semicolons):
-`r=("x" ; `, U+2028, `%% style:#x;`, an empty line, and `"y");` stay as they
-are, and so does an ignored `;` before the character. Where a directive follows
-the character and no comment line, closed or not, they stay as written too.
+a line of it ends with a `;` (see Semicolons): `r=("x" ; `, U+2028,
+`%% style:#x;`, an empty line, and `"y");` stay as they are, and so does an
+ignored `;` before the character. Where a directive follows the character and no
+comment line, closed or not, they stay as written too.
 
 [test: railroad/comments/abnf-semicolon-sp-comment-bl-ls] [test:
 railroad/comments/abnf-semicolon-tight-comment-bl-ls] [test:
@@ -1803,8 +1802,8 @@ Outside ordinary IR call gaps, place a directive within a printed line as under
 [Directives](./flowchart.md#directives). When formatting splits units that were
 on the same line, a directive in their gap moves with the following unit: its
 right boundary stays touching or separated, while its left contact is broken. A
-protected `style` or `classDef` line, and the like, keeps its layout as written.
-Use one body step for ordinary standalone directives.
+protected line keeps its layout as written. Use one body step for ordinary
+standalone directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Do not format their contents as JSON or collect them before the
@@ -2213,32 +2212,31 @@ indentation. Columns have no grammatical meaning on the first line.
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
-Keep an authored railroad line as written when it contains the literal string
-`style` or `classDef` after global directives have been omitted. This includes
-all statements, comments and native hidden forms on the line, with their inner
-spacing. Do not join the line to either neighbor. ABNF keeps the line break
-between `style=(":"` and `)%%{!#}%% ;`, and PEG keeps the line break between
-`r<-("sty%%{wrap}%%le:"` and `)%%{!#}%% ;`, since every version of mermaid.js
-that counts rejects the joined forms `style=(":")%%{!#}%% ;` and
-`r<-("sty%%{wrap}%%le:")%%{!#}%% ;`, respectively (see
+A line that holds a `;` is printed as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. mermaid.js
+can ignore the last `;` of a line that holds `style` or `classDef` where a `:`
+is followed by a `#` with no whitespace between them. In railroad that `;` can
+be a required rule terminator or an ABNF comment mark, so formatting does not
+change which `;` is ignored: a gap between such a `:` and `#` keeps whether it
+holds whitespace, and lines are not joined where joining would change it. ABNF
+keeps the line break between `style=(":"` and `)%%{!#}%% ;`, and PEG keeps the
+line break between `r<-("sty%%{wrap}%%le:"` and `)%%{!#}%% ;`, since every
+version of mermaid.js that counts rejects the joined forms
+`style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`, respectively
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-When removing a directive forms one of these strings across physical lines, keep
-every contributing line.
+
+A call of a statement in which such a `:` and `#` stand is not broken into
+argument lines.
+
+[fixture: railroad/semicolons/ir-style-call-not-broken]
 
 [fixture: railroad/semicolons/native-terminal-value] [fixture:
 railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/ebnf-word-unclosed-directive-lines] [fixture:
 railroad/semicolons/abnf-word-unclosed-directive-lines] [fixture:
-railroad/semicolons/peg-word-unclosed-directive-lines]
-
-Here a line is the complete range that mermaid.js reads as one line. A comment
-line after U+2028 or U+2029 can join text before or after the line containing
-the word, or on both sides: keep all the connected source lines too: joining a
-comment line after U+2028 to the following source line is rejected. The first
-source line uses one body indentation step; the contents and the columns of
-later source lines remain written.
-
-[test: railroad/semicolons/ir-style-comment-before-ls] [test:
+railroad/semicolons/peg-word-unclosed-directive-lines] [test:
+railroad/semicolons/ir-style-comment-before-ls] [test:
 railroad/semicolons/ir-style-comment-after-ls] [test:
 railroad/semicolons/ir-style-comment-both-ls] [test:
 railroad/semicolons/ir-classdef-comment-before-ps] [test:
@@ -2262,23 +2260,6 @@ railroad/semicolons/peg-style-comment-both-ls] [test:
 railroad/semicolons/peg-classdef-comment-before-ps] [test:
 railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
-
-Shared kept-line layout keeps a whole statement or indivisible value/trivia that
-crosses the line too; later lines retain their written columns.
-
-mermaid.js can ignore the last semicolon of a line containing these strings (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). In railroad
-that semicolon can be a required rule terminator or an ABNF comment mark.
-Changing the line can therefore reject a rule or read comment text as code.
-Keeping the source line protects both kinds of punctuation without predicting
-how moving its contents would affect the common line rule.
-
-The cost is that a rule name, string or comment containing `style` or `classDef`
-leaves that line unformatted, even when no colon or hash follows. Other lines
-follow the ordinary rules. A word found only inside a removed global directive
-does not keep a line; characters joined across a removed directive do count. A
-global directive on the line before the header is removed in the same way, and
-the lines of the body after it are kept or formatted as before.
 
 [fixture: railroad/semicolons/ir-word-after-leading-directive] [fixture:
 railroad/semicolons/abnf-comment-marker-spaced]
@@ -2629,7 +2610,7 @@ Output
 
 ```mmd
 railroad-beta
-  style=terminal(":" )/*#*/;
+  style = terminal(":" )/*#*/;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ;"`.
@@ -2639,8 +2620,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style=(":"
-)%%{!#}%% ;
+  style = (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n   r=terminal(\"a;b\");"`.
@@ -2670,8 +2651,8 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/r=terminal(":"
-)/*#*/;
+  /*style*/r = terminal(":"
+  )/*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`.
@@ -2681,8 +2662,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r=(":"
-)(*#*);
+  (*style*)r = (":"
+  )(*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{!style}%% r=(\":\"\n)%%{!#}%% ;"`.
@@ -2692,8 +2673,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r=(":"
-)%%{!#}%% ;
+  %%{!style}%% r = (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\n%%{!style}%% r<-(\":\"\n)%%{!#}%% ;"`.
@@ -2703,8 +2684,8 @@ Output
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r<-(":"
-)%%{!#}%% ;
+  %%{!style}%% r <- (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n/*x\nstyle*/r=terminal(\":\"\n)/*#*/;"`.
@@ -2715,8 +2696,8 @@ Output
 ```mmd
 railroad-beta
   /*x
-style*/r=terminal(":"
-)/*#*/;
+style*/r = terminal(":"
+  )/*#*/;
 ```
 
 Input (escaped): `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`.
@@ -2725,8 +2706,9 @@ Output
 ([semicolons/ir-header-leading-c-output.mmd](../tests/fixtures/railroad/semicolons/ir-header-leading-c-output.mmd)):
 
 ```mmd
-railroad-beta /*style*/r=terminal(":"
-)/*#*/;
+railroad-beta
+  /*style*/r = terminal(":"
+  )/*#*/;
 ```
 
 Input (escaped):
@@ -2737,8 +2719,8 @@ Output
 
 ```mmd
 railroad-beta
-  a=terminal("style");b=terminal(":"
-)/*#*/;
+  a = terminal("style");
+  b = terminal(":")/*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\naccDescr{style} b=(\":\"\n)/*#*/;"`.
@@ -2748,8 +2730,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  accDescr{style} b=(":"
-)/*#*/;
+  accDescr: style
+  b = (":")/*#*/;
 ```
 
 Input (escaped): `"railroad-abnf-beta\naccDescr{style} b=(\":\"\n)%%{!#}%% ;"`.
@@ -2759,8 +2741,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  accDescr{style} b=(":"
-)%%{!#}%% ;
+  accDescr: style
+  b = (":")%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\nstyle<-\"a\";b<-(\":\"\n)%%{!#}%% ;"`.
@@ -2770,8 +2752,8 @@ Output
 
 ```mmd
 railroad-peg-beta
-  style<-"a";b<-(":"
-)%%{!#}%% ;
+  style <- "a";
+  b <- (":")%%{!#}%% ;
 ```
 
 Input (escaped):
@@ -2782,8 +2764,8 @@ Output
 
 ```mmd
 railroad-beta
-  accDescr{style} %%{!keep}%% b=terminal(":"
-)/*#*/;
+  accDescr { style } %%{!keep}%% b = terminal(":"
+  )/*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\na=\"x\";(*classDef*) b=(\":\"\n)(*#*);"`.
@@ -2793,8 +2775,9 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  a="x";(*classDef*) b=(":"
-)(*#*);
+  a = "x";
+  (*classDef*) b = (":"
+  )(*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{style}%% b=(\":\"\n)%%{!#}%% ;"`.
@@ -2814,8 +2797,8 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r<-("sty%%{wrap}%%le:"
-)%%{!#}%% ;
+  r <- ("sty%%{wrap}%%le:"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr=?style:#?\n;"`.
@@ -2825,8 +2808,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r=?style:#?
-;
+  r = ?style:#?
+  ;
 ```
 
 Input (escaped): `"railroad-beta\nstyle\n=terminal(\":#\");"`.
@@ -2837,7 +2820,7 @@ Output
 ```mmd
 railroad-beta
   style
-=terminal(":#");
+    = terminal(":#");
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\" )%%{!#}%% ; c\n;"`.
@@ -2847,7 +2830,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style=(":" )%%{!#}%% ; c
+  style = (":" )%%{!#}%% ; c
 ;
 ```
 
@@ -2858,8 +2841,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style=(":"
-)%%{!#}%% ; c
+  style = (":"
+  )%%{!#}%% ; c
 ;
 ```
 
@@ -2871,7 +2854,9 @@ Output
 
 ```mmd
 railroad-beta
-  a=terminal( "x" );style=terminal( "y" );b=terminal( "z" );
+  a = terminal("x");
+  style = terminal("y");
+  b = terminal("z");
 ```
 
 Input (escaped): `"railroad-abnf-beta\n  accDescr{note} style=( \"x\" );"`.
@@ -2881,7 +2866,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  accDescr{note} style=( "x" );
+  accDescr: note
+  style = ("x");
 ```
 
 Input (escaped): `"railroad-peg-beta\n r<-( \"style\" );"`.
@@ -2891,7 +2877,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r<-( "style" );
+  r <- ("style");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n myclassDef=( \"x\" );"`.
@@ -2901,7 +2887,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  myclassDef=( "x" );
+  myclassDef = ("x");
 ```
 
 Input (escaped):
@@ -2912,7 +2898,7 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/  /*kept*/
+  /*style*/ /*kept*/
   r = terminal("x");
 ```
 
@@ -2923,8 +2909,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r=( "class%%{init:
-{}}%%Def" );
+  r = ("class%%{init:
+{}}%%Def");
 ```
 
 Input (escaped):
@@ -2936,7 +2922,7 @@ Output
 ```mmd
 railroad-abnf-beta
   a = ("x");
-  style=( "y" );
+  style = ("y");
   b = ("z");
 ```
 
@@ -2947,10 +2933,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r<-(
-"classDef"
-"x"
-);
+  r <- ("classDef" "x");
 ```
 
 ### Blank lines
