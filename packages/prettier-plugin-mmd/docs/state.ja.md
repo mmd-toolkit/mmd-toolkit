@@ -2881,6 +2881,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーのコロンの前の空白とタブを詰め、その後の空白、タブ、改行を、
 キーと同じ行の空白 1 つにするので、`direction TD` は結合します。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2889,6 +2890,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/next-line-direction-spaced-bt]
 [fixture: multi-line-statements/next-line-direction-after-text]
 [fixture: multi-line-statements/title-next-direction-directive-in-value]
+[fixture: multi-line-statements/title-next-direction-directive-before-colon]
 [fixture: multi-line-statements/next-line-direction-tb]
 [fixture: multi-line-statements/next-line-direction-rl]
 [fixture: multi-line-statements/next-line-direction-td-joined]

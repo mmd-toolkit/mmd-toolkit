@@ -2488,6 +2488,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 行全体で判断します。
 同じ行にほかの文が続く場合（`accDescr {x}; accDescr {direction RL}`）も、
 字句解析器は行頭から行全体を読むので、その文にある `direction` も数えます。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: accessibility-statements/semicolon-line-with-direction-text-first-column]
 [fixture: accessibility-statements/first-column-for-direction-text]
@@ -2503,6 +2504,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture: accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-directive-takes-the-space-before-value]
