@@ -1068,6 +1068,8 @@ section の下でも後続の構造部分と独立した注釈類行を文より
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
@@ -1093,7 +1095,7 @@ journey では文の区切りに `;` を使えず、
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 [test: journey keeps a comment region before a description opener]
-[fixture: journey/multi-line-statements/directive-star-interior-kept]
+[fixture: journey/multi-line-statements/directive-star-interior-moved]
 
 title と section では、複数行の注釈類を含む配置を元のまま保ちます。
 
@@ -1348,7 +1350,9 @@ Prettier は、テキストの末尾に改行 1 つを置きます。
 [fixture: comments/before-header] [fixture: comments/last-in-body]
 
 文やヘッダーの後ろのコメントは、同じ行に残します。
-接するコメントは接したまま残します。
+前のものに接するコメントの前にも空白 1 つを置きます。
+ただし、`title` と `section` の後の `#` は接したまま残します。
+mermaid.js が前のテキストと一緒に読むためです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。

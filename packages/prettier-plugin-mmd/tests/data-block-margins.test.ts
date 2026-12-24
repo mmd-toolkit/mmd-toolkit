@@ -114,6 +114,16 @@ describe("data blocks' permitted uniform margins", () => {
       before: "@{ a: 1 \t,\t b: 2 }",
       after: "@{\n    a: 1\n    b: 2\n  }",
     },
+    {
+      name: "a directive whose lines that start with `*` move",
+      before: "%%{x\n * a\n   * b\n}%%",
+      after: "%%{x\n    * a\n      * b\n  }%%",
+    },
+    {
+      name: "the same move with the level in tabs",
+      before: "%%{x\n * a\n * b}%%",
+      after: "%%{x\n\t\t * a\n\t\t * b}%%",
+    },
   ])("accepts $name", ({ before, after }) => {
     expect(dataBlockEmbeddedForFormattingComparison([before], [after])).toEqual(
       [before],
@@ -295,6 +305,16 @@ describe("data blocks' permitted uniform margins", () => {
       name: "changed spaces in a block without body text",
       before: "@{\n \n}",
       after: "@{\n   \n  }",
+    },
+    {
+      name: "a directive whose lines move by different numbers of spaces",
+      before: "%%{x\n * a\n * b\n}%%",
+      after: "%%{x\n    * a\n   * b\n  }%%",
+    },
+    {
+      name: "a directive with a moved line that starts with no `*`",
+      before: "%%{x\n * a\n b\n}%%",
+      after: "%%{x\n    * a\n    b\n  }%%",
     },
   ])("leaves $name visible", ({ before, after }) => {
     expect(dataBlockEmbeddedForFormattingComparison([before], [after])).toEqual(
