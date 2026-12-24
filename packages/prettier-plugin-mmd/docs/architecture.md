@@ -138,9 +138,9 @@ icon is an independent value, so print `service a "I" [A]`. Missing optional
 parts stay absent. A directive in such a gap is placed as under
 [Directives](./flowchart.md#directives). A gap that holds a comment or a hidden
 form keeps its contact. A hidden form that stands before the `(` of an icon
-keeps the gap after it: in `service a  %%{!x}%%  (cloud)[A]`, a `(` that touches
-the hidden form draws the node without its label `A` in every version that
-counts (see
+keeps whether whitespace stands after it: in `service a %%{!x}%% (cloud)[A]`, a
+`(` that touches the hidden form draws the node without its label `A` in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 One that stands before the `[` of a label keeps the gap after it too: every
 version that counts draws `service a (cloud) %%{!x}%%[A]` otherwise than with
@@ -569,9 +569,10 @@ end, the side `R` of the service `a`, so no whitespace stands on either side
 is no aligned field. A directive beside the colon is placed as under
 [Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
 boundaries instead of tightening them. Where a hidden form stands before a unit
-of an edge, the gap after the hidden form stays as written: a hidden form that
-touches what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and
-`a:R %%{!x}%%--`, is rejected in every version that counts (see
+of an edge, the hidden form keeps whether whitespace stands after it, and a run
+of spaces and tabs there is printed as one space: a hidden form that touches
+what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
+rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/port-colons/side-hidden-form-gap-kept]

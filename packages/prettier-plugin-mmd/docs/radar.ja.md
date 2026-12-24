@@ -222,10 +222,11 @@ axis・curve・options の群には可視改行を追加しません。
 その文法では拒否されるためです。
 全体のディレクティブのある隙間は、
 [Global directives](#global-directives)のとおりに印字します。
-隠れた形のある隙間は、
-書かれた接触を保ちます（[Hidden forms](#hidden-forms)を参照）。
-`axis North %%{!x}%%  , South` の `%%{!x}%%` とカンマの間の空白 2
-個を削除すると、対象にする版はどれも `South` 軸のない図を描くためです。
+隠れた形のある隙間は、書かれた接触を保ち、
+形の後に続く空白とタブは空白 1
+つにします（[Hidden forms](#hidden-forms)を参照）。
+`axis North %%{!x}%% , South` の `%%{!x}%%` とカンマの間の空白を削除すると、
+対象にする版はどれも `South` 軸のない図を描くためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
