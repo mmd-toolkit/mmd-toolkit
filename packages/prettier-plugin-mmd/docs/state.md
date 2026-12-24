@@ -236,6 +236,21 @@ composite-states/alias-directive-gap-one-space] [test: state: a no-break space
 before a comment after the id of an alias definition] [test: state: U+2028
 before a comment after the id of an alias definition]
 
+A `{` that starts its line and that a `%%` comment touches stays on that line,
+with the comment touching it and the directives beside it as written: `state X`
+followed by a line `{%% c` is printed so. mermaid.js 10.9.8 and 11.7.0 skip such
+a `{` together with the comment, and draw no body of X. In the forms that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on the line of
+the name or with a space before the comment, the `{` opens the body there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `{` that is written on the line of its name, or with a space before the
+comment, opens the body in every version that counts, so `state X {%% c`, and
+`state X` followed by a line `{ %% c`, are printed `state X { %% c`.
+
+[fixture: composite-states/brace-touched-by-comment-kept] [fixture:
+composite-states/brace-comment-one-space] [test: state: a U+2028 before a `{`
+that a comment touches]
+
 An empty description block before a `{` is kept as written too: `state "d" as A`
 followed by a line `accDescr {} {` has the id `A`, while written on one line the
 id is `A accDescr {}`, and mermaid.js rejects the body.
@@ -398,14 +413,23 @@ The keywords of the table under
 are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `<<JOIN>>`, which are printed `<<choice>>`, `<<fork>>`, and `<<join>>`,
 `ACCTITLE:` and `ACCDESCR:`, which are printed `accTitle:` and `accDescr:`,
-`AS`, `END`, and `DIRECTION TB`. The position of a note, `LEFT OF` and
-`RIGHT OF`, stays as written. `LEFT OF` stays: after `state "x" AS y`, every
-version of mermaid.js that counts draws different geometry for
-`note left of y: left` than for `note LEFT OF y: left` (see
+`AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
+right, is printed `right of`, as the examples write it: mermaid.js draws a note
+on the left only where its position is `left of` as written, and every other
+note on the right
+([dataFetcher.ts](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/state/dataFetcher.ts#L437-L440)).
+Every version that counts draws `note RIGHT OF` and `note right of` the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+mermaid.js holds the position as written, so the Db of the formatted text
+differs there, and the drawing does not. `LEFT OF` stays: after
+`state "x" AS y`, every version of mermaid.js that counts draws different
+geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
-keyword-case/accessibility-alias-direction-one-form]
+keyword-case/accessibility-alias-direction-one-form] [fixture:
+keyword-case/note-right-of-one-form]
 
 Input (escaped):
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -420,7 +444,7 @@ stateDiagram-v2
   state "x" as y
   direction TB
   note LEFT OF y : left
-  note RIGHT OF y : right
+  note right of y : right
   note left of y
     body
   end note
@@ -839,12 +863,14 @@ The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there (`STATE A {` is `state A {`, `DIRECTION lr`
 is `direction LR`, `<<CHOICE>>` is `<<choice>>`). A keyword that the table does
-not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
-`HIDE EMPTY DESCRIPTION`). `STYLE` and `CLASSDEF` are read by mermaid.js with a
-rule of its own (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
-of a note, such as `LEFT OF`, stays as written because changing its case changes
-the drawing in every version that counts (see
+not list keeps the case in which it is written (`STYLE` and `CLASSDEF`).
+`scale`, `width`, and `hide empty description`, which no example writes, are
+printed as the grammar spells them, in lower case (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+`STYLE` and `CLASSDEF` are read by mermaid.js with a rule of its own (see
+[Keywords in one case](./compatibility.md#keywords-in-one-case)). `LEFT OF`, the
+position of a note on the left, stays as written because changing its case
+changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
@@ -1137,7 +1163,7 @@ stateDiagram-v2
     B
   }
   note Left Of A : x
-  HIDE EMPTY DESCRIPTION
+  hide empty description
 ```
 
 ### Arrow spacing
@@ -3080,6 +3106,8 @@ diagram or the input would be rejected:
 
 - a `%%` or an empty description block right before a `{`, up to the `{`;
 
+- a `{` that starts its line and that a comment touches;
+
 - the lines of a statement that holds a `{` and follows a `state` name;
 
 - an arrow and a `:` touching an id that a space would make a keyword;
@@ -3107,16 +3135,16 @@ diagram or the input would be rejected:
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
-`click`, and `href` stay because changing their case changes the drawing in some
-of the versions that count (see
+keep their case: `classDef` stays as written; `style`, `click`, and `href` stay
+because changing their case changes the drawing in some of the versions that
+count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `default` stays because changing its case changes the drawing in every version
 that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `left of` stays because changing its case changes the drawing (see
-[Keyword case](#keyword-case)); `right of` stays as written; `stateDiagram` and
-`stateDiagram-v2` stay because mermaid.js rejects the changed case.
+[Keyword case](#keyword-case)); `stateDiagram` and `stateDiagram-v2` stay
+because mermaid.js rejects the changed case.
 
 [fixture: keyword-case/keywords-kept]
 

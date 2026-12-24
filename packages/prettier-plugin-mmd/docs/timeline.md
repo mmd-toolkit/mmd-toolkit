@@ -908,12 +908,11 @@ timeline
 
 ### Keyword case
 
-The keywords `section` and `title` are printed in lower case, as the examples in
-the documentation of mermaid.js write them (see
+The keywords `section`, `title`, `accTitle`, and `accDescr` are printed in the
+case that the examples in the documentation of mermaid.js write them in (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same; the accessibility
-keywords keep the case in which they are written. The header `timeline` is
-detected in lower case only.
+mermaid.js reads them in any case and the Db is the same. The header `timeline`
+is detected in lower case only.
 
 [fixture: keyword-case/keywords-one-form]
 
@@ -936,9 +935,9 @@ Output
 timeline
   title T
   section S
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### Header and direction
