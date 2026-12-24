@@ -1807,6 +1807,7 @@ period の後ろでは、`#` の前に書かれた空白は period の一部な�
 [fixture: comments/after-description-block]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/after-direction-kept]
+[fixture: comments/after-direction-and-directive-kept]
 [fixture: comments/after-direction-and-open-directive-kept]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。

@@ -1745,6 +1745,7 @@ stays as it is (see [Periods and events](#periods-and-events)).
 [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section] [fixture:
 comments/after-direction-kept] [fixture:
+comments/after-direction-and-directive-kept] [fixture:
 comments/after-direction-and-open-directive-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
