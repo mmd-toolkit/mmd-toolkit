@@ -373,7 +373,7 @@ function layoutComponents(
 }
 
 /**
- * Aligns a data or note body and retains its required closing padding. Its
+ * Indents a data or note body and retains its required closing padding. Its
  * final atom is the required body, or a semicolon-protected span covering it.
  */
 function layoutDataBody(
@@ -433,10 +433,12 @@ function layoutDataBody(
 }
 
 /**
- * Align nonblank body lines while keeping the space-separated words of
- * Mermaid's data label. A new space on a later physical line adds a visible
- * nonbreaking space; tabs, markup, entity spellings and padded openers need
- * their authored text (docs/eventmodeling.md, Data blocks).
+ * Shifts the nonblank body lines together, so that the shallowest one stands
+ * one level in and each keeps its depth beside the others, while keeping the
+ * space-separated words of Mermaid's data label. A new space on a later
+ * physical line adds a visible nonbreaking space; tabs, markup, entity spellings
+ * and padded openers need their authored text (docs/eventmodeling.md, Data
+ * blocks).
  */
 function indentedDataBlock(text: string, tabWidth: number): Doc | undefined {
   if (
@@ -457,19 +459,19 @@ function indentedDataBlock(text: string, tabWidth: number): Doc | undefined {
     while (row[margin] === " ") margin++
     return margin
   })
-  let hasContent = false
+  let shallowest: number | undefined
   for (const [index, row] of rows.entries()) {
     if (row.trim() === "") continue
-    hasContent = true
     const margin = margins[index]
+    shallowest = Math.min(shallowest ?? margin, margin)
     if (isWhitespace(row[margin]) || (index > 0 && margin === 0))
       return undefined
   }
 
-  if (!hasContent) return undefined
+  if (shallowest === undefined) return undefined
   const indentation = " ".repeat(tabWidth)
-  const indented = rows.map((row, index) =>
-    row.trim() === "" ? row : indentation + row.slice(margins[index]),
+  const indented = rows.map((row) =>
+    row.trim() === "" ? row : indentation + row.slice(shallowest),
   )
   return utils.replaceEndOfLine(`{\n${indented.join("\n")}\n}`)
 }

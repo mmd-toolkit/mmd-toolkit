@@ -414,7 +414,7 @@ export const treemapCases: readonly TreemapCase[] = [
     input:
       'treemap\nclassDef aa fill:red\u00a0;\nclassDef bb fill:blue\u2028;\nclassDef cc fill:blue\ufeff;\n"Leaf":1\n',
     output:
-      'treemap\n  classDef aa fill: red\u00a0\n  classDef bb fill:blue\u2028\n  classDef cc fill: blue\ufeff\n  "Leaf": 1\n',
+      'treemap\n  classDef aa fill: red\u00a0\n  classDef bb fill: blue\u2028\n  classDef cc fill: blue\ufeff\n  "Leaf": 1\n',
     options: {},
   },
   {
