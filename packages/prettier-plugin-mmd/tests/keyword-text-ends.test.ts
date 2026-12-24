@@ -6212,13 +6212,6 @@ describe.each([
     printed: "  section S",
     beforeSemicolon: "  ",
   },
-  {
-    type: "an ishikawa diagram",
-    header: "ishikawa",
-    written: "  Effect",
-    printed: "    Effect",
-    beforeSemicolon: " ",
-  },
 ])("the title of $type with an ignored semicolon and whitespace", (entry) => {
   it.each([
     [

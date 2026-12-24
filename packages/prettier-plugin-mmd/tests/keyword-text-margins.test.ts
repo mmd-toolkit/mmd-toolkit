@@ -120,6 +120,12 @@ const restored: readonly DbPair[] = [
     before: { accDescr: " accDescr:\tD" },
     after: { accDescr: " accDescr:\t D" },
   },
+  {
+    name: "a run before a description of an eventmodeling diagram printed as one space",
+    diagramType: "eventmodeling",
+    before: { accDescr: " accDescr:  D" },
+    after: { accDescr: " accDescr: D" },
+  },
 ]
 
 const kept: readonly DbPair[] = [
@@ -272,12 +278,6 @@ const kept: readonly DbPair[] = [
     diagramType: "eventmodeling",
     before: { accDescr: " accDescr: D" },
     after: { accDescr: " accDescr: \tD" },
-  },
-  {
-    name: "a space removed before a description of an eventmodeling diagram",
-    diagramType: "eventmodeling",
-    before: { accDescr: " accDescr:  D" },
-    after: { accDescr: " accDescr: D" },
   },
   {
     name: "a space added inside a description of an eventmodeling diagram",

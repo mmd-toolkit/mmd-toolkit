@@ -2700,6 +2700,8 @@ export function joiningChangesIgnoredSemicolon(
  *   between them. A comment takes the rest of its line, and a directive that a
  *   joined line keeps beside other text changes the whitespace that remains
  *   when mermaid.js removes it.
+ * - The line break before the `{` of a body of a state diagram stays where a
+ *   comment touches the `{` (see `isBraceReadWithComment`).
  */
 export function findKeptBreaks(
   source: Source,
@@ -2742,11 +2744,35 @@ export function findKeptBreaks(
       mergedAlone = alone
     }
   }
-  if (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1))) {
+  if (
+    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+    isBraceReadWithComment(source, end - 1)
+  ) {
     const last = lines.at(-1)!.breakBefore
     if (last !== null) kept.add(last)
   }
   return kept
+}
+
+/**
+ * Whether `offset` is the `{` of a body of a state diagram that is the first
+ * character of its line that mermaid.js reads, and a `%%` comment touches it.
+ * Versions that count skip such a `{` together with the comment, and read it as
+ * the start of the body where something stands before it on its line or a space
+ * stands after it (docs/state.md, Composite states).
+ */
+export function isBraceReadWithComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    source.text[offset] !== "{" ||
+    textRead(source, lineStartOf(source, offset), offset).trim() !== ""
+  )
+    return false
+  const next = findTriviaAt(source, skipRemoved(source, offset + 1))
+  return next?.type === "Comment" && next.mark === "%%"
 }
 
 /**

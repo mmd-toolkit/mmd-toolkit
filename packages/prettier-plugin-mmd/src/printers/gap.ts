@@ -7,6 +7,7 @@ import type {
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import {
+  isBraceReadWithComment,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
@@ -1112,11 +1113,13 @@ function followsTreeDescriptionBlock(source: Source, offset: number): boolean {
  * `offset` as a part of it, so that a space printed before the `%%` changes
  * what that version draws: a state without a description, a state named with
  * `as`, a transition that ends with `;`, or a `click` of a state diagram
- * (docs/state.md, Kept as written), an `accTitle:` or an `accDescr:` line of a
+ * (docs/state.md, Kept as written), the `{` of a body that starts a line there
+ * (docs/state.md, Composite states), an `accTitle:` or an `accDescr:` line of a
  * gitGraph (docs/gitgraph.md, Comments), and a timeline header with a direction
  * (docs/timeline.md, Comments).
  */
 function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
+  if (isBraceReadWithComment(source, previousRead(source, offset))) return true
   const { body } = source.root
   const statement = findStatementBefore(body, offset)
   // A treemap and a treeView are read by lines, and the versions that count

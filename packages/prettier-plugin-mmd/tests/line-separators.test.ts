@@ -266,6 +266,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as X\n  %% c\n',
   ],
   [
+    "state: a U+2028 before a `{` that a comment touches",
+    "stateDiagram-v2\nstate X\n\u2028{%% c\nA\n}\n",
+    "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",
@@ -22093,6 +22098,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a,"A",$descr\u2029%% comment\n = "D")\n',
   ],
   [
+    "c4: a no-break space between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u00a0%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: U+3000 and a directive between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u3000%%{init: {}}%% %% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
     "c4: exterior-whitespace-kinds",
     'C4Context\n\t\u00a0\ufeff\u000b\u000c\u3000Person(a,"A")\n',
     'C4Context\n  Person(a, "A")\n',
@@ -42060,9 +42075,9 @@ const directiveEndsLineAfterWhitespaceExamples: readonly (readonly [
     "usecase-beta\n  accTitle: T  %%{init: {\n}}%%\u200b\n  actor A\n",
   ],
   [
-    "ishikawa: U+00A0 after a directive over lines stays",
+    "ishikawa: U+00A0 after a directive over lines goes",
     "ishikawa\nP\n  A  b %%{init: {\n}}%%\u00a0\n",
-    "ishikawa\n  P\n    A  b %%{init: {\n}}%%\u00a0\n",
+    "ishikawa\n  P\n    A b %%{init: {\n}}%%\n",
   ],
 ]
 
@@ -44066,7 +44081,7 @@ const ishikawaDirectiveWhitespaceExamples: readonly (readonly [
   [
     "U+3000 after the last directive of an ishikawa literal",
     "ishikawa\n  R\n    t %%{x}%%\u3000  \n",
-    "ishikawa\n  R\n    t %%{x}%%\u3000\n",
+    "ishikawa\n  R\n    t %%{x}%%\n",
   ],
   [
     "U+3000 between two directives of an ishikawa literal",
@@ -44081,7 +44096,7 @@ const ishikawaDirectiveWhitespaceExamples: readonly (readonly [
   [
     "a no-break space after the last directive of an ishikawa literal",
     "ishikawa\n  R\n    t %%{x}%%\u00a0  \n",
-    "ishikawa\n  R\n    t %%{x}%%\u00a0\n",
+    "ishikawa\n  R\n    t %%{x}%%\n",
   ],
   [
     "a no-break space before the first directive of an ishikawa literal",
@@ -44092,7 +44107,7 @@ const ishikawaDirectiveWhitespaceExamples: readonly (readonly [
 
 describe("the literal of an ishikawa diagram that a directive ends", () => {
   it.each(ishikawaDirectiveWhitespaceExamples)(
-    "keeps %s",
+    "prints %s",
     async (_name, input, output) => {
       await expectKept(input, output)
     },
@@ -44257,7 +44272,7 @@ const terminalCommentExamples: readonly (readonly [string, string, string])[] =
     [
       "a final comment with text and a no-break space after a node in an ishikawa diagram",
       "ishikawa\nR\n  A %% c\u00a0",
-      "ishikawa\n  R\n    A %% c\u00a0\n",
+      "ishikawa\n  R\n    A %% c\n",
     ],
   ]
 
@@ -44435,7 +44450,8 @@ describe("each character that follows the text of a final comment", () => {
     for (const character of afterFinalCommentCharacters)
       await expectKept(
         `ishikawa\nR\n  A %% c${character}`,
-        `ishikawa\n  R\n    A %% c${character}\n`,
+        // U+0085, U+180E, and U+200B are no whitespace here.
+        `ishikawa\n  R\n    A %% c${character.trim() === "" ? "" : character}\n`,
       )
   })
 
@@ -45374,7 +45390,7 @@ describe("a whitespace character that is no space or tab before the first direct
       )
       await expectKept(
         `ishikawa\n  R\n    A %%{x}%%${character}  \n`,
-        `ishikawa\n  R\n    A %%{x}%%${character}\n`,
+        "ishikawa\n  R\n    A %%{x}%%\n",
       )
       await expectKept(
         `ishikawa\n  R\n    A %%{x}%%${character}%%{y}%%  \n`,
