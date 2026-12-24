@@ -3085,11 +3085,19 @@ stateDiagram-v2
 なければ空白を置きません。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-空行を挟まずに次の行にコメント行か `End` という名前のノードがあるときは、
+次の行以降に、コメント行を挟むかどうかによらず、空行を挟まずに文があるときは、
 行を書かれたまま残します。
+mermaid.js は `%%` のコメントを改行ごと取り除くので、
+その文は `#` コメントの続きになって読まれません。
+行を 2 つに分けると、
+読まれて描かれます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]

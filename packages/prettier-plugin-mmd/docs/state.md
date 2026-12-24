@@ -2836,16 +2836,22 @@ after the character is a line of its own. A directive and a comment on that line
 are printed as on a line after a line feed, with one space between them where
 the source has whitespace there, and none where the source has none: `# c`,
 U+2028, `%%{x}%%`, two spaces, and `%% c` print `# c` and `%%{x}%% %% c` on two
-lines. A comment line, or a node named `End`, on the next line with no empty
-line between keeps the line as written.
+lines. Where a statement stands on the next lines, after any comment lines, with
+no empty line between, the line stays as written: mermaid.js removes the `%%`
+comment with its line break, so the statement goes on in the `#` comment and is
+not read, while with the line split in two it is read and drawn (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a comment line after it] [test: state: a hash comment line, U+2028, a
 directive, two spaces, a comment, and a node named End] [test: state: a hash
-comment line, U+2028, a directive, two spaces, and a comment] [test: state: a
-hash comment line, U+2028, a directive touching a comment] [test: state: a hash
-comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
-comment line, U+2029, a directive, two spaces, and a comment]
+comment line, U+2028, a directive, two spaces, a comment, and a statement on the
+next line] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and only a comment line after it] [test: state: a hash comment line,
+U+2028, a directive, two spaces, and a comment] [test: state: a hash comment
+line, U+2028, a directive touching a comment] [test: state: a hash comment line,
+U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
+U+2029, a directive, two spaces, and a comment]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are

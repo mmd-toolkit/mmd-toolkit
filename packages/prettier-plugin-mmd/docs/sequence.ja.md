@@ -1686,7 +1686,9 @@ sequenceDiagram
 `A->>B: x #style:#x;` に空白が続くメッセージは、
 空白がないときと同じく 2 行に印字します。
 1 回目に 1 行、2 回目に 2 行にはしません。
-コメントだけの行は、`;` の後の空白も、コメントのほかのテキストと一緒に残します。
+コメントだけの行で `;` の後の空白を残すのは、
+後ろにコメントのテキストが続くときだけです。
+どの行でも、行末の空白は落とすからです。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]

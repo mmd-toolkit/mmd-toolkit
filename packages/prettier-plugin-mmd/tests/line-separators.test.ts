@@ -42910,6 +42910,16 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\nEnd\n",
   ],
   [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
+  ],
+  [
     "timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it",
     "timeline\n# c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",
     "timeline\n  # c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",
