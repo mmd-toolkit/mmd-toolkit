@@ -89,13 +89,17 @@ Prettier はブロックの先頭に空行を残さないので、
 
 隠れた形の隙間と保護された見出し・本文の境界は保持します。
 
-`gitGraph` と方向の間にある隠れた形の後の隙間は、
+`gitGraph` と方向の間にある隠れた形の後の改行は、
 改行の後の空白を改行の前に移した形を、mermaid.js が拒否するため、
-書かれたまま保持します（詳しくは、
+保持します（詳しくは、
 [隠れた DIRECTIVE と行末](../../spec/docs/diagrams/gitgraph.ja.md#隠れた-directive-と行末)
 を参照）。
 その前の隙間は通常の隙間で、空白 1 つになります。
-`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%%  LR:` と印字します。
+形の後の同じ行の空白とタブの連なりも、
+空白 1 つになります（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
+`gitGraph  %%{}%%  LR:` は `gitGraph %%{}%% LR:` と印字します。
 
 [fixture: gitgraph/header/hidden-before-direction]
 [corpus fixture: gitgraph/header-hidden-before-direction]

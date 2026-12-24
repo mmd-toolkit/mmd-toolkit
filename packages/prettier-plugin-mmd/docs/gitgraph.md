@@ -78,12 +78,14 @@ gitgraph/header-hidden-before-colon]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
 
-A hidden form between `gitGraph` and the direction keeps the gap after it as
-written, because mermaid.js rejects the form with the space after the line feed
-moved to before it (see
+A hidden form between `gitGraph` and the direction keeps a line feed after it,
+because mermaid.js rejects the form with the space after the line feed moved to
+before it (see
 [Hidden DIRECTIVE and line endings](../../spec/docs/diagrams/gitgraph.md#hidden-directive-and-line-endings)),
-while the gap before it is an ordinary gap: `gitGraph  %%{}%%  LR:` is printed
-as `gitGraph %%{}%%  LR:`.
+while the gap before it is an ordinary gap, and a run of spaces and tabs after
+it on its line is one space (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)):
+`gitGraph  %%{}%%  LR:` is printed as `gitGraph %%{}%% LR:`.
 
 [fixture: gitgraph/header/hidden-before-direction] [corpus fixture:
 gitgraph/header-hidden-before-direction] [fixture:

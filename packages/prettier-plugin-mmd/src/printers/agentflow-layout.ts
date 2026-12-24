@@ -6,6 +6,7 @@ import type {
   AgentflowStatement,
   AgentflowName,
   Node,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
@@ -46,6 +47,7 @@ import {
 import {
   findFirstIndex,
   findSeparatorGapAround,
+  findTokensBetween,
   isSeparatorGapBeforeMark,
 } from "./source.ts"
 import type { Source } from "./source.ts"
@@ -53,6 +55,7 @@ import {
   normalizeBlankLabels,
   normalizeCallArguments,
   normalizeStyleList,
+  readsSpaceBefore,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -792,9 +795,84 @@ function addClickKeptStretches(
 }
 
 /**
+ * Adds a stretch of a statement that is printed as written, except that a tab
+ * that is the whole gap between two tokens that start before `limit` is printed
+ * as one space. The grammar reads a tab and a space there alike, and takes no
+ * more than one character (docs/agentflow.md, Single space gaps).
+ */
+function splitAtTabGaps(
+  source: Source,
+  stretch: Atom,
+  limit: number,
+  kept: Atom[],
+  rules: Map<number, GapRule>,
+): void {
+  let start = stretch.start
+  const tokens = findTokensBetween(source, stretch.start, limit).filter(
+    (token) => token.type !== "Directive",
+  )
+  for (let index = 1; index < tokens.length; index++) {
+    const gap: Range = [tokens[index - 1].range[1], tokens[index].range[0]]
+    if (source.text.slice(...gap) !== "\t") continue
+    kept.push({ start, end: gap[0] })
+    rules.set(gap[1], "space")
+    start = gap[1]
+  }
+  kept.push({ start, end: stretch.end })
+}
+
+/**
+ * Splits the last atom of a style statement before its first style where a
+ * directive stands there, so that the directive has a space on each side, as in
+ * flowchart. A space before the `fill` of a numbered `linkStyle`, or before the
+ * `stroke:` of a `linkStyle`, changes the figure, so such a statement stays as
+ * written (docs/agentflow.md, Single space gaps).
+ */
+function splitAfterDirective(
+  source: Source,
+  statement: Node,
+  first: Node,
+  atoms: Atom[],
+  rules: Map<number, GapRule>,
+): void {
+  // The text of a style can start before the directive, with whitespace alone.
+  const tokens = findTokensBetween(
+    source,
+    statement.range[0],
+    first.range[1],
+  ).filter(
+    (token) =>
+      token.type !== "Directive" &&
+      ![...token.value].every((character) => isSpaceOrTab(character)),
+  )
+  const index = tokens.findIndex((token) => token.range[1] > first.range[0])
+  if (index < 1) return
+  const [from, text] = [tokens[index - 1].range[1], tokens[index]]
+  if (findTriviaBetween(source, from, text.range[0]).length === 0) return
+  let start = text.range[0]
+  while (isSpaceOrTab(source.text[start])) start++
+  const last = atoms.at(-1)
+  const readsSpace = readsSpaceBefore(source, start, {
+    keepsSpaceBeforeFill: statement.type === "AgentflowLinkStyleStatement",
+    isLinkStyle:
+      statement.type === "AgentflowLinkStyleStatement" ||
+      statement.type === "AgentflowDefaultLinkStyleStatement",
+  })
+  if (readsSpace || last === undefined) return
+  atoms.splice(
+    -1,
+    1,
+    { start: last.start, end: from },
+    { start, end: last.end },
+  )
+  rules.set(start, "space")
+}
+
+/**
  * Adds a stretch of a click statement that is printed as written, except that
- * a gap of U+2028 or U+2029 before a string of the statement is printed as one
- * space (`isSeparatorGapBeforeMark`; docs/sequence.md, Line separators).
+ * a tab that is the whole gap between two tokens, and a gap of U+2028 or U+2029
+ * before a string of the statement, are printed as one space
+ * (`isSeparatorGapBeforeMark`; docs/sequence.md, Line separators).
  */
 function keepWithSeparatorGaps(
   source: Source,
@@ -813,6 +891,16 @@ function keepWithSeparatorGaps(
     index++
   ) {
     const token = tokens[index]
+    const previous = tokens[index - 1].range[1]
+    if (
+      previous > start &&
+      source.text.slice(previous, token.range[0]) === "\t"
+    ) {
+      kept.push({ start, end: previous })
+      rules.set(token.range[0], "space")
+      start = token.range[0]
+      continue
+    }
     if (token.type !== "String") continue
     const gapStart = findSeparatorGapAround(
       source,
@@ -853,15 +941,17 @@ export function layoutStatement(
   const kept: Atom[] = []
   switch (statement.type) {
     case "AgentflowClassStatement":
-      return keptAsWritten(start, end)
+      splitAtTabGaps(source, { start, end }, end, kept, rules)
+      return { ...keptAsWritten(start, end), atoms: kept, rules }
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":
     case "AgentflowLinkStyleStatement":
     case "AgentflowDefaultLinkStyleStatement": {
       // Exactly one grammar unit precedes a value, and every further space is
-      // value text. Preserve these gaps, even across directives, rather than
-      // applying flowchart's first-style collapse (diagrams/agentflow.md,
-      // Style, classDef, class, and linkStyle; docs/agentflow.md, Single space gaps).
+      // value text (diagrams/agentflow.md, Style, classDef, class, and
+      // linkStyle), which is drawn the same when it is left out before the
+      // first style, except before a `fill` or a `stroke:` of a `linkStyle`
+      // (docs/agentflow.md, Single space gaps).
       // The whitespace around the `:` and the `,` of the styles does not change
       // the figure, except before a style that starts with `fill` in a
       // `linkStyle` with link numbers, in the styles of a `linkStyle` where
@@ -869,7 +959,16 @@ export function layoutStatement(
       // string of a `classDef` or a `linkStyle` holds (see
       // `StyleListUse.keepsStringGaps`), and between `stroke` and the `:` in the
       // styles that can reach a link (docs/agentflow.md, Single space gaps).
-      const atoms: Atom[] = [{ start, end }]
+      const first = statement.styles.find((style) => style !== null)
+      const atoms: Atom[] = []
+      splitAtTabGaps(
+        source,
+        { start, end },
+        first?.range[1] ?? end,
+        atoms,
+        rules,
+      )
+      if (first) splitAfterDirective(source, statement, first, atoms, rules)
       const isLinkStyle =
         statement.type === "AgentflowLinkStyleStatement" ||
         statement.type === "AgentflowDefaultLinkStyleStatement"
@@ -880,12 +979,13 @@ export function layoutStatement(
         keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
         escapesComma: statement.type === "AgentflowClassDefStatement",
         collapsesWordGaps: true,
+        trimsStart: true,
         // The whitespace around a `,` that a string holds stays, except in a
         // `style`, which every version that counts draws the same without it
         // (docs/agentflow.md, Single space gaps).
         keepsStringGaps: statement.type !== "AgentflowStyleStatement",
       })
-      return { ...keptAsWritten(start, end), atoms }
+      return { ...keptAsWritten(start, end), atoms, rules }
     }
     case "AgentflowClickUrlStatement":
     case "AgentflowClickCallbackStatement":
@@ -894,7 +994,8 @@ export function layoutStatement(
       // whitespace units can reject (diagrams/agentflow.md, Click, call, and href;
       // docs/agentflow.md, Click statements and Multiline statements and values).
       if (breaksBetweenParts(source, statement, agentflowValueNodeTypes, [])) {
-        return keptAsWritten(start, end)
+        splitAtTabGaps(source, { start, end }, end, kept, rules)
+        return { ...keptAsWritten(start, end), atoms: kept, rules }
       }
       // Only the ordinary gap after the first click keyword is exterior to
       // its ids, values and retained prefixes, and the whitespace between the
