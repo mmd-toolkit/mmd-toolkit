@@ -2826,7 +2826,12 @@ and the drawing of the state changes with it.
 
 [test: U+2028 before a colon of a state is a space, and one before a colon in
 the text after it stays] [test: U+2028 before a word in the text of a state
-keeps the U+2028 before its colon]
+keeps the U+2028 before its colon] [test: U+2028 before a colon in a comment
+after the text of a state stays] [test: U+2028 before a colon in a directive in
+the text of a state stays] [test: U+2028 before a word in a directive in the
+text of a state keeps the U+2028 before its colon] [test: U+2028 before a
+bracket in the text of a state stays] [test: U+2028 before a quote in the text
+of a state stays] [test: U+2029 before a colon in the text of a state stays]
 
 [test: a second description of an alias with spaces after a U+2028] [test: a
 second description of an alias with spaces before its text on a U+2028 line]
