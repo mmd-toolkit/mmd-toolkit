@@ -625,7 +625,15 @@ export function layoutDescriptionBlockEndingInSemicolon(
     ...options,
     textEnd,
   })
-  const atoms = [...layout.atoms]
+  // An atom can already hold the edits of the runs before a directive that
+  // ends a line of the block, and `replaceInAtoms` leaves such an atom as it
+  // is, so they are applied again below, with the edits of the `;`.
+  const earlier = layout.atoms.flatMap((atom) => atom.edits ?? [])
+  const atoms = layout.atoms.map((atom) => {
+    if (atom.edits === undefined) return atom
+    const { doc: _doc, edits: _edits, ...unedited } = atom
+    return unedited
+  })
   const keyword = expectToken(
     findTokenStartingAt(source, statement.range[0]),
     "the description keyword",
@@ -649,13 +657,14 @@ export function layoutDescriptionBlockEndingInSemicolon(
   // The text starts after the `{`, so that a directive before its first word is
   // among its marks, as it is in a line (docs/compatibility.md, Runs of
   // whitespace in a text that are drawn the same).
-  replaceInAtoms(source, atoms, [
+  const edits = [
     ...gap,
     ...editsBesides(
       gap,
       semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
     ),
-  ])
+  ]
+  replaceInAtoms(source, atoms, [...edits, ...editsBesides(edits, earlier)])
   return { ...layout, atoms }
 }
 

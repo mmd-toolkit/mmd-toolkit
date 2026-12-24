@@ -17,6 +17,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
+import { childrenOf, collectValueNodes } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -46,6 +47,10 @@ import {
 
 const { trim } = builders
 const { replaceEndOfLine } = utils
+
+const wardleyNameTypes: ReadonlySet<Node["type"]> = new Set([
+  "WardleyIdentifier",
+])
 
 /**
  * What a gap prints: comments, directives, and the tokens that the grammar
@@ -1102,6 +1107,52 @@ const directiveSpacedBlockBodies: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * Whether the directive at `offset` follows a `%%` with only whitespace, line
+ * breaks, and directives between the `%%` and a U+2028, a U+2029, or the start
+ * of the text that holds the `%%`. Such a directive stays touching
+ * (docs/compatibility.md, Directives at the end of a line).
+ */
+function followsLeadingPercents(source: Source, offset: number): boolean {
+  // A `%%` that closes a directive is none of its own.
+  if (
+    source.text.slice(Math.max(offset - 2, 0), offset) !== "%%" ||
+    findClosedDirectiveRangeEndingAt(source, offset) !== undefined
+  )
+    return false
+  let position = offset - 2
+  for (;;) {
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    const before = source.text[position - 1]
+    if (directive !== undefined) position = directive[0]
+    else if (before === "\u2028" || before === "\u2029") return true
+    else if (before !== undefined && isWhitespace(before)) position--
+    else break
+  }
+  const text = findTextNodeAt(source, offset - 2)
+  return text === undefined || position <= text.range[0]
+}
+
+/** The node without children that holds `offset`. */
+function findTextNodeAt(source: Source, offset: number): Node | undefined {
+  // Start from the statement at the offset, found by halving, not from the
+  // first statement of the body. A line of a block that stands after its
+  // statements is in none of them.
+  const statement = findStatementBefore(source.root.body, offset + 1)
+  if (statement === undefined || offset >= statement.range[1])
+    return findLeafNodeAt(source.root.body, offset)
+  return findLeafNodeAt(statement, offset) ?? statement
+}
+
+/** The node without children below `node` that holds `offset`. */
+function findLeafNodeAt(node: Node, offset: number): Node | undefined {
+  const child = childrenOf(node).find(
+    (item) => item.range[0] <= offset && offset < item.range[1],
+  )
+  if (child === undefined) return undefined
+  return findLeafNodeAt(child, offset) ?? child
+}
+
+/**
  * Whether one space stands before `item`, a directive that touches the text of
  * a description block which is printed with the `:`, in a diagram type that
  * prints one before it on such a line, so that a second format does not add it
@@ -1114,7 +1165,8 @@ export function takesSpaceAfterRewrittenText(
   const { type } = source.root.body
   return (
     (directiveSpacedBodies.has(type) || directiveSpacedBlockBodies.has(type)) &&
-    !source.ignoredSemicolons.has(item.range[0] - 1)
+    !source.ignoredSemicolons.has(item.range[0] - 1) &&
+    !followsLeadingPercents(source, item.range[0])
   )
 }
 
@@ -1133,6 +1185,7 @@ export function takesSpaceAtLineEnd(
   const [offset, end] = item.range
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
+  if (followsLeadingPercents(source, offset)) return false
   if (place !== undefined) return !staysTouchingAfter(place)
   if (!directiveSpacedBodies.has(source.root.body.type)) return false
   // `staysTouching` first: it holds for all but the first of directives that
@@ -1178,6 +1231,19 @@ function staysTouching(
   )
     return true
   const statement = findStatementBefore(source.root.body, offset)
+  // A Wardley name that is the word `title`: with the space, the word is the
+  // keyword of a title line (diagrams/wardley.md, Keyword and name boundaries).
+  if (
+    type === "WardleyDiagram" &&
+    statement !== undefined &&
+    collectValueNodes(statement, wardleyNameTypes).some(
+      (node) =>
+        node.type === "WardleyIdentifier" &&
+        node.name === "title" &&
+        node.range[1] === offset,
+    )
+  )
+    return true
   // A directive after the value of a section of a pie chart that a statement
   // follows, where 10.9.8 rejects a space. It accepts one before a hidden form,
   // which takes the line break with it.
@@ -1626,7 +1692,11 @@ export function printAbsentItems(
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
-      ? run.spaceAfter && !isWhitespace(source.text.charAt(end + 1))
+      ? run.spaceAfter &&
+        !isWhitespace(source.text.charAt(end + 1)) &&
+        // A hidden form stands against the directive before it once the colon
+        // is gone, as the next format prints it.
+        findHiddenFormStartingAt(source, end + 1) === undefined
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(textStart)) &&

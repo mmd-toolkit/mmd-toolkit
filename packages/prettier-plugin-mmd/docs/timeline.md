@@ -542,7 +542,16 @@ section, and change the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After an empty line the whitespace is not read. The printer does not tell the
 two apart: every line of only a directive in the gap before the next statement
-stands at the first column, which is one rule instead of two.
+stands at the first column, which is one rule instead of two. Where a directive
+ends the line of the word and a line of only a directive follows, with comment
+lines before it or without, the directive is printed after one space (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)),
+so the word is no longer bare in the printed text, and those lines are indented
+as those after any other period. Where a statement comes next after comment
+lines, the directive stays touching the word. It stays touching also where the
+line of the word stays as written, as a line of the header with a direction and
+a line that holds a `;` do, so there the word stays bare and the lines of only a
+directive after it stand at the first column.
 
 [fixture: periods-and-events/title-word-then-directive-line] [fixture:
 periods-and-events/section-word-then-directive-line] [fixture:
@@ -550,7 +559,22 @@ periods-and-events/title-word-then-directive-lines] [fixture:
 periods-and-events/title-word-then-directive-line-at-the-end] [fixture:
 periods-and-events/title-word-then-comment-line-then-directive-line] [fixture:
 periods-and-events/title-word-then-empty-line-then-directive-line] [fixture:
-periods-and-events/section-word-then-comment-line-then-directive-line]
+periods-and-events/section-word-then-comment-line-then-directive-line] [fixture:
+periods-and-events/title-word-with-directive-then-directive-line] [fixture:
+periods-and-events/section-word-with-directive-then-directive-line] [fixture:
+periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
+[fixture:
+periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
+[fixture:
+periods-and-events/title-word-with-directive-then-comment-line-then-statement]
+[fixture:
+periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
+[fixture:
+periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
