@@ -2148,13 +2148,15 @@ space after it draws the line of today (see
 [Titles and sections](#titles-and-sections) and [Settings](#settings)). A
 `todayMarker` line with another value keeps them too. Where a directive touches
 the value of such a `todayMarker` line with nothing after it, one space is
-printed before it. A keyword with no text on its line, and `D` of `dateFormat`,
-keep a touching directive touching (see
+printed before it. A keyword with no text on its line takes the next line after
+the directive (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+`D` of `dateFormat` keeps a touching directive touching (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-date-format-d-touching-kept] [fixture:
-directives/line-end-keyword-before-next-line-touching-kept]
+directives/keyword-before-next-line-joined]
 
 [fixture: directives/after-statement-blanks-dropped] [fixture:
 directives/line-end-section-run-kept] [fixture:

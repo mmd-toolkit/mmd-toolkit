@@ -2239,15 +2239,18 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 `off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
 その行の値にディレクティブが接し、後ろに何もないときは、
 前に空白 1 つを置きます。
-行にテキストのないキーワードと `dateFormat` の `D` では、
-接したディレクティブは接したままにします。
+行にテキストのないキーワードは、ディレクティブの後に次の行をつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+`dateFormat` の `D` では、接したディレクティブは接したままにします。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照してください。
 
 [fixture: directives/line-end-touching-spaced]
 [fixture: directives/line-end-date-format-d-touching-kept]
-[fixture: directives/line-end-keyword-before-next-line-touching-kept]
+[fixture: directives/keyword-before-next-line-joined]
 
 [fixture: directives/after-statement-blanks-dropped]
 [fixture: directives/line-end-section-run-kept]
