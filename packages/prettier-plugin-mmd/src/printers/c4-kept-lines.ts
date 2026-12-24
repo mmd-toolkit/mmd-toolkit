@@ -14,8 +14,10 @@ import {
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findTokensBetween,
+  findTriviaAt,
   findTriviaBetween,
   isCommentLine,
+  isLineSeparator,
   isWhitespace,
   isStructural,
 } from "./source.ts"
@@ -100,7 +102,10 @@ export function findC4KeptLines(source: Source): KeptLines {
       next !== undefined &&
       next.range[0] < end &&
       !(
-        onlyTriviaFollows(source, directive.range[1]) &&
+        onlyTriviaFollows(
+          source,
+          Math.max(line, findTokenEndBefore(nonDirectiveTokens, directive)),
+        ) &&
         units.every(
           ([start, unitEnd]) =>
             directive.range[0] < start || directive.range[0] >= unitEnd,
@@ -118,14 +123,33 @@ export function findC4KeptLines(source: Source): KeptLines {
   return kept
 }
 
-/** Whether nothing but whitespace and directives follows on the line. */
+/** Where the last of `tokens` before `item` ends, or 0 where none does. */
+function findTokenEndBefore(
+  tokens: readonly { readonly range: Range }[],
+  item: { readonly range: Range },
+): number {
+  const index = findFirstIndex(
+    tokens,
+    (token) => token.range[1] > item.range[0],
+  )
+  return tokens[index - 1]?.range[1] ?? 0
+}
+
+/**
+ * Whether nothing but whitespace and directives follows on the printed line. A
+ * comment after a U+2028 or a U+2029 is printed on a line of its own.
+ */
 function onlyTriviaFollows(source: Source, offset: number): boolean {
   let position = offset
+  let separated = false
   while (position < source.text.length && source.text[position] !== "\n") {
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     if (directive !== undefined) position = directive[1]
-    else if (isWhitespace(source.text[position])) position++
-    else return false
+    else if (isWhitespace(source.text[position])) {
+      separated ||= isLineSeparator(source.text[position])
+      position++
+    } else
+      return separated && findTriviaAt(source, position)?.type === "Comment"
   }
   return true
 }

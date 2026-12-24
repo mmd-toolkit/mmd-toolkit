@@ -49,15 +49,20 @@ directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
 written. Hidden forms, global trivia and protected semicolon segments keep their
 source boundaries instead. Empty bodies remain empty.
 
-Apart from that whitespace, where no statement follows on the line, a colon that
-is left out changes nothing around it: the directives and comments beside it are
-printed as on the line that never had the colon. So `radar-beta%%{x}%%:%% c` is
-printed `radar-beta%%{x}%%%% c`, with no space before the directive, which does
-not end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
-`radar-beta %%{x}%%%%{y}%%`.
+Apart from the whitespace between two directives before the colon and the
+whitespace right before the colon, a colon that is left out changes nothing
+around it where no statement follows on the line: the directives and comments
+beside it are printed as on the line that never had the colon. So
+`radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%%%% c`, with no space
+before the directive, which does not end the line, and
+`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
+or tabs stand on both sides of the colon, one space stays:
+`radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`.
 
 [fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
-radar/header/colon-before-comment-dropped]
+radar/header/colon-before-comment-dropped] [fixture:
+radar/header/colon-spaced-both-sides-before-comment] [fixture:
+radar/header/colon-spaced-both-sides-before-directive]
 
 [fixture: radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:

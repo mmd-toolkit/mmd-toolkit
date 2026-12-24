@@ -22108,6 +22108,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
   ],
   [
+    "c4: a directive before a U+2028 and a comment",
+    'C4Context\nPerson(a,"A")%%{x}%%\u2028%% c',
+    'C4Context\n  Person(a, "A") %%{x}%%\n  %% c\n',
+  ],
+  [
+    "c4: a directive before a U+2029, a directive, and a comment",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\n}%%{x}%%\u2029%%{y}%% %% c',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %%{x}%%\n  %%{y}%% %% c\n',
+  ],
+  [
     "c4: exterior-whitespace-kinds",
     'C4Context\n\t\u00a0\ufeff\u000b\u000c\u3000Person(a,"A")\n',
     'C4Context\n  Person(a, "A")\n',
