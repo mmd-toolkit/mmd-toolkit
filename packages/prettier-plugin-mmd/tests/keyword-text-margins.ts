@@ -14,18 +14,25 @@ import { withoutBlanks } from "./db-values.ts"
  * spaces and tabs at the end with each other run of them as one space.
  */
 type Ends =
-  "both" | "end" | "space" | "end-and-start-space" | "eventmodeling-description"
+  | "both"
+  | "end"
+  | "space"
+  | "end-and-start-space"
+  | "added-after-directive"
+  | "end-and-start-blanks"
+  | "eventmodeling-description"
 
 /**
  * The keys of the Db that hold a text after a keyword, for each diagram type:
  * a title, and the date format and the axis format of a Gantt chart, whose
  * whitespace at both ends the formatter leaves out; the events of a timeline
- * and the second description of a state, whose whitespace at the end it leaves
- * out, since the whitespace at their start is the padding that aligns colons
- * or is the text after a separator, and, for the events of a timeline, to
- * which it adds spaces at the start of a text that has none, each after a
- * directive; the periods of a timeline, to which it adds one space at the end
- * where there is none, before a colon; and the name of a task of a Gantt chart
+ * whose whitespace at the end it leaves out, since the whitespace at their start
+ * is the padding that aligns colons, and to which it adds spaces at the start of
+ * a text that has none, each after a directive; the second description of a
+ * state, whose whitespace at the end it leaves out and whose whitespace at the
+ * start it makes one space, the space after the `:`; the periods of a timeline,
+ * to which it adds one space at the end where there is none, before a colon;
+ * and the name of a task of a Gantt chart
  * and the description of a task of a user journey, whose whitespace at the end,
  * before the first colon, the formatter sets so that the colons of the tasks of
  * a section stand in one column, or leaves out. The name of a section is not
@@ -71,7 +78,10 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
         ["title", "both"],
       ]),
     ],
-    ["stateDiagram", new Map<string, Ends>([["description", "end"]])],
+    [
+      "stateDiagram",
+      new Map<string, Ends>([["description", "end-and-start-blanks"]]),
+    ],
     [
       "eventmodeling",
       new Map<string, Ends>([["accDescr", "eventmodeling-description"]]),
@@ -157,6 +167,17 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
       addsSpacesBeforeText(written, printed)
     )
   }
+  if (ends === "end-and-start-blanks") {
+    const trimmed = withoutTrailingBlanks(written)
+    const printedTrimmed = withoutTrailingBlanks(printed)
+    return (
+      printedTrimmed === trimmed ||
+      (printedTrimmed.startsWith(" ") &&
+        withoutBlanks(printedTrimmed) === withoutBlanks(trimmed))
+    )
+  }
+  if (ends === "added-after-directive")
+    return addsSpacesBeforeText(written, printed)
   return (
     printed === written ||
     (written === withoutTrailingBlanks(written) && printed === `${written} `)
