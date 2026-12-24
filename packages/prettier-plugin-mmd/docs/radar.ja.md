@@ -55,6 +55,13 @@ mermaid.js はディレクティブを読む前に取り除くので、
 空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
 `radar-beta:%%{x y`、改行、`axis North` は書かれたまま残します。
+閉じていないディレクティブの後のコロンは、
+その後ろに最初に来るものが文である場合も残します。
+除くと、ディレクティブが改行を取るためです。
+`radar-beta%%{x y:`、改行、`axis a` が、その形です。
+コロンの前の空白に、
+空白とタブ以外の文字がある場合も残します（詳しくは
+[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン) を参照）。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
@@ -66,12 +73,16 @@ mermaid.js はディレクティブを読む前に取り除くので、
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
+コロンの直後の隠れた形は、前のディレクティブに接します。
+`radar-beta %%{x}%% :%%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と印字します。
 
 [fixture: radar/header/colon-between-touching-directives-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-spaced-both-sides-before-comment]
 [fixture: radar/header/colon-spaced-both-sides-before-directive]
+[fixture: radar/header/colon-dropped-before-hidden-form-touching]
 
+[fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-yaml-kept]
