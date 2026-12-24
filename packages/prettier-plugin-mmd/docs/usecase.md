@@ -1392,8 +1392,10 @@ direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
 direction-and-accessibility/accessibility-lines-runs-collapsed] [fixture:
-direction-and-accessibility/acc-descr-line-trailing-spaces-kept] [test: usecase
-accTitle runs beside U+2028, U+2029, and U+00A0]
+direction-and-accessibility/block-style-semicolon-runs-collapsed] [fixture:
+direction-and-accessibility/block-style-semicolon-before-closer-runs-collapsed]
+[fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
+[test: usecase accTitle runs beside U+2028, U+2029, and U+00A0]
 
 In description blocks, align body lines one step inside the line that holds the
 `{`, including a block whose only content is a comment line.
