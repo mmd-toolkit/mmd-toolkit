@@ -1469,6 +1469,11 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 [fixture: relationship-spacing/symbols-on-the-other-side]
 [corpus fixture: er/lex-many-space-before-parenthesis]
 
+`u` のある関係でも、ほかの単位は、ほかの関係と同じく記号で印字します。
+`A many(0)--u-B : x` は `A }o--u-B : x` になります。
+
+[fixture: relationship-spacing/md-parent-other-units]
+
 単位の間にディレクティブがある関係は、書かれた語を保ちます。
 
 [fixture: relationship-spacing/directive-between-word-units-kept]
@@ -1494,6 +1499,20 @@ mermaid.js は `only one`、`zero or more`、`many(0)`、`to` などの語を `|
 
 [fixture: relationship-spacing/number-name-before-unit-kept]
 [corpus fixture: er/lex-one-space-letter]
+
+大文字小文字を問わず、`only one`、`zero or one`、`one or many`、
+`zero or many` と書いたカーディナリティが数に接するときは、書いたまま残し、
+数も接したままにします。
+`2only one--only one B : x` は `2only one --|| B : x` と印字します。
+対象にする版の一部は、数と最初の語を 1 つの名前、
+ここでは実体 `2only` と読みます。
+そのため、数の後に空白や記号を置くと実体を違って描き、
+数 `1` の後の記号は拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: relationship-spacing/number-touching-word-cardinality-kept]
 
 実体 `only` は、`one` で始まるカーディナリティの前でも実体のままです。
 間を空白 1 つにした `only one to one B` は、mermaid.js が拒否します。
