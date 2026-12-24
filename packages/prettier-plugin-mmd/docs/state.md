@@ -1388,9 +1388,12 @@ Replace leading ASCII spaces with the body indentation; the first content line
 may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
 breaks and trailing spaces. Empty and whitespace-only rows before or after the
-paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
-leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
-level.
+paragraph stay exactly as written. Use ASCII spaces even with `useTabs`: a tab
+in the margin of a later line is drawn as part of the text, so the margins with
+tabs draw another figure in every version that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
+and the first line takes the margin of the later ones. Use no leading spaces at
+`tabWidth: 0`. Nesting and `tabWidth` determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
