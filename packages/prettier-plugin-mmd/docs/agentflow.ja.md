@@ -477,6 +477,11 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。
 `flow Front end %% c` は `flow Front end%% c` と印字します。
+そのような名前との間にディレクティブがあるコメントは、
+ディレクティブに接したまま残します。
+mermaid.js がディレクティブの後の空白を、名前の空白として読むためです。
+`flow Front end%%{x}%%%% c` は変えません。
+ブロックを閉じる `end` の後では、そこでもコメントの前に空白を置きます。
 そのような名前の後でプリンタが落とす `;` と、その周りの空白は、
 どんな文字でも同じに扱うので、`flow Front end ;  %% c` は、
 `;` のないテキストと同じく、すぐに `flow Front end%% c` と印字し、
@@ -514,6 +519,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 キーワードの後に U+2028 か U+2029 がある名前は、`;` を残します。
 どちらの形も Db は同じです。
 
+[fixture: comments/comment-after-directive-touching-end-name-kept]
+[fixture: comments/comment-after-directive-touching-end-closer-spaced]
 [fixture: names-and-headings/heading-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-comment]
 [fixture: names-and-headings/heading-end-keyword-semicolon-touching-name]

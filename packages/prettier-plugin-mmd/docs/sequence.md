@@ -1491,20 +1491,27 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 A comment after a statement stays on its line. A comment that touches what
-precedes it has one space before it too, except after `autonumber` with a start
-number only, and a `#` after a `title`, where mermaid.js reads it together with
-what precedes it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space for spaces and tabs before a comment that stands after something
-on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. The whitespace
-before a `%%` matters after `autonumber 5`: mermaid.js reads `autonumber 5%% c`
-without the number 5 (see
+precedes it has one space before it too, except after the numbers of
+`autonumber` and a `#` after a `title`, where mermaid.js reads it together with
+what precedes it, and after a line of one character that mermaid.js does not
+read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+for spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
+line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
+space there. The whitespace before a `%%` matters after the numbers of
+`autonumber`: mermaid.js reads `autonumber 5%% c` without the number 5, and
+`autonumber 5 2%% c` without the step 2 (see
 [A comment right after a character](./compatibility.md#a-comment-right-after-a-character)).
 Whitespace that belongs to an id and the whitespace inside an `accTitle` value
 stay as written, as does whitespace before a `%%` comment after the data block
 of a participant, where it is part of the name (see
 [Whitespace between tokens](#whitespace-between-tokens)).
 
-[fixture: comments/mark-run-one-space] [fixture:
+[fixture: comments/ignored-line-touching-comment-kept] [fixture:
+comments/ignored-unit-after-end-touching-comment-kept] [fixture:
+comments/autonumber-step-touching-comment-kept] [fixture:
+comments/autonumber-step-directive-touching-comment-kept] [fixture:
+comments/mark-run-one-space] [fixture:
 comments/mark-touching-kept-after-each-statement] [fixture:
 comments/mark-run-one-space-after-each-statement] [fixture:
 comments/mark-run-kept-after-an-id-and-acctitle] [fixture:

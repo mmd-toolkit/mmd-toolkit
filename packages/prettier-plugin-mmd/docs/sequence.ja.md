@@ -1572,13 +1572,17 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 文の後のコメントはその行に残します。
 前のものに接するコメントの前にも空白 1 つを置きます。
-ただし、開始番号だけの `autonumber` の後と、`title` の後の `#` は、
+ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
+mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-`autonumber 5` の後の `%%` の前では空白が読みを決めます。
-mermaid.js は `autonumber 5%% c` を数値 5 なしで読みます。
+`(`、`)`、`/`、`<`、`>`、`\` だけの行に接するコメントは、接したまま残します。
+10.9.8 と 11.7.0 がそこの空白を拒否するためです。
+`autonumber` の番号の後の `%%` の前では、空白が読みを決めます。
+mermaid.js は `autonumber 5%% c` を数値 5 なしで読み、
+`autonumber 5 2%% c` を刻み 2 なしで読みます。
 詳しくは [文字の直後のコメント](./compatibility.ja.md#文字の直後のコメント)
 を参照してください。
 ID に属する空白と、`accTitle` の値の中の空白は書かれたまま残します。
@@ -1586,6 +1590,10 @@ ID に属する空白と、`accTitle` の値の中の空白は書かれたまま
 `%%` コメントの前の空白も書かれたまま残します。
 詳しくは [トークンの間の空白](#トークンの間の空白) を参照してください。
 
+[fixture: comments/ignored-line-touching-comment-kept]
+[fixture: comments/ignored-unit-after-end-touching-comment-kept]
+[fixture: comments/autonumber-step-touching-comment-kept]
+[fixture: comments/autonumber-step-directive-touching-comment-kept]
 [fixture: comments/mark-run-one-space]
 [fixture: comments/mark-touching-kept-after-each-statement]
 [fixture: comments/mark-run-one-space-after-each-statement]

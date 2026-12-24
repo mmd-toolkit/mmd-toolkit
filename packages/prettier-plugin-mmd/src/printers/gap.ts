@@ -17,6 +17,7 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import { endsWithSpaceTakingKeyword } from "./agentflow-layout.ts"
+import { treeviewStatementRead } from "./treeview.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -1354,10 +1355,23 @@ function isTouchingComment(source: Source, item: GapItem): boolean {
     (!isWhitespace(source.text[item.range[0] - 1]) ||
       followsTreeDescriptionLine(source, item.range[0])) &&
     !belongsToDirective(source, item.range[0]) &&
+    !followsKeptSpaceBeforeColon(source, item.range[0]) &&
     !isInsideStyleRuleStretch(source, item.range[0], item.range[0]) &&
     !isOnALineReadToItsEnd(source, item.range[0]) &&
     !isKeptInEventModel(source, item.range[0])
   )
+}
+
+/**
+ * Whether the comment at `offset` touches a header colon that is left out, and
+ * the whitespace between a directive and that colon stays, which then stands
+ * before the comment (docs/radar.md, Header).
+ */
+function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
+  if (!isLeftOutColon(source, offset - 1)) return false
+  let end = offset - 1
+  while (end > 0 && isWhitespace(source.text[end - 1])) end--
+  return end < offset - 1 && findDirectiveEndingAt(source, end) !== undefined
 }
 
 /**
@@ -1402,9 +1416,20 @@ function followsTreeDescriptionLine(source: Source, offset: number): boolean {
  * that keeps its braces is rejected with a space after the `}`.
  */
 function printsDescriptionLine(source: Source, statement: Node): boolean {
+  if (!statement.type.endsWith("AccDescrBlockStatement")) return false
+  const read =
+    source.root.body.type === "TreeviewDiagram"
+      ? treeviewStatementRead(source, statement)
+      : { statement, omitted: undefined }
   return (
-    statement.type.endsWith("AccDescrBlockStatement") &&
-    printAccessibilityLine(source, statement, statement.range[0]) !== undefined
+    read !== undefined &&
+    printAccessibilityLine(
+      source,
+      read.statement,
+      statement.range[0],
+      false,
+      read.omitted,
+    ) !== undefined
   )
 }
 
@@ -1464,11 +1489,7 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     !startsALineWithDirectives(source, textEndOf(source, statement), offset)
   )
     return true
-  if (
-    body.type === "AgentflowDiagram" &&
-    followsSpaceTakingName(source, offset)
-  )
-    return true
+  if (followsSpaceTakingWord(source, offset)) return true
   if (body.type === "VennDiagram") {
     // Those versions read a text that is no statement, or a `;`, together
     // with the `%%`, and reject the line with a space there.
@@ -1502,11 +1523,14 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // A space between the block of a quadrant chart and a comment is rejected
     // (the known divergence comment-takes-character).
     statement.type === "QuadrantAccDescrBlockStatement" ||
-    // Those versions read the number of `autonumber`, and, before a `#`, the
+    // 10.9.8 and 11.7.0 reject a space after a line of one character that
+    // mermaid.js does not read, as `)`.
+    (statement.type === "SequenceIgnoredStatement" &&
+      statement.range[1] - statement.range[0] === 1) ||
+    // Those versions read a number of `autonumber`, and, before a `#`, the
     // title of a sequence diagram and a title or a section of a journey,
     // together with what follows.
     (statement.type === "SequenceAutonumberStatement" &&
-      statement.step === null &&
       statement.start !== null) ||
     ((statement.type === "SequenceTitleStatement" ||
       statement.type === "JourneyTitleStatement" ||
@@ -1563,13 +1587,59 @@ function transitionReadsComment(
 }
 
 /**
+ * Whether a word that takes the whitespace after it stands before the comment
+ * at `offset`, so that a space printed there would be read with the word: a
+ * name of an agentflow diagram that ends with `end` or `global`, and the word
+ * `title` of a venn diagram, which starts a title line once whitespace follows
+ * it (docs/agentflow.md and docs/venn.md, Comments).
+ */
+function followsSpaceTakingWord(source: Source, offset: number): boolean {
+  switch (source.root.body.type) {
+    case "AgentflowDiagram":
+      return followsSpaceTakingName(source, offset)
+    case "VennDiagram":
+      return followsVennTitleWord(source, offset)
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether the unit `title`, in any case, stands before the comment at `offset`
+ * with nothing but directives and `;` that the printer drops between them. In a
+ * longer name, as `A-title`, the word is no unit of its own.
+ */
+function followsVennTitleWord(source: Source, offset: number): boolean {
+  let end = offset
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive !== undefined) end = directive.range[0]
+    else if (
+      source.text[end - 1] === ";" &&
+      isDroppedSemicolon(source, end - 1)
+    )
+      end--
+    else break
+  }
+  const last = findTokenEndingBefore(source, end)
+  return (
+    last?.range[1] === end &&
+    source.text.slice(...last.range).toLowerCase() === "title"
+  )
+}
+
+/**
  * Whether a name of an agentflow diagram that ends with a keyword that takes
- * the whitespace after it stands before `offset`: a space there would belong
- * to the name (docs/agentflow.md, Comments).
+ * the whitespace after it stands before `offset`.
  */
 function followsSpaceTakingName(source: Source, offset: number): boolean {
   let end = offset
-  while (end > 0 && " \t;".includes(source.text[end - 1])) end--
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive !== undefined) end = directive.range[0]
+    else if (end > 0 && " \t;".includes(source.text[end - 1])) end--
+    else break
+  }
   // `end` that closes a block and `global` that opens one are no names,
   // whatever else their source line holds before the printer splits it.
   const last = findTokenEndingBefore(source, end)
@@ -1683,7 +1753,24 @@ function findStatementBefore(parent: Node, offset: number): Node | undefined {
       findFirstIndex(statements, (item) => item.range[0] >= offset) - 1
     ]
   if (statement === undefined) return undefined
-  return findStatementBefore(statement, offset) ?? statement
+  return (
+    findStatementBefore(statement, offset) ??
+    findStatementHeldBefore(statement, offset) ??
+    statement
+  )
+}
+
+/**
+ * The statement before `offset` among those that a treemap row holds: the ones
+ * written before the row, whose range starts at the first of them.
+ */
+function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
+  if (row.type !== "TreemapSection" && row.type !== "TreemapLeaf") {
+    return undefined
+  }
+  if (offset >= row.name.range[0]) return undefined
+  const held = row.statementsBefore
+  return held[findFirstIndex(held, (item) => item.range[0] >= offset) - 1]
 }
 
 /**

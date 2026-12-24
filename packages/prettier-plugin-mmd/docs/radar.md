@@ -55,12 +55,15 @@ around it where no statement follows on the line: the directives and comments
 beside it are printed as on the line that never had the colon. So
 `radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
 before the directive, which does not end the line, and one before the comment
-(see [Comments](#comments)), and `radar-beta%%{x}%%:%%{y}%%` is printed
-`radar-beta %%{x}%%%%{y}%%`. Where spaces or tabs stand on both sides of the
-colon, one space stays: `radar-beta%%{x}%% : %% c` is printed
-`radar-beta%%{x}%% %% c`.
+(see [Comments](#comments)). The space before the colon of
+`radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
+`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
+or tabs stand on both sides of the colon, one space stays:
+`radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`.
 
-[fixture: radar/header/colon-between-touching-directives-dropped] [fixture:
+[fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
+radar/header/colon-after-two-directives-space-before-comment] [fixture:
+radar/header/colon-between-touching-directives-dropped] [fixture:
 radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive]

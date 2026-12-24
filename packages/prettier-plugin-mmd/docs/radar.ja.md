@@ -64,10 +64,14 @@ mermaid.js はディレクティブを読む前に取り除くので、
 `radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
 コメントの前には空白を 1 つ置きます（[Comments](#comments) を参照）。
+`radar-beta%%{x}%% :%% c` は、コロンの前の空白がその 1 つになるので、
+同じに印字します。
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
 
+[fixture: radar/header/colon-after-directive-space-before-comment]
+[fixture: radar/header/colon-after-two-directives-space-before-comment]
 [fixture: radar/header/colon-between-touching-directives-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-spaced-both-sides-before-comment]

@@ -443,18 +443,21 @@ comments/comment-touching-end-after-statements-on-line]
 
 A name that ends with the keyword `end` or `global` takes the whitespace after
 it, also before a comment: `flow Front end %% c` is printed
-`flow Front end%% c`. A `;` that the printer drops after such a name, and the
-whitespace around it, whatever its characters, go the same way, so
-`flow Front end ;  %% c` is printed `flow Front end%% c` at once, as the text
-without the `;` is, and a second formatting changes nothing. So does a run of
-`;` that the printer drops, as in `connector Front end ; ;  %% c`. A `;` that
-the printer keeps, because the `;` that the line rule ignores at the end of the
-comment follows it, or because a directive does, stays against the name:
-`connector Front end ; %% style:#x;` is printed
-`connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%` is
-printed `connector Front end; %%{x}%%`, also where the directive is not closed.
-A `;` at the end of the text is dropped with the whitespace before it. A keyword
-is a keyword where a unit of the name starts, by the lexical rules that
+`flow Front end%% c`. A comment that a directive separates from such a name
+stays against the directive, since mermaid.js reads the whitespace after the
+directive as that of the name: `flow Front end%%{x}%%%% c` is not changed. After
+the `end` that closes a block the comment has its space there too. A `;` that
+the printer drops after such a name, and the whitespace around it, whatever its
+characters, go the same way, so `flow Front end ;  %% c` is printed
+`flow Front end%% c` at once, as the text without the `;` is, and a second
+formatting changes nothing. So does a run of `;` that the printer drops, as in
+`connector Front end ; ;  %% c`. A `;` that the printer keeps, because the `;`
+that the line rule ignores at the end of the comment follows it, or because a
+directive does, stays against the name: `connector Front end ; %% style:#x;` is
+printed `connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%`
+is printed `connector Front end; %%{x}%%`, also where the directive is not
+closed. A `;` at the end of the text is dropped with the whitespace before it. A
+keyword is a keyword where a unit of the name starts, by the lexical rules that
 agentflow reuses from flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
@@ -473,7 +476,9 @@ part of the name, which this changes like any other name:
 a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
 forms.
 
-[fixture: names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
+[fixture: comments/comment-after-directive-touching-end-name-kept] [fixture:
+comments/comment-after-directive-touching-end-closer-spaced] [fixture:
+names-and-headings/heading-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-comment] [fixture:
 names-and-headings/heading-end-keyword-semicolon-touching-name] [fixture:
 names-and-headings/heading-global-keyword-semicolon-comment] [fixture:
