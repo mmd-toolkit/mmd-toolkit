@@ -22806,11 +22806,12 @@ final-hidden-padding] [test: cynefin Markdown: rejected]
 
 The [eventmodeling rules](./eventmodeling.md) preserve inline data and block
 contents, except for the restricted ASCII-space margin adjustment in
-[Data blocks](./eventmodeling.md#data-blocks). That adjustment aligns every
-nonblank body line to `tabWidth` spaces, or `2 * tabWidth` after an ordinary
-continued header, without interpreting data fields, JSON or code structure.
-Plain joined header LF and LF inside an inline directive add no step; native
-hidden header forms retain their base body rule.
+[Data blocks](./eventmodeling.md#data-blocks). That adjustment moves the
+nonblank body lines together, so that the shallowest stands `tabWidth` spaces
+in, or `2 * tabWidth` after an ordinary continued header, and each keeps its
+depth beside the others, without interpreting data fields, JSON or code
+structure. Plain joined header LF and LF inside an inline directive add no step;
+native hidden header forms retain their base body rule.
 
 [fixture: eventmodeling/declarations-and-notes/header-directive-continuation]
 [fixture:
