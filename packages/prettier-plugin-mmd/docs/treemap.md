@@ -487,6 +487,17 @@ joined line a `;` that it reads now, as with `fill:#f00;` on the next line.
 [fixture: treemap/style-gaps/directive-at-line-end-joined] [fixture:
 treemap/style-gaps/directive-at-line-end-semicolon-kept]
 
+The line breaks of a `classDef` also stay where mermaid.js would ignore in the
+joined line a `;` that the printer keeps. In `classDef`, a line break, and
+`zz fill:#f00;`, mermaid.js reads `#f00;` as an entity, and the class has no
+color. In `classDef zz fill:#f00;` the line rule ignores the `;`, and every
+version that counts draws the class red, so the two lines stay as written. The
+`;` of `zz fill:#f00 ;` is one that the printer drops, so these lines are
+joined.
+
+[fixture: treemap/style-gaps/class-def-line-break-entity-kept] [fixture:
+treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
+
 [fixture: treemap/style-gaps/spaces]
 
 [fixture: treemap/style-gaps/row-on-next-line]

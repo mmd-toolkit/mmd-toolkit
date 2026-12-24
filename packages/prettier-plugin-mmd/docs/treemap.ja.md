@@ -525,6 +525,17 @@ style がその定義に属することを見分けやすくするためです�
 [fixture: treemap/style-gaps/directive-at-line-end-joined]
 [fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept]
 
+行をつなぐと、残して印字する `;` を mermaid.js が無視するようになる所でも、
+`classDef` の改行を保ちます。
+`classDef`、改行、`zz fill:#f00;` では、
+mermaid.js は `#f00;` を実体参照として読み、クラスに色は付きません。
+`classDef zz fill:#f00;` では行の規則が `;` を無視し、
+対象のすべての版がクラスを赤く描くので、2 行は書かれたままにします。
+`zz fill:#f00 ;` の `;` は印字では落とすので、この行はつなぎます。
+
+[fixture: treemap/style-gaps/class-def-line-break-entity-kept]
+[fixture: treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
+
 [fixture: treemap/style-gaps/spaces]
 
 [fixture: treemap/style-gaps/row-on-next-line]

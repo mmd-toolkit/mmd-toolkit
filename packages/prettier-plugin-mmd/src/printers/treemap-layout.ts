@@ -34,6 +34,7 @@ import {
   lineEndOf,
   lineStartOf,
   findLineFeedAfterDirective,
+  holdsKeptSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -470,6 +471,13 @@ export function layoutTreemapStatement(
       )
       const rules = new Map<number, GapRule>()
       const joinedBefore = new Set<number>()
+      // A `classDef` keeps its line breaks where the joined line would make
+      // mermaid.js ignore a `;` that the printer keeps (docs/treemap.md,
+      // Style gaps).
+      const cannotJoin =
+        statement.type === "TreemapClassDefStatement" &&
+        holdsKeptSemicolon(source, start, end) &&
+        spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
       for (const [index, atom] of atoms.entries()) {
         const previous = atoms[index - 1]
         if (previous === undefined) continue
@@ -483,13 +491,11 @@ export function layoutTreemapStatement(
         // In a `classDef`, a gap with directives joins only the line feed
         // after them (docs/treemap.md, Style gaps).
         if (
-          findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-          (statement.type === "TreemapClassDefStatement" &&
-            findLineFeedAfterDirective(source, previous.end, atom.start) !==
-              undefined &&
-            !spansLinesThatCannotJoin(source, start, end, {
-              ignoresTrivia: true,
-            }))
+          !cannotJoin &&
+          (findTriviaBetween(source, previous.end, atom.start).length === 0 ||
+            (statement.type === "TreemapClassDefStatement" &&
+              findLineFeedAfterDirective(source, previous.end, atom.start) !==
+                undefined))
         )
           joinedBefore.add(atom.start)
       }
