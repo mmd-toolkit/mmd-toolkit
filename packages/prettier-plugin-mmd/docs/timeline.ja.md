@@ -1792,7 +1792,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
-ヘッダーの方向に接するコメントは、接したままにします。
+ヘッダーの方向に接するコメントは、間にディレクティブがあるときも、
+接したままにします。
 10.9.8 と 11.7.0 は方向を period のテキストとして読むので、
 `%%` の前に空白を置くと、
 その版の描くテキストが変わるためです（詳しくは
@@ -1806,6 +1807,7 @@ period の後ろでは、`#` の前に書かれた空白は period の一部な�
 [fixture: comments/after-description-block]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/after-direction-kept]
+[fixture: comments/after-direction-and-open-directive-kept]
 
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
 

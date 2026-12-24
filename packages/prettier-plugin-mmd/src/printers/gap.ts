@@ -1423,20 +1423,14 @@ function transitionReadsComment(
 }
 
 /**
- * Whether the direction of a timeline header stands before `offset`, with
- * nothing but directives between them.
+ * Whether mermaid.js reads the direction of a timeline header right before
+ * `offset`: nothing stands between the two but directives, and the whitespace
+ * that a directive that is not closed takes with it.
  */
 function followsTimelineDirection(source: Source, offset: number): boolean {
-  const { body, directives } = source.root
+  const { body } = source.root
   if (body.type !== "TimelineDiagram" || body.direction === null) return false
-  let end = offset
-  for (
-    let index = findFirstIndex(directives, (item) => item.range[1] >= end);
-    directives[index]?.range[1] === end;
-    index--
-  ) {
-    end = directives[index].range[0]
-  }
+  const end = previousRead(source, offset) + 1
   return source.text.startsWith(body.direction, end - body.direction.length)
 }
 
