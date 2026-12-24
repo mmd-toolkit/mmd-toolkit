@@ -356,10 +356,13 @@ attribute-blocks/ignored-text-run-kept] [corpus fixture:
 er/gram-empty-backquotes-between-attributes] [corpus fixture:
 er/gram-empty-backquotes-twice]
 
-A directive on the line of the `}`, before it, stays there as written, and one
-after it keeps the whitespace written before it.
+A directive on the line of the `}`, before it, goes to a line of its own inside
+the block, and the `}` to the line after it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
+Prettier prints a comment before a closing `}` on a line of its own inside the
+block. A directive after the `}` keeps the whitespace written before it.
 
-[fixture: attribute-blocks/directive-on-closing-line-kept] [fixture:
+[fixture: attribute-blocks/directive-before-closing-brace-own-line] [fixture:
 attribute-blocks/directive-after-closing-brace-kept]
 
 Comment lines and empty lines in a block are handled as in any block (see
@@ -441,7 +444,7 @@ erDiagram
 ```
 
 Input
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -451,13 +454,14 @@ int a
 ```
 
 Output
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### Attribute spacing
@@ -1341,14 +1345,28 @@ the drawing in some of the versions that count; `DIRECTION` keeps its written
 case because lowercasing it changes the drawing in some of the versions that
 count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
-attribute keep their written case because changing it changes the drawing (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). The words of a
-relationship are printed as symbols (see
+`CLASS`, `CLASSDEF`, and `STYLE` are printed `class`, `classDef`, and `style`,
+as the examples in the documentation of the pinned mermaid.js write them at
+least twice as often as any other way
+([Rule 3](./printed-form.md#3-a-spelling)), in a text that holds a `:::`, or a
+`:` in a style of a `classDef` or a `style` statement. Some of the versions that
+count have none of these three statements and read their words as entities,
+whose names keep their case; they reject a text with such a `:`, and draw
+another figure with the other case where they read the text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`classDef` and `style` also keep their written case where the text holds a `#`,
+and all three keep it in the body of a subgraph (see [Subgraphs](#subgraphs));
+the keys of an attribute keep their written case because changing it changes the
+drawing (see [Keywords in one case](./compatibility.md#keywords-in-one-case)).
+The words of a relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
+styles-and-classes/keyword-case-one-form] [fixture:
+styles-and-classes/keyword-case-hash-kept] [fixture:
+styles-and-classes/keyword-case-semicolon-one-form] [fixture:
+styles-and-classes/keyword-case-class-suffix-one-form] [fixture:
+styles-and-classes/keyword-case-without-colon-kept] [fixture:
 relationship-spacing/cardinality-words-case-one-form]
 
 A `class` or `subgraph` keyword that touches a unit starting with a `-`, and an
@@ -1434,9 +1452,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1826,10 +1844,12 @@ line's level, as Prettier prints the lines inside a block. The statements of the
 body stand one level deeper, and `end` stands on a line of its own at the level
 of the subgraph (see [Indentation](#indentation)), printed in the case in which
 it is written; in the body, the keyword of a `class`, `classDef`, or `style`
-statement stays as written, as it does outside a subgraph, and mermaid.js lists
-it as a node of the subgraph as written.
+statement stays as written: mermaid.js lists it as a node of the subgraph as
+written, and an entity of that name is drawn inside the subgraph, so another
+case draws another figure where an entity has the name.
 
-[fixture: subgraphs/statement-keywords-case-kept] [fixture:
+[fixture: subgraphs/statement-keyword-entity-name-kept] [fixture:
+subgraphs/statement-keywords-case-kept] [fixture:
 subgraphs/class-keyword-case-kept]
 
 A statement that follows the `end` on its line stands on the line after it, as
@@ -1870,8 +1890,8 @@ er/gram-subgraph-header-blocks]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments and
 directives on lines of their own in a subgraph one level deeper than its
-`subgraph` line, as Prettier prints the lines inside a block, and a directive
-before `end` on its line stays there.
+`subgraph` line, as Prettier prints the lines inside a block. A directive before
+`end` on its line goes to a line of its own in the same way.
 
 [fixture: subgraphs/directive-and-comment-lines]
 
@@ -2068,7 +2088,7 @@ A style that starts with the `:` is printed as any other: one space after the
 tabs (see above). `style A :  red   x` is printed `style A : red x`.
 
 [fixture: styles-and-classes/style-colon-first-run-spaced] [fixture:
-styles-and-classes/keyword-case-kept] [fixture:
+styles-and-classes/keyword-case-one-form] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
@@ -2341,20 +2361,21 @@ A directive that is not closed in such a block is printed as in
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins),
 which also says what the formatter keeps where the closer goes on the line of
 the directive. Inside a subgraph, the line of the directive itself is printed as
-any other directive line of the block, as above. At the start of the block it
-stands one level inside the block, and among the lines of text it stays as
-written, but for the whitespace at the end of its line after a word argument.
+any other directive line of the block, as above. At the start and at the end of
+the block it stands one level inside the block, and among the lines of text it
+stays as written, but for the whitespace at the end of its line after a word
+argument.
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture:
 accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
 [fixture:
-accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 A separate `}` stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
@@ -2588,12 +2609,16 @@ since the figure of every version that counts is the same without them (see
 Where the Db of the pinned version holds them at the end of a line, the change
 is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. The spaces and tabs before a `;` that the line rule ignores, before a
-directive that closes on the line, and before a U+2028 or a U+2029, which does
-not end a line of the text, are not at the end of a line and stay as written.
-The formatter drops the other whitespace at the end of the last line of text,
-such as a no-break space; at the end of another line of text, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+defines. A run of spaces and tabs before a closed directive that only other
+directives or the `}` of the block follow on its line becomes one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
+before a comment after something on its line. The spaces and tabs before a `;`
+that the line rule ignores and before a U+2028 or a U+2029, which does not end a
+line of the text, are not at the end of a line and stay as written. A line that
+holds a U+2028 or a U+2029 stays as written. The formatter drops the other
+whitespace at the end of the last line of text, such as a no-break space; at the
+end of another line of text, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:

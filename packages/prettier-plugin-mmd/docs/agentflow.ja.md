@@ -58,7 +58,8 @@ mermaid.jsの読みが違うからと結果を戻しません。
 見出しを見つけやすくするためです。
 flowchart の見出しと異なり、見出しの方向 `TD` は `TB` と印字します。
 mermaid.js の文書の例では、`TB` は 10 回、`TD` は 0 回使われているためです。
-（[ヘッダーの向き](./compatibility.ja.md#ヘッダーの向き)を参照）。
+（[ヘッダーと `direction`
+の文の向き](./compatibility.ja.md#ヘッダーと-direction-の文の向き) を参照）。
 この図種は、
 mermaid.js が `TD` を `TB` と同じように扱うようになった版より後に加わったため、
 対象にする版のうち、これを読むすべての版が、
@@ -1666,8 +1667,8 @@ label はその空白を持ち、持っている空白のとおりに描かれ�
 1 行のブロックは、両端の内側に空白を 1 つずつ置いて印字します。
 書かれたままにする場合は、
 [データブロック](./flowchart.ja.md#データブロック)に挙げたとおりです。
-ディレクティブを含むブロック `A@{%%{init: {}}%%x:1}` は、
-書かれたまま印字します。
+ディレクティブを含むブロックも両端を整え、コロンは書かれたまま残します。
+`A@{%%{init: {}}%%x:1}` は `A@{ %%{init: {}}%%x:1 }` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 コロンの後に空白を置きません。
 Prettier の YAML の整形器は、流れの写像 `{x:1}` を `{ x:1 }` と印字します。
@@ -1685,8 +1686,8 @@ mermaid.js が読むキーでは、図も変わります。
 
 [fixture: metadata-blocks/long-split] [fixture: metadata-blocks/one-line-padded]
 [fixture: metadata-blocks/one-line-space-only-padded]
-[fixture: metadata-blocks/one-line-directive-kept]
-[fixture: metadata-blocks/block-directive-colon-kept]
+[fixture: metadata-blocks/one-line-directive-padded]
+[fixture: metadata-blocks/block-directive-colon-padded]
 [fixture: metadata-blocks/one-line-kept-line-kept]
 [fixture: metadata-blocks/one-line-touching-blocks-kept]
 [fixture: metadata-blocks/one-line-separate-blocks-padded]
@@ -1699,10 +1700,12 @@ mermaid.js が読むキーでは、図も変わります。
 [test: data blocks: agentflow one line with no-break spaces at the ends]
 
 開きの直後が改行のブロックでは、本文の全行を同じ数の半角空白だけ動かし、
-文字がある最も浅い行を文の 1 段内側に置きます。
+文字がある最も浅い行を、ブロックを開く行の 1 段内側に置きます。
 `flow` の本文でも同じです。
-入れ子の YAML の字下げの差を保ち、単独行の `}` は文の段に揃え、
-本文の後の閉じ括弧はその行と一緒に動かします。
+入れ子の YAML の字下げの差を保ち、単独行の `}` はブロックを開く行の段に揃え、
+ブロックのテキストの後の `}` も、
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+独立した行に印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 Prettier がブロックの中の行を 1 段深く印字するのと同じ段です。
 行を同じ数だけ動かすのは、YAML が入れ子を行どうしの字下げの差から読むためです。
@@ -1720,7 +1723,7 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 開きの行に本文があるブロックと、行全体を保つ行は、書かれたまま残します。
 `useTabs` では、複数行のブロックを持つ文全体を書かれたまま印字します。
 このほか、内部のディレクティブ、幅 0 の字下げ、
-文の最初の行より後から始まるブロックも、書かれたまま残します。
+整形器が桁を決めない行にあるブロックも、書かれたまま残します。
 前後のコメント、ディレクティブ、空の説明、空行、
 区切りはそれぞれの規則に従います。
 
@@ -1770,14 +1773,17 @@ Prettier は、ブロックの中のすべての行を、
 [fixture: metadata-blocks/use-tabs-directive-continuation-moved]
 [fixture: metadata-blocks/use-tabs-dropped-semicolon-moved]
 
-矢印の改行後のブロックは、文の最初の行より後から始まるため桁を残し、
-1 行でも複数行でも、ブロックを 2 つ持つ文は、どちらも桁を残します。
+矢印の改行後のブロックは、その行と一緒に移動します。
+その行は文より 1 段内側にあります。
+[データブロック](./flowchart.ja.md#データブロック)のとおり、
+接していない文のブロックはそれぞれ移動し、
+接しているブロックは書かれたまま残します。
 `flow` の見出しと `connector` も同じです。
 
-[fixture: metadata-blocks/later-statement-blocks-kept]
+[fixture: metadata-blocks/later-statement-blocks]
 [fixture: metadata-blocks/adjacent-single-line-after-kept]
 [fixture: metadata-blocks/adjacent-single-line-before-kept]
-[fixture: metadata-blocks/separate-single-line-block-kept]
+[fixture: metadata-blocks/separate-single-line-block-moved]
 [fixture: metadata-blocks/container-header-adjacent-kept]
 [fixture: metadata-blocks/connector-adjacent-single-line-kept]
 
@@ -2303,22 +2309,22 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
+`direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
 外とつながらない `flow` の中に、何段目であっても、
 自分の `direction` の文がなく、メンバーがあり、
-外とつながらない `flow` があるとき、
-外側の `flow` の `TD` は `TB` と印字しません。
+外とつながらない `flow` があるとき、外側の `flow` の `TD` は残します。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
 その `flow` を外につなぐものとして数えます。
 
-[fixture: direction/statement-td-kept-holding-flow-linked-to-its-id]
+[fixture: direction/statement-td-holding-flow-linked-to-its-id]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-語、方向の値、前後の無視される文字と、書かれた改行を保ちます。
+語、`TD` 以外の方向の値、前後の無視される文字と、書かれた改行を保ちます。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
 最後の方向らしい語へ選び直さず、通常の隙間だけを整えます。
 `direction` は値の前のキーワードです。
@@ -2396,15 +2402,15 @@ style の前置きがある方向文でこの字下げを取り除いた形は�
 
 入力（エスケープ表記）: `"agentflow-beta TB\nflow F\ndirection TD\nA\nend"`。
 
-[fixture: direction/direction-td-change-unsafe]
+[fixture: direction/direction-td-printed-tb]
 
 出力
-([direction/direction-td-change-unsafe-output.mmd](../tests/fixtures/agentflow/direction/direction-td-change-unsafe-output.mmd)):
+([direction/direction-td-printed-tb-output.mmd](../tests/fixtures/agentflow/direction/direction-td-printed-tb-output.mmd)):
 
 ```mmd
 agentflow-beta TB
   flow F
-    direction TD
+    direction TB
     A
   end
 ```
@@ -2601,7 +2607,7 @@ flowchart の [複数行の値](./flowchart.ja.md#複数行の値) と同じく�
 後ろに続くものはその行に乗って書かれたまま残り、ディレクティブの行は、
 ブロックのほかのディレクティブの行と同じく印字します。
 flow の中では、その行はほかの同じ種類の行と同じ所に置きます。
-ブロックの頭では、ブロックの 1 段内側に置き、テキストの行の間では、
+ブロックの頭と終わりでは、ブロックの 1 段内側に置き、テキストの行の間では、
 書かれたまま残します。
 global の本文では、そのブロックのテキストが後の flow のメンバーを決めます。
 テキスト `X` は、`X` を持つ後の flow から、ノード `X` を外します。
@@ -2612,7 +2618,8 @@ global の本文では、そのブロックのテキストが後の flow のメ�
 [fixture: accessibility/global-description-membership-kept]
 [fixture: accessibility/flow-description-directive-lines-at-the-ends-aligned]
 [fixture: accessibility/flow-description-blank-lines-at-the-ends-dropped]
-[fixture: accessibility/flow-description-unclosed-directive-line-kept]
+[fixture: accessibility/flow-description-unclosed-directive-line-before-the-closer-aligned]
+[fixture: accessibility/flow-description-directive-line-with-closer]
 [fixture: accessibility/global-description-blank-lines-kept]
 [fixture: accessibility/flow-description-comment-line-at-the-start-is-text]
 [fixture: accessibility/flow-description-comment-line-at-the-end-is-text]
@@ -2641,12 +2648,15 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 
 [fixture: accessibility/block-zero-width]
 
-未閉鎖ブロックの内容と EOF の末尾は原文どおり保ち、括弧や改行を足しません。
-未閉鎖の説明ブロックは、`}` を足すと、
-どちらの配置でもアクセシブルなテキストが変わるため、未閉鎖の形を保ちます。
+未閉鎖の説明ブロックの行は、閉じたブロックと同じく、開始行より 1 段深く置き、
+その後は[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+そこに書かれた空白、タブ、空行を落として、改行 1 つで文章を終えます。
+どちらの配置でも `}` は足しません。
+mermaid.js は閉じていないブロックのアクセシビリティの説明を描かず、
+閉じたブロックの説明は描くためです。
 flowchart と異なり、コメントに見える説明行も値であり、
 字下げは同じブロックの文脈の規則に従います。
-トップレベルの閉じた説明ブロックでは、コメントに見えるテキスト行も、
+トップレベルの説明ブロックでは、コメントに見えるテキスト行も、
 開始行より 1 段深く置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの深さを与えます。
 Prettier がブロック内の各行をその深さに置くためです。
@@ -2663,7 +2673,12 @@ Prettier がブロック内の各行をその深さに置くためです。
 [fixture: accessibility/accessibility-comment-is-value]
 [fixture: accessibility/accessibility-empty-block]
 [fixture: accessibility/accessibility-lines]
-[fixture: accessibility/accessibility-open-eof]
+[fixture: accessibility/accessibility-open-eof] [fixture:
+accessibility/accessibility-open-end-whitespace] [fixture:
+accessibility/accessibility-open-empty] [fixture:
+accessibility/accessibility-open-end-spaces] [fixture:
+accessibility/accessibility-open-end-directive] [fixture:
+accessibility/accessibility-open-end-directive-line]
 
 入力（エスケープ表記）:
 `"agentflow-beta TB\naccTitle:Compact title\naccDescr:Compact description"`。
@@ -2727,9 +2742,16 @@ agentflow-beta TB
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
+`flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3205,7 +3227,9 @@ agentflow-beta TB
 [空行](./flowchart.ja.md#空行) と
 [ディレクティブ](./flowchart.ja.md#ディレクティブ) と同じく、
 見出しだけの場合も含め、通常の受理ファイルを設定された改行1つで終えます。
-EOFまで続く値、およびサイズ保護された末尾は保ちます。
+未閉鎖の説明ブロックの中で終わるテキストも同じです
+([Accessibility](#accessibility) を参照)。
+ほかの EOF まで続く値、およびサイズ保護された末尾は保ちます。
 値の文字を足したりサイズ境界を越えたりすると読みが変わるためです。
 null の style に必要な空白は改行の前に保ち、
 コメントの文字は [Comments](#comments) に従います。

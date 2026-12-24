@@ -4,6 +4,7 @@ import type {
   AgentflowStatement,
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
@@ -27,7 +28,7 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab } from "./gap.ts"
-import { expectToken, walk } from "./layout.ts"
+import { expectToken, isLineBreak } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -42,7 +43,11 @@ import {
   withSignificantIndentation,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  isSpaceOrTab,
+} from "./source.ts"
 
 /**
  * Prints the body of an agentflow and the nodes below it, to the end of the
@@ -244,16 +249,6 @@ function agentflowBlockRules(
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).
     dropsSeparatorsBeforeComments: agentflowDropsSeparatorsBeforeComments,
-    // Adding LF to an unclosed description would add value text, unlike
-    // flowchart's closed-only blocks (docs/agentflow.md, Final newline).
-    endsInsideValue: () => {
-      let open = false
-      walk(source.root.body, (node) => {
-        if (node.type === "AgentflowAccDescrBlockStatement" && !node.closed)
-          open = true
-      })
-      return open
-    },
     keepsDirectiveLinesUnindented: false,
     rejectsLineRightAfter: holdsErasedClick,
     removedBeforeLines: isEmptyDescriptionBlock,
@@ -313,8 +308,35 @@ function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
     case "AgentflowDefaultLinkStyleStatement": {
       return findStyleStatementEnd(source, statement)
     }
+    case "AgentflowAccDescrBlockStatement":
+      return statement.closed
+        ? statement.range[1]
+        : findOpenDescriptionEnd(source, statement.range)
     default:
       return statement.range[1]
+  }
+}
+
+/**
+ * Where the printed text of a description block that no `}` closes ends: its
+ * range runs to the end of the text, but the spaces, the line ends, the
+ * comments, and the directives there are no part of the statement's layout, so the block around
+ * the statement prints them, as after such a block of a flowchart.
+ */
+function findOpenDescriptionEnd(source: Source, range: Range): number {
+  const triviaByEnd = new Map(
+    findTriviaBetween(source, ...range).map((item) => [item.range[1], item]),
+  )
+  let end = range[1]
+  for (;;) {
+    while (
+      isSpaceOrTab(source.text[end - 1]) ||
+      isLineBreak(source.text[end - 1])
+    )
+      end--
+    const item = triviaByEnd.get(end)
+    if (item === undefined) return end
+    end = item.range[0]
   }
 }
 

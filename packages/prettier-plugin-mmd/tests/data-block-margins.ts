@@ -4,10 +4,10 @@ import { leadingSpaces } from "./db-values.ts"
  * Exposes the formatter's permitted changes of a data block without changing
  * the raw texts. The formatter moves every line of a multi-line block by the
  * same number of spaces and puts a closing `}` that stands on a line of its
- * own at the column of its statement, in spaces, prints a block of one
- * line with one space inside each end, and prints a block of one line that is
- * too long on lines, one entry on each (docs/flowchart.md, Data blocks); every
- * other character stays. A text that is not such a change stays as it is, so
+ * own at the column of its statement, in spaces, puts a `}` that follows text
+ * on a line of its own, prints a block of one line with one space inside each
+ * end, and prints a block of one line that is too long on lines, one entry on
+ * each (docs/flowchart.md, Data blocks); every other character stays. A text that is not such a change stays as it is, so
  * that the comparison reports it.
  */
 export function dataBlockEmbeddedForFormattingComparison(
@@ -61,16 +61,13 @@ function isShallowCloser(rows: readonly string[], closing: number): boolean {
 function isPaddedOneLine(before: string, after: string): boolean {
   if (!before.startsWith("@{") || !before.endsWith("}")) return false
   const inside = before.slice(2, -1)
-  // Blocks that the formatter leaves as written: with a directive, with a
-  // separator inside, and with a document marker or a directive mark of YAML
-  // at the first column, which a space before it would turn into a string.
+  // Blocks that the formatter leaves as written: with a separator inside, and
+  // with a document marker or a directive mark of YAML at the first column of
+  // what mermaid.js reads, which a space before it would turn into a string.
   if (
-    before.includes("%%{") ||
     before.includes("\u2028") ||
     before.includes("\u2029") ||
-    inside.startsWith("---") ||
-    inside.startsWith("...") ||
-    inside.startsWith("%")
+    startsAsYamlMark(withoutDirectives(inside))
   )
     return false
   let start = 0
@@ -82,6 +79,50 @@ function isPaddedOneLine(before: string, after: string): boolean {
   return start < end
     ? after === `@{ ${inside.slice(start, end)} }`
     : after === "@{}" || after === "@{ }"
+}
+
+/** The text without the directives, `%%{` to the next `}%%`, that it holds. */
+function withoutDirectives(text: string): string {
+  const start = text.indexOf("%%{")
+  const end = text.indexOf("}%%", start)
+  return start === -1 || end === -1
+    ? text
+    : withoutDirectives(text.slice(0, start) + text.slice(end + "}%%".length))
+}
+
+/**
+ * Whether a text starts with a document marker of YAML followed by a space, a
+ * tab, or nothing, or with the mark of a directive of YAML.
+ */
+function startsAsYamlMark(text: string): boolean {
+  if (text.startsWith("%")) return true
+  return (
+    (text.startsWith("---") || text.startsWith("...")) &&
+    (text.length === 3 || text[3] === " " || text[3] === "\t")
+  )
+}
+
+/**
+ * Whether `after` is `before` with the `}` that follows the text of its last
+ * row on a row of its own. The spaces and tabs before the `}` may go only from
+ * a block without a literal or folded scalar, and a block with `|+` or `>+`,
+ * which keeps every line break at its end, keeps its `}`.
+ */
+function isCloserOnItsOwnRow(before: string, after: string): boolean {
+  const rows = before.split("\n")
+  const last = rows.at(-1)!
+  if (
+    !last.endsWith("}") ||
+    isSpacesThenBrace(last) ||
+    before.includes("|+") ||
+    before.includes(">+") ||
+    after.split("\n").length !== rows.length + 1
+  )
+    return false
+  let text = last.slice(0, -1)
+  if (!before.includes("|") && !before.includes(">"))
+    while (text.endsWith(" ") || text.endsWith("\t")) text = text.slice(0, -1)
+  return isAllowedMove([...rows.slice(0, -1), text, "}"].join("\n"), after)
 }
 
 /** The offset of the first character at or after `from` that is not a space or a tab. */
@@ -163,6 +204,7 @@ function isAllowedMove(before: string, after: string): boolean {
   if (!before.includes("\n") && !after.includes("\n"))
     return isPaddedOneLine(before, after)
   if (splitSeparatorOffsets(before, after) !== undefined) return true
+  if (isCloserOnItsOwnRow(before, after)) return true
   const rowsBefore = before.split("\n")
   const rowsAfter = after.split("\n")
   if (rowsBefore.length !== rowsAfter.length || rowsBefore[0] !== rowsAfter[0])

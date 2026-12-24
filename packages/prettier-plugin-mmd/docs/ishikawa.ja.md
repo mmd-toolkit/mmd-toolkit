@@ -629,7 +629,7 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 [fixture: ishikawa/inline-directives/directive-then-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-two-then-text-runs-kept]
 [fixture: ishikawa/inline-directives/directive-then-tab-and-comment-mark-runs-kept]
-[test: ishikawa: directive-last-then-u3000-runs-kept]
+[test: ishikawa: directive-last-then-u3000-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-then-touching-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-then-semicolon-runs-kept]
 [fixture: ishikawa/inline-directives/directive-start-and-end-runs-collapsed]
@@ -638,9 +638,9 @@ mermaid.js は、それを空白 1 つと同じに描きます。
 [fixture: ishikawa/inline-directives/directive-two-end-runs-collapsed]
 [fixture: ishikawa/inline-directives/directive-two-end-then-comment-mark-runs-kept]
 [fixture: ishikawa/inline-directives/directive-middle-tab-runs-kept]
-[test: ishikawa: directive-last-then-nbsp-runs-kept]
-[test: ishikawa: directive-last-then-u2028-runs-kept]
-[test: ishikawa: directive-last-then-u2029-runs-kept]
+[test: ishikawa: directive-last-then-nbsp-runs-collapsed]
+[test: ishikawa: directive-last-then-u2028-runs-collapsed]
+[test: ishikawa: directive-last-then-u2029-runs-collapsed]
 [test: ishikawa: directive-then-nbsp-and-text-runs-kept]
 [test: ishikawa: directive-start-then-nbsp-runs-collapsed]
 [fixture: ishikawa/inline-directives/joined-line-spaces]
@@ -685,7 +685,13 @@ Prettier は行末の空白とタブを除きます。
 普通の行と保持する行のどちらでも、リテラルの行末から空白とタブを除く形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 改行しない空白、バイト順マーク、Unicode の区切り文字、全角空白など、
-それ以外の末尾の空白文字は書かれたまま保ちます。
+それ以外の末尾の空白文字も除きます。
+そこに空白がある同じテキストと同じに印字するほうが読みやすく、
+図も同じだからです（印字の決まり、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)）。
+後ろにコメントが続く U+2028 と U+2029 は、
+コメントとの間にほかの空白があるときも残します。
+その文字からコメントの行が始まるからです。
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-kept-semicolon]
@@ -693,6 +699,10 @@ Prettier は行末の空白とタブを除きます。
 [fixture: ishikawa/trailing-whitespace/unpadded-values]
 [test: ishikawa: trailing-nbsp] [test: ishikawa: trailing-unicode-separators]
 [test: ishikawa: trailing-unicode-kept-line]
+[test: ishikawa: separator-before-spaced-comment-kept]
+[test: ishikawa: separator-before-tab-and-comment-kept]
+[test: ishikawa: separator-of-root-before-spaced-comment-kept]
+[test: ishikawa: two-separators-before-last-comment]
 
 テキストの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
@@ -721,12 +731,13 @@ Prettier は行末の空白とタブを除きます。
 
 前にテキストのあるディレクティブの隣の、空白でもタブでもない空白文字（U+000B、
 U+000C、改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、
-U+205F、U+3000、U+FEFF）は、
-それがないと mermaid.js が別のテキストを描くので残り、
-最後のディレクティブの後の空白とタブは除きます。
-2 つのディレクティブの間の文字も残ります。
-`A %%{x}%%`、U+3000、空白 2 つは `A %%{x}%%` と U+3000 に、`A`、改行しない空白、
-`%%{x}%%`、空白 2 つも `A`、改行しない空白、`%%{x}%%` になります。
+U+205F、U+3000、U+FEFF）は、同じ行の後ろに、
+空白でない文字かディレクティブが続くときは、
+それがないと mermaid.js が別のテキストを描くので残ります。
+`A`、改行しない空白、`%%{x}%%`、空白 2 つは `A`、改行しない空白、
+`%%{x}%%` になり、2 つのディレクティブの間の文字も残ります。
+リテラルの末尾にある文字は、ほかの末尾の空白文字と同じく除きます。
+`A %%{x}%%`、U+3000、空白 2 つは `A %%{x}%%` と印字します。
 リテラルの終わりにある `%%` とその後ろのテキストの中の空白とタブの連なりは、
 前にテキストのあるディレクティブがあるリテラルを除いて、
 空白 1 つにして印字します（そのリテラルでは、
@@ -774,7 +785,7 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 `A  b %%{init: {`、改行、`}}%%`、空白、`%%{x}%%` は、
 最後のディレクティブの後の空白とタブを除くだけで、そのまま印字します。
 そのようなディレクティブの後のノーブレークスペースは、
-どのテキストの末尾とも同じに、書かれたままにします。
+どのテキストの末尾とも同じに除きます。
 
 [fixture: trailing-whitespace/directive-unclosed-end-runs-collapsed]
 [fixture: trailing-whitespace/directive-lines-end-of-text-blanks-dropped]
@@ -788,7 +799,7 @@ mermaid.js が行を読む前にディレクティブを除くためです。
 [fixture: ishikawa/trailing-whitespace/directives-lines-touching-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-semicolon-end-blanks-dropped]
 [fixture: ishikawa/trailing-whitespace/directive-lines-semicolon-end-blanks-dropped]
-[test: ishikawa: U+00A0 after a directive over lines stays]
+[test: ishikawa: U+00A0 after a directive over lines goes]
 [fixture: ishikawa/trailing-whitespace/directive-lines-before-directive-gap-one-space]
 
 末尾のディレクティブの前のリテラルが `;` を含んでも、何も変わりません。
@@ -997,9 +1008,10 @@ ishikawa 図はすべての `;` を印字します。
 ノードの `c   d style:#x;;` は `c d style:#x;;` と印字します。
 同じ形の `accTitle:` と `accDescr:` の行も同じです。
 ishikawa 図はこれらの行を、ノードとして読みます。
-2 つの `;` の間のノーブレークスペースはテキストの文字なので、残ります。
+2 つの `;` の間のノーブレークスペースは、
+2 つ目の `;` の手前のテキストの末尾なので、除きます。
 `title a   b style:#x  ;`、ノーブレークスペース、`;` は、
-`title a b style:#x ;`、ノーブレークスペース、`;` と印字します。
+`title a b style:#x ;;` と印字します。
 ディレクティブの前にテキストがあり、その後ろにスペース、タブ、
 ディレクティブ以外が続くときは、リテラルの連なりは書かれたまま残ります。
 詳しくは、[同じ行のディレクティブ](#inline-directives)を参照してください。
@@ -1012,9 +1024,10 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 詳しくは、[末尾の空白](#trailing-whitespace)を参照してください。
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` は、
 `title a   b style:#x  ;  %%{x}%%   %%{y}%%;` と印字します。
-最後の `;` の後ろにコメントかノーブレークスペースが続くときと、
-行に U+2028 か U+2029 があるときは、行を書かれたまま残します。
-`a   b style:#x  ;  ;  %% c` は変わりません。
+最後の `;` の後ろにコメントが続くときは、テキストはその前で終わらないので、
+連なりをそれぞれ空白 1 つにします。
+`a   b style:#x  ;  ;  %% c` は `a b style:#x ; ; %% c` と印字します。
+行の最後の `;` の前に U+2028 か U+2029 があるときは、行を書かれたまま残します。
 規則が無視する `;` が、改行か `;` を含むディレクティブの後ろにあるときは、
 その間のスペースとタブを除いて、ディレクティブの直後に印字します。
 `title a   b style:#x  %%{x`、改行、`}%%`、スペース 2 つ、`;` は、
@@ -1044,9 +1057,9 @@ ishikawa 図はこれらの行を、ノードとして読みます。
 [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-tab-before-directive-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-tab-and-directive-after-runs-collapsed]
 [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-comment-after-kept]
-[test: ishikawa: two-semicolons-no-break-space-after-the-last-kept]
-[test: ishikawa: two-semicolons-u2028-after-the-last-kept]
-[test: ishikawa: two-semicolons-u2029-after-the-last-kept]
+[test: ishikawa: two-semicolons-no-break-space-after-the-last-dropped]
+[test: ishikawa: two-semicolons-u2028-after-the-last-dropped]
+[test: ishikawa: two-semicolons-u2029-after-the-last-dropped]
 [test: ishikawa: two-semicolons-u2028-between-kept]
 [test: ishikawa: two-semicolons-u2029-between-kept]
 [test: ishikawa: two-semicolons-u2028-before-the-first-kept]
@@ -1180,8 +1193,8 @@ LS と PS は別の文脈による規則に従います。
 ### Line separators
 
 テキストやディレクティブ内の LS (`\u2028`) と PS (`\u2029`) は文字です。
-テキストの末尾でも保ちます。
-その後の空白とタブは除き、その前の空白とタブは残します。
+テキストの末尾では、コメントが続かない限り、
+ほかの空白と一緒に除きます（[末尾の空白](#trailing-whitespace)）。
 
 [test: ishikawa: spaces after a trailing line separator]
 
@@ -1430,8 +1443,9 @@ Prettier は `a = 1;\n\n` を `a = 1;\n` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 行末の空白とタブを落とします。
 空白でもタブでもない仕様の空白文字（U+00A0、U+3000、U+2028、
-U+2029 を含みます）、U+0085、U+180E、U+200B は、コメントだけの行でも、
-節点の行でも残します。
+U+2029 を含みます）、U+0085、U+180E、U+200B は、コメントだけの行では残します。
+節点の行では、その文字はリテラルの末尾なので、
+空白文字は除きます（[末尾の空白](#trailing-whitespace)）。
 空行は落とし、改行 1 つでテキストを終えます。
 語の引数を持つ閉じていないディレクティブは、その語と後ろの空白だけを取り込み、
 その後ろのテキストはディレクティブの行に乗ります。

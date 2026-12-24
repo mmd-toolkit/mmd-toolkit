@@ -327,10 +327,13 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
 [corpus fixture: er/gram-empty-backquotes-twice]
 
-`}` の行で `}` の前にあるディレクティブはそこに書かれたまま残し、
-`}` の後にあるものは、その前に書かれた空白を保ちます。
+`}` の行で `}` の前にあるディレクティブは、ブロックの中の行に単独で置き、
+`}` はその次の行に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+Prettier は、閉じる `}` の前のコメントを、ブロックの中の行に単独で印字します。
+`}` の後にあるディレクティブは、その前に書かれた空白を保ちます。
 
-[fixture: attribute-blocks/directive-on-closing-line-kept]
+[fixture: attribute-blocks/directive-before-closing-brace-own-line]
 [fixture: attribute-blocks/directive-after-closing-brace-kept]
 
 ブロックの中のコメント行と空行は、
@@ -412,7 +415,7 @@ erDiagram
 ```
 
 入力
-([attribute-blocks/directive-on-closing-line-kept-input.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-input.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-input.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-input.mmd)):
 
 ```mmd
 erDiagram
@@ -422,13 +425,14 @@ int a
 ```
 
 出力
-([attribute-blocks/directive-on-closing-line-kept-output.mmd](../tests/fixtures/er/attribute-blocks/directive-on-closing-line-kept-output.mmd)):
+([attribute-blocks/directive-before-closing-brace-own-line-output.mmd](../tests/fixtures/er/attribute-blocks/directive-before-closing-brace-own-line-output.mmd)):
 
 ```mmd
 erDiagram
   A {
     int a
-  %%{init: {}}%% }
+    %%{init: {}}%%
+  }
 ```
 
 ### 属性の空白
@@ -1289,8 +1293,22 @@ erDiagram
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
+`:::` か、`classDef` 文か `style` 文のスタイルの `:` がある本文では、`CLASS`、
+`CLASSDEF`、`STYLE` を `class`、`classDef`、`style` と印字します。
+固定した版の mermaid.js の文書の例は、この形を、
+ほかの書き方の少なくとも倍は多く書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がこの形を与えます。
+対象にする版の一部は、この 3 つの文を持たず、語をエンティティとして読むので、
+名前の大文字小文字が保たれます。
+そうした版は、上の `:` がある本文を拒否し、本文を読める場合は、
+大文字小文字を変えると別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`classDef` と `style` は、本文に `#` があるときも、
+書かれた大文字小文字を保ちます。
+subgraph の本体では、3 つとも保ちます。
+[subgraph](#subgraph) を参照してください。
 属性のキーは、大文字小文字を変えると図が変わるため、
 書かれた大文字小文字を保ちます。
 詳しくは
@@ -1299,6 +1317,11 @@ erDiagram
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
 [fixture: whitespace-between-tokens/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
+[fixture: styles-and-classes/keyword-case-hash-kept]
+[fixture: styles-and-classes/keyword-case-semicolon-one-form]
+[fixture: styles-and-classes/keyword-case-class-suffix-one-form]
+[fixture: styles-and-classes/keyword-case-without-colon-kept]
 [fixture: relationship-spacing/cardinality-words-case-one-form]
 
 `class` と `subgraph` のキーワードに `-` で始まる単位が接する場合と、
@@ -1393,9 +1416,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1815,10 +1838,12 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 本体の文は 1 段深く置き、`end` は、
 subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照）、
 書かれた大文字小文字のまま印字します。
-本体の `class`、`classDef`、`style` 文のキーワードは、subgraph の外と同じく、
-書かれたまま残します。
-mermaid.js は、それを書かれたまま subgraph のノードに並べます。
+本体の `class`、`classDef`、`style` 文のキーワードは、書かれたまま残します。
+mermaid.js は、それを書かれたまま subgraph のノードに並べ、
+同じ名前のエンティティは subgraph の中に描くので、
+その名前のエンティティがあるときは、大文字小文字を変えると図が変わります。
 
+[fixture: subgraphs/statement-keyword-entity-name-kept]
 [fixture: subgraphs/statement-keywords-case-kept]
 [fixture: subgraphs/class-keyword-case-kept]
 
@@ -1863,7 +1888,7 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 subgraph の中で行に単独で置かれたコメントとディレクティブは、
 `subgraph` の行より 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-`end` の前にあるディレクティブは、その行に残します。
+同じ行で `end` の前にあるディレクティブも、同じように自分の行に置きます。
 
 [fixture: subgraphs/directive-and-comment-lines]
 
@@ -2073,7 +2098,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
-[fixture: styles-and-classes/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 `style A ::b` のように `::` で始まるスタイルでは、
@@ -2371,15 +2396,16 @@ mermaid.js はテキストを読む前にその行を取り除くからです。
 そこには、`}` がディレクティブの行に乗るときに整形器が残すものも書いてあります。
 subgraph の中では、ディレクティブの行そのものは、上で述べたとおり、
 ブロックのほかのディレクティブの行と同じく印字します。
-ブロックの頭では 1 段内側に置き、テキストの行の間では書かれたまま残します。
+ブロックの頭と終わりでは 1 段内側に置き、
+テキストの行の間では書かれたまま残します。
 ただし、語の引数の後の行末の空白は落とします。
 
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-at-the-start-in-subgraph-aligned]
 [fixture: accessibility-statements/unclosed-directive-line-among-the-text-in-subgraph-kept]
-[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-kept]
+[fixture: accessibility-statements/unclosed-directive-line-before-the-closer-in-subgraph-aligned]
 
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -2620,9 +2646,15 @@ accTitle: direction BT
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
