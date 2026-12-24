@@ -21940,6 +21940,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a,"A",$descr\u2029%% comment\n = "D")\n',
   ],
   [
+    "c4: a no-break space between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u00a0%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: U+3000 and a directive between a `{` on a line of its own and a comment",
+    'C4Context\nBoundary(b,"B")\n{\u3000%%{init: {}}%% %% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %%{init: {}}%% %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
     "c4: exterior-whitespace-kinds",
     'C4Context\n\t\u00a0\ufeff\u000b\u000c\u3000Person(a,"A")\n',
     'C4Context\n  Person(a, "A")\n',

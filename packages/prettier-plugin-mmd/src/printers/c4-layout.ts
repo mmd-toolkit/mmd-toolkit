@@ -36,6 +36,7 @@ import {
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
+  lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -43,13 +44,11 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
-  findTriviaAt,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   isLineSeparator,
   isStructural,
   isWhitespace,
-  skipBlanksAndRemoved,
   textRead,
 } from "./source.ts"
 import {
@@ -276,11 +275,19 @@ export function c4BoundaryBraces(
  * Whether a comment follows `offset`, the end of the `{` of a boundary, on its
  * line. mermaid.js reads the comment with the line break after it, which the
  * grammar requires after a `{` on the line of its call and not after one on a
- * line of its own (docs/c4.md, Boundary bodies).
+ * line of its own (docs/c4.md, Boundary bodies). A comment after a U+2028 or
+ * U+2029 is printed on the next line, where that line break is printed.
  */
 function isFollowedByCommentOnItsLine(source: Source, offset: number): boolean {
-  const next = skipBlanksAndRemoved(source, offset, source.text.length)
-  return findTriviaAt(source, next)?.type === "Comment"
+  const comment = findTriviaBetween(
+    source,
+    offset,
+    lineEndOf(source, offset, true),
+  ).find((item) => item.type === "Comment")
+  return (
+    comment !== undefined &&
+    textRead(source, offset, comment.range[0]).trim() === ""
+  )
 }
 
 /**

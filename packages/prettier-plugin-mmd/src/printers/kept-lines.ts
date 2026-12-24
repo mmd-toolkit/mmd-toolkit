@@ -2571,7 +2571,7 @@ export function findKeptBreaks(
 
 /**
  * Whether `offset` is the `{` of a body of a state diagram that is the first
- * character of its line that mermaid.js reads, and a comment touches it.
+ * character of its line that mermaid.js reads, and a `%%` comment touches it.
  * Versions that count skip such a `{` together with the comment, and read it as
  * the start of the body where something stands before it on its line or a space
  * stands after it (docs/state.md, Composite states).
@@ -2580,12 +2580,14 @@ export function isBraceReadWithComment(
   source: Source,
   offset: number,
 ): boolean {
-  return (
-    source.root.body.type === "StateDiagram" &&
-    source.text[offset] === "{" &&
-    textRead(source, lineStartOf(source, offset), offset).trim() === "" &&
-    findTriviaAt(source, skipRemoved(source, offset + 1))?.type === "Comment"
+  if (
+    source.root.body.type !== "StateDiagram" ||
+    source.text[offset] !== "{" ||
+    textRead(source, lineStartOf(source, offset), offset).trim() !== ""
   )
+    return false
+  const next = findTriviaAt(source, skipRemoved(source, offset + 1))
+  return next?.type === "Comment" && next.mark === "%%"
 }
 
 /**
