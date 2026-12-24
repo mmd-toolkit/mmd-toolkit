@@ -119,17 +119,17 @@ function addsSpacesBeforeText(written: string, printed: string): boolean {
 }
 
 /**
- * The text with each run of spaces and tabs as one space, and without the run
- * at its end.
+ * The text with each run of spaces and tabs after its first other character as
+ * one space: the run at its start stands before the keyword.
  */
 function withRunsAsOneSpace(text: string): string {
-  const trimmed = withoutTrailingBlanks(text)
-  let result = ""
   let start = 0
-  while (start < trimmed.length) {
+  while (text[start] === " " || text[start] === "\t") start++
+  let result = text.slice(0, start)
+  while (start < text.length) {
     let end = start
-    while (trimmed[end] === " " || trimmed[end] === "\t") end++
-    result += end > start ? " " : trimmed[start]
+    while (text[end] === " " || text[end] === "\t") end++
+    result += end > start ? " " : text[start]
     start = Math.max(end, start + 1)
   }
   return result
@@ -149,11 +149,14 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
         withoutLeadingSpaces(printedTrimmed) === trimmed)
     )
   }
-  if (ends === "eventmodeling-description")
+  if (ends === "eventmodeling-description") {
+    const collapsed = withRunsAsOneSpace(written)
     return (
-      withRunsAsOneSpace(written) === withRunsAsOneSpace(printed) ||
+      printed === collapsed ||
+      printed === withoutTrailingBlanks(collapsed) ||
       addsSpacesBeforeText(written, printed)
     )
+  }
   return (
     printed === written ||
     (written === withoutTrailingBlanks(written) && printed === `${written} `)
