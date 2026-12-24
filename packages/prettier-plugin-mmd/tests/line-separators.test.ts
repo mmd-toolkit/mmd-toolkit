@@ -2983,9 +2983,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n,stroke:#abc\n",
   ],
   [
-    "the last color of a style before a comment line after U+2028 at the end of the text",
+    "the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n",
+    "erDiagram\n  A\n  style A fill: #f00\n  %% c\n",
   ],
   [
     "a color before the semicolon that the line rule ignores in a class definition that whitespace and a line break join",
@@ -41245,9 +41245,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A:::k\n  classDef k fill:red\u2028\u2029\u00a0%% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps U+2029 before a comment and a comment line",
+      "ER a style that no semicolon ends drops U+2029 before a comment and a comment line",
       "erDiagram\nA\nstyle A fill:red\u2029 %% d\n%% e\n",
-      "erDiagram\n  A\n  style A fill:red\u2029 %% d\n  %% e\n",
+      "erDiagram\n  A\n  style A fill: red\n  %% d\n  %% e\n",
     ],
     [
       "ER a style that no semicolon ends keeps a no-break space and the U+2028 that a directive touches",
@@ -41335,14 +41335,64 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028\u00a0\n",
     ],
     [
-      "ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space",
+      "ER a style that no semicolon ends drops the U+2028 before two spaces and a comment that ends the text",
       "erDiagram\nA\nstyle A fill:red\u2028  %% c\n",
-      "erDiagram\n  A\n  style A fill:red\u2028 %% c\n",
+      "erDiagram\n  A\n  style A fill: red\n  %% c\n",
     ],
     [
-      "ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space",
+      "ER a style that no semicolon ends drops the U+2028 before a tab and a comment that ends the text",
       "erDiagram\nA\nstyle A fill:red\u2028\t%% c\n",
-      "erDiagram\n  A\n  style A fill:red\u2028 %% c\n",
+      "erDiagram\n  A\n  style A fill: red\n  %% c\n",
+    ],
+    [
+      "ER a style of an entity without attributes beside one with attributes drops the U+2028 before a comment at the end of the text",
+      "erDiagram\nA {\nint x\n}\nB\nstyle B fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  B\n  style B fill: #f00\n  %% c\n",
+    ],
+    [
+      "ER a style of an entity with an empty attribute block drops the U+2028 before a comment at the end of the text",
+      "erDiagram\nA {\n}\nstyle A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {}\n  style A fill: #f00\n  %% c\n",
+    ],
+    [
+      "ER a style of an entity with attributes keeps the U+2028 before a comment at the end of the text",
+      "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028%% c\n",
+    ],
+    [
+      "ER a style of an entity with attributes prints two spaces between the U+2028 and a comment on its line as one space",
+      "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028  %% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028 %% c\n",
+    ],
+    [
+      "ER a style of an entity with attributes prints a tab between the U+2028 and a comment on its line as one space",
+      "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2028\t%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028 %% c\n",
+    ],
+    [
+      "ER a style of an entity with attributes keeps U+2029 before a comment and a comment line",
+      "erDiagram\nA {\nint x\n}\nstyle A fill:#F00\u2029%% c\n%% d\n",
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2029%% c\n  %% d\n",
+    ],
+    [
+      "ER a style of a quoted entity with attributes keeps the U+2028 before a comment at the end of the text",
+      'erDiagram\n"A" {\nint x\n}\nstyle A fill:#F00\u2028%% c\n',
+      "erDiagram\n  A {\n    int x\n  }\n  style A fill:#F00\u2028%% c\n",
+    ],
+    [
+      "ER a style that lists an entity with attributes keeps the U+2028 before a comment at the end of the text",
+      "erDiagram\nA {\nint x\n}\nB\nstyle B,A fill:#F00\u2028%% c\n",
+      "erDiagram\n  A {\n    int x\n  }\n  B\n  style B, A fill:#F00\u2028%% c\n",
+    ],
+    [
+      "ER a classDef of an entity with attributes drops the U+2028 before a comment at the end of the text",
+      "erDiagram\nA {\nint x\n}\nclass A c\nclassDef c fill:red\u2028%% d\n",
+      "erDiagram\n  A {\n    int x\n  }\n  class A c\n  classDef c fill: red\n  %% d\n",
+    ],
+    [
+      "ER a style that no semicolon ends drops the U+2028 before a comment and an empty line at the end of the text",
+      "erDiagram\nA\nstyle A fill:red\u2028%% c\n\n",
+      "erDiagram\n  A\n  style A fill: red\n  %% c\n",
     ],
     [
       "ER a style that no semicolon ends keeps the two characters before a comment on their line that a statement follows",

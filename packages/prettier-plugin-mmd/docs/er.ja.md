@@ -579,7 +579,7 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color before a comma that follows it after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comment line after U+2028 and a comma at the start of the next line in a style]
 [test: a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style]
-[test: the last color of a style before a comment line after U+2028 at the end of the text]
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
 [test: a color before the semicolon that the line rule ignores in a class definition that whitespace and a line break join]
 [test: a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition]
 [test: whitespace between the statements of a line that a comment line after U+2028 joins with the next line]
@@ -3452,11 +3452,32 @@ Sは、文や、テキストを終えるディレクティブの行の前に、�
 または文やディレクティブの行の前にコメント行があるときは、行を書かれたままにし、
 連なりもそのままにします（[複数行の文](#複数行の文)を参照）。
 
+例外は、`classDef` の文と、属性を持たないエンティティだけを指す `style` の文で、
+文字が 1 つで、その後ろがコメントとコメント行と空行だけの場合です。
+このときは文字を落とし、コメントを次の行に置きます。
+`style A fill:#F00`、U+2028、`%% c` は、`style A fill: #f00` と、
+次の行の `%% c` に印字します。
+理由は
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+と同じで、そこでは文字の有無で mermaid.js の描く SVG が変わりません。
+
+[test: the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped]
+[test: ER a style that no semicolon ends drops U+2029 before a comment and a comment line]
+[test: ER a style that no semicolon ends drops the U+2028 before two spaces and a comment that ends the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a tab and a comment that ends the text]
+[test: ER a style of an entity without attributes beside one with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with an empty attribute block drops the U+2028 before a comment at the end of the text]
+[test: ER a style of an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style of a quoted entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a style that lists an entity with attributes keeps the U+2028 before a comment at the end of the text]
+[test: ER a classDef of an entity with attributes drops the U+2028 before a comment at the end of the text]
+[test: ER a style that no semicolon ends drops the U+2028 before a comment and an empty line at the end of the text]
+
 | 行で文字の後にあるもの              | E: テキストが終わる、またはコメント行で終わる                | S: 文が続く、またはディレクティブの行で終わる                                                              |
 | ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | 何もない                            | 落とす                                                       | 落とす。文字の後に空白があって文が続くとき、文やディレクティブの行の前にコメント行があるときは書かれたまま |
 | ノーブレークスペース                | テキストが終わるときは書かれたまま、コメント行の前では落とす | 書かれたまま                                                                                               |
-| コメント、文字 1 つ                 | 文字を残す                                                   | 書かれたまま                                                                                               |
+| コメント、文字 1 つ                 | 文字を残すか落とす（表の前の段落）                           | 書かれたまま                                                                                               |
 | コメント、文字 2 つ                 | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 文字に接するディレクティブ          | 書かれたまま                                                 | 書かれたまま                                                                                               |
 | 空白の後のディレクティブ、文字 1 つ | 文字を残す                                                   | 書かれたまま                                                                                               |
@@ -3470,7 +3491,8 @@ style が `;` を含む行も、書かれたまま残します。
 改行かコメント領域がつなぐ文の色と連なりは、
 [属性の空白](#属性の空白)と[複数行の文](#複数行の文)のとおりに印字します。
 文字を落とすと mermaid.js の読む値が変わるおそれのあるときも、行を残します。
-文字の後に同じ行でコメントかディレクティブが続くときも、行を残します。
+文字の後に同じ行でコメントかディレクティブが続くときも、
+上の例外を除いて行を残します。
 mermaid.js は、その文字を style のテキストに残します。
 属性を持つエンティティへの `style` では、
 コメントとディレクティブのどちらが続く場合も、描く SVG が、
@@ -3485,7 +3507,9 @@ SVG は同じではありません（書かれた形は `style="fill:red\u2028"`
 [印字する形の決め方](./printed-form.ja.md)を参照）。
 そのため、そこでは、コメントやディレクティブが後に続く文字は style に残ります。
 2 つ目の文字と、その間の空白も残り、コメントやディレクティブは同じ行に残ります。
-属性を持たないエンティティへの `style` と、`classDef` でも、文字は残ります。
+属性を持たないエンティティへの `style` と、`classDef` でも、
+ディレクティブが後に続く文字は残ります。
+コメントだけが続いてテキストが終わる場合は、上のとおり落とします。
 そこでは、コメントかディレクティブの後でテキストが終わる場合、
 文字のあるテキストとないテキストは同じ SVG を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3529,8 +3553,8 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line]
 [test: ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text]
 [test: ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text]
-[test: ER a style that no semicolon ends prints two spaces between the U+2028 and a comment on its line as one space]
-[test: ER a style that no semicolon ends prints a tab between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints two spaces between the U+2028 and a comment on its line as one space]
+[test: ER a style of an entity with attributes prints a tab between the U+2028 and a comment on its line as one space]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment follows on its line]
 [test: ER a style that no semicolon ends keeps the two characters before a comment on their line that a statement follows]
 [test: ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line]
@@ -3559,7 +3583,7 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the whitespace between two U+2028 or U+2029 and a comment]
 [test: ER a style that no semicolon ends keeps two U+2028 or U+2029 before a directive that a comment line follows]
 [test: ER a classDef that no semicolon ends keeps two U+2028 or U+2029 and a no-break space before a comment]
-[test: ER a style that no semicolon ends keeps U+2029 before a comment and a comment line]
+[test: ER a style of an entity with attributes keeps U+2029 before a comment and a comment line]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a statement follows]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a comment line follow]
 [test: ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a statement follow]
@@ -3587,7 +3611,8 @@ mermaid.js は、最後のスタイルの直後にある U+2028 や U+2029 を�
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 の種類の違いです。
 テストは ER 図のスタイルを、末尾のその文字を除いて比べます。
-文字の後に同じ行でコメントかディレクティブが続くときは、整形は文字を残します。
+文字の後に同じ行でコメントかディレクティブが続くときは、
+上のコメントの場合を除いて、整形は文字を残します。
 
 ### 複数行の文
 
