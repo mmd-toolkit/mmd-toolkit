@@ -125,10 +125,11 @@ classDiagram
 独立した閉じる `}` はクラスの行と同じ段に置きます。
 Prettier がブロックの中の行と閉じる行をその深さに印字するためです。
 `{` の前の空白 1 つは、mermaid.js の文書の書き方です。
-ただし、行の `}` の前にディレクティブがあるときは、
-書かれたまま残します（`%%{init: {}}%% }`）。
+`%%{init: {}}%% }` のように、行の `}` の前にあるディレクティブは、
+メンバーの行と同じく行に単独で置きます。
+Prettier は、閉じる `}` の前のコメントも、行に単独で印字します。
 
-[fixture: member-bodies/directive-on-closing-brace-line-kept]
+[fixture: member-bodies/directive-before-closing-brace-own-line]
 [fixture: member-bodies/split]
 [fixture: member-bodies/opening-brace-after-one-space]
 [fixture: member-bodies/in-namespace-indented]
@@ -2394,8 +2395,8 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
 コメントとディレクティブだけを持つブロックは、
 見出しの行に書けます（`classDiagram accDescr {`）。
-その本文行は 4 桁、`}` は 2 桁に印字し、文が自分の行にあるときと同じ段です。
-見出しの行で開くブロックに規則 1 が与える 2 桁と 0 桁より、1 段深くなります。
+規則 1 がどのブロックにも与えるとおり、その本文行は見出しの行より 1 段深く、
+`}` は見出しと同じ段に印字します。
 Mermaid が説明からこの字下げを除くためです。
 複数行に書かれた文字列、バッククォートの名前、ジェネリック型は、
 書かれたまま残します。
@@ -2414,7 +2415,9 @@ Mermaid が説明からこの字下げを除くためです。
 
 [fixture: multi-line-values/kept]
 [fixture: multi-line-values/block-on-header-line-directive-indented]
+[fixture: multi-line-values/block-directive-line-with-closer-on-header-line]
 [fixture: multi-line-values/block-on-header-line-comment-indented]
+[fixture: multi-line-values/block-on-header-line-after-directive-over-lines]
 [fixture: multi-line-values/block-text-on-opening-line-spaced]
 [fixture: multi-line-values/block-comment-line-kept]
 [fixture: multi-line-values/block-empty-line-kept]
@@ -2469,9 +2472,15 @@ classDiagram
 この変更は
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
-行の規則が無視する `;` の前、その行で閉じる指令の前、
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+閉じたディレクティブの後ろに、
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
+その前の空白とタブの連なりは空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
+行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+U+2028 か U+2029 を含む行は、書かれたまま残ります。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
