@@ -14048,17 +14048,16 @@ venn/keyword-case-and-order/keyword-case-one-form] [fixture:
 xychart/keyword-case/statement-keywords-one-form]
 
 A keyword that the table does not list stays as written, including one that the
-examples do not use (the `todayMarker` of a Gantt chart, the
-`HIDE EMPTY DESCRIPTION` of a state diagram), one that the examples use in no
-case twice as often as in another, and one whose other case changes the drawing.
-These stay because changing their case changes the drawing in every version that
-counts: `COLUMNS` and `SPACE` in a block diagram, which reads them as ids; the
-`LEFT` and the `OF` of a note in a state diagram, where `RIGHT` stays as
-written; the keys `PK` and `FK` of an attribute in an ER diagram; the tags
-`done` and `crit` in a Gantt chart; and `horizontal` in an xychart. The `after`
-of a task in a Gantt chart stays because every version that counts rejects
-`AFTER`. A treeView reads `ICON(…)` as part of a name and keeps it because some
-of the versions that count reject the changed form with `icon` (see
+examples do not use and the grammar does not decide, one that the examples use
+in no case twice as often as in another, and one whose other case changes the
+drawing. These stay because changing their case changes the drawing in every
+version that counts: `COLUMNS` and `SPACE` in a block diagram, which reads them
+as ids; the `LEFT` and the `OF` of a note in a state diagram, where `RIGHT`
+stays as written; the keys `PK` and `FK` of an attribute in an ER diagram; the
+tags `done` and `crit` in a Gantt chart; and `horizontal` in an xychart. The
+`after` of a task in a Gantt chart stays because every version that counts
+rejects `AFTER`. A treeView reads `ICON(…)` as part of a name and keeps it
+because some of the versions that count reject the changed form with `icon` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 An ER diagram keeps `direction`, its value, `subgraph`, and `end` as written
 too: some versions that count have no direction line and read `direction tb` as
@@ -16407,9 +16406,9 @@ root goes to a line of its own; where it stays on the line of the header, the
 header stays as written because shortening it there changes the drawing in every
 version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The header of a sankey diagram with `-beta` in another case (`sankey-BETA`)
-stays as written. Some of the versions that count reject it, and the others read
-it as `sankey-beta` (see
+The header `sankey-beta` or `xychart-beta` in another case (`sankey-BETA`) is
+printed in lower case. Some of the versions that count reject the other case,
+and the others read it the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: treemap/header/beta] [fixture: ishikawa/header/header-beta] [fixture:

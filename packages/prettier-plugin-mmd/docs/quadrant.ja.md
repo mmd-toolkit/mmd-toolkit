@@ -1163,20 +1163,19 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 ### キーワードの大文字小文字
 
-キーワード `title`、`x-axis`、`y-axis`、`quadrant-1` から `quadrant-4` は、
+キーワード `title`、`x-axis`、`y-axis`、`accTitle`、`accDescr`、
+`quadrant-1` から `quadrant-4` は、
 mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどれも大文字小文字を問わずに読み、Db は同じです。
 `Title` と `X-Axis` も文を始めます。
-例に使われていない `accTitle` と `accDescr` は、
-書かれた大文字小文字のまま印字します。
-`classDef` も同じです。
+`classDef` は、書かれた大文字小文字のまま印字します。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 クラスの名前は、大文字小文字も残します。
 
 [fixture: keyword-case/statement-keywords-one-form]
 [fixture: keyword-case/quadrant-3-4-one-form]
-[fixture: keyword-case/accessibility-keywords-kept]
+[fixture: keyword-case/accessibility-keywords-one-form]
 
 入力
 ([keyword-case/statement-keywords-one-form-input.mmd](../tests/fixtures/quadrant/keyword-case/statement-keywords-one-form-input.mmd)):

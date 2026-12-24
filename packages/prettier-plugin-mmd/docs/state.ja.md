@@ -872,8 +872,10 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `STATE A {` は `state A {`、`DIRECTION lr` は `direction LR`、
 `<<CHOICE>>` は `<<choice>>` です。
-表にないキーワード（`STYLE`、`CLASSDEF`、`HIDE EMPTY DESCRIPTION`）は、
-書かれた大文字小文字を保ちます。
+表にないキーワード（`STYLE`、`CLASSDEF`）は、書かれた大文字小文字を保ちます。
+例が書かない `scale`、`width`、`hide empty description` は、
+文法の綴りの小文字で印字します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 `STYLE` と `CLASSDEF` は、mermaid.js が独自の規則で読みます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 `LEFT OF` のようなノートの位置は、
@@ -1216,7 +1218,7 @@ stateDiagram-v2
     B
   }
   note Left Of A : x
-  HIDE EMPTY DESCRIPTION
+  hide empty description
 ```
 
 ### 矢印の前後の空白
@@ -3135,7 +3137,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。
-`scale`、`width`、`classDef` は書かれたままです。
+`classDef` は書かれたままです。
 `style`、`click`、`href` は、
 大文字小文字を変えると対象にする版の一部で図が変わるので残します。
 詳しくは

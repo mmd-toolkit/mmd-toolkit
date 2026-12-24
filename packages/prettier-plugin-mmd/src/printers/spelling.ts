@@ -65,6 +65,17 @@ const shortHeaderNames: Readonly<Record<string, string>> = {
 }
 
 /**
+ * The names of a header with `-beta` that are printed in lower case, as the
+ * examples write them, by the diagram type: every version that counts that
+ * reads the name in another case reads it the same in lower case
+ * (docs/compatibility.md, The names of a header).
+ */
+const betaHeaderNames: Readonly<Record<string, string>> = {
+  sankey: "sankey-beta",
+  xychart: "xychart-beta",
+}
+
+/**
  * The spelling of the direction of a header: the one that
  * `directionSpellings` gives, and `TD` for the `TB` of a flowchart without a
  * subgraph that some version that counts draws in another direction, which
@@ -422,7 +433,9 @@ function findTokenRespellings(
           keepsRootOnHeaderLineOf(source)
         )
           ? shortName
-          : undefined
+          : betaHeaderNames[type] === toAsciiLowerCase(text)
+            ? betaHeaderNames[type]
+            : undefined
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex

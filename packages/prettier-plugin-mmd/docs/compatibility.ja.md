@@ -14095,8 +14095,7 @@ cynefin 図と radar 図の見出しのコロン、
 [fixture: xychart/keyword-case/statement-keywords-one-form]
 
 一覧にないキーワードは書かれたまま残します。
-例が使わないもの（Gantt 図の `todayMarker`、
-状態遷移図の `HIDE EMPTY DESCRIPTION`）、
+例が使わず、文法でも決まらないもの、
 ほかの大文字小文字の 2 倍以上使う形がないもの、
 別の大文字小文字にすると描画が変わるものも含みます。
 次のものは、大文字小文字を変えると対象にするどの版でも描画が変わるため、
@@ -16457,10 +16456,10 @@ mermaid.js は指令をヘッダーを読む前に取り除きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-sankey 図で `-beta` が別の大文字小文字のヘッダー（`sankey-BETA`）は、
-書かれたまま残します。
-対象にする版の一部はこれを拒否し、
-残りは `sankey-beta` として読みます（詳しくは
+別の大文字小文字で書いた `sankey-beta` と `xychart-beta`（`sankey-BETA`）は、
+小文字で印字します。
+対象にする版の一部は別の大文字小文字を拒否し、
+残りは同じに読みます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: treemap/header/beta] [fixture: ishikawa/header/header-beta]

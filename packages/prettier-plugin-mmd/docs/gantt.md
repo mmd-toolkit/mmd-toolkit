@@ -1198,15 +1198,17 @@ gantt
 ### Keyword case
 
 The keywords `axisFormat`, `dateFormat`, `excludes`, `section`, `tickInterval`,
-`title`, `weekday`, and `weekend` are printed in the case that the examples in
-the documentation of mermaid.js use (see
+`title`, `weekday`, `weekend`, `click`, `call`, `href`, `accTitle`, and
+`accDescr` are printed in the case that the examples in the documentation of
+mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-mermaid.js reads them in any case and the Db is the same. Any other keyword
-keeps the case in which it is written (`TodayMarker`, `Includes`,
-`INCLUSIVEENDDATES`, and the accessibility keywords).
+`todayMarker`, `includes`, and `inclusiveEndDates`, which no example writes, are
+printed as the grammar spells them (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+mermaid.js reads them in any case and the Db is the same.
 
 [fixture: keyword-case/keywords-one-form] [fixture:
-keyword-case/click-keywords-kept]
+keyword-case/click-keywords-one-form]
 
 The header `gantt` is detected in lower case only, and the tags of a task are
 read in exactly the case of `active`, `done`, `crit`, `milestone`, and `vert`,
@@ -1245,17 +1247,17 @@ gantt
   dateFormat YYYY
   axisFormat %m
   tickInterval 1week
-  TodayMarker off
+  todayMarker off
   title T
   section S
     excludes weekends
-    Includes monday
-    INCLUSIVEENDDATES
+    includes monday
+    inclusiveEndDates
     weekday monday
     weekend friday
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### Click statements

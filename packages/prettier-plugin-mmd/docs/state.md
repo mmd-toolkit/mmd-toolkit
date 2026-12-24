@@ -802,9 +802,11 @@ The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there (`STATE A {` is `state A {`, `DIRECTION lr`
 is `direction LR`, `<<CHOICE>>` is `<<choice>>`). A keyword that the table does
-not list keeps the case in which it is written (`STYLE`, `CLASSDEF`, and
-`HIDE EMPTY DESCRIPTION`). `STYLE` and `CLASSDEF` are read by mermaid.js with a
-rule of its own (see
+not list keeps the case in which it is written (`STYLE` and `CLASSDEF`).
+`scale`, `width`, and `hide empty description`, which no example writes, are
+printed as the grammar spells them, in lower case (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+`STYLE` and `CLASSDEF` are read by mermaid.js with a rule of its own (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)). The position
 of a note, such as `LEFT OF`, stays as written because changing its case changes
 the drawing in every version that counts (see
@@ -1100,7 +1102,7 @@ stateDiagram-v2
     B
   }
   note Left Of A : x
-  HIDE EMPTY DESCRIPTION
+  hide empty description
 ```
 
 ### Arrow spacing
@@ -2894,9 +2896,9 @@ diagram or the input would be rejected:
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
-keep their case: `scale`, `width`, and `classDef` stay as written; `style`,
-`click`, and `href` stay because changing their case changes the drawing in some
-of the versions that count (see
+keep their case: `classDef` stays as written; `style`, `click`, and `href` stay
+because changing their case changes the drawing in some of the versions that
+count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 `default` stays because changing its case changes the drawing in every version
 that counts (see

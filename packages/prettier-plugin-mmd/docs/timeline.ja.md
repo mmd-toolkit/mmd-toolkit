@@ -943,11 +943,10 @@ timeline
 
 ### キーワードの大文字小文字
 
-キーワード `section` と `title` は、mermaid.js の文書の例のとおり、
-小文字で印字します。
+キーワード `section`、`title`、`accTitle`、`accDescr` は、
+mermaid.js の文書の例の大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどの大文字小文字でも読み、Db は同じです。
-アクセシビリティのキーワードは、書かれた大文字小文字のまま残します。
 ヘッダーの `timeline` は、小文字のものだけが検出されます。
 
 [fixture: keyword-case/keywords-one-form]
@@ -971,9 +970,9 @@ ACCDESCR { d }
 timeline
   title T
   section S
-    ACCTITLE: T
-    AccDescr: d
-    ACCDESCR: d
+    accTitle: T
+    accDescr: d
+    accDescr: d
 ```
 
 ### ヘッダーと方向

@@ -241,10 +241,11 @@ xychart
 
 ### ヘッダーと向き
 
-ヘッダーは、`xychart` と `xychart-beta` のどちらも、
-書かれた大文字小文字のまま印字します。
+ヘッダーの `xychart` と `xychart-beta` は、書かれた名前で印字します。
 mermaid.js はどちらも同じ図種として読みますが、
-対象にする版に `xychart-beta` だけを検出するものがあるため、綴りを保ちます。
+対象にする版に `xychart-beta` だけを検出するものがあるため、名前を保ちます。
+別の大文字小文字で書いた `xychart-beta` は、小文字で印字します。
+それを読む版はどれも同じに読み、別の大文字小文字を拒否する版があるからです。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
 を参照してください。
 残す版は
@@ -1172,13 +1173,12 @@ mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 mermaid.js はどれも大文字小文字を問わずに読み、Db は同じです。
 `Title` と `LINE` も文を始めます。
-`accTitle` と `accDescr` は、例が使わないので、
-書かれた大文字小文字のまま印字します。
+`accTitle` と `accDescr` も、この大文字小文字で印字します。
 プロットの種類（`line` か `bar`）は、書かれた大文字小文字によらず、
 Db では小文字です。
 
 [fixture: keyword-case/statement-keywords-one-form]
-[fixture: keyword-case/accessibility-keywords-kept]
+[fixture: keyword-case/accessibility-keywords-one-form]
 [fixture: keyword-case/header-spelling-kept]
 
 入力
