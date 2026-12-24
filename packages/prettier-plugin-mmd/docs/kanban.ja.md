@@ -579,12 +579,18 @@ icons-and-classes/word-runs-joined]
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
 語の間の連なりは空白 1 つです。
 空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
-落とすのは空白とタブだけで、`:::` の後の空白と U+00A0 は、
-U+00A0 が `:::` に接する形で印字され、U+00A0 は残ります。
+語の横で落とすのは空白とタブだけです。
+U+00A0 や U+3000 を含む空白文字だけのクラスは、
+数える版がどれも同じ図を描くので、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)のとおり、
+空白 1 つにします。
+`:::` の後の空白と U+00A0 は、`:::` と空白 1 つに印字します。
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: trailing-whitespace/decoration-directives-end]
+[test: kanban: class-of-spaces-and-a-no-break-space]
+[test: kanban: class-of-an-ideographic-space]
 [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]

@@ -243,7 +243,13 @@ function layoutKanbanText(
     }
   }
   const written = source.text.slice(...cssClass.range)
-  const text = joinDecorationWords(written)
+  // A class of whitespace only draws as one space does (docs/kanban.md, Icons
+  // and classes); a line separator stays.
+  const blank =
+    written.trim() === "" &&
+    !written.includes("\u2028") &&
+    !written.includes("\u2029")
+  const text = blank ? " " : joinDecorationWords(written)
   if (text === written) {
     return keptWithDirectiveEnd(source, start, line.range[1])
   }
