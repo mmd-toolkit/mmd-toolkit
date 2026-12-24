@@ -398,7 +398,7 @@ venn-beta
   set A
   set B
   union A, B, A
-text A, "B" item
+text A, B item
   style A, B fill: red
 ```
 
@@ -1395,8 +1395,8 @@ venn-beta
  B"["L
   M"]
 text A "x
- y"[N
- O]
+ y"["N
+ O"]
   style A fill: "red
  blue", stroke: rgb(1,
   2,3)
