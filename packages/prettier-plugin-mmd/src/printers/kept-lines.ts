@@ -19,6 +19,8 @@ import {
   isAtLineEnd,
   isCssWhitespace,
   isSeparatorGapReadAsSpaces,
+  isInlineWhitespace,
+  isLineSeparator,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -2938,6 +2940,144 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to` leaves which direction line a state diagram reads (the specification's
+ * state.md, The direction line), though a `direction` follows the gap. Either
+ * the gap stands before or in the text after the value of a direction line, and
+ * no value that the lexer tries before that value follows the gap, nor, where
+ * the gap ends at the text, the same value right before another U+2028 or U+2029
+ * (`repeatsDirectionBeforeSeparator`); or it stands before the quoted name of a
+ * `state` statement that only spaces, tabs, and directives precede on its line
+ * in the body of a composite state, where the lexer reads `state` first.
+ */
+export function keepsDirectionReading(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (source.root.body.type !== "StateDiagram") return false
+  const values = directionLineRules.get("StateDiagram")!.values
+  const nodes = nodesOf(source)
+  for (const node of nodes) {
+    if (node.range[0] > from || node.range[1] < to) continue
+    if (node.type === "StateDirectionStatement") {
+      const statement = node
+      return (
+        statement.textAfter !== null &&
+        to >= statement.textAfter.range[0] &&
+        (statement.textBefore?.range[1] ?? node.range[0]) <= from &&
+        !holdsDirectionWithValue(source, to, {
+          values: values.slice(0, values.indexOf(statement.direction)),
+          ignoresCase: true,
+          readBeforeMarks: true,
+        }) &&
+        !(
+          to === statement.textAfter.range[0] &&
+          repeatsDirectionBeforeSeparator(source, to, statement.direction)
+        )
+      )
+    }
+    if (node.type === "StateAliasDefinitionStatement") {
+      const statement = node
+      return (
+        statement.description.range[0] === to &&
+        standsFirstOnLine(source, node.range[0]) &&
+        nodes.some(
+          (outer) =>
+            outer.type === "StateCompositeStatement" &&
+            outer.range[0] < node.range[0] &&
+            outer.range[1] >= node.range[1],
+        )
+      )
+    }
+  }
+  return false
+}
+
+/**
+ * Whether only spaces, tabs, and directives lie between the line feed before
+ * `offset`, or the start of the text, and `offset`. A U+2028 or U+2029 does not
+ * end the line here: a direction line takes the statements before it with it.
+ */
+function standsFirstOnLine(source: Source, offset: number): boolean {
+  let position = offset
+  while (position > 0) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      position = directive.range[0]
+      continue
+    }
+    const character = source.text[position - 1]
+    if (character === "\n" && !source.removedLineFeeds.has(position - 1))
+      return true
+    if (!isSpaceOrTab(character)) return false
+    position--
+  }
+  return true
+}
+
+/**
+ * Whether the last `direction` with `value` that starts between `offset` and the
+ * next U+2028 or U+2029 has such a character right after its value, whitespace
+ * that ends no line and directives aside. With a space before `offset`, the
+ * direction line takes that keyword, and a second formatting would print the
+ * character after its value as a space as well.
+ */
+function repeatsDirectionBeforeSeparator(
+  source: Source,
+  offset: number,
+  value: string,
+): boolean {
+  const [segment] = readSegments(source, offset, lineEndOf(source, offset))
+  if (segment === undefined) return false
+  const read = toAsciiLowerCase(segment.text)
+  const rule = {
+    values: [value],
+    ignoresCase: true,
+    readBeforeMarks: true,
+  }
+  let at = read.lastIndexOf("direction")
+  while (at !== -1) {
+    const after = segment.offsets[at + "direction".length - 1] + 1
+    let end = findDirectionValueEnd(source, after, rule)
+    if (end !== undefined) {
+      end = skipRemoved(source, end)
+      while (isInlineWhitespace(source.text[end]))
+        end = skipRemoved(source, end + 1)
+      return isLineSeparator(source.text[end])
+    }
+    at = at === 0 ? -1 : read.lastIndexOf("direction", at - 1)
+  }
+  return false
+}
+
+/**
+ * Whether a `direction` with a value of `rule` follows `offset` on its line,
+ * also past a U+2028 or U+2029.
+ */
+function holdsDirectionWithValue(
+  source: Source,
+  offset: number,
+  rule: DirectionLineRule,
+): boolean {
+  return readSegments(source, offset, lineEndOf(source, offset)).some(
+    ({ text, offsets }) => {
+      const read = toAsciiLowerCase(text)
+      for (
+        let at = read.indexOf("direction");
+        at !== -1;
+        at = read.indexOf("direction", at + 1)
+      ) {
+        const after = offsets[at + "direction".length - 1] + 1
+        if (findDirectionValueEnd(source, after, rule) !== undefined)
+          return true
+      }
+      return false
+    },
+  )
+}
+
+/**
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
@@ -2971,7 +3111,7 @@ function findDirectionStretches(
     let from = read.lastIndexOf("direction")
     while (from !== -1) {
       const after = offsets[from + "direction".length - 1] + 1
-      if (holdsDirectionValueAfter(source, after, rule)) {
+      if (findDirectionValueEnd(source, after, rule) !== undefined) {
         stretches.push([offsets[0], offsets[from]])
         break
       }
@@ -2982,35 +3122,36 @@ function findDirectionStretches(
 }
 
 /**
- * Whether the text that follows `offset`, the end of a `direction` that the
- * lexer reads, starts with whitespace (line feeds included, and the comment
- * lines and directives that the lexer does not read stand in it) and then one
- * of the direction values of the rule, not necessarily ending at a word
- * boundary.
+ * Where the direction value ends, when the text that follows `offset`, the end
+ * of a `direction` that the lexer reads, starts with whitespace (line feeds
+ * included, and the comment lines and directives that the lexer does not read
+ * stand in it) and then one of the direction values of the rule, not necessarily
+ * ending at a word boundary.
  */
-function holdsDirectionValueAfter(
+function findDirectionValueEnd(
   source: Source,
   offset: number,
   rule: DirectionLineRule,
-): boolean {
+): number | undefined {
   let position = skipRemoved(source, offset)
   let separated = false
   while (position < source.text.length && isWhitespace(source.text[position])) {
     separated = true
     position = skipRemoved(source, position + 1)
   }
-  if (!separated) return false
+  if (!separated) return undefined
   const second = skipRemoved(source, position + 1)
   const value = textRead(
     source,
     position,
     Math.min(second + 1, source.text.length),
   )
-  return rule.values.some((candidate) =>
+  const holds = rule.values.some((candidate) =>
     rule.ignoresCase
       ? toAsciiLowerCase(value) === toAsciiLowerCase(candidate)
       : value === candidate,
   )
+  return holds ? second + 1 : undefined
 }
 
 /** What `separatorsDecideLineRule` found for each line, of each source. */
@@ -3073,8 +3214,9 @@ export function printsSeparatorGapAsSpaces(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
-    !(startsMark(printedFirst)
+    (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
-      : directionStretchesOf(source, to).length > 0)
+      : directionStretchesOf(source, to).length > 0) ||
+      keepsDirectionReading(source, from, to))
   )
 }
