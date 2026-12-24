@@ -1692,8 +1692,10 @@ Prettier prints the lines inside a block.
 comments/in-namespace] [fixture: comments/last-in-body] [fixture:
 comments/text-kept] [fixture: member-bodies/comment-only-over-lines-kept]
 
-A comment after a statement stays on its line. A comment that touches a
-statement stays touching.
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -1730,7 +1732,7 @@ classDiagram
   %% a comment line
   class A
   A --> B %% after a relation
-  A --> C%%touching
+  A --> C %%touching
   class B {
     %% in a body
     +x
@@ -2825,6 +2827,8 @@ because changing it would change the diagram or the input would be rejected:
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-A comment that touches a statement stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/mark-run-one-space]
