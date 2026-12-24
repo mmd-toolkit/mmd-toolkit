@@ -770,8 +770,9 @@ whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
 The styles of a statement stay as written where a directive stands inside the
 statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A directive in
-the gap before the first style is placed as under
+where a style holds a line break or its line holds a kept `;`, unless its lines
+are joined as [Multi-line statements](#multi-line-statements) says. A directive
+in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. A `%%` that starts no
 directive and stands before any U+2028 or U+2029 is part of the style that holds
@@ -2615,10 +2616,14 @@ multi-line-statements/semicolon-spaced-colon-joined]
 Where every `:` of a `classDef` or a `style` statement is the `:` of one of its
 styles, the joined line is read as it is printed, with a space after each of
 those `:`. The line rule ignores no `;` of it, so lines of which the rule
-ignores none as written are joined, and the figure is the same.
+ignores none as written are joined, and the figure is the same. The styles of a
+statement so joined are formatted as those of a statement of one line that holds
+no `;`, except that a color that the `;` touches stays as written (see
+[Colors](#colors)).
 
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
-multi-line-statements/colon-in-value-kept]
+multi-line-statements/colon-in-value-kept] [fixture:
+multi-line-statements/semicolon-joined-styles-formatted]
 
 A `;` alone does not prevent joining.
 
