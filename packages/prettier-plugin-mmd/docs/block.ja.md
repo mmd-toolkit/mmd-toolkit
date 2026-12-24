@@ -1800,6 +1800,9 @@ Prettier も、行コメントの後ろのものを次の行に印字します�
 `["first`、改行、` raw"]` は `["first raw"]` と別の図を描くからです。
 各隙間の最初の行の末尾と指令の内部全体を残します。
 block-arrow の方向は、`,` の後の空白を除いて原文のままです。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: multi-line-statements/comment-line-before-width-kept]
@@ -2017,6 +2020,9 @@ composite ブロックの `end` の前のコメント行は、
 ブロックの中の文と同じ段に置きます。
 行頭でない `%%` は id の文字で、書かれた場所に、
 始まる文と一緒に残します（[行](#行)を参照）。
+行の中で前の文に接するコメント（`space` の後など）の前には、
+空白 1 つを置きます。
+Prettier が `x = 1;// c` を `x = 1; // c` と印字する形です。
 
 [fixture: comments/comment-line-at-the-level-of-the-next-statement]
 [fixture: comments/comment-before-the-header]
