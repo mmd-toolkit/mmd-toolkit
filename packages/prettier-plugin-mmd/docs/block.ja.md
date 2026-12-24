@@ -1738,7 +1738,11 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
   [test: style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line]
   [test: style semicolons: block, a `;` and U+2028 or U+2029 after a `style`, before a `;`]
 
-U+2028 と U+2029 の前の `;` は、ほかの形でも書かれたとおりに印字します。
+行の規則が無視する `;` のうち、U+2028 か U+2029 の直前で文を終わらせるものは、
+文字の後にコメントの行が続かないときは落とします。
+詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+を参照してください。
+そのほかの `;` は書かれたとおりに印字します。
 
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]

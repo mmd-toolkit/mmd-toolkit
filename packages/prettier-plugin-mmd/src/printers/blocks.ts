@@ -26,6 +26,7 @@ import {
   lineEndOf,
   lineStartOf,
   completeKeptLines,
+  isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
@@ -1426,14 +1427,28 @@ export function printBlock<Statement extends Positioned>(
           position = end
         }
       }
-      written +=
-        writtenWithRespellings(source, position, tailStart) +
-        withoutRelocatedWhitespace(
+      let tail = ""
+      let from = tailStart
+      for (const semicolon of findDroppedBeforeSeparator(
+        source,
+        tailStart,
+        stretch.end,
+      )) {
+        tail += withoutRelocatedWhitespace(
           source,
-          tailStart,
-          stretch.end,
+          from,
+          semicolon,
           rules.relocatedWhitespace ?? [],
         )
+        from = semicolon + 1
+      }
+      tail += withoutRelocatedWhitespace(
+        source,
+        from,
+        stretch.end,
+        rules.relocatedWhitespace ?? [],
+      )
+      written += writtenWithRespellings(source, position, tailStart) + tail
       // A class diagram keeps the whitespace in the value of its style.
       if (
         !source.root.diagramType.startsWith("class") &&
@@ -2194,4 +2209,23 @@ function appendTrailing(lines: Line[], run: ItemRun | null): void {
     doc: withTrailing(last.doc, run),
     endsWithWhitespace: run.endsWithWhitespace,
   })
+}
+
+/**
+ * The offsets, within `[start, end)`, of the `;` that a line printed as written
+ * leaves out (see `isDroppedBeforeSeparator`).
+ */
+function findDroppedBeforeSeparator(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  return [...source.ignoredSemicolons]
+    .filter(
+      (offset) =>
+        offset >= start &&
+        offset < end &&
+        isDroppedBeforeSeparator(source, offset),
+    )
+    .sort((a, b) => a - b)
 }

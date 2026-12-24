@@ -258,10 +258,15 @@ spaces and tabs; Prettier prints `x [ 0 ];` as `x[0];`). The Db is the same for
 both forms. The whitespace inside the brackets of the title is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs in parentheses and square brackets (Prettier prints `f( a )` as `f(a);`),
-so `[ T ]` is printed `[T]` and `["x" ]` is printed `["x"]`. One space stays
-inside each end where the title would be read otherwise (`[ /x/ ]` and `[ x@ ]`;
-see
+so `[ T ]` is printed `["T"]` and `["x" ]` is printed `["x"]`. A title that is
+printed in quotes has no space beside them: `[ /x/ ]` is printed `["/x/"]` (see
+[Quotes](#quotes)). One space stays inside each end of a title without quotes
+that would be read otherwise without it, such as `[ /x/]` after a comment line
+(see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
+
+[fixture: names-and-headings/heading-title-after-comment-padding-kept]
+
 A directive at an edge of the title touches the bracket and the title, as the
 gap has no space: `flow F[ %%{x}%% T ]` is printed `flow F[%%{x}%%T]`, and
 `flow G[ T %%{x}%% ]` is printed `flow G[T%%{x}%%]`.
@@ -1350,28 +1355,29 @@ only is printed as one space. A run of spaces inside a quoted label stays:
 mermaid.js holds it in the text of the vertex, and a label long enough to wrap
 is drawn with the run wider than one space by every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Keep one leading/trailing space for slash, backslash, dash, quote characters,
-and when `@` in the first word would make it read as an edge id (see
+A label that stays without quotes keeps one leading and trailing space for
+slash, backslash, dash, quote characters, and when `@` in the first word would
+make it read as an edge id (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace));
-put no space before slanted ?]/=] closers. For a slash label, `A[ /x/ ]` keeps
-its spaces, since every version of mermaid.js that counts reads `A[/x/]` as a
-slanted vertex labelled `x` instead of a square vertex labelled `/x/` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Agentflow label comments are different where the label goes on after the line
-break of the comment: the spaces and tabs before the comment are label content
-(the text of `A[before  %% c`, a line break, and `after]` is `before  \nafter`),
-so preserve that padding, the comment and its LF/continuation columns, including
-a closing bracket that belongs to the comment rather than closing the shape.
-Where only the closing bracket follows the line break of the comment, the label
-ends before the comment (the text of `A[x  %% c`, a line break, and `]` is `x`
-in the Db, and it is also with another whitespace character of the specification
-in place of the spaces, a no-break space, U+3000, U+2003, U+2028, and U+2029
-among them); a run of whitespace before the comment, of one kind of character or
-of several, is printed as one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
-precedes it has one space before it too. A bare label is printed in quotes (see
+put no space before slanted ?]/=] closers. Such a label stands after a comment
+line or between `|`: `A[ /x/]` there is read otherwise without the space. A
+label that is printed in quotes has no space beside them: `A[ /x/ ]` is printed
+`A["/x/"]`. Agentflow label comments are different where the label goes on after
+the line break of the comment: the spaces and tabs before the comment are label
+content (the text of `A[before  %% c`, a line break, and `after]` is
+`before  \nafter`), so preserve that padding, the comment and its
+LF/continuation columns, including a closing bracket that belongs to the comment
+rather than closing the shape. Where only the closing bracket follows the line
+break of the comment, the label ends before the comment (the text of
+`A[x  %% c`, a line break, and `]` is `x` in the Db, and it is also with another
+whitespace character of the specification in place of the spaces, a no-break
+space, U+3000, U+2003, U+2028, and U+2029 among them); a run of whitespace
+before the comment, of one kind of character or of several, is printed as one
+space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space for spaces and tabs before a comment that stands after something on its
+line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that
+touches what precedes it has one space before it too. A bare label is printed in
+quotes (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)),
 and the closing bracket stands on a line of its own, one level deeper than the
 vertex. Where the comment holds a `;`, the label is not quoted, the characters
@@ -1391,8 +1397,9 @@ For example, `&amp;` is not printed `&` (see
 [fixture: labels/labels-leading-at-sign] [fixture: labels/labels-padding]
 [fixture: labels/quoted-label-space-run-kept] [fixture: labels/labels-tilde]
 [fixture: labels/labels-trim-sensitive-unsafe] [fixture:
-labels/slash-label-padding-kept] [fixture: labels/label-comment-ends-label]
-[fixture: labels/label-comment-ends-label-spaces-and-comment-lines] [fixture:
+labels/slash-label-quoted] [fixture: labels/label-after-comment-padding-kept]
+[fixture: labels/label-comment-ends-label] [fixture:
+labels/label-comment-ends-label-spaces-and-comment-lines] [fixture:
 labels/label-comment-semicolon-ends-label] [fixture:
 labels/label-comment-semicolon-label-goes-on] [test: agentflow: a no-break space
 before a comment that ends the label of a vertex] [test: agentflow: U+3000
@@ -2786,31 +2793,35 @@ mermaid.js write them, 17 and 2 times without quotes and never in quotes (see
 `flow "My Flow"` is printed `flow My Flow`, `flow "my-team"` is printed
 `flow my-team`, and `connector "Join"` is printed `connector Join`. A name that
 is more than one label (`connector I "" J`) stays as written, and so does a name
-that ends with `direction`, since removing its quotes is rejected in every
-version that counts (`flow "xdirection"` followed by a line `TB --> B`; see
+that ends with `direction` where the name of a direction follows it, since
+removing its quotes is rejected in every version that counts
+(`flow "xdirection"` followed by a line `TB --> B`; see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A comment line between them does not join them, so `flow "xdirection"` before
+one loses its quotes.
 
 [fixture: quotes/names-next-to-a-direction-line]
 
 The title of a connector in brackets is printed in quotes, as the examples write
 the 2 titles: `connector C [Merge results]` is printed
 `connector C["Merge results"]`. mermaid.js reads the title in both forms as the
-same text. A title is put in quotes where it starts with a letter or a digit and
-holds ASCII letters, digits, spaces, `_`, `-`, `.`, `,`, `:`, `!`, and `?`, so
-that the padding inside its brackets, which the printer drops, never stands
-before a quote; a title with another character, such as `[a/b]`, `[ /x/ ]`,
-``[`md`]``, and `[日本語]`, stays as written. A title is put in quotes before a
-comment, a `;`, or a directive, which a string does not join:
-`connector C3 [T]%%{init: {}}%%` is printed `connector C3["T"]%%{init: {}}%%`. A
-name that a comment follows keeps its quotes. mermaid.js reads the same name
-without them where a space stands before the comment, so
-[rule 3](./printed-form.md#3-a-spelling) gives `flow C %% note` for
-`flow "C" %% note`.
+same text. A title is put in quotes where a string holds it with the same
+drawing: where it is not only whitespace, has no space, tab, or line break at
+its ends, holds no `"`, and does not start with a backquote, which a string
+would read as markdown. So `[a/b]` is printed `["a/b"]`, `[<b>x</b>]`
+`["<b>x</b>"]`, and `[日本語]` `["日本語"]`, while ``[`md`]`` stays as written.
+A title is put in quotes before a comment, a `;`, or a directive, which a string
+does not join: `connector C3 [T]%%{init: {}}%%` is printed
+`connector C3["T"]%%{init: {}}%%`. A name that a comment follows loses its
+quotes where a space or a tab stands before the comment, since mermaid.js reads
+the same name: `flow "C" %% note` is printed `flow C %% note`. A name that the
+comment touches keeps them.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes] [fixture:
 quotes/connector-titles-as-written] [fixture:
-quotes/names-and-titles-before-a-comment]
+quotes/names-and-titles-before-a-comment] [fixture:
+quotes/name-touching-comment-kept]
 
 The title of a flow and the label of a shape are printed in quotes in the same
 way, as the examples write the 17 titles and the 47 labels, none without quotes:
@@ -2819,21 +2830,20 @@ The label of a link is printed without quotes, as the examples write the 2
 labels: `A -->|"text"| B` is printed `A -- text --> B` (see
 [Link label form](./flowchart.md#link-label-form)), except that a label with a
 `--` between two arrows keeps its quotes (`A -- "a--b" --> B`), since the lexer
-ends the text there. A label with a `%%` stays as written (`A -->|"a%%b"| B`,
-`A -- "x%%y" --> D`, and `E -- p%%q --> F`). The text is put in quotes under the
-conditions of the title of a connector, and a label that is the first unit of
-its line, as after a comment line, a directive on a line of its own, or a U+2028
-or U+2029, stays as written, since mermaid.js rejects a string there. mermaid.js
-reads `A["x"]` as a string and `A[x]` as a text, and its Db holds the
-`labelType` `string` for the first and `text` for the second, but it draws the
-same figure (see
+ends the text there. A `%%` in the label of a link starts no comment, so the
+label loses its quotes all the same: `A -->|"a%%b"| B` is printed
+`A -- a%%b --> B`. The text is put in quotes under the conditions of the title
+of a connector, and a label that is the first unit of its line, as after a
+comment line, a directive on a line of its own, or a U+2028 or U+2029, stays as
+written, since mermaid.js rejects a string there. mermaid.js reads `A["x"]` as a
+string and `A[x]` as a text, and its Db holds the `labelType` `string` for the
+first and `text` for the second, but it draws the same figure (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)).
 
 [fixture: quotes/flow-titles-in-quotes] [fixture: quotes/labels-in-quotes]
 [fixture: quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
-quotes/edge-labels-with-two-dashes] [fixture:
-quotes/edge-labels-with-percent-kept]
+quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
@@ -2956,7 +2966,7 @@ agentflow-beta TB
   C("Is it ready?")
   D{"Decision"}
   E[("Database v2")]
-  F[a/b]
+  F["a/b"]
   G[`md`]
   H -- text --> I
   H -- text --> I
