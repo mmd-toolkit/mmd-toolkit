@@ -577,10 +577,11 @@ mindmap
 
 ### Multi-line texts
 
-A shape text, a string, a markdown string, and an icon may go over lines. The
-whitespace at the start of the later lines is part of the text, not an
-indentation, so the lines are printed as written, and the nodes below keep their
-steps as the rules above say.
+A shape text, a string, a markdown string, and an icon may go over lines. Every
+version that counts draws a shape text otherwise with a space in place of its
+line break, and the whitespace at the start of the later lines is part of the
+text, not an indentation, so the lines are printed as written, and the nodes
+below keep their steps as the rules above say.
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
@@ -871,14 +872,16 @@ two spaces, `%% c`, and two spaces. The U+3000 stays because the text of the
 node holds it, and with a space in its place every version that counts draws
 another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where a directive stands between two words of a class, the spaces and tabs that
-end the line are dropped, as after a class without a directive: `:::c`,
-`%%{x}%%`, `d`, and two spaces print `:::c %%{x}%% d`. A node without a shape,
-the root included, stays as written whole (see [Node text](#node-text)): `a`,
-two spaces, `%%{x}%%`, and two spaces are not changed, and neither is `a`,
-`%%{x}%%`, U+3000, and two spaces. After a shape, a run before a directive
-becomes one space, for the same reason. A run before a comment after the last
-directive becomes one space too.
+The spaces after it stay too: a short label draws the same without them, but in
+some of the versions that count a label long enough to wrap draws them. Where a
+directive stands between two words of a class, the spaces and tabs that end the
+line are dropped, as after a class without a directive: `:::c`, `%%{x}%%`, `d`,
+and two spaces print `:::c %%{x}%% d`. A node without a shape, the root
+included, stays as written whole (see [Node text](#node-text)): `a`, two spaces,
+`%%{x}%%`, and two spaces are not changed, and neither is `a`, `%%{x}%%`,
+U+3000, and two spaces. After a shape, a run before a directive becomes one
+space, for the same reason. A run before a comment after the last directive
+becomes one space too.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Thus `a[t]  %%{x}%%  %% c` is

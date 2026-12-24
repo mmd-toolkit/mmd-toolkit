@@ -1619,7 +1619,14 @@ statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 Where the trigger of the line rule stands in another statement of the line, as
 `style:#x` does in `accDescr {style:#x} A->>B: x #a;`, and the comment ends in
 an entity, the line stays together, with the `;`, whether or not whitespace
-follows it. The same holds for a `loop` header.
+follows it. The same holds for a `loop` header. On a line of its own, what
+follows the `accDescr {…}` block has no `style:#` on its line, so mermaid.js
+reads `#a;` as an entity and not as the end of a comment: `end` is then
+rejected; a message, a `loop` header, a divider, a `links` line, and a
+`participant` with a data block and `as` are drawn otherwise; and a `details`
+and a `properties` line take `#a;` into their text, so that the menu of links
+that `details` reads from the page and the properties are lost. None of them is
+split off.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -2062,7 +2069,8 @@ characters as escapes too (see
   [test: a standalone open directive before U+2029 and a semicolon]
 
 - As the whitespace character that follows `title`: `title`, U+2028, and ` ;`
-  stays as written, with the `;`.
+  stays as written, with the `;`. Every version that counts rejects `title ;`,
+  `title`, U+2028, and `;`, and `title` with U+2028 and no `;`.
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]

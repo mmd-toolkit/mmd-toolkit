@@ -1703,6 +1703,14 @@ sequenceDiagram
 コメントが文字参照で終わるときは、`;` の後に空白があってもなくても、
 行は `;` ごと 1 行に残します。
 `loop` の見出しも同じです。
+`accDescr {…}` ブロックの後ろを別の行にすると、その行には `style:#` がないので、
+mermaid.js は `#a;` をコメントの終わりではなく文字参照として読みます。
+すると `end` は拒否されます。
+メッセージ、`loop` の見出し、区切り、`links` の行、
+データブロックと `as` のある `participant` は描画が変わります。
+`details` と `properties` の行は `#a;` が文字に入り、
+`details` がページから読むリンクのメニューと、属性が失われます。
+どれも別の行に分けません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
@@ -2117,6 +2125,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
 - `title` の後の 1 つの空白文字としての U+2028 か U+2029。
   `title`、U+2028、` ;` は、`;` ごと書かれたまま残します。
+  `title ;`、`title`、U+2028、`;` の形、U+2028 で終わって `;` のない形は、
+  対象の全版が拒否します。
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]
