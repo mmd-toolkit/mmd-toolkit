@@ -427,6 +427,11 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+The `global` that opens a block and the `end` that closes one are no names, so
+`global%% c` is printed `global %% c`.
+
+[fixture: comments/comment-touching-global]
+
 A name that ends with the keyword `end` or `global` takes the whitespace after
 it, also before a comment: `flow Front end %% c` is printed
 `flow Front end%% c`. A `;` that the printer drops after such a name, and the

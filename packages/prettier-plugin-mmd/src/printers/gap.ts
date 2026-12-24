@@ -1005,6 +1005,16 @@ function toRun(
 }
 
 /**
+ * Whether a comment starts at `offset` that touches the text before it and is
+ * printed with a space before it.
+ */
+export function isSeparatedComment(source: Source, offset: number): boolean {
+  return findTriviaBetween(source, offset, offset + 1).some(
+    (item) => item.range[0] === offset && isTouchingComment(source, item),
+  )
+}
+
+/**
  * Whether the item is a comment that touches what stands before it on its
  * line, in a diagram that prints a space there: a comment after something on
  * its line has one space before it (docs/printed-form.md, The whitespace
@@ -1111,11 +1121,16 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
   }
   if (skipRemoved(source, statement.range[1]) !== offset) return false
   return (
-    // Those versions read the label of a quadrant chart, the labels of an
-    // axis, and the title of an XY chart together with the `%%`.
-    statement.type === "QuadrantQuadrantStatement" ||
-    statement.type === "QuadrantAxisStatement" ||
-    statement.type === "XychartTitleStatement" ||
+    // Those versions drop a unit of one character that stands right before a
+    // `%%` in the label of a quadrant chart, the labels of an axis, and the
+    // title of an XY chart (the known divergence comment-takes-character).
+    ((statement.type === "QuadrantQuadrantStatement" ||
+      statement.type === "QuadrantAxisStatement" ||
+      statement.type === "XychartTitleStatement" ||
+      ((statement.type === "XychartXAxisStatement" ||
+        statement.type === "XychartYAxisStatement") &&
+        statement.data === null)) &&
+      endsWithOneCharacterUnit(source.text, offset)) ||
     // A space between the block of a quadrant chart and a comment is rejected
     // (the known divergence comment-takes-character).
     statement.type === "QuadrantAccDescrBlockStatement" ||
@@ -1139,13 +1154,6 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     statement.type === "StateClickStatement" ||
     statement.type === "GitgraphAccTitleStatement" ||
     statement.type === "GitgraphAccDescrStatement" ||
-    // mermaid.js 11.7.0 draws another diagram where a space stands
-    // there and a statement follows.
-    ((statement.type === "ArchitectureServiceStatement" ||
-      statement.type === "ArchitectureJunctionStatement" ||
-      statement.type === "ArchitectureEdgeStatement") &&
-      source.root.body.type === "ArchitectureDiagram" &&
-      statement !== source.root.body.body.at(-1)) ||
     statement.type === "PieTitleStatement" ||
     statement.type === "PieAccTitleStatement" ||
     statement.type === "PieAccDescrStatement"
@@ -1184,7 +1192,32 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   let end = offset
   while (end > 0 && " \t;".includes(source.text[end - 1])) end--
   const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
-  return text !== "end" && endsWithSpaceTakingKeyword(text)
+  // `end` closes a block and `global` opens one: they are no names.
+  return text !== "end" && text !== "global" && endsWithSpaceTakingKeyword(text)
+}
+
+/**
+ * Whether the unit that ends at `offset`, as mermaid.js reads the texts of a
+ * quadrant chart and an XY chart, has one character: not a run of ASCII
+ * letters, of digits, or of other letters, not an arrow, and not the quote
+ * that closes a string.
+ */
+function endsWithOneCharacterUnit(text: string, offset: number): boolean {
+  const last = text[offset - 1]
+  if (last === '"' || text.slice(offset - "-->".length, offset) === "-->") {
+    return false
+  }
+  const kind = runKindOf(last)
+  return kind === undefined || runKindOf(text[offset - 2]) !== kind
+}
+
+/** The kind of run of characters that a character can be a part of, if any. */
+function runKindOf(character: string): "digit" | "ascii" | "other" | undefined {
+  if (character >= "0" && character <= "9") return "digit"
+  if (character > "\u007f") return isWhitespace(character) ? undefined : "other"
+  return character.toLowerCase() === character.toUpperCase()
+    ? undefined
+    : "ascii"
 }
 
 /**

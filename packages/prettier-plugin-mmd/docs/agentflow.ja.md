@@ -458,6 +458,11 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+ブロックを開く `global` と閉じる `end` は名前ではないので、
+`global%% c` は `global %% c` と印字します。
+
+[fixture: comments/comment-touching-global]
+
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。
 `flow Front end %% c` は `flow Front end%% c` と印字します。

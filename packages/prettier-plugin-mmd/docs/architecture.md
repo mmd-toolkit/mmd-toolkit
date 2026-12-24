@@ -4084,11 +4084,9 @@ standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block. Inline comments keep their
 line. A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `x = 1;// c` as `x = 1; // c`. After a service, a junction, or
-an edge statement that another statement follows, a `%%` stays touching, since
-11.7.0 draws the other form differently.
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 
-[fixture: architecture/comments/touching-before-statement-kept]
+[fixture: architecture/comments/comment-attachments]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as

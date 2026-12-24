@@ -11,6 +11,7 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { isSeparatedComment } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
@@ -1627,6 +1628,7 @@ function touchesToken(
     character !== undefined &&
     !isWhitespace(character) &&
     !";[".includes(character) &&
+    (before || !isSeparatedComment(source, read)) &&
     source.root.tokens.find((token) =>
       before ? token.range[1] === read + 1 : token.range[0] === read,
     )?.type !== "Keyword"

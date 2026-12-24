@@ -1165,16 +1165,21 @@ was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
-precedes it has one space before it too, except after a `title`, since
-mermaid.js reads a `%%` that touches a unit of one character together with that
-character (the known divergence `comment-takes-character`): `title T%% c` is
-rejected, and `title A B%% c` has the title `A`.
+precedes it has one space before it too. mermaid.js reads a `%%` that touches a
+unit of one character together with that character (the known divergence
+`comment-takes-character`), so a `%%` stays touching after a `title`, or after
+an axis statement that has only its title, that ends with such a unit:
+`title T%% c` is rejected, `title A B%% c` has the title `A`, and
+`title Sales%% c` is printed `title "Sales" %% c`. A run of letters or of digits
+and a string are longer units.
 
 [fixture: comments/comment-after-a-statement-spaced] [fixture:
 comments/comment-after-a-statement-touching] [fixture:
+comments/comment-after-a-longer-unit-touching] [fixture:
 comments/comment-glued-to-a-one-character-word-kept] [fixture:
 comments/comment-glued-to-a-bracket-kept] [fixture:
 comments/comment-takes-a-character-kept] [fixture:
+comments/comment-after-axis-words-kept] [fixture:
 comments/comment-after-a-description-block]
 
 Input

@@ -1236,16 +1236,21 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前のものに接するコメントの前にも空白 1 つを置きます。
-ただし `title` の後は接したまま残します。
-mermaid.js が 1 文字の単位に接した `%%` を、
-その文字と一緒に読むためです（既知の差異 `comment-takes-character`）。
+mermaid.js は、1 文字の単位に接した `%%` を、
+その文字と一緒に読みます（既知の差異 `comment-takes-character`）。
+そのため、`title` か、title だけを持つ軸の文が、1 文字の単位で終わるときは、
+`%%` を接したまま残します。
 `title T%% c` は拒否され、`title A B%% c` の title は `A` です。
+`title Sales%% c` は `title "Sales" %% c` と印字します。
+英字の連なり、数字の連なり、文字列は、2 文字以上の単位です。
 
 [fixture: comments/comment-after-a-statement-spaced]
 [fixture: comments/comment-after-a-statement-touching]
+[fixture: comments/comment-after-a-longer-unit-touching]
 [fixture: comments/comment-glued-to-a-one-character-word-kept]
 [fixture: comments/comment-glued-to-a-bracket-kept]
 [fixture: comments/comment-takes-a-character-kept]
+[fixture: comments/comment-after-axis-words-kept]
 [fixture: comments/comment-after-a-description-block]
 
 入力
