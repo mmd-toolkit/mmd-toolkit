@@ -4395,7 +4395,7 @@ direction/header-elk-tb-without-subgraph] [fixture:
 direction/header-elk-tb-unlinked-subgraph-kept] [fixture:
 direction/header-elk-tb-linked-subgraph] [fixture:
 direction/header-keyword-kept] [fixture:
-direction/statement-td-kept-with-other-header] [fixture:
+direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
 A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
@@ -4413,18 +4413,49 @@ direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-A `direction` statement is kept as written. Where a subgraph that no link joins
-to the outside holds, at any depth, a subgraph that has no `direction` statement
-of its own, has a member, and that no link joins to the outside, the `TD` of the
-outer one is not printed `TB`, since some of the versions and layouts that count
-lay the inner one out differently with `TD` than with `TB` (see
+The `TD` of a `direction` statement is printed `TB`, as the examples of the
+documentation write `TB` in such a statement 3 times and `TD` never:
+`direction TD` becomes `direction TB`, and every version that counts and reads
+the `TD` draws the two the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The `TD` stays where a subgraph that no link joins to the outside holds, at any
+depth, a subgraph that has no `direction` statement of its own, has a member,
+and that no link joins to the outside, since some of the versions and layouts
+that count lay the inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In this sentence, a link between the id of a subgraph and a node inside it, as
 `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
-as `TB`.
+as `TB`. The other values, and the text that mermaid.js does not read, stay as
+written.
 
-[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+[fixture: direction/statement-td-holding-subgraph-linked-to-its-id] [fixture:
+direction/statement-td-printed-tb] [fixture:
+direction/swimlane-statement-td-printed-tb] [fixture:
+direction/statement-td-holding-empty-subgraph] [fixture:
+direction/statement-td-after-text-td]
+
+Input
+([direction/statement-td-printed-tb-input.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-input.mmd)):
+
+```mmd
+flowchart TD
+  subgraph S
+    direction TD
+    A
+  end
+```
+
+Output
+([direction/statement-td-printed-tb-output.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-output.mmd)):
+
+```mmd
+flowchart TD
+  subgraph S
+    direction TB
+    A
+  end
+```
 
 The header of a swimlane diagram is printed with `TB` for `TD`, as the header of
 an agentflow diagram is (see [Header](./agentflow.md#header)); every version
@@ -4438,10 +4469,10 @@ too (`swimlane-beta%%{init: {}}%% TD` becomes
 direction/swimlane-header-td-one-form-after-directive] [fixture:
 direction/statement-td-kept-holding-subgraph] [fixture:
 direction/swimlane-statement-td-kept-holding-subgraph] [fixture:
-direction/statement-td-kept-holding-subgraph-with-direction] [fixture:
-direction/statement-td-kept-holding-linked-subgraph] [fixture:
+direction/statement-td-holding-subgraph-with-direction] [fixture:
+direction/statement-td-holding-linked-subgraph] [fixture:
 direction/statement-td-kept-holding-deeper-subgraph] [fixture:
-direction/statement-td-kept-in-linked-subgraph]
+direction/statement-td-in-linked-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
@@ -4471,28 +4502,6 @@ where it is.
 direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
 keyword and its direction] [test: flowchart: U+2028 between the header and its
 direction]
-
-Input
-([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):
-
-```mmd
-flowchart TD
-  subgraph S
-    direction TD
-    A
-  end
-```
-
-Output
-([direction/kept-output.mmd](../tests/fixtures/flowchart/direction/kept-output.mmd)):
-
-```mmd
-flowchart TD
-  subgraph S
-    direction TD
-    A
-  end
-```
 
 ### Subgraph header
 

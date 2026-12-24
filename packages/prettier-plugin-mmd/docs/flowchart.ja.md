@@ -4624,7 +4624,7 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-elk-tb-unlinked-subgraph-kept]
 [fixture: direction/header-elk-tb-linked-subgraph]
 [fixture: direction/header-keyword-kept]
-[fixture: direction/statement-td-kept-with-other-header]
+[fixture: direction/statement-td-with-other-header]
 [fixture: direction/statement-values-kept]
 
 方向のない見出し（`flowchart`、`graph`、
@@ -4642,11 +4642,15 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [fixture: direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
-`direction` の文は書かれたまま残します。
+`direction` の文の `TD` は `TB` と印字します。
+mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書かないからです。
+`direction TD` は `direction TB` になり、その `TD` を読める対象の版はすべて、
+2 つを同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 外とつながらない subgraph の中に、何段目であっても、
 自分の `direction` の文がなく、メンバーがあり、
-外とつながらない subgraph があるとき、
-外側の subgraph の `direction` の `TD` は `TB` と印字しません。
+外とつながらない subgraph があるときは、`TD` のまま残します。
 対象にする版と配置の一部は、`TD` と `TB` で内側を違って並べます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -4655,8 +4659,35 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 その subgraph を外につなぐものとして数えます。
 `A` を持つ `subgraph I` に対する `A --> I` がその例です。
 その `TD` を受け付ける対象の版はすべて、`TB` と同じに描きます。
+ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
 
-[fixture: direction/statement-td-kept-holding-subgraph-linked-to-its-id]
+[fixture: direction/statement-td-holding-subgraph-linked-to-its-id]
+[fixture: direction/statement-td-printed-tb]
+[fixture: direction/swimlane-statement-td-printed-tb]
+[fixture: direction/statement-td-holding-empty-subgraph]
+[fixture: direction/statement-td-after-text-td]
+
+入力
+([direction/statement-td-printed-tb-input.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-input.mmd)):
+
+```mmd
+flowchart TD
+  subgraph S
+    direction TD
+    A
+  end
+```
+
+出力
+([direction/statement-td-printed-tb-output.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-output.mmd)):
+
+```mmd
+flowchart TD
+  subgraph S
+    direction TB
+    A
+  end
+```
 
 swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 `TD` を `TB` と印字します（[ヘッダー](./agentflow.ja.md#header)を参照）。
@@ -4672,10 +4703,10 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [fixture: direction/swimlane-header-td-one-form-after-directive]
 [fixture: direction/statement-td-kept-holding-subgraph]
 [fixture: direction/swimlane-statement-td-kept-holding-subgraph]
-[fixture: direction/statement-td-kept-holding-subgraph-with-direction]
-[fixture: direction/statement-td-kept-holding-linked-subgraph]
+[fixture: direction/statement-td-holding-subgraph-with-direction]
+[fixture: direction/statement-td-holding-linked-subgraph]
 [fixture: direction/statement-td-kept-holding-deeper-subgraph]
-[fixture: direction/statement-td-kept-in-linked-subgraph]
+[fixture: direction/statement-td-in-linked-subgraph]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
@@ -4706,28 +4737,6 @@ swimlane 図のヘッダーでは、agentflow 図のヘッダーと同じく、
 [fixture: direction/header-symbol-beside-directive-kept]
 [test: U+2029 between the graph keyword and its direction]
 [test: flowchart: U+2028 between the header and its direction]
-
-入力
-([direction/kept-input.mmd](../tests/fixtures/flowchart/direction/kept-input.mmd)):
-
-```mmd
-flowchart TD
-  subgraph S
-    direction TD
-    A
-  end
-```
-
-出力
-([direction/kept-output.mmd](../tests/fixtures/flowchart/direction/kept-output.mmd)):
-
-```mmd
-flowchart TD
-  subgraph S
-    direction TD
-    A
-  end
-```
 
 ### subgraph のヘッダー
 
