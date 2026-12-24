@@ -1521,8 +1521,8 @@ Frontmatter uses the shared guarded YAML formatter, as Prettier prints YAML. The
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the end of a
 line and as Prettier prints the front matter of Markdown and CSS.
 Comments/directives before the header and title overrides retain their roles;
-malformed, indented, HTML-sensitive and delimiter-hazard YAML stays as written,
-including ineffective accessibility metadata.
+malformed, HTML-sensitive and delimiter-hazard YAML stays as written, including
+ineffective accessibility metadata.
 
 [corpus fixture: venn/frontmatter-invalid] [fixture:
 venn/frontmatter-yaml/closing-delimiter-padding] [corpus fixture:
@@ -1533,7 +1533,7 @@ venn/frontmatter-yaml/frontmatter-comments-directives] [fixture:
 venn/frontmatter-yaml/frontmatter-delimiter-hazard] [fixture:
 venn/frontmatter-yaml/frontmatter-html-kept] [fixture:
 venn/frontmatter-yaml/frontmatter-html-requote-unsafe-control] [fixture:
-venn/frontmatter-yaml/frontmatter-indented-kept] [fixture:
+venn/frontmatter-yaml/frontmatter-indented] [fixture:
 venn/frontmatter-yaml/frontmatter-invalid-kept] [fixture:
 venn/frontmatter-yaml/frontmatter-title-override] [fixture:
 venn/frontmatter-yaml/frontmatter-yaml-control] [fixture:

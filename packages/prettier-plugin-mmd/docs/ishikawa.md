@@ -1312,8 +1312,8 @@ YAML indentation has a one-space minimum even at `tabWidth: 0`, as explained in
 ishikawa/frontmatter-yaml/zero-width-nested-title] [fixture:
 ishikawa/frontmatter-yaml/zero-width-nested-config]
 
-Malformed, indented, HTML-sensitive and delimiter-hazard YAML stays written,
-including tags starting across the frontmatter boundary.
+Malformed, HTML-sensitive and delimiter-hazard YAML stays written, including
+tags starting across the frontmatter boundary.
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-indented] [fixture:
 ishikawa/frontmatter-yaml/frontmatter-malformed] [corpus fixture:

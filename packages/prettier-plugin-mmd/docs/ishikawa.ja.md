@@ -1348,9 +1348,8 @@ YAML の字下げは `tabWidth: 0` でも最低 1 つの空白を使います。
 [fixture: ishikawa/frontmatter-yaml/zero-width-nested-title]
 [fixture: ishikawa/frontmatter-yaml/zero-width-nested-config]
 
-不正な YAML、字下げされた YAML、HTML 処理の影響を受ける YAML、
-区切りの危険がある YAML は、フロントマターの境界をまたいで始まるタグも含めて、
-書かれたまま保ちます。
+不正な YAML、HTML 処理の影響を受ける YAML、区切りの危険がある YAML は、
+フロントマターの境界をまたいで始まるタグも含めて、書かれたまま保ちます。
 
 [fixture: ishikawa/frontmatter-yaml/frontmatter-indented]
 [fixture: ishikawa/frontmatter-yaml/frontmatter-malformed]

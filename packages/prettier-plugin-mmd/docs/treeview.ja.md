@@ -3644,8 +3644,7 @@ Prettier が YAML をどこでも印字するのと同じに印字します。
 `---` の行は、行末の空白とタブを除いて印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が行末に与える形で、
 Prettier も Markdown と CSS のフロントマターをこう印字します。
-字下げされた囲みの区切り、不正な YAML、
-HTML の引用符の危険と囲みの区切りを作る本文は保ちます。
+不正な YAML、HTML の引用符の危険と囲みの区切りを作る本文は保ちます。
 入れ子とスカラー値は `tabWidth` 0 でも最低でも空白 1 つです。
 理由は[フロントマター](./compatibility.ja.md#フロントマター)と同じです。
 ブロックスカラーのテキストの行に字下げがない形は拒否されます。
@@ -3674,7 +3673,7 @@ HTML の引用符の危険と囲みの区切りを作る本文は保ちます。
 
 [corpus fixture: treeview/detect-block-after-directive]
 
-[fixture: treeview/frontmatter-yaml/frontmatter-indented-guard]
+[fixture: treeview/frontmatter-yaml/frontmatter-indented]
 
 [fixture: treeview/frontmatter-yaml/frontmatter-closing-padding]
 

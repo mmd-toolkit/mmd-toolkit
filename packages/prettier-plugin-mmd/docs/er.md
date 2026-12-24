@@ -3140,14 +3140,14 @@ line and as Prettier prints the front matter of Markdown and CSS.
 frontmatter-yaml/config-formatted] [fixture:
 frontmatter-yaml/closing-delimiter-whitespace]
 
-The YAML is kept as written when Prettier cannot read it, when the `---` lines
-are indented, and when a line of the formatted YAML would be a `---` line, and
-also when it holds a `<` followed by a letter, a digit, or `_`, where changing
-the double quotes to single quotes is rejected in every version that counts (see
+The YAML is kept as written when Prettier cannot read it and when a line of the
+formatted YAML would be a `---` line, and also when it holds a `<` followed by a
+letter, a digit, or `_`, where changing the double quotes to single quotes is
+rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: frontmatter-yaml/malformed-kept] [fixture:
-frontmatter-yaml/indented-delimiters-kept] [fixture:
+frontmatter-yaml/indented-delimiters] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture: frontmatter-yaml/html-tag-kept]
 [fixture: frontmatter-yaml/less-than-before-other-formatted]
 

@@ -2197,7 +2197,7 @@ state/div-html-tag-starts-in-frontmatter-description] [fixture:
 frontmatter-yaml/formatted] [fixture: frontmatter-yaml/html-tag-kept] [fixture:
 frontmatter-yaml/delimiter-line-kept] [fixture:
 frontmatter-yaml/closing-delimiter-whitespace] [fixture:
-frontmatter-yaml/indented-delimiters-kept]
+frontmatter-yaml/indented-delimiters]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/state/frontmatter-yaml/formatted-input.mmd)):
