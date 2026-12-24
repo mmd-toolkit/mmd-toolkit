@@ -971,7 +971,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of a radar chart]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: released output that the document does not state: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]

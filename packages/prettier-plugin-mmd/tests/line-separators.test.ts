@@ -14425,9 +14425,9 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%",
   ],
   [
-    "released output that the document does not state: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram",
+    "U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram",
     "title style:#red;\u2028%%{x}%%  ",
-    "title style:#red;\u2028%%{x}%%  ",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a tab and a directive after them, in an accTitle line of an architecture diagram",
@@ -23682,9 +23682,9 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title style:#red; %%{x}%%",
   ],
   [
-    "released output that the document does not state: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart",
+    "U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart",
     "title style:#red;\u2028%%{x}%%  ",
-    "title style:#red;\u2028%%{x}%%  ",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a tab and a directive after them, in an accTitle line of a radar chart",
@@ -32503,7 +32503,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a Wardley map",
     "title style:#red;\u2028%%{x}%%  ",
-    "title style:#red;\u2028%%{x}%%  ",
+    "title style:#red; %%{x}%%",
   ],
   [
     "a second semicolon touching the semicolon that the line rule ignores, a tab and a directive after them, in an accTitle line of a Wardley map",
@@ -36223,12 +36223,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of a Wardley map",
     "title T;\u2028%%{x}%%  %%{y}%%",
-    "title T;\u2028%%{x}%%  %%{y}%%",
+    "title T;\u2028%%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2029 before the first directive, in a title of a Wardley map",
     "title T;\u2029%%{x}%%  %%{y}%%",
-    "title T;\u2029%%{x}%%  %%{y}%%",
+    "title T;\u2029%%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of a Wardley map",
