@@ -962,10 +962,11 @@ Only the `;` is dropped, with the spaces, tabs, and form feeds after the last
 such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill: red`, U+2028. A U+2028 or U+2029 at the end of
-a style does not keep the styles as written: the whitespace before it is printed
-as before any other end of a line, so `classDef zz fill:red` with U+2028 after
-it is printed `classDef zz fill: red` with the U+2028. A line with such a
-character after a `;` that the line rule ignores keeps the `;` too.
+a style does not keep the styles as written: they are printed as at any other
+end of a line, and the character stays with the spaces and tabs beside it as
+written, so `classDef zz fill:red` with U+2028 after it is printed
+`classDef zz fill: red` with the U+2028. A line with such a character after a
+`;` that the line rule ignores keeps the `;` too.
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped
 terminator] [test: treemap/line-terminators-and-unicode/unicode-values] [test:
