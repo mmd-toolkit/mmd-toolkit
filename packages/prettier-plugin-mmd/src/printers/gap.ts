@@ -1106,9 +1106,11 @@ function staysTouching(
   )
     return true
   const statement = findStatementBefore(source.root.body, offset)
-  // After the value of a section of a pie chart that a statement follows, where
-  // 10.9.8 rejects a space.
+  // A directive after the value of a section of a pie chart that a statement
+  // follows, where 10.9.8 rejects a space. It accepts one before a hidden form,
+  // which takes the line break with it.
   if (
+    "closed" in item &&
     statement?.type === "PieSectionStatement" &&
     source.root.body.type === "PieDiagram" &&
     source.root.body.body.some(
