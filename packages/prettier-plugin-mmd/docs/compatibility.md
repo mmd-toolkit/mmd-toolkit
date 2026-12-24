@@ -9221,8 +9221,8 @@ directive.
 | the `accTitle:` and `accDescr:` of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram; the last event of a line of a timeline | as written                     | spaces after it left out                                 |
 | the `title` of a Gantt chart, a user journey, a timeline, and a sequence diagram                                                                                             | one space before the directive | one space before the directive, spaces after it left out |
 | the date format and the axis format of a Gantt chart                                                                                                                         | as written                     | spaces after it left out                                 |
-| the `title` of a Venn diagram                                                                                                                                                | one space before the directive | one space before the directive                           |
-| the `title` of a C4 diagram                                                                                                                                                  | one space before the directive | one space before the directive                           |
+| the `title` of a Venn diagram                                                                                                                                                | one space before the directive | one space before the directive, spaces after it left out |
+| the `title` of a C4 diagram                                                                                                                                                  | one space before the directive | one space before the directive, spaces after it left out |
 | the `accDescription` of a C4 diagram                                                                                                                                         | as written                     | as written                                               |
 | the text of a node of a mindmap after a shape, with the directive alone                                                                                                      | rejected                       | rejected                                                 |
 | the `accTitle:` and `accDescr:` of a use case diagram                                                                                                                        | as written                     | –                                                        |
@@ -9258,8 +9258,17 @@ them.
 
 The figure draws a run of spaces in the text of a `title` line as one, so a
 title that holds such a directive is printed with each run outside the directive
-as one space, as the same title is with a space in the place of the character
-([rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+as one space, and without the spaces and tabs at the end of the line, as the
+same title is with a space in the place of the character
+([rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)). Where
+the last `%%` in the second column of the table is a comment, the spaces after
+it are a part of the comment and stay.
+
+[test: pie title: a directive that a U+2028 cuts, with three spaces after it]
+[test: radar title: a directive that a U+2029 cuts, with two tabs after it]
+[test: venn title: text after a directive that a U+2028 cuts, with three spaces
+after it] [test: c4 title: a directive that a U+2028 cuts, with three spaces
+after it]
 
 [test: the accTitle: of a pie chart with a directive that holds a line break or
 a semicolon] [test: the accTitle: of a gitGraph with a directive that holds a

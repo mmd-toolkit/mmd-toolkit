@@ -309,6 +309,8 @@ export function collapsedRunsAtom(
       ? collapsedTextOfAtom(source, atom, textEnd, options)
       : atom
   }
+  if (readRunsOfText(source, atom.start, atom.end).cut.length > 0)
+    return collapsedTextOfAtom(source, atom, textEnd, options)
   const doc = collapseDoc(atom.doc ?? text, findCollapse(options))
   return doc === (atom.doc ?? text) ? atom : { ...atom, doc }
 }
@@ -974,10 +976,15 @@ export function collapseRunEdits(
     }
     let runEnd = position
     while (runEnd < textEnd && isSpaceOrTab(source.text[runEnd])) runEnd++
-    // In a text that a cut directive stands in, the blanks that end the line
-    // stay as written.
-    if (cut.length > 0 && runEnd === textEnd) break
-    edits.push({ range: [position, runEnd], replacement: " " })
+    // The tree holds the blanks at the end of the line in a text that a cut
+    // directive stands in, and the line is printed without them.
+    const endsLine =
+      cut.length > 0 &&
+      (runEnd === source.text.length || isLineBreak(source.text[runEnd]))
+    edits.push({
+      range: [position, runEnd],
+      replacement: endsLine ? "" : " ",
+    })
     position = runEnd
   }
   return edits

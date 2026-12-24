@@ -9309,8 +9309,8 @@ U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除か�
 | quadrant chart、Gantt chart、user journey、timeline、sequence diagram、C4 diagram の `accTitle:` と `accDescr:`、timeline の行の最後のイベント | 書かれたまま                   | 後ろの空白を除く                                |
 | Gantt chart、user journey、timeline、sequence diagram の `title`                                                                               | ディレクティブの前は空白 1 つ  | ディレクティブの前は空白 1 つ、後ろの空白を除く |
 | Gantt chart の日付の書式と軸の書式                                                                                                             | 書かれたまま                   | 後ろの空白を除く                                |
-| Venn diagram の `title`                                                                                                                        | ディレクティブの前は空白 1 つ  | ディレクティブの前は空白 1 つ                   |
-| C4 diagram の `title`                                                                                                                          | ディレクティブの前は空白 1 つ  | ディレクティブの前は空白 1 つ                   |
+| Venn diagram の `title`                                                                                                                        | ディレクティブの前は空白 1 つ  | ディレクティブの前は空白 1 つ、後ろの空白を除く |
+| C4 diagram の `title`                                                                                                                          | ディレクティブの前は空白 1 つ  | ディレクティブの前は空白 1 つ、後ろの空白を除く |
 | C4 diagram の `accDescription`                                                                                                                 | 書かれたまま                   | 書かれたまま                                    |
 | mindmap の形の後ろのノードのテキストで、ディレクティブだけのもの                                                                               | 拒否                           | 拒否                                            |
 | use case diagram の `accTitle:` と `accDescr:`                                                                                                 | 書かれたまま                   | –                                               |
@@ -9351,10 +9351,18 @@ quadrant、Gantt、user journey の図の `accDescr:` の行についても同�
 
 図は `title` 行のテキストの空白の並びを 1 つとして描きます。
 そのため、このようなディレクティブを含む題は、
-ディレクティブの外の空白の並びをそれぞれ空白 1 つにして印字します。
+ディレクティブの外の空白の並びをそれぞれ空白 1 つにし、
+行末の空白とタブを除いて印字します。
 その文字を空白に置き換えた題と同じ形です。
 詳しくは [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
+表の 2 列目の最後の `%%` がコメントになる図種では、
+後ろの空白はコメントの一部なので残します。
+
+[test: pie title: a directive that a U+2028 cuts, with three spaces after it]
+[test: radar title: a directive that a U+2029 cuts, with two tabs after it]
+[test: venn title: text after a directive that a U+2028 cuts, with three spaces after it]
+[test: c4 title: a directive that a U+2028 cuts, with three spaces after it]
 
 [test: the accTitle: of a pie chart with a directive that holds a line break or a semicolon]
 [test: the accTitle: of a gitGraph with a directive that holds a line break or a semicolon]

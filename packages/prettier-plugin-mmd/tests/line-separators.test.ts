@@ -43145,6 +43145,26 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "radar-beta\n  title T %%{init: {\u2028}}%% %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
     ],
     [
+      "pie title: a directive that a U+2028 cuts, with three spaces after it",
+      "pie\ntitle T  %%{init: {\u2028}}   \n\"a\" : 1\n",
+      "pie\n  title T %%{init: {\u2028}}\n  \"a\": 1\n",
+    ],
+    [
+      "radar title: a directive that a U+2029 cuts, with two tabs after it",
+      "radar-beta\ntitle T  %%{init: {\u2029}}\t\t\naxis a, b\ncurve c{1, 2}\n",
+      "radar-beta\n  title T %%{init: {\u2029}}\n  axis a, b\n  curve c{1, 2}\n",
+    ],
+    [
+      "venn title: text after a directive that a U+2028 cuts, with three spaces after it",
+      "venn-beta\ntitle T  %%{init: {}}\u2028x   \nset A\n",
+      "venn-beta\n  title T %%{init: {}}\u2028x\n  set A\n",
+    ],
+    [
+      "c4 title: a directive that a U+2028 cuts, with three spaces after it",
+      "C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, \"b\")\n",
+      "C4Context\n  title T %%{init: {\u2028}}\n  Person(a, \"b\")\n",
+    ],
+    [
       "the message of a participant whose name starts with title: a directive that holds a U+2028 after two spaces",
       "sequenceDiagram\ntitleA->>B: M  %%{init: {\u2028}}%%\n",
       "sequenceDiagram\n  titleA ->> B: M  %%{init: {\u2028}}%%\n",
