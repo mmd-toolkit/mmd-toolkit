@@ -108,9 +108,9 @@ structural closer or terminator aligns with the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for the column of the continuation lines. Nested IR calls use their
 argument levels as described in [Long lines](#long-lines). Other written value
-columns, hidden interiors and retained prefixes keep their own columns.
-Semicolon-protected segments start at one body step; their later lines keep
-their written columns because these belong to the protected text.
+columns, hidden interiors and the hidden forms of a retained prefix keep their
+own columns. Semicolon-protected segments start at one body step; their later
+lines keep their written columns because these belong to the protected text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
 that step, as Prettier prints the lines inside a block.
 
@@ -2103,12 +2103,15 @@ railroad-peg-beta
 
 ### Retained prefix
 
-When textBeforeHeader is present, retain the complete prefix through the header
-keyword: leading LF, passed bare trivia, retained YAML, second-scan forms and
-real/hidden ordering. The shared keepsPrefix rule prevents ignored YAML from
-becoming effective frontmatter and changing the embedded configuration, since
-every version that counts draws the text differently without the leading LF
-before the hidden YAML with `config: {railroad: {fontSize: 19}}` (see
+When textBeforeHeader is present, retain the prefix through the header keyword,
+laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives: the leading LF before a `---` line, passed bare trivia, retained YAML,
+second-scan forms and real/hidden ordering. The shared keepsPrefix rule prevents
+ignored YAML from becoming effective frontmatter and changing the embedded
+configuration, since every version that counts draws the text differently
+without the leading LF before the hidden YAML with
+`config: {railroad: {fontSize: 19}}` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Ordinary comment-only prefixes still use root formatting. The directives of a
 retained prefix stay as well, as Prettier keeps a comment where it stands.

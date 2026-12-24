@@ -46,8 +46,9 @@ statements and standalone comments/global directives one configured step below
 the header, as Prettier prints the lines inside a block. The body is flat:
 published rows add no source nesting. `tabWidth: 0` gives zero spaces, and
 `useTabs` gives one tab even at width zero, because packet columns have no
-grammatical meaning. Other value continuation columns, hidden closers and
-retained prefixes stay written; YAML uses the shared positive minimum.
+grammatical meaning. Other value continuation columns, hidden closers and the
+hidden forms of a retained prefix stay written; YAML uses the shared positive
+minimum.
 
 [fixture: packet/indentation/indent-default]
 
@@ -869,11 +870,12 @@ packet
 
 ### Retained prefix
 
-Keep the complete prefix whenever textBeforeHeader contains a hidden form,
-including leading LF, comment columns, passed bare-line trivia, second-scan
-forms and real/hidden order. Removing leading LF can promote ignored YAML into
-effective title/configuration or malformed frontmatter. A prefix with only
-ordinary passed comments uses shared root cleanup.
+Keep the prefix whenever textBeforeHeader contains a hidden form, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, passed bare-line trivia,
+second-scan forms and real/hidden order. Removing leading LF can promote ignored
+YAML into effective title/configuration or malformed frontmatter. A prefix with
+only ordinary passed comments uses shared root cleanup.
 
 [fixture: packet/retained-prefix/prefix-retain]
 
@@ -961,13 +963,12 @@ ordinary document/body edge blanks, also around comments. Prettier prints at
 most one blank line between items and none at block edges in JavaScript, CSS,
 YAML and Markdown, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives the ordinary blank-line form. The LF consumed by a hidden form is a
-separate grammatical boundary. Keep value, block, directive and hidden
-interiors, common-region joins and retained prefixes: those breaks belong to
-content or source roles. After a hidden form consumes LF, keep one spare LF only
-when a following statement needs it: removing that LF before the following
-statement is rejected. At the document end use one configured final newline;
-directly after the header remove blank lines, since the header needs no EOL
-before its first statement. By
+separate grammatical boundary. Keep value, block, directive and hidden interiors
+and common-region joins: those breaks belong to content or source roles. After a
+hidden form consumes LF, keep one spare LF only when a following statement needs
+it: removing that LF before the following statement is rejected. At the document
+end use one configured final newline; directly after the header remove blank
+lines, since the header needs no EOL before its first statement. By
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), body-edge blank
 lines are removed and the text ends with one line break, as Prettier prints
 Markdown `\n\nA\n\n\n\nB\n\n\n` as `A\n\nB\n`. Elsewhere apply the ordinary
@@ -1049,8 +1050,8 @@ line and as Prettier prints the front matter of Markdown and CSS. Keep
 malformed, indented-delimiter, HTML-hazard or delimiter-producing bodies as
 written. Equivalent YAML quoting can otherwise become invalid after Mermaid HTML
 conversion. YAML uses a positive indentation minimum even at tabWidth zero
-because nested values and block scalars need indentation. Hidden YAML and
-retained prefixes never enter this formatter.
+because nested values and block scalars need indentation. Hidden YAML never
+enters this formatter.
 
 [fixture: packet/frontmatter-yaml/frontmatter-safe]
 

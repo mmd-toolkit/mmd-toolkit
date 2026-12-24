@@ -67,7 +67,7 @@ say, as [pie](./pie.md#indentation), [packet](./packet.md#indentation),
 [radar](./radar.md#indentation), and [wardley](./wardley.md#indentation) print
 it, and as Prettier indents JavaScript: in `if (a) { b }` there are zero spaces
 before `b` at `tabWidth: 0` and one tab with `useTabs`. Other value continuation
-columns, hidden closers and retained prefixes stay written.
+columns, hidden closers and the hidden forms of a retained prefix stay written.
 
 [fixture: architecture/indentation/indent-four]
 
@@ -4465,11 +4465,13 @@ YAML uses the shared positive minimum indentation at tabWidth zero. At
 `tabWidth: 0` mermaid.js rejects a block scalar without indentation, and draws
 the diagram differently when a nested `config` value is no longer nested (see
 [Frontmatter](./compatibility.md#frontmatter)). If textBeforeHeader is present,
-retain the complete prefix, including leading LF, comments, passed bare trivia,
-second-scan forms and real/hidden order: cleanup could promote ignored YAML into
-effective data. Without the line feed before a `---` block of invalid YAML, some
-of the versions that count read the block as frontmatter and reject the text,
-which they accept with it (see
+retain the prefix, laid out as
+[Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
+gives, including the leading LF before a `---` line, comments, passed bare
+trivia, second-scan forms and real/hidden order: cleanup could promote ignored
+YAML into effective data. Without the line feed before a `---` block of invalid
+YAML, some of the versions that count read the block as frontmatter and reject
+the text, which they accept with it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/frontmatter-yaml/frontmatter-delimiter-padding]
