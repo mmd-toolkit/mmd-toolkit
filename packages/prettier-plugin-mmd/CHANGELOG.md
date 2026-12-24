@@ -474,11 +474,6 @@
   `stateDiagram`, keep their case, because mermaid.js 10.9.8 draws those lines as
   text.
 
-  > **NOTE:**\
-  > Overturned in the next release: in an `erDiagram`, a color that a no-break
-  > space or another wide space follows is printed in lower case too, where
-  > mermaid.js draws the color.
-
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
   `flowchart`, `swimlane-beta`, `agentflow-beta`, and `quadrantChart`:
   `"LINE-ITEM" ||--o{ ORDER : has` becomes `LINE-ITEM ||--o{ ORDER : has`. Before,
