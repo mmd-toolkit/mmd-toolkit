@@ -466,8 +466,17 @@ change the name.
 relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
 
-The direction of the arrow is kept; the relation is printed in lower case, as
-the examples in the documentation of mermaid.js write it (see
+The direction of the arrow is kept: `b <- copies - a` is not printed as
+`a - copies -> b`, the same relationship with the two names in the other order.
+What stands first can be what the author wants seen first, as
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says of the order of statements and fields.
+
+[fixture: relationship-spacing/spaces-and-touching] [fixture:
+relationship-spacing/one-space-between-units]
+
+The relation is printed in lower case, as the examples in the documentation of
+mermaid.js write it (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: relationship-spacing/relation-case-one-form] [fixture:
@@ -591,7 +600,8 @@ class-lists/element-class-tabs-kept] [fixture:
 class-lists/class-statement-class-runs-kept] [fixture:
 class-lists/class-statement-class-tabs-kept] [fixture:
 class-lists/classdef-name-runs-kept] [fixture: class-lists/string-classes]
-[fixture: class-lists/classes-with-spaces] [fixture:
+[fixture: class-lists/quoted-names-and-classes] [fixture:
+class-lists/classes-with-spaces] [fixture:
 class-lists/element-classes-with-spaces] [fixture:
 class-lists/element-classes-with-tabs] [fixture:
 class-lists/element-string-classes-with-spaces] [fixture:
@@ -604,6 +614,11 @@ class-lists/white-space-classdef-element-class-runs-kept] [fixture:
 class-lists/white-space-style-element-class-runs-kept] [fixture:
 class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
+
+A class in quotes that is one plain word is printed without them, as a name is
+under [Names](#names).
+
+[fixture: class-lists/quoted-names-and-classes]
 
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
@@ -706,7 +721,7 @@ Output
 requirementDiagram
   requirement r:::"a b", c {
   }
-  r:::"d"
+  r:::d
 ```
 
 Input
@@ -1210,13 +1225,13 @@ requirementDiagram
     id: 1
   }
   style r fill: red
-  "r":::c
+  r:::c
   classDef c fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
   class r c
-  "r":::d
+  r:::d
 ```
 
 Input
@@ -1893,7 +1908,7 @@ Output
 ```mmd
 requirementDiagram
   style r fill: red
-  "r":::c
+  r:::c
   class r c
   r - satisfies -> b
 ```
@@ -2040,7 +2055,12 @@ requirementdiagram
 A comment starts with `%%`, `#`, or `%`, where a unit starts, and runs to the
 end of the line. A comment on a line of its own stands at the level of the
 statement after it, in a body at the level of the fields, and its text and its
-mark are kept as written.
+mark are kept as written, with the runs of whitespace inside the text:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form, as
+Prettier prints `#    spaced   text` in YAML as written.
+
+[fixture: comments/runs-inside-kept]
+
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.
@@ -2190,14 +2210,57 @@ under [Directives](#directives), and a directive inside a text is part of the
 text.
 
 [fixture: directives/between-units] [fixture: directives/between-units-runs]
-[fixture: directives/inside-values-kept]
+[fixture: directives/inside-values]
 
-A `text` value that holds a closed directive keeps its quotes. An `id`, a name,
-a `type`, or a `docRef` value that holds one also keeps its quotes.
+An `id`, a `text`, a name, a `type`, a `docRef`, or a class in quotes that holds
+closed directives is printed without its quotes where the text without them is
+printed without quotes under [Fields](#fields), [Names](#names), or
+[Class lists](#class-lists): mermaid.js removes a directive before it reads the
+text, so both forms are read the same (see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)), and
+`text: "x%%{init: {}}%%y"` is printed `text: x%%{init: {}}%%y`. A directive at
+an end of the text then stands between two units, so it has a space after other
+text on the line, except after `:::`, and before a unit that follows the text,
+except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
+`requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
+is printed `id: 1%%{x}%%`.
 
-[fixture: directives/inside-values-kept] [fixture: directives/id-in-quotes-kept]
-[fixture: directives/name-in-quotes-kept] [fixture:
-directives/type-in-quotes-kept] [fixture: directives/docref-in-quotes-kept]
+[fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
+[fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
+[fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
+[fixture: directives/at-ends-of-quoted-names] [fixture:
+directives/at-ends-of-classes] [fixture: directives/at-ends-of-style-names]
+[fixture: directives/multiline-and-two-in-quotes]
+
+A `;` inside a closed directive keeps no quotes, on that line or in that text:
+mermaid.js removes the directive before it reads the line, so the line holds no
+such `;`. `text: "a%%{x;y}%%b"` is printed `text: a%%{x;y}%%b`.
+
+[fixture: directives/semicolon-directive-in-quotes]
+
+The quotes stay in these cases:
+
+- A text that holds a directive that is not closed keeps them, as such a
+  directive is kept as written: without the quotes it takes the whitespace after
+  it, so what follows goes on its line, and then `text: "x%%{init y"` on the
+  line above `}` is rejected, and `style "r%%{init y" fill:#f00` styles another
+  name.
+
+  [fixture: directives/unclosed-in-quotes-kept] [fixture:
+  directives/unclosed-name-in-quotes-kept]
+
+- In a `style`, `classDef`, or `class` statement, a name or a class with a
+  directive inside it keeps them, since the specification rejects the form
+  without them (the divergence
+  [directive-as-token-boundary](../../spec/docs/known-divergences/directive-as-token-boundary.md)).
+
+  [fixture: directives/style-names-in-quotes-kept]
+
+- A text that has a space before the directive at its end keeps them, as a value
+  in quotes keeps the spaces at its ends (see [Fields](#fields)): without the
+  quotes, the space of `text: "a %%{x}%%"` is dropped.
+
+  [fixture: directives/space-before-directive-in-quotes-kept]
 
 An `id`, a `text`, a name, a `type`, or a `docRef` value in quotes that holds
 `%%` after its first character keeps its quotes by the correction of
@@ -2392,9 +2455,13 @@ The YAML is kept as written when Prettier cannot read it.
 [fixture: frontmatter-yaml/malformed-kept]
 
 A comment line between the frontmatter and the header is kept as written, as
-Prettier removes no comment of a text that it formats.
+Prettier removes no comment of a text that it formats, without the spaces and
+tabs at its end, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes at the end of
+every line.
 
-[fixture: frontmatter-yaml/comment-after-frontmatter-before-header]
+[fixture: frontmatter-yaml/comment-before-header-trailing-spaces] [fixture:
+frontmatter-yaml/comment-after-frontmatter-before-header]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/requirement/frontmatter-yaml/formatted-input.mmd)):
