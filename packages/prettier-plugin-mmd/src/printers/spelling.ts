@@ -16,7 +16,7 @@ import {
 } from "./flowchart-clusters.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
-import { joinsNextLine } from "./kept-lines.ts"
+import { joinsNextLine, lineStartOf } from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -660,7 +660,8 @@ function findTokenRespellings(
         headerColonTypes.has(type) &&
         index === colonIndex &&
         text === ":" &&
-        !isTouchedAfter(source, token.range[1])
+        !isTouchedAfter(source, token.range[1]) &&
+        !endsUnclosedDirective(source, token.range[0])
           ? ""
           : punctuationAliases[type]?.[text]
     } else if (
@@ -724,6 +725,24 @@ function findRightOfRespellings(
       }
     }
   }
+}
+
+/**
+ * Whether the colon at `offset` stands after a directive that is not closed, on
+ * its line, and something follows the colon: without it the directive would
+ * take the line break, and what follows would join its line.
+ */
+function endsUnclosedDirective(source: Source, offset: number): boolean {
+  const line = lineStartOf(source, offset)
+  return (
+    source.text.slice(offset + 1).trim() !== "" &&
+    source.root.directives.some(
+      (directive) =>
+        !directive.closed &&
+        directive.range[0] >= line &&
+        directive.range[0] < offset,
+    )
+  )
 }
 
 /**

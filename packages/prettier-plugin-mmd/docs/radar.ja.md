@@ -54,9 +54,13 @@ mermaid.js はディレクティブを読む前に取り除くので、
 空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
 `radar-beta:%%{x y`、改行、`axis North` は書かれたまま残します。
+閉じていないディレクティブの後のコロンも、後ろに何かが続くときは残します。
+除くと、ディレクティブが改行を取るためです。
+`radar-beta%%{x y:`、改行、`axis a` が、その形です。
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
+[fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
 [fixture: radar/header/colon-yaml-kept]

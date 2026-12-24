@@ -14703,6 +14703,9 @@ cynefin 図と radar 図は、`cynefin-beta:` と `radar-beta:` を、
 `;` や隠れた YAML ブロックの `---` が接するコロンは残します。
 閉じていないディレクティブが接するコロンも、
 後ろの行に文かコメントがあるときは残します。
+閉じていないディレクティブの後のコロンも、後ろに何かが続くときは残します。
+除くと、ディレクティブが改行を取るためです。
+`radar-beta%%{x y:` の後に `axis` の行がある形が、それです。
 閉じたディレクティブがキーワードとコロンの間にあっても残さず、
 `cynefin-beta%%{x}%%:` は `cynefin-beta%%{x}%%` と、
 `radar-beta%%{x}%%:` は `radar-beta%%{x}%%` と印字します。
@@ -14737,6 +14740,8 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
 
+[fixture: radar/header/colon-after-unclosed-directive-kept]
+[fixture: cynefin/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-removed]
 [fixture: cynefin/header/colon-semicolon-kept]
 [fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]

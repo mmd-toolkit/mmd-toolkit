@@ -21,11 +21,13 @@ word, and where a `;`, the `---` of a hidden YAML block, or a directive that is
 not closed touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
 unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
-stay as written.
+stay as written. The colon also stays where it follows a directive that is not
+closed and something follows it, as in `cynefin-beta%%{x y:` before a `complex`
+line, since without it the directive would take the line break.
 
-[fixture: cynefin/header/colon-removed] [fixture:
-cynefin/header/colon-semicolon-kept] [fixture:
-cynefin/header/colon-unclosed-directive-kept] [fixture:
+[fixture: cynefin/header/colon-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-removed] [fixture: cynefin/header/colon-semicolon-kept]
+[fixture: cynefin/header/colon-unclosed-directive-kept] [fixture:
 cynefin/header/colon-directive-before-hidden-yaml-kept]
 
 Move an ordinary first statement to the next line, as

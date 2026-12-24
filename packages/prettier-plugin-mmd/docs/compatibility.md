@@ -14593,14 +14593,17 @@ times in each, and with it never, so the colon is removed, and what follows it
 on the line goes to the next line as it does after a header without the colon.
 The colon stays where a `;` or the `---` of a hidden YAML block touches it, and
 where a directive that is not closed touches it and a line with a statement or a
-comment follows. A directive that is closed between the keyword and the colon
-does not keep it: `cynefin-beta%%{x}%%:` is printed `cynefin-beta%%{x}%%` and
-`radar-beta%%{x}%%:` is printed `radar-beta%%{x}%%`. Where nothing but blank
-lines follows a directive that is not closed, or the text ends, the colon is
-removed: `radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta`
-header must end before `%%`, specification whitespace, or the end of the text.
-Removing the colon before a touching hidden YAML block would put `---` against
-that bare header, which every version that counts rejects (see
+comment follows. It stays too where it follows a directive that is not closed on
+its line and something follows the colon, as in `radar-beta%%{x y:` before an
+`axis` line: without the colon the directive would take the line break. A
+directive that is closed between the keyword and the colon does not keep it:
+`cynefin-beta%%{x}%%:` is printed `cynefin-beta%%{x}%%` and `radar-beta%%{x}%%:`
+is printed `radar-beta%%{x}%%`. Where nothing but blank lines follows a
+directive that is not closed, or the text ends, the colon is removed:
+`radar-beta:%%{x y` is printed `radar-beta%%{x y`. A bare `radar-beta` header
+must end before `%%`, specification whitespace, or the end of the text. Removing
+the colon before a touching hidden YAML block would put `---` against that bare
+header, which every version that counts rejects (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so the colon stays. A radar header with spaces or tabs before a closed
 directive, before the colon, or on both sides is printed without them:
@@ -14619,10 +14622,11 @@ rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed.
 
-[fixture: cynefin/header/colon-removed] [fixture:
-cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-removed]
-[fixture: radar/header/colon-yaml-kept] [fixture:
-cynefin/header/colon-unclosed-directive-kept] [fixture:
+[fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-removed] [fixture: cynefin/header/colon-semicolon-kept]
+[fixture: radar/header/colon-removed] [fixture: radar/header/colon-yaml-kept]
+[fixture: cynefin/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
 radar/header/colon-unclosed-directive-end-removed] [fixture:
 cynefin/header/colon-unclosed-directive-end-removed] [fixture:
