@@ -10080,6 +10080,14 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: wardley/accessibility/description-with-semicolon-runs-collapsed]
   [fixture: wardley/semicolon-labels/label-with-semicolon-runs-collapsed]
   [fixture: wardley/flows/flow-label-with-semicolon-runs-collapsed]
+  [fixture: railroad/title/title-with-semicolon-runs-collapsed]
+  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/peg-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
+  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-collapsed]
+  [fixture: railroad/semicolons/word-line-text-runs-collapsed]
   [fixture: flowchart/accessibility-lines/directive-with-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/swimlane-directive-with-semicolon-runs-collapsed]
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
@@ -10143,27 +10151,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/flow-title-adjacent-semicolons-data-block-runs-kept]
   [test: U+2028 and two `;` after the text of a loop, in a sequence diagram]
 
-- 次の場所では、どの `;` でも、それを含むテキスト。
-  railroad の `title` の行と `accDescr:` の行、EBNF、ABNF、
-  PEG で書いた railroad の文字列、EBNF の特殊シーケンスです。
-  そこでは `title a  b;c  d` を変えません。
-
-  [fixture: railroad/title/title-with-semicolon-runs-kept]
-  [fixture: railroad/accessibility-lines/description-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/ebnf-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/abnf-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/peg-string-with-semicolon-runs-kept]
-  [fixture: railroad/quotes/ir-string-with-semicolon-runs-collapsed]
-  [fixture: railroad/special-sequences/ebnf-with-semicolon-runs-kept]
-
-- [railroad のセミコロン](./railroad.ja.md#セミコロン)
-  の節が書かれたまま残す行のテキスト。
-  残す理由が行のどこにあるかは問いません。
-  `style` か `classDef` という語が `title a  style` の連なりを残し、
-  行に `;` は要りません。
+- railroad で、原文の区間を保護する `;` の前のテキスト。
+  `r = terminal("a  style:#b");;` では、
+  テキストの外の 2 つ目の `;` が連なりを残します。
 
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept]
-  [fixture: railroad/semicolons/word-line-text-runs-kept]
 
 - `<` を含むテキストと、
   CSS が `white-space` か `white-space-collapse` （テキストの連なりを保つ 2
@@ -14700,9 +14692,6 @@ gitGraph 図と C4 図では、
 pie、gitGraph、C4、use case、architecture、cynefin、info、packet、radar、
 treemap、treeView の各図では、
 `accDescr { a   b style:#x  ; }` を `accDescr { a b style:#x; }` と印字します。
-railroad 図は、`style` と `;` の両方がある行を、
-書かれたままにします（詳しくは
-[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
 ディレクティブは、
 原文で `;` との間にスペースかタブがあれば `;` の後ろにスペース 1 つで、
@@ -17062,9 +17051,6 @@ user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレ
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
-railroad 図は、`style` と `;` の両方がある行を、
-書かれたままにします（詳しくは
-[railroad 図のセミコロン](./railroad.ja.md#セミコロン)を参照）。
 Gantt 図のセクション名の末尾の空白は、
 mermaid.js がほかのセクション名と比べる名前の一部です。
 `section style:#x;y; `（末尾に空白 1 つ）から空白を除くと、
@@ -22466,7 +22452,7 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 引数をさらに1段深く置きます。
 [コメント](./railroad.ja.md#コメント)を参照。
 値の中のセミコロンは、この配置を妨げません。
-`style` や `classDef` を含む行と無視されるセミコロンは、保護した配置を使います。
+無視されるセミコロンは、保護した配置を使います。
 EBNF、ABNF、PEG は平坦な配置を保ちます。
 行は折り返しません。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
@@ -22539,10 +22525,7 @@ LS と PS は図固有の行コメントの内容として保ちます。
 その他のセミコロンは共有の区間保護に従い、交差する値も保ちます。
 保護した区間の最初の行は他の平坦な図種と同じく本文の1段に揃え、
 2行目以降は書かれた列を保ちます。
-大域的なディレクティブを除いた後に文字列 style または classDef
-を含む原文の行は、すべての文、コメント、図固有の隠れた形、
-内部の空白を書かれたまま保ちます。
-前後の行とは結合しません。
+railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 `accDescr { style:#x } r = 2;*4"tail"` と `;` だけの行について、
 規則が与える形は、説明をコロンの形にし、
 文を自分の行に置いて `;` をその終わりに付けた形です。
@@ -22553,17 +22536,12 @@ LS と PS は図固有の行コメントの内容として保ちます。
 を参照してください。
 コロンの形については、
 [説明ブロック](./railroad.ja.md#説明ブロック)を参照してください。
-ディレクティブの除去で語が複数の行をまたいでできる場合は、
-その行をすべて保ちます。
 
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/ebnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/abnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/peg-word-unclosed-directive-lines]
 
-ここでいう行は、mermaid.js が1行として読む範囲全体です。
-U+2028 や U+2029 の後のコメント行が語を含む行の前、後、両方をつなぐ場合は、
-つながる原文の行をすべて保ちます。
 最初の行の字下げは本文の1段に揃え、中身と2行目以降の列は書かれたままです。
 
 [test: railroad/semicolons/ir-style-comment-before-ls]
