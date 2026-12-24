@@ -79,6 +79,18 @@ const restored: readonly DbPair[] = [
     after: { states: [{ id: "A", description: [" x"] }] },
   },
   {
+    name: "the spaces and tabs before a description of a state, made one space",
+    diagramType: "stateDiagram",
+    before: { states: [{ id: "A", description: [" \t x"] }] },
+    after: { states: [{ id: "A", description: [" x"] }] },
+  },
+  {
+    name: "a space added before a description of a state",
+    diagramType: "stateDiagram",
+    before: { states: [{ id: "A", description: ["x"] }] },
+    after: { states: [{ id: "A", description: [" x"] }] },
+  },
+  {
     name: "the spaces added at the start of an event of a timeline, one after each directive",
     diagramType: "timeline",
     before: { tasks: [{ task: "b ", events: ["e", "f"] }] },
@@ -199,10 +211,10 @@ const kept: readonly DbPair[] = [
     after: { tasks: [{ task: "2004 ", events: ["e"] }] },
   },
   {
-    name: "the whitespace at the start of a description of a state",
+    name: "all the whitespace at the start of a description of a state",
     diagramType: "stateDiagram",
-    before: { states: [{ id: "A", description: ["  x"] }] },
-    after: { states: [{ id: "A", description: [" x"] }] },
+    before: { states: [{ id: "A", description: [" x"] }] },
+    after: { states: [{ id: "A", description: ["x"] }] },
   },
   {
     name: "the whitespace at the end of an event of a diagram that has none to trim",

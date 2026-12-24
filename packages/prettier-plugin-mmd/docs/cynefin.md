@@ -283,14 +283,16 @@ domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
 on each side. Never split the arrow or wrap its components. Hidden named gaps
 keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives). A gap after a hidden form stays
-where the form would touch what follows it: every version that counts rejects a
-hidden form that touches the domain after the arrow, as in
+under [Directives](./flowchart.md#directives). A run of spaces and tabs after a
+hidden form is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a
+hidden form stays where the form would touch what follows it: every version that
+counts rejects a hidden form that touches the domain after the arrow, as in
 `chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
 arrow, as in `chaotic %%{!x}%%--> confusion` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps]
+[fixture: cynefin/hidden-forms/hidden-unlabelled-gaps] [fixture:
+cynefin/hidden-forms/hidden-gap-run]
 
 [fixture: cynefin/arrow-spacing/arrow-bare] [fixture:
 arrow-spacing/directive-beside-arrow]
@@ -374,14 +376,16 @@ and a string between `'` is printed between `"`, unless its text holds a `'`, a
 (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. Trimming or decoding escapes can change the
-value. A run of spaces and tabs inside the label of a transition stays as
-written.
+value. A run of spaces and tabs inside the label of a transition is printed as
+one space too.
 
 [fixture: cynefin/strings/strings-quotes]
 
-[fixture: cynefin/strings/transition-label-spaces-kept]
+[fixture: cynefin/strings/transition-label-spaces-collapsed]
 
-[fixture: cynefin/strings/transition-label-tabs-kept]
+[fixture: cynefin/strings/transition-label-tabs-collapsed]
+
+[fixture: cynefin/strings/transition-label-runs-css-kept]
 
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 
@@ -1069,8 +1073,10 @@ than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A comment that touches what precedes it stays touching. Keep marks and contents;
-spaces and tabs at the end of a comment line are dropped under
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`. Keep marks and contents; spaces
+and tabs at the end of a comment line are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), except where only
 whitespace follows `%%`. Native comments end at CR/LF, with LS/PS as content.
 Shared comment-region joins retain interior columns, aligning only the first
@@ -1313,16 +1319,17 @@ Do not wrap at printWidth, as a flowchart does not:
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the form that [Line wrapping](./flowchart.md#line-wrapping) decides under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). Apart from
-domain/item splitting, retain physical string and transition-label contents,
-continuation columns and interior blanks. Description bodies use the shared
-indentation above. Transition components stay on their written lines: mermaid.js
-rejects a line break before the arrow. A separate `}` aligns with the line that
-holds the `{`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this depth: it puts the closing line at the level of the line that holds the
-`{`, as Prettier prints the closing line of a block, and that line is the
-`accDescr` line or, where a comment or a directive stands on a line of its own
-before the `{`, the line of its own that the `{` stands on, which stands at the
-level of that comment or directive (the
+domain/item splitting, retain physical string contents and the lines of
+transition labels, continuation columns and interior blanks. Description bodies
+use the shared indentation above. Transition components stay on their written
+lines: mermaid.js rejects a line break before the arrow. A separate `}` aligns
+with the line that holds the `{`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
+puts the closing line at the level of the line that holds the `{`, as Prettier
+prints the closing line of a block, and that line is the `accDescr` line or,
+where a comment or a directive stands on a line of its own before the `{`, the
+line of its own that the `{` stands on, which stands at the level of that
+comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level).
 

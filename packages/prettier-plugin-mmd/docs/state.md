@@ -205,6 +205,35 @@ comment.
 composite-states/percent-before-body-drawn] [fixture:
 composite-states/percent-space-brace-comment]
 
+What stands before the comment is printed as elsewhere:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+before a comment that stands after something on its line, as Prettier prints
+`x = 1;   // c` as `x = 1; // c`, and no space or tab at the end of a line.
+`state   X   %%   c` followed by a line `{` is printed `state X %%   c` and `{`,
+and a space after a `state` that a comment line follows is dropped.
+
+[fixture: composite-states/compat-comment-after-name-before-body] [fixture:
+composite-states/header-completion-after-comment]
+
+An alias definition is the exception: in `state "d" as X`, the whitespace and
+directives between the id and a `%%` comment on the same line are printed as
+written, also where a `{` follows, on that line or a later one. mermaid.js
+10.9.8 to 11.14.0 read them as part of the id, which is the id of the element of
+the state in the SVG, so the one space that rule 1 gives would draw another id:
+`state "d" as X   %%   c` followed by a line `{` stays as written. A U+2028 or
+U+2029 ends a line for a comment, so a comment after one is printed as
+elsewhere, and a directive that no comment follows gets the one space.
+
+[fixture: composite-states/alias-comment-gap-before-body-kept] [fixture:
+composite-states/alias-comment-gap-before-same-line-brace-kept] [fixture:
+composite-states/alias-comment-gap-no-body-kept] [fixture:
+composite-states/alias-comment-gap-directive-kept] [fixture:
+composite-states/alias-comment-touching-kept] [fixture:
+composite-states/alias-comment-line-before-body] [fixture:
+composite-states/alias-directive-gap-one-space] [test: state: a no-break space
+before a comment after the id of an alias definition] [test: state: U+2028
+before a comment after the id of an alias definition]
+
 An empty description block before a `{` is kept as written too: `state "d" as A`
 followed by a line `accDescr {} {` has the id `A`, while written on one line the
 id is `A accDescr {}`, and mermaid.js rejects the body.
@@ -1338,10 +1367,19 @@ some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The Db and the figure are the same.
 
-[fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept]
+[fixture: notes/colon-and-text-spaced] [fixture: notes/long-text-kept] [fixture:
+notes/non-ascii-text-spaced]
 
-Any other start stays as written, and so does a note with an empty text, with a
-comment or a directive, or with a character other than an ASCII one.
+A comment or a directive in the text stays where it is, and the colon is spaced
+in the same way. A note without text keeps the one space after the `:`, since
+mermaid.js rejects the line without it.
+
+[fixture: notes/colon-spaced-before-percent-signs] [fixture:
+notes/empty-text-one-space]
+
+Any other start stays as written, and so does a note with a control character,
+such as the line feed of a directive written over two lines, or with a
+whitespace character other than a space or a tab.
 
 [fixture: notes/colon-and-text-kept]
 
@@ -1385,6 +1423,22 @@ margins while preserving the remaining body text.
 [fixture: notes/markdown-code-kept] [fixture:
 notes/markdown-unordered-list-kept]
 
+mermaid.js trims the text of a note over lines, so the spaces and tabs of the
+blank lines before and after the text, and those at the end of its last line,
+draw nothing. Where the body starts after a single-line header, `end note`
+starts its own line, and the note holds no `;`, no comment, and no directive but
+on its header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+drops them: those blank lines print as empty lines, and the last line ends at
+its last character.
+
+[fixture: notes/over-lines-text-ends-trimmed] [fixture:
+notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
+[fixture: notes/whitespace-only-body] [fixture: notes/later-tab-margin-kept]
+[fixture: notes/over-lines-semicolon-text-ends-kept] [fixture:
+notes/over-lines-comment-text-ends-kept] [fixture:
+notes/over-lines-directive-text-ends-kept] [fixture:
+notes/over-lines-directive-on-header-line]
+
 For a note whose body starts after a single-line header, with `end note`
 starting its own line, align every content line of a single paragraph one level
 inside the note, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
@@ -1393,15 +1447,22 @@ drawing checks below establish where changing these margins preserves the note.
 Replace leading ASCII spaces with the body indentation; the first content line
 may also have leading tabs, which Mermaid trims. Later lines with a tab in their
 margin fall outside this paragraph rule. Preserve the remaining text, line
-breaks and trailing spaces. Empty and whitespace-only rows before or after the
-paragraph stay exactly as written. Use ASCII spaces even with `useTabs`, and no
-leading spaces at `tabWidth: 0`. Nesting and `tabWidth` determine the body
-level.
+breaks, and the trailing spaces of each line but the last. Use ASCII spaces even
+with `useTabs`, and no leading spaces at `tabWidth: 0`. Nesting and `tabWidth`
+determine the body level.
 
 [fixture: notes/payment-prose] [fixture: notes/prose-nested-four] [fixture:
 notes/prose-use-tabs] [fixture: notes/prose-zero-width] [fixture:
 notes/prose-one-trailing-space] [fixture: notes/prose-tab-margin-kept] [fixture:
-notes/over-lines-text-ends-kept] [fixture: notes/later-tab-margin-kept]
+notes/over-lines-text-ends-trimmed] [fixture: notes/later-tab-margin-kept]
+
+Where a style sheet of the settings declares `white-space` in a rule other than
+the rule of the figure, only the first content line is aligned: the margins of
+the later lines then reach the label, and some of the versions that count draw
+them (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: notes/white-space-declared-margins-kept]
 
 Only ordinary text, inline emphasis, backtick code closed on the same physical
 line, bare autolinks on one physical line, and exact `<br/>` forms after other
@@ -1450,8 +1511,8 @@ notes/heading-at-paragraph-boundary-kept] [fixture: notes/markdown-code-kept]
 row]
 
 Keep every later margin as written; for example, indenting the inside of `<pre>`
-can change the drawing. A blank first row or leading whitespace other than ASCII
-spaces and tabs keeps its source.
+can change the drawing. Where the first row is blank, or starts with whitespace
+other than ASCII spaces and tabs, no margin is aligned.
 
 [fixture: notes/html-note-kept] [fixture: notes/html-pre-first-line] [fixture:
 notes/whitespace-only-body] [fixture: notes/html-break-first-line] [fixture:
@@ -1533,12 +1594,15 @@ paragraph alignment.
 [fixture: notes/prose-adjacent-header] [fixture: notes/prose-adjacent-closer]
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
-Notes containing comments, directives, semicolons or protected joining regions
-keep their complete bodies as written. This includes semicolon-terminated
-entities. The first line of such a body keeps its margin as written.
+Notes containing comments, semicolons or protected joining regions, or a
+directive after their header line, keep their complete bodies as written. This
+includes semicolon-terminated entities. The first line of such a body keeps its
+margin as written. A directive on the header line does not keep the body as
+written: mermaid.js removes it before it reads the note.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
-notes/over-lines-directive-on-header-line] [corpus fixture:
+notes/over-lines-directive-on-header-line] [fixture:
+notes/over-lines-directive-on-header-line-end-spaces] [corpus fixture:
 state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block
@@ -1564,28 +1628,30 @@ row]
 
 A line ending in two or more ASCII spaces before another content line is a
 Markdown hard break: keep its trailing spaces and subsequent body lines as
-written, aligning only the trimmed first-row margin when eligible. One trailing
-space on an earlier line, and trailing spaces on the last body line, stay
-written when the body margin is aligned. mermaid.js removes only the text's
-outer whitespace, as the specification records.
+written, but for the whitespace at the end of the text, aligning only the
+trimmed first-row margin when eligible. One trailing space on an earlier line
+stays written when the body margin is aligned: some versions that count give the
+space a width where they wrap the text of a note, so removing it can change the
+width of the note or move a word to another line. mermaid.js removes only the
+text's outer whitespace, as the specification records.
 
 [fixture: notes/prose-trailing-spaces] [fixture: notes/prose-one-trailing-space]
+[fixture: notes/over-lines-wide-line-space-kept]
 
 Mermaid preserves leading whitespace after internal newlines in raw
 `notes[].text`. The permitted ASCII-space prefix changes are therefore a limited
 Db exception, with rendering preserved; parser, specification and recorded
 Mermaid readings stay unchanged. Other multiline note bodies retain their
-written columns apart from the eligible first-row margin, including empty or
-whitespace-only edge lines.
+written columns apart from the eligible first-row margin.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block. The
-whitespace after the id on the header line is dropped; after a directive on that
-line it stays as written. Spaces and tabs at the end of a comment on that line
-are dropped under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark),
-except where only whitespace follows `%%`.
+whitespace after the id on the header line is dropped where nothing follows it
+on that line, and stays before a directive there. The spaces and tabs after a
+directive that ends that line are dropped, under the same
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark).
 
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
-[fixture: notes/over-lines-text-ends-kept] [fixture:
+[fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
 notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
@@ -1607,6 +1673,14 @@ text and stay as written, and
 the level of the note, as Prettier prints the lines inside a block.
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+
+A `%%` after the id is not a comment: mermaid.js reads it as the start of the
+text. The spaces and tabs at the end of the last row of such a text, and on the
+blank rows after it, are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), since mermaid.js
+trims the text.
+
+[fixture: notes/over-lines-percent-on-id-line]
 
 The same holds when the id is empty: in `note left of %%x`, mermaid.js reads the
 `%%x` as the start of the text.
@@ -1719,28 +1793,55 @@ between two things with one space on each side;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the alias `as`
 the same spacing for spaces and tabs.
 
-[fixture: aliases/second-description-kept] [fixture: aliases/tabs-between-parts]
-[fixture: aliases/id-kept]
+[fixture: aliases/second-description-leading-whitespace] [fixture:
+aliases/tabs-between-parts] [fixture: aliases/id-kept]
 
 The `""` that it does not read before and after the string stand apart from it
 in the same way. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 gives that space for spaces and tabs too, as between values that follow one
 another: Prettier prints `content:"a""b"` as `content: "a" "b";` in CSS. `asA`
-is no `as`, and is rejected. The `:` before the second description stands after
-one space and the description after it as written: no example in the
-documentation of mermaid.js writes a second description, so the colon is printed
-as a mark that stands between two things (step 3 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The second
-description, the text after the `:`, is kept as written, except for the spaces
-and tabs at its end: mermaid.js draws the description without them (see
+is no `as`, and is rejected. The `:` before the second description has one space
+on each side. No example in the documentation of mermaid.js writes a second
+description, so the colon is printed as a mark that stands between two things
+(step 3 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)),
+and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it one
+space on each side, as Prettier prints `y=c?d:e` as `y = c ? d : e;`. mermaid.js
+draws the second description, the text after the `:`, without the spaces and
+tabs at its start and at its end, so the ones at its start are printed as that
+one space and the ones at its end are left out: `state "d" as A :two` and
+`state "d" as A :   two   ` are both printed `state "d" as A : two` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A no-break space at its end stays, since removing it changes the drawing (see
+The directives that start the description stand one space apart from the `:`,
+from each other, and from the text after them. The rest of the description is
+kept as written. A no-break space at its end stays, since removing it changes
+the drawing (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+Where the description starts with a no-break space or another whitespace
+character that is no space or tab, or with a second `:`, which leaves it empty,
+what is written after the first `:` stays. Where a declared `white-space`
+reaches the description, or a `classDef` or a `style` of the diagram names
+`white-space` or `white-space-collapse`, the whitespace at both ends is kept as
+written, since mermaid.js draws it where the declaration reaches the
+description. Where the `:` touches a `#` on a line that the line rule may read,
+what is written after the `:` stays, since a space there changes whether
+mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
+draws `#x`, and with a space `&x;`.
 
-[fixture: aliases/second-description-kept] [fixture:
+[fixture: aliases/second-description-leading-whitespace] [fixture:
+aliases/second-description-leading-tab] [fixture:
+aliases/second-description-leading-directive] [fixture:
 aliases/second-description-trailing-whitespace-dropped] [fixture:
 aliases/second-description-trailing-tab-dropped] [fixture:
-aliases/second-description-leading-tab-kept]
+aliases/second-description-second-colon] [fixture:
+aliases/second-description-white-space-kept] [test: a no-break space before the
+second description of a state with an alias] [fixture:
+aliases/second-description-line-rule-colon-kept] [fixture:
+aliases/second-description-white-space-classdef-kept] [fixture:
+aliases/second-description-white-space-collapse-kept] [fixture:
+aliases/second-description-white-space-style-kept] [test: a second description
+of an alias that a directive ends with blanks on a U+2028 line] [test: a second
+description of an alias with blanks around its text and a directive on a U+2028
+line]
 
 A run of spaces inside the second description stays: where
 `flowchart.htmlLabels` is `false`, some of the versions that count draw every
@@ -1776,7 +1877,7 @@ preceding space for spaces and tabs as a mark between two things, as Prettier
 prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
 Input
-([aliases/second-description-kept-input.mmd](../tests/fixtures/state/aliases/second-description-kept-input.mmd)):
+([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
 ```mmd
 stateDiagram-v2
@@ -1790,12 +1891,12 @@ state "d" as F
 ```
 
 Output
-([aliases/second-description-kept-output.mmd](../tests/fixtures/state/aliases/second-description-kept-output.mmd)):
+([aliases/second-description-leading-whitespace-output.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-output.mmd)):
 
 ```mmd
 stateDiagram-v2
-  state "Long name" as A :short
-  state "d" as B :  two spaces
+  state "Long name" as A : short
+  state "d" as B : two spaces
   state "" "y" "" as C
   state "d" as D {
     E
@@ -1852,8 +1953,10 @@ written, as Prettier prints `//    spaced   text` as written.
 [fixture: comments/kept] [fixture: comments/text-kept] [fixture:
 comments/before-closing-brace]
 
-A comment after a statement stays on its line. A comment that touches a
-statement stays touching.
+A comment after a statement stays on its line. A comment that touches what
+precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
@@ -1891,7 +1994,7 @@ Output
 stateDiagram-v2
   %% a comment line
   A --> B %% after a transition
-  A --> C%%touching
+  A --> C %%touching
   # a hash comment
   state D {
     %% in a body
@@ -2662,13 +2765,61 @@ hash comment line, U+2028, a directive touching a comment] [test: state: a hash
 comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
 comment line, U+2029, a directive, two spaces, and a comment]
 
-A line that holds U+2028 or U+2029 is kept as written, the second description of
-an alias included, whitespace after the character too: `state "d" as A : x`, two
-spaces, U+2028, and two spaces stays as written. Removing the separator changes
-the description that the Db holds for the state, and the drawing of the state
-changes with it.
+A line that holds U+2028 or U+2029 is kept as written, except that the second
+description of an alias on it loses the whitespace at its start and at the end
+of the line as on other lines (see [Aliases](#aliases)): `state "d" as A : x`,
+two spaces, U+2028, and two spaces is printed without the two spaces after the
+U+2028. The U+2028 and the two spaces before it stay: removing the separator
+changes the description that the Db holds for the state, and the drawing of the
+state changes with it.
 
-[test: a second description of an alias with spaces after a U+2028]
+[test: a second description of an alias with spaces after a U+2028] [test: a
+second description of an alias with spaces before its text on a U+2028 line]
+[test: a second description of an alias that a U+2028 starts]
+
+A comment line that stands after a U+2028 or U+2029, with nothing after it but
+`%%` comment lines, directive lines, and lines of whitespace, is the exception:
+it goes to a line of its own, and the character before it is left out, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says. `A --> B : x`, a U+2028, and `%% c` at the end of the text are printed
+`A --> B : x` and, on the next line, `%% c`. A line that a `;` keeps stays as
+written. A closed directive between the character and the comment line stands on
+a line of its own too: once the directives are removed, the comment line starts
+right after the character
+([Comment lines](../../spec/docs/common.md#comment-lines)), so a line ends at
+the character, and it is printed as a line break, as
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+gives for a character that ends a statement. `A`, U+2028, `%%{x}%%`, a line
+break, and `%% c` are printed `A`, `%%{x}%%`, and `%% c` on three lines. Where a
+line break stands right after the character, with only whitespace between them,
+also a no-break space, that line break ends the line and no empty line is added:
+`A`, U+2028, a line break, and `%% c` are printed `A` and `%% c` on two lines. A
+U+2028 or U+2029 inside the comment line is a character of the comment, so `A`,
+U+2028, `%% c`, U+2028, and `%% d` are printed `A` and, on the next line, the
+rest as written. A directive there that is not closed takes the line break after
+it, so the line before it, the directive, and the comment line stay as written.
+
+[test: state: U+2028 before a comment line at the end of the text] [test: state:
+U+2029 before a comment line at the end of the text] [test: state: U+2028 before
+a directive and a comment line at the end of the text] [test: state: U+2028
+before a comment line at the end of the text after a classDef] [test: state:
+U+2028 before a comment line at the end of the text after the header] [test:
+state: U+2028 before a last comment line on a line that a ; keeps] [test: state:
+U+2028 before a comment line that a statement follows] [test: state: U+2028
+before a comment line that a directive follows] [test: state: U+2028 before a
+comment line that a directive over two lines follows] [test: state: U+2028
+before a comment line that two directives and a comment follow] [test: state:
+U+2028 before a directive line and a comment line] [test: state: U+2028 before a
+comment line that an unclosed directive follows] [test: state: U+2028 before a
+comment line that a number-sign comment follows] [test: state: U+2028 before an
+unclosed directive and a comment line] [test: state: U+2028 and a line break
+before a last comment line] [test: state: U+2029, a carriage return, and a line
+break before a last comment line] [test: state: U+2028, spaces, and a line break
+before a last comment line] [test: state: U+2028, a no-break space, and a line
+break before a last comment line] [test: state: U+2028 and a line break before a
+directive and a last comment line] [test: state: U+2028 and an empty line before
+a last comment line] [test: state: U+2028 inside a last comment line after
+U+2028] [test: state: U+2028 at the end of a last comment line after U+2028]
 
 Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. A separator outside that interior still keeps the line
@@ -2690,10 +2841,26 @@ by whitespace, which a line break or a comment line may make, and then by `TB`,
 `BT`, `RL`, or `LR`, also as the start of a longer word and where a directive
 splits `direction`, as a direction line. The direction line takes the whole line
 from the last U+2028 or U+2029 before `direction`: `state`, U+2028, and
-`"direction LR" as A`, and `A`, U+2028, `: x direction`, a line break, and `LR`
-are drawn differently with a space in every version that counts. A gap that no
-`direction` with such a value follows on the line with no other U+2028 or U+2029
-between is printed as any other, unless
+`"direction LR" as A` outside a composite state, and `A`, U+2028,
+`: x direction`, a line break, and `LR`, are drawn differently with a space in
+every version that counts. Two gaps that such a `direction` follows are printed
+as any other, since a space reads the same there. One stands before the text
+after the value of a direction line, where no value that is tried before that
+value follows (`TB`, `BT`, `RL`, and `LR` are tried in this order):
+`A : direction TB`, U+2028, and `: direction LR` is printed
+`A : direction TB : direction LR`, while `A : direction LR`, U+2028, and
+`: direction TB` stays. The gap at the start of that text also stays where the
+same value follows it right before another U+2028 or U+2029, with only
+whitespace that ends no line and directives between: with a space there, a
+second formatting would read the text of the direction line from the later value
+and print the next character as a space too, so `A : direction TB`, U+2028,
+`: direction TB`, U+2028, and `: x` stays. The other stands before the quoted
+name of a `state` statement that only spaces, tabs, and directives precede on
+its line in the body of a composite state, where `state` is read before a
+direction line. After another statement on the line, as in `B : y; state`,
+U+2028, and `"x direction LR" as A`, it stays, since a space there makes the
+line a direction line. A gap that no `direction` with such a value follows on
+the line with no other U+2028 or U+2029 between is printed as any other, unless
 [Line separators](./sequence.md#line-separators) keeps it: `A : direction TB`,
 U+2028, and `: x` is printed `A : direction TB : x`, `A`, U+2028, and
 `: the direction of travel` is printed `A: the direction of travel`, and `A`,
@@ -2715,61 +2882,73 @@ keeps the whole line: `style A fill:red,`, U+2029, and `:b` is printed
 `style A fill: red, : b`.
 
 [test: U+2028 before the string of a state statement with a direction in a
-composite state stays] [test: U+2028 before the colon of a state after a
-direction line that wins stays] [test: U+2028 before the colon of a state that
-takes a direction line from an earlier one stays] [test: U+2028 before the colon
-of a line of a state after its direction line] [test: U+2029 before the colon of
-a line of a state after its direction line] [test: U+2028 before the colon of a
-line of a state after direction and its value] [test: U+2028 before the initial
-and final state mark of a state after its direction line] [test: U+2028 before
-the string of a state statement with a direction that a directive splits stays]
-[test: U+2029 before the colon of a state with the direction value BT stays]
-[test: U+2028 before the colon of a state with direction and a value inside
-words stays] [test: U+2028 before the string of a state statement] [test: U+2028
-before the bracket of a state statement] [test: U+2028 before the colon of a
-state] [test: U+2029 before the colon of a state] [test: U+2028 before the colon
-of a state after an arrow] [test: U+2028 before the bracket of a state after an
-arrow] [test: U+2028 before the string after the state keyword] [test: U+2029
-before the string after the state keyword] [test: U+2028 before the colon of a
-line of a state that holds direction stays] [test: U+2028 before the string of a
-state statement that holds direction stays] [test: U+2029 before the colon in a
-classDef line of a state stays] [test: U+2029 before the bracket of a state
-after an arrow] [test: spaces beside U+2028 before the colon of a state] [test:
-tabs beside U+2028 before the colon of a state] [test: two U+2028 before marks
-on a line of a state] [test: U+2028 at the start of a line before the bracket of
-a state stays] [test: U+2028 before a mark and U+2028 before a word on a line of
-a state stays] [test: tabs beside U+2028 before the bracket of a state after an
-arrow] [test: no-break spaces beside U+2028 before the bracket of a state after
-an arrow] [test: U+3000 beside U+2028 before the bracket of a state after an
-arrow] [test: spaces beside U+2028 before the bracket of a state after an arrow]
-[test: spaces beside U+2029 before the colon of a state] [test: tabs beside
-U+2029 before the colon of a state] [test: no-break spaces beside U+2029 before
-the string after the state keyword] [test: two U+2028 before the marks of one
-line of a state] [test: U+2028 before the colon of a state with a word that ends
-in direction] [test: U+2028 before the colon of a state with direction as a word
-that no direction value follows] [test: U+2029 before the colon of a transition
-of a state with direction at the end of the text] [test: U+2029 before the colon
-of a style that follows a comma in a style statement of a state] [test: U+2028
-before the colon of a state with direction in a longer word] [test: U+2028
-before the string after the state keyword with a word that ends in direction]
-[test: U+2028 before the bracket of a state after an arrow with direction as a
-word that no direction value follows] [test: U+2028 before the colon of a state
-with direction and its value on the next line] [test: U+2028 before the colon of
-a state with direction and its value after a comment line] [test: U+2028 before
-the colon of a state with direction in capitals] [test: U+2028 before the colon
-of a state with a tab between direction and its value] [test: U+2029 before the
-colon in a classDef line of a state, with a colour after a comma] [test: U+2029
-after the colon in a classDef line of a state, before a colour] [test: U+2029
-after the comma of a style statement of a state] [test: U+2029 after the colon
-of a style statement of a state] [test: U+2029 before the colon of the second
-style of a style statement of a state] [test: U+2029 before the colon of the
-first style of a style statement of a state] [test: U+2029 inside the value of a
-style statement of a state] [test: U+2029 before the comma of a style statement
-of a state] [test: U+2029 before the first style of a style statement of a
-state] [test: U+2029 at the start of a line before the bracket of a state]
-[test: U+2028 before the colon in a classDef line of a state stays] [test:
-state: U+2028 before a word] [test: state: U+2028 between an arrow and an id]
-[test: state: U+2028 before the name of a composite state]
+composite state is a space] [test: U+2028 before the colon of a state after a
+direction line that no later value changes is a space] [test: U+2028 before a
+direction line that repeats the direction right before another U+2028 stays]
+[test: U+2028 before a repeated direction that a no-break space and U+2028
+follow stays] [test: U+2028 before a repeated direction that text follows before
+the next U+2028 is a space] [test: U+2028 before the string of a state statement
+after a transition on its line in a composite state stays] [test: U+2028 before
+the string of a state statement after a state description on its line in a
+composite state stays] [test: U+2028 before the string of a state statement
+after a divider on its line in a composite state stays] [test: U+2028 before the
+string of a state statement after a labeled transition on its line in a
+composite state stays] [test: U+2028 before the string of a state statement
+after a directive on its line in a composite state is a space] [test: U+2028
+before the colon of a state that takes a direction line from an earlier one
+stays] [test: U+2028 before the colon of a line of a state after its direction
+line] [test: U+2029 before the colon of a line of a state after its direction
+line] [test: U+2028 before the colon of a line of a state after direction and
+its value] [test: U+2028 before the initial and final state mark of a state
+after its direction line] [test: U+2028 before the string of a state statement
+with a direction that a directive splits stays] [test: U+2029 before the colon
+of a state with the direction value BT stays] [test: U+2028 before the colon of
+a state with direction and a value inside words stays] [test: U+2028 before the
+string of a state statement] [test: U+2028 before the bracket of a state
+statement] [test: U+2028 before the colon of a state] [test: U+2029 before the
+colon of a state] [test: U+2028 before the colon of a state after an arrow]
+[test: U+2028 before the bracket of a state after an arrow] [test: U+2028 before
+the string after the state keyword] [test: U+2029 before the string after the
+state keyword] [test: U+2028 before the colon of a line of a state that holds
+direction stays] [test: U+2028 before the string of a state statement that holds
+direction stays] [test: U+2029 before the colon in a classDef line of a state
+stays] [test: U+2029 before the bracket of a state after an arrow] [test: spaces
+beside U+2028 before the colon of a state] [test: tabs beside U+2028 before the
+colon of a state] [test: two U+2028 before marks on a line of a state] [test:
+U+2028 at the start of a line before the bracket of a state stays] [test: U+2028
+before a mark and U+2028 before a word on a line of a state stays] [test: tabs
+beside U+2028 before the bracket of a state after an arrow] [test: no-break
+spaces beside U+2028 before the bracket of a state after an arrow] [test: U+3000
+beside U+2028 before the bracket of a state after an arrow] [test: spaces beside
+U+2028 before the bracket of a state after an arrow] [test: spaces beside U+2029
+before the colon of a state] [test: tabs beside U+2029 before the colon of a
+state] [test: no-break spaces beside U+2029 before the string after the state
+keyword] [test: two U+2028 before the marks of one line of a state] [test:
+U+2028 before the colon of a state with a word that ends in direction] [test:
+U+2028 before the colon of a state with direction as a word that no direction
+value follows] [test: U+2029 before the colon of a transition of a state with
+direction at the end of the text] [test: U+2029 before the colon of a style that
+follows a comma in a style statement of a state] [test: U+2028 before the colon
+of a state with direction in a longer word] [test: U+2028 before the string
+after the state keyword with a word that ends in direction] [test: U+2028 before
+the bracket of a state after an arrow with direction as a word that no direction
+value follows] [test: U+2028 before the colon of a state with direction and its
+value on the next line] [test: U+2028 before the colon of a state with direction
+and its value after a comment line] [test: U+2028 before the colon of a state
+with direction in capitals] [test: U+2028 before the colon of a state with a tab
+between direction and its value] [test: U+2029 before the colon in a classDef
+line of a state, with a colour after a comma] [test: U+2029 after the colon in a
+classDef line of a state, before a colour] [test: U+2029 after the comma of a
+style statement of a state] [test: U+2029 after the colon of a style statement
+of a state] [test: U+2029 before the colon of the second style of a style
+statement of a state] [test: U+2029 before the colon of the first style of a
+style statement of a state] [test: U+2029 inside the value of a style statement
+of a state] [test: U+2029 before the comma of a style statement of a state]
+[test: U+2029 before the first style of a style statement of a state] [test:
+U+2029 at the start of a line before the bracket of a state] [test: U+2028
+before the colon in a classDef line of a state stays] [test: state: U+2028
+before a word] [test: state: U+2028 between an arrow and an id] [test: state:
+U+2028 before the name of a composite state]
 
 A composite statement whose opening line holds one keeps it, and its body is
 printed as any other body: `state a b`, U+2028, and `{` keeps the character and
@@ -2862,8 +3041,8 @@ Apart from description-body indentation under
 the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
-- the text of a value: a description (excluding the spaces and tabs before the
-  text of the second description of an alias definition), a label, a note, an id
+- the text of a value: a description (excluding the spaces and tabs at the ends
+  of the second description of an alias definition), a label, a note, an id
   after `as`, a pseudostate name, a style, apart from the whitespace around the
   colon of its key and its `,` and the runs between its words outside strings,
   comments, `url(`, and the escape after a backslash, the CSS class of a `class`
@@ -2871,8 +3050,7 @@ diagram or the input would be rejected:
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-kept] [fixture:
-  aliases/second-description-leading-tab-kept]
+  [fixture: aliases/second-description-inner-run-kept]
 
 - what follows the id of a note on one line, and the whitespace after the `:` of
   a description of only whitespace;
@@ -2927,6 +3105,21 @@ that counts (see
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
-A comment that touches a statement stays touching.
+A comment that touches what precedes it has one space before it too:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = 1;// c` as `x = 1; // c`.
+
+A comment stays touching where it touches a state declared by its name alone, a
+state named with `as`, a transition that ends with `;`, a transition in the
+braces of a composite state that does not end at `[*]`, or a `click`: a version
+that counts reads the `%%` as a part of the statement (10.9.8 and 11.7.0 draw no
+state `T` for `T%% c`, and draw a state `c` for `A --> B;%% c` and a state `B%%`
+for `A --> B%% c` in the braces), so a space before it would change what that
+version draws (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: comments/touching-after-state-kept] [fixture:
+comments/touching-after-transition-kept] [fixture:
+comments/touching-in-composite-kept]
 
 [fixture: comments/mark-run-one-space]

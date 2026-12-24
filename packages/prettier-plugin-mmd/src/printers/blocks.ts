@@ -1,4 +1,5 @@
 import type { Doc, ParserOptions } from "prettier"
+import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import { builders, utils } from "prettier/doc"
 import type { Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
@@ -25,6 +26,7 @@ import {
   lineEndOf,
   lineStartOf,
   completeKeptLines,
+  findLinesWithEndDecidedBySemicolon,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -180,6 +182,12 @@ export interface BlockRules<Statement extends Positioned> {
     end: number,
     terminal: boolean,
   ) => Doc | undefined
+  /**
+   * Whether a comment that touches the last statement of a kept stretch gets
+   * a space also where the rest of the line stays as written for a U+2028 or a
+   * U+2029 (docs/kanban.md, Comments).
+   */
+  readonly spacesCommentsBeforeSeparators?: boolean
   /** The edits of a gap that `keptGapEnd` keeps, in order; none if absent. */
   readonly keptGapEdits?: (range: Range) => readonly TextEdit[]
   /**
@@ -1337,6 +1345,32 @@ export function printBlock<Statement extends Positioned>(
     )
   }
 
+  /** Whether a statement is a `style`, `classDef`, or `linkStyle` statement. */
+  function isStyleOrClassDef(statement: Statement): boolean {
+    const { type = "" } =
+      rules.onlyStatementOf?.(statement)?.statement ?? statement
+    return type.endsWith("StyleStatement") || type.endsWith("ClassDefStatement")
+  }
+
+  /**
+   * `written` without the spaces, tabs, and form feeds after its last `;`,
+   * where the line rule of mermaid.js ignores that `;`, unless the `;` at
+   * that place decides where the line that ends at `end` ends, as after a
+   * directive that is not closed (docs/compatibility.md, Whitespace at the
+   * end of a style).
+   */
+  function trimAfterSemicolon(written: string, end: number): string {
+    let length = written.length
+    while (length > 0 && " \t\f".includes(written[length - 1])) length--
+    let sourceEnd = end
+    while (" \t\f".includes(source.text[sourceEnd - 1])) sourceEnd--
+    return written[length - 1] !== ";" ||
+      !source.ignoredSemicolons.has(sourceEnd - 1) ||
+      findLinesWithEndDecidedBySemicolon(source).has(lineStartOf(source, end))
+      ? written
+      : written.slice(0, length)
+  }
+
   /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
@@ -1389,6 +1423,12 @@ export function printBlock<Statement extends Positioned>(
           stretch.end,
           rules.relocatedWhitespace ?? [],
         )
+      // A class diagram keeps the whitespace in the value of its style.
+      if (
+        !source.root.diagramType.startsWith("class") &&
+        covered.some(isStyleOrClassDef)
+      )
+        written = trimAfterSemicolon(written, stretch.end)
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -1467,13 +1507,21 @@ export function printBlock<Statement extends Positioned>(
             rules.omittedRanges,
             rules.relocatedWhitespace,
           ))
+    // A comment that stays as written with the rest of the line still has one
+    // space before it.
+    const commentSpace =
+      rules.spacesCommentsBeforeSeparators === true &&
+      keptInlineGapEnd(position, stretch.end) > position &&
+      findTouchingCommentSpaces(source, position).length > 0
+        ? " "
+        : ""
     // The spaces and tabs after the printed end of the last statement are not
     // printed, so the statement ends the line, with the whitespace that it
     // takes (the one after the `:` of a task, say).
     const endsTheLine =
       position === stretch.end || [...written].every(isSpaceOrTab)
     return {
-      doc: [...parts, trailing],
+      doc: [...parts, commentSpace, trailing],
       blankBefore: false,
       endsWithWhitespace:
         (endsTheLine &&

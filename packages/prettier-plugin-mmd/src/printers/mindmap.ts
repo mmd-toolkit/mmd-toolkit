@@ -5,6 +5,7 @@ import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import { findCommentEndInLine } from "./indentation-lines.ts"
 import type { MindmapLine } from "./mindmap-layout.ts"
@@ -125,6 +126,8 @@ function lineBlockRules(
   return {
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
+    writtenReplacements: (line) =>
+      findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
