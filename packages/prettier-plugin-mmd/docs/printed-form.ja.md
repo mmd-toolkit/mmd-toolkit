@@ -1210,11 +1210,11 @@ AGENTS.md の 4 にある決め方で決めた形である。
   [桁をそろえるための余白](#桁をそろえるための余白)が定める。
 - use case 図では、ステレオタイプの中の U+2028 か U+2029 と、
   改行もディレクティブも挟まずに続くコメント行の `%%` の間に、空白 1 つを置く。
-- Gantt 図と state 図の予約語 `todayMarker`、`includes`、`inclusiveEndDates`、
-  `scale`、`hide empty description` は、文書の例が使わない。
+- Gantt 図と state 図の予約語 `includes`、`inclusiveEndDates`、`scale`、
+  `width`、`hide empty description` は、文書の例が使わない。
   これらは文法の綴りで印字する。
   小文字で書き、複合語は 2 語目以降の頭を大文字にする。
-  `TODAYMARKER off` は `todayMarker off` になる。
+  `INCLUSIVEENDDATES` は `inclusiveEndDates` になる。
   対象にする版はどれも、
   書いた形と印字する形を同じに描く（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)

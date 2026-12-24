@@ -1198,12 +1198,12 @@ gantt
 ### Keyword case
 
 The keywords `axisFormat`, `dateFormat`, `excludes`, `section`, `tickInterval`,
-`title`, `weekday`, `weekend`, `click`, `call`, `href`, `accTitle`, and
-`accDescr` are printed in the case that the examples in the documentation of
-mermaid.js use (see
+`title`, `todayMarker`, `weekday`, `weekend`, `click`, `call`, `href`,
+`accTitle`, and `accDescr` are printed in the case that the examples in the
+documentation of mermaid.js use (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-`todayMarker`, `includes`, and `inclusiveEndDates`, which no example writes, are
-printed as the grammar spells them (see
+`includes` and `inclusiveEndDates`, which no example writes, are printed as the
+grammar spells them (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 mermaid.js reads them in any case and the Db is the same.
 

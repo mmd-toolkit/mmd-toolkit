@@ -1241,12 +1241,11 @@ gantt
 ### キーワードの大文字小文字
 
 キーワード `axisFormat`、`dateFormat`、`excludes`、`section`、`tickInterval`、
-`title`、`weekday`、`weekend`、`click`、`call`、`href`、`accTitle`、
-`accDescr` は、mermaid.js の文書の例が使う大文字小文字で印字します。
+`title`、`todayMarker`、`weekday`、`weekend`、`click`、`call`、`href`、
+`accTitle`、`accDescr` は、mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどの大文字小文字でも読み、Db は同じです。
-例が書かない `todayMarker`、`includes`、`inclusiveEndDates` は、
-文法の綴りで印字します。
+例が書かない `includes` と `inclusiveEndDates` は、文法の綴りで印字します。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照してください。
 
 [fixture: keyword-case/keywords-one-form]

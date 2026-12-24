@@ -1083,12 +1083,12 @@ and where it does not.
 - In a use case diagram, one space stands between a U+2028 or U+2029 inside a
   stereotype and the `%%` of a comment line that follows it with no line break
   or directive between.
-- In a Gantt chart and a state diagram, the keywords `todayMarker`, `includes`,
-  `inclusiveEndDates`, `scale`, and `hide empty description`, which no example
-  of the documentation writes, are printed as the grammar spells them, in lower
-  case, with a capital at the start of each later word of a compound name:
-  `TODAYMARKER off` is `todayMarker off`. Every version that counts draws the
-  written and the printed form the same (see
+- In a Gantt chart and a state diagram, the keywords `includes`,
+  `inclusiveEndDates`, `scale`, `width`, and `hide empty description`, which no
+  example of the documentation writes, are printed as the grammar spells them,
+  in lower case, with a capital at the start of each later word of a compound
+  name: `INCLUSIVEENDDATES` is `inclusiveEndDates`. Every version that counts
+  draws the written and the printed form the same (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other keywords of these two diagram types stand in this case, so a keyword
   in another one reads as if it were a name or meant something more.
