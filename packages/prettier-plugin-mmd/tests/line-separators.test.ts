@@ -673,7 +673,7 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
     [
       "U+2028 on the closing line of a composite statement with an empty body",
       "stateDiagram-v2\nstate A {\n   }\u2028\nC\n",
-      "stateDiagram-v2\n  state A { }\n  C\n",
+      "stateDiagram-v2\n  state A {}\n  C\n",
     ],
     [
       "U+2028 after a closing brace that follows a statement on its line",
