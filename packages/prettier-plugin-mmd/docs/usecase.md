@@ -947,8 +947,11 @@ a block in those languages do.
 [fixture: native-metadata/metadata-comma-comment-close] [fixture:
 native-metadata/metadata-closer-directive-own-line]
 
-Preserve every metadata blank line and comma-versus-newline separator; never
-insert a newline within a key/colon/value property.
+Preserve the comma-versus-newline separators; never insert a newline within a
+key/colon/value property. A run of empty lines in the metadata is one empty
+line, and none stands after the `{` or before the `}`, as inside any block
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): every version that
+draws the metadata draws the same without them.
 
 [fixture: native-metadata/metadata-first-gap-standalone-directive] [fixture:
 native-metadata/metadata-selected-semicolon-between-properties]
@@ -959,7 +962,7 @@ without changing native validation or the declaration/update roles.
 After common comment-region and line-terminator handling, the optional trailing
 comma and physical line breaks between the last property and `}` total at most
 two, with the comma allowed only before the line breaks. Keep the written line
-breaks and blank lines of accepted tails.
+breaks of accepted tails; their empty lines are printed as above.
 
 [corpus fixture: usecase/gram-metadata-property-comma-no-newline] [corpus
 fixture: usecase/gram-native-trailing-newline] [corpus fixture:
@@ -998,7 +1001,7 @@ native-metadata/metadata-duplicate-order] [fixture:
 native-metadata/metadata-quote-spelling] [fixture:
 native-metadata/metadata-update-order-kept] [fixture:
 native-metadata/metadata-boolean-quote-kept] [fixture:
-native-metadata/metadata-blank-lines-kept] [fixture:
+native-metadata/metadata-blank-line-runs] [fixture:
 native-metadata/metadata-target-roles] [fixture:
 native-metadata/metadata-newline-separators] [fixture:
 native-metadata/metadata-empty-touch] [fixture: native-metadata/all-targets]

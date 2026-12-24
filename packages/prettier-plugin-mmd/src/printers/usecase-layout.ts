@@ -11,7 +11,7 @@ import type {
   UsecaseSystemBoundaryStatement,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { semicolonSegmentEnd } from "./kept-lines.ts"
 import {
@@ -165,6 +165,7 @@ export function layoutUsecaseStatement(
   const outdented = new Set<number>()
   const joinedBefore = new Set<number>()
   const keptBreaksBefore = new Set<number>()
+  const blankLineLimits = new Map<number, BlankLineLimit>()
   const kept: Atom[] = []
   const stereotypes: StereotypeLayout[] = []
   const titlePads: Range[] = []
@@ -181,7 +182,14 @@ export function layoutUsecaseStatement(
         kept.push({ start: node.range[0], end: node.range[1] })
         break
       case "UsecaseMetadata":
-        addMetadataRules(source, node, rules, outdented, keptBreaksBefore)
+        addMetadataRules(
+          source,
+          node,
+          rules,
+          outdented,
+          keptBreaksBefore,
+          blankLineLimits,
+        )
         break
       default:
         break
@@ -367,6 +375,7 @@ export function layoutUsecaseStatement(
     outdented,
     joinedBefore,
     keptBreaksBefore,
+    blankLineLimits,
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
@@ -757,6 +766,7 @@ function addMetadataRules(
   rules: Map<number, GapRule>,
   outdented: Set<number>,
   keptBreaksBefore: Set<number>,
+  blankLineLimits: Map<number, BlankLineLimit>,
 ): void {
   rules.set(metadata.range[0], "none")
   const tokens = findTokensBetween(source, ...metadata.range).filter((token) =>
@@ -774,8 +784,14 @@ function addMetadataRules(
     )
     rules.set(colon.range[0], "none")
   }
-  for (const token of tokens) {
+  for (const [index, token] of tokens.entries()) {
     keptBreaksBefore.add(token.range[0])
+    // As inside any block: a run of empty lines is one empty line, and none
+    // stands after the `{` or before the `}`.
+    blankLineLimits.set(token.range[0], {
+      first: index === 1 ? 0 : 1,
+      last: index === tokens.length - 1 ? 0 : 1,
+    })
     if (token.value === ",") rules.set(token.range[0], "none")
   }
 }
