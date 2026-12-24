@@ -44,6 +44,7 @@ import {
   classAttributeSlots,
   elementIdTextSlots,
   endTextSlots,
+  htmlTextSlots,
   inheritingDiagrams,
   inheritingTextSlots,
   jsonTextSlots,
@@ -746,7 +747,7 @@ function readRunsOfText(
     holdsRemovedBesidesSemicolons(source, start, headEnd) ||
     findTriviaBetween(source, start, headEnd).length > 0
   const keepsCharacters =
-    text.includes("<") ||
+    keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
     [...text].some(
       (character) =>
@@ -764,11 +765,43 @@ function readRunsOfText(
 }
 
 /**
+ * Whether a `<` in the text at `[start, end)` keeps its runs: one that starts a
+ * tag, in a text that mermaid.js can draw as HTML (see `htmlTextSlots`). A `<`
+ * that starts a tag does also in a text that the tree has no text for.
+ */
+function keepsRunsByTag(source: Source, start: number, end: number): boolean {
+  if (!holdsTagStart(source.text.slice(start, end))) return false
+  const texts = findTexts(source)
+  const text =
+    findCoveringRange(texts.ranges, start, end) ??
+    findCoveringRange(texts.unreachedOnly, start, end)
+  return text === undefined || texts.html.has(text[0])
+}
+
+/**
+ * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
+ * ASCII letter, `/`, `!`, or `?` follows.
+ */
+function holdsTagStart(text: string): boolean {
+  for (
+    let index = text.indexOf("<");
+    index !== -1;
+    index = text.indexOf("<", index + 1)
+  ) {
+    const next = text.charAt(index + 1)
+    const lower = next.toLowerCase()
+    if ((lower >= "a" && lower <= "z") || ["/", "!", "?"].includes(next))
+      return true
+  }
+  return false
+}
+
+/**
  * Whether the text at `[start, end)` stays as written: it holds a comment, a
  * directive, or a `;` that the line rule ignores, a line break, or a U+2028 or
  * U+2029, which are characters of the text and mark where a rule of
- * mermaid.js reads the line, or a `<`, which may start an HTML tag that keeps
- * the whitespace (`<pre>`), or a setting or a style declares `white-space` for
+ * mermaid.js reads the line, or a `<` that may keep the whitespace (see
+ * `keepsRunsByTag`), or a setting or a style declares `white-space` for
  * it (see `isReachedByWhiteSpace`). What stands after the end of the text (see
  * `findTextEnd`) is no mark of it, and nor is a directive that ends it where a
  * `;` ends it (see `readRunsOfText`).
@@ -1045,6 +1078,8 @@ interface FoundText {
    * diagram type that `inheritingDiagrams` does not list.
    */
   readonly inheriting?: boolean
+  /** Whether mermaid.js can draw the text as HTML (see `htmlTextSlots`). */
+  readonly html?: boolean
   /**
    * Which of its runs stay although the text is not written as it is (see
    * `KeptRuns`). Without it, each run is printed as one space.
@@ -1091,6 +1126,8 @@ interface Texts {
    * `inheritingDiagrams` does not list (`FoundText.inheriting`).
    */
   readonly inheriting: ReadonlySet<number>
+  /** The starts of the ranges of the texts that can be HTML (`FoundText.html`). */
+  readonly html: ReadonlySet<number>
   /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
   readonly keeps: ReadonlyMap<number, KeptRuns>
   /** The starts of the ranges of the texts that are markdown strings. */
@@ -1122,6 +1159,7 @@ function findTexts(source: Source): Texts {
     const unreached = new Set<number>()
     const unreachedOnly: Range[] = []
     const inheriting = new Set<number>()
+    const html = new Set<number>()
     const keeps = new Map<number, KeptRuns>()
     const markdowns = new Set<number>()
     const endsDrawnTheSame = new Set<number>()
@@ -1132,10 +1170,12 @@ function findTexts(source: Source): Texts {
       unreached: isUnreached,
       unreachedOnly: isUnreachedOnly,
       inheriting: isInheriting,
+      html: isHtml,
       keeps: kept,
       markdown,
       endsDrawnTheSame: isEndsDrawnTheSame,
     } of found) {
+      if (isHtml === true) html.add(range[0])
       if (isUnreachedOnly === true) {
         unreachedOnly.push(range)
       } else if (
@@ -1170,6 +1210,7 @@ function findTexts(source: Source): Texts {
       unreached,
       unreachedOnly,
       inheriting,
+      html,
       keeps,
       markdowns,
       endsDrawnTheSame,
@@ -1296,6 +1337,7 @@ function collectSubgraphTexts(
         keeps: "between words",
         markdown: title.kind === "markdown",
         endsDrawnTheSame: true,
+        html: true,
       })
     }
     return
@@ -1314,6 +1356,7 @@ function collectSubgraphTexts(
     ...(isWrapped ? { keeps: "between words" } : {}),
     markdown: title.kind === "markdown",
     endsDrawnTheSame: true,
+    html: true,
   })
 }
 
@@ -1390,6 +1433,7 @@ function collectTexts(
   const classFields = classAttributeSlots[node.type] ?? []
   const unreachedFields = unreachedTextSlots[node.type] ?? []
   const inheritingFields = inheritingTextSlots[node.type] ?? []
+  const htmlFields = htmlTextSlots[node.type] ?? []
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
@@ -1404,6 +1448,7 @@ function collectTexts(
         ? "tabs"
         : findReadRuns(node, key)
       const textKeeps = keeps ?? itemKeeps
+      const html = htmlFields.includes(key)
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,
       // since it is the value of an attribute and no text that is drawn.
@@ -1413,6 +1458,7 @@ function collectTexts(
           blank: false,
           unreached: true,
           unreachedOnly: true,
+          html,
         })
       else if (all.includes(key))
         found.push({
@@ -1422,6 +1468,7 @@ function collectTexts(
           unreached:
             accessibilityFields.includes(key) || unreachedFields.includes(key),
           inheriting: inheritingFields.includes(key),
+          html,
           ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
         })
       else if (accessibilityFields.includes(key))
@@ -1432,6 +1479,7 @@ function collectTexts(
           blank: false,
           unreached: true,
           unreachedOnly: true,
+          html,
         })
       else if (ends.includes(key))
         found.push({
@@ -1439,6 +1487,7 @@ function collectTexts(
           blank: false,
           keeps: "between words",
           endsDrawnTheSame: node.type === "ClassMethod",
+          html,
         })
       else if (keptFields.includes(key))
         found.push({ range: item.range, blank: false, keeps: "all" })

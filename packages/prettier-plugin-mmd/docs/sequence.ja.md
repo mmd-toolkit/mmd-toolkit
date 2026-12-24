@@ -496,7 +496,6 @@ sequenceDiagram
 を参照）。
 `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
 空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
-ここでも、`<` を含むテキストは、ブロックのテキストも書かれたまま残します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
@@ -507,15 +506,15 @@ sequenceDiagram
 
 [fixture: whitespace-between-tokens/values-runs-collapsed]
 [fixture: whitespace-between-tokens/values-of-other-statements-runs-collapsed]
-[fixture: whitespace-between-tokens/html-tag-runs-kept]
-[fixture: whitespace-between-tokens/link-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/links-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/properties-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/link-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/links-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/properties-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/escaped-theme-css-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-block-text-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-[fixture: whitespace-between-tokens/block-text-html-tag-runs-kept]
-[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+[fixture: whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+[fixture: whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
 [fixture: whitespace-between-tokens/white-space-theme-css-message-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-runs-kept]
 [fixture: whitespace-between-tokens/white-space-theme-css-link-outside-runs-kept]

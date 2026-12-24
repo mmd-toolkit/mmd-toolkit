@@ -27,6 +27,8 @@ export const textSlots: TextSlots = {
   GanttTitleStatement: ["value"],
   // journey
   JourneyTitleStatement: ["value"],
+  // pie
+  PieTitleStatement: ["value"],
   // quadrant
   QuadrantAxisStatement: ["start", "end"],
   QuadrantPointStatement: ["name"],
@@ -178,6 +180,20 @@ export const unreachedTextSlots: TextSlots = {
   WardleyArrow: ["label"],
   WardleyLinkStatement: ["label"],
   WardleyTitleStatement: ["value"],
+}
+
+/**
+ * The fields, by the type of the node that has the field, whose texts
+ * mermaid.js can draw as HTML, where a tag such as `<pre>` keeps the runs: a
+ * text of them that holds a tag stays as written (docs/compatibility.md, Runs
+ * of whitespace in a text that are drawn the same). The titles of a subgraph of
+ * a flowchart and of a flow of an agentflow diagram are such texts too (see
+ * `collectSubgraphTexts`).
+ */
+export const htmlTextSlots: TextSlots = {
+  ArchitectureGroupStatement: ["title"],
+  ArchitectureServiceStatement: ["icon", "title"],
+  BlockShape: ["label"],
 }
 
 /**

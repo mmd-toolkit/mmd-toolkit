@@ -8421,10 +8421,9 @@ where whitespace follows it. Where no whitespace follows, the text ends before
 the directive and the gap before it stays as written. Where whitespace follows,
 the directive is part of the text and the gap before it is one space. Any reason
 that the section named above gives for a text to stay as written makes it so;
-these are examples. A `<`: `title A  <b  %%{z}%%` is printed as it is, and
-`title A  <b  %%{z}%%  ` is printed `title A  <b %%{z}%%`. A `;` that the line
-rule ignores: `title style:#x;  b  C  %%{z}%%` in a Gantt chart and a timeline.
-A diagram whose frontmatter or directives
+these are examples. A `;` that the line rule ignores:
+`title style:#x;  b  C  %%{z}%%` in a Gantt chart and a timeline. A diagram
+whose frontmatter or directives
 [declare `white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same):
 the title of a user journey (`title A  b  %%{z}%%`) and an ishikawa literal; the
 title of a Gantt chart stays whole there, with the whitespace that follows its
@@ -8441,23 +8440,6 @@ gives one space beside a directive, as beside a block comment, and no spaces or
 tabs at the end of a line: Prettier prints `x = a;   /*x*/   /*y*/  ` as
 `x = a; /*x*/ /*y*/`.
 
-[fixture: gantt/titles-and-sections/title-angle-text-gap-kept] [fixture:
-gantt/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
-journey/titles-and-sections/title-angle-text-gap-kept] [fixture:
-journey/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
-timeline/titles-and-sections/title-angle-text-gap-kept] [fixture:
-timeline/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
-sequence/title/title-angle-text-gap-kept] [fixture:
-sequence/title/title-angle-text-blanks-gap-one-space] [fixture:
-venn/title/title-angle-text-gap-kept] [fixture:
-venn/title/title-angle-text-blanks-gap-one-space] [fixture:
-c4/title-and-accdescription/title-angle-text-gap-kept] [fixture:
-c4/title-and-accdescription/title-angle-text-blanks-gap-one-space] [fixture:
-c4/title-and-accdescription/description-angle-text-gap-kept] [fixture:
-c4/title-and-accdescription/description-angle-text-blanks-gap-one-space]
-[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-kept]
-[fixture:
-ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 [fixture:
 ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 [fixture:
@@ -8552,6 +8534,27 @@ a U+2029 in its text and a directive at its end, two spaces after the directive]
 [test: C4 accDescription with a U+2029 in its text and a directive at its end,
 no blanks after the directive] [test: C4 accDescription with a U+2029 in its
 text and a directive at its end, two spaces after the directive]
+
+A `<` keeps nothing in these titles and in an ishikawa literal, which are not
+HTML: `title A  <b  %%{z}%%` is printed `title A <b %%{z}%%`.
+
+[fixture: gantt/titles-and-sections/title-angle-text-gap-one-space] [fixture:
+gantt/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
+journey/titles-and-sections/title-angle-text-gap-one-space] [fixture:
+journey/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
+timeline/titles-and-sections/title-angle-text-gap-one-space] [fixture:
+timeline/titles-and-sections/title-angle-text-blanks-gap-one-space] [fixture:
+sequence/title/title-angle-text-gap-one-space] [fixture:
+sequence/title/title-angle-text-blanks-gap-one-space] [fixture:
+venn/title/title-angle-text-gap-one-space] [fixture:
+venn/title/title-angle-text-blanks-gap-one-space] [fixture:
+c4/title-and-accdescription/title-angle-text-gap-one-space] [fixture:
+c4/title-and-accdescription/title-angle-text-blanks-gap-one-space] [fixture:
+c4/title-and-accdescription/description-angle-text-gap-one-space] [fixture:
+c4/title-and-accdescription/description-angle-text-blanks-gap-one-space]
+[fixture: ishikawa/trailing-whitespace/directive-after-angle-text-gap-one-space]
+[fixture:
+ishikawa/trailing-whitespace/directive-after-angle-text-blanks-gap-one-space]
 
 In the `title`, `accTitle:`, and `accDescr:` lines of a pie chart, a radar
 chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram,
@@ -10012,7 +10015,7 @@ These stay as written:
   pie/title/title-semicolon-white-space-runs-kept] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-white-space-runs-kept]
   [fixture: journey/titles-and-sections/title-before-hash-white-space-runs-kept]
-  [fixture: pie/title/title-semicolon-html-tag-runs-kept] [fixture:
+  [fixture: pie/title/title-semicolon-html-tag-runs-collapsed] [fixture:
   radar/title/white-space-theme-css-title-semicolon-runs-collapsed]
 
   In these texts the run before two such `;` is printed as one space, and the
@@ -10054,14 +10057,15 @@ These stay as written:
   [fixture:
   usecase/direction-and-accessibility/description-adjacent-semicolons-white-space-runs-collapsed]
   [fixture:
-  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-kept]
+  sequence/whitespace-between-tokens/block-text-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture:
   sequence/whitespace-between-tokens/block-text-adjacent-semicolons-directive-runs-kept]
   [fixture:
   sequence/whitespace-between-tokens/block-text-adjacent-semicolons-tab-runs-kept]
-  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-kept] [fixture:
-  ishikawa/node-text/adjacent-semicolons-html-tag-runs-kept] [fixture:
-  usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: venn/title/title-adjacent-semicolons-html-tag-runs-collapsed]
+  [fixture: ishikawa/node-text/adjacent-semicolons-html-tag-runs-collapsed]
+  [fixture:
+  usecase/direction-and-accessibility/description-adjacent-semicolons-html-tag-runs-collapsed]
   [fixture:
   agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
   [fixture:
@@ -10091,10 +10095,10 @@ These stay as written:
   [fixture: railroad/semicolons/semicolon-after-text-runs-kept] [fixture:
   railroad/semicolons/word-line-text-runs-kept]
 
-- A text with a `<`, which may start an HTML tag that keeps the whitespace
-  (`<pre>`), and a text that CSS can give `white-space` or
-  `white-space-collapse`, the two properties that keep the runs of a text. CSS
-  reaches a text in one of two ways: the frontmatter or a directive of the
+- A text that mermaid.js can draw as HTML and that holds a tag, which can keep
+  the whitespace (`<pre>`, `<br/>`), and a text that CSS can give `white-space`
+  or `white-space-collapse`, the two properties that keep the runs of a text.
+  CSS reaches a text in one of two ways: the frontmatter or a directive of the
   diagram declares one of the properties, which reaches every text that the
   diagram draws but the accessibility texts and the texts named below, or a
   statement of the diagram names one in its styles and is written for the node
@@ -10120,17 +10124,41 @@ These stay as written:
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
-  does without the declaration, since a block wraps. A text among them with a
-  `<` stays as written. A declaration that stands directly in the rule of the
-  figure reaches fewer texts, as the paragraph on the `fontFamily` below
-  defines.
+  does without the declaration, since a block wraps. A text among them that can
+  be HTML and holds a tag stays as written. A declaration that stands directly
+  in the rule of the figure reaches fewer texts, as the paragraph on the
+  `fontFamily` below defines.
 
-  [fixture: sequence/whitespace-between-tokens/html-tag-runs-kept] [fixture:
-  sequence/whitespace-between-tokens/link-html-tag-runs-kept] [fixture:
-  sequence/whitespace-between-tokens/links-html-tag-runs-kept] [fixture:
-  sequence/whitespace-between-tokens/properties-html-tag-runs-kept] [fixture:
-  sequence/whitespace-between-tokens/details-html-tag-runs-kept] [fixture:
-  block/shapes/white-space-in-label-runs-collapsed] [fixture:
+  Of the texts whose runs are otherwise printed as one space, mermaid.js can
+  draw these as HTML: the titles and the icon texts of the services and the
+  titles of the groups of an architecture diagram, the labels of the blocks of a
+  block diagram, and the titles of the subgraphs of a flowchart and of the flows
+  of an agentflow diagram. A tag there is a `<` that an ASCII letter, `/`, `!`,
+  or `?` follows, as HTML starts one. A run beside a `<pre>` in an icon text, a
+  block label, or a title of a subgraph or of a flow, and beside a `<br/>` in
+  the label of a group, draws another figure than one space does. In every other
+  text a `<` is a character like any other and keeps no run: the figure was the
+  same with a run and with one space beside it in every version that counts for
+  the type, in the class of a `class` statement of a block diagram and the color
+  of a `rect` too, where the SVG differs only in the whitespace inside the value
+  of an attribute.
+
+  [fixture: architecture/text-icons/icon-text-tag-runs-kept] [fixture:
+  architecture/label-content/group-title-tag-runs-kept] [fixture:
+  block/shapes/label-tag-runs-kept] [fixture:
+  flowchart/subgraph-header/title-tag-runs-kept] [fixture:
+  agentflow/containers/flow-title-adjacent-semicolons-html-tag-runs-kept]
+  [fixture: block/shapes/label-less-than-runs-collapsed] [fixture:
+  block/styles/class-name-tag-runs-collapsed] [fixture:
+  sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
+
+  [fixture: sequence/whitespace-between-tokens/html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/links-html-tag-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/properties-html-tag-runs-collapsed]
+  [fixture: sequence/whitespace-between-tokens/details-html-tag-runs-kept]
+  [fixture: block/shapes/white-space-in-label-runs-collapsed] [fixture:
   block/shapes/white-space-in-comment-runs-collapsed] [fixture:
   pie/title/white-space-comment-runs-collapsed] [fixture:
   gantt/titles-and-sections/title-white-space-comment-text-gap-one-space]
@@ -10155,9 +10183,10 @@ These stay as written:
   sequence/whitespace-between-tokens/white-space-theme-css-block-text-tab-runs-kept]
   [fixture:
   sequence/whitespace-between-tokens/white-space-theme-css-rect-color-runs-collapsed]
-  [fixture: sequence/whitespace-between-tokens/block-text-html-tag-runs-kept]
   [fixture:
-  sequence/whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-kept]
+  sequence/whitespace-between-tokens/block-text-html-tag-runs-collapsed]
+  [fixture:
+  sequence/whitespace-between-tokens/white-space-theme-css-block-text-html-tag-runs-collapsed]
   [fixture:
   sequence/whitespace-between-tokens/white-space-theme-css-message-runs-kept]
   [fixture:
@@ -19487,7 +19516,7 @@ Formatting changes most whitespace of an XY chart. See
   [fixture: quotes/strings-runs-collapsed] [fixture:
   quotes/title-with-line-break-runs-kept] [fixture:
   quotes/title-with-directive-runs-kept] [fixture:
-  quotes/title-with-tag-runs-kept] [fixture:
+  quotes/title-with-tag-runs-collapsed] [fixture:
   quotes/title-with-white-space-runs-kept] [fixture:
   quotes/title-with-directive-at-ends-runs-kept] [fixture:
   quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
