@@ -56,6 +56,7 @@ import {
   editsBesides,
   isTextLine,
   semicolonEndedTextEdits,
+  collapsedRunsAtom,
 } from "./text-runs.ts"
 
 /** Value leaves; accessibility/stereotype padding has its own layout rules. */
@@ -474,6 +475,17 @@ function layoutUsecaseAccessibility(
   end: number,
 ): AtomLayout {
   const start = statement.range[0]
+
+  /** `atom` with the runs before the `;` that ends it printed as one space. */
+  function collapseRunsBeforeSemicolon(atom: Atom): Atom {
+    if (atom.doc !== undefined || source.text[atom.end - 1] !== ";") return atom
+    const { doc } = collapsedRunsAtom(source, {
+      start: atom.start,
+      end: atom.end - 1,
+    })
+    return doc === undefined ? atom : { ...atom, doc: [doc, ";"] }
+  }
+
   if (statement.type === "UsecaseAccDescrBlockStatement") {
     const layout = layoutDescriptionBlockEndingInSemicolon(
       source,
@@ -485,10 +497,17 @@ function layoutUsecaseAccessibility(
         keepsTrailingTrivia: true,
       },
     )
-    return {
-      ...layout,
-      atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
-    }
+    const atoms = protectSemicolonPrefixes(source, start, end, layout.atoms)
+    // The runs of a text of one line are printed as one space also where a
+    // `;` that stays ends it, as the blocks of the other diagram types print
+    // them (docs/compatibility.md, Runs of whitespace in a text that are drawn
+    // the same).
+    return source.text
+      .slice(...statement.value!.range)
+      .trim()
+      .includes("\n")
+      ? { ...layout, atoms }
+      : { ...layout, atoms: atoms.map(collapseRunsBeforeSemicolon) }
   }
   const keyword = expectToken(
     findStructuralToken(source, start),
