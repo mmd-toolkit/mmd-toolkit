@@ -15,7 +15,8 @@
  * removes the last `;` of a line that has them in this case before it reads a
  * `:`, a `#`, and a `;` that follow in this order, and the line is read as a
  * whole after the directives and comments are removed, so no rule on the line
- * of the keyword can tell whether another case reads it the same.
+ * of the keyword can tell whether another case reads it the same;
+ * `erStyleKeywordSpellings` lists them for ER diagrams, which print them.
  */
 export const keywordSpellings: Readonly<
   Record<string, Readonly<Record<string, string>>>
@@ -163,4 +164,27 @@ export const keywordSpellings: Readonly<
     "x-axis": "x-axis",
     "y-axis": "y-axis",
   },
+}
+
+/**
+ * The keywords of the statements that style an ER diagram, in the form of the
+ * examples, by the keyword in lower case. mermaid.js 10.9.8 has none of these
+ * statements and reads their words as entities, whose names keep their case, and
+ * in the body of a subgraph mermaid.js lists the keyword as a node, so they are
+ * printed so only where `findTokenRespellings` says (docs/er.md, Whitespace
+ * between tokens).
+ */
+export const erClassKeywordSpellings: Readonly<Record<string, string>> = {
+  class: "class",
+}
+
+/**
+ * The same for `classDef` and `style`, which are printed so only where the text
+ * holds no `#` besides: there mermaid.js removes no `;` in either case (see
+ * `keywordSpellings`). Formatting adds and removes no `#`, so a second
+ * formatting decides the same.
+ */
+export const erStyleKeywordSpellings: Readonly<Record<string, string>> = {
+  classdef: "classDef",
+  style: "style",
 }

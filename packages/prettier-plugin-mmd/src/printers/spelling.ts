@@ -13,7 +13,11 @@ import { hasSubgraphWithoutOuterLink } from "./flowchart-clusters.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import { joinsNextLine } from "./kept-lines.ts"
-import { keywordSpellings } from "./keyword-spellings.ts"
+import {
+  erClassKeywordSpellings,
+  erStyleKeywordSpellings,
+  keywordSpellings,
+} from "./keyword-spellings.ts"
 import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
@@ -292,6 +296,29 @@ function collectRanges(
   }
 }
 
+/**
+ * Whether mermaid.js 10.9.8 rejects an ER diagram for a `:` that no
+ * relationship stands before: one of a `:::`, or one of a style of a `classDef`
+ * or a `style` statement.
+ */
+function isRejectedByVersionsWithoutStyling(source: Source): boolean {
+  return (
+    source.root.tokens.some(
+      (token) => source.text.slice(...token.range) === ":::",
+    ) || holdsColonInStyles(source, source.root)
+  )
+}
+
+/** Whether a style below `node` holds a `:`. */
+function holdsColonInStyles(source: Source, node: Node): boolean {
+  if (node.type !== "ErClassDefStatement" && node.type !== "ErStyleStatement") {
+    return childrenOf(node).some((child) => holdsColonInStyles(source, child))
+  }
+  return node.styles.some((style) =>
+    source.text.slice(...style.range).includes(":"),
+  )
+}
+
 /** Records the respelling of the numbers below `node` that have a field above. */
 function collectNumbers(
   source: Source,
@@ -369,6 +396,24 @@ function findTokenRespellings(
 ): void {
   const type = source.root.diagramType
   const spellings = keywordSpellings[type] ?? {}
+  // mermaid.js 10.9.8 reads the words of these statements as entities, so their
+  // keywords are respelled only in a text that it rejects. In the body of a
+  // subgraph, mermaid.js lists the keyword as a node of the subgraph, as
+  // written, and an entity of that name is drawn inside it (docs/er.md,
+  // Subgraphs).
+  const stylingSpellings: Readonly<Record<string, string>> =
+    type === "er" && isRejectedByVersionsWithoutStyling(source)
+      ? {
+          ...erClassKeywordSpellings,
+          ...(source.text.includes("#") ? {} : erStyleKeywordSpellings),
+        }
+      : {}
+  const subgraphs: Range[] = []
+  collectRanges(
+    source.root,
+    (name) => name === "ErSubgraphStatement",
+    subgraphs,
+  )
   const tokens = source.root.tokens
   const headerIndex = tokens.findIndex((token) => token.type === "Keyword")
   // The direction of a header is the keyword that follows it.
@@ -443,7 +488,13 @@ function findTokenRespellings(
       respelled =
         index === directionIndex
           ? headerDirectionSpelling(source, type, text)
-          : (keywordAliases[type]?.[text] ?? spellings[text.toLowerCase()])
+          : (keywordAliases[type]?.[text] ??
+            spellings[text.toLowerCase()] ??
+            (subgraphs.some(
+              ([from, to]) => from <= token.range[0] && token.range[1] <= to,
+            )
+              ? undefined
+              : stylingSpellings[text.toLowerCase()]))
     } else if (token.type === "Punctuator") {
       respelled =
         headerColonTypes.has(type) &&

@@ -1289,8 +1289,22 @@ erDiagram
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`CLASS`、`CLASSDEF`、`STYLE` は、書かれた大文字小文字を保ちます。
-（[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
+`:::` か、`classDef` 文か `style` 文のスタイルの `:` がある本文では、`CLASS`、
+`CLASSDEF`、`STYLE` を `class`、`classDef`、`style` と印字します。
+固定した版の mermaid.js の文書の例は、この形を、
+ほかの書き方の少なくとも倍は多く書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がこの形を与えます。
+対象にする版の一部は、この 3 つの文を持たず、語をエンティティとして読むので、
+名前の大文字小文字が保たれます。
+そうした版は、上の `:` がある本文を拒否し、本文を読める場合は、
+大文字小文字を変えると別の図を描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`classDef` と `style` は、本文に `#` があるときも、
+書かれた大文字小文字を保ちます。
+subgraph の本体では、3 つとも保ちます。
+[subgraph](#subgraph) を参照してください。
 属性のキーは、大文字小文字を変えると図が変わるため、
 書かれた大文字小文字を保ちます。
 詳しくは
@@ -1299,6 +1313,11 @@ erDiagram
 関係の語は記号として印字します（[関係の空白](#関係の空白)を参照）。
 
 [fixture: whitespace-between-tokens/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
+[fixture: styles-and-classes/keyword-case-hash-kept]
+[fixture: styles-and-classes/keyword-case-semicolon-one-form]
+[fixture: styles-and-classes/keyword-case-class-suffix-one-form]
+[fixture: styles-and-classes/keyword-case-without-colon-kept]
 [fixture: relationship-spacing/cardinality-words-case-one-form]
 
 `class` と `subgraph` のキーワードに `-` で始まる単位が接する場合と、
@@ -1393,9 +1412,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1796,10 +1815,12 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 本体の文は 1 段深く置き、`end` は、
 subgraph と同じ段に行に単独で置き（[字下げ](#字下げ)を参照）、
 書かれた大文字小文字のまま印字します。
-本体の `class`、`classDef`、`style` 文のキーワードは、subgraph の外と同じく、
-書かれたまま残します。
-mermaid.js は、それを書かれたまま subgraph のノードに並べます。
+本体の `class`、`classDef`、`style` 文のキーワードは、書かれたまま残します。
+mermaid.js は、それを書かれたまま subgraph のノードに並べ、
+同じ名前のエンティティは subgraph の中に描くので、
+その名前のエンティティがあるときは、大文字小文字を変えると図が変わります。
 
+[fixture: subgraphs/statement-keyword-entity-name-kept]
 [fixture: subgraphs/statement-keywords-case-kept]
 [fixture: subgraphs/class-keyword-case-kept]
 
@@ -2054,7 +2075,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `style A :  red   x` は `style A : red x` と印字します。
 
 [fixture: styles-and-classes/style-colon-first-run-spaced]
-[fixture: styles-and-classes/keyword-case-kept]
+[fixture: styles-and-classes/keyword-case-one-form]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
 
 `style A ::b` のように `::` で始まるスタイルでは、

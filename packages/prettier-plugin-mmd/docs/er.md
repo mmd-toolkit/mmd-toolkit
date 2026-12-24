@@ -1340,14 +1340,28 @@ the drawing in some of the versions that count; `DIRECTION` keeps its written
 case because lowercasing it changes the drawing in some of the versions that
 count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-`CLASS`, `CLASSDEF` and `STYLE` keep their written case (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)); the keys of an
-attribute keep their written case because changing it changes the drawing (see
-[Keywords in one case](./compatibility.md#keywords-in-one-case)). The words of a
-relationship are printed as symbols (see
+`CLASS`, `CLASSDEF`, and `STYLE` are printed `class`, `classDef`, and `style`,
+as the examples in the documentation of the pinned mermaid.js write them at
+least twice as often as any other way
+([Rule 3](./printed-form.md#3-a-spelling)), in a text that holds a `:::`, or a
+`:` in a style of a `classDef` or a `style` statement. Some of the versions that
+count have none of these three statements and read their words as entities,
+whose names keep their case; they reject a text with such a `:`, and draw
+another figure with the other case where they read the text (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`classDef` and `style` also keep their written case where the text holds a `#`,
+and all three keep it in the body of a subgraph (see [Subgraphs](#subgraphs));
+the keys of an attribute keep their written case because changing it changes the
+drawing (see [Keywords in one case](./compatibility.md#keywords-in-one-case)).
+The words of a relationship are printed as symbols (see
 [Relationship spacing](#relationship-spacing)).
 
 [fixture: whitespace-between-tokens/keyword-case-kept] [fixture:
+styles-and-classes/keyword-case-one-form] [fixture:
+styles-and-classes/keyword-case-hash-kept] [fixture:
+styles-and-classes/keyword-case-semicolon-one-form] [fixture:
+styles-and-classes/keyword-case-class-suffix-one-form] [fixture:
+styles-and-classes/keyword-case-without-colon-kept] [fixture:
 relationship-spacing/cardinality-words-case-one-form]
 
 A `class` or `subgraph` keyword that touches a unit starting with a `-`, and an
@@ -1433,9 +1447,9 @@ erDiagram
   SUBGRAPH S
     A
   END
-  CLASSDEF a fill: red
-  CLASS A a
-  STYLE A fill: red
+  classDef a fill: red
+  class A a
+  style A fill: red
   DIRECTION lr
   ACCTITLE: T
   ACCDESCR: D
@@ -1809,10 +1823,12 @@ line's level, as Prettier prints the lines inside a block. The statements of the
 body stand one level deeper, and `end` stands on a line of its own at the level
 of the subgraph (see [Indentation](#indentation)), printed in the case in which
 it is written; in the body, the keyword of a `class`, `classDef`, or `style`
-statement stays as written, as it does outside a subgraph, and mermaid.js lists
-it as a node of the subgraph as written.
+statement stays as written: mermaid.js lists it as a node of the subgraph as
+written, and an entity of that name is drawn inside the subgraph, so another
+case draws another figure where an entity has the name.
 
-[fixture: subgraphs/statement-keywords-case-kept] [fixture:
+[fixture: subgraphs/statement-keyword-entity-name-kept] [fixture:
+subgraphs/statement-keywords-case-kept] [fixture:
 subgraphs/class-keyword-case-kept]
 
 A statement that follows the `end` on its line stands on the line after it, as
@@ -2051,7 +2067,7 @@ A style that starts with the `:` is printed as any other: one space after the
 tabs (see above). `style A :  red   x` is printed `style A : red x`.
 
 [fixture: styles-and-classes/style-colon-first-run-spaced] [fixture:
-styles-and-classes/keyword-case-kept] [fixture:
+styles-and-classes/keyword-case-one-form] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
 
 Where a style starts with `::`, as in `style A ::b`, the first `:` is the colon
