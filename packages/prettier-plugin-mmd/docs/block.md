@@ -1043,19 +1043,22 @@ a statement of one line prints it in lower case, unless a second `;` follows it
 (`style a fill:#F00,  stroke:#ABC;  %%{x}%%` is printed
 `fill:#f00,  stroke:#abc; %%{x}%%`, while `#ABC;;` and `#ABC; ;` stay). A
 directive in the gap before the first style is placed as under
-[Directives](./flowchart.md#directives). Where the line rule keeps the `;`,
-because whitespace stands between the `:` and the `#`, the `;` is part of the
-text, and a color that touches it stays as written, in a statement of one line
-as well (`classDef c fill: #F00;`, and `style a fill: #F00,stroke: #ABC;` is
-printed `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a
-form feed separates from it is in lower case (`#f00 ;`), and one that any other
-character separates from it stays; the first character after the color decides.
-A directive after the last style is no part of the statement, which is formatted
-as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
-is part of the style that holds it, and the whitespace inside that style is
-printed as in any other style: `style B fill:green   %%   note` is printed
-`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
-is printed `style B fill: red %% note, stroke: blue` (see
+[Directives](./flowchart.md#directives), and where that gap keeps a line break,
+it does not keep the styles as written (see
+[Multi-line statements](#multi-line-statements)). Where the line rule keeps the
+`;`, because whitespace stands between the `:` and the `#`, the `;` is part of
+the text, and a color that touches it stays as written, in a statement of one
+line as well (`classDef c fill: #F00;`, and `style a fill: #F00,stroke: #ABC;`
+is printed `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or
+a form feed separates from it is in lower case (`#f00 ;`), and one that any
+other character separates from it stays; the first character after the color
+decides. A directive after the last style is no part of the statement, which is
+formatted as usual. A `%%` that starts no directive and stands before any U+2028
+or U+2029 is part of the style that holds it, and the whitespace inside that
+style is printed as in any other style: `style B fill:green   %%   note` is
+printed `style B fill: green %% note`, and
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
@@ -1725,6 +1728,8 @@ multi-line-statements/classdef-after-comment-line-with-semicolon-before-statemen
 multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture:
 multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: multi-line-statements/columns-over-lines-joined] [fixture:
 multi-line-statements/edge-over-lines-joined] [fixture:
 multi-line-statements/shape-over-lines-joined] [fixture:

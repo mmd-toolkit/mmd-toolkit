@@ -1145,6 +1145,8 @@ block arrow がそれを書かれたまま使うからです。
 `#ABC;;` と `#ABC; ;` は残ります）。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+その隙間に改行が残るときは、そこにディレクティブがあっても、
+スタイルを整形します（[複数行の文](#複数行の文)を参照）。
 行の規則が `;` を残すとき（`:` と `#` の間に空白があるとき）、
 `;` はテキストの一部であり、それに接する色は、
 1 行の文でも書かれたまま残します（`classDef c fill: #F00;` です。
@@ -1885,6 +1887,7 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: multi-line-statements/columns-over-lines-joined]
 [fixture: multi-line-statements/edge-over-lines-joined]
 [fixture: multi-line-statements/shape-over-lines-joined]

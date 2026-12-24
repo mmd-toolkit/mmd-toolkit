@@ -905,6 +905,8 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 ただし、[複数行の文](#複数行の文)のとおりに行をつなぐ文は除きます。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+その隙間に改行が残るときは、そこにディレクティブがあっても、
+スタイルを整形します（[複数行の文](#複数行の文)を参照）。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
 U+2028 と U+2029 より前にある、ディレクティブを始めない `%%` は、
 それを含むスタイルの一部で、そのスタイルの中の空白は、
@@ -2946,6 +2948,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 

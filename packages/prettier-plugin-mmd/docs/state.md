@@ -828,11 +828,14 @@ statement, before the end of its last style, where a style is all whitespace, or
 where a style holds a line break or its line holds a kept `;`, unless its lines
 are joined as [Multi-line statements](#multi-line-statements) says. A directive
 in the gap before the first style is placed as under
-[Directives](./flowchart.md#directives). A directive after the last style is no
-part of the statement, which is formatted as usual. A `%%` that starts no
-directive and stands before any U+2028 or U+2029 is part of the style that holds
-it, and the whitespace inside that style is printed as in any other style:
-`style A fill:green   %%   note` is printed `style A fill: green %% note`, and
+[Directives](./flowchart.md#directives), and where that gap keeps a line break,
+it does not keep the styles as written (see
+[Multi-line statements](#multi-line-statements)). A directive after the last
+style is no part of the statement, which is formatted as usual. A `%%` that
+starts no directive and stands before any U+2028 or U+2029 is part of the style
+that holds it, and the whitespace inside that style is printed as in any other
+style: `style A fill:green   %%   note` is printed
+`style A fill: green %% note`, and
 `classDef c fill:blue %%   note,   stroke:red` is printed
 `classDef c fill: blue %% note, stroke: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
@@ -2700,6 +2703,8 @@ multi-line-statements/classdef-after-comment-line-with-semicolon-before-statemen
 multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture:
 multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture:
+multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
