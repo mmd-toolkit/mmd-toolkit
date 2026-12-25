@@ -55,7 +55,7 @@ states.
 The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
 which keeps the first column (see
 [Accessibility statements](#accessibility-statements)), and a directive line
-after a name `title` (see [Directives](#directives)).
+after a name or value `title` (see [Directives](#directives)).
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -2285,12 +2285,12 @@ requirementDiagram
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, in a body at the level of the fields, except after a name `title` (below).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. A directive on the line of a statement
-is placed as in a flowchart: the gap is printed as without the directive, and
-the directive has a space on each side where the gap has a space.
+it, in a body at the level of the fields, except after a name or value `title`
+(below). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line inside a block one level deeper than the line that
+opens it, as Prettier prints the lines inside a block. A directive on the line
+of a statement is placed as in a flowchart: the gap is printed as without the
+directive, and the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
@@ -2298,29 +2298,38 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 directives/after-statement-at-end-of-line]
 
 A line of only directives stands at the first column where a line before it ends
-with the unquoted name or value `title`, in any letter case, with nothing but
-directives that touch it: the name after a relationship, a class after `:::`, or
-an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
-and the comment lines before it reads the text, and reads `title`, the line
-feed, and the indentation of the directive line as a title, which it rejects
-(see
+with the unquoted name or value `title`, in any letter case, with nothing after
+it but directives that touch it and then spaces and tabs: the name after a
+relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
+value. mermaid.js removes the directives and the comment lines before it reads
+the text, and reads `title`, the line feed, and the indentation of the directive
+line as a title, which it rejects (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: directives/after-relationship-to-title] [fixture:
 directives/after-class-shorthand-to-title] [fixture:
-directives/after-field-value-title] [fixture:
+directives/after-field-value-title] [fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title] [fixture:
+directives/after-docref-value-title] [fixture:
 directives/comment-line-after-relationship-to-title] [fixture:
-directives/after-relationship-to-title-at-end]
+directives/after-relationship-to-title-at-end] [fixture:
+directives/after-title-with-trailing-space] [fixture:
+directives/after-title-directive-and-trailing-space]
 
 Such a line is indented as any other directive line where a directive on the
 line of `title` has whitespace before it, or where the line that mermaid.js then
-reads is empty, since the indentation is not read with `title` there. It is also
-indented after a name of a `class`, `classDef`, or `style` statement, which
-mermaid.js reads otherwise.
+reads is empty, also after a comment at the end of the text, since the
+indentation is not read with `title` there. It is also indented after `title` in
+quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
+keyword: mermaid.js does not read the next line with either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
-directives/after-class-statement-with-title]
+directives/after-relationship-to-title-before-end-comment] [fixture:
+directives/after-quoted-title] [fixture:
+directives/after-class-statement-with-title] [fixture:
+directives/after-class-definition-value-title] [fixture:
+directives/after-style-value-title]
 
 A directive between two units of a statement stays where it is and is placed as
 under [Directives](#directives), and a directive inside a text is part of the

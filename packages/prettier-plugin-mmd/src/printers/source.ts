@@ -1694,33 +1694,6 @@ export function findClosedDirectiveRangeStartingAt(
 }
 
 /**
- * Whether mermaid.js reads the whitespace before a directive on a later line
- * as what follows the name that ends at `end`: at most directives, each
- * touching what precedes it, stand between the name and the end of its line,
- * and the line that mermaid.js then reads is not empty. A comment region takes
- * the empty lines and the lines of directives before its comment with it
- * (common.md, Comment lines).
- */
-export function readsIndentationAfterName(
-  source: Source,
-  end: number,
-): boolean {
-  let offset = end
-  for (;;) {
-    const directive = findClosedDirectiveRangeStartingAt(source, offset)
-    if (directive === undefined) break
-    offset = directive[1]
-  }
-  if (source.text[offset] !== "\n") return false
-  let position = offset + 1
-  for (;;) {
-    const region = findCoveringRange(source.commentRegions, position)
-    if (region === undefined) return source.text[position] !== "\n"
-    position = region[1]
-  }
-}
-
-/**
  * The range of the directive that starts at `offset`, closed or not, if there
  * is one, also one that a comment of the diagram holds (see
  * `findClosedDirectiveRangeStartingAt`).

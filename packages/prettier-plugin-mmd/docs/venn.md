@@ -184,22 +184,30 @@ venn-beta
 ```
 
 A line of only directives stands at the first column instead where a line before
-it ends with the name `title`, in any letter case, with nothing but directives
-that touch it. mermaid.js removes the directives and the comment lines before it
-reads the text, and reads `title`, the line feed, and the indentation of the
-directive line as a title
-([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)), which it
-rejects there.
+it ends with `title`, in any letter case, as a name or at the end of a `style`
+value, with nothing after it but directives that touch it and then spaces and
+tabs. mermaid.js removes the directives and the comment lines before it reads
+the text, and reads `title`, the line feed, and the indentation of the directive
+line as a title
+([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)). It rejects
+that title after `set` or in a list of names; after a `style` value it accepts
+it, takes `title` off the value, and reads the indentation as the title of the
+diagram.
 
 [fixture: indentation/directive-after-set-named-title] [fixture:
 indentation/directive-after-union-ending-with-title] [fixture:
-indentation/comment-line-after-set-named-title]
+indentation/comment-line-after-set-named-title] [fixture:
+indentation/directive-after-set-named-title-with-trailing-space] [fixture:
+indentation/directive-after-set-named-uppercase-title] [fixture:
+indentation/directive-after-style-value-title]
 
 The line is indented as any other where a directive on the line of `title` has
-whitespace before it, or where the line that mermaid.js then reads is empty.
+whitespace before it, or where the line that mermaid.js then reads is empty,
+also after a comment at the end of the text.
 
 [fixture: indentation/directive-after-spaced-directive-after-title] [fixture:
-indentation/empty-line-after-set-named-title]
+indentation/empty-line-after-set-named-title] [fixture:
+indentation/directive-after-set-named-title-before-end-comment]
 
 A comment line or a directive line before the header stands at the first column,
 which reads better than the written indentation, for the reasons that
@@ -1284,9 +1292,9 @@ venn-beta
 
 ### Directives
 
-Standalone directives align with nearby statements, except after a name `title`
-(see [Indentation](#indentation)); inline directives retain their containing
-line, order and contents, and are placed in their gaps as under
+Standalone directives align with nearby statements, except after a `title` that
+ends a line (see [Indentation](#indentation)); inline directives retain their
+containing line, order and contents, and are placed in their gaps as under
 [Directives](./flowchart.md#directives), those of a color function included. In
 a function that stays as written, in capitals (`RGB(`) or over lines, a
 directive stays as written with the function (see [Colors](#colors)). A leading

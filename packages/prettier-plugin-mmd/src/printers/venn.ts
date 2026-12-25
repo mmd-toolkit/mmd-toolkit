@@ -3,7 +3,11 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader, toAsciiLowerCase } from "./layout.ts"
+import {
+  expectToken,
+  layoutKeywordHeader,
+  readsIndentationAfterTitle,
+} from "./layout.ts"
 import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
 import {
   indentationOf,
@@ -15,7 +19,6 @@ import {
   findTokenEndingBefore,
   findTokenStartingAt,
   findTriviaBetween,
-  readsIndentationAfterName,
 } from "./source.ts"
 import {
   findVennKeptLines,
@@ -151,8 +154,7 @@ function blockRules(
       const last = findTokenEndingBefore(source, unit.range[1])
       return (
         last?.type === "Identifier" &&
-        toAsciiLowerCase(last.value) === "title" &&
-        readsIndentationAfterName(source, last.range[1])
+        readsIndentationAfterTitle(source, last.value, last.range[1])
       )
     },
     keepsInlineDirectivesWithPrevious: true,

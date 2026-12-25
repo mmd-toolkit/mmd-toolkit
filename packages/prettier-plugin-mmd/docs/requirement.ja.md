@@ -53,7 +53,7 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 例外は 2 つあります。
 方向を含む `accTitle` と `accDescr` の文は、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
-名前 `title` の後のディレクティブの行も、
+名前か値の `title` の後のディレクティブの行も、
 1 桁目に置きます（[ディレクティブ](#ディレクティブ)を参照）。
 
 入力
@@ -2379,7 +2379,7 @@ requirementDiagram
 
 単独の行のディレクティブは、周りの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
-ただし、名前 `title` の後は除きます (下を参照)。
+ただし、名前か値の `title` の後は除きます (下を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2395,7 +2395,7 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
-それに接するディレクティブだけで終わる場合は、
+それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
 関係の後の名前、`:::` の後のクラス、`id`、`text`、`type`、
 `docRef` の値が当たります。
@@ -2407,18 +2407,29 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 [fixture: directives/after-relationship-to-title]
 [fixture: directives/after-class-shorthand-to-title]
 [fixture: directives/after-field-value-title]
+[fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title]
+[fixture: directives/after-docref-value-title]
 [fixture: directives/comment-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-at-end]
+[fixture: directives/after-title-with-trailing-space]
+[fixture: directives/after-title-directive-and-trailing-space]
 
 `title` の行のディレクティブの前に空白がある場合と、
-mermaid.js が次に読む行が空の場合は、字下げは `title` と一緒には読まれないので、
+mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
+字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
-`class`、`classDef`、`style` 文の名前の後も字下げします。
-mermaid.js がそれを別の読み方で読むためです。
+引用符で囲んだ `title` の後と、`class`、`classDef`、
+`style` のキーワードの行にある `title` の後も字下げします。
+どちらの場合も、mermaid.js は次の行を続けて読みません。
 
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
+[fixture: directives/after-class-definition-value-title]
+[fixture: directives/after-style-value-title]
 
 文の 2 つの単位の間のディレクティブは、その場に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。

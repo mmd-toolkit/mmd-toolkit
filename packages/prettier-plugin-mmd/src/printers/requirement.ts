@@ -10,7 +10,11 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader, toAsciiLowerCase } from "./layout.ts"
+import {
+  expectToken,
+  layoutKeywordHeader,
+  readsIndentationAfterTitle,
+} from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import { indentationOf } from "./lines.ts"
 import {
@@ -29,7 +33,7 @@ import {
   layoutRequirementStatement,
 } from "./requirement-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, readsIndentationAfterName } from "./source.ts"
+import { findTokenStartingAt } from "./source.ts"
 
 /** The level of the lines of the statements, one deeper than the header. */
 const statementDepth = 1
@@ -242,10 +246,7 @@ function readsWhitespaceAfterTitleName(
       : last.type === "RequirementLiteral"
         ? last.value
         : ""
-  return (
-    toAsciiLowerCase(text) === "title" &&
-    readsIndentationAfterName(source, last.range[1])
-  )
+  return readsIndentationAfterTitle(source, text, last.range[1])
 }
 
 /** The name or value that the statement context reads at the end of the statement or field. */
