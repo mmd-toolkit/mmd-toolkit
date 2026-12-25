@@ -2366,7 +2366,8 @@ ignores, mermaid.js reads a title if one whitespace character, including a line
 feed, is followed by a character other than `#`, `;` or a line feed (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context),
 rule 1). Quoted names and values and the names on the line of a `class`,
-`classDef` or `style` keyword are read in other contexts.
+`classDef` or `style` keyword are read in other contexts. A line feed inside a
+string or a directive does not end the line of `class`.
 
 [fixture: directives/title-space-before-ignored-semicolon] [fixture:
 directives/class-kept-on-lines-title-before-hash] [fixture:
@@ -2386,6 +2387,8 @@ directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/after-quoted-title] [fixture:
 directives/after-class-statement-with-title] [fixture:
+directives/title-after-multiline-class-name] [fixture:
+directives/title-in-class-after-multiline-directive] [fixture:
 directives/after-class-definition-value-title] [fixture:
 directives/after-style-value-title]
 

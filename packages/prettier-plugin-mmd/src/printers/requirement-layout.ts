@@ -1,5 +1,6 @@
 import type {
   Node,
+  Range,
   RequirementClassStatement,
   RequirementElementField,
   RequirementElementStatement,
@@ -46,6 +47,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isStructural,
+  textRead,
 } from "./source.ts"
 import {
   accessibilityRules,
@@ -369,7 +371,26 @@ export function layoutRequirementStatement(
 }
 
 /**
- * Whether a `class` statement is printed on one line. The lexer reads the
+ * Only a line feed between units leaves the style context. Read the gaps
+ * outside strings, without directives or comment regions
+ * (diagrams/requirement.md, The style context, rules 8 and 9).
+ */
+function findClassBreak(
+  source: Source,
+  statement: RequirementClassStatement,
+): Range | undefined {
+  let from = statement.range[0]
+  for (const token of findTokensBetween(source, ...statement.range)) {
+    if (!isStructural(source, token)) continue
+    const to = token.range[0]
+    if (textRead(source, from, to).includes("\n")) return [from, to]
+    from = token.range[1]
+  }
+  return undefined
+}
+
+/**
+ * Whether a `class` statement can be joined. The lexer reads the
  * names of the statement after its first line break in the statement
  * context, where an unquoted name may hold whitespace and other characters,
  * and the names before it in the style context, where it is a `style-word`,
@@ -382,15 +403,32 @@ export function layoutRequirementStatement(
 function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
+  gap = findClassBreak(source, statement),
 ): boolean {
-  const lineBreak = source.text.indexOf("\n", statement.range[0])
-  if (lineBreak === -1 || lineBreak >= statement.range[1]) return true
+  if (gap === undefined) return true
   return [...statement.names, ...statement.cssClasses]
-    .filter((name) => name.range[0] > lineBreak)
+    .filter((name) => name.range[0] >= gap[1])
     .every(
       (name) =>
         name.type !== "RequirementIdentifier" || isStyleWord(source, name),
     )
+}
+
+/** Whether the break that leaves the style context stays in the printed statement. */
+export function classContinuesOnNextLine(
+  source: Source,
+  statement: RequirementClassStatement,
+): boolean {
+  const gap = findClassBreak(source, statement)
+  return (
+    gap !== undefined &&
+    (!joinsClassStatement(source, statement, gap) ||
+      gapKeepsLineBreak(
+        source,
+        findKeptBreaks(source, ...statement.range),
+        ...gap,
+      ))
+  )
 }
 
 /**
