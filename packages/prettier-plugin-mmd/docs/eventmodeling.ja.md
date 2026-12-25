@@ -849,6 +849,15 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 ディレクティブの行は書かれたままだからです。
 図固有の隠れた形を含む見出しはその境界の列を保ち、本文は通常の 1 段にします。
 `useTabs` でも空白を使います。
+mermaid.js は本文を半角空白だけで区切る（後述）ので、
+余白のタブは mermaid.js が大きさを測る文字列に残り、対象にするどの版も、
+そのブロックを読むフレームの枠を別の幅で描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+note と、どのフレームも読まない `data` ブロックは何も描きません。
+これらにも空白を使い、
+フレームが読むかどうかで本文の印字が変わらないようにします。
 `tabWidth: 0` では本文を書かれたまま残します。
 余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
 詳しくは
@@ -872,6 +881,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/hidden-forms/hidden-data-tag-owners]
+
+[fixture: eventmodeling/data-blocks/body-use-tabs]
 
 [fixture: eventmodeling/data-blocks/body-common-margin]
 

@@ -2574,6 +2574,9 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 行の規則が無視する `;` もテキストではありません。
 書かれた `;` があるために縮められないときは、
 `;` を残して空のブロックの配置にします。
+同じ行の手前にある説明のブロックは、その行に残します。
+2 つのブロックを別の行にすると `;` が説明の文字になり、
+対象にするどの版でも図のアクセシビリティの説明が変わります。
 
 [fixture: description-blocks/block-empty]
 [fixture: description-blocks/block-ignored-semicolon-interior]

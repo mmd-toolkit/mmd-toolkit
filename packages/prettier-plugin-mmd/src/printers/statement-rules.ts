@@ -625,6 +625,8 @@ function keepsLabelStyleGap(
  * statement with a style that is all whitespace, with a line break, a comment
  * or a directive, or on a line with a kept `;` stays as written, as in ER (see
  * `styleUnitsCanCompact`).
+ *
+ * Returns the edits that are made in `atoms`.
  */
 export function normalizeStyleList(
   source: Source,
@@ -654,7 +656,7 @@ export function normalizeStyleList(
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
   }: StyleListUse = {},
-): void {
+): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
@@ -671,7 +673,7 @@ export function normalizeStyleList(
       readsSeparators,
     )
   ) {
-    return
+    return []
   }
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
@@ -688,7 +690,7 @@ export function normalizeStyleList(
     let core: Range = keepsValue
       ? [skipBlanks(source, start, comma), comma]
       : trimStyle(source, [start, comma], { keepsEscapedSpace: escapesComma })
-    if (core[0] === core[1]) return
+    if (core[0] === core[1]) return []
     if (
       joinsStyles &&
       !keepsValue &&
@@ -779,17 +781,15 @@ export function normalizeStyleList(
     start = comma + 1
   }
   // An insertion at the edge of an atom is the business of the gap rules.
-  replaceInAtoms(
-    source,
-    atoms,
-    edits.filter((edit) =>
-      atoms.some((atom) =>
-        edit.range[0] === edit.range[1]
-          ? atom.start < edit.range[0] && edit.range[0] < atom.end
-          : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-      ),
+  const applied = edits.filter((edit) =>
+    atoms.some((atom) =>
+      edit.range[0] === edit.range[1]
+        ? atom.start < edit.range[0] && edit.range[0] < atom.end
+        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
     ),
   )
+  replaceInAtoms(source, atoms, applied)
+  return applied
 }
 
 /**

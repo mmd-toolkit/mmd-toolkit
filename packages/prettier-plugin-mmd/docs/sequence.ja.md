@@ -1699,19 +1699,22 @@ sequenceDiagram
 [fixture: comments/semicolon-inside-comment-kept]
 
 片方で落とし、片方で残すと、2 回目の整形が 1 回目と違う結果になります。
-`;` の後に、行の終わりまで空白だけがあるときは、その空白は印字せず、
-行は空白がないときと同じに決めます。
+`;` の後に、行の終わりまでスペースとタブだけがあるときは、それを印字せず、
+行はそれがないときと同じに決めます。
 `;` はその行の最後の `;` になり、行の文を一緒に残さないので、`accDescr {}` と、
 `A->>B: x #style:#x;` に空白が続くメッセージは、
 空白がないときと同じく 2 行に印字します。
 1 回目に 1 行、2 回目に 2 行にはしません。
-コメントだけの行は、`;` の後の空白も、コメントのほかのテキストと一緒に残します。
+コメントだけの行は、`;` とその後のテキストの間の空白を、
+コメントのほかのテキストと一緒に残します。
+行末のスペースとタブは印字しません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a directive]
+[fixture: statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 行の規則が無視しない `;` は、コメントの中に残り、行も一緒に残ります。
 
@@ -1722,6 +1725,14 @@ sequenceDiagram
 コメントが文字参照で終わるときは、`;` の後に空白があってもなくても、
 行は `;` ごと 1 行に残します。
 `loop` の見出しも同じです。
+`accDescr {…}` ブロックの後ろを別の行にすると、その行には `style:#` がないので、
+mermaid.js は `#a;` をコメントの終わりではなく文字参照として読みます。
+すると `end` は拒否されます。
+メッセージ、`loop` の見出し、区切り、`links` の行、
+データブロックと `as` のある `participant` は描画が変わります。
+`details` の行は読む要素がページにあるとき、
+`properties` の行は `class` か `icon` を持つときに、描画が変わります。
+`details` と `properties` の行はどれも、ほかと同じく別の行に分けません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1940,6 +1951,10 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 入力
@@ -2136,6 +2151,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
 - `title` の後の 1 つの空白文字としての U+2028 か U+2029。
   `title`、U+2028、` ;` は、`;` ごと書かれたまま残します。
+  `title ;`、`title`、U+2028、`;` の形、U+2028 で終わって `;` のない形は、
+  対象の全版が拒否します。
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]

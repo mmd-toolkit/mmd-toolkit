@@ -1428,9 +1428,11 @@ cynefin-beta
 2 つの文の間で行の規則が無視する `;` は、書かれた空白によらず、
 直前のトークンに付け、後ろに空白 1 つを置きます。
 文の間の隙間には空白 1 つを置くからです。
-キーワードの直後の隙間は、書かれたままの空白を保ちます。
+キーワードの直後に書かれた空白は、空白 1 つにして残します。
 `%%{%%{wrap}%%init: {"label":"style:#x"}}%%` の後では、
 `cynefin-beta ;complex "A"` の空白を保ちます。
+`;` がキーワードに接する `cynefin-beta; complex "A"` は、
+対象にするどの版も拒否します。
 
 [fixture: semicolons/ignored-semicolon-space-before-attached]
 [fixture: semicolons/ignored-semicolon-space-both-attached]

@@ -179,7 +179,11 @@ export function spansLinesThatCannotJoin(
   source: Source,
   start: number,
   end: number,
-  options: { readonly ignoresTrivia?: boolean } = {},
+  options: {
+    readonly ignoresTrivia?: boolean
+    // The offsets before which the printer prints a space that it adds.
+    readonly spaced?: ReadonlySet<number>
+  } = {},
 ): boolean {
   if (!spansLines(source, start, end)) return false
   if (
@@ -190,7 +194,7 @@ export function spansLinesThatCannotJoin(
   }
   return (
     findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    joiningChangesIgnoredSemicolon(source, start, end)
+    joiningChangesIgnoredSemicolon(source, start, end, options.spaced)
   )
 }
 

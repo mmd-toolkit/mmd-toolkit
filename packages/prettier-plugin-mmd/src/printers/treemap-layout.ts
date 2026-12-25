@@ -20,6 +20,7 @@ import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import { findLeadingDirectives } from "./indentation-lines.ts"
 import {
+  type TextEdit,
   collectAtoms,
   collectValueNodes,
   findLayoutEnd,
@@ -456,16 +457,6 @@ export function layoutTreemapStatement(
     case "TreemapSection":
     case "TreemapLeaf":
     case "TreemapClassDefStatement": {
-      // A `classDef` that cannot be joined into one line without making
-      // mermaid.js ignore a `;` that the printer keeps stays as written: a
-      // space after a `:` or none before the `;` would change which `;` the
-      // line rule reads (docs/treemap.md, Style gaps).
-      if (
-        statement.type === "TreemapClassDefStatement" &&
-        holdsKeptSemicolon(source, start, end) &&
-        spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
-      )
-        return keptAsWritten(start, end)
       const dropped = findTrimmedStyleStretches(source, statement)
       const atoms = collectAtoms(
         source,
@@ -570,8 +561,25 @@ export function layoutTreemapStatement(
   // `StyleListUse.keepsStringGaps`), so the styles are printed as in the other
   // diagram types (docs/treemap.md, Styles; docs/compatibility.md, Styles that
   // are drawn the same).
-  if (statement.type === "TreemapClassDefStatement")
-    normalizeTreemapStyle(source, atoms, statement)
+  if (statement.type === "TreemapClassDefStatement") {
+    const edits = normalizeTreemapStyle(source, atoms, statement)
+    // A `classDef` stays as written where the line that would be printed, with
+    // the spaces that are added, makes mermaid.js ignore a `;` that the printer
+    // keeps otherwise than its lines do (docs/treemap.md, Style gaps).
+    const spaced = new Set(
+      edits
+        .filter((edit) => edit.replacement.endsWith(" "))
+        .map((edit) => edit.range[1]),
+    )
+    if (
+      holdsKeptSemicolon(source, start, end) &&
+      spansLinesThatCannotJoin(source, start, end, {
+        ignoresTrivia: true,
+        spaced,
+      })
+    )
+      return keptAsWritten(start, end)
+  }
   return { ...layout, atoms }
 }
 
@@ -630,9 +638,9 @@ function normalizeTreemapStyle(
   atoms: Atom[],
   statement: TreemapClassDefStatement,
   styleEnd = statement.style?.range[1],
-): void {
+): readonly TextEdit[] {
   const { style } = statement
-  if (style === null || styleEnd === undefined) return
+  if (style === null || styleEnd === undefined) return []
   // A directive at the end of the style is no part of the styles. The tree
   // holds one in the style where something follows it, as a `;` does.
   const stylesEnd = findStylesEnd(source, style.range)
@@ -641,8 +649,8 @@ function normalizeTreemapStyle(
     source.text.slice(...range).includes(";") ||
     findTriviaBetween(source, ...range).length > 0
   )
-    return
-  normalizeStyleList(
+    return []
+  return normalizeStyleList(
     source,
     atoms,
     { range: [statement.range[0], styleEnd], styles: [{ ...style, range }] },
