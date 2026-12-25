@@ -324,7 +324,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: info no-break-space-at-line-ends] [test: accessibility blocks: info
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: info
+whitespace-at-the-end-of-the-text]
 
 [test: info/description-blocks/block-opener-multiline]
 
@@ -341,8 +342,7 @@ info/description-blocks/block-trailing-whitespace]
 
 [fixture: info/description-blocks/block-first-close]
 
-[corpus fixture: info/lex-block-directive-only] [test: accessibility blocks:
-info whitespace-at-the-end-of-the-text]
+[corpus fixture: info/lex-block-directive-only]
 
 Input (escaped):
 `"info\naccDescr{D}\naccDescr   {  D  }\naccDescr {D }\naccDescr{ D}\n"`.

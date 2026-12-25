@@ -3593,7 +3593,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: radar no-break-space-at-line-ends] [test: accessibility blocks: radar
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: radar
+whitespace-at-the-end-of-the-text]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 
@@ -3612,8 +3613,7 @@ radar/comments/value-percent-owned]
 
 [fixture: radar/description-blocks/block-multiline-global]
 
-[test: radar/description-blocks/unicode-empty] [test: accessibility blocks:
-radar whitespace-at-the-end-of-the-text]
+[test: radar/description-blocks/unicode-empty]
 
 Input (escaped):
 `"radar-beta\naccDescr{Word}\naccDescr { Word }\naccDescr{Left }\naccDescr { Right}\n"`.

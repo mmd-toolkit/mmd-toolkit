@@ -354,6 +354,7 @@ Prettier が関数本体の文を印字する形です。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: info no-break-space-at-line-ends]
 [test: accessibility blocks: info whitespace-before-line-separators-kept]
+[test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 
 [test: info/description-blocks/block-opener-multiline]
 
@@ -371,7 +372,6 @@ Prettier が関数本体の文を印字する形です。
 [fixture: info/description-blocks/block-first-close]
 
 [corpus fixture: info/lex-block-directive-only]
-[test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"info\naccDescr{D}\naccDescr   {  D  }\naccDescr {D }\naccDescr{ D}\n"`

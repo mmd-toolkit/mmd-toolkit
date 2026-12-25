@@ -2844,6 +2844,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: radar no-break-space-at-line-ends]
 [test: accessibility blocks: radar whitespace-before-line-separators-kept]
+[test: accessibility blocks: radar whitespace-at-the-end-of-the-text]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 
@@ -2863,7 +2864,6 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: radar/description-blocks/block-multiline-global]
 
 [test: radar/description-blocks/unicode-empty]
-[test: accessibility blocks: radar whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"radar-beta\naccDescr{Word}\naccDescr { Word }\naccDescr{Left }\naccDescr { Right}\n"`

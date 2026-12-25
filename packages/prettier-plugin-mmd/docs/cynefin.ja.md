@@ -793,6 +793,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: cynefin no-break-space-at-line-ends]
 [test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
+[test: accessibility blocks: cynefin whitespace-at-the-end-of-the-text]
 
 [fixture: cynefin/description-blocks/description-touching]
 
@@ -814,7 +815,6 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: cynefin/description-blocks/description-native-looking-text]
 
 [fixture: cynefin/description-blocks/opener-directive]
-[test: accessibility blocks: cynefin whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"cynefin-beta\naccDescr { \t\n \n}\nclear \"AfterEmpty\""`

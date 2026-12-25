@@ -5668,14 +5668,16 @@ description block (`accDescr { … }`), as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: Prettier
 prints no spaces or tabs at the end of a line. This holds in every diagram type
 of the table below, a timeline among them, where the figure shows no
-description. A text of each diagram type below, `accDescr {`, a line break, `x`
-and two spaces, a line break, a line of two spaces, a line break, `y` and two
-spaces, a line break, and `}`, was drawn in Chromium by each version that counts
-for the diagram type, with that whitespace and without it. In each recorded
-pair, with the two spaces after `x` removed, the accessible name and description
-that Chromium computes for the figure were the same as with them, wherever a
-version that counts draws the texts, and so they were in the two recorded pie
-pairs with the tab or the form feed after `x` removed (see
+description. A C4 block over several lines that holds a `;` stays as written,
+though (see [Description blocks](./c4.md#description-blocks)). A text of each
+diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
+break, a line of two spaces, a line break, `y` and two spaces, a line break, and
+`}`, was drawn in Chromium by each version that counts for the diagram type,
+with that whitespace and without it. In each recorded pair, with the two spaces
+after `x` removed, the accessible name and description that Chromium computes
+for the figure were the same as with them, wherever a version that counts draws
+the texts, and so they were in the two recorded pie pairs with the tab or the
+form feed after `x` removed (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 Where the Db of the pinned version holds the whitespace (the second column of
@@ -19200,7 +19202,9 @@ the text, and no line break is added after it. See
 
 Separate an ordinary `accDescr` keyword and its opening `{` with one space,
 including in empty blocks. This is how Prettier prints the space before a `{`,
-without changing its text. Interior contacts and trivia keep their own rules.
+without changing its text. Interior contacts and trivia keep their own rules. A
+C4 block over several lines that holds a `;` stays as written instead (see
+[Description blocks](./c4.md#description-blocks)).
 
 [fixture: info/description-blocks/block-gap-presence] [fixture:
 flowchart/accessibility-lines/empty-block-touching-keyword]

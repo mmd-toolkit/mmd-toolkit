@@ -3064,6 +3064,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: architecture no-break-space-at-line-ends]
 [test: accessibility blocks: architecture whitespace-before-line-separators-kept]
+[test: accessibility blocks: architecture whitespace-at-the-end-of-the-text]
 
 [fixture: architecture/description-blocks/block-empty-fixed]
 
@@ -3092,7 +3093,6 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: architecture/description-blocks/unicode-empty]
 
 [test: architecture/description-blocks/unicode-opener]
-[test: accessibility blocks: architecture whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"architecture-beta\naccDescr{A }\naccDescr{ B}\naccDescr {C}\naccDescr\n\n{ D }\n"`

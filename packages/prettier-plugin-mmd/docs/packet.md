@@ -586,7 +586,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: packet no-break-space-at-line-ends] [test: accessibility blocks: packet
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: packet
+whitespace-at-the-end-of-the-text]
 
 [fixture: packet/description-blocks/description-columns]
 
@@ -614,8 +615,7 @@ packet/lex-description-close-on-comment-line-later-close]
 
 [corpus fixture: packet/lex-description-quoted-close]
 
-[corpus fixture: packet/accdescr-block-escaped-close] [test: accessibility
-blocks: packet whitespace-at-the-end-of-the-text]
+[corpus fixture: packet/accdescr-block-escaped-close]
 
 Input (escaped):
 `"packet\naccDescr{A}\naccDescr   {  B  }\naccDescr {C }\naccDescr{ D}\n"`.
