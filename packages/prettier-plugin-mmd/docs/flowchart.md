@@ -2071,6 +2071,36 @@ spaces and tabs on each side of each part, including beside the text.
 [fixture: arrow-spacing/text-between-other-link-kinds] [fixture:
 arrow-spacing/directive-in-text-between-arrows]
 
+A `"` written against the `=` that ends a thick arrow, the one before a link
+text or before the node after the link, stays against it where mermaid.js reads
+the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes). Inside
+a tag, mermaid.js reads `="…"` as `='…'`. After `A["<a"]`, in a tag that a later
+`>` closes, the text of `B =="y"==> C` is `'y'`, with both single quotes, and
+the node after the link of `B ==="C"` is `'C'`. With a space, the `"` would
+start a string. The link text would be `y`, which every version that counts
+draws differently, and every version that counts rejects `B === "C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Outside a tag, and where a space, a directive, or a comment line keeps the `"`
+apart from `==` in the written text, mermaid.js reads no `'` there: it rewrites
+only a `="` inside a tag, and does so before it removes directives and comment
+lines. The link text is then printed as elsewhere (`B == y ==> C`, see
+[Quotes](#quotes)).
+
+[fixture: arrow-spacing/thick-link-tag] [fixture:
+arrow-spacing/thick-link-tag-arrow] [fixture:
+arrow-spacing/thick-link-tag-circle] [fixture:
+arrow-spacing/thick-link-tag-cross] [fixture:
+arrow-spacing/thick-link-tag-space] [fixture: arrow-spacing/thick-link-no-tag]
+[fixture: arrow-spacing/thick-link-tag-id] [fixture:
+arrow-spacing/thick-link-tag-directive] [fixture:
+arrow-spacing/thick-link-tag-comment] [fixture:
+arrow-spacing/thick-link-tag-long] [fixture: arrow-spacing/thick-link-tag-both]
+[fixture: arrow-spacing/thick-link-tag-markdown] [fixture:
+arrow-spacing/thick-link-tag-edge-id] [fixture:
+arrow-spacing/thick-link-tag-swimlane] [fixture:
+arrow-spacing/thick-link-tag-swimlane-id]
+
 A label between `|` touches the arrow and its `|`, and an edge id touches its
 `@` and the arrow. Apart from the arrow, such a label or id would read as a
 thing of its own, while mermaid.js reads each as a part of that arrow, so
@@ -2186,6 +2216,26 @@ Output
 flowchart LR
   A -- text --> B
   C == thick ==> D
+```
+
+Input
+([arrow-spacing/thick-link-tag-input.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-input.mmd)):
+
+```mmd
+flowchart LR
+A["<a"]
+B =="y"==> C
+D["c>"]
+```
+
+Output
+([arrow-spacing/thick-link-tag-output.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-output.mmd)):
+
+```mmd
+flowchart LR
+  A["<a"]
+  B =="y" ==> C
+  D["c>"]
 ```
 
 Input

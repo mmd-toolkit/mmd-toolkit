@@ -736,8 +736,9 @@ block-beta
 
 The arrow of an edge has one space before it and one after it, and so has the
 label of a link with one (`A --> B`, `A -- "x" --> B`), also where it was
-written touching (`A-->B`, `I--xJ`) or with more whitespace. mermaid.js reads
-the same edge with or without the whitespace around an arrow, so the form is a
+written touching (`A-->B`, `I--xJ`) or with more whitespace. Except where a `"`
+right after a thick line starts an HTML attribute value, mermaid.js reads the
+same edge with or without the whitespace around an arrow, so the form is a
 choice: it is how its documentation writes edges, and a space between an arrow
 and the id after it shows where a marker ends and the id starts (`I --x J`,
 where `I--xJ` hides it); an id that ends in `x` or `o` stays apart from the
@@ -777,6 +778,16 @@ edges/arrow-length-kept-where-drawn-differently] [fixture: edges/line-kinds]
 [fixture: edges/label-with-other-opening-arrow] [fixture:
 edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
+
+A `"` written against the last `=` of a thick line stays against it where
+mermaid.js reads the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes): after
+`A["<a"]`, in a tag that a later `>` closes, the block after the arrow of
+`B ==="C"` is `'C'`, and with a space the `"` would start a string, which every
+version of mermaid.js that counts rejects there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/thick-line-tag-id] [fixture: edges/thick-line-tag-shortened]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
 splitting it into `A --> B` and `B --> C` changes the drawing. The printer does

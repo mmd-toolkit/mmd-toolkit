@@ -793,8 +793,9 @@ block-beta
 辺の矢印は、前に空白 1 つ、後ろに空白 1 つを置きます。
 ラベルつきの辺のラベルも同じです（`A --> B`、`A -- "x" --> B`）。
 接して書かれていても（`A-->B`、`I--xJ`）、空白がもっと多くても同じです。
-mermaid.js は、矢印の周りの空白があってもなくても同じ辺として読むので、
-この形は選択です。
+ただし、太線の直後の `"` が HTML 属性値の始まりになる場合は除きます。
+それ以外では、矢印の周りに空白があってもなくても、
+mermaid.js は同じ辺として読むので、この形は選択です。
 mermaid.js の文書の辺の書き方で、矢印と後ろの id の間の空白は、
 印がどこで終わり id がどこで始まるかを示します（`I --x J`。
 `I--xJ` では見えません）。
@@ -843,6 +844,22 @@ Db が保つその id のテキストだからです。
 [fixture: edges/line-kinds] [fixture: edges/label-with-other-opening-arrow]
 [fixture: edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow]
 [fixture: edges/edge-with-shapes]
+
+太線の最後の `=` に接して書かれた `"` は、
+mermaid.js がこの 2 文字を引用符で囲んだ属性値の始まりと読むところでは、
+接したままにします。
+読み方については、
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+`A["<a"]` の後ろで、後の `>` がタグを閉じるとき、
+`B ==="C"` の矢印の後ろのブロックは `'C'` です。
+空白を置くと `"` は文字列の始まりになります。
+この位置の文字列は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: edges/thick-line-tag-id] [fixture: edges/thick-line-tag-shortened]
 
 辺の連鎖 `A --> B --> C` は 1 つの文で、1 行に印字します。
 `A --> B` と `B --> C` に分けると、図が変わるためです。

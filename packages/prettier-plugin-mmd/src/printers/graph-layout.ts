@@ -42,6 +42,7 @@ import {
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { gapAfterMark } from "./tag-attributes.ts"
 import {
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -112,7 +113,9 @@ export function addLinkRules(
   rules.set(link.range[0], "space")
   rules.set(
     link.target.range[0],
-    keepsLabelBetweenBars(source, link) ? "single" : "space",
+    keepsLabelBetweenBars(source, link)
+      ? "single"
+      : gapAfterMark(source, link.arrow),
   )
   if (link.id !== null) {
     const at = expectToken(
@@ -127,7 +130,7 @@ export function addLinkRules(
   }
   if (link.opening !== null) {
     const label = link.label as NonNullable<GraphLink["label"]>
-    rules.set(label.range[0], "space")
+    rules.set(label.range[0], gapAfterMark(source, link.opening))
     rules.set(link.arrow.range[0], "space")
     return
   }

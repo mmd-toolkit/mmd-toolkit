@@ -4,6 +4,7 @@
  * `="…"` of a tag becomes `='…'`, also where the tag reaches over several
  * statements.
  */
+import type { Token } from "@mmd-toolkit/ast"
 import { isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
@@ -63,6 +64,39 @@ export function readAttributeQuotes(
   }
 }
 
+/** The opening quotes of the attribute values in each source, found once. */
+const openingsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The gap that the printer writes between a mark that ends with `=` and what
+ * follows it. A `"` written against the `=` that ends a thick arrow stays
+ * against it where mermaid.js reads the two as the start of an attribute value.
+ * It reads a `'` there, a part of the link text or of the target id, and after
+ * a space the `"` would start a string (common.md, HTML attribute quotes;
+ * docs/flowchart.md, Arrow spacing; docs/block.md, Edges). The other marks keep
+ * their space because a string of railroad EBNF that either pair of quotes
+ * holds is the same between them, and the other inputs that put a `'` there
+ * are rejected.
+ */
+export function gapAfterMark(
+  source: Source,
+  mark: Pick<Token, "value" | "range">,
+): "space" | "none" {
+  const end = mark.range[1]
+  if (!mark.value.endsWith("==") || source.text[end] !== '"') return "space"
+  let openings = openingsBySource.get(source)
+  if (openings === undefined) {
+    const found = new Set<number>()
+    const body = source.root.frontmatter?.range[1] ?? 0
+    for (const tag of findTags(source.text, body)) {
+      readAttributeQuotes(source.text, tag, (opening) => found.add(opening))
+    }
+    openingsBySource.set(source, found)
+    openings = found
+  }
+  return openings.has(end) ? "none" : "space"
+}
+
 /** A change of the text, as the printer writes it. */
 interface Edit {
   readonly start: number
@@ -77,8 +111,8 @@ interface Edit {
  * (docs/compatibility.md, Strings between `"`): of each pair that holds an
  * added `"`, the respelling of its `="`, or, where that `"` is written, of the
  * other `"`. The text read is the one that the printer writes, as far as quotes
- * go: the respellings, and the space that the printer writes after each mark of
- * the grammar that ends with `=`, so that the printed text gets the same answer.
+ * go: the respellings and the gaps after marks that end with `=`, as given by
+ * `gapAfterMark`.
  */
 export function keepQuotesOfTags(
   source: Source,
@@ -108,9 +142,9 @@ export function keepQuotesOfTags(
 }
 
 /**
- * The text with the respellings, and with a space after each mark from `body`
- * that ends with `=` (`=`, `::=`, the `==` of a thick link), and, for each `"`
- * that a respelling adds, the start of that respelling in the source.
+ * The text with the respellings and the spaces after marks that end with `=`
+ * (`=`, `::=`, a thick arrow), and, for each `"` that a respelling adds, the
+ * start of that respelling in the source.
  */
 function printRespellings(
   source: Source,
@@ -126,7 +160,8 @@ function printRespellings(
   for (const token of source.root.tokens) {
     if (token.type !== "Punctuator" || !token.value.endsWith("=")) continue
     const [, end] = token.range
-    if (end > body) edits.push({ start: end, end, text: " ", addsQuote: false })
+    if (end > body && gapAfterMark(source, token) === "space")
+      edits.push({ start: end, end, text: " ", addsQuote: false })
   }
   // A space stands before a respelling at the same offset.
   edits.sort((a, b) => a.start - b.start || a.end - b.end)
