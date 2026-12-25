@@ -34,6 +34,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { printAsWritten } from "./lines.ts"
+import { gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findStructuralToken,
@@ -99,28 +100,7 @@ export function layoutRailroadStatement(
         value.type === "RailroadIgnoredText",
     )
     .sort((a, b) => a.range[0] - b.range[0])
-  const grammaticalSemicolons = grammaticalSemicolonsOf(source)
-  // Ordinary IR values can contain semicolons without freezing their calls.
-  // The line rule reads whole lines, with what is printed on the same line.
-  const printedRange = printedLineRange(source, start, end)
-  const separatedComments = findTriviaBetween(source, ...printedRange)
-    .map((item) => item.range[0])
-    .filter((offset) => isSeparatedComment(source, offset))
-  const joiningChanges = joiningChangesIgnoredSemicolon(
-    source,
-    ...printedRange,
-    new Set(separatedComments),
-  )
-  // The calls on arguments lines take no account of the gaps and the line
-  // breaks that decide which `;` the line rule ignores.
-  const wrapsCalls =
-    !joiningChanges &&
-    !touchesStyleRuleStretch(source, start, end) &&
-    statement.type === "RailroadRule" &&
-    source.root.diagramType === "railroad" &&
-    !findTokensBetween(source, start, end).some((token) =>
-      source.ignoredSemicolons.has(token.range[0]),
-    )
+  let wrapsCalls = false
   let layout: AtomLayout
   switch (statement.type) {
     case "RailroadIgnoredText":
@@ -147,17 +127,12 @@ export function layoutRailroadStatement(
         railroadValueNodeTypes,
       )
       break
-    case "RailroadRule":
-      layout = layoutRule(
-        source,
-        statement,
-        values,
-        hidden,
-        grammaticalSemicolons,
-        wrapsCalls,
-        joiningChanges,
-      )
+    case "RailroadRule": {
+      const lines = railroadRuleLines(source, statement)
+      wrapsCalls = lines.wrapsCalls
+      layout = layoutRule(source, statement, values, hidden, lines)
       break
+    }
     default:
       throw new Error(
         `prettier-plugin-mmd: unknown railroad item ${JSON.stringify(statement satisfies never)}`,
@@ -174,7 +149,7 @@ export function layoutRailroadStatement(
             start,
             end,
             layout.atoms,
-            grammaticalSemicolons,
+            grammaticalSemicolonsOf(source),
           ),
     },
     statement.type === "RailroadRule" && wrapsCalls
@@ -185,6 +160,58 @@ export function layoutRailroadStatement(
         )
       : hidden,
   )
+}
+
+interface RuleLines {
+  readonly wrapsCalls: boolean
+  readonly joiningChanges: boolean
+  readonly keptAsWritten: boolean
+}
+
+/**
+ * How the lines of a rule are laid out (docs/railroad.md, Semicolons and Long
+ * lines). A rule kept as written also keeps the gap after its assignment when
+ * counting the quotes of HTML attributes (common.md, HTML attribute quotes).
+ */
+export function railroadRuleLines(
+  source: Source,
+  statement: RailroadRule,
+): RuleLines {
+  const [start, end] = statement.range
+  // Ordinary IR values can contain semicolons without freezing their calls.
+  // The line rule reads whole lines, with what is printed on the same line.
+  const printedRange = printedLineRange(source, start, end)
+  const separatedComments = findTriviaBetween(source, ...printedRange)
+    .map((item) => item.range[0])
+    .filter((offset) => isSeparatedComment(source, offset))
+  const joiningChanges = joiningChangesIgnoredSemicolon(
+    source,
+    ...printedRange,
+    new Set(separatedComments),
+  )
+  // The calls on arguments lines take no account of the gaps and the line
+  // breaks that decide which `;` the line rule ignores.
+  const wrapsCalls =
+    !joiningChanges &&
+    !touchesStyleRuleStretch(source, start, end) &&
+    source.root.diagramType === "railroad" &&
+    !findTokensBetween(source, start, end).some((token) =>
+      source.ignoredSemicolons.has(token.range[0]),
+    )
+  const text = source.text.slice(start, end)
+  const grammatical = grammaticalSemicolonsOf(source)
+  // A required terminator alone does not prevent joining.
+  const keepAsWritten =
+    !wrapsCalls &&
+    text.includes("\n") &&
+    (text
+      .split("")
+      .some(
+        (character, index) =>
+          character === ";" && !grammatical.has(start + index),
+      ) ||
+      findSemicolonLines(source).has(lineStartOf(source, end - 1)))
+  return { wrapsCalls, joiningChanges, keptAsWritten: keepAsWritten }
 }
 
 /**
@@ -226,27 +253,11 @@ function layoutRule(
   statement: RailroadRule,
   values: readonly Node[],
   hidden: readonly RailroadIgnoredText[],
-  grammaticalSemicolons: ReadonlySet<number>,
-  wrapsCalls: boolean,
-  joiningChanges: boolean,
+  lines: RuleLines,
 ): AtomLayout {
   const [start, end] = statement.range
-  const hasTextualSemicolon = source.text
-    .slice(start, end)
-    .split("")
-    .some(
-      (character, index) =>
-        character === ";" && !grammaticalSemicolons.has(start + index),
-    )
-  // Textual semicolons retain their source segments; ordinary required
-  // terminators alone do not prevent structural padding from joining.
-  if (
-    !wrapsCalls &&
-    source.text.slice(start, end).includes("\n") &&
-    (hasTextualSemicolon ||
-      findSemicolonLines(source).has(lineStartOf(source, end - 1)))
-  )
-    return keptAsWritten(start, end)
+  if (lines.keptAsWritten) return keptAsWritten(start, end)
+  const { wrapsCalls, joiningChanges } = lines
   // Native IR padding is independent of columns. Structural calls retain
   // opaque hidden forms while laying out the grammar around them; protected
   // segments keep their existing atom path (diagrams/railroad.md, IR grammar;
@@ -293,14 +304,21 @@ function layoutRule(
     if (previous === undefined) continue
     const token = findTokenStartingAt(source, atom.start)
     const before = findTokenStartingAt(source, previous.start)
-    rules.set(
-      atom.start,
-      (token?.type === "Punctuator" && binary.has(token.value)) ||
-        (before?.type === "Punctuator" &&
-          (binary.has(before.value) || before.value === ","))
-        ? "space"
-        : "none",
-    )
+    if (
+      before?.type === "Punctuator" &&
+      (before.value === "=" || before.value === "::=")
+    ) {
+      rules.set(atom.start, gapAfterMark(source, before))
+    } else {
+      rules.set(
+        atom.start,
+        (token?.type === "Punctuator" && binary.has(token.value)) ||
+          (before?.type === "Punctuator" &&
+            (binary.has(before.value) || before.value === ","))
+          ? "space"
+          : "none",
+      )
+    }
     if (
       token?.type === "Punctuator" &&
       (token.value === ")" || token.value === "]" || token.value === "}")

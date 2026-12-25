@@ -2081,11 +2081,11 @@ the node after the link of `B ==="C"` is `'C'`. With a space, the `"` would
 start a string. The link text would be `y`, which every version that counts
 draws differently, and every version that counts rejects `B === "C"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Outside a tag, and where a space, a directive, or a comment line keeps the `"`
-apart from `==` in the written text, mermaid.js reads no `'` there: it rewrites
-only a `="` inside a tag, and does so before it removes directives and comment
-lines. The link text is then printed as elsewhere (`B == y ==> C`, see
-[Quotes](#quotes)).
+Outside a tag, or where a space, a directive, or a comment line separates `==`
+from `"` in the written text, no quoted HTML attribute value starts at the last
+`=` of `==`: mermaid.js looks for `="` inside tags before it removes directives
+and comment lines. A link text that is a string is then printed as elsewhere
+(`B == y ==> C`, see [Quotes](#quotes)).
 
 [fixture: arrow-spacing/thick-link-tag] [fixture:
 arrow-spacing/thick-link-tag-arrow] [fixture:
@@ -2099,7 +2099,9 @@ arrow-spacing/thick-link-tag-long] [fixture: arrow-spacing/thick-link-tag-both]
 [fixture: arrow-spacing/thick-link-tag-markdown] [fixture:
 arrow-spacing/thick-link-tag-edge-id] [fixture:
 arrow-spacing/thick-link-tag-swimlane] [fixture:
-arrow-spacing/thick-link-tag-swimlane-id]
+arrow-spacing/thick-link-tag-swimlane-id] [fixture:
+arrow-spacing/thick-link-tag-comment-opens] [fixture:
+arrow-spacing/thick-link-tag-closing-quote]
 
 A label between `|` touches the arrow and its `|`, and an edge id touches its
 `@` and the arrow. Apart from the arrow, such a label or id would read as a
@@ -2592,6 +2594,17 @@ rejects `I -->|left|right| J` (see
 [fixture: link-label-form/swimlane-arrows-to-pipes] [fixture:
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
 link-label-form/swimlane-percent-labels-to-pipes]
+
+In a swimlane diagram, the label stays between the arrows where the last `=` of
+the closing arrow and the `"` immediately after it start a quoted HTML attribute
+value. Moving `wide` in `B == wide ==="C"` would separate the `=` and the `"`,
+so mermaid.js would read `"C"` as a string where it expects a node id. Every
+version that counts rejects `B ===|wide|"C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:
+link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
+link-label-form/swimlane-thick-link-tag-id-markdown]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):

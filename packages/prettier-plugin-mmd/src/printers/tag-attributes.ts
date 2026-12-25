@@ -5,7 +5,12 @@
  * statements.
  */
 import type { Token } from "@mmd-toolkit/ast"
-import { isWordCharacter } from "./source.ts"
+import { railroadRuleLines } from "./railroad-layout.ts"
+import {
+  findFirstIndex,
+  findTokenStartingAt,
+  isWordCharacter,
+} from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
@@ -37,11 +42,15 @@ export function findTags(text: string, from: number): readonly Tag[] {
   return tags
 }
 
+/** A `"` right after `=` can open a value unless it closes an earlier one. */
+function canOpenAttribute(text: string, quote: number): boolean {
+  return text[quote - 1] === "="
+}
+
 /**
  * Calls `read` with the offsets of each pair of `"` that mermaid.js reads as
  * `'` in the tag: a `="` and the next `"`. `stands` tells whether a `"` is in
- * the text. `read` may take the `"` of a pair out of it: a `="` that stays then
- * waits for another `"`, and a `"` that stays without its `="` is read anew.
+ * the text. When `read` removes the closing `"`, the `="` waits for another.
  */
 export function readAttributeQuotes(
   text: string,
@@ -55,46 +64,63 @@ export function readAttributeQuotes(
     if (text[offset] !== '"' || !stands(offset)) continue
     if (opening !== undefined) {
       read(opening, offset)
-      if (stands(opening) && !stands(offset)) continue
-      const isPair = stands(opening)
-      opening = undefined
-      if (isPair || !stands(offset)) continue
-    }
-    if (text[offset - 1] === "=") opening = offset
+      if (stands(offset)) opening = undefined
+    } else if (canOpenAttribute(text, offset)) opening = offset
   }
 }
 
-/** The opening quotes of the attribute values in each source, found once. */
-const openingsBySource = new WeakMap<Source, ReadonlySet<number>>()
+/** The closing quote of each written attribute value, by its opening quote. */
+const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
 
 /**
- * The gap that the printer writes between a mark that ends with `=` and what
- * follows it. A `"` written against the `=` that ends a thick arrow stays
- * against it where mermaid.js reads the two as the start of an attribute value.
- * It reads a `'` there, a part of the link text or of the target id, and after
- * a space the `"` would start a string (common.md, HTML attribute quotes;
- * docs/flowchart.md, Arrow spacing; docs/block.md, Edges). The other marks keep
- * their space because a string of railroad EBNF that either pair of quotes
- * holds is the same between them, and the other inputs that put a `'` there
- * are rejected.
+ * A space after the last `=` of a mark would stop mermaid.js from reading
+ * the quotes of an HTML attribute as `'` (common.md, HTML attribute quotes).
+ * This changes a link text or target id (docs/flowchart.md, Arrow spacing;
+ * docs/block.md, Edges) or the ends of EBNF strings, unless the two quotes
+ * enclose just one string (docs/railroad.md, Assignment).
  */
 export function gapAfterMark(
   source: Source,
   mark: Pick<Token, "value" | "range">,
 ): "space" | "none" {
-  const end = mark.range[1]
-  if (!mark.value.endsWith("==") || source.text[end] !== '"') return "space"
-  let openings = openingsBySource.get(source)
-  if (openings === undefined) {
-    const found = new Set<number>()
-    const body = source.root.frontmatter?.range[1] ?? 0
-    for (const tag of findTags(source.text, body)) {
-      readAttributeQuotes(source.text, tag, (opening) => found.add(opening))
-    }
-    openingsBySource.set(source, found)
-    openings = found
+  if (!mark.value.endsWith("=")) return "space"
+  const { body } = source.root
+  if (body.type === "RailroadDiagram") {
+    const index = findFirstIndex(
+      body.body,
+      (item) => item.range[1] > mark.range[0],
+    )
+    const rule = body.body[index]
+    // A rule kept as written keeps its gaps even where `::=` becomes `=`
+    // (docs/railroad.md, Semicolons).
+    if (
+      rule?.type === "RailroadRule" &&
+      railroadRuleLines(source, rule).keptAsWritten
+    )
+      return "none"
   }
-  return openings.has(end) ? "none" : "space"
+  const end = mark.range[1]
+  if (source.text[end] !== '"') return "space"
+  let pairs = pairsBySource.get(source)
+  if (pairs === undefined) {
+    const found = new Map<number, number>()
+    const from = source.root.frontmatter?.range[1] ?? 0
+    for (const tag of findTags(source.text, from)) {
+      readAttributeQuotes(source.text, tag, (opening, closing) =>
+        found.set(opening, closing),
+      )
+    }
+    pairsBySource.set(source, found)
+    pairs = found
+  }
+  const closing = pairs.get(end)
+  if (closing === undefined) return "space"
+  if (body.type === "RailroadDiagram") {
+    const token = findTokenStartingAt(source, end)
+    if (token?.type === "String" && token.range[1] === closing + 1)
+      return "space"
+  }
+  return "none"
 }
 
 /** A change of the text, as the printer writes it. */
@@ -128,12 +154,28 @@ export function keepQuotesOfTags(
     return respelling === undefined || respellings.has(respelling)
   }
 
-  for (const tag of findTags(printed, body)) {
+  // A text can end one tag and start another. Decide added `="` from the
+  // right, so a later one that loses its quotes supplies no partner to an
+  // earlier one. Any surviving quote to the right suffices. If both quotes
+  // belong to the same respelling and it goes, neither survives.
+  for (const tag of findTags(printed, body).toReversed()) {
+    let lastQuote: number | undefined
+    for (let offset = tag.end - 1; offset >= tag.start; offset--) {
+      if (printed[offset] !== '"' || !stands(offset)) continue
+      const respelling = added.get(offset)
+      if (lastQuote === undefined) lastQuote = offset
+      else if (respelling !== undefined && canOpenAttribute(printed, offset)) {
+        respellings.delete(respelling)
+        if (!stands(lastQuote)) lastQuote = undefined
+      }
+    }
+    // Written openings consume quotes from the left. Removing an added
+    // closing quote leaves the written opening itself as a partner.
     readAttributeQuotes(
       printed,
       tag,
-      (opening, closing) => {
-        const respelling = added.get(opening) ?? added.get(closing)
+      (_opening, closing) => {
+        const respelling = added.get(closing)
         if (respelling !== undefined) respellings.delete(respelling)
       },
       stands,

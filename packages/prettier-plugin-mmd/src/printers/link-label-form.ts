@@ -12,6 +12,7 @@ import { childrenOf, walk } from "./layout.ts"
 import { printsSeparatorGapAsSpaces } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findFirstIndex, isSpaceOrTab } from "./source.ts"
+import { gapAfterMark } from "./tag-attributes.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -153,6 +154,8 @@ export function findLinkLabelRespellings(
         text: `${arrows.opening} ${text} ${arrows.closing}`,
       })
     } else if (form === "pipes" && opening !== null) {
+      // The `"` after the arrow has to stay against its `=` (`gapAfterMark`).
+      if (gapAfterMark(source, arrow) === "none") continue
       const parts = tokens.slice(index - 1, index + 2)
       const openingText = textOf(source, parts[0])
       const closingText = textOf(source, parts[2])

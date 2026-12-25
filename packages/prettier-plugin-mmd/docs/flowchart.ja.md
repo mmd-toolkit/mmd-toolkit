@@ -2178,10 +2178,11 @@ mermaid.js はタグの中の `="…"` を `='…'` と読みます。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 タグの外や、`==` と `"` の間に空白、ディレクティブ、
-コメント行を書いたところでは、mermaid.js はその `"` を `'` と読みません。
-書き換えるのはタグの中の `="` だけで、
-ディレクティブやコメント行を取り除く前に書き換えるからです。
-このとき、辺のテキストはほかと同じように印字します（`B == y ==> C`、
+コメント行を書いたところでは、
+`==` の最後の `=` からは引用符で囲んだ HTML 属性値が始まりません。
+mermaid.js はディレクティブやコメント行を取り除く前に、
+タグの中の `="` を探します。
+このとき、辺のテキストが文字列なら、ほかと同じように印字します（`B == y ==> C`、
 [Quotes](#quotes) を参照）。
 
 [fixture: arrow-spacing/thick-link-tag]
@@ -2199,6 +2200,8 @@ mermaid.js はタグの中の `="…"` を `='…'` と読みます。
 [fixture: arrow-spacing/thick-link-tag-edge-id]
 [fixture: arrow-spacing/thick-link-tag-swimlane]
 [fixture: arrow-spacing/thick-link-tag-swimlane-id]
+[fixture: arrow-spacing/thick-link-tag-comment-opens]
+[fixture: arrow-spacing/thick-link-tag-closing-quote]
 
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
 矢印から離すと、ラベルや id は別のものに読めますが、
@@ -2723,6 +2726,18 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
+
+swimlane 図で、
+閉じる矢印の末尾の `=` と直後の `"` から引用符で囲んだ HTML
+属性値が始まるときは、ラベルを 2 つの矢印の間に残します。
+`B == wide ==="C"` の `wide` を移すと `=` と `"` が離れ、
+mermaid.js はノードの id の位置にある `"C"` を文字列と読みます。
+対象にするどの版も `B ===|wide|"C"` を拒否します（詳しくは
+[表](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形) を参照）。
+
+[fixture: link-label-form/swimlane-thick-link-tag-id]
+[fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
+[fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):

@@ -297,6 +297,19 @@ railroad/assignment/abnf-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
 
+In EBNF, where a `"` written against `=` or `::=` opens an
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes) whose
+two quotes are not the two ends of one string, no space follows the `=`. After
+`title <a`, a space after the `=` in `s ="x', 'b;', "z>';` stops mermaid.js from
+reading the two `"` as `'`, and
+[every version that counts for railroad diagrams](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+rejects the result.
+
+[fixture: railroad/assignment/ebnf-tag-across-strings] [fixture:
+railroad/assignment/ebnf-tag-across-strings-equals] [fixture:
+railroad/assignment/ebnf-tag-one-string] [fixture:
+railroad/assignment/ebnf-tag-space]
+
 Input (escaped):
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`.
 

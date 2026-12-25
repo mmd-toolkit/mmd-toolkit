@@ -310,6 +310,20 @@ mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないため
 
 [fixture: railroad/assignment/peg-spaces]
 
+EBNF では、
+`=` または `::=` に接して書かれた `"` が
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符) の始まりで、
+その 2 つの `"` が 1 つの文字列の両端でなければ、`=` の後に空白を置きません。
+`title <a` の後の `s ="x', 'b;', "z>';` で `=` の後に空白を置くと、
+mermaid.js は 2 つの `"` を `'` と読まなくなり、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+もその形を拒否します。
+
+[fixture: railroad/assignment/ebnf-tag-across-strings]
+[fixture: railroad/assignment/ebnf-tag-across-strings-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
+[fixture: railroad/assignment/ebnf-tag-space]
+
 入力（エスケープ表記）:
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`。
 
