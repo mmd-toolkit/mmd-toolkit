@@ -338,6 +338,8 @@ export function readGap(
     readonly omitted?: readonly Range[]
     /** Complete, disjoint opaque nodes sorted by source range start. */
     readonly opaqueNodes?: readonly Node[]
+    /** A line feed that is read as a space of its line. */
+    readonly joinedLineFeed?: number
   } = {},
 ): Gap {
   const {
@@ -353,6 +355,7 @@ export function readGap(
     options.relocatedWhitespace ?? [],
     options.omitted ?? [],
     options.opaqueNodes ?? [],
+    options.joinedLineFeed,
   )
   if (lines.length === 1) {
     return readSingleLine(
@@ -783,6 +786,7 @@ function scanLines(
   relocatedWhitespace: readonly Range[],
   omittedRanges: readonly Range[],
   opaqueNodes: readonly Node[],
+  joinedLineFeed: number | undefined,
 ): ScannedLine[] {
   const lines: ScannedLine[] = [newLine()]
   let current = lines[0]
@@ -843,7 +847,9 @@ function scanLines(
         break
       }
       case "lineTerminator":
-        breakLine(true)
+        if (joinedLineFeed !== undefined && offset >= joinedLineFeed)
+          spacePending = true
+        else breakLine(true)
         break
       case "whitespace":
         if (element.breaksLine) breakLine(false)
@@ -1956,7 +1962,12 @@ export function printAbsentItems(
   end: number,
   run: ItemRun,
   rule: GapRule | undefined,
-  place: { readonly atLineStart: boolean; readonly atLineEnd: boolean } = {
+  place: {
+    readonly atLineStart: boolean
+    readonly atLineEnd: boolean
+    /** The first character printed after the gap, where it is not at `end`. */
+    readonly textStart?: number
+  } = {
     atLineStart: false,
     atLineEnd: false,
   },
@@ -2022,6 +2033,7 @@ export function printAbsentItems(
   // first character of the text. A `;` or a comment that starts it stands
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
+  const textStart = place.textStart ?? end
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
@@ -2032,8 +2044,8 @@ export function printAbsentItems(
         findHiddenFormStartingAt(source, end + 1) === undefined
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
-          !isWhitespace(source.text.charAt(end)) &&
-          !standsAgainst(source, end)
+          !isWhitespace(source.text.charAt(textStart)) &&
+          !standsAgainst(source, textStart)
         : apart && !spaced)
   )
     doc.push(" ")

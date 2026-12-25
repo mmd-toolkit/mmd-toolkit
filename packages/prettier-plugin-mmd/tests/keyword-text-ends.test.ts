@@ -2809,6 +2809,21 @@ describe("a whitespace character that is no space or tab beside the text of a ti
     }
   })
 
+  it("a no-break space between a directive and a comment after the text of a title, in a pie chart, a user journey, a timeline, and a sequence diagram", async () => {
+    for (const { input, output } of titleTypesNamed([
+      "a pie chart",
+      "a user journey",
+      "a timeline",
+      "a sequence diagram",
+    ])) {
+      const written = "T %%{x}%%\u00a0%% c"
+      await expectKept(
+        input.replace("{title}", written),
+        output.replace("{title}", written),
+      )
+    }
+  })
+
   it("a whitespace character that is no space or tab before a comment after the text of an accessibility line, in each group", async () => {
     for (const line of accessibilityLines) {
       for (const name of [
@@ -2934,27 +2949,26 @@ describe("the whitespace before the first colon of a task of a user journey", ()
 
 /**
  * A C4 diagram reads the line after an `accTitle:` or `accDescr:` line of
- * directives only as its value, and the printer puts it one level deeper as
- * written (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * directives only as its value, and the printer joins the two lines
+ * (docs/compatibility.md, Line breaks after a directive).
  */
 const c4DirectivesOnlyExamples: readonly (readonly [string, string, string])[] =
   [
     [
       "the accTitle line of directives only of a C4 diagram",
       'C4Context\naccTitle: %%{x}%%\nPerson(a,"A")\n',
-      'C4Context\n  accTitle: %%{x}%%\n    Person(a,"A")\n',
+      'C4Context\n  accTitle: %%{x}%% Person(a,"A")\n',
     ],
     [
       "the accDescr line of directives only of a C4 diagram",
       'C4Context\naccDescr: %%{x}%%\nPerson(a,"A")\n',
-      'C4Context\n  accDescr: %%{x}%%\n    Person(a,"A")\n',
+      'C4Context\n  accDescr: %%{x}%% Person(a,"A")\n',
     ],
   ]
 
 describe("an accessibility line of directives only of a C4 diagram", () => {
   it.each(c4DirectivesOnlyExamples)(
-    "keeps %s",
+    "joins %s",
     async (_name, input, output) => {
       await expectKept(input, output)
     },

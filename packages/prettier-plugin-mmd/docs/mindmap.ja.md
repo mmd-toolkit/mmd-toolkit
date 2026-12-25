@@ -598,6 +598,7 @@ mindmap
 ### 複数行のテキスト
 
 形のテキスト、文字列、markdown 文字列、アイコンは、複数行にまたがれます。
+対象の全版は、形のテキストの改行を空白にすると違う描き方をします。
 後の行の行頭の空白は字下げではなくテキストの一部なので、
 行は書かれたまま印字します。
 その下のノードは、上の規則のとおり段の幅を保ちます。
@@ -950,6 +951,9 @@ U+2029 があるときも、書かれたまま残ります。
 [test: U+3000 after the directive that follows a shape of a mindmap node]
 [test: U+3000 between two directives of a bare mindmap node]
 [test: text between two directives of a bare mindmap node, with spaces at the end]
+[test: U+3000 after the directive of a bare mindmap node with ::: in its text]
+[test: U+3000 and spaces after the directive of a bare mindmap node with ::: in its text]
+[test: U+3000 between two directives of a bare mindmap node with ::: in its text]
 [test: U+3000 after the directive of a mindmap node with a class]
 [test: U+3000 and spaces after the directive of a mindmap node with a class]
 [test: U+3000 between two directives of a mindmap node with a class]

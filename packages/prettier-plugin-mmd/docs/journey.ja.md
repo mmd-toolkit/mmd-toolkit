@@ -651,6 +651,14 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
+その行で名前の前にある空白は名前の一部なので、
+1 段下げると別のセクションの名前になるからです。
+名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
+そこに残します。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
+そのコメント行を直後の行と同じ段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、後ろに `#` が続くときも、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
@@ -663,6 +671,8 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/title-blank-before-hash-kept]
 [fixture: titles-and-sections/section-padding-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-kept]
+[fixture: titles-and-sections/section-name-after-indented-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
@@ -1070,6 +1080,10 @@ mermaid.js が複数行にわたって読む文は、
 
 `accTitle` と `accDescr:` の文では、注釈類の改行を保ち、
 section の下でも後続の構造部分と独立した注釈類行を文より 1 段深くそろえます。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
 ディレクティブの内部は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 書かれたまま残します。
@@ -1079,6 +1093,10 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 そのときは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 [sequence](./sequence.ja.md#複数行の文) は、
@@ -1657,9 +1675,10 @@ U+2028 を空白に置き換えても、消しても、対象にするどの版�
 [test: U+2028 and spaces at the end of a journey title]
 [test: user journey: a U+2028 at the end of the title after a space]
 
-`#` か `%` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` か `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
 Prettier は、`/*x*/  // c` を `/*x*/ // c` と印字するので、

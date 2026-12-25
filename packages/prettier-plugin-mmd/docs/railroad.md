@@ -1800,10 +1800,11 @@ railroad/comments/abnf-semicolon-unclosed-directive-before-separator-ps] [test:
 railroad/comments/abnf-semicolon-after-ignored-semicolon-ls] [test:
 railroad/comments/abnf-semicolon-after-ignored-semicolon-ps]
 
-A comment line that starts with `;` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them, also
-where they were written touching.
+mermaid.js reads a comment line that starts with `;` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed, with one space between them, also where they
+were written touching.
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces,
 and a comment] [test: railroad: a comment line of a semicolon, U+2028, a

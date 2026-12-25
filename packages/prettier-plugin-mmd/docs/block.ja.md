@@ -553,6 +553,10 @@ mermaid.js は別の方向として読み、対象にするどの版でも、
 そこにあるコメント行やディレクティブは行ごと残り、U+2028 と U+2029 は、
 隣の方向の文字として、そのまま残します（[行区切り文字](#行区切り文字)を参照）。
 コメントやディレクティブの隣の改行は残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 mermaid.js は、
 コメントを方向の行へ移した `c<["c"]>(right, %% c` と次の行の `down)`
 を拒否するからです。
@@ -580,10 +584,8 @@ mermaid.js は、
 `(right,`、U+2028、` %%{x}%% down)` はそのままです。
 ディレクティブのない隙間の `,` の後の U+2028 と U+2029 は、
 空白 1 つに印字します（[行区切り文字](#行区切り文字)）。
-`,` の後のディレクティブの後に改行があるときは、その前の空白は書かれたままで、
-次の行は 1 段深く置きます。
-`(right,  %%{x}%%` と改行はそのままです。
-ディレクティブの前の空白やタブの連なりもそのままです。
+`,` の後でディレクティブが行の終わりに立つときは、その改行をつなぎます。
+`(right,  %%{x}%%`、改行、`down)` は `(right, %%{x}%% down)` になります。
 
 [fixture: shapes/block-arrow-comma-space]
 [fixture: shapes/block-arrow-comma-comment-line]
@@ -1746,7 +1748,15 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 そのほかの `;` は書かれたとおりに印字します。
+`style A fill:#f00;`、U+2028 か U+2029、`;` の、文字の後の `;` もそうです。
+この `;` があると、文字は `fill` の値の中に残り、値は色にならないので、
+ノードは既定の塗りのままです。
+`;` を除くと、文字は値の末尾になって mermaid.js が落とし、
+対象にするどの版もノードを `#f00` で塗ります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
+[test: style semicolons: block, a `;` after a `;` and U+2028 or U+2029]
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]
 
@@ -1889,7 +1899,7 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
-[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-joined]
 [fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: multi-line-statements/columns-over-lines-joined]
 [fixture: multi-line-statements/edge-over-lines-joined]

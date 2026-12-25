@@ -1416,9 +1416,12 @@ A period and its events are written over several lines in another way, with a
 colon at the start of a later line, and keep their line breaks (see
 [Periods and events](#periods-and-events)).
 
-In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
-later structural parts and standalone trivia one continuation level inside the
-statement, also under a section.
+In `accTitle` and `accDescr:` statements, keep the line breaks beside comments
+and beside directives that start a line, join a line break after a directive
+that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and align later structural parts and standalone trivia one continuation level
+inside the statement, also under a section.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. A comment takes the rest of its line, as a line comment
 does in Prettier, so the part after it stands on the next line; with the part
@@ -2101,6 +2104,11 @@ a statement stands on the next line, the line stays as written to its end, also
 after the `}` of a description block that starts on the line of the header, and
 before a period (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+After such a block, a line break or a space in place of the character puts the
+statement that follows the comment line on a line of its own, and some of the
+versions that count, which read what follows the direction on the header line as
+the text of periods, then draw another figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: a line separator and a comment line after the closing brace of a
 description block that starts on the line of the timeline header, before a
@@ -2135,11 +2143,12 @@ directive line at the end of the text] [test: timeline: an event that a comment
 after U+2028 joins to an empty line and a directive line, with an event after
 it]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. Prettier prints
+`/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier

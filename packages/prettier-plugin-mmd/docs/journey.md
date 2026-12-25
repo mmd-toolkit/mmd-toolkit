@@ -627,9 +627,16 @@ of a `section` is printed as written, the whitespace at its start and at its end
 included: every version that counts draws two sections whose names differ by it
 apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title of spaces and tabs only stays as written, with the `#` that follows it,
-if there is one. For `title` followed by two spaces, a tab, and a space, every
-version of mermaid.js that counts rejects `title` with nothing after it, and for
+The line of a name that stands below `section`, after a comment line, stays as
+written too: whitespace before the name on that line is part of it, so one level
+of indentation would name another section. A comment line before the name that
+has the same indentation as the name, none included, stays there:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
+line at the level of the line after it, as Prettier prints a comment line
+between a key and its value in YAML at the level of the value. A title of spaces
+and tabs only stays as written, with the `#` that follows it, if there is one.
+For `title` followed by two spaces, a tab, and a space, every version of
+mermaid.js that counts rejects `title` with nothing after it, and for
 `title   #b c` it rejects `title #b c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -638,6 +645,8 @@ version of mermaid.js that counts rejects `title` with nothing after it, and for
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/title-blank-before-hash-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-kept] [fixture:
+titles-and-sections/section-name-after-indented-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/title-white-space-start-blanks-kept] [fixture:
@@ -1043,16 +1052,19 @@ A task is never written over several lines.
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/value-on-next-line-joined]
 
-In `accTitle` and `accDescr:` statements, keep trivia line breaks and align
-later structural parts and standalone trivia one continuation level inside the
-statement, also under a section. Preserve each first gap-line tail and complete
-directive interiors. The interior of a directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
-says. A line break next to a comment or a directive stays, and so does the
-whitespace before it, as
+In `accTitle` and `accDescr:` statements, keep the line breaks beside comments
+and beside directives that start a line, join a line break after a directive
+that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and align later structural parts and standalone trivia one continuation level
+inside the statement, also under a section. Preserve each first gap-line tail
+and complete directive interiors. The interior of a directive stays as written
+under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier
+prints the interior of a block comment as written, except where the interior has
+several lines and every line after the first, the line of the closing mark
+included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. A line break next to a comment or
+a directive stays, and so does the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1596,11 +1608,12 @@ its name in the accessibility tree in every version that counts (see
 [test: U+2028 and spaces at the end of a journey title] [test: user journey: a
 U+2028 at the end of the title after a space]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. Prettier prints
+`/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier

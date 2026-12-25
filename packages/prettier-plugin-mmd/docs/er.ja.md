@@ -311,6 +311,7 @@ mermaid.js が拒否します。
 ディレクティブをその行に残し、波括弧の中に空白を置きません。
 1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `A { %%{init: {}}%% }` は `A {%%{init: {}}%%}` と印字します。
+間に空行だけを挟んで `}` が後の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメント行や、行に単独で置かれたディレクティブがあるブロックは、
 ブロックとして印字します。
@@ -515,7 +516,11 @@ Prettier は CSS の `margin: 1px`、改行、
 [corpus fixture: er/gram-attribute-split-lines]
 [corpus fixture: er/gram-name-then-key-next-line]
 
-部分の間にコメント行かディレクティブがある属性は、改行を保ちます。
+部分の間に、コメント行か、行の始めのディレクティブがある属性は、改行を保ちます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
@@ -781,35 +786,41 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [test: er/statements-one-per-line/R44-er-subgraph-PS-c-before]
 
 いくつかの場合は、文を 1 行に残します。
-実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、別の文や、
+実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、
+ASCII の英字か数字、`_`、引用符が続くときや、
 その subgraph の `end` が続くときは、そのままにします。
 `1a` は実体 `1` と `a` ですが、`1` と文字を 2 行に分けたり、
 間に空白を置いたりすると、
 カーディナリティ `only-one` と名前になるからです（diagrams/er.md、
 カーディナリティ、数、関係の線、規則 11）。
-2 桁以上の数の名前の実体も、直後に名前が続く文字（英字、`_`、`-`、`*`、
+ほかの整数の名前の実体も、直後に名前が続く文字（英字、`_`、`-`、`*`、
 ASCII 外の文字）があれば、その行に残します。
-`12a` は、固定した版では実体 `12` と `a` ですが、
+`2a` は、固定した版では実体 `2` と `a` ですが、
 対象にする版の一部では 1 つの名前で、2 行に分けると違って描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 数とその文字の間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
-`2.5x` のようなほかの数は、後ろの文と分けます。
-そのような実体の行は書かれたまま印字し、その行で終わる subgraph も、
-ヘッダーから `end` まで、行ごとの 1 段の字下げなしで書かれたまま印字します。
-その行と subgraph は、書かれたまま残します。
+直後に文が続くそのほかの数は、その文と分けます。
+`2.5x` の `2.5`、`12"x"` の `12`、`1é` の `1` などです。
+そうして残す実体の行は、空白を書かれたままにし、
+その行の関係のカーディナリティと線は記号で印字します。
+記号は[関係の空白](#関係の空白)にあります。
+その行で終わる subgraph も、ヘッダーから `end` まで、
+行ごとの 1 段の字下げなしで、同じように空白を書かれたままにします。
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
 [fixture: statements-one-per-line/number-name-one-digit-kept]
 [fixture: statements-one-per-line/number-name-two-digits-kept]
+[fixture: statements-one-per-line/number-name-other-digit-then-relationship-kept]
 [fixture: statements-one-per-line/number-name-before-uppercase]
 [fixture: statements-one-per-line/number-name-before-non-ascii]
 [fixture: statements-one-per-line/number-name-in-subgraph-kept]
 [fixture: statements-one-per-line/number-name-before-end-kept]
 [fixture: statements-one-per-line/number-name-before-directive-kept]
 [fixture: statements-one-per-line/number-name-then-name-split]
+[fixture: statements-one-per-line/number-name-one-before-non-ascii-split]
 [corpus fixture: er/lex-name-number-then-letter]
 [corpus fixture: er/lex-name-number2-then-letter]
 
@@ -1639,6 +1650,10 @@ Prettier が `x [ 0 ]` を `x[0]` と印字し、
 Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
 `A ::: c1 , c2` は `A:::c1, c2` にします。
 `:::` は前の名前に接します。
+クラスは文が 1 つの実体を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: entities/classes-tight] [fixture: entities/alias-and-classes]
 
@@ -1982,8 +1997,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
 
-ディレクティブやコメント行がある方向の行は改行を残し、
+コメント行か、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
@@ -3700,8 +3719,12 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
-コメント行やディレクティブがある文は改行を残し、
+コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 各隙間の最初の改行の前の空白は保ちます。
 アクセシビリティの文のテキストの中の空白は、
 1 行に書いたときと同じ規則に従います。

@@ -7,7 +7,11 @@ import type {
 import type { AtomLayout, GapRule } from "./atoms.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
-import { findSemicolonLines, lineStartOf } from "./kept-lines.ts"
+import {
+  findSemicolonLines,
+  lineStartOf,
+  findLineFeedAfterDirective,
+} from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -153,12 +157,15 @@ export function layoutRadarStatement(
         rules.set(atom.start, touches ? "none" : "space")
         if (token?.value === "}") outdented.add(atom.start)
         // Plain entry newlines join only in a statement without trivia, so
-        // comments do not leave a partly flattened list. Hidden boundaries
-        // and textual semicolon segments keep their reading
+        // comments do not leave a partly flattened list; the line feed after
+        // directives at the end of a line joins also beside them. Hidden
+        // boundaries and textual semicolon segments keep their reading
         // (diagrams/radar.md, Hidden forms and comments; docs/radar.md,
         // Multi-line statements and Semicolons).
         if (
-          !hasTrivia &&
+          (!hasTrivia ||
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined) &&
           !hidden.some(
             (item) =>
               item.range[0] === atom.start || item.range[1] === previous.end,

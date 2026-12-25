@@ -512,6 +512,24 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+The `;` that the line rule ignores after a name stays, whatever the name ends
+with, where mermaid.js reads before it on its line a `;` that the printer keeps:
+without it the line rule would ignore that one, and mermaid.js would reject the
+text. Every such `;` after the name stays, and a `;` of a directive is none that
+mermaid.js reads. It is printed against the name, and the whitespace after it as
+after any `;`: `A[style:#x]; flow Front end ; %% c` is printed
+`A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
+printed as written.
+
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
+[fixture:
+names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
+[fixture:
+names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
+[fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
+[fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after
 other statements of its source line, as the last one of
@@ -545,9 +563,12 @@ as that of the name. A comment stays against such a `;`, also past directives:
 `flow style:#end;%% c` and `flow style:#end;%%{x}%%%% c` are not changed. Where
 only spaces and tabs stand between such a `;` and the comment, the printer
 leaves out the `;` with them: `flow style:#end; %% c` is printed
-`flow style:#end%% c`. A `;` at the end of the text is dropped with the
-whitespace before it. A keyword is a keyword where a unit of the name starts, by
-the lexical rules that agentflow reuses from flowchart
+`flow style:#end%% c`. Neither holds where the printer keeps a `;` before it on
+the line: the `;` stays there, as said above, the spaces and tabs after it are
+printed as one space, and none is added where there are none. A `;` at the end
+of the text is dropped with the whitespace before it. A keyword is a keyword
+where a unit of the name starts, by the lexical rules that agentflow reuses from
+flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
 whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
@@ -1555,13 +1576,13 @@ two vertices `A` and `B` instead of one vertex `A&B` (see
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
 holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
-(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. In every
-version that counts, the Agentflow grammar rejects whitespace around the `:::`
-that joins an id and its class, so the `:::` stays joined (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A style target, a class suffix, the second id of a `class` statement and a
-vertex id that contain commas are each one Identifier, and only the grammar's
-own id lists split at commas. Their commas stay without a space after them:
+(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The `:::`
+that joins an id and its class stays joined: the class is a part of how the
+statement names one vertex, a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). A style
+target, a class suffix, the second id of a `class` statement and a vertex id
+that contain commas are each one Identifier, and only the grammar's own id lists
+split at commas. Their commas stay without a space after them:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comma one
 space after it, as Prettier prints `f(a,b)` as `f(a, b);`, but every version
 that counts rejects the vertex id `A, B`, the class suffix `A:::c, d` and the
@@ -2404,8 +2425,11 @@ A directive inside the statement declines ordinary joining and keeps the
 previous multiline statement layout: continuation and directive lines stand one
 level deeper than the keyword, with their text and authored line breaks
 retained. A line break next to a comment or a directive and the whitespace
-before it stay; text with its whitespace also stays as written, and so does the
-place of a later line that mermaid.js rejects once it is moved.
+before it stay, except a line break after a directive that ends a line, which is
+joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+text with its whitespace also stays as written, and so does the place of a later
+line that mermaid.js rejects once it is moved.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/next-line-directive-kept] [fixture:

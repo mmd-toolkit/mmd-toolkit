@@ -18,6 +18,7 @@ import {
   addShapeRules,
   breaksBetweenParts,
   addBlankCallbackRule,
+  findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
@@ -119,6 +120,8 @@ export function layoutContainerHeader(
   // The directives that end a name; they are no text of the name atom, so
   // that they stand as directives after a unit do (see below).
   let endingDirectives: readonly Atom[] = []
+  // The `;` that the line rule ignores after the name and that stay.
+  const keptSemicolons: Atom[] = []
   // Where this is false, the heading is printed without the rules for the
   // whitespace after its name (see `keepsNameEndOnItsLine`).
   const endsOnItsLine = keepsNameEndOnItsLine(source, name)
@@ -174,13 +177,15 @@ export function layoutContainerHeader(
       // At the end of the heading only the spaces and tabs go: U+2028 and
       // U+2029 are characters of the text there.
       // A `;` that the line rule ignores is removed like the whitespace
-      // around it.
-      while (
-        nameEnd > nameStart &&
-        (isSpaceOrTab(source.text[nameEnd - 1]) ||
-          source.ignoredSemicolons.has(nameEnd - 1))
-      )
+      // around it, unless it is one that stays (see `keepsIgnoredSemicolon`).
+      while (nameEnd > nameStart) {
+        if (source.ignoredSemicolons.has(nameEnd - 1)) {
+          if (keepsIgnoredSemicolon(source, nameEnd - 1))
+            keptSemicolons.unshift({ start: nameEnd - 1, end: nameEnd })
+        } else if (!isSpaceOrTab(source.text[nameEnd - 1])) break
         nameEnd--
+      }
+      for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -269,6 +274,7 @@ export function layoutContainerHeader(
   }
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
+  const headingAtoms = [nameAtom, ...keptSemicolons, ...endingDirectives]
   const values: Node[] = [
     ...node.data,
     ...(node.title === null ? [] : [node.title]),
@@ -278,19 +284,36 @@ export function layoutContainerHeader(
     node.range[0],
     end,
     values,
-    [nameAtom, ...endingDirectives],
+    headingAtoms,
     rules,
   )
   return {
     ...layout,
     atoms: layout.atoms.filter(
       (atom) =>
-        atom === nameAtom ||
-        endingDirectives.includes(atom) ||
+        headingAtoms.includes(atom) ||
         atom.start < name.range[0] ||
         atom.start >= name.range[1],
     ),
   }
+}
+
+/**
+ * Whether a `;` that the line rule ignores stays: a `;` that mermaid.js reads
+ * and that the printer keeps comes before it on its line, and without this one
+ * the line rule would ignore that one (docs/agentflow.md, Names and headings).
+ * A `;` of a directive is none that mermaid.js reads.
+ */
+function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
+  for (let before = lineStartOf(source, offset); before < offset; before++) {
+    if (
+      source.text[before] === ";" &&
+      skipRemoved(source, before) === before &&
+      !isDroppedSemicolon(source, before)
+    )
+      return true
+  }
+  return false
 }
 
 /** Where the title or the first data block of a heading starts. */
@@ -830,6 +853,16 @@ function findEndingDirectives(
  */
 function findNamePrintedEnd(source: Source, name: AgentflowName): number {
   if (!endsWithClickFragment(source, name.parts)) {
+    // The name is printed up to a `;` that stays, so that the whitespace
+    // between it and a comment is that of a gap after a `;`, not text of the
+    // name (docs/agentflow.md, Names and headings).
+    const textEnd = trimSpacesAndTabsBefore(source, ...name.range)
+    if (
+      findTriviaBetween(source, ...name.range).length === 0 &&
+      source.ignoredSemicolons.has(textEnd - 1) &&
+      keepsIgnoredSemicolon(source, textEnd - 1)
+    )
+      return textEnd
     const beforeComment = findCommentAfterDroppedSemicolon(source, name)
     if (beforeComment !== undefined) return beforeComment
     const last = name.parts.at(-1)
@@ -1411,7 +1444,7 @@ export function layoutStatement(
   // aligning opaque data closers (diagrams/agentflow.md, Preserved comments and
   // Label and closing-brace differences; docs/agentflow.md, Labels and
   // Multiline statements and values).
-  const layout = layoutRange(
+  const ranged = layoutRange(
     source,
     start,
     end,
@@ -1419,6 +1452,16 @@ export function layoutStatement(
     kept,
     rules,
   )
+  const layout: AtomLayout = {
+    ...ranged,
+    joinedBefore: findGraphAccessibilityJoins(
+      source,
+      statement,
+      end,
+      findAgentflowKeptLines(source),
+      ranged.atoms,
+    ),
+  }
   if (statement.type === "AgentflowAccDescrBlockStatement") {
     const closing = findAccDescrBlockClosing(source, statement)
     const descriptionLayout: AtomLayout = {

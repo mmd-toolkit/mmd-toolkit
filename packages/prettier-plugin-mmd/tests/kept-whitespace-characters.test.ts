@@ -67,6 +67,16 @@ const examples: readonly (readonly [string, string, string])[] = [
     "architecture-beta\n  accTitle: A\u2028%% c\n   B\n  service a\n",
   ],
   [
+    "architecture: a U+2028 at the end of a title line before a comment",
+    "architecture-beta\ntitle A\u2028%% c\n   B\nservice a\n",
+    "architecture-beta\n  title A\u2028%% c\n   B\n  service a\n",
+  ],
+  [
+    "architecture: a U+2029 at the end of a title line before a comment",
+    "architecture-beta\ntitle A\u2029%% c\n   B\nservice a\n",
+    "architecture-beta\n  title A\u2029%% c\n   B\n  service a\n",
+  ],
+  [
     "user journey: a form feed at the end of a title",
     "journey\ntitle Plan\f\nsection S\nT: 5: Me\n",
     "journey\n  title Plan\f\n  section S\n    T: 5: Me\n",
