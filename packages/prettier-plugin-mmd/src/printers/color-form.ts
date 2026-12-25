@@ -212,7 +212,8 @@ function styleColorEnd(
  * function that stands alone in its text (docs/compatibility.md, Colors that
  * are drawn the same). A selector that compares an attribute by value keeps the
  * case of the colors that can supply it, and in the colors of a sequence or a
- * Venn diagram also the whitespace.
+ * Venn diagram also the whitespace. The style layout keeps the whitespace in
+ * the parentheses of a style (see `readStyleList`).
  */
 export function findColorRespellings(
   source: Source,
@@ -264,7 +265,8 @@ export function findColorRespellings(
         item.range[0],
         end,
       )) {
-        if (canReadStyleColor(source, node, item.range[0], range[0])) continue
+        if (canReadStyleColor(source, node.type, item.range[0], range[0]))
+          continue
         found.set(range[0], { end: range[1], text: replacement })
       }
     }

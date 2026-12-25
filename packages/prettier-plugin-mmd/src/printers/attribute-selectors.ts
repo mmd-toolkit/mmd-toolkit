@@ -1,7 +1,7 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { textRead } from "./source.ts"
+import { isCssWhitespace, textRead } from "./source.ts"
 import { answerAboutColor } from "./color-reading.ts"
 import type { CssReading } from "./css-reading.ts"
 import {
@@ -10,6 +10,7 @@ import {
   skipSpaceAndComments,
 } from "./css-reading.ts"
 import { readStyleSheets } from "./settings.ts"
+import { readStyles } from "./style-text.ts"
 import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
@@ -84,22 +85,35 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
 
 /**
  * Whether a style sheet of the settings compares by value an attribute that can
- * hold the color at `color`, in a style of `statement` that starts at `from`.
- * mermaid.js splits styles at each `,`, and a literal of a class diagram holds
- * the whole list, so the key of the color is what stands between the last `,`
- * and the next `:` (docs/compatibility.md, Colors that are drawn the same).
+ * hold the text at `at`, a color or a `(`, in the style of `statement` that
+ * starts at `from`. mermaid.js splits styles at each `,`, and a literal of a
+ * class diagram holds the whole list, so the key is what stands between the
+ * last `,` and the next `:`. The whitespace in it is left out, as ER,
+ * requirement, and class diagrams read a key. Where the last `,` is escaped or
+ * in a string, it need not start a declaration, so each of the three
+ * attributes can matter (docs/compatibility.md, Colors that are drawn the
+ * same).
  */
 export function canReadStyleColor(
   source: Source,
-  statement: Node,
+  statement: Node["type"],
   from: number,
-  color: number,
+  at: number,
 ): boolean {
-  const before = textRead(source, from, color)
-  const [key = ""] = before.slice(before.lastIndexOf(",") + 1).split(":")
-  return styleColorAttributes(statement.type, key.trim()).some((name) =>
-    canReadColorAttribute(source, name),
-  )
+  // Without such a selector the key makes no difference, and is not read.
+  const all: readonly ColorAttribute[] = ["style", "fill", "stroke"]
+  if (!all.some((name) => canReadColorAttribute(source, name))) return false
+  const before = textRead(source, from, at)
+  const comma = before.lastIndexOf(",")
+  const isKeyUnknown =
+    before[comma - 1] === "\\" ||
+    (comma !== -1 &&
+      (before.includes('"') || before.includes("'")) &&
+      readStyles(source, from, at).at(-1)?.startsInString === true)
+  const [declared = ""] = before.slice(comma + 1).split(":")
+  const key = [...declared].filter((c) => !isCssWhitespace(c)).join("")
+  const attributes = isKeyUnknown ? all : styleColorAttributes(statement, key)
+  return attributes.some((name) => canReadColorAttribute(source, name))
 }
 
 /**

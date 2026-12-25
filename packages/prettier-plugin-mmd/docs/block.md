@@ -1250,7 +1250,10 @@ the whitespace around it, in a `style` and in a `classDef`:
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
-other `,`, the spaces and tabs at the ends of its parentheses are dropped
+other `,`, the spaces and tabs at the ends of its parentheses are dropped,
+except where a selector in the settings compares by value an attribute that
+holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
 (`style A fill:url( a,b )` is printed `style A fill: url(a,b)`; see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
 and a `%%` after the style, which is part of the last style, or a directive

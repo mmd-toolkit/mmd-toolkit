@@ -926,6 +926,9 @@ mermaid.js はその前後の空白を、
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` は、
 `style A fill: url(a ,  b:  c), stroke: blue` と印字します。
 `url(` の括弧の両端の空白とタブは取り除きます。
+ただし、
+設定の中の値を比べるセレクターがその空白の入る属性を指すときは残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `style A fill:url( a,b )` は、
 `style A fill: url(a,b)` と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。

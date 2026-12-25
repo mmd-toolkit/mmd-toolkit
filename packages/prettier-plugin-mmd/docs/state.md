@@ -1060,7 +1060,9 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
 other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
-without the spaces and tabs at the ends of its parentheses,
+without the spaces and tabs at the ends of its parentheses, except where a
+selector in the settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
 `style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
 `style A fill:url( a,b ),stroke:red` is printed
 `style A fill: url(a,b), stroke: red` (see

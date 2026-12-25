@@ -787,8 +787,10 @@ the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
 `classDef kk fill: url(a,b)`, and `classDef kk fill:red /* a ,  b */` is printed
 `classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
 closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef kk fill:url( a,b )` is
-printed `classDef kk fill: url(a,b)`; see
+the ends of its parentheses are dropped, except where a selector in the settings
+compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same))
+(`classDef kk fill:url( a,b )` is printed `classDef kk fill: url(a,b)`; see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
 and a `%%` after the style, which is part of the last style, or a directive
 inside the parentheses is read as in any other style.

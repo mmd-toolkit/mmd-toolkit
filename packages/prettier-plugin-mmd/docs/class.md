@@ -810,8 +810,10 @@ the whitespace around it: `style A fill:url(a ,  b)` is printed
 parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
 `style A fill: url(a ,  b:  c), stroke: blue`. The spaces and tabs at the ends
-of the parentheses of `url(` are dropped: `style A fill:url( a,b )` is printed
-`style A fill: url(a,b)` (see
+of the parentheses of `url(` are dropped, except where a selector in the
+settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
+`style A fill:url( a,b )` is printed `style A fill: url(a,b)` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 A `%%` after the style is part of the last style, outside the parentheses:
 `style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and

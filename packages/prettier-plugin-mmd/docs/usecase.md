@@ -1309,7 +1309,10 @@ a comment, or the parentheses of `url(`, and the escape after a backslash, stay
 as written. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 these forms: Prettier prints a run between two words inside a string, a comment,
 and the parentheses of `url(` in CSS as written. The spaces and tabs just inside
-a parenthesis are dropped (see
+a parenthesis are dropped, except where a selector in the settings compares by
+value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)
+and
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
