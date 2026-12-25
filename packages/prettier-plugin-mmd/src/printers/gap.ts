@@ -24,10 +24,11 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
-import { childrenOf, collectValueNodes } from "./layout.ts"
+import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1404,6 +1405,22 @@ function isFollowedByComment(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a hidden form follows `offset` on its line, after whitespace and
+ * directives only.
+ */
+function isFollowedByHiddenForm(source: Source, offset: number): boolean {
+  const lineEnd = lineEndOf(source, offset)
+  let position = offset
+  for (;;) {
+    while (position < lineEnd && isWhitespace(source.text[position])) position++
+    if (findHiddenFormStartingAt(source, position) !== undefined) return true
+    const range = findDirectiveRangeStartingAt(source, position)
+    if (range === undefined) return false
+    position = range[1]
+  }
+}
+
+/**
  * Whether a comment that opens like a directive, with `%%{`, starts at
  * `offset`. It runs to the end of the line, and the tree does not say how it
  * opens.
@@ -1687,25 +1704,32 @@ function transitionReadsComment(
  * at `offset`, so that a space printed there would be read with the word: a
  * name of an agentflow diagram that ends with `end` or `global`, and the word
  * `title` of a venn diagram, which starts a title line once whitespace follows
- * it (docs/agentflow.md and docs/venn.md, Comments).
+ * it, and a period of a timeline that is the word `title` or `section` alone
+ * (docs/agentflow.md, docs/venn.md, and docs/timeline.md, Comments).
  */
 function followsSpaceTakingWord(source: Source, offset: number): boolean {
   switch (source.root.body.type) {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
+    case "TimelineDiagram":
+      return followsKeywordWord(source, offset, timelineKeywordWords)
     case "VennDiagram":
-      return followsVennTitleWord(source, offset)
+      return followsKeywordWord(source, offset, ["title"])
     default:
       return false
   }
 }
 
 /**
- * Whether the unit `title`, in any case, stands before the comment at `offset`
- * with nothing but directives and `;` that the printer drops between them. In a
- * longer name, as `A-title`, the word is no unit of its own.
+ * Whether a unit that is one of `words`, in any case, stands before the comment
+ * at `offset` with nothing but directives and `;` that the printer drops between
+ * them. In a longer name, as `A-title`, the word is no unit of its own.
  */
-function followsVennTitleWord(source: Source, offset: number): boolean {
+function followsKeywordWord(
+  source: Source,
+  offset: number,
+  words: readonly string[],
+): boolean {
   let end = offset
   for (;;) {
     const directive = findDirectiveEndingAt(source, end)
@@ -1720,7 +1744,7 @@ function followsVennTitleWord(source: Source, offset: number): boolean {
   const last = findTokenEndingBefore(source, end)
   return (
     last?.range[1] === end &&
-    source.text.slice(...last.range).toLowerCase() === "title"
+    words.includes(toAsciiLowerCase(source.text.slice(...last.range)))
   )
 }
 
@@ -2001,7 +2025,11 @@ export function printAbsentItems(
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
-  // is not closed (see `staysTouching`).
+  // is not closed (see `staysTouching`). After them they take none before a
+  // statement: one that a hidden form keeps on the line touches them (see
+  // `flat-hidden-diagram.ts`), as the next format prints it. Where the rule of
+  // the gap before that statement is `space`, the caller gives it to this gap
+  // too, so that the directives are spaced as without the colon.
   const beforeLeftOutColon = isLeftOutColon(source, end)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
@@ -2039,8 +2067,11 @@ export function printAbsentItems(
       ? run.spaceAfter &&
         !isWhitespace(source.text.charAt(end + 1)) &&
         // A hidden form stands against the directive before it once the colon
-        // is gone, as the next format prints it.
-        findHiddenFormStartingAt(source, end + 1) === undefined
+        // is gone, and so do the directives before one that stands after the
+        // colon, as the next format prints them.
+        !isFollowedByHiddenForm(source, end + 1) &&
+        (isFollowedByDirectivesOnly(source, end + 1) ||
+          isFollowedByComment(source, end + 1))
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(textStart)) &&

@@ -1388,15 +1388,18 @@ have a label between two arrows (see
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form. No space is
+added between a string and the bare text that continues it, since mermaid.js
+joins the two into one label: `A -- "first"second --> B` draws `firstsecond`,
+and `A -- "first" second --> B` draws `first second`. A semicolon or line break
+inside split-label text is part of the label value that mermaid.js reads before
+the closing arrow. Removing a semicolon or replacing a line break with a space
+changes the edge text in the Db, so both stay as written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
 [fixture: edge-labels/edge-label-forms] [fixture:
-edge-labels/split-pipe-content]
+edge-labels/split-pipe-content] [fixture: edge-labels/split-string-text-kept]
 
 A string between pipes keeps its text, and the pipes touch the arrow and the
 quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
@@ -1805,6 +1808,24 @@ separator deletion.
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
 [fixture: semicolons/semicolons-global]
 
+A `;` after an empty description block on the line of the header of a `global`,
+or of a `flow` that has a title or a data block, is not printed where only
+directives, comments, and `end` follow it on the line. mermaid.js reads no
+element of the container there, and the block is printed on a line of its own,
+where the `;` would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%`
+is printed `flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line.
+The line rule does not keep such a line either:
+`flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
+that is an element, such as one after a block on a line of its own or a second
+`;`, stays on a line of its own. After a name alone the block stays on the line
+of the header.
+
+[fixture: semicolons/header-line-block-semicolon-dropped] [fixture:
+semicolons/header-line-block-semicolon-kept] [test: U+2028 after the `;` of an
+empty description block after a flow title, before `end`] [test: U+2029 after
+the `;` of an empty description block after a global keyword, before a
+statement]
+
 After a click statement that holds an erased `click`, a line of only a `;` stays
 at the first column where mermaid.js would reject the line without it, and a `;`
 of a flow or of `global` stays as an element where whitespace, a comment, or a
@@ -1991,7 +2012,12 @@ separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line.
+description blocks that start on its line. A `linkStyle` statement that names
+links by number and holds `interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]

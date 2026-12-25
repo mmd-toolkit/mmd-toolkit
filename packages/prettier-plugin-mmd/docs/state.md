@@ -114,6 +114,21 @@ composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
 multi-line-statements/brace-after-directive-joined]
 
+No empty line is printed right after the line of the name, or after the last
+comment line before the `{`, also where the text has a line of only spaces and
+tabs there: mermaid.js reads an empty line there as the end of the statement,
+and rejects the `{`. A line that holds only a directive is such an empty line
+once the directive is removed, so none is printed before the first of them
+either. An empty line before a comment line stays. Where a directive ends the
+line of the name, the line breaks up to the `{` are joined also where such a
+line stands between.
+
+[fixture: composite-states/whitespace-line-before-body-removed] [fixture:
+composite-states/empty-line-before-directive-before-body-removed] [fixture:
+composite-states/empty-line-after-comment-before-body-removed] [fixture:
+composite-states/empty-line-before-comment-line-before-body-kept] [fixture:
+composite-states/whitespace-line-after-directive-before-body-joined]
+
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements
 around it. A nonempty body in [requirement](./requirement.md#bodies) places its
@@ -2896,6 +2911,25 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 [test: a second description of an alias with spaces after a U+2028] [test: a
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
+
+A U+2028 or U+2029 before the `{` of a composite state is the exception too,
+where nothing but whitespace and directives stands before the `{` on its line,
+unless the line that opens the body stays as written (see
+[Composite states](#composite-states)). The formatter writes the start of that
+line anew, so the character goes, and what stands after the `{` is judged
+without it. `state X`, followed by a line of U+2028 and `{ A`, is printed
+`state X {` and `A` on the next line. Where the `{` stays on a line of its own,
+as after a comment line, the character goes too. Where the name stands on the
+line of the `{`, as in `state X`, U+2028, `{ A`, it stays.
+
+[test: state: U+2028 at the start of the line of a `{` that moves to the name]
+[test: state: U+2029 at the start of the line of a `{` that moves to the name]
+[test: state: U+2028 before and after a `{` that moves to the name] [test:
+state: U+2028 before a directive before a `{` that moves to the name] [test:
+state: U+2028 before a `{` after a comment line] [test: state: U+2028 before a
+`{` that moves to an alias definition] [test: state: U+2028 before a `{` after a
+state name stays] [test: state: U+2028 between a name and a `{` on one line
+stays]
 
 A comment line that stands after a U+2028 or U+2029, with nothing after it but
 `%%` comment lines, directive lines, and lines of whitespace, is the exception:

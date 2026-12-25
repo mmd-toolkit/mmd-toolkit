@@ -315,12 +315,10 @@ function collectKanbanWordEdits(
 
 /** Whether a directive that starts in `[from, to)` is not closed. */
 function holdsOpenDirective(source: Source, [from, to]: Range): boolean {
-  return source.root.directives.some(
-    (directive) =>
-      !directive.closed &&
-      directive.range[0] >= from &&
-      directive.range[0] < to,
-  )
+  const { directives } = source.root
+  const first = findFirstIndex(directives, ({ range }) => range[0] >= from)
+  const after = findFirstIndex(directives, ({ range }) => range[0] >= to)
+  return directives.slice(first, after).some((directive) => !directive.closed)
 }
 
 /**

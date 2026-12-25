@@ -1,0 +1,21 @@
+requirementDiagram
+requirement "a" 
+%% c
+{
+}
+element "b" %%{x;}%%
+
+{
+}
+"a" %%{x}%%
+
+- satisfies -> b
+"b" 
+%% c
+<- satisfies - "a"
+"a" %%{x}%%
+
+:::c
+requirement "c" %%{x}%% {
+}
+"a" - satisfies -> "b" %%{x}%%

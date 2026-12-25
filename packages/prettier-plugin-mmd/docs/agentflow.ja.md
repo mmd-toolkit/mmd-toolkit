@@ -1321,10 +1321,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
-[fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture: single-space-gaps/classdef-first-tab]
+[fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture: single-space-gaps/linkstyle-first-spaces]
-[fixture: single-space-gaps/style-directive-gap]
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/styles-inner-gaps]
 [fixture: single-space-gaps/style-comma-before-dropped]
@@ -1509,6 +1508,10 @@ Markdown ラベルは矢印の間には印字できず、空白だけのラベ�
 文字列とmarkdownの種類、後続の裸の文字、分割ラベル内のセミコロン、
 パーセント文字と改行を保ちます。
 別の文字列や参照辺の分割形式を補いません。
+文字列と、それに続く裸の文字の間に空白を加えません。
+mermaid.js がこの 2 つをつないで 1 つのラベルにするためです。
+`A -- "first"second --> B` は `firstsecond` と描かれ、
+`A -- "first" second --> B` は `first second` と描かれます。
 mermaid.js は、分割ラベル内のセミコロンと改行を、
 閉じ矢印までラベルの文字として読みます。
 セミコロンを除いたり改行を空白に変えたりすると、Db の辺のテキストが変わるので、
@@ -1518,6 +1521,7 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 [fixture: edge-labels/edge-label-forms]
 [fixture: edge-labels/split-pipe-content]
+[fixture: edge-labels/split-string-text-kept]
 
 パイプの間の文字列は文字を保ち、パイプは矢印と引用符に接します。
 `A  -->  |"x  y"|B` は `A -->|"x  y"| B` と印字します。
@@ -1971,6 +1975,24 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+`global` か、題かデータブロックのある `flow` の、
+見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
+コメント、`end` だけなら印字しません。
+mermaid.js はそこにコンテナの要素を読まず、ブロックは自分の行に印字するので、
+そこでは `;` が要素になります。
+`flow T["Title"]accDescr {};%%{init: {}}%%` は、`flow T["Title"]` と、
+次の行の `accDescr {}%%{init: {}}%%` に印字します。
+行の規則があっても、このような行は保ちません。
+`flow E["style:#x"]accDescr {};accDescr {};end` は 4 行に印字します。
+自分の行にあるブロックの後の `;` や 2 つ目の `;` のように、
+要素である `;` は自分の行に残します。
+名前だけの見出しの後では、ブロックは見出しの行に残ります。
+
+[fixture: semicolons/header-line-block-semicolon-dropped]
+[fixture: semicolons/header-line-block-semicolon-kept]
+[test: U+2028 after the `;` of an empty description block after a flow title, before `end`]
+[test: U+2029 after the `;` of an empty description block after a global keyword, before a statement]
+
 消された `click` を持つ click 文の後では、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。
@@ -2153,6 +2175,13 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
+`linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
+`interpolate` のほかにスタイルを持たない `linkStyle` 文は、
+描画のために 1 行のまま残します。
+mermaid.js はブロックの後の空白を空白だけの style と読み、
+リンクに `fill:none` を加えます。
+ブロックを別の行にすると、
+`themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]

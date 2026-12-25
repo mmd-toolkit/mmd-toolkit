@@ -267,6 +267,9 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
+      // mermaid.js reads an empty line between the name and the `{` as the end
+      // of the statement, and rejects the `{`.
+      statementEndingGapsBefore: new Set([opening.range[0]]),
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))

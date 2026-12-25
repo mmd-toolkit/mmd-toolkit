@@ -1,3 +1,4 @@
+import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
@@ -30,6 +31,7 @@ import {
   textUpToLastWord,
   findWordEnd,
   endsWithWordReadWithLineBreaks,
+  findSemicolonLeftByBlock,
 } from "./graph-kept-lines.ts"
 
 /** The kept lines of each source, found once per source. */
@@ -358,14 +360,13 @@ function endsStatementsOfLine(source: Source, offset: number): boolean {
 const semicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * Whether the `;` at `offset` follows a block that leaves the line of the
- * header for a line of its own, and no statement follows it on the line, only
- * directives and the `end` of subgraphs, so that it is not printed: after the
- * block on its printed line it would be a statement of the subgraph, and a `;`
- * that the line rule ignores before an `end` would keep the line only until the
- * `end` has moved to a line of its own (docs/flowchart.md, Subgraph header).
- * The blocks that leave the line are those that move from a name (see
- * `movesHeaderBlocks`) and those that follow a title.
+ * Whether the `;` at `offset` is left behind by an empty description block that
+ * moves to a line of its own, so that it is not printed (see
+ * `findSemicolonLeftByBlock`): a block that leaves the line of a subgraph
+ * header, because it moves from a name (see `movesHeaderBlocks`) or follows a
+ * title (docs/flowchart.md, Subgraph header), or a block that leaves the line
+ * of a `global` or `flow` header (see `findSemicolonsLeftByContainerBlocks`;
+ * docs/agentflow.md, Semicolons).
  */
 export function isLeftByMovedBlocks(source: Source, offset: number): boolean {
   let semicolons = semicolonsBySource.get(source)
@@ -374,7 +375,9 @@ export function isLeftByMovedBlocks(source: Source, offset: number): boolean {
     semicolons = new Set(
       body.type === "FlowchartDiagram"
         ? findSemicolonsLeftByBlocks(source, body.body)
-        : [],
+        : body.type === "AgentflowDiagram"
+          ? findSemicolonsLeftByContainerBlocks(source, body.body)
+          : [],
     )
     semicolonsBySource.set(source, semicolons)
   }
@@ -387,7 +390,6 @@ function findSemicolonsLeftByBlocks(
   statements: readonly FlowchartStatement[],
 ): number[] {
   const found: number[] = []
-  const { tokens } = source.root
   for (const subgraph of statements) {
     if (subgraph.type !== "FlowchartSubgraphStatement") continue
     appendItems(found, findSemicolonsLeftByBlocks(source, subgraph.body))
@@ -398,30 +400,8 @@ function findSemicolonsLeftByBlocks(
       blocks = findBlockRun(source, subgraph)
     }
     for (const block of blocks) {
-      let after = findFirstIndex(
-        tokens,
-        (token) => token.range[0] >= block.range[1],
-      )
-      while (tokens[after]?.type === "Directive") after++
-      const token = tokens[after]
-      const lineEnd = lineEndOf(source, block.range[1] - 1)
-      if (token?.value !== ";" || token.range[0] >= lineEnd) continue
-      const offset = token.range[0]
-      // A `;` that mermaid.js reads is a member of the subgraph.
-      const isStatement =
-        !source.ignoredSemicolons.has(offset) &&
-        subgraph.body.some(
-          (statement) =>
-            statement.type === "FlowchartEmptyStatement" &&
-            statement.range[0] === offset,
-        )
-      const rest = textRead(source, token.range[1], lineEnd).trim()
-      if (
-        !isStatement &&
-        (rest === "" || rest.split(" ").every((word) => word === "end"))
-      ) {
-        found.push(offset)
-      }
+      const semicolon = findSemicolonLeftByBlock(source, block, subgraph.body)
+      if (semicolon !== undefined) found.push(semicolon)
     }
   }
   return found

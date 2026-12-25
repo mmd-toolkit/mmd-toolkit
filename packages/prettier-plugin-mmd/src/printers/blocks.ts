@@ -268,8 +268,9 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
-   * grammar then requires a newline before the first child, and when nothing
-   * but whitespace is left on the opening line to keep.
+   * grammar then requires a newline before the first child, when nothing but
+   * whitespace is left on the opening line to keep, and when the root of a
+   * mindmap stands on it, which is printed on a line of its own.
    */
   readonly keepsOpeningLine?: boolean
   /**
@@ -289,7 +290,9 @@ export interface BlockRules<Statement extends Positioned> {
    * - kanban and mindmap: the first U+2028 or U+2029 that ends a diagram
    *   comment, from `offset` to the line feed, and otherwise undefined
    *   (`findCommentEndInLine`; docs/kanban.md, Whitespace characters;
-   *   docs/mindmap.md, Line separators).
+   *   docs/mindmap.md, Line separators). A mindmap also returns `offset`
+   *   itself at the end of its header keyword where the root follows a
+   *   directive on that line (docs/mindmap.md, Directives).
    * - Ishikawa: that separator, and otherwise the line feed, never undefined
    *   (`findNodeLineEnd`; docs/ishikawa.md, Line separators).
    * - C4 and use case: the first U+2028 or U+2029 outside comments and

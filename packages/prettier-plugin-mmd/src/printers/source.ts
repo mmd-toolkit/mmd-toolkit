@@ -1667,6 +1667,20 @@ export function findCommentEndingAt(
 }
 
 /**
+ * The directive of the tree that starts at `offset`, if there is one. The
+ * directives stand in source order, so a lookup costs no walk over them.
+ */
+function findDirectiveStartingAt(
+  source: Source,
+  offset: number,
+): Directive | undefined {
+  const { directives } = source.root
+  const index = findFirstIndex(directives, ({ range }) => range[0] >= offset)
+  const directive = directives.at(index)
+  return directive?.range[0] === offset ? directive : undefined
+}
+
+/**
  * The range of the closed directive that starts at `offset`, if there is one,
  * also one that a comment of the diagram holds (`title a style:#x;%%{y}%%` in a
  * user journey), which the trivia leave out.
@@ -1675,9 +1689,8 @@ export function findClosedDirectiveRangeStartingAt(
   source: Source,
   offset: number,
 ): Range | undefined {
-  return source.root.directives.find(
-    (directive) => directive.closed && directive.range[0] === offset,
-  )?.range
+  const directive = findDirectiveStartingAt(source, offset)
+  return directive?.closed ? directive.range : undefined
 }
 
 /**
@@ -1689,9 +1702,7 @@ export function findDirectiveRangeStartingAt(
   source: Source,
   offset: number,
 ): Range | undefined {
-  return source.root.directives.find(
-    (directive) => directive.range[0] === offset,
-  )?.range
+  return findDirectiveStartingAt(source, offset)?.range
 }
 
 /**
@@ -1703,9 +1714,12 @@ export function findClosedDirectiveRangeEndingAt(
   source: Source,
   offset: number,
 ): Range | undefined {
-  return source.root.directives.find(
-    (directive) => directive.closed && directive.range[1] === offset,
-  )?.range
+  const { directives } = source.root
+  const index = findFirstIndex(directives, ({ range }) => range[1] >= offset)
+  const directive = directives.at(index)
+  return directive?.closed && directive.range[1] === offset
+    ? directive.range
+    : undefined
 }
 
 /** Whether `item` is a directive that ends with `}%%`. */

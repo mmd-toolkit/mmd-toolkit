@@ -695,8 +695,11 @@ and the spaces and tabs after the last one are left out, with a run in the
 literal printed as one space, whether spaces or tabs follow the last directive
 or not (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-Where the runs of the literal stay under
-[Inline directives](#inline-directives), the spaces and tabs before each
+Another whitespace character after the last directive, which is left out,
+changes none of this: `A   b style:#x ;`, a no-break space, `%%{y}%%`, and a
+no-break space are printed `A b style:#x ;`, the first no-break space, and
+`%%{y}%%`, as they are without the last one. Where the runs of the literal stay
+under [Inline directives](#inline-directives), the spaces and tabs before each
 directive stay as written too, and only the spaces and tabs after the last one
 are left out.
 
@@ -704,6 +707,11 @@ are left out.
 ishikawa/trailing-whitespace/trailing-directive-gap-collapsed] [fixture:
 ishikawa/trailing-whitespace/trailing-directive-continuation] [fixture:
 ishikawa/inline-directives/directive-text-between-then-end-runs-collapsed]
+[test: ishikawa: collapses the runs before a no-break space] [test: ishikawa:
+collapses the runs before an ideographic space and a space] [test: ishikawa:
+collapses the runs before two touching directives] [test: ishikawa: collapses
+the runs before a comment line] [test: ishikawa: collapses the runs before an
+ignored semicolon]
 
 A whitespace character that is no space or tab (U+000B, U+000C, a no-break
 space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or

@@ -897,21 +897,44 @@ parentheses of `url(` in CSS as written.
 [fixture: treemap/styles/string-runs-kept]
 
 The style stays as written where printing it could change more than the
-whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays: without it, every version that counts draws the
-statement differently (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A style that holds a `;`, or that has a directive or a comment inside it, stays
-too (a `%%` that starts no directive, after the last style and before any U+2028
-or U+2029, does not keep it: it is part of that style, and the statement is
-formatted as usual, see
+whitespace around the names and the values. A style that holds a `;`, or that
+has a directive or a comment inside it, stays (a `%%` that starts no directive,
+after the last style and before any U+2028 or U+2029, does not keep it: it is
+part of that style, and the statement is formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-So does a style on a line that holds a `#` and a `;` that the formatter keeps:
-the line rule of mermaid.js reads the whitespace between a `:` and a later `#`,
-and a second formatting must find the same text. Elsewhere a directive or a kept
-`;` does not change how the style is printed: `classDef zz fill : #f00` with a
-directive after it is printed `classDef zz fill: #f00` with the same directive,
-and `classDef aa fill:red;%%{init: {}}%%` is printed
+So does a style of a statement that starts on a line that holds a `#` and a `;`
+that the formatter keeps: the line rule of mermaid.js reads the whitespace
+between a `:` and a later `#`, and a second formatting must find the same text.
+The `;` that the line rule ignores at the end of such a line stays too (see
+[Semicolons](#semicolons)): `classDef zz a:1 ; classDef yy color:#00f;` is
+printed as written, where a space after the `:` of `color` would make mermaid.js
+read `#00f;` as an entity.
+
+[fixture: treemap/styles/class-def-line-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-line-end-spaced-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-second-line-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-end-of-text-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-row-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-comment-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-empty-line-kept] [fixture:
+treemap/styles/class-def-spaced-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-tab-after-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-spaced-end-of-text-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-space-before-comment-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-space-before-directive-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-two-semicolons-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-in-style-kept]
+[test: treemap style terminator kept and a form feed after it dropped on a line
+with a hash and a kept semicolon]
+
+Elsewhere a directive or a kept `;` does not change how the style is printed:
+`classDef zz fill : #f00` with a directive after it is printed
+`classDef zz fill: #f00` with the same directive, and
+`classDef aa fill:red;%%{init: {}}%%` is printed
 `classDef aa fill: red;%%{init: {}}%%`. A directive at the end of a style is no
 part of it. Spaces, tabs, and form feeds after a directive at the end of that
 line are dropped like the whitespace at the end of other lines, unless a
@@ -923,13 +946,18 @@ not part of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
-treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
-treemap/styles/directive-line-formatted] [fixture:
-treemap/styles/directive-trailing-whitespace] [fixture:
+treemap/styles/written] [fixture: treemap/styles/directive-line-formatted]
+[fixture: treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace
 after a directive at the end of the classDef of a treemap where a character that
 CSS does not read as whitespace is among it or before the directive]
+
+The styles of a `classDef` with an empty style before the first comma, between
+two commas, or after the last one are printed as written.
+
+[fixture: treemap/styles/leading-empty-entry-kept] [fixture:
+treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
 
 Input (escaped):
 `"treemap\nclassDef zz color:red , fill:blue,stroke:rgb(1\\,2\\,3),;"`.
@@ -1042,6 +1070,17 @@ another `;` of it stays.
 [fixture: semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
 [test: leaves out the whitespace after the last `;` of a treemap line that holds
 another `;` that stays]
+
+Where such a `;` stays because an earlier `;` of the line does, and nothing but
+such whitespace follows it on the line, those before it are dropped too, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them before a
+`;`: `classDef zz a:1 ; classDef yy color:#00f ;` is printed
+`classDef zz a:1 ; classDef yy color:#00f;`.
+
+[fixture: semicolons/class-terminator-after-earlier-hash-kept] [fixture:
+semicolons/class-terminator-two-declarations-kept] [fixture:
+semicolons/class-terminator-after-semicolon-in-style-kept] [fixture:
+styles/class-def-line-end-spaced-semicolon-hash-kept]
 
 The statement can end the text.
 

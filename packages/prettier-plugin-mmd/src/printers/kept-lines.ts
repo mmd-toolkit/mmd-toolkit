@@ -935,23 +935,63 @@ function nodesOf(source: Source): readonly Node[] {
   return nodes
 }
 
+/** A node and the closest node whose range holds its range. */
+interface HeldNode {
+  readonly node: Node
+  readonly holder: HeldNode | undefined
+}
+
+/** The nodes of each source in the order of their starts, found once. */
+const heldNodesBySource = new WeakMap<Source, readonly HeldNode[]>()
+
+/**
+ * The nodes of the source in the order of their starts, a node before those
+ * that it holds, each with its holder.
+ */
+function heldNodesOf(source: Source): readonly HeldNode[] {
+  let heldNodes = heldNodesBySource.get(source)
+  if (heldNodes === undefined) {
+    const open: HeldNode[] = []
+    heldNodes = nodesOf(source)
+      .toSorted((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
+      .map((node) => {
+        let holder = open.at(-1)
+        while (holder !== undefined && holder.node.range[1] <= node.range[0]) {
+          open.pop()
+          holder = open.at(-1)
+        }
+        const held = { node, holder }
+        open.push(held)
+        return held
+      })
+    heldNodesBySource.set(source, heldNodes)
+  }
+  return heldNodes
+}
+
+/**
+ * The nodes whose ranges hold `offset`, the innermost first. They are the last
+ * node that starts at or before `offset` and its holders, so that a `;` costs
+ * no walk over the whole tree.
+ */
+function nodesAt(source: Source, offset: number): Node[] {
+  const heldNodes = heldNodesOf(source)
+  const after = findFirstIndex(heldNodes, ({ node }) => node.range[0] > offset)
+  const found: Node[] = []
+  let held = after === 0 ? undefined : heldNodes[after - 1]
+  while (held !== undefined) {
+    if (offset < held.node.range[1]) found.push(held.node)
+    held = held.holder
+  }
+  return found
+}
+
 /** The innermost statement that holds `offset`, if one does. */
 function findHoldingStatement(
   source: Source,
   offset: number,
 ): Node | undefined {
-  let holder: Node | undefined
-  for (const node of nodesOf(source)) {
-    if (
-      node.type.endsWith("Statement") &&
-      node.range[0] <= offset &&
-      offset < node.range[1] &&
-      (holder === undefined ||
-        node.range[1] - node.range[0] < holder.range[1] - holder.range[0])
-    )
-      holder = node
-  }
-  return holder
+  return nodesAt(source, offset).find((node) => node.type.endsWith("Statement"))
 }
 
 /**
@@ -979,30 +1019,16 @@ function statementContinuesAfter(source: Source, offset: number): boolean {
   if (next >= holder.range[1]) return false
   const start = holder.range[0]
   const end = holder.range[1]
+  const reached = nodesAt(source, next).filter(
+    (node) => node !== holder && node.range[1] <= end,
+  )
   // A statement of its own, or a divider of a block (`else`, `and`, `option`),
   // that holds the next text is no value of the holder.
-  if (
-    nodesOf(source).some(
-      (node) =>
-        node !== holder &&
-        isLineItem(node) &&
-        start <= node.range[0] &&
-        node.range[1] <= end &&
-        node.range[0] <= next &&
-        next < node.range[1],
-    )
-  )
+  if (reached.some((node) => isLineItem(node) && start <= node.range[0]))
     return false
   // A value of the holder that starts on a later line and reaches the text:
   // its range may begin with the whitespace before the text.
-  return nodesOf(source).some(
-    (node) =>
-      node !== holder &&
-      lineEnd <= node.range[0] &&
-      node.range[0] <= next &&
-      next < node.range[1] &&
-      node.range[1] <= end,
-  )
+  return reached.some((node) => lineEnd <= node.range[0])
 }
 
 /**
@@ -1391,6 +1417,9 @@ export function isDroppedSemicolon(
   offset: number,
   ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
 ): boolean {
+  // Gaps ask about every item: a comment or a directive is answered here,
+  // without reading its line.
+  if (source.text[offset] !== ";") return false
   if (isLeftByMovedBlocks(source, offset)) return true
   if (
     !(
@@ -1404,6 +1433,7 @@ export function isDroppedSemicolon(
   ) {
     return false
   }
+  if (staysForEarlierSemicolon(source, offset, ignored)) return false
   const { kind } = semicolonRulesOf(source)
   if (ignored.has(offset)) {
     return (
@@ -1492,6 +1522,23 @@ export function holdsKeptSemicolon(
     if (!isDroppedSemicolon(source, offset)) return true
   }
   return false
+}
+
+/**
+ * Whether the `;` at `offset` stays in a treemap because an earlier one of its
+ * line stays: the line rule ignores it, as `ignored` records, and without it
+ * would ignore that earlier one instead (docs/treemap.md, Semicolons).
+ */
+export function staysForEarlierSemicolon(
+  source: Source,
+  offset: number,
+  ignored: ReadonlySet<number>,
+): boolean {
+  return (
+    source.root.body.type === "TreemapDiagram" &&
+    ignored.has(offset) &&
+    holdsKeptSemicolon(source, lineStartOf(source, offset), offset)
+  )
 }
 
 /**
@@ -2783,6 +2830,7 @@ export function findKeptBreaks(
   start: number,
   end: number,
   printsColonsSpaced = false,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
   if (!spansLines(source, start, end)) return kept
@@ -2793,7 +2841,13 @@ export function findKeptBreaks(
   ) {
     if (
       isNextToTrivia(source, at, start, end) &&
-      !isInGapJoinedAfterDirective(source, at, start, end)
+      !isInGapJoinedAfterDirective(
+        source,
+        at,
+        start,
+        end,
+        dropsEmptyLinesBefore,
+      )
     )
       kept.add(at)
   }
@@ -2906,17 +2960,19 @@ export function linesHoldKeptSemicolon(
 
 /**
  * The line feed between `from` and `to`, two units of a statement, that the
- * directive before it does not keep: the only line feed of the gap, or the
- * first of those before a `}`, after a closed directive on the line of the
- * first unit, in a gap of closed directives and whitespace. A directive within a line is a mark like a block
- * comment, so the line feed after it is joined where it would be joined
- * without the directive (docs/compatibility.md, Line breaks after a
- * directive). Undefined for every other gap: a directive on a line of its own,
- * a `%%` comment, a `;`, or a U+2028 or a U+2029, which is printed as written
- * (but see `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would
- * not read the joined line the same (see `joinsIntoDirectionLine` and
- * `joinsTimelineComment`). `isBlank` says which characters may stand beside
- * the line feed and the directives.
+ * directive before it does not keep, in a gap of closed directives and
+ * whitespace, after a closed directive on the line of the first unit: the only
+ * line feed of the gap, or the first of those before a unit where no empty line
+ * is printed, a `}` or one that `dropsEmptyLinesBefore` holds the start of. A
+ * directive within a line is a mark like a block comment, so the line feed
+ * after it is joined where it would be joined without the directive
+ * (docs/compatibility.md, Line breaks after a directive). Undefined for every
+ * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
+ * U+2028 or a U+2029, which is printed as written (but see
+ * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
+ * the joined line the same (see `joinsIntoDirectionLine` and
+ * `joinsTimelineComment`). `isBlank` says which characters may stand beside the
+ * line feed and the directives.
  */
 export function findLineFeedAfterDirective(
   source: Source,
@@ -2924,7 +2980,10 @@ export function findLineFeedAfterDirective(
   to: number,
   isBlank: (character: string) => boolean = (character) =>
     isSpaceOrTab(character) || character === "\r",
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): number | undefined {
+  const dropsEmptyLines =
+    source.text[to] === "}" || dropsEmptyLinesBefore?.has(to) === true
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
@@ -2934,14 +2993,14 @@ export function findLineFeedAfterDirective(
     for (let offset = position; offset < itemStart; offset++) {
       const character = source.text[offset]
       if (character === "\n") {
-        // Empty lines before a `}` are dropped however the braces are printed,
-        // so their line feeds are joined with the first one.
-        const emptyLineBeforeClosing =
+        // Empty lines that are dropped however the gap is printed have their
+        // line feeds joined with the first one.
+        const droppedEmptyLine =
           lineFeed !== undefined &&
           lineFeed >= position &&
           index === trivia.length &&
-          source.text[to] === "}"
-        if (index === 0 || (lineFeed !== undefined && !emptyLineBeforeClosing))
+          dropsEmptyLines
+        if (index === 0 || (lineFeed !== undefined && !droppedEmptyLine))
           return undefined
         lineFeed ??= offset
       } else if (!isBlank(character)) {
@@ -2969,6 +3028,7 @@ export function isInGapJoinedAfterDirective(
   offset: number,
   start: number,
   end: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   // Every whitespace character is walked over, so that the gap is judged whole.
   const { trivia } = source
@@ -2997,7 +3057,13 @@ export function isInGapJoinedAfterDirective(
   return (
     from > start &&
     to < end &&
-    findLineFeedAfterDirective(source, from, to) !== undefined
+    findLineFeedAfterDirective(
+      source,
+      from,
+      to,
+      undefined,
+      dropsEmptyLinesBefore,
+    ) !== undefined
   )
 }
 
