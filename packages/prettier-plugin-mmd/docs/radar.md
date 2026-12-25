@@ -587,10 +587,13 @@ a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`, and not the option: the examples in the documentation of mermaid.js write
 408 of the 409 strings of the diagram types that read a string between `'`
-between `"` (see [Strings between `"`](./compatibility.md#strings-between-)).
-Removing an empty label changes the ID fallback. The quotes around
-`["<b>N</b> &amp; #35;"]` stay because the pinned mermaid.js rejects the bare
-label `[<b>N</b> &amp; #35;]` at the opening `<`.
+between `"` (see [Strings between `"`](./compatibility.md#strings-between-)). A
+string also stays between `'` where mermaid.js would read the added `"` as part
+of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Removing an empty
+label changes the ID fallback. The quotes around `["<b>N</b> &amp; #35;"]` stay
+because the pinned mermaid.js rejects the bare label `[<b>N</b> &amp; #35;]` at
+the opening `<`.
 
 [fixture: radar/quotes/single-quote-sensitive-kept] [fixture:
 radar/quotes/quotes-and-empty]

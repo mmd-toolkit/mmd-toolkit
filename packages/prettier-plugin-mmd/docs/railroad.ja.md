@@ -798,6 +798,9 @@ IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープ�
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
 ABNF のバックスラッシュをエスケープとして扱うと、mermaid.js は別の図を描きます。
+IR、EBNF、PEG の文字列は、
+HTML の属性について [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+が挙げる場合も、`'` のまま残します。
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept]
 [fixture: railroad/quotes/ebnf-single-quote-sensitive-kept]

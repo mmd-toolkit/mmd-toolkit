@@ -14543,15 +14543,18 @@ mermaid.js rewrites each `="…"` inside a tag to `='…'`, and a tag, from a `<
 and a word to the next `>`, can reach over several statements
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)). If
 adding a `"` would form such a pair, the printer keeps the single quotes of a
-string or adds no quotes to an unquoted text. This applies to the string or text
-that would supply the `"` immediately after `=`. If that `"` is already written,
-it applies to the one that would supply the closing `"`. A `"` left out this way
-cannot close an earlier pair. For example, after `title <a`, with the labels
-`'x=' : 1` and `'c>' : 2`, the `="` of `"x="` and the `"` before `c>` would be
-such a pair, so the first label stays between `'` and the second is printed
-`"c>": 2`. Without the second label, `'x=' : 1` is printed `"x=": 1`. A Wardley
-map keeps more strings between `'`, as
-[Names and quotes](./wardley.md#names-and-quotes) says.
+string or adds no quotes to an unquoted text, except in a railroad rule whose
+line, or whose gap after the assignment, stays as written for the line rule or
+an unclosed directive (see [Lines that hold a `;`](#lines-that-hold-a-)): there
+an added `"` can still form such a pair, and a `"` can be left out where it
+would form none. This applies to the string or text that would supply the `"`
+immediately after `=`. If that `"` is already written, it applies to the one
+that would supply the closing `"`. A `"` left out this way cannot close an
+earlier pair. For example, after `title <a`, with the labels `'x=' : 1` and
+`'c>' : 2`, the `="` of `"x="` and the `"` before `c>` would be such a pair, so
+the first label stays between `'` and the second is printed `"c>": 2`. Without
+the second label, `'x=' : 1` is printed `"x=": 1`. A Wardley map keeps more
+strings between `'`, as [Names and quotes](./wardley.md#names-and-quotes) says.
 
 [fixture: pie/labels/label-quote-equals-without-tag] [fixture:
 pie/labels/label-quote-equals-after-tag-kept] [fixture:
@@ -14576,7 +14579,10 @@ railroad/quotes/ebnf-tag-mixed-quotes-equals] [fixture:
 railroad/quotes/ebnf-tag-open-in-comment] [fixture:
 railroad/quotes/ebnf-tag-comment-kept] [fixture:
 railroad/quotes/ebnf-tag-pair-kept-together] [fixture:
-pie/labels/label-quote-after-pair-in-tag]
+pie/labels/label-quote-after-pair-in-tag] [fixture:
+railroad/quotes/ebnf-tag-partner-dropped] [fixture:
+railroad/quotes/ebnf-tag-quote-left-out-in-kept-line] [fixture:
+usecase/quotes/tag-label-kept-without-quotes]
 
 ### Numbers in the shortest form
 
@@ -16277,6 +16283,12 @@ info/comments/comments-inline]
 
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 names the versions for each form of this section that it lists.
+
+Every text of this section also stays without quotes where mermaid.js would read
+an added `"` as part of an HTML attribute (see
+[Strings between `"`](#strings-between-)).
+
+[fixture: usecase/quotes/tag-label-kept-without-quotes]
 
 mermaid.js reads some texts the same with and without quotes: the source of a
 link of a sankey diagram has the same id in `"a b",c,1` and in `a b,c,1`, since

@@ -14645,6 +14645,11 @@ mermaid.js は、タグの中の `="…"` を `='…'` に書き換えます。
 を参照してください。
 `"` を足すとそのような対ができる場合、文字列の引用符は `'` のまま残し、
 引用符のないテキストには引用符を足しません。
+ただし、行の規則か閉じていないディレクティブのために、
+行か代入の後の隙間が書かれたままになる railroad の規則では、
+足した `"` がそのような対を作ることがあり、
+対を作らない `"` を足さないこともあります。
+詳しくは [`;` を含む行](#-を含む行) を参照してください。
 対象は、`=` の直後に `"` を足すことになる文字列かテキストです。
 その `"` がすでに書かれている場合は、閉じる `"` を足すほうが対象です。
 こうして足さなかった `"` は、それより前の `="` と対になりません。
@@ -14680,6 +14685,9 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: railroad/quotes/ebnf-tag-comment-kept]
 [fixture: railroad/quotes/ebnf-tag-pair-kept-together]
 [fixture: pie/labels/label-quote-after-pair-in-tag]
+[fixture: railroad/quotes/ebnf-tag-partner-dropped]
+[fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
+[fixture: usecase/quotes/tag-label-kept-without-quotes]
 
 ### 最短の形の数
 
@@ -16273,6 +16281,13 @@ info を含むほかの図種では、空でない 1 行の説明を、
 この節の形のうち
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 に載るものは、残す版をそこに挙げます。
+
+この節のどのテキストも、
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+引用符で囲みません。
+詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
+
+[fixture: usecase/quotes/tag-label-kept-without-quotes]
 
 mermaid.js は、一部のテキストを引用符がある形とない形で同じに読みます。
 sankey 図のリンクの`source`は、`"a b",c,1` と `a b,c,1` で同じ id です。

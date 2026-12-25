@@ -235,6 +235,10 @@ mermaid.js の文書の例と同じく引用符で囲んで印字します。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 `component "Customer"` は `component Customer` と印字し、
 `accelerator Market` は `accelerator "Market"` と印字します。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 引用符なしで読める名前は、ASCII の英字で始まり、ASCII の英字、数字、
 `_` からなる語を空白 1 つで区切った形で、
 字句解析器が命令か戦略として読む小文字の語（`build`、`component`、

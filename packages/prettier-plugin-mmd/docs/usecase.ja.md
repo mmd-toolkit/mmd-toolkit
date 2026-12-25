@@ -278,6 +278,10 @@ use case diagram で対象にするどの版も、長いラベルを、
 U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 `"` を含む文字列は、`'` で囲んだまま残します。
 対象にする版の mermaid.js のすべてが、`B("a"b")` を拒否するからです。
 詳しくは
@@ -451,6 +455,10 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `actor Bob(Display B)` は `actor Bob("Display B")`、
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 バッククォートで始まるラベルは、書かれたままにします。
 これを二重引用符で囲んだ形は、対象にするどの版も拒否するか、違って描くためです。
 詳しくは
@@ -463,6 +471,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written]
 [fixture: quotes/square-bracket-labels]
+[fixture: quotes/tag-label-kept-without-quotes]
 
 固有のメタデータでは、引用符に囲まれたキーと、
 `icon` 以外のプロパティのスカラーは、そのような語であれば、

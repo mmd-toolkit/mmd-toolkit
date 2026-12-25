@@ -1907,9 +1907,11 @@ of `A B`, since some of the versions that count draw the two forms differently
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Quoting a padded bare directory can change its
-name and file/directory type. A name in quotes keeps its quotes, since some
-versions that count read a name in quotes only (see
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Quoting a padded
+bare directory can change its name and file/directory type. A name in quotes
+keeps its quotes, since some versions that count read a name in quotes only (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: treeview/db-empty-names] [corpus fixture:

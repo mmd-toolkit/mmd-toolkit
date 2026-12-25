@@ -682,6 +682,12 @@ mermaid.js の文書の例がそう書くためです。
 `set "A"` は `set A`、`union "A","B"` は `union A, B`、
 `style A fill:"red"` は `style A fill: red`、
 `set A[Alpha]` は `set A["Alpha"]` になります。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
+
+[fixture: quotes/tag-label-trimmed]
 
 名前は ASCII の英字、数字、`_`、`-` からなり、英字か `_` で始まります。
 字句解析が別のものとして読む場合は引用符を保ちます。
