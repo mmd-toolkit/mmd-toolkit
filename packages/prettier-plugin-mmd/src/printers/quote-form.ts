@@ -185,13 +185,14 @@ function findPrintedLine(
 }
 
 /**
- * Whether only whitespace that mermaid.js reads stands between a name and a
- * line break that its statement keeps: after a string, the lexer of a
- * requirement diagram skips the spaces and the line breaks together, but a name
- * without quotes takes the spaces, and the line break that follows is rejected
- * (docs/requirement.md, Names). A line feed of a region that joins lines is not
- * one that mermaid.js reads; a statement that such a region keeps as written is
- * judged by `followsJoiningRegion`.
+ * Whether only whitespace that mermaid.js reads stands between a name or a
+ * class and a line break that its statement keeps: spaces that follow a string
+ * and the line breaks after them are skipped together by the lexer of a
+ * requirement diagram, but a name or a class without quotes takes the spaces,
+ * and the line break that follows is rejected (docs/requirement.md, Names). A
+ * line feed of a region that joins lines is not one that mermaid.js reads; a
+ * statement that such a region keeps as written is judged by
+ * `followsJoiningRegion`.
  */
 function endsKeptLine(
   _before: string,
@@ -519,6 +520,12 @@ const requirementReserved: ReadonlySet<string> = new Set([
   "classdef",
   "class",
 ])
+
+/** A class after the `:::` of a requirement or an element. */
+const requirementClassRule = bare(
+  wordWithout(requirementReserved, { digits: true }),
+  { joins: endsKeptLine },
+)
 
 /**
  * A name of a requirement or an element that a requirement diagram reads the
@@ -1645,7 +1652,7 @@ const quoteRules: Readonly<
     name: requirementNameRule,
   },
   RequirementElementStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementClassRule,
     name: requirementNameRule,
   },
   RequirementRelationshipStatement: {
@@ -1653,7 +1660,7 @@ const quoteRules: Readonly<
     right: requirementNameRule,
   },
   RequirementRequirementStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementClassRule,
     name: requirementNameRule,
   },
   RequirementStyleStatement: {
