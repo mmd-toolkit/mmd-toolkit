@@ -3,6 +3,7 @@ import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
+import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -67,7 +68,10 @@ export class NotFormattedError extends Error {
  * for its code frame. Any other error, such as a bug in the parser, is
  * rethrown unchanged.
  */
-export function parseDocument(text: string): FormattedDocument {
+export function parseDocument(
+  text: string,
+  options?: ParserOptions<MermaidAst>,
+): FormattedDocument {
   const written = parseText(text)
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
@@ -90,10 +94,16 @@ export function parseDocument(text: string): FormattedDocument {
     document,
     spaceSeparatorsBeforeJoins(document.source),
   )
+  // Read the line ends that C4 prints before deciding which descriptions
+  // end their line, including those rewritten before layout.
+  const lines = readAgain(
+    spaced,
+    breakC4DescriptionLines(spaced.source, options),
+  )
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line).
-  return readAgain(spaced, rewriteDirectiveBlocks(spaced.source))
+  return readAgain(lines, rewriteDirectiveBlocks(lines.source))
 }
 
 /**
@@ -142,7 +152,7 @@ function parseForHost(
   text: string,
   options: ParserOptions<MermaidAst>,
 ): FormattedDocument {
-  const document = parseDocument(text)
+  const document = parseDocument(text, options)
   if (
     document.textRules?.printsAsWritten &&
     options.parentParser !== undefined
