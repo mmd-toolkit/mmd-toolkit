@@ -989,6 +989,22 @@ names-and-headings/empty-description-space-connector] [fixture:
 names-and-headings/empty-description-tab-connector] [fixture:
 names-and-headings/empty-description-two-spaces-connector]
 
+In a name of several parts, a last part of whitespace alone is dropped in the
+same way also after another part than an empty description block, and also where
+it holds a character that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) does not cover, such
+as a no-break space or U+2028: `connector I ""` followed by a no-break space,
+`;`, and `%% c` is printed `connector I "" %% c`, which mermaid.js draws as the
+written text. Where that part is the only text of the name, as a no-break space
+after `click ""` and a line break, it stays where the `;` goes, since mermaid.js
+rejects a name without a text.
+
+[test: agentflow: last U+00A0 part, other text in the name] [test: agentflow:
+last U+00A0 part before a semicolon and a comment] [test: agentflow: last U+2028
+part before a semicolon and a comment] [test: agentflow: U+00A0 as the only text
+after a click id] [test: agentflow: U+00A0 after a click id, then a directive]
+[test: agentflow: U+00A0 after a click id, other text too]
+
 Input (escaped): `"agentflow-beta TB\nflow F accDescr {} ;A\nend"`.
 
 [fixture: names-and-headings/empty-description-space-flow]

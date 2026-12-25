@@ -616,7 +616,7 @@ export function keepsNameTerminator(source: Source, offset: number): boolean {
     position = skipRemoved(source, position)
     if (position >= offset) break
     const character = source.text[position]
-    // A line break that the name holds is the one that leaves a click context.
+    // Without the `;`, the whitespace around this line break goes.
     if (character === "\n" || character === "\r") holdsLineBreak = true
     held++
     if (!isSpaceOrTab(character)) staying = held
@@ -1012,7 +1012,7 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
       name.parts.length < 2 ||
       last?.type !== "AgentflowLabel" ||
       last.kind !== "text" ||
-      [...last.value].some((character) => !isSpaceOrTab(character)) ||
+      last.value.trim() !== "" ||
       name.range[1] === source.text.length
     )
       return name.range[1]
@@ -1021,10 +1021,16 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
     // exterior line whitespace. Print the name as that output is read, so
     // the next format cannot remove another fragment (docs/agentflow.md,
     // Names and headings; diagrams/agentflow.md, Names, strings, and click text).
+    // The only text of a name stays where the `;` goes: nothing else would
+    // then give the name a text.
+    const isOnlyText = !name.parts
+      .slice(0, -1)
+      .some((part) => part.type === "AgentflowLabel")
     if (
       next.kind === "separator" &&
       !isOnKeptLine(source, name.range[1]) &&
-      !keepsNameTerminator(source, name.range[1])
+      !keepsNameTerminator(source, name.range[1]) &&
+      (!isOnlyText || keepsSemicolon(source, name.range[1], name.range[1]))
     )
       return last.range[0]
     return name.range[1]
@@ -1152,6 +1158,9 @@ function findNameEndBeforeComment(
     source.text.slice(name.range[0], textEnd),
   )
   if (takesSpace !== (name.parts.length === 1)) return undefined
+  const last = name.parts.at(-1)
+  if (last?.type === "AgentflowLabel" && last.value.trim() === "")
+    return undefined
   if (isOnKeptLine(source, name.range[1])) return undefined
   const run = readPrintedRunAfter(source, name.range[1])
   if (run === null || run.separators.length > 0) return undefined

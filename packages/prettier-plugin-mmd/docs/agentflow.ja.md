@@ -1022,6 +1022,23 @@ flowとconnectorの名前、空白、タブ、空白の連続、LFが続く区�
 [fixture: names-and-headings/empty-description-tab-connector]
 [fixture: names-and-headings/empty-description-two-spaces-connector]
 
+複数の部分からなる名前の、空白だけの最後の部分は、
+空の説明ブロック以外の部分の後でも同じように落とします。
+U+00A0 や U+2028 を含んでいても同じです。
+どちらも、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、扱わない文字です。
+`connector I ""`、U+00A0、`;`、`%% c` の並びは `connector I "" %% c` と印字し、
+mermaid.js は書いた形と同じ図を描きます。
+`click ""` と改行の後の U+00A0 のように、
+その部分が名前のただ 1 つのテキストであるときは、`;` が消える所では残します。
+mermaid.js はテキストのない名前を拒否するためです。
+
+[test: agentflow: last U+00A0 part, other text in the name]
+[test: agentflow: last U+00A0 part before a semicolon and a comment]
+[test: agentflow: last U+2028 part before a semicolon and a comment]
+[test: agentflow: U+00A0 as the only text after a click id]
+[test: agentflow: U+00A0 after a click id, then a directive]
+[test: agentflow: U+00A0 after a click id, other text too]
+
 入力（エスケープ表記）: `"agentflow-beta TB\nflow F accDescr {} ;A\nend"`。
 
 [fixture: names-and-headings/empty-description-space-flow]
