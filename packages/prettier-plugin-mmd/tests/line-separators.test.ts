@@ -5366,6 +5366,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\nsection A\nTask A                    :a1, 1d \u2028 %% c;\n\nTask B long               :a2, 2d\nsection B\nOther                     :a3, 1d\n",
     "gantt\n  section A\n    Task A                    :a1, 1d \u2028 %% c;\n\n    Task B long : a2, 2d\n  section B\n    Other : a3, 1d\n",
   ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `gantt\na      :a1, 1d\u2028\n${"b".repeat(69)} :x\n`,
+    `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
+  ],
 ]
 
 /**
@@ -5422,6 +5427,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
+    ],
+    [
+      "U+00A0 that ends a task line of a column as wide as the print width",
+      `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
+      `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
     ],
   ]
 
@@ -5526,6 +5536,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
     "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
+  ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u2028\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -5660,6 +5675,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+FEFF before a task",
     "journey\ntitle T\n\ufeffA: 5\n",
     "journey\n  title T\n  A: 5\n",
+  ],
+  [
+    "U+00A0 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u00a0\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 

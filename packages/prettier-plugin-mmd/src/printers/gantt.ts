@@ -21,7 +21,7 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
   keptLines: findGanttKeptLines,
   printedEnd: findGanttPrintedEnd,
   layoutHeader: layoutKeywordHeader,
-  layoutStatement: (source, statement, end, options, stays) =>
+  layoutStatement: (source, statement, end, options, stays, lineOf) =>
     layoutGanttStatement(
       source,
       statement,
@@ -32,8 +32,11 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
         findGanttKeptLines(source),
         stays,
         options,
+        lineOf,
       ),
     ),
+  layoutUnaligned: (source, statement) =>
+    layoutGanttStatement(source, statement, statement.range[1], new Map()),
   readsCommentsByWhitespaceBefore: true,
 }
 
