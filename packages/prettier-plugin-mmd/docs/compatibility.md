@@ -19184,6 +19184,44 @@ requirement/comments/percent-line-spaces-dropped-before-empty-body-closer]
 [fixture: timeline/comments/percent-line-spaces-dropped-before-spaced-event]
 [fixture: xychart/comments/percent-line-spaces-dropped-before-repeated-header]
 
+A comment that is `%%` alone once its directives are removed, such as
+`%%%%{x}%%`, is treated as a `%%` alone: mermaid.js removes the directives
+first, so the spaces and tabs after it are dropped or stay where those after a
+`%%` do.
+
+[fixture: agentflow/comments/percent-line-directive-spaces-dropped] [fixture:
+architecture/comments/percent-line-directive-spaces-kept] [fixture:
+block/comments/percent-line-directive-spaces-kept] [fixture:
+c4/comments/percent-line-directive-spaces-kept] [fixture:
+class/comments/percent-line-directive-spaces-kept] [fixture:
+cynefin/comments/percent-line-directive-spaces-kept] [fixture:
+er/comments/percent-line-directive-spaces-kept] [fixture:
+flowchart/comments/percent-line-directive-spaces-kept] [fixture:
+gantt/comments/percent-line-directive-spaces-kept] [fixture:
+gitgraph/comments/percent-line-directive-spaces-kept] [fixture:
+info/comments/percent-line-directive-spaces-kept] [fixture:
+ishikawa/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: journey/comments/percent-line-directive-spaces-kept] [fixture:
+kanban/comments/percent-line-directive-spaces-kept-before-empty-line] [fixture:
+mindmap/comments/percent-line-directive-before-empty-line] [fixture:
+mindmap/comments/percent-line-directive-spaces-kept-before-empty-line] [fixture:
+packet/comments/percent-line-directive-spaces-kept] [fixture:
+pie/comments/percent-line-directive-spaces-kept] [fixture:
+quadrant/comments/percent-line-directive-spaces-kept] [fixture:
+radar/comments/percent-line-directive-spaces-kept] [fixture:
+railroad/comments/percent-line-directive-spaces-kept] [fixture:
+requirement/comments/percent-line-directive-spaces-kept] [fixture:
+sankey/comments/percent-line-directive-spaces-kept] [fixture:
+sequence/comments/percent-line-directive-spaces-kept] [fixture:
+state/comments/percent-line-directive-spaces-kept] [fixture:
+timeline/comments/percent-line-directive-spaces-kept] [fixture:
+treemap/comments/percent-line-directive-spaces-kept] [fixture:
+treeview/comments/percent-line-directive-spaces-kept] [fixture:
+usecase/comments/percent-line-directive-spaces-kept] [fixture:
+venn/comments/percent-line-directive-spaces-kept] [fixture:
+wardley/comments/percent-line-directive-spaces-kept] [fixture:
+xychart/comments/percent-line-directive-spaces-kept]
+
 In a treemap and a treeView diagram the printed line of `%%` alone stands at
 column one, since every version that counts rejects it indented.
 

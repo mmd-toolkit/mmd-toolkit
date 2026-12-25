@@ -49,6 +49,7 @@ import {
   findHiddenFormStartingAt,
   findFirstIndex,
   findTriviaAt,
+  commentWithoutDirectives,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
@@ -567,8 +568,9 @@ function isPrintedAsCommentLine(
   comment: Pick<Comment, "type" | "mark" | "range">,
 ): boolean {
   if (!isCommentLine(source.text, source.root, comment)) return false
-  const written = source.text.slice(comment.range[0], comment.range[1])
-  return written.trimEnd() !== "%%" || keepsEndWhitespace(source, comment)
+  return (
+    !trimsToBarePercents(source, comment) || keepsEndWhitespace(source, comment)
+  )
 }
 
 /** The line of the gap that holds the parts of `line`, printed as `run`. */
@@ -2157,11 +2159,29 @@ export function keepsEndWhitespace(
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
-  const text = written.trimEnd()
   return (
     item.type !== "Comment" ||
-    text === ";" ||
-    (text === "%%" && keepsWhitespaceAfterPercent(source, item.range[0]))
+    written.trimEnd() === ";" ||
+    (trimsToBarePercents(source, item) &&
+      keepsWhitespaceAfterPercent(source, item.range[0]))
+  )
+}
+
+/**
+ * Whether the comment without the whitespace at its end is `%%` alone once
+ * directives are removed, as mermaid.js removes them before it reads comment
+ * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment.
+ */
+function trimsToBarePercents(
+  source: Source,
+  comment: { readonly range: Range },
+): boolean {
+  const [start, end] = comment.range
+  const length = source.text.slice(start, end).trimEnd().length
+  return (
+    commentWithoutDirectives(source.text, source.root, {
+      range: [start, start + length],
+    }) === "%%"
   )
 }
 
@@ -2401,7 +2421,9 @@ function followsKeywordPeriod(source: Source, offset: number): boolean {
 function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
   const { text } = source
   let lineFeeds = 0
-  for (let at = offset + "%%".length; at < text.length; at++) {
+  // The comment at the offset can hold directives after its `%%`.
+  const first = findTriviaAt(source, offset)?.range[1] ?? offset + "%%".length
+  for (let at = first; at < text.length; at++) {
     if (text[at] === "\n") {
       lineFeeds++
       continue
@@ -2414,7 +2436,9 @@ function isFollowedByBlankLineAndText(source: Source, offset: number): boolean {
       trivia?.type === "Comment" &&
       trivia.range[0] === at &&
       (isCommentLine(text, source.root, trivia) ||
-        (lineFeeds === 1 && text[at + "%%".length] === "\n"))
+        (lineFeeds === 1 &&
+          text[trivia.range[1]] === "\n" &&
+          commentWithoutDirectives(text, source.root, trivia) === "%%"))
     ) {
       at = trivia.range[1]
       lineFeeds = 1

@@ -19198,6 +19198,44 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 [fixture: timeline/comments/percent-line-spaces-dropped-before-spaced-event]
 [fixture: xychart/comments/percent-line-spaces-dropped-before-repeated-header]
 
+ディレクティブを除くと `%%` だけになるコメント（`%%%%{x}%%` など）は、
+`%%` だけと同じに扱います。
+mermaid.js は先にディレクティブを取り除くので、その後の空白とタブは、
+`%%` の後の空白とタブと同じ所で落とすか残します。
+
+[fixture: agentflow/comments/percent-line-directive-spaces-dropped]
+[fixture: architecture/comments/percent-line-directive-spaces-kept]
+[fixture: block/comments/percent-line-directive-spaces-kept]
+[fixture: c4/comments/percent-line-directive-spaces-kept]
+[fixture: class/comments/percent-line-directive-spaces-kept]
+[fixture: cynefin/comments/percent-line-directive-spaces-kept]
+[fixture: er/comments/percent-line-directive-spaces-kept]
+[fixture: flowchart/comments/percent-line-directive-spaces-kept]
+[fixture: gantt/comments/percent-line-directive-spaces-kept]
+[fixture: gitgraph/comments/percent-line-directive-spaces-kept]
+[fixture: info/comments/percent-line-directive-spaces-kept]
+[fixture: ishikawa/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: journey/comments/percent-line-directive-spaces-kept]
+[fixture: kanban/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: mindmap/comments/percent-line-directive-before-empty-line]
+[fixture: mindmap/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: packet/comments/percent-line-directive-spaces-kept]
+[fixture: pie/comments/percent-line-directive-spaces-kept]
+[fixture: quadrant/comments/percent-line-directive-spaces-kept]
+[fixture: radar/comments/percent-line-directive-spaces-kept]
+[fixture: railroad/comments/percent-line-directive-spaces-kept]
+[fixture: requirement/comments/percent-line-directive-spaces-kept]
+[fixture: sankey/comments/percent-line-directive-spaces-kept]
+[fixture: sequence/comments/percent-line-directive-spaces-kept]
+[fixture: state/comments/percent-line-directive-spaces-kept]
+[fixture: timeline/comments/percent-line-directive-spaces-kept]
+[fixture: treemap/comments/percent-line-directive-spaces-kept]
+[fixture: treeview/comments/percent-line-directive-spaces-kept]
+[fixture: usecase/comments/percent-line-directive-spaces-kept]
+[fixture: venn/comments/percent-line-directive-spaces-kept]
+[fixture: wardley/comments/percent-line-directive-spaces-kept]
+[fixture: xychart/comments/percent-line-directive-spaces-kept]
+
 ツリーマップと treeView 図では、印字する `%%` だけの行を行頭に置きます。
 字下げしたその行は、対象のどの版も拒否するからです。
 
