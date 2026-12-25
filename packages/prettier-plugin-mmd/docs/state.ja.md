@@ -3149,14 +3149,16 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
-複合状態の `{` の行で `{` の前に立つ U+2028 か U+2029 も、
-その行を名前の行につなぐときは例外です。
-その文字は、先頭に立つ行と一緒になくなるので、
+複合状態の `{` の前に立つ U+2028 か U+2029 も、
+`{` の行で `{` の前に空白とディレクティブしかないときは例外です。
+ただし、本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は除きます。
+整形器はその行の先頭を書き直すので、文字は出力されず、
 `{` の後ろはその文字がないものとして扱います。
 `state X` の次の行に U+2028 と `{ A` があれば、`state X {` と、
 次の行の `A` に印字します。
-本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は、
-その文字も残ります。
+コメント行の後のように `{` が自分の行に残るときも、文字は出力されません。
+`state X`、U+2028、`{ A` のように名前が `{` と同じ行にあるときは、
+文字は残ります。
 
 [test: state: U+2028 at the start of the line of a `{` that moves to the name]
 [test: state: U+2029 at the start of the line of a `{` that moves to the name]
@@ -3165,6 +3167,7 @@ U+2028 とその前の空白 2 つは残します。
 [test: state: U+2028 before a `{` after a comment line]
 [test: state: U+2028 before a `{` that moves to an alias definition]
 [test: state: U+2028 before a `{` after a state name stays]
+[test: state: U+2028 between a name and a `{` on one line stays]
 
 U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。

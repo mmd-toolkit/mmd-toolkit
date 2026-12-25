@@ -316,6 +316,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as X {\n    A\n  }\n',
   ],
   [
+    "state: U+2028 between a name and a `{` on one line stays",
+    "stateDiagram-v2\nstate X\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\u2028{ A\n  }\n",
+  ],
+  [
     "state: U+2028 before a `{` after a state name stays",
     "stateDiagram-v2\nstate A\nstate X\n\u2028{ B\n}\n",
     "stateDiagram-v2\n  state A\n  state X\n\u2028{ B\n  }\n",

@@ -23,8 +23,8 @@ import {
  * breaks after a directive). In the statements named by
  * `readsSeparatorAsSpace` the printer prints such a separator as a space, so
  * the line feed has to be joined already in the first formatting. Also each one
- * before a `{` on a line that the printer joins to the name of a composite state
- * (see `findSeparatorsBeforeMovedOpenings`). Undefined where there is no such
+ * before a `{` whose line the printer writes anew from its start (see
+ * `findSeparatorsBeforeRewrittenOpenings`). Undefined where there is no such
  * character.
  */
 export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
@@ -47,7 +47,7 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
       )
     }
   })
-  appendItems(offsets, findSeparatorsBeforeMovedOpenings(source))
+  appendItems(offsets, findSeparatorsBeforeRewrittenOpenings(source))
   if (offsets.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of offsets) characters[offset] = " "
@@ -55,12 +55,15 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
 }
 
 /**
- * The offsets of the separators before the `{` of a composite state on the line
- * of the `{`, where that line is joined to the line of the name. The line is
- * gone once it is printed, so a statement after the `{` is judged without them
- * already in the first formatting (docs/state.md, Line separators).
+ * The offsets of the separators before the `{` of a composite state where only
+ * whitespace and directives stand before the `{` on its line, unless the line
+ * that opens the body stays as written. The printer writes the start of such a
+ * line anew, so a statement after the `{` is judged without them already in the
+ * first formatting (docs/state.md, Line separators).
  */
-function findSeparatorsBeforeMovedOpenings(source: Source): readonly number[] {
+function findSeparatorsBeforeRewrittenOpenings(
+  source: Source,
+): readonly number[] {
   const diagram = source.root.body
   if (diagram.type !== "StateDiagram") return []
   const separators: number[] = []
