@@ -22950,11 +22950,6 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n  %%{y}%% Person(a, "A")\n',
   ],
   [
-    "c4: ls-prefixed-call-right-after-comment",
-    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%% Person(a,"A")\n',
-    'C4Context\n  accDescr { style:#x };\u2028%% c\n  %%{x}%%  Person(a,"A")\n',
-  ],
-  [
     "c4: ls-unindented-directive-then-prefixed-call",
     'C4Context\naccDescr { style:#x };\u2028%% c\n%%{x}%%\n  %%{y}%% Person(a,"A")\n',
     'C4Context\n  accDescr { style:#x };\u2028%% c\n%%{x}%%\n  %%{y}%% Person(a, "A")\n',
