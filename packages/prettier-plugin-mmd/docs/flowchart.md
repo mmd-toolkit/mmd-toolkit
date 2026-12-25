@@ -5054,17 +5054,47 @@ and a directive after an empty description block that touches a subgraph name
 holding `style:#`, in a swimlane diagram] [test: U+2028 between two empty
 description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
-Whitespace after the last block that a line break follows is read as the line
-break, and does not count.
+Whitespace after the last block that only a line break follows is read as the
+line break and does not count, apart from the case below.
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
+
+10.9.8 reads that whitespace as the end of the name. Where nothing else stands
+between the name and the line break outside the blocks, a name of one word
+without a title then gets a generated id: `subgraph "S"accDescr {}` followed by
+a space is `subGraph0` there, and `S` without the space. The line of the header
+is therefore kept as written where another statement names one of the two ids: a
+vertex, a `style`, or another subgraph, or, in `flowchart` and `graph`, a
+`click` or a `class` after the `end` of the subgraph. Elsewhere the two forms
+differ only in the id, and the whitespace is left out. `flowchart-elk` draws no
+class on a subgraph there, so a `click` or a `class` does not count with it, and
+`swimlane-beta`, which 10.9.8 does not have, is not affected. Directives, and a
+`;` that the line rule ignores, do not count as something that stands there.
+
+[fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
+subgraph-header/blanks-after-block-class-kept] [fixture:
+subgraph-header/blanks-after-block-vertex-kept] [fixture:
+subgraph-header/blanks-after-block-style-kept] [fixture:
+subgraph-header/blanks-after-block-same-name-kept] [fixture:
+subgraph-header/blanks-after-block-generated-id-kept] [fixture:
+subgraph-header/blanks-after-block-two-blocks-kept] [fixture:
+subgraph-header/blanks-after-block-graph-kept] [fixture:
+subgraph-header/blanks-after-block-elk-vertex-kept] [fixture:
+subgraph-header/blanks-after-block-directive-kept] [fixture:
+subgraph-header/blanks-after-block-ignored-semicolon-kept] [fixture:
+subgraph-header/blanks-after-block-click-before-dropped] [fixture:
+subgraph-header/blanks-after-block-class-before-dropped] [fixture:
+subgraph-header/blanks-after-block-elk-click-dropped] [fixture:
+subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
+subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
+blocks of a subgraph line that a click names]
 
 Where the line of the header holds no whitespace outside the blocks from the end
 of the name to its first `;`, the name is read alone, and each block is printed
 on a line of its own, as [Statements one per line](#statements-one-per-line)
 prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
 `accDescr {}` on the next line. Whitespace that only the line break follows does
-not count here either.
+not count here either, apart from the same case.
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
@@ -5090,12 +5120,12 @@ flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
 
 Where such whitespace follows the name or a block (before the first block,
-between two blocks, before a `;`, or before a directive), the subgraph has a
-generated id, and the blocks stay on the line of the header, as written, with
-the `;` and the directives that follow them. Putting the blocks, with the
-directives that follow them and without the `;`, on a line of their own gives it
-the id that the title names, so that a `click U` after the subgraph links it,
-and draws a different SVG in every version that counts (see
+between two blocks, or before a `;`, also with directives in between), the
+subgraph has a generated id, and the blocks stay on the line of the header, as
+written, with the `;` and the directives that follow them. Putting the blocks,
+with the directives that follow them and without the `;`, on a line of their own
+gives it the id that the title names, so that a `click U` after the subgraph
+links it, and draws a different SVG in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

@@ -25,10 +25,14 @@ interface Facts {
   readonly clusters: Cluster[]
   /** The two vertices of each link, a link of groups once for each pair. */
   readonly links: [string, string][]
-  /** The ids that make a vertex somewhere: in a vertex statement, a style, or a class. */
+  /** The ids that make a vertex somewhere: in a vertex statement or a style. */
   readonly vertices: Set<string>
-  /** The ids of the click statements, which make no vertex and set their action on a subgraph that has the id. */
-  readonly clicked: Set<string>
+  /** The offset of the last class statement of each id, which makes a vertex of an id that no subgraph has. */
+  readonly classed: Map<string, number>
+  /** The offset of the last click statement of each id, which makes no vertex and sets its action on a subgraph that has the id. */
+  readonly clicked: Map<string, number>
+  /** The id that each subgraph gets when its name holds whitespace. */
+  readonly generated: Map<FlowchartSubgraphStatement, string>
   /** How many subgraphs have each name text, by the text without the whitespace at its ends. */
   readonly names: Map<string, number>
 }
@@ -127,7 +131,11 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
  */
 function figureClusters(facts: Facts): Cluster[] {
   const kept = withMembersLeftOut(facts.clusters)
-  const known = new Set([...facts.vertices, ...kept.map((item) => item.id)])
+  const known = new Set([
+    ...facts.vertices,
+    ...facts.classed.keys(),
+    ...kept.map((item) => item.id),
+  ])
   return kept.map((item) => ({
     ...item,
     members: item.members.filter((member) => known.has(member)),
@@ -148,7 +156,9 @@ function factsOf(
     clusters: [],
     links: [],
     vertices: new Set(),
-    clicked: new Set(),
+    classed: new Map(),
+    clicked: new Map(),
+    generated: new Map(),
     names: new Map(),
   }
   if (diagram.type === "FlowchartDiagram") {
@@ -186,9 +196,50 @@ export function isSubgraphIdNamedElsewhere(
   const id = subgraph.name.value.trim()
   return (
     facts.vertices.has(id) ||
+    facts.classed.has(id) ||
     facts.clicked.has(id) ||
     (facts.names.get(id) ?? 0) > 1
   )
+}
+
+/**
+ * Whether whitespace that ends the line of the header, after its empty
+ * description blocks, changes what 10.9.8 draws: it reads that whitespace as
+ * part of a name of one word, which then gets the generated id, and something
+ * else names one of the two ids. That is a vertex, a style, or another
+ * subgraph, or, where the dagre layout sets their classes on a subgraph, a
+ * class or a click after its `end` (docs/flowchart.md, Subgraph header).
+ */
+export function changesIdByBlanksAfterBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): boolean {
+  const { body, diagramType } = source.root
+  const name = subgraph.name.value
+  if (
+    body.type !== "FlowchartDiagram" ||
+    diagramType === "swimlane" ||
+    [...name].some(isWhitespace) ||
+    hasSpaceBeforeOneWordName(source, subgraph)
+  )
+    return false
+  const facts = factsOf(source, body)
+  const generated = facts.generated.get(subgraph)
+  if (generated === undefined || generated === name) return false
+
+  /** Whether something other than this subgraph names the id. */
+  function isNamed(id: string): boolean {
+    return (
+      facts.vertices.has(id) ||
+      (facts.names.get(id) ?? 0) > (id === name ? 1 : 0) ||
+      (diagramType === "flowchart-v2" &&
+        [facts.classed, facts.clicked].some(
+          (offsets) => (offsets.get(id) ?? -1) >= subgraph.range[1],
+        ))
+    )
+  }
+
+  return isNamed(name) || isNamed(generated)
 }
 
 /**
@@ -258,13 +309,13 @@ function collectMembers(
         break
       case "FlowchartClassStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.vertices.add(id.name)
+          if (id !== null) facts.classed.set(id.name, statement.range[0])
         }
         break
       case "FlowchartClickCallbackStatement":
       case "FlowchartClickUrlStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.clicked.add(id.name)
+          if (id !== null) facts.clicked.set(id.name, statement.range[0])
         }
         break
       case "FlowchartAccTitleStatement":
@@ -372,7 +423,9 @@ function collectSubgraph(
   facts: Facts,
 ): string {
   const members = collectMembers(source, statement.body, facts)
-  const id = subgraphId(source, statement, facts.clusters.length)
+  const generated = `subGraph${facts.clusters.length}`
+  facts.generated.set(statement, generated)
+  const id = subgraphId(source, statement, generated)
   const name = statement.name.value.trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
@@ -394,13 +447,13 @@ function collectSubgraph(
 function subgraphId(
   source: Source,
   statement: FlowchartSubgraphStatement,
-  closed: number,
+  generated: string,
 ): string {
   const text = statement.name.value
   return statement.title === null &&
     ([...text].some(isWhitespace) ||
       hasSpaceBeforeOneWordName(source, statement))
-    ? `subGraph${closed}`
+    ? generated
     : text.trim()
 }
 

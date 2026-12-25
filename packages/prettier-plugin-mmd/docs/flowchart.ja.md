@@ -5328,9 +5328,43 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 [test: U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram]
 [test: U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
-最後のブロックの後の空白に改行が続くときは、改行として読まれ、数えません。
+最後のブロックの後の空白に改行が続くときは、改行として読まれ、
+次の場合を除いて数えません。
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
+
+10.9.8 は、その空白を名前の末尾として読みます。
+名前と改行の間に、ブロックのほかに何もないときは、
+タイトルのない 1 語の名前が生成された id になります。
+`subgraph "S"accDescr {}` の後に空白があると `subGraph0`、
+空白がなければ `S` です。
+そのため、ほかの文が 2 つの id のどちらかを挙げるときは、
+ヘッダーの行を書かれたまま残します。
+ほかの文は、頂点、`style`、別の subgraph と、
+`flowchart` と `graph` では subgraph の `end` より後の `click` と `class` です。
+それ以外では 2 つの形は id が違うだけなので、空白を取り除きます。
+`flowchart-elk` はそこでは subgraph にクラスを描かないので、
+`click` と `class` は数えません。
+10.9.8 にない `swimlane-beta` は対象外です。
+ディレクティブと、行の規則が無視する `;` は、そこにあるものとして数えません。
+
+[fixture: subgraph-header/blanks-after-block-click-kept]
+[fixture: subgraph-header/blanks-after-block-class-kept]
+[fixture: subgraph-header/blanks-after-block-vertex-kept]
+[fixture: subgraph-header/blanks-after-block-style-kept]
+[fixture: subgraph-header/blanks-after-block-same-name-kept]
+[fixture: subgraph-header/blanks-after-block-generated-id-kept]
+[fixture: subgraph-header/blanks-after-block-two-blocks-kept]
+[fixture: subgraph-header/blanks-after-block-graph-kept]
+[fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
+[fixture: subgraph-header/blanks-after-block-directive-kept]
+[fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]
+[fixture: subgraph-header/blanks-after-block-click-before-dropped]
+[fixture: subgraph-header/blanks-after-block-class-before-dropped]
+[fixture: subgraph-header/blanks-after-block-elk-click-dropped]
+[fixture: subgraph-header/blanks-after-block-swimlane-dropped]
+[fixture: subgraph-header/blanks-after-block-two-words-dropped]
+[test: blanks after the blocks of a subgraph line that a click names]
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれるので、
@@ -5338,7 +5372,7 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
 次の行の `accDescr {}` になります。
-ここでも、改行だけが後に続く空白は数えません。
+ここでも、改行だけが後に続く空白は、同じ場合を除いて数えません。
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
@@ -5367,7 +5401,7 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 
 そのような空白が名前やブロックの後に続くとき、つまり最初のブロックの前、
-ブロックの間、`;` の前、ディレクティブの前にあるときは、
+ブロックの間、`;` の前にあるときは、間にディレクティブがあっても、
 subgraph の id は生成されたものになり、ブロックは、
 その後の `;` とディレクティブとともに、ヘッダーの行に書かれたまま残します。
 ブロックを、その後のディレクティブとともに、`;` なしで独立した行に置くと、
