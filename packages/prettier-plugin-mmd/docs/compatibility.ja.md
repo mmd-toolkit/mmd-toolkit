@@ -14598,20 +14598,6 @@ Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-mermaid.js は `<` と `>` の間の `="…"` を、
-文をまたいでも `='…'` に書き換えます。
-そのため、プリンターが足した `"` がこの形を開くことも閉じることもあります。
-`<` の後ろで `=` で終わる文字列は `'` のまま残し、
-`=` で終わる引用符のないテキストには引用符を足しません。
-`<` の後の最初の `="` より後ろでは、どの文字列も書かれたままにし、
-どのテキストにも引用符を足しません。
-
-[fixture: pie/labels/label-quote-equals-without-tag]
-[fixture: pie/labels/label-quote-equals-after-tag-kept]
-[fixture: pie/labels/label-quote-after-tag-attribute-kept]
-[fixture: agentflow/quotes/title-equals-after-tag-kept]
-[fixture: agentflow/quotes/title-after-tag-attribute-kept]
-
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 [fixture: gitgraph/quotes/single-quote-sensitive-kept]
 [fixture: packet/quotes/single-quote-sensitive-kept]
@@ -14625,6 +14611,35 @@ mermaid.js は `<` と `>` の間の `="…"` を、
 [fixture: usecase/labels/single-quote-sensitive-kept]
 [fixture: wardley/names-and-quotes/single-quote-sensitive-kept]
 [fixture: wardley/flows/flow-forward]
+
+mermaid.js は、タグの中の `="…"` を `='…'` に書き換えます。
+タグは `<` とそれに続く語から次の `>` までで、複数の文にまたがります。
+詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+印字後のテキストで、
+プリンターが足した `"` を mermaid.js がこの書き換えで `'` と読むことになる場合、
+そのタグには `"` を足しません。
+タグの中の文字列は `'` のまま残し、テキストに引用符を付けません。
+そのため `title <a` の後のラベル `'x=' : 1` と `'c>' : 2` はどちらも `'`
+のまま残り、2 つ目のラベルがない `'x=' : 1` は `"x=": 1` と印字します。
+Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとおり、
+ほかの文字列も `'` のまま残します。
+
+[fixture: pie/labels/label-quote-equals-without-tag]
+[fixture: pie/labels/label-quote-equals-after-tag-kept]
+[fixture: pie/labels/label-quote-after-tag-attribute-kept]
+[fixture: pie/labels/label-quote-equals-tag-not-closed]
+[fixture: pie/labels/label-quote-equals-tag-closed-before]
+[fixture: pie/labels/label-quote-equals-no-tag-name]
+[fixture: pie/labels/label-quote-no-value-in-tag]
+[fixture: pie/labels/label-quote-equals-second-tag-kept]
+[fixture: pie/labels/label-quote-equals-tag-in-comment-kept]
+[fixture: pie/labels/label-quote-equals-tag-in-directive-kept]
+[fixture: agentflow/quotes/title-equals-after-tag-kept]
+[fixture: agentflow/quotes/title-after-tag-attribute-kept]
+[fixture: agentflow/quotes/title-tag-in-its-own-text-kept]
+[fixture: c4/quotes/tag-closed-before-named-attribute-quoted]
+[fixture: railroad/quotes/ebnf-tag-spaced-equals]
 
 ### 最短の形の数
 

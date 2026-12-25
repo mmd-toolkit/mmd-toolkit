@@ -19,6 +19,7 @@ import {
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 import { isWordCharacter, readArgument } from "./source.ts"
+import { findTags } from "./tag-attributes.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
 type Mapping = Readonly<Record<string, unknown>>
@@ -39,48 +40,11 @@ function withLineFeeds(text: string): string {
  * `title: "<b class="x">"` is a string of YAML.
  */
 function withSingleQuotedAttributes(text: string): string {
-  let result = ""
-  let index = 0
-  while (index < text.length) {
-    const end = text[index] === "<" ? findEndOfTag(text, index) : -1
-    if (end === -1) {
-      result += text[index]
-      index++
-    } else {
-      result += singleQuotedAttributes(text.slice(index, end))
-      index = end
-    }
+  const characters = text.split("")
+  for (const { quotes } of findTags(text, 0)) {
+    for (const offset of quotes) characters[offset] = "'"
   }
-  return result
-}
-
-/**
- * Where the tag that starts at `start` ends, after its `>`, or -1: a tag is a
- * `<`, a word, and the characters up to the first `>`.
- */
-function findEndOfTag(text: string, start: number): number {
-  let index = start + 1
-  if (!isWordCharacter(text.charAt(index))) return -1
-  while (isWordCharacter(text.charAt(index))) index++
-  const close = text.indexOf(">", index)
-  return close === -1 ? -1 : close + 1
-}
-
-/** The tag with each `="…"` written `='…'`. */
-function singleQuotedAttributes(tag: string): string {
-  let result = ""
-  let index = 0
-  while (index < tag.length) {
-    const close = tag.startsWith('="', index) ? tag.indexOf('"', index + 2) : -1
-    if (close === -1) {
-      result += tag[index]
-      index++
-    } else {
-      result += `='${tag.slice(index + 2, close)}'`
-      index = close + 1
-    }
-  }
-  return result
+  return characters.join("")
 }
 
 /**

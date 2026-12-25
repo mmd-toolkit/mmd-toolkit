@@ -27,7 +27,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
-import { tagAttributeBounds } from "./tag-attributes.ts"
+import { keepQuotesOfTags } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
@@ -337,6 +337,18 @@ function doubleQuotedName(text: string): string | undefined {
   return `"${printed}"`
 }
 
+/**
+ * The offset after which the strings of a Wardley map keep their quotes: the
+ * first `="` after a `<`, or the end of the text. mermaid.js rewrites a `="…"`
+ * between a `<` and a `>` to `='…'`, also across statements, so another quote
+ * after it can change what a map draws (docs/wardley.md, Names and quotes).
+ */
+function quotesKeptAfter(text: string): number {
+  const tag = text.indexOf("<")
+  const attribute = tag < 0 ? -1 : text.indexOf('="', tag)
+  return attribute < 0 ? text.length : attribute
+}
+
 /** Records the starts of the strings below `node` that are a name of a map. */
 function collectWardleyNames(node: Node, found: Set<number>): void {
   for (const key of visitorKeys[node.type]) {
@@ -514,6 +526,8 @@ function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    // Last, since it looks at the text with all the other respellings.
+    keepQuotesOfTags(source, map)
     found = { byStart: map, starts: [...map.keys()].sort((a, b) => a - b) }
     respellingsOfSource.set(source, found)
   }
@@ -631,7 +645,8 @@ function findTokenRespellings(
 
   const names = new Set<number>()
   if (type === "wardley") collectWardleyNames(source.root, names)
-  const { keptAfter, tag } = tagAttributeBounds(source.text)
+  const keptAfter =
+    type === "wardley" ? quotesKeptAfter(source.text) : source.text.length
 
   // The label of a flow of a Wardley map is between `'` only (`+'moving'>`).
   const arrows: Range[] = []
@@ -685,9 +700,9 @@ function findTokenRespellings(
       token.type === "String" &&
       singleQuoteTypes.has(type) &&
       token.range[0] < keptAfter &&
-      // Between `"`, a `=` at the end of a string would make a `="` of its own.
-      // A name of a Wardley map keeps it also where no `<` comes before.
-      !(text.endsWith("='") && (type === "wardley" || tag < token.range[0])) &&
+      // Between `"`, a `=` at the end of a string of a Wardley map would make a
+      // `="` of its own.
+      !(type === "wardley" && text.endsWith("='")) &&
       !arrows.some(
         ([from, to]) => from <= token.range[0] && token.range[1] <= to,
       )

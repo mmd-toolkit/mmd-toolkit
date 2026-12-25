@@ -14499,18 +14499,6 @@ flow (`+'moving'>`) stays between `'`. Every version that counts rejects
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-mermaid.js rewrites a `="…"` between a `<` and a `>` to `='…'`, also across
-statements, so a `"` that the printer adds can open or close one. After a `<`, a
-string that ends with `=` stays between `'`, and a text without quotes that ends
-with `=` gets none. After the first `="` that follows a `<`, every string stays
-as written and no text gets quotes.
-
-[fixture: pie/labels/label-quote-equals-without-tag] [fixture:
-pie/labels/label-quote-equals-after-tag-kept] [fixture:
-pie/labels/label-quote-after-tag-attribute-kept] [fixture:
-agentflow/quotes/title-equals-after-tag-kept] [fixture:
-agentflow/quotes/title-after-tag-attribute-kept]
-
 [fixture: cynefin/strings/single-quote-sensitive-kept] [fixture:
 gitgraph/quotes/single-quote-sensitive-kept] [fixture:
 packet/quotes/single-quote-sensitive-kept] [fixture:
@@ -14524,6 +14512,32 @@ treemap/names/single-quote-sensitive-kept] [fixture:
 usecase/labels/single-quote-sensitive-kept] [fixture:
 wardley/names-and-quotes/single-quote-sensitive-kept] [fixture:
 wardley/flows/flow-forward]
+
+mermaid.js rewrites each `="…"` inside a tag to `='…'`, and a tag, from a `<`
+and a word to the next `>`, can reach over several statements
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+Where, in the text as printed, mermaid.js would so read as `'` a `"` that the
+printer adds, the printer adds no `"` to that tag: its strings stay between `'`,
+and its texts get no quotes. Thus after `title <a`, the labels `'x=' : 1` and
+`'c>' : 2` both stay between `'`, while `'x=' : 1` without the second label is
+printed `"x=": 1`. A Wardley map keeps more strings between `'`, as
+[Names and quotes](./wardley.md#names-and-quotes) says.
+
+[fixture: pie/labels/label-quote-equals-without-tag] [fixture:
+pie/labels/label-quote-equals-after-tag-kept] [fixture:
+pie/labels/label-quote-after-tag-attribute-kept] [fixture:
+pie/labels/label-quote-equals-tag-not-closed] [fixture:
+pie/labels/label-quote-equals-tag-closed-before] [fixture:
+pie/labels/label-quote-equals-no-tag-name] [fixture:
+pie/labels/label-quote-no-value-in-tag] [fixture:
+pie/labels/label-quote-equals-second-tag-kept] [fixture:
+pie/labels/label-quote-equals-tag-in-comment-kept] [fixture:
+pie/labels/label-quote-equals-tag-in-directive-kept] [fixture:
+agentflow/quotes/title-equals-after-tag-kept] [fixture:
+agentflow/quotes/title-after-tag-attribute-kept] [fixture:
+agentflow/quotes/title-tag-in-its-own-text-kept] [fixture:
+c4/quotes/tag-closed-before-named-attribute-quoted] [fixture:
+railroad/quotes/ebnf-tag-spaced-equals]
 
 ### Numbers in the shortest form
 
