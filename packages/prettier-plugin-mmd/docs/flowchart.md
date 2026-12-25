@@ -278,16 +278,91 @@ statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 A line that keeps its statements together keeps the `;` at its end too. This
 includes a line kept for a word that reads the line break, as in `A-->click;`,
 or for a description block on a subgraph header line. The formatter compares
-which `;` the line rule ignores before and after formatting the styles of the
-`style`, `classDef`, and `linkStyle` statements on that line. If the rule would
-start ignoring a `;`, the whitespace in those style lists stays as written; the
-hexadecimal digits of a color still take lower case. It also stays where
-mermaid.js would start reading a `;` that completes an entity (`#word;`) or
-becomes part of a value, including the title or description that a written
-`accTitle:` or `accDescr:` reads to the end of the line. For example, mermaid.js
-would read `#f00;` as an entity and reject the line, so
-`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`, and
-so is `A-->click;style A fill:#F00;`.
+which `;` the line rule ignores before and after spacing the whole line. The
+spacing changes the reading where mermaid.js would start ignoring a `;` that it
+needs after a statement, or would start reading a `;` that completes an entity
+(`#word;`) or becomes part of a value, including the title or description that a
+written `accTitle:` or `accDescr:` reads to the end of the line. A `;` that is
+newly read and only separates statements changes nothing, and neither does a
+newly ignored `;` that ends the line and that no statement needs.
+
+Where the reading would change, the gaps between a `:` and a `#` that would
+change it keep whether whitespace was written there. In
+`A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
+`#` across the arrow. A space on either side of that arrow would make mermaid.js
+read `#35;` as an entity and reject the line, so it is printed
+`A --> click;style A fill: red;B["a:b"]-->C#35;`, also in a swimlane. The rule
+reads a line without its directives, so a directive beside the arrow makes no
+difference. The same holds where the arrow leads to `C["#x;` continued by `y"]`,
+whose label the spaces would change, for the gap after the comma in the call
+`f(style:x,#y)` before `;C#35;`, and where the `style` or `classDef` stands on
+the continuation of a label.
+
+[fixture: statements-one-per-line/edge-before-entity] [fixture:
+statements-one-per-line/swimlane-edge-before-entity] [fixture:
+statements-one-per-line/directive-before-edge] [fixture:
+statements-one-per-line/edge-before-value] [fixture:
+statements-one-per-line/argument-gap] [fixture:
+statements-one-per-line/continued-label]
+
+A space stays for the same reason where removing it would make the `:` reach the
+`#`: in `B:[ #z];D` and in `subgraph a: [#x];D` after
+`A-->click;style A fill:red;`, the rule would then ignore the `;` before `D`. It
+would ignore the `;` that `click` needs after it in `B:[ #z]-->click;`, and the
+`;` that counts as a member of a subgraph in `B:[ #z];;`. Outside a subgraph, a
+`;` after another `;` or after the `}` of a description block separates nothing,
+so `B:[ #z];;D` is printed `B:[#z];;D`. After the `end` of a subgraph, the `;`
+keeps the next word apart, so the space in `B:[ #z];end;D` stays. A line that
+ends in `B:[ #z];` is printed `B:[#z];`, since the line break ends the
+statement. A directive after that `;` makes no difference. The line break also
+ends the statement after the vertex `direction` in `N:[ #z]-->direction;` unless
+a [direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context)
+is the next text on the lines below. With `TB` there, losing the `;` would turn
+the two lines into a direction statement. An empty line, a comment line, or a
+`;` that the printer drops, on a line of its own or as in `;TB`, makes no
+difference before the value. A `;` that is printed keeps the value apart: one in
+a subgraph, and one that starts a line kept together, as in `;TB-->click;`.
+
+[fixture: statements-one-per-line/label-gap-before-separator] [fixture:
+statements-one-per-line/label-gap-before-second-separator] [fixture:
+statements-one-per-line/label-gap-before-block-separator] [fixture:
+statements-one-per-line/label-gap-before-separator-after-end] [fixture:
+statements-one-per-line/heading-gap] [fixture:
+statements-one-per-line/required-terminator] [fixture:
+statements-one-per-line/empty-statement] [fixture:
+statements-one-per-line/label-gap-before-end] [fixture:
+statements-one-per-line/label-before-directive] [fixture:
+statements-one-per-line/call-before-directive] [fixture:
+statements-one-per-line/direction-at-end] [fixture:
+statements-one-per-line/direction-before-value] [fixture:
+statements-one-per-line/direction-before-value-after-empty-line] [fixture:
+statements-one-per-line/direction-before-value-after-semicolon] [fixture:
+statements-one-per-line/direction-before-semicolon-in-subgraph] [fixture:
+statements-one-per-line/direction-before-semicolon-of-joined-line] [fixture:
+statements-one-per-line/direction-before-semicolon-of-verbatim-line]
+
+In `B:[%%{init: {}}%% %%#z];D` after `A-->click;style A fill:red;`, the label
+starts with `%%`, which touches the directive when printed. The space goes
+before the directive so that the `:` still cannot reach the `#` and the `;`
+still separates `D`.
+
+[fixture: statements-one-per-line/directive-before-percent-label]
+
+The gaps are spaced as usual where the rule still ignores the same `;`, as with
+`X["q:#"]` before `B["a:b"]-->C#35;`, where a blank elsewhere already keeps the
+`:` from the `#`, as in `B["a: b" ]-->C[#z];D`, and where the newly read `;`
+only ends the line, as in `B["a:b"]-->C[#z];`.
+
+[fixture: statements-one-per-line/edge-after-another-match] [fixture:
+statements-one-per-line/blank-in-label] [fixture:
+statements-one-per-line/edge-before-separator]
+
+The styles of the `style`, `classDef`, and `linkStyle` statements on the line
+keep the whitespace in their lists where spacing them would change the reading
+and keeping the other gaps does not prevent that; the hexadecimal digits of a
+color still take lower case. For example, mermaid.js would read `#f00;` as an
+entity and reject the line, so `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`, and so is `A-->click;style A fill:#F00;`.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
@@ -332,6 +407,18 @@ In `linkStyle 0 stroke:red:x ,fill#f00,stroke-width:2px;C-->D` after
 so the styles of the line stay as written.
 
 [fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
+
+The styles and the other gaps are judged together. Before `B["a:b"]-->C#35;`,
+the styles of `A-->click;style A fill:#f00,stroke:red;` are spaced as usual,
+because the label still lets the rule ignore the `;` while the arrow has no
+spaces. With `B["a: b"]`, the only `:` that reaches a `#` is the one in
+`fill:#f00`, so the styles stay as written and the arrow is spaced. Before
+`B:[ #z];C#35;`, both are spaced, since `B:[#z]` lets the rule ignore the same
+`;`.
+
+[fixture: statements-one-per-line/style-and-edge] [fixture:
+statements-one-per-line/style-with-blank-in-label] [fixture:
+statements-one-per-line/style-and-label-gap]
 
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
@@ -2236,6 +2323,38 @@ spaces and tabs on each side of each part, including beside the text.
 [fixture: arrow-spacing/text-between-other-link-kinds] [fixture:
 arrow-spacing/directive-in-text-between-arrows]
 
+A `"` written against the `=` that ends a thick arrow, the one before a link
+text or before the node after the link, stays against it where mermaid.js reads
+the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes). Inside
+a tag, mermaid.js reads `="…"` as `='…'`. After `A["<a"]`, in a tag that a later
+`>` closes, the text of `B =="y"==> C` is `'y'`, with both single quotes, and
+the node after the link of `B ==="C"` is `'C'`. With a space, the `"` would
+start a string. The link text would be `y`, which every version that counts
+draws differently, and every version that counts rejects `B === "C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Outside a tag, or where a space, a directive, or a comment line separates `==`
+from `"` in the written text, no quoted HTML attribute value starts at the last
+`=` of `==`: mermaid.js looks for `="` inside tags before it removes directives
+and comment lines. A link text that is a string is then printed as elsewhere
+(`B == y ==> C`, see [Quotes](#quotes)).
+
+[fixture: arrow-spacing/thick-link-tag] [fixture:
+arrow-spacing/thick-link-tag-arrow] [fixture:
+arrow-spacing/thick-link-tag-circle] [fixture:
+arrow-spacing/thick-link-tag-cross] [fixture:
+arrow-spacing/thick-link-tag-space] [fixture: arrow-spacing/thick-link-no-tag]
+[fixture: arrow-spacing/thick-link-tag-id] [fixture:
+arrow-spacing/thick-link-tag-directive] [fixture:
+arrow-spacing/thick-link-tag-comment] [fixture:
+arrow-spacing/thick-link-tag-long] [fixture: arrow-spacing/thick-link-tag-both]
+[fixture: arrow-spacing/thick-link-tag-markdown] [fixture:
+arrow-spacing/thick-link-tag-edge-id] [fixture:
+arrow-spacing/thick-link-tag-swimlane] [fixture:
+arrow-spacing/thick-link-tag-swimlane-id] [fixture:
+arrow-spacing/thick-link-tag-comment-opens] [fixture:
+arrow-spacing/thick-link-tag-closing-quote]
+
 A label between `|` touches the arrow and its `|`, and an edge id touches its
 `@` and the arrow. Apart from the arrow, such a label or id would read as a
 thing of its own, while mermaid.js reads each as a part of that arrow, so
@@ -2351,6 +2470,26 @@ Output
 flowchart LR
   A -- text --> B
   C == thick ==> D
+```
+
+Input
+([arrow-spacing/thick-link-tag-input.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-input.mmd)):
+
+```mmd
+flowchart LR
+A["<a"]
+B =="y"==> C
+D["c>"]
+```
+
+Output
+([arrow-spacing/thick-link-tag-output.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-output.mmd)):
+
+```mmd
+flowchart LR
+  A["<a"]
+  B =="y" ==> C
+  D["c>"]
 ```
 
 Input
@@ -2781,6 +2920,17 @@ link-label-form/swimlane-directive-on-line-as-written-kept] [fixture:
 link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes] [test:
 swimlane link with one space before an ignored semicolon on a kept line] [test:
 swimlane link with spaces around an ignored semicolon on a kept line]
+
+In a swimlane diagram, the label stays between the arrows where the last `=` of
+the closing arrow and the `"` immediately after it start a quoted HTML attribute
+value. Moving `wide` in `B == wide ==="C"` would separate the `=` and the `"`,
+so mermaid.js would read `"C"` as a string where it expects a node id. Every
+version that counts rejects `B ===|wide| "C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:
+link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
+link-label-form/swimlane-thick-link-tag-id-markdown]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):

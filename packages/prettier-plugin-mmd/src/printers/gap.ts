@@ -24,6 +24,7 @@ import {
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
+  findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
   endsWithSpaceTakingKeyword,
@@ -1788,7 +1789,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // whatever else their source line holds before the printer splits it.
   const last = findTokenEndingBefore(source, end)
   if (last?.type === "Keyword" && last.range[1] === end) return false
-  const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
+  // A directive in the gap before the name can touch its first word. Its
+  // closing percent signs belong to no id run of the name.
+  const statement = findStatementBefore(source.root.body, end)
+  const start =
+    (statement?.type === "AgentflowFlowStatement" ||
+      statement?.type === "AgentflowConnectorStatement") &&
+    statement.name !== null &&
+    end <= statement.name.range[1]
+      ? findHeadingNameStart(source, statement.name)
+      : lineStartOf(source, offset)
+  const text = source.text.slice(start, end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 
@@ -1962,6 +1973,13 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
   return end > item.range[1] ? source.text.slice(item.range[1], end) : " "
 }
 
+/** A gap on one line, as printed and as read by the line rule. */
+export interface InlineGap {
+  readonly doc: Doc
+  /** Whether ordinary spacing leaves any whitespace outside the directives. */
+  readonly spaced?: boolean
+}
+
 /**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
@@ -2009,14 +2027,14 @@ export function printAbsentItems(
     atLineStart: false,
     atLineEnd: false,
   },
-): Doc | null {
+): InlineGap | null {
   const { absentItems: items } = run
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
-    return printBracedDirectives(source, start, end, items)
+    return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
   // mermaid.js removes a closed directive before it reads the text, so only a
   // separator outside those counts.
@@ -2036,7 +2054,7 @@ export function printAbsentItems(
     )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return replaceEndOfLine(written)
+  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2092,9 +2110,11 @@ export function printAbsentItems(
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
         : apart && !spaced)
-  )
+  ) {
     doc.push(" ")
-  return doc
+    spaced = true
+  }
+  return { doc, spaced }
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */

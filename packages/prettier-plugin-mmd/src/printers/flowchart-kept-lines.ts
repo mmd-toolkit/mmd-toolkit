@@ -11,6 +11,7 @@ import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
 } from "./flowchart-clusters.ts"
+import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
@@ -31,7 +32,8 @@ import {
 
 import {
   findStyleLinesWithLineSeparators,
-  findLinesAfterWords,
+  findSeparatorsAfterWords,
+  findSeparatorsBeforeLineBreaks,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
@@ -43,7 +45,10 @@ import {
 } from "./graph-kept-lines.ts"
 
 /** The kept lines of each source, found once per source. */
-const keptLinesBySource = new WeakMap<Source, KeptLines>()
+const keptLinesBySource = new WeakMap<
+  Source,
+  GraphKeptLines<FlowchartStatement>
+>()
 
 /**
  * Words after which the lexer reads the whitespace that follows, line
@@ -69,7 +74,9 @@ const wordsReadWithLineBreaks: readonly string[] = [
 ]
 
 /** Finds the kept lines of a flowchart. */
-export function findFlowchartKeptLines(source: Source): KeptLines {
+export function findFlowchartKeptLines(
+  source: Source,
+): GraphKeptLines<FlowchartStatement> {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
   const { root } = source
@@ -78,10 +85,15 @@ export function findFlowchartKeptLines(source: Source): KeptLines {
   }
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
+  const separators = findSeparatorsAfterWords(
+    source,
+    statements,
+    wordsReadWithLineBreaks,
+  )
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...findLinesAfterWords(source, statements, wordsReadWithLineBreaks),
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
     ...findLinesOfSubgraphBlocks(source, statements),
   ])
@@ -113,7 +125,12 @@ export function findFlowchartKeptLines(source: Source): KeptLines {
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
   }
   splitClosings.sort((a, b) => a - b)
-  const result = { ...kept, splitClosings }
+  const result: GraphKeptLines<FlowchartStatement> = {
+    ...kept,
+    statements,
+    afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
+    splitClosings,
+  }
   keptLinesBySource.set(source, result)
   return result
 }
