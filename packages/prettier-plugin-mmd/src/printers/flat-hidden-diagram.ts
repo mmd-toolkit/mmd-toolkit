@@ -190,7 +190,7 @@ export function createFlatHiddenDiagramPrinter<
       block.continuesOpeningLine &&
       firstItem !== undefined &&
       colon?.followsDirective === true &&
-      layouts.inlineGapBefore?.(firstItem) === "space"
+      inlineGapBefore(firstItem) === "space"
     const opening = openingLine(
       printAtoms(
         source,

@@ -83,6 +83,7 @@ radar/header/colon-before-spaced-hidden-form-after-directive-dropped] [fixture:
 radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
 [fixture:
 radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:

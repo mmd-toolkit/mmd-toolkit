@@ -14870,9 +14870,8 @@ end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
 `cynefin-beta %%{x}%%%%{y}%%`. A hidden form after the colon, right after it or
 after whitespace, stands against the directive before it in either diagram type:
 `radar-beta %%{x}%% : %%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`, and
-`cynefin-beta%%{x}%%: %%{!x}%%` is printed `cynefin-beta %%{x}%%%%{!x}%%`. In a
-radar diagram, directives that stand between the colon and a hidden form stand
-against the directive before the colon too:
+`cynefin-beta%%{x}%%: %%{!x}%%` is printed `cynefin-beta %%{x}%%%%{!x}%%`. So do
+directives that stand between the colon and such a form, in either diagram type:
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
 `radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
 
@@ -14883,6 +14882,11 @@ cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
 radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
 [fixture:
 radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -15004,6 +15008,8 @@ radar/header/colon-and-space-after-directive-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-two-directives-before-hidden-line-removed]
 [fixture: cynefin/header/colon-between-directives-before-hidden-line-removed]
+[fixture:
+cynefin/header/colon-after-multiline-directive-before-hidden-line-removed]
 
 ### The label of a link
 

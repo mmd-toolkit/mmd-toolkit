@@ -15005,8 +15005,8 @@ cynefin のコロンも同じです。
 どちらの図でも前のディレクティブに接します。
 `radar-beta %%{x}%% : %%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と、
 `cynefin-beta%%{x}%%: %%{!x}%%` は `cynefin-beta %%{x}%%%%{!x}%%` と印字します。
-radar 図では、コロンと隠れた形の間のディレクティブも、
-コロンの前のディレクティブに接します。
+コロンと隠れた形の間のディレクティブも、
+どちらの図でもコロンの前のディレクティブに接します。
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
 と印字します。
 
@@ -15015,6 +15015,11 @@ radar 図では、コロンと隠れた形の間のディレクティブも、
 cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
 [fixture: radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
 [fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -15148,6 +15153,8 @@ radar/header/colon-and-space-after-directive-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-two-directives-before-hidden-line-removed]
 [fixture: cynefin/header/colon-between-directives-before-hidden-line-removed]
+[fixture:
+cynefin/header/colon-after-multiline-directive-before-hidden-line-removed]
 
 ### リンクのラベル
 
