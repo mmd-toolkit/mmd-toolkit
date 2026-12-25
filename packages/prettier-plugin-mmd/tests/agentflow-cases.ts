@@ -45,6 +45,26 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  connector click ""\n\u00a0 %% c\n  B\n',
   },
   {
+    name: "agentflow: U+00A0 after click, a directive, a semicolon and a comment",
+    input: 'agentflow-beta\nconnector click ""\n\u00a0%%{x}%%  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive, a semicolon and a comment",
+    input: 'agentflow-beta\nconnector "x" %%{x}%%  ;%% c\nB\n',
+    output: "agentflow-beta\n  connector x %%{x}%% %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a quoted name, a directive and a semicolon at line end",
+    input: 'agentflow-beta\nconnector "x" %%{x}%%  ;\nB\n',
+    output: "agentflow-beta\n  connector x %%{x}%%\n  B\n",
+  },
+  {
+    name: "agentflow: end and a directive in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" end %%{x}%%  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" end %%{x}%% %% c\n  B\n',
+  },
+  {
     name: "agentflow: U+00A0 after a click id, then a directive",
     input: 'agentflow-beta\nconnector click ""\n\u00a0;%%{x}%%\nB\n',
     output: 'agentflow-beta\n  connector click ""\n ;%%{x}%%\n  B\n',

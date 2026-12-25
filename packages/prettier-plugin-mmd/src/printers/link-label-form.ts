@@ -8,10 +8,20 @@ import type {
   Node,
   Token,
 } from "@mmd-toolkit/ast"
+import { includesLineSeparator } from "./gap.ts"
+import {
+  isInsideStyleRuleStretch,
+  printsSeparatorGapAsSpaces,
+} from "./kept-lines.ts"
 import { childrenOf, walk } from "./layout.ts"
-import { printsSeparatorGapAsSpaces } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, isSpaceOrTab } from "./source.ts"
+import {
+  findFirstIndex,
+  isInlineWhitespace,
+  isStructural,
+  textRead,
+} from "./source.ts"
+import type { Respelling } from "./spelling.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -65,14 +75,16 @@ type Label = AgentflowLabel | FlowchartLabel
  * Records, for each link whose label is plain text (letters, digits, spaces,
  * `_`, `,`, `?`, `!`, and `%%`; a label in quotes counts when the printer writes
  * it without them, which `found` holds already), and for each markdown label of
- * a swimlane diagram, the label in the form of the diagram type: the stretch from the arrow to the second `|` becomes the
- * stretch from the opening arrow to the closing arrow, or the other way round,
- * with the arrows that mermaid.js reads the same. Only whitespace lies between
- * the tokens of the stretch.
+ * a swimlane diagram, the label in the form of the diagram type: the stretch
+ * from the arrow to the second `|` becomes the stretch from the opening arrow
+ * to the closing arrow, or the other way round, with the arrows that mermaid.js
+ * reads the same. Only whitespace lies between the tokens of the stretch.
+ * A label between `|` is written only where what follows the closing arrow
+ * can follow a `|` (docs/flowchart.md, Link label form).
  */
 export function findLinkLabelRespellings(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
 ): void {
   const form = labelForms[source.root.diagramType]
   if (form === undefined) return
@@ -171,13 +183,71 @@ export function findLinkLabelRespellings(
       ) {
         continue
       }
-      found.delete(label.range[0])
+      const stretch = findStretchToNode(source, tokens, index + 1)
+      const node = stretch[stretch.length - 1]
+      const between = source.text.slice(arrow.range[1], node.range[0])
+      if (between.includes("\n") || between.includes("\r")) continue
+      // Keep the separator, even inside a directive. If the gap became a
+      // space, the second formatting would move the label between `|`.
+      if (includesLineSeparator(between)) {
+        found.delete(label.range[0])
+        found.set(opening.range[0], {
+          end: node.range[1],
+          text: source.text.slice(opening.range[0], node.range[1]),
+        })
+        continue
+      }
+      // Where the line rule may read the whitespace, each run on either
+      // side of a directive or an ignored `;` becomes one space.
+      const gaps = findWhitespaceRuns(source, stretch)
+      if (
+        gaps.length > 1 &&
+        isInsideStyleRuleStretch(source, arrow.range[1], node.range[0])
+      )
+        continue
+      // Text printed as written keeps this whitespace, and only one character
+      // of it can follow a `|`: with more, the link stays as written there,
+      // and its label is still printed in its own form.
+      const formattedOnly = gaps.join("").length > 1
+      if (!formattedOnly) found.delete(label.range[0])
       found.set(parts[0].range[0], {
         end: parts[2].range[1],
         text: `${pipeArrow}|${text}|`,
+        formattedOnly,
       })
     }
   }
+}
+
+/**
+ * The tokens from the closing arrow at `arrow` to the node after it, past the
+ * directives and the `;` that the line rule ignores.
+ */
+function findStretchToNode(
+  source: Source,
+  tokens: readonly Token[],
+  arrow: number,
+): readonly Token[] {
+  let node = arrow + 1
+  while (!isStructural(source, tokens[node])) node++
+  return tokens.slice(arrow, node + 1)
+}
+
+/**
+ * The runs of whitespace that mermaid.js reads between the tokens. A directive
+ * that is not closed takes the whitespace after it (common.md, Where a
+ * directive is).
+ */
+function findWhitespaceRuns(
+  source: Source,
+  tokens: readonly Token[],
+): readonly string[] {
+  return tokens
+    .slice(1)
+    .map((token, index) =>
+      textRead(source, tokens[index].range[1], token.range[0]),
+    )
+    .filter((gap) => gap !== "")
 }
 
 /** The text of a token, or an empty text where there is no token. */
@@ -186,8 +256,9 @@ function textOf(source: Source, token: Token | undefined): string {
 }
 
 /**
- * Whether nothing but spaces and tabs lies between consecutive tokens, or a gap
- * that is printed as spaces (`printsSeparatorGapAsSpaces`).
+ * Whether nothing but whitespace that does not end its line lies between
+ * consecutive tokens (a no-break space beside a label is dropped as a space
+ * is), or a gap that is printed as spaces (`printsSeparatorGapAsSpaces`).
  */
 function isOnlyBlanksBetween(
   source: Source,
@@ -197,7 +268,7 @@ function isOnlyBlanksBetween(
     if (index === 0) return true
     const from = tokens[index - 1].range[1]
     return (
-      [...source.text.slice(from, token.range[0])].every(isSpaceOrTab) ||
+      [...source.text.slice(from, token.range[0])].every(isInlineWhitespace) ||
       printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })

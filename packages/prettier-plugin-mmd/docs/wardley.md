@@ -217,12 +217,14 @@ name of an accelerator, a deaccelerator, and a component of a pipeline is
 printed in quotes, as the examples in the documentation of mermaid.js write them
 (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `component "Customer"` is printed `component Customer`, and `accelerator Market`
-is printed `accelerator "Market"`. A name is plain where it is words of ASCII
-letters, digits, and `_` that start with a letter, with a space between them,
-and it does not start with a word that the lexer reads as a command or a
-strategy (`build`, `component`, `title`, and the others, in lower case). A name
-with a `-` keeps its quotes, since the first release with the diagram type
-rejects it without them (see
+is printed `accelerator "Market"`. A text also stays without quotes where
+mermaid.js would read an added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A name is plain
+where it is words of ASCII letters, digits, and `_` that start with a letter,
+with a space between them, and it does not start with a word that the lexer
+reads as a command or a strategy (`build`, `component`, `title`, and the others,
+in lower case). A name with a `-` keeps its quotes, since the first release with
+the diagram type rejects it without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The name of a link without an arrow, `"A" "B"`, and a name that touches the
 `---` of a hidden YAML block keep their quotes. Without the quotes the two names
@@ -3838,10 +3840,19 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text. Rule 1 keeps the line breaks
-between the lines of text.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did, except where the line of
+the `}` holds a `;` that the line rule ignores after another `;` with only
+whitespace and directives between them: the block then stays as written. The
+formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -3890,7 +3901,8 @@ accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 wardley no-break-space-at-line-ends] [test: accessibility blocks: wardley
 whitespace-before-line-separators-kept] [fixture:
-wardley/accessibility/description-directive-line]
+wardley/accessibility/description-directive-line] [test: accessibility blocks:
+wardley whitespace-at-the-end-of-the-text]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.
 

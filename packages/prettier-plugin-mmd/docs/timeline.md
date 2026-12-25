@@ -1598,17 +1598,24 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, it stays as written. Rule 1 keeps the line breaks
-between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. Text on
-the opening line stays there, and empty lines inside the text stay empty.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space; at the end of
+another line of text, it stays as written. Rule 1 keeps the line breaks between
+the lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the empty lines among the lines of text, as it does for the statements of
+a block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body. The
+whitespace at the end of the last line of text is dropped where the closer
+stands on a line of its own, and is printed as one space where the closer
+follows it on that line. Text on the opening line stays there, and empty lines
+inside the text stay empty.
 
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped] [fixture:
 timeline/multi-line-values/blank-line-run-collapsed] [fixture:
@@ -1622,7 +1629,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: timeline no-break-space-at-line-ends] [test: accessibility blocks:
-timeline whitespace-before-line-separators-kept]
+timeline whitespace-before-line-separators-kept] [test: accessibility blocks:
+timeline whitespace-at-the-end-of-the-text]
 
 A hash comment inside the block is text and receives the same indentation; a
 `%%` comment line also aligns with the text. Under
@@ -2108,8 +2116,8 @@ between the header and a direction]
 At the end of a title and at the end of the last event of a line, U+2028 and
 U+2029 are characters of the text and no spaces or tabs: the spaces after one
 are left out with the other spaces and tabs at the end of the text, and the
-spaces before it stay, as removing the character and them changes the accessible
-text. Prettier removes spaces and tabs at a line's end, so
+spaces before it stay. In a title, removing the spaces before it changes the
+accessible text. Prettier removes spaces and tabs at a line's end, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes those after
 U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).

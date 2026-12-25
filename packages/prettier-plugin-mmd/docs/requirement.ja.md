@@ -1229,7 +1229,17 @@ mermaid.js は同じ行に続く文を読みます。
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept]
 [fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
-[fixture: statements-one-per-line/continued-on-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
+statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+`style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
+コロンの後に空白を 1 つ置くと、`;` が取り除かれなくなり、
+対象にする版の一部が `style r fill: #f00;"r"` を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)、
+[mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照）。
+
 [fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
 そのような文の行の終わりに立つディレクティブは、その改行を残しません。
@@ -1263,9 +1273,10 @@ mermaid.js は同じ行に続く文を読みます。
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
-mermaid.js の行の規則は、`style`、その後の `:`、
-その後の `#` を含む行の最後の `;` を取り除くので、文を別の行に移すと、
-規則が `;` を無視しなくなったり、別の `;` を無視したりするからです。
+`style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
+mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
+そのため、文を別の行に移すと、規則が `;` を無視しなくなったり、
+別の `;` を無視したりします。
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g` では、
 2 つ目の関係の右は `fg` ですが、`f;g` が単独の行にあると、右は `f;g` です。
 そのため、そのような行の文は同じ行に残し、文の間の空白はほかと同じに整形し、
@@ -1663,6 +1674,14 @@ Prettier が関数本体の文を印字する形です。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1689,6 +1708,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
+[test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
