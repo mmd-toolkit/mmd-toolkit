@@ -29,7 +29,6 @@ import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
-import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1697,7 +1696,7 @@ function followsSpaceTakingWord(source: Source, offset: number): boolean {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
     case "TimelineDiagram":
-      return followsKeywordWord(source, offset, timelineKeywordWords)
+      return followsKeywordPeriod(source, offset)
     case "VennDiagram":
       return followsKeywordWord(source, offset, ["title"])
     default:
@@ -2155,7 +2154,6 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   if (before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
-  if (isInsideStatement(source, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
@@ -2167,10 +2165,21 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "GanttDiagram":
     case "JourneyDiagram":
     case "RequirementDiagram":
+      return offset < body.range[0] || isInsideStatement(source, offset)
+    case "TimelineDiagram":
+      return (
+        offset < body.range[0] ||
+        isInsideStatement(source, offset) ||
+        followsKeywordPeriod(source, offset)
+      )
     case "UsecaseDiagram":
       return offset < body.range[0]
-    case "TimelineDiagram":
-      return offset < body.range[0] || followsKeywordLine(source, offset)
+    case "ClassDiagram":
+    case "QuadrantDiagram":
+    case "SequenceDiagram":
+    case "StateDiagram":
+    case "XychartDiagram":
+      return isInsideStatement(source, offset)
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
@@ -2185,12 +2194,17 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
 }
 
 /**
- * Where the statements of the lists of a diagram start, and where the nodes
- * that hold such a list end.
+ * Where the statements of the lists of a diagram start, where the nodes that
+ * hold such a list end, where the events of a timeline start, and where its
+ * periods that are the word `title` or `section` and the accessibility lines
+ * without a value end.
  */
 const findStatementEdges = readOnce((diagram) => {
   const starts = new Set<number>()
   const blockEnds = new Set<number>()
+  const eventStarts = new Set<number>()
+  const keywordPeriodEnds = new Set<number>()
+  const emptyAccessibilityEnds = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
       const statements = [
@@ -2203,48 +2217,51 @@ const findStatementEdges = readOnce((diagram) => {
       ]
       for (const statement of statements) starts.add(statement.range[0])
       if (statements.length > 0) blockEnds.add(node.range[1])
+      if ("events" in node) {
+        for (const event of node.events) eventStarts.add(event.range[0])
+      }
+      if (
+        node.type === "TimelinePeriodStatement" &&
+        isKeywordWord(node.period.value)
+      ) {
+        keywordPeriodEnds.add(node.period.range[1])
+      }
+      if (
+        (node.type.endsWith("AccTitleStatement") ||
+          node.type.endsWith("AccDescrStatement")) &&
+        "value" in node &&
+        node.value === null
+      ) {
+        emptyAccessibilityEnds.add(node.range[1])
+      }
     },
     leaveNode() {
       // Only the way down is read.
     },
   })
-  return { starts, blockEnds }
+  return {
+    starts,
+    blockEnds,
+    eventStarts,
+    keywordPeriodEnds,
+    emptyAccessibilityEnds,
+  }
 })
 
-/**
- * Whether the line of the `%%` at the offset stands inside a statement after
- * the header: what mermaid.js reads next neither starts a statement nor closes
- * a block, so the line lies between two parts of one statement, where the
- * grammar reads the `%%` as a part of it (docs/compatibility.md, A line of
- * `%%` alone).
- */
-function isInsideStatement(source: Source, offset: number): boolean {
-  const { text, root } = source
-  if (offset < root.body.range[0]) return false
-  let next = offset + "%%".length
-  while (next < text.length) {
-    const trivia = findTriviaAt(source, next)
-    if (trivia !== undefined) next = trivia.range[1]
-    else if (text[next].trim() === "") next++
+/** Where the first character at or after the offset that is read stands. */
+function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (source.text[start].trim() === "") start++
     else break
   }
-  if (next === text.length) return false
-  const { starts, blockEnds } = findStatementEdges(root.body)
-  const closesBlock = ["}", "end"].some(
-    (closing) =>
-      blockEnds.has(next + closing.length) &&
-      text.slice(next, next + closing.length).toLowerCase() === closing,
-  )
-  return !starts.has(next) && !closesBlock
+  return start
 }
 
-/**
- * Whether the line that mermaid.js reads before the `%%` at the offset is the
- * word `title` or `section` alone: the lexer of a timeline takes the line after
- * such a word as the text of a title or a section (diagrams/timeline.md, The
- * statement context).
- */
-function followsKeywordLine(source: Source, offset: number): boolean {
+/** Where the last character before the offset that is read ends. */
+function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
     const trivia = findTriviaAt(source, end - 1)
@@ -2252,7 +2269,48 @@ function followsKeywordLine(source: Source, offset: number): boolean {
     else if (source.text[end - 1].trim() === "") end--
     else break
   }
-  return isKeywordWord(textRead(source, lineStartOf(source, end), end).trim())
+  return end
+}
+
+/**
+ * Whether mermaid.js reads the line of the `%%` at the offset as a part of a
+ * statement after the header. It does after an accessibility line without a
+ * value, whose value is read from a later line, and where what is read next
+ * neither starts a statement or an event of a timeline nor closes a block, so
+ * that the line lies between two parts of one statement. A `;` after the line
+ * is passed over, since no statement goes on with it (docs/compatibility.md,
+ * A line of `%%` alone).
+ */
+function isInsideStatement(source: Source, offset: number): boolean {
+  const { text, root } = source
+  if (offset < root.body.range[0]) return false
+  const { starts, blockEnds, eventStarts, emptyAccessibilityEnds } =
+    findStatementEdges(root.body)
+  if (emptyAccessibilityEnds.has(findReadEnd(source, offset))) return true
+  let next = findReadStart(source, offset + "%%".length)
+  while (text[next] === ";") next = findReadStart(source, next + 1)
+  if (next === text.length || starts.has(next)) return false
+  if (text[next] === ":") {
+    // An event starts with its `:`; its node starts with its text.
+    if (eventStarts.has(findReadStart(source, next + 1))) return false
+  }
+  return !["}", "end"].some(
+    (closing) =>
+      blockEnds.has(next + closing.length) &&
+      text.slice(next, next + closing.length).toLowerCase() === closing,
+  )
+}
+
+/**
+ * Whether a period of a timeline that is the word `title` or `section` stands
+ * before the comment at the offset with nothing that is read between them: the
+ * lexer takes a space after the word on its line, and the line after it, as the
+ * text of a title or a section (diagrams/timeline.md, The statement context).
+ */
+function followsKeywordPeriod(source: Source, offset: number): boolean {
+  return findStatementEdges(source.root.body).keywordPeriodEnds.has(
+    findReadEnd(source, offset),
+  )
 }
 
 /**
