@@ -2283,14 +2283,20 @@ an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
 except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
-is printed `id: 1%%{x}%%`.
+is printed `id: 1%%{x}%%`. Directives that touch one another at such an end have
+one space between them where that end has a space, and stay touching where it
+has none, as the formatter prints them without the quotes:
+`"a%%{x}%%%%{y}%%" - contains -> b` is printed
+`a %%{x}%% %%{y}%% - contains -> b`, and `b - contains -> "a%%{x}%%%%{y}%%"` is
+printed `b - contains -> a%%{x}%%%%{y}%%`.
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
 [fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
 [fixture: directives/at-ends-of-quoted-names] [fixture:
 directives/at-ends-of-classes] [fixture: directives/at-ends-of-style-names]
-[fixture: directives/multiline-and-two-in-quotes]
+[fixture: directives/multiline-and-two-in-quotes] [fixture:
+directives/touching-at-ends-of-quoted-names]
 
 A `;` inside a closed directive keeps no quotes, on that line or in that text:
 mermaid.js removes the directive before it reads the line, so the line holds no

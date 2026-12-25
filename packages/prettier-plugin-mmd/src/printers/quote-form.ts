@@ -107,9 +107,10 @@ function withoutClosedDirectives(
  * where the gap beside the string has one, which is before it after other text
  * on the printed line, except after `:::`, and after it where more than a `,`,
  * a `:::`, or the `:` of a point of a quadrant chart follows the string on that
- * line (docs/requirement.md, Directives; docs/quadrant.md, Quotes). `node` is
- * the statement that holds the string, and `after` the offset where the string
- * ends.
+ * line. Directives that touch one another at an end with a space also have one
+ * between them (docs/requirement.md, Directives; docs/quadrant.md, Quotes).
+ * `node` is the statement that holds the string, and `after` the offset where
+ * the string ends.
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
  * inside a name, which the specification rejects without the quotes
  * (directive-as-token-boundary).
@@ -141,12 +142,24 @@ function directiveTextWithoutQuotes(
   const spaceBefore = before !== "" && !before.endsWith(":::")
   const rest = textRead(source, after, lineTo).trimStart()
   const followed = rest !== "" && !rest.startsWith(",") && !rest.startsWith(":")
+
+  /**
+   * The directives of the end from `first` to `last`, which touch one another,
+   * as the gap that they stand in without the quotes prints them.
+   */
+  function atEnd(first: number, last: number, spaced: boolean): string {
+    return ranges
+      .filter((range) => range[0] >= first && range[1] <= last)
+      .map((range) => source.text.slice(...range))
+      .join(spaced ? " " : "")
+  }
+
   return [
-    source.text.slice(from, leadingEnd),
+    atEnd(from, leadingEnd, spaceBefore),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     followed && trailingStart < to ? " " : "",
-    source.text.slice(trailingStart, to),
+    atEnd(trailingStart, to, followed),
   ].join("")
 }
 

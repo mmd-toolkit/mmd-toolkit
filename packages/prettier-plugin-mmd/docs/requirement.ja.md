@@ -2375,6 +2375,11 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
 と印字し、行末の `id: "1%%{x}%%"` は `id: 1%%{x}%%` と印字します。
+そのような端で接するディレクティブは、
+その端に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
+引用符のないテキストを整形した形と同じです。
+関係の左の `"a%%{x}%%%%{y}%%"` は `a %%{x}%% %%{y}%%` と印字し、
+右の同じ名前は `a%%{x}%%%%{y}%%` と印字します。
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
@@ -2383,6 +2388,7 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 [fixture: directives/at-ends-of-classes]
 [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
+[fixture: directives/touching-at-ends-of-quoted-names]
 
 閉じたディレクティブの中の `;` は、
 その行や文字列の引用符を残す理由になりません。
