@@ -592,6 +592,9 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
 `flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
+名前を 1 つの文字列で書いたときは、
+mermaid.js がその後のディレクティブを取り除くので、
+[引用符](#quotes)の規則は文字列だけに適用します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
 空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
@@ -615,6 +618,9 @@ names-and-headings/directive-name-dropped-semicolon-before-empty-statement]
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
+[test: agentflow: a quoted name, a directive, a semicolon and a comment]
+[test: agentflow: a quoted name, a directive and a semicolon at line end]
+[test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
 
 行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
 mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
@@ -696,7 +702,9 @@ id の連なりの中（`Front-end`、`Front9end`、
 `end` と `global` 以外の語で終わる、複数の部分からなる名前も同じで、
 `connector I "" J  ;%% c` は `connector I "" J %% c` と印字します。
 ディレクティブを含む名前は、これで変わりません。
-`flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
+`flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%% %% c`
+と印字します。
+`connector I "" end %%{x}%%  ;%% c` は `connector I "" end %%{x}%% %% c`
 と印字します。
 名前の語に接する `%%` は名前の一部で、ほかの名前と同じようにこれで変わります。
 `flow F%% c fin ;  %% d` は `flow F%% c fin %% d` と、
@@ -721,6 +729,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[test: agentflow: end and a directive in a name of several parts]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
