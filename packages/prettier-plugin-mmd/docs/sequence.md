@@ -1606,8 +1606,12 @@ it is without the whitespace: the `;` is then the last `;` of the line, which
 does not keep the statements of the line together, so `accDescr {}` and a
 message `A->>B: x #style:#x;` followed by a space are printed on two lines, as
 they are without the space, and not on one line at the first formatting and on
-two at the second. In a comment on a line of its own, whitespace after its `;`
-stays only before more text, as whitespace at the end of any line is dropped.
+two at the second. In a comment on a line of its own, spaces and tabs after its
+`;` stay only before more text:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no spaces and
+tabs at the end of a line.
+
+[fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]

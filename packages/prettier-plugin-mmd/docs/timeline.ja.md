@@ -2173,9 +2173,10 @@ period の前でも同じです（詳しくは、
 [test: timeline: an event that a comment after U+2028 joins to a directive line at the end of the text]
 [test: timeline: an event that a comment after U+2028 joins to an empty line and a directive line, with an event after it]
 
-`#` か `%` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` か `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、

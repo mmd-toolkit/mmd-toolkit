@@ -42925,6 +42925,26 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
   ],
   [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n\n  [*] --> A\n",
+  ],
+  [
     "timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it",
     "timeline\n# c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",
     "timeline\n  # c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",

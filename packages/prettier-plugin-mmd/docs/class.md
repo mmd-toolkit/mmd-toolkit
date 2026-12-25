@@ -368,8 +368,10 @@ name] [test: U+2028 after the `.` of a class name on a line that the line rule
 reads by its separators]
 
 The `:::` of a CSS class touches the name before it and the class after it:
-`class A :::c` and `class A ::: c` are printed `class A:::c`. mermaid.js reads
-every spelling as the same class, so nothing forces the form.
+`class A :::c` and `class A ::: c` are printed `class A:::c`. The CSS class is a
+part of how the statement names one class of the diagram, so the `:::` is a
+colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 

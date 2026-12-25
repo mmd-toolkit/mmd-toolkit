@@ -2108,11 +2108,12 @@ directive line at the end of the text] [test: timeline: an event that a comment
 after U+2028 joins to an empty line and a directive line, with an event after
 it]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. Prettier prints
+`/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier

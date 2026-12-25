@@ -666,7 +666,10 @@ flowchart と同じです。
 遷移の中や単独の行にある状態参照の `:::` は、
 前の状態にも後ろのクラスにも接します。
 `A :::c` と `A ::: c` は `A:::c` になります。
-mermaid.js はどの書き方も同じ状態として読みます。
+クラスは文が 1 つの状態を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -3078,17 +3081,18 @@ stateDiagram-v2
 
 [test: a state line starting with a directive before U+2028]
 
-`#` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-次の行以降に、コメント行を挟むかどうかによらず、空行を挟まずに文があるときは、
-行を書かれたまま残します。
-mermaid.js は `%%` のコメントを改行ごと取り除くので、
+`%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
+ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
+そこが文のとき、mermaid.js は `%%` コメントを改行ごと取り除くので、
 その文は `#` コメントの一部です。
-自分の行に印字すると、
+2 行に分けると、
 mermaid.js が読む文になります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
@@ -3097,6 +3101,10 @@ mermaid.js が読む文になります（詳しくは
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]

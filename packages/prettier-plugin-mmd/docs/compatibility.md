@@ -6902,14 +6902,10 @@ and in the recorded pairs the pixels of both spellings were the same (see
 A `classDef` of a class diagram that stands before the statement that puts the
 class on the node adds no style to the class in 11.7.0, 11.17.2, 12.0.0, and
 12.3.0 (10.9.8 rejects this text), and both spellings are drawn the same as the
-text without the `classDef`, but the formatter keeps that whitespace, so that
-how a `classDef` is printed does not depend on the statements around it: with
-the statement that puts the class on the node moved before it, the text without
-the whitespace is drawn differently, since the backslash then escapes the `;`
-after it. Apart from that whitespace,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
-before the colon of a key or a comma and one space after each for spaces and
-tabs, so `classDef c fill:abc\ ,stroke:green` is printed
+text without the `classDef`, but the formatter keeps that whitespace; apart from
+that whitespace, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no whitespace before the colon of a key or a comma and one space after
+each for spaces and tabs, so `classDef c fill:abc\ ,stroke:green` is printed
 `classDef c fill: abc\ , stroke: green` even before that statement. ER and
 requirement diagrams reject a backslash in a style, and a usecase diagram
 rejects one that no `,` follows (see
@@ -19423,8 +19419,7 @@ another word (`classes`, `directionX`, a name) is drawn the same on a line of
 its own, and so is a name with a U+2028 inside it (`B` U+2028 `class A a`, `B`
 U+2028 `C direction LR`), since the run of the rule stops at the separator, and
 a directive that holds the words, since mermaid.js removes it first. The
-condition reads the line and not what the other statements declare, so that a
-change to another statement does not change how this line is printed: where a
+condition reads the line and not what the other statements declare: where a
 later statement declares the entity `A` again, the two forms draw the same, and
 the line stays as written.
 

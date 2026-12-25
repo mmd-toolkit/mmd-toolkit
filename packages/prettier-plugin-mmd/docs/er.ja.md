@@ -1639,6 +1639,10 @@ Prettier が `x [ 0 ]` を `x[0]` と印字し、
 Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
 `A ::: c1 , c2` は `A:::c1, c2` にします。
 `:::` は前の名前に接します。
+クラスは文が 1 つの実体を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: entities/classes-tight] [fixture: entities/alias-and-classes]
 

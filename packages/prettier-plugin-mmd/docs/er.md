@@ -1662,7 +1662,9 @@ and tabs, whose table gives `A( text )` in a flowchart as `A(text)`):
 The first class after `:::` touches it, and the classes are separated by a `,`
 that touches the class before it and has one space after it, as Prettier prints
 a comma where mermaid.js reads the list the same: `A ::: c1 , c2` is printed
-`A:::c1, c2`. The `:::` touches the name before it.
+`A:::c1, c2`. The `:::` touches the name before it: the classes are a part of
+how the statement names one entity, so the `:::` is a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: entities/classes-tight] [fixture: entities/alias-and-classes]
 
