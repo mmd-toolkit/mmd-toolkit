@@ -1,3 +1,4 @@
+import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -38,6 +39,7 @@ import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
   keepsIgnoredSemicolon,
+  keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
@@ -271,12 +273,16 @@ export function textUpToLastWord(source: Source, range: Range): string {
   return textRead(source, range[0], findWordEnd(source, range))
 }
 
+/** The `;` after a word that keeps its line together. */
+interface WordSeparator {
+  readonly range: Range
+  /** Whether the word is `direction`. */
+  readonly followsDirection: boolean
+}
+
 /**
  * A separator after a statement or subgraph name that ends with one of
- * `words` or with `direction` keeps its line together. Record separately
- * which separators the lexer needs before a line break. A final `direction`
- * takes the break only when a direction value follows it
- * (diagrams/flowchart.md, The direction line).
+ * `words` or with `direction` keeps its line together.
  *
  * Pass over strings and their fragments (ast.md, Comment) and directives
  * between the word and the `;`. mermaid.js removes directives before it
@@ -287,10 +293,9 @@ export function findSeparatorsAfterWords(
   source: Source,
   statements: readonly GraphStatement[],
   words: readonly string[],
-): { wordLines: ReadonlySet<number>; afterWords: ReadonlySet<number> } {
+): readonly WordSeparator[] {
   const { tokens }: Root = source.root
-  const wordLines = new Set<number>()
-  const afterWords = new Set<number>()
+  const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
     const text = textUpToLastWord(source, range)
     if (!endsWithWordReadWithLineBreaks(text, words)) continue
@@ -304,19 +309,50 @@ export function findSeparatorsAfterWords(
     )
       after++
     const separator = tokens[after]
-    if (separator?.value === ";") {
-      wordLines.add(lineStartOf(source, separator.range[0]))
-      if (
-        !text.endsWith(DIRECTION) ||
-        findDirectionValueEnd(source, separator.range[1], {
-          values: DIRECTION_VALUES,
-          ignoresCase: false,
-        }) !== undefined
-      )
-        afterWords.add(separator.range[0])
-    }
+    if (separator?.value === ";")
+      separators.push({
+        range: separator.range,
+        followsDirection: text.endsWith(DIRECTION),
+      })
   }
-  return { wordLines, afterWords }
+  return separators
+}
+
+/**
+ * The separators after words that the lexer needs before a line break. A final
+ * `direction` takes the break only when a direction value follows it
+ * (diagrams/flowchart.md, The direction line). The printer drops a `;` that
+ * stands on a later line outside a subgraph, unless it keeps that line, so the
+ * value may follow one. `lines` are the completed kept lines.
+ */
+export function findSeparatorsBeforeLineBreaks(
+  source: Source,
+  separators: readonly WordSeparator[],
+  lines: KeptLines,
+): ReadonlySet<number> {
+  return new Set(
+    separators
+      .filter(
+        ({ range, followsDirection }) =>
+          !followsDirection ||
+          findDirectionValueEnd(
+            source,
+            range[1],
+            { values: DIRECTION_VALUES, ignoresCase: false },
+            (offset) => {
+              const line = lineStartOf(source, offset)
+              return (
+                source.text[offset] === ";" &&
+                line >= range[1] &&
+                !lines.joined.has(line) &&
+                !lines.verbatim.has(line) &&
+                !isEmptyStatementInBlock(source, [offset, offset + 1])
+              )
+            },
+          ) !== undefined,
+      )
+      .map(({ range }) => range[0]),
+  )
 }
 
 /**
@@ -532,12 +568,14 @@ function protectJoinedLine(
   }
 
   /**
-   * A word can take the line break. Only subgraphs and flows count empty
-   * statements as members (diagrams/flowchart.md and diagrams/agentflow.md,
-   * Rejections outside the grammar).
+   * A word can take the line break, and a comment the whitespace that an
+   * agentflow name needs. Only subgraphs and flows count empty statements as
+   * members (diagrams/flowchart.md and diagrams/agentflow.md, Rejections
+   * outside the grammar).
    */
   function needsTerminator(offset: number): boolean {
-    if (afterWords.has(offset)) return true
+    if (afterWords.has(offset) || keepsNameTerminator(source, offset))
+      return true
     const [node, parent] = nodesAt(source, offset)
     return (
       (node?.type === "FlowchartEmptyStatement" ||

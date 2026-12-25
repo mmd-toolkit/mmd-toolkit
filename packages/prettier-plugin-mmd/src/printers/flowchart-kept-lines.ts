@@ -7,6 +7,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
   findLinesEndedBySemicolon,
@@ -22,6 +23,7 @@ import { findFirstIndex, findTokenStartingAt, textRead } from "./source.ts"
 import {
   findStyleLinesWithLineSeparators,
   findSeparatorsAfterWords,
+  findSeparatorsBeforeLineBreaks,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
@@ -73,7 +75,7 @@ export function findFlowchartKeptLines(
   }
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
-  const { wordLines, afterWords } = findSeparatorsAfterWords(
+  const separators = findSeparatorsAfterWords(
     source,
     statements,
     wordsReadWithLineBreaks,
@@ -81,7 +83,7 @@ export function findFlowchartKeptLines(
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...wordLines,
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
     ...findLinesOfSubgraphBlocks(source, statements),
   ])
@@ -96,9 +98,7 @@ export function findFlowchartKeptLines(
     statements,
     { joined, verbatim },
   )
-  const kept: GraphKeptLines<FlowchartStatement> = {
-    statements,
-    afterWords,
+  const kept: KeptLines = {
     joined,
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
@@ -115,7 +115,12 @@ export function findFlowchartKeptLines(
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
   }
   splitClosings.sort((a, b) => a - b)
-  const result = { ...kept, splitClosings }
+  const result: GraphKeptLines<FlowchartStatement> = {
+    ...kept,
+    statements,
+    afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
+    splitClosings,
+  }
   keptLinesBySource.set(source, result)
   return result
 }

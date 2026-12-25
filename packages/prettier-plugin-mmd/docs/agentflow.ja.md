@@ -2182,6 +2182,8 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/spaces-before-separator]
 
 行末の `;` の後のディレクティブやコメントには、区切りは要りません。
+ただし `connector "" ;` のように、名前 `""` に要る空白をコメントが取る所では、
+`;` を残します（[Names and headings](#names-and-headings)）。
 `%% #35;` の `;` もコメントの一部なので、
 行の規則が無視するかどうかで読み方は変わりません。
 余分な `;` は、subgraph と同じく `flow` ではメンバーに数えますが、
@@ -2189,6 +2191,7 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [fixture: kept-lines/heading-before-directive]
 [fixture: kept-lines/label-before-comment]
+[fixture: kept-lines/empty-name-before-comment]
 [fixture: kept-lines/entity-in-comment]
 [fixture: kept-lines/empty-statement-in-flow]
 [fixture: kept-lines/empty-statement-in-global]
