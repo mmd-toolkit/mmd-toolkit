@@ -14499,6 +14499,18 @@ flow (`+'moving'>`) stays between `'`. Every version that counts rejects
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+mermaid.js rewrites a `="…"` between a `<` and a `>` to `='…'`, also across
+statements, so a `"` that the printer adds can open or close one. After a `<`, a
+string that ends with `=` stays between `'`, and a text without quotes that ends
+with `=` gets none. After the first `="` that follows a `<`, every string stays
+as written and no text gets quotes.
+
+[fixture: pie/labels/label-quote-equals-without-tag] [fixture:
+pie/labels/label-quote-equals-after-tag-kept] [fixture:
+pie/labels/label-quote-after-tag-attribute-kept] [fixture:
+agentflow/quotes/title-equals-after-tag-kept] [fixture:
+agentflow/quotes/title-after-tag-attribute-kept]
+
 [fixture: cynefin/strings/single-quote-sensitive-kept] [fixture:
 gitgraph/quotes/single-quote-sensitive-kept] [fixture:
 packet/quotes/single-quote-sensitive-kept] [fixture:

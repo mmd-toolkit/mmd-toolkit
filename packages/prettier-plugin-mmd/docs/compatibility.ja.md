@@ -14598,6 +14598,20 @@ Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+mermaid.js は `<` と `>` の間の `="…"` を、
+文をまたいでも `='…'` に書き換えます。
+そのため、プリンターが足した `"` がこの形を開くことも閉じることもあります。
+`<` の後ろで `=` で終わる文字列は `'` のまま残し、
+`=` で終わる引用符のないテキストには引用符を足しません。
+`<` の後の最初の `="` より後ろでは、どの文字列も書かれたままにし、
+どのテキストにも引用符を足しません。
+
+[fixture: pie/labels/label-quote-equals-without-tag]
+[fixture: pie/labels/label-quote-equals-after-tag-kept]
+[fixture: pie/labels/label-quote-after-tag-attribute-kept]
+[fixture: agentflow/quotes/title-equals-after-tag-kept]
+[fixture: agentflow/quotes/title-after-tag-attribute-kept]
+
 [fixture: cynefin/strings/single-quote-sensitive-kept]
 [fixture: gitgraph/quotes/single-quote-sensitive-kept]
 [fixture: packet/quotes/single-quote-sensitive-kept]

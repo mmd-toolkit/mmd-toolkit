@@ -56,6 +56,7 @@ import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
+import { tagAttributeBounds } from "./tag-attributes.ts"
 
 /** The statements of a requirement diagram whose names the style lexer reads. */
 const styleStatementTypes: ReadonlySet<string> = new Set([
@@ -1940,6 +1941,16 @@ function textBeforeAsPrinted(
     : textRead(source, line, start)
 }
 
+/** Whether quotes added around `text` at `start` can change a tag. */
+function changesTagAttribute(
+  source: Source,
+  start: number,
+  text: string,
+): boolean {
+  const { tag, keptAfter } = tagAttributeBounds(source.text)
+  return keptAfter < start || (text.endsWith("=") && tag < start)
+}
+
 /**
  * Records the respelling of one field of a node, when its rule applies to the
  * node and the field is written in the other form (see
@@ -2145,6 +2156,8 @@ function respell(
       node,
     ) !== true &&
     !isKept(source, start) &&
+    // A `"` added here could make or move a `="` in a tag.
+    !(rule.form === "quoted" && changesTagAttribute(source, start, printed)) &&
     !(
       rule.form === "bare" &&
       after === undefined &&
