@@ -191,7 +191,7 @@ export function createFlatHiddenDiagramPrinter<
     ]
 
     /** The rule of the gap before an item that stays on the line of another. */
-    function inlineGapBefore(item: Statement): GapRule | undefined {
+    function inlineGapBefore(item: Node): GapRule | undefined {
       return needsSpaceBefore(source, item)
         ? "space"
         : layouts.inlineGapBefore?.(item)
