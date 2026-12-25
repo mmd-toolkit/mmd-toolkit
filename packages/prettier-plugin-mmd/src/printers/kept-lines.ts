@@ -3366,20 +3366,52 @@ function joinSegments(
 }
 
 /**
- * The segment without the `;` that the printer leaves out before a U+2028 or
- * U+2029 (see `isDroppedBeforeSeparator`).
+ * The segment without the `;` that the printer leaves out: before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`), and the one that it drops at the
+ * end of a title or accessibility line (see `endsTextLine`).
  */
 function withoutDroppedSemicolons(
   source: Source,
   { text, offsets }: ReadableSegment,
 ): ReadableSegment {
   const kept = offsets.flatMap((offset, index) =>
-    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+    isDroppedBeforeSeparator(source, offset) || endsTextLine(source, offset)
+      ? []
+      : [index],
   )
   return {
     text: kept.map((index) => text[index]).join(""),
     offsets: kept.map((index) => offsets[index]),
   }
+}
+
+/**
+ * Whether the `;` at `offset` is one that the line rule ignores and the printer
+ * drops (see `isDroppedSemicolon`) at the end of a line that starts with a
+ * title, an `accTitle:`, or an `accDescr:`. Another `;` before it would keep
+ * the line together, and this one with it. Without one, a second formatting
+ * reads the line without the `;` (docs/sequence.md, Line separators).
+ */
+function endsTextLine(source: Source, offset: number): boolean {
+  if (
+    !source.ignoredSemicolons.has(offset) ||
+    !isDroppedSemicolon(source, offset)
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  const first = findTokensBetween(source, line, offset).find((token) =>
+    isStructural(source, token),
+  )
+  if (first === undefined) return false
+  const statement = findHoldingStatement(source, first.range[0])
+  return (
+    statement !== undefined &&
+    !textRead(source, line, offset).includes(";") &&
+    (statement.type.endsWith("TitleStatement") ||
+      statement.type.endsWith("AccDescrStatement")) &&
+    statement.range[0] === first.range[0] &&
+    statement.range[1] <= lineEndOf(source, offset)
+  )
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */

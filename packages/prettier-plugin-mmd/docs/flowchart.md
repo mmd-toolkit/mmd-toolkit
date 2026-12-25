@@ -5244,6 +5244,15 @@ no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-stroke] [fixture:
+colors/colors-kept-where-css-reads-stroke-in-the-classic-look] [fixture:
+colors/colors-kept-where-css-reads-fill] [fixture:
+colors/swimlane-colors-kept-where-css-reads-fill]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/flowchart/colors/colors-in-lower-case-input.mmd)):
 
