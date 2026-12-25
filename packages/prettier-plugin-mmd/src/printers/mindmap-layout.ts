@@ -190,12 +190,21 @@ function printMindmapText(
   if (line.type === "MindmapClassStatement")
     return printDecoration(source, line.range, line.cssClass.range)
   const { id, shape } = line
-  return (
-    (id === null
+  const name =
+    id === null
       ? ""
-      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))) +
-    printShapeText(source, shape)
-  )
+      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))
+  const text = printShapeText(source, shape)
+  return name + (startsIconLine(name + text) ? " " : "") + text
+}
+
+/**
+ * Whether the text of a node with a shape, written without a space, is read as
+ * an icon line: `::icon(` in any case starts one, so a node `::icon` keeps one
+ * space before a `(` (docs/mindmap.md, Node text).
+ */
+function startsIconLine(written: string): boolean {
+  return written.slice(0, "::icon(".length).toLowerCase() === "::icon("
 }
 
 /**

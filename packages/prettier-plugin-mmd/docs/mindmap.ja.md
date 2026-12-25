@@ -350,6 +350,14 @@ id を描かないからです（詳しくは
 
 [fixture: node-text/space-before-a-shape-dropped]
 
+id が `::icon` のノード (大文字小文字は問いません) は、
+`(` で始まる形の前に空白を 1 つ残します。
+`::icon(` はアイコンの行を始めるので、`::icon (x)` はノードですが、
+`::icon(x)` は上のノードのアイコン `x` になります。
+そこに続く空白とタブは、その 1 つの空白として印字します。
+
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept]
+
 id と形の間の、mermaid.js の行の規則が無視する `;` は、
 それがないと行の規則が行のほかの `;` を無視する所では、前の空白とともに残し、
 後ろの空白は、形の前の空白と同じく除きます。

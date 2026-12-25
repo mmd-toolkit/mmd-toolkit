@@ -345,6 +345,13 @@ stands (see
 
 [fixture: node-text/space-before-a-shape-dropped]
 
+A node whose id is `::icon`, in any case, keeps one space before a shape that
+opens with `(`: `::icon(` starts an icon line, so `::icon (x)` is a node, and
+`::icon(x)` the icon `x` of the node above it. A run of spaces and tabs there is
+printed as that one space.
+
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept]
+
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of
 the line without it, and the whitespace after it goes as the space before a
