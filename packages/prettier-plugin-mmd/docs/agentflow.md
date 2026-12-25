@@ -414,9 +414,11 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
   written, and the `;` stays (see
   [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
-  after the text of the name, is not closed. It takes what follows it, to the
-  end of the text or a word of a later line, so those rules move nothing beside
-  it.
+  after the text of the name, is not closed. It can take a word on a later line
+  or run to the end of the text, so those rules move nothing beside it. Where
+  the name ends the heading, the spaces and tabs of the name before the
+  directives stay as written. A directive before the whole text of a name of one
+  part does not by itself keep the spaces at the end of the line.
 
 [fixture: names-and-headings/name-heading-line-break-before-text-touches]
 [fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
@@ -435,7 +437,15 @@ names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
 [fixture:
 names-and-headings/name-heading-click-id-line-break-kept-before-statement]
 [fixture:
-names-and-headings/name-heading-click-id-line-break-kept-before-comment]
+names-and-headings/name-heading-click-id-line-break-kept-before-comment] [test:
+agentflow: a quoted connector name before an unclosed directive] [test:
+agentflow: a quoted name touching an unclosed directive] [test: agentflow: a
+quoted name between a closed and an unclosed directive] [test: agentflow: spaces
+and a tab before an unclosed directive at EOF] [test: agentflow: a flow name
+before an unclosed directive and a separator] [test: agentflow: a closed and an
+unclosed directive after a name] [test: agentflow: an unclosed directive before
+the text of a name] [test: agentflow: an ignored semicolon before an unclosed
+directive after a name]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was
@@ -578,10 +588,18 @@ The `;` that the line rule ignores after a name stays, whatever the name ends
 with, where mermaid.js reads before it on its line a `;` that the printer keeps:
 without it the line rule would ignore that one, and mermaid.js would reject the
 text. Every such `;` after the name stays, and a `;` of a directive is none that
-mermaid.js reads. It is printed against the name, and the whitespace after it as
-after any `;`: `A[style:#x]; flow Front end ; %% c` is printed
-`A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
-printed as written.
+mermaid.js reads. Spaces and tabs between that `;` and a comment become one
+space, and none is added where there are none. After a name that ends with no
+`end` or `global`, one space stands before the `;` where the source has
+whitespace there, and none where it has none. A name that ends with `end` or
+`global` takes the whitespace before the `;`. A name of one part without a
+directive is printed with the `;` against it, so
+`A[style:#x]; flow Front end ; %% c` is printed
+`A[style:#x]; flow Front end; %% c`. A name of several parts keeps that
+whitespace as written. A name that holds a directive keeps the whitespace on
+both sides of the `;` as written, as in
+`A[style:#x]; flow I %%{x}%% end ;  %% c`. `A[style:#x]; flow Front x; %%{y}%%`
+is printed as written.
 
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture:
@@ -591,6 +609,12 @@ names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+[test: agentflow: an ignored semicolon kept after a flow name with a directive]
+[test: agentflow: an ignored semicolon kept after a flow name of several parts]
+[test: agentflow: an ignored semicolon after a spaced flow name of several
+parts] [test: agentflow: an ignored semicolon after a flow name that ends with
+another word] [test: agentflow: an ignored semicolon after a directive name that
+ends with another word]
 
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after
@@ -626,8 +650,7 @@ as that of the name. A comment stays against such a `;`, also past directives:
 only spaces and tabs stand between such a `;` and the comment, the printer
 leaves out the `;` with them: `flow style:#end; %% c` is printed
 `flow style:#end%% c`. Neither holds where the printer keeps a `;` before it on
-the line: the `;` stays there, as said above, the spaces and tabs after it are
-printed as one space, and none is added where there are none. A `;` at the end
+the line. The `;` stays there with the spacing described above. A `;` at the end
 of the text is dropped with the whitespace before it. A keyword is a keyword
 where a unit of the name starts, by the lexical rules that agentflow reuses from
 flowchart
@@ -728,15 +751,22 @@ that holds a directive before that keyword and none after the keyword, as
 line, the whitespace after such a name is printed as written:
 `connector I %%{x}%% end  %% c`, `connector I %%{x}%%end  %% c`,
 `connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
-and `connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
-dropped, the spaces and tabs before it stay, and one space for it stands before
-a comment that follows: `connector I %%{x}%% end  ;%% c` is printed
-`connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at the end of
-a line keeps its two spaces. Where the directive touches the keyword, a comment
-after a dropped `;`, or one that touches the keyword, has one space before it:
-`connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are printed
-`connector I %%{x}%%end %% c`. At the end of a line, the spaces before that `;`
-go with it.
+and `connector style:#%%{x}%% end; %% c`. Where the directive stands apart from
+the keyword and the `;` after the name is dropped, the spaces and tabs before it
+stay with the keyword, which takes them even without the `;`. A comment follows
+those characters directly, since the dropped separators and the whitespace after
+them are no part of the name. So `connector I %%{x}%% end  ;%% c` is printed
+`connector I %%{x}%% end  %% c`, and `connector I %%{x}%% end;  %% c` is printed
+`connector I %%{x}%% end%% c`. At the end of a line,
+`connector I %%{x}%% end  ;` keeps its two spaces. Where the directive touches
+the keyword in a name of one part, a comment after a dropped `;`, or one that
+touches the keyword, has one space before it: `connector I %%{x}%%end ;  %% c`
+and `connector I %%{x}%%end%% c` are printed `connector I %%{x}%%end %% c`. At
+the end of a line, the spaces before that `;` go with it. Where the directive
+touches the keyword in a name of several parts, the name keeps its spaces and
+tabs and the dropped `;` adds one space before the comment. So
+`connector I "" %%{x}%%end  ;%% c` is printed
+`connector I "" %%{x}%%end   %% c`.
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name] [test:
@@ -749,7 +779,17 @@ semicolon that the line rule ignores] [test: agentflow: a directive touching end
 and a semicolon] [test: agentflow: spaces after end that a directive touches]
 [test: agentflow: a comment touching end that a directive touches] [test:
 agentflow: a semicolon at line end after end that a directive touches] [test:
-agentflow: a directive before end and a semicolon before a directive]
+agentflow: a directive before end and a semicolon before a directive] [test:
+agentflow: a comment touching the semicolon after a directive and end] [test:
+agentflow: spaces only after a dropped semicolon after a directive and end]
+[test: agentflow: spaces on both sides of a dropped separator in a nested
+connector] [test: agentflow: U+00A0 after a dropped semicolon after a directive
+and end] [test: agentflow: a tab before two dropped semicolons after a directive
+and end] [test: agentflow: a word between a directive and end before spaced
+semicolons] [test: agentflow: a directive and end before an empty statement in a
+flow] [test: agentflow: an unclosed directive before end in a name of one part]
+[test: agentflow: an unclosed directive before end in a name of several parts]
+[test: agentflow: a directive touching end in a name of several parts]
 
 Where the name is just `end` or `global`, directives before it stand in the gap
 after `flow` or `connector`. Since mermaid.js removes them before it reads the
@@ -2259,9 +2299,10 @@ comments/trailing-comment-semicolon-trailing-whitespace-header-and-lines]
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Agentflow recognizes real
 comments after semicolons and description closers. An ordinary separator
-semicolon before one is dropped, as under [Semicolons](#semicolons), and the
-comment then stands after the one space that rule 1 gives. At normal size
-comments continue through LS/PS until LF/EOF, and a percent pair inside an
+semicolon before one is dropped, as under [Semicolons](#semicolons). The comment
+then stands after the one space that rule 1 gives, except where the name takes
+the whitespace itself (see [Names and headings](#names-and-headings)). At normal
+size comments continue through LS/PS until LF/EOF, and a percent pair inside an
 already-started id is id text. Label-side padding stays under Labels.
 
 [fixture: comments/comment-label] [fixture:
@@ -3092,9 +3133,11 @@ one loses its quotes.
 A directive after a name in quotes does not keep them, whatever follows the
 name, since mermaid.js removes it: `connector "x" %%{x}%%` followed by spaces or
 tabs at the end of a line or of the text is printed `connector x %%{x}%%`, and
-`flow "x" %%{x}%% ["T"]` is printed `flow x %%{x}%% ["T"]`. Where another
-character of the name follows the directive, as a no-break space, the name stays
-as written.
+`flow "x" %%{x}%% ["T"]` is printed `flow x %%{x}%% ["T"]`. Before an unclosed
+directive, `connector "x" %%{y` loses the quotes and keeps the space before
+`%%{y` (see [Names and headings](#names-and-headings)). Where another character
+of the name follows the directive, as a no-break space, the name stays as
+written.
 
 [test: agentflow: a quoted name, a directive, a semicolon and a comment] [test:
 agentflow: a quoted name, a directive and a semicolon at line end] [test:
@@ -3105,6 +3148,7 @@ name and a directive before a title] [test: agentflow: a quoted name and a
 directive before a data block] [test: agentflow: a quoted name and a directive
 before a semicolon that stays] [test: agentflow: a quoted name, a directive and
 a no-break space] [test: agentflow: a quoted name, a directive and U+2028]
+[test: agentflow: a quoted connector name before an unclosed directive]
 
 The title of a connector in brackets is printed in quotes, as the examples write
 the 2 titles: `connector C [Merge results]` is printed

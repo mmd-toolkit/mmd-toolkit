@@ -450,8 +450,12 @@ empty string after click]
   詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 - 名前の本文の後の、最初の改行か、名前の一部でない `;` までに、
   閉じていないディレクティブがある形。
-  このディレクティブは後ろのテキストを、テキストの終わりまでか、
-  後の行の単語まで取り込むので、この決まりでは隣のものを動かしません。
+  このディレクティブは後の行の単語やテキストの終わりまで取り込むことがあるので、
+  この決まりでは隣のものを動かしません。
+  見出しが名前で終わるときは、ディレクティブの前にある名前のスペースとタブを、
+  書かれたまま残します。
+  部分が 1 つの名前では、本文の前にディレクティブがあるだけでは、
+  行末のスペースを残しません。
 
 [fixture: names-and-headings/name-heading-line-break-before-text-touches]
 [fixture: names-and-headings/name-heading-semicolon-in-name-touches-title]
@@ -466,6 +470,14 @@ empty string after click]
 [fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
 [fixture: names-and-headings/name-heading-click-id-line-break-kept-before-statement]
 [fixture: names-and-headings/name-heading-click-id-line-break-kept-before-comment]
+[test: agentflow: a quoted connector name before an unclosed directive]
+[test: agentflow: a quoted name touching an unclosed directive]
+[test: agentflow: a quoted name between a closed and an unclosed directive]
+[test: agentflow: spaces and a tab before an unclosed directive at EOF]
+[test: agentflow: a flow name before an unclosed directive and a separator]
+[test: agentflow: a closed and an unclosed directive after a name]
+[test: agentflow: an unclosed directive before the text of a name]
+[test: agentflow: an ignored semicolon before an unclosed directive after a name]
 
 名前を終わらせるディレクティブや、
 名前とタイトルやデータブロックの間のディレクティブは、
@@ -625,9 +637,18 @@ mermaid.js が行の中でその手前に読む `;` をプリンタが残すと�
 mermaid.js がテキストを拒否するためです。
 名前の後のそのような `;` はすべて残します。
 ディレクティブの中の `;` は mermaid.js が読むものではありません。
-名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
+その `;` とコメントの間のスペースとタブはスペース 1 つにし、
+ないところには足しません。
+`end` か `global` で終わらない名前の後では、
+`;` の前に空白があればスペースを 1 つ置き、なければ足しません。
+`end` か `global` で終わる名前は、`;` の前の空白を取り込みます。
+部分が 1 つでディレクティブを含まない名前は、`;` を名前に付けて印字するので、
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
-と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
+と印字します。
+複数の部分からなる名前は、その空白を書かれたまま残します。
+ディレクティブを含む名前は、`A[style:#x]; flow I %%{x}%% end ;  %% c` のように、
+`;` の前後の空白を書かれたまま残します。
+`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
@@ -635,6 +656,11 @@ mermaid.js がテキストを拒否するためです。
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+[test: agentflow: an ignored semicolon kept after a flow name with a directive]
+[test: agentflow: an ignored semicolon kept after a flow name of several parts]
+[test: agentflow: an ignored semicolon after a spaced flow name of several parts]
+[test: agentflow: an ignored semicolon after a flow name that ends with another word]
+[test: agentflow: an ignored semicolon after a directive name that ends with another word]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
@@ -678,8 +704,7 @@ mermaid.js は行を読む前にその `;` を取り除くため、
 プリンタは `;` をその空白と一緒に落とします。
 `flow style:#end; %% c` は `flow style:#end%% c` と印字します。
 行の中で手前にプリンタが残す `;` があるときは、どちらも当てはまりません。
-上に述べたとおり `;` を残します。
-その後ろの空白とタブは空白 1 つにし、ないところには足しません。
+上に述べたとおり `;` を残し、前後の空白もそこで述べたように印字します。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
@@ -775,15 +800,25 @@ id の連なりの中（`Front-end`、`Front9end`、
 `connector I %%{x}%% end  %% c`、`connector I %%{x}%%end  %% c`、
 `connector I %%{x}%% end ; %%{y}%%`、`connector I %%{x}%% end ; %% style:#x;`、
 `connector style:#%%{x}%% end; %% c` がその例です。
-このような名前の後の `;` を落とすときは、その前のスペースとタブを残し、
-後にコメントがあれば `;` の分のスペースを 1 つ置きます。
-`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
+ディレクティブがキーワードから離れていて、名前の後の `;` を落とすときは、
+その前のスペースとタブを残します。
+`;` がなくてもキーワードが取り込むためです。
+落とす区切りとその後の空白は名前の一部ではないので、
+残した文字の直後にコメントを置きます。
+`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end  %% c` と、
+`connector I %%{x}%% end;  %% c` は `connector I %%{x}%% end%% c` と印字します。
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
-ディレクティブがキーワードに接する名前では、落とす `;` の後のコメントと、
-キーワードに接するコメントの前に、スペースを 1 つ置きます。
+部分が 1 つの名前でディレクティブがキーワードに接するときは、
+落とす `;` の後のコメントと、キーワードに接するコメントの前に、
+スペースを 1 つ置きます。
 `connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
 `connector I %%{x}%%end %% c` と印字します。
 行末では、その `;` の前のスペースも `;` と一緒に落とします。
+複数の部分からなる名前でディレクティブがキーワードに接するときは、
+名前のスペースとタブを残し、
+落とす `;` の分のスペースをコメントの前に 1 つ足します。
+`connector I "" %%{x}%%end  ;%% c` は `connector I "" %%{x}%%end   %% c`
+と印字します。
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name]
@@ -798,6 +833,16 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: a comment touching end that a directive touches]
 [test: agentflow: a semicolon at line end after end that a directive touches]
 [test: agentflow: a directive before end and a semicolon before a directive]
+[test: agentflow: a comment touching the semicolon after a directive and end]
+[test: agentflow: spaces only after a dropped semicolon after a directive and end]
+[test: agentflow: spaces on both sides of a dropped separator in a nested connector]
+[test: agentflow: U+00A0 after a dropped semicolon after a directive and end]
+[test: agentflow: a tab before two dropped semicolons after a directive and end]
+[test: agentflow: a word between a directive and end before spaced semicolons]
+[test: agentflow: a directive and end before an empty statement in a flow]
+[test: agentflow: an unclosed directive before end in a name of one part]
+[test: agentflow: an unclosed directive before end in a name of several parts]
+[test: agentflow: a directive touching end in a name of several parts]
 
 名前が `end` か `global` だけのとき、
 その前のディレクティブは `flow` や `connector` の後の隙間にあります。
@@ -2434,6 +2479,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 agentflowではセミコロンや説明の閉じ記号の後も実コメントです。
 その直前の通常の区切りセミコロンは、[Semicolons](#semicolons)のとおり落とし、
 コメントは、規則 1 が与える空白 1 つの後に置きます。
+名前が空白を取り込む場合は、
+[Names and headings](#names-and-headings) に従います。
 通常サイズのコメントはLS/PSを通ってLFかEOFまで続きます。
 開始済みのID内の%%はIDの文字です。
 ラベル側の空白はラベルの節に従います。
@@ -3332,6 +3379,9 @@ mermaid.js がそれを取り除くからです。
 `connector "x" %%{x}%%` の後にスペースかタブがあって行かテキストが終わる形は
 `connector x %%{x}%%` と印字し、
 `flow "x" %%{x}%% ["T"]` は `flow x %%{x}%% ["T"]` と印字します。
+閉じていないディレクティブが続く `connector "x" %%{y` は、引用符を外し、
+`%%{y` の前のスペースを残します。
+詳しくは [Names and headings](#names-and-headings) を参照してください。
 ディレクティブの後に、改行しない空白のように名前の別の文字が続くときは、
 名前は書かれたまま残ります。
 
@@ -3345,6 +3395,7 @@ mermaid.js がそれを取り除くからです。
 [test: agentflow: a quoted name and a directive before a semicolon that stays]
 [test: agentflow: a quoted name, a directive and a no-break space]
 [test: agentflow: a quoted name, a directive and U+2028]
+[test: agentflow: a quoted connector name before an unclosed directive]
 
 角括弧の中の connector のタイトルは、2 つの例と同じく引用符つきで印字します。
 `connector C [Merge results]` は `connector C["Merge results"]` と印字します。

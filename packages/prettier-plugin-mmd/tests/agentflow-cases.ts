@@ -50,6 +50,46 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% %% c\n  B\n',
   },
   {
+    name: "agentflow: a quoted connector name before an unclosed directive",
+    input: 'agentflow-beta\nconnector "x" %%{y \nB\n',
+    output: "agentflow-beta\n  connector x %%{y \nB\n",
+  },
+  {
+    name: "agentflow: a quoted name touching an unclosed directive",
+    input: 'agentflow-beta\nconnector "x"%%{y \nB\n',
+    output: "agentflow-beta\n  connector x%%{y \nB\n",
+  },
+  {
+    name: "agentflow: a quoted name between a closed and an unclosed directive",
+    input: 'agentflow-beta\nconnector %%{a}%%"x" %%{z',
+    output: "agentflow-beta\n  connector %%{a}%%x %%{z\n",
+  },
+  {
+    name: "agentflow: spaces and a tab before an unclosed directive at EOF",
+    input: "agentflow-beta\nconnector X \t %%{z",
+    output: "agentflow-beta\n  connector X \t %%{z\n",
+  },
+  {
+    name: "agentflow: a flow name before an unclosed directive and a separator",
+    input: 'agentflow-beta\nflow "x"  %%{x: y;A\nend\n',
+    output: 'agentflow-beta\n  flow "x"  %%{x: y;A\n  end\n',
+  },
+  {
+    name: "agentflow: a closed and an unclosed directive after a name",
+    input: "agentflow-beta\nconnector X  %%{a}%%%%{z",
+    output: "agentflow-beta\n  connector X  %%{a}%%%%{z\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before the text of a name",
+    input: "agentflow-beta\nconnector  %%{x: y Z  \nB\n",
+    output: "agentflow-beta\n  connector %%{x: y Z\n  B\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon before an unclosed directive after a name",
+    input: "agentflow-beta\nconnector style:#x end ;  %%{y \nB\n",
+    output: "agentflow-beta\n  connector style:#x end %%{y \nB\n",
+  },
+  {
     name: "agentflow: a quoted name, a directive, a semicolon and a comment",
     input: 'agentflow-beta\nconnector "x" %%{x}%%  ;%% c\nB\n',
     output: "agentflow-beta\n  connector x %%{x}%% %% c\n  B\n",
@@ -137,23 +177,70 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a directive between I and end, a semicolon and a comment",
     input: "agentflow-beta\nconnector I %%{x}%% end  ;%% c\nB\n",
-    output: "agentflow-beta\n  connector I %%{x}%% end   %% c\n  B\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
   },
   {
     name: "agentflow: a directive between I and global in a flow name",
     input: "agentflow-beta\nflow I %%{x}%% global  ;%% c\n  A\nend\n",
-    output: "agentflow-beta\n  flow I %%{x}%% global   %% c\n    A\n  end\n",
+    output: "agentflow-beta\n  flow I %%{x}%% global  %% c\n    A\n  end\n",
   },
   {
     name: "agentflow: an empty string and a directive before end in a name",
     input: 'agentflow-beta\nconnector I "" %%{x}%% end  ;%% c\nB\n',
-    output: 'agentflow-beta\n  connector I "" %%{x}%% end   %% c\n  B\n',
+    output: 'agentflow-beta\n  connector I "" %%{x}%% end  %% c\n  B\n',
   },
   {
     name: "agentflow: a directive before end after click and U+00A0",
     input: 'agentflow-beta\nconnector click ""\n\u00a0%%{x}%% end  ;%% c\nB\n',
     output:
-      'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% end   %% c\n  B\n',
+      'agentflow-beta\n  connector click ""\n\u00a0%%{x}%% end  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: a comment touching the semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end%% c\n  B\n",
+  },
+  {
+    name: "agentflow: spaces only after a dropped semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end;  %% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end%% c\n  B\n",
+  },
+  {
+    name: "agentflow: spaces on both sides of a dropped separator in a nested connector",
+    input: "agentflow-beta\nflow F\nconnector I %%{x}%% end  ;  %% c\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    connector I %%{x}%% end  %% c\n  end\n",
+  },
+  {
+    name: "agentflow: U+00A0 after a dropped semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end  ;\u00a0%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a tab before two dropped semicolons after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end\t;;%% c",
+    output: "agentflow-beta\n  connector I %%{x}%% end\t%% c\n",
+  },
+  {
+    name: "agentflow: a word between a directive and end before spaced semicolons",
+    input: "agentflow-beta\nconnector I %%{x}%% J end  ; ; %% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% J end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a directive and end before an empty statement in a flow",
+    input: "agentflow-beta\nflow F\nconnector I %%{x}%% end  ;;%% c\nend\n",
+    output:
+      "agentflow-beta\n  flow F\n    connector I %%{x}%% end  \n    ; %% c\n  end\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before end in a name of one part",
+    input: "agentflow-beta\nconnector I %%{x: a end  ;%% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x: a end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before end in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" %%{x: a end  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" %%{x: a end  %% c\n  B\n',
   },
   {
     name: "agentflow: a semicolon at line end after a directive and end",
@@ -164,6 +251,19 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: spaces after a directive and end without a semicolon",
     input: "agentflow-beta\nconnector I %%{x}%% end  %% c\nB\n",
     output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon kept after a flow name with a directive",
+    input:
+      "agentflow-beta\nA[style:#x]; flow I %%{x}%% end ;  %% c\n  A\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow I %%{x}%% end ;  %% c\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon kept after a flow name of several parts",
+    input: 'agentflow-beta\nA[style:#x]; flow I "" end ;  %% c\n  A\nend\n',
+    output:
+      'agentflow-beta\n  A[style:#x]; flow I "" end ; %% c\n    A\n  end\n',
   },
   {
     name: "agentflow: a directive before end and a semicolon that stays",
@@ -179,6 +279,11 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: a directive touching end and a semicolon",
     input: "agentflow-beta\nconnector I %%{x}%%end ;  %% c\nB\n",
     output: "agentflow-beta\n  connector I %%{x}%%end %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a directive touching end in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" %%{x}%%end  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" %%{x}%%end   %% c\n  B\n',
   },
   {
     name: "agentflow: spaces after end that a directive touches",
@@ -199,6 +304,25 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: a directive before end and a semicolon before a directive",
     input: "agentflow-beta\nconnector I %%{x}%% end ; %%{y}%%\nB\n",
     output: "agentflow-beta\n  connector I %%{x}%% end ; %%{y}%%\n  B\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon after a spaced flow name of several parts",
+    input: 'agentflow-beta\nA[style:#x]; flow I "" end  ;   %% c\n  A\nend\n',
+    output:
+      'agentflow-beta\n  A[style:#x]; flow I "" end  ; %% c\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: an ignored semicolon after a flow name that ends with another word",
+    input: "agentflow-beta\nA[style:#x]; flow Front fin  ;   %% c\n  A\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow Front fin ; %% c\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon after a directive name that ends with another word",
+    input:
+      "agentflow-beta\nA[style:#x]; flow I %%{x}%% fin  ;   %% c\n  A\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow I %%{x}%% fin ; %% c\n    A\n  end\n",
   },
   {
     name: "agentflow: U+00A0 after a click id, then a directive",
