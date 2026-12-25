@@ -35,6 +35,7 @@ import {
   isWordCharacter,
   previousRead,
   skipRemoved,
+  skipRemovedBeforeLineRule,
   startsMark,
   textRead,
 } from "./source.ts"
@@ -2500,38 +2501,204 @@ const omittedEbnfColonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
  * The offsets of the two `:` of each EBNF `::=` that is printed `=`. Every
- * `::=` of a line stays as written where the line rule would no longer ignore
- * one of its `;` without them, since mermaid.js would then read that `;`. A
- * `;` of a comment is no token, and stays in the comment either way. The
+ * `::=` of a line stays as written where the line would no longer read as
+ * written without them (see `readsAsWritten`). The
  * spelling and the layout ask this before the other respellings are known
  * (common.md, The `style` and `classDef` lines; docs/railroad.md, Assignment).
  */
 export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   const cached = omittedEbnfColonsBySource.get(source)
   if (cached !== undefined) return cached
+  const assignments = source.root.tokens.filter(
+    (token) => token.type === "Punctuator" && token.value === "::=",
+  )
   const omitted = new Set<number>()
-  for (const token of source.root.tokens) {
-    if (token.type !== "Punctuator" || token.value !== "::=") continue
-    omitted.add(token.range[0])
-    omitted.add(token.range[0] + 1)
-  }
-  const byLine = new Map<number, number[]>()
-  for (const offset of source.ignoredSemicolons) {
-    const start = lineStartOf(source, offset)
-    const line = byLine.get(start) ?? []
-    line.push(offset)
-    byLine.set(start, line)
-  }
-  for (const [start, semicolons] of byLine) {
-    const end = lineEndOf(source, start)
-    const ignored = new Set(
-      ignoredSemicolonsIn(readSegments(source, start, end, { omitted })),
+  for (const { range } of assignments) omitted.add(range[0]).add(range[0] + 1)
+  if (assignments.length > 0) {
+    const lines = readSegments(source, 0, source.text.length, {
+      omitted,
+      asLineRule: true,
+    })
+    const written = new Set(
+      ignoredSemicolonsIn(
+        readSegments(source, 0, source.text.length, { asLineRule: true }),
+      ),
     )
-    if (semicolons.every((offset) => ignored.has(offset))) continue
-    for (let at = start; at < end; at++) omitted.delete(at)
+    const printed = new Set(ignoredSemicolonsIn(lines))
+    const readOtherwise = new Set<number>()
+    for (const { text, offsets } of lines) {
+      const asWritten = offsets.every(
+        (at, index) =>
+          text[index] !== ";" || readsAsWritten(source, at, written, printed),
+      )
+      if (!asWritten) for (const at of offsets) readOtherwise.add(at)
+    }
+    for (const { range } of assignments) {
+      // The `=` tells which line holds the assignment.
+      if (!readOtherwise.has(range[0] + 2)) continue
+      omitted.delete(range[0])
+      omitted.delete(range[0] + 1)
+    }
   }
   omittedEbnfColonsBySource.set(source, omitted)
   return omitted
+}
+
+/**
+ * Whether the line rule reads the `;` at `offset` as it reads the written text,
+ * where it ignores the `;` at the offsets in `written` in the written text and
+ * at those in `printed` in the printed lines. A change to a `;` of a comment
+ * changes nothing while the comment is still that comment: it begins with its
+ * mark and, for a block comment, ends at its first closing mark. A line comment
+ * reads to the end of its line, so it also holds a `;` after it on the line,
+ * which the line rule takes away from the written text
+ * (diagrams/railroad.md, Native comments).
+ */
+function readsAsWritten(
+  source: Source,
+  offset: number,
+  written: ReadonlySet<number>,
+  printed: ReadonlySet<number>,
+): boolean {
+  if (printed.has(offset) === written.has(offset)) return true
+  // The trivia hold a comment that comment lines part as one comment.
+  const { trivia } = source
+  let index = findFirstIndex(trivia, ({ range }) => range[0] > offset) - 1
+  while (index >= 0 && trivia[index].type === "Directive") index--
+  const comment = trivia.at(index)
+  if (index < 0 || comment?.type !== "Comment" || comment.mark === null)
+    return false
+  const {
+    mark,
+    range: [start, end],
+  } = comment
+  const closing = mark === "/*" ? "*/" : mark === "(*" ? "*)" : undefined
+  if (
+    offset >= end &&
+    (closing !== undefined || source.text.slice(end, offset).includes("\n"))
+  )
+    return false
+  let text = ""
+  for (let at = start; at < end; at++) {
+    const next = skipRemovedBeforeLineRule(source, at)
+    if (next !== at) at = next - 1
+    else if (!printed.has(at)) text += source.text[at]
+  }
+  return (
+    text.startsWith(mark) &&
+    (closing === undefined || text.indexOf(closing, 2) === text.length - 2)
+  )
+}
+
+/**
+ * The source offsets of the non-whitespace characters of the printed rules,
+ * at their positions in `printed`, and -1 for the others. Quotes can change
+ * and the two colons of `::=` can go. Counted from the end, because a
+ * description block before the rules can become an `accDescr:` line
+ * (ast/railroad.md, RailroadDiagram; docs/railroad.md, Assignment).
+ */
+function printedRuleOffsets(
+  source: Source,
+  start: number,
+  printed: string,
+): number[] {
+  const omitted = omittedEbnfColonsOf(source)
+  const offsets = new Array<number>(printed.length).fill(-1)
+  let offset = source.text.length
+  for (let index = printed.length - 1; index >= 0; index--) {
+    if (isWhitespace(printed[index])) continue
+    do {
+      offset--
+    } while (
+      offset >= start &&
+      (isWhitespace(source.text[offset]) || omitted.has(offset))
+    )
+    if (offset < start) break
+    offsets[index] = offset
+  }
+  return offsets
+}
+
+/**
+ * Read the printed rules, which start at the offset `start` of the source, as
+ * the line rule does. For each `;` that it then reads otherwise than as
+ * written, give the source range that holds what stands on its printed line
+ * and on its line as written (common.md, The `style` and `classDef` lines;
+ * docs/railroad.md, Semicolons).
+ */
+export function findRereadRanges(
+  source: Source,
+  start: number,
+  printed: string,
+): Range[] {
+  const offsetsOfPrinted = printedRuleOffsets(source, start, printed)
+  const lines: ReadableSegment[] = []
+  const ignored = new Set<number>()
+  let text = ""
+  let offsets: number[] = []
+  const ranges = source.removedBeforeLineRule
+  let removed = 0
+  let skipWhitespace = false
+
+  /** Read the printed line collected so far, and start the next one. */
+  function endLine(): void {
+    const line = { text, offsets }
+    lines.push(line)
+    for (const offset of ignoredSemicolonsIn([line])) ignored.add(offset)
+    text = ""
+    offsets = []
+  }
+
+  const first = offsetsOfPrinted.findIndex((offset) => offset >= 0)
+  if (first === -1) return []
+  for (let index = first; index < printed.length; index++) {
+    const offset = offsetsOfPrinted[index]
+    if (offset >= 0) {
+      while (removed < ranges.length && ranges[removed][1] <= offset) removed++
+      const range = ranges[removed]
+      if (range !== undefined && range[0] <= offset) {
+        // Where a rule spaces touching directives, printAbsentItems also
+        // puts a space before the first, so one boundary remains.
+        skipWhitespace = offset + 1 < range[1]
+        continue
+      }
+      skipWhitespace = false
+    } else if (skipWhitespace) continue
+    const character = printed[index]
+    if (character === "\n" || isLineSeparator(character)) endLine()
+    else {
+      text += character
+      offsets.push(offset)
+    }
+  }
+  endLine()
+
+  const written = readSegments(source, start, source.text.length, {
+    asLineRule: true,
+  }).filter((segment) => segment.offsets.length > 0)
+  const writtenIgnored = new Set(ignoredSemicolonsIn(written))
+  return lines.flatMap((line) => {
+    const inSource = line.offsets.filter((offset) => offset >= 0)
+    return line.offsets
+      .filter((_, index) => line.text[index] === ";")
+      .filter((at) => !readsAsWritten(source, at, writtenIgnored, ignored))
+      .map((at): Range => {
+        const { offsets: ofWritten } =
+          written[
+            findFirstIndex(
+              written,
+              (other) => other.offsets[other.offsets.length - 1] >= at,
+            )
+          ]
+        return [
+          Math.min(inSource[0], ofWritten[0]),
+          Math.max(
+            inSource[inSource.length - 1],
+            ofWritten[ofWritten.length - 1],
+          ) + 1,
+        ]
+      })
+  })
 }
 
 const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
@@ -2544,7 +2711,7 @@ const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
  * rule, so the cut follows the last token before the rule that is no
  * directive.
  */
-function findPrintedLineCuts(source: Source): readonly number[] {
+export function findPrintedLineCuts(source: Source): readonly number[] {
   const cached = printedLineCutsBySource.get(source)
   if (cached !== undefined) return cached
   const cuts = readPrintedLineCuts(source)
@@ -3021,184 +3188,6 @@ function findColonAndHash(
   return undefined
 }
 
-/**
- * The source offsets of non-whitespace characters in the printed rules.
- * Quotes can change and the two colons of `::=` can go. Count from the end
- * because a description block before the rules can become an `accDescr:` line
- * (ast/railroad.md, RailroadDiagram; docs/railroad.md, Assignment).
- */
-function printedRuleOffsets(
-  source: Source,
-  start: number,
-  printed: string,
-): number[] {
-  const omitted = omittedEbnfColonsOf(source)
-  const offsets = new Array<number>(printed.length).fill(-1)
-  let offset = source.text.length
-  for (let index = printed.length - 1; index >= 0; index--) {
-    if (isWhitespace(printed[index])) continue
-    do {
-      offset--
-    } while (
-      offset >= start &&
-      (isWhitespace(source.text[offset]) || omitted.has(offset))
-    )
-    if (offset < start) break
-    offsets[index] = offset
-  }
-  return offsets
-}
-
-/** Whether a comment of the tree holds the character at `offset`. */
-function isInComment(source: Source, offset: number): boolean {
-  const { comments } = source.root
-  const after = findFirstIndex(comments, ({ range }) => range[1] > offset)
-  return comments[after] !== undefined && comments[after].range[0] < offset
-}
-
-/**
- * The line feeds of the input that the printed line `line` joined and that
- * part it: each stands as late as it can, so that the text before it newly
- * ignores no `;`. Each is given as the offset of the character after it.
- */
-function findPartingBreaks(source: Source, line: ReadableSegment): number[] {
-  const joints: number[] = []
-  let previous = -1
-  for (const [index, offset] of line.offsets.entries()) {
-    if (offset < 0) continue
-    if (previous >= 0 && lineStartOf(source, offset) > previous)
-      joints.push(index)
-    previous = offset
-  }
-  const breaks: number[] = []
-  let from = 0
-  let last = 0
-  for (const to of [...joints, line.text.length]) {
-    const newlyIgnores = ignoredSemicolonsIn([
-      {
-        text: line.text.slice(from, to),
-        offsets: line.offsets.slice(from, to),
-      },
-    ]).some((offset) => !source.ignoredSemicolons.has(offset))
-    if (newlyIgnores && last > from) {
-      breaks.push(line.offsets[last])
-      from = last
-    }
-    last = to
-  }
-  return breaks
-}
-
-/** What the line rule finds on the printed lines of the rules. */
-export interface PrintedRuleLines {
-  /** The lines on which it takes a different `;`. */
-  readonly changed: readonly ChangedLine[]
-  /**
-   * The source offsets of each `:` through the `#` of a stretch of the rule
-   * (see `isInsideStyleRuleStretch`).
-   */
-  readonly stretches: readonly (readonly [number, number])[]
-}
-
-/** A printed line on which the line rule takes a different `;`. */
-export interface ChangedLine {
-  /** The source range whose rules stand on the line. */
-  readonly range: Range
-  /**
-   * The offsets before which the input's line break, put back, parts the line
-   * so that no `;` is newly ignored; empty where no break does.
-   */
-  readonly breaks: readonly number[]
-}
-
-/** The delimiters of the block comments (diagrams/railroad.md, Native comments). */
-const commentDelimiters: ReadonlySet<string> = new Set(["/*", "*/", "(*", "*)"])
-
-/**
- * Read the printed rules as the line rule does. A `;` inside a comment is no
- * text of the diagram, so a change of it counts, on either side, only where it
- * opens or closes a comment. Directives and removed comment regions are known
- * from their source ranges (common.md, The `style` and `classDef` lines;
- * docs/railroad.md, Semicolons).
- */
-export function readPrintedRuleLines(
-  source: Source,
-  start: number,
-  printed: string,
-): PrintedRuleLines {
-  const written = printedRuleOffsets(source, start, printed)
-  const changed: ChangedLine[] = []
-  const stretches: (readonly [number, number])[] = []
-  let text = ""
-  let offsets: number[] = []
-  const ranges = source.removedBeforeLineRule
-  let removed = 0
-  let skipWhitespace = false
-
-  /** Compare the semicolons by source offset, including those inside values. */
-  function endLine(): void {
-    const stretch = styleRuleStretch(text, text.lastIndexOf(";"))
-    if (stretch !== undefined)
-      stretches.push([offsets[stretch[0]], offsets[stretch[1]]])
-    const ignored = ignoredSemicolonsIn([{ text, offsets }])
-    for (
-      let at = text.indexOf(";");
-      at !== -1;
-      at = text.indexOf(";", at + 1)
-    ) {
-      const offset = offsets[at]
-      const inComment = isInComment(source, offset)
-      if (
-        inComment &&
-        !commentDelimiters.has(text.charAt(at - 1) + text.charAt(at + 1))
-      )
-        continue
-      // The tree lists no `;` of a comment, so the line of the input is read.
-      const was = inComment
-        ? isIgnoredByLineRule(source, offset)
-        : source.ignoredSemicolons.has(offset)
-      if (ignored.includes(offset) === was) continue
-      // A split can leave the word on the previous line. A join can
-      // bring the last semicolon from a later rule onto this one.
-      changed.push({
-        range: was
-          ? [lineStartOf(source, offset), lineEndOf(source, offset)]
-          : [offsets[findStyleWord(text)], offsets[text.lastIndexOf(";")] + 1],
-        // Where a `;` is no longer ignored, a later one of the line may be in
-        // its stead, and parting the line before that one gives it back.
-        breaks: findPartingBreaks(source, { text, offsets }),
-      })
-    }
-    text = ""
-    offsets = []
-  }
-
-  const first = written.findIndex((offset) => offset >= 0)
-  if (first === -1) return { changed, stretches }
-  for (let index = first; index < printed.length; index++) {
-    const offset = written[index]
-    if (offset >= 0) {
-      while (removed < ranges.length && ranges[removed][1] <= offset) removed++
-      const range = ranges[removed]
-      if (range !== undefined && range[0] <= offset) {
-        // Where a rule spaces touching directives, printAbsentItems also
-        // puts a space before the first, so one boundary remains.
-        skipWhitespace = offset + 1 < range[1]
-        continue
-      }
-      skipWhitespace = false
-    } else if (skipWhitespace) continue
-    const character = printed[index]
-    if (character === "\n" || isLineSeparator(character)) endLine()
-    else {
-      text += character
-      offsets.push(offset)
-    }
-  }
-  endLine()
-  return { changed, stretches }
-}
-
 /** A physical line of a statement, and what the line rule reads in it. */
 interface StatementLine {
   /** The line feed that ends the line before it; null for the first line. */
@@ -3254,8 +3243,8 @@ function readStatementLines(
  * them, and the `;` that the rule ignores in the joined line must be those
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
- * go where the printer joins the whole statement. `spaced` holds the offsets
- * before which the printer adds a space.
+ * go. `spaced` holds the offsets before which the printer prints a space that
+ * the source does not hold.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
@@ -3819,19 +3808,26 @@ function readSegments(
   {
     edits = [],
     omitted,
-  }: { edits?: readonly TextEdit[]; omitted?: ReadonlySet<number> } = {},
+    asLineRule = false,
+  }: {
+    edits?: readonly TextEdit[]
+    omitted?: ReadonlySet<number>
+    asLineRule?: boolean
+  } = {},
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
-  const removed: Range[] = [
-    ...findDirectiveRangesBetween(source, start, end),
-    ...source.joiningRegions
-      .filter((region) => region.start < end && start < region.end)
-      .map((region): Range => [region.start, region.end]),
-  ].sort((a, b) => a[0] - b[0])
+  const removed: readonly Range[] = asLineRule
+    ? source.removedBeforeLineRule
+    : [
+        ...findDirectiveRangesBetween(source, start, end),
+        ...source.joiningRegions
+          .filter((region) => region.start < end && start < region.end)
+          .map((region): Range => [region.start, region.end]),
+      ].sort((a, b) => a[0] - b[0])
   const segments: ReadableSegment[] = []
   let text = ""
   let offsets: number[] = []
-  let nextRemoved = 0
+  let nextRemoved = findFirstIndex(removed, ([, to]) => to > start)
   let nextTrivia = 0
   let nextEdit = 0
   for (let offset = start; offset < end; offset++) {
@@ -3862,8 +3858,10 @@ function readSegments(
     const item = trivia[nextTrivia]
     const character = source.text[offset]
     if (
-      (character === "\u2028" || character === "\u2029") &&
-      (item === undefined || item.range[0] > offset)
+      asLineRule
+        ? character === "\n" || isLineSeparator(character)
+        : isLineSeparator(character) &&
+          (item === undefined || item.range[0] > offset)
     ) {
       segments.push({ text, offsets })
       text = ""

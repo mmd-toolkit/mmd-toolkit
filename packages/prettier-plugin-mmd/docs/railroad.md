@@ -298,11 +298,12 @@ railroad/assignment/abnf-spaces]
 [fixture: railroad/assignment/peg-spaces]
 
 If replacing all the `::=` on a line with `=` would stop the
-[line rule](#semicolons) from ignoring a `;` outside a comment, keep every `::=`
-on that line. In `style::='z#';;` both colons belong to `::=`. Without them
-mermaid.js reads the second `;` and rejects the diagram. In `style::=':z#';;`
-the `:` in the string still makes mermaid.js ignore the second `;`, so the rule
-is printed `style=':z#';;`.
+[line rule](#semicolons) from ignoring a `;` outside a comment, or would move
+where a comment begins or ends, keep every `::=` on that line. In
+`style::='z#';;` both colons belong to `::=`. Without them mermaid.js reads the
+second `;` and rejects the diagram. In `style::=':z#';;` the `:` in the string
+still makes mermaid.js ignore the second `;`, so the rule is printed
+`style=':z#';;`.
 
 [fixture: railroad/assignment/ebnf-colons-needed] [fixture:
 railroad/assignment/ebnf-colon-in-string] [fixture:
@@ -312,6 +313,37 @@ In `style::='x#'; (* ; *)` the last `;` stays inside the comment even when
 mermaid.js no longer ignores it, so the rule is printed `style = 'x#'; (* ; *)`.
 
 [fixture: railroad/assignment/ebnf-semicolon-in-comment]
+
+For this, a line is what the [line rule](#semicolons) reads as one: a comment
+that spans lines is split at its line breaks and at a U+2028 or U+2029 inside
+it, except at those that a directive takes. So `/*style:#`, a line break, and
+`*/style::="#";;` keep `::=`, since the `style` of the comment stands on the
+line before. The `;` that mermaid.js ignores in `style::=":#";;/*`, a line
+break, and `;*/` is the second one, whatever the next line holds, so `=` is
+printed there as in `style::=':z#';;`, also where the next line has to keep its
+`::=`: of `style::=":#";;/*`, a line break, and `*/style::="#";;`, only the
+second `::=` stays.
+
+[fixture: railroad/semicolons/ebnf-assignment-after-multiline-c] [fixture:
+railroad/semicolons/ebnf-assignment-after-multiline-iso] [fixture:
+railroad/semicolons/ebnf-classdef-after-multiline-comment] [fixture:
+railroad/semicolons/ebnf-semicolon-on-next-comment-line] [fixture:
+railroad/semicolons/ebnf-directive-break-in-comment] [fixture:
+railroad/semicolons/ebnf-gaps-after-multiline-comment] [test:
+railroad/semicolons/ebnf-assignment-after-ls-in-c-comment] [test:
+railroad/semicolons/ebnf-assignment-after-ps-in-iso-comment] [test:
+railroad/semicolons/ebnf-directive-takes-ls-in-comment] [fixture:
+railroad/semicolons/ebnf-colons-kept-on-one-line-of-comment]
+
+A comment can need the `::=` too. `style::="a#"(;*c*)`, a line break, and `;`
+keep it: without it mermaid.js would read the `;` that parts `(` from `*`, which
+would then open no comment. `style::="a#" (*x*;)`, a line break, and
+`"z" (*end*);` keep it, since the first comment would no longer close before
+`"z"`.
+
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-opened] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed-before-rule]
 
 In EBNF, where a `"` written against `=` or `::=` opens an
 [HTML attribute value](../../spec/docs/common.md#html-attribute-quotes), no
@@ -2304,24 +2336,11 @@ that counts rejects the joined forms `style=(":")%%{!#}%% ;` and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A call of a statement in which such a `:` and `#` stand is not broken into
-argument lines. Nor is a call broken where breaking it would change which `;` is
-ignored, or where a join brings such a `:` and `#` onto a line of its rule.
-`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
-`style = sequence(terminal("v"), terminal("w")); /*:#*/;`, since with `);` on a
-line of its own mermaid.js would read the last `;` and reject the text.
-`a=optional(terminal("x"))/*style :*/;%%{!}%% b`, a line break, and
-`=terminal("#");` are printed as
-`a = optional(terminal("x")) /*style :*/;%%{!}%% b = terminal("#");`.
+argument lines.
 
 [fixture: railroad/semicolons/ir-style-call-not-broken] [fixture:
 railroad/semicolons/ebnf-leading-c] [fixture:
-railroad/semicolons/ebnf-style-group-close] [fixture:
-railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:
-railroad/semicolons/ir-join-brings-stretch-to-broken-call] [fixture:
-railroad/semicolons/ir-join-brings-stretch-to-broken-value-call] [fixture:
-railroad/semicolons/ir-relayout-reaches-third-rule] [fixture:
-railroad/semicolons/ir-relayout-reaches-third-rule-through-directive] [fixture:
-railroad/semicolons/ir-relayout-keeps-string-semicolon]
+railroad/semicolons/ebnf-style-group-close]
 
 The gaps and the joins read a rule with what is printed on its line. Where EBNF
 prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
@@ -2349,55 +2368,6 @@ railroad/semicolons/peg-split-rules] [fixture:
 railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
 railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
-Whether joining lines changes which `;` is ignored is judged on the lines as the
-printer prints them: the line breaks that stay count, and so do the spaces that
-it adds within a line and the whitespace that it removes there. So
-`(*style*)b=(":""#"` and `);` are printed as the one line
-`(*style*)b = (":" "#");`. The line break between `(*style*)b=((':' )` and
-`)%%{!#}%% ;` stays, since without the space before the first `)` the joined
-line would ignore that `;`, and `style=terminal("x"/*:*/ )%%{!#}%% ;` keeps the
-space before its `)`.
-
-[fixture: railroad/semicolons/ebnf-added-gap-joins] [fixture:
-railroad/semicolons/ebnf-removed-gap-keeps-break] [fixture:
-railroad/semicolons/ebnf-removed-gap-before-directive-keeps-break] [fixture:
-railroad/semicolons/ebnf-added-gap-around-directive-joins] [fixture:
-railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break] [fixture:
-railroad/semicolons/ir-call-comment-gap-kept] [fixture:
-railroad/semicolons/ir-added-gap-lays-out-calls] [fixture:
-railroad/semicolons/peg-removed-gap-keeps-break] [fixture:
-railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
-railroad/semicolons/ebnf-sequence-joins-with-space] [fixture:
-railroad/semicolons/ir-comment-after-call-name] [fixture:
-railroad/semicolons/ebnf-space-inside-removed-directive] [fixture:
-railroad/semicolons/ebnf-directive-before-shortened-assignment] [fixture:
-railroad/semicolons/ir-choice-keeps-trailing-semicolon-ignored] [fixture:
-railroad/semicolons/ir-comment-before-argument] [fixture:
-railroad/semicolons/ir-comment-after-argument] [fixture:
-railroad/semicolons/ir-comment-before-comma] [fixture:
-railroad/semicolons/ir-comment-after-comma] [fixture:
-railroad/semicolons/ir-gap-kept-before-value-comment] [fixture:
-railroad/semicolons/ir-space-added-after-value-comment] [fixture:
-railroad/semicolons/ir-nested-call-opening-break] [fixture:
-railroad/semicolons/ir-nested-call-closing-break] [fixture:
-railroad/semicolons/ir-nested-call-semicolon-in-value] [fixture:
-railroad/semicolons/ir-hidden-before-value] [fixture:
-railroad/semicolons/ir-directive-after-value]
-
-A line break that stays parts the `:` and the `#` on its two sides, so
-`style=(":"`, `(*#*) "x"`, and `);` are printed as `style = (":"` and
-`(*#*) "x");`. A U+2028 inside a string parts them too.
-
-[fixture: railroad/semicolons/ebnf-kept-break-parts-mark-and-hash] [fixture:
-railroad/semicolons/ir-kept-break-parts-mark-and-hash] [fixture:
-railroad/semicolons/ebnf-comment-on-next-line] [fixture:
-railroad/semicolons/ebnf-hidden-on-next-line] [fixture:
-railroad/semicolons/ebnf-outer-choice-on-next-line] [fixture:
-railroad/semicolons/ebnf-line-break-in-string] [fixture:
-railroad/semicolons/ir-line-end-comment-before-call] [fixture:
-railroad/semicolons/ir-directive-line-before-call] [test:
-railroad/semicolons/ebnf-line-separator-parts-style]
-
 Where joining would change which `;` is ignored, the rules that hold a line
 break which has to part the line keep their line breaks, and the other rules are
 joined. So `a=`, `"style";%%{!}%% b=`, and `":#";` are printed as
@@ -2412,20 +2382,98 @@ railroad/semicolons/ir-later-rule-keeps-break] [fixture:
 railroad/semicolons/ebnf-break-before-style-word-joins] [fixture:
 railroad/semicolons/ebnf-only-parting-breaks-stay] [fixture:
 railroad/semicolons/ebnf-rule-keeps-all-its-breaks] [fixture:
-railroad/semicolons/ir-semicolon-read-again-keeps-break]
+railroad/semicolons/ir-semicolon-read-again-keeps-break] [fixture:
+railroad/semicolons/ebnf-kept-break-parts-mark-and-hash] [fixture:
+railroad/semicolons/ir-kept-break-parts-mark-and-hash] [fixture:
+railroad/semicolons/ebnf-comment-on-next-line] [fixture:
+railroad/semicolons/ebnf-hidden-on-next-line] [fixture:
+railroad/semicolons/ebnf-outer-choice-on-next-line] [fixture:
+railroad/semicolons/ebnf-line-break-in-string] [fixture:
+railroad/semicolons/ir-line-end-comment-before-call] [fixture:
+railroad/semicolons/ir-directive-line-before-call] [fixture:
+railroad/semicolons/ir-relayout-reaches-third-rule] [fixture:
+railroad/semicolons/ir-relayout-reaches-third-rule-through-directive] [fixture:
+railroad/semicolons/ir-relayout-keeps-string-semicolon] [fixture:
+railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
-A `;` inside a comment counts only where leaving it out opens or closes a
-comment. The line break after `a=` stays in `/*style:#*;/ a=`, `terminal("x");`,
-and `/*;*/`: joined, mermaid.js would ignore the `;` of `/*;*/`, read the one of
-`*;/`, and take the rule into the first comment. Any other `;` inside a comment
-changes nothing: the call of `optional` in
-`a=optional(terminal("x"))/*style*/;/*:#;*/` is still broken into argument
-lines.
+The printed lines are then read with the line rule once more, as they are
+printed: with the spaces that the printer adds, the whitespace that it removes,
+and the lines that it breaks. Where a printed line would ignore other `;` than
+the written lines do, the rules on it, and the rules on the lines that it comes
+from, are printed as written. A rule printed as written can change what a
+neighboring line reads, so the lines are read again until no more rules are
+printed as written. A line is here too what the line rule reads as one, so a
+line break in a comment ends it: of `a=optional(terminal("x"));/*edge`, a line
+break, and `*/style=sequence(terminal("v"),terminal("w"));/*:#*/;`, only the
+rule of `style` is printed as written. So
+`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
+`style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
+line of its own mermaid.js would read the last `;` and reject the text. In the
+same way `style`, a line break, and `=terminal("x"/*:*/ )%%{!#}%% ;` keep both
+lines and the space before `)`.
 
-[fixture: railroad/semicolons/ir-comment-closer-needs-ignored-semicolon]
-[fixture: railroad/semicolons/ir-comment-opener-needs-ignored-semicolon]
-[fixture: railroad/semicolons/ir-comment-semicolon-before-written-rule]
-[fixture: railroad/semicolons/ir-comment-semicolon-keeps-call-broken]
+[fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break] [fixture:
+railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:
+railroad/semicolons/ir-choice-keeps-trailing-semicolon-ignored] [fixture:
+railroad/semicolons/ir-call-comment-gap-kept] [fixture:
+railroad/semicolons/ir-gap-kept-before-value-comment] [fixture:
+railroad/semicolons/ebnf-removed-gap-keeps-break] [fixture:
+railroad/semicolons/ebnf-removed-gap-before-directive-keeps-break] [fixture:
+railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break] [fixture:
+railroad/semicolons/peg-removed-gap-keeps-break] [fixture:
+railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+
+Where every printed line reads as the written lines do, the printed form stays,
+with its joins and its calls in argument lines.
+
+[fixture: railroad/semicolons/ebnf-sequence-joins-with-space] [fixture:
+railroad/semicolons/ebnf-space-inside-removed-directive] [fixture:
+railroad/semicolons/ebnf-directive-before-shortened-assignment] [fixture:
+railroad/semicolons/ir-comment-before-argument] [fixture:
+railroad/semicolons/ir-comment-after-argument] [fixture:
+railroad/semicolons/ir-comment-before-comma] [fixture:
+railroad/semicolons/ir-comment-after-comma] [fixture:
+railroad/semicolons/ir-comment-after-call-name] [fixture:
+railroad/semicolons/ir-space-added-after-value-comment] [fixture:
+railroad/semicolons/ir-nested-call-opening-break] [fixture:
+railroad/semicolons/ir-nested-call-closing-break] [fixture:
+railroad/semicolons/ir-nested-call-semicolon-in-value] [fixture:
+railroad/semicolons/ir-hidden-before-value] [fixture:
+railroad/semicolons/ir-directive-after-value] [fixture:
+railroad/semicolons/ir-broken-call-with-semicolon-in-value] [fixture:
+railroad/semicolons/ir-broken-call-with-semicolon-in-value-one-line] [fixture:
+railroad/semicolons/ir-broken-call-with-comment-semicolon-before-stretch]
+[fixture: railroad/semicolons/ir-broken-call-before-value-with-mark-and-hash]
+
+A `;` inside a comment counts only where the comment would then begin or end
+elsewhere. The line break after `a=` stays in `/*style:#*;/ a=`, a line break,
+and `terminal("x");/*;*/`: joined, mermaid.js would ignore the `;` of `/*;*/`,
+read the one of `*;/`, and take the rule into the first comment.
+`style=optional(terminal("classDef"));/*:#*;;/`, a line break, and
+`b=terminal("y");/*tail*/` keep the first rule as written: with `);` on a line
+of its own mermaid.js would read both `;` of `*;;/`, and the comment would not
+close there. Any other `;` inside a comment changes nothing: the call of
+`optional` in `a=optional(terminal("x"))/*style*/;/*:#;*/` is still broken into
+argument lines, and so is the one in `style=optional(terminal("x"));%% :#;`. A
+comment that spans lines is read line by line: the call of `optional` in
+`/*style:#`, a line break, and `*;/ x*/a=optional(terminal("z"));` is broken
+into argument lines, since that `;` is read both before and after. A line of
+`%%` inside a block comment does not end it: the call of `optional` in
+`style=optional(terminal("x"));/*:#;`, a line break, `%% c`, a line break, and
+`*/` is broken into argument lines.
+
+[fixture: railroad/semicolons/ir-comment-parted-by-comment-line] [fixture:
+railroad/semicolons/ir-comment-closer-needs-ignored-semicolon] [fixture:
+railroad/semicolons/ir-comment-opener-needs-ignored-semicolon] [fixture:
+railroad/semicolons/ir-comment-closer-kept-where-call-would-break] [fixture:
+railroad/semicolons/ir-comment-closed-by-two-removed-semicolons] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-written-rule] [fixture:
+railroad/semicolons/ir-comment-semicolon-keeps-call-broken] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-comment-opener-inside-open-comment] [fixture:
+railroad/semicolons/ir-semicolon-after-line-comment] [fixture:
+railroad/semicolons/ir-comment-semicolon-split-at-line-of-comment] [fixture:
+railroad/semicolons/ir-call-after-multiline-comment]
 
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
 the rule after it are read as one line.

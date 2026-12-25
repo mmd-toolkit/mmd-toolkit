@@ -41848,15 +41848,25 @@ describe("the accDescr line of a railroad diagram, after a U+2029", () => {
   })
 })
 
-/**
- * A U+2028 ends what the line rule reads, so the lines of a railroad rule that
- * holds one can join (docs/railroad.md, Semicolons).
- */
-describe("the lines of a railroad rule that holds a U+2028", () => {
-  it("railroad/semicolons/ebnf-line-separator-parts-style", async () => {
+describe("the assignment after a separator in a railroad comment", () => {
+  it("railroad/semicolons/ebnf-assignment-after-ls-in-c-comment", async () => {
     await expectKept(
-      'railroad-ebnf-beta\nstyle="\u2028:#"\n;\n',
-      'railroad-ebnf-beta\n  style = "\u2028:#";\n',
+      'railroad-ebnf-beta\n/*style:#\u2028*/style::="#";;\n',
+      'railroad-ebnf-beta\n  /*style:#\u2028*/style::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-assignment-after-ps-in-iso-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n(*classDef:#\u2029*)classDef::="#";;\n',
+      'railroad-ebnf-beta\n  (*classDef:#\u2029*)classDef::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-directive-takes-ls-in-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n/*style:#%%{init: {}\u2028*/r::="x";;\n',
+      'railroad-ebnf-beta\n  /*style:#%%{init: {}\u2028*/r="x";;\n',
     )
   })
 })

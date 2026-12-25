@@ -6,7 +6,7 @@
  */
 import type { Token } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
-import { keepsUnwrappedRule } from "./railroad-layout.ts"
+import { railroadRuleLines } from "./railroad-layout.ts"
 import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
@@ -89,12 +89,11 @@ export function gapAfterMark(
           findFirstIndex(body.body, (item) => item.range[1] > mark.range[0])
         ]
       : undefined
-  // A kept rule leaves the gap as written. In IR a call, never a quoted
-  // string, follows the assignment (ast/railroad.md, RailroadRule).
+  // A rule kept as written keeps its gaps even where `::=` becomes `=`
+  // (docs/railroad.md, Semicolons).
   if (
-    source.root.diagramType !== "railroad" &&
     railroadStatement?.type === "RailroadRule" &&
-    keepsUnwrappedRule(source, railroadStatement)
+    railroadRuleLines(source, railroadStatement).keptAsWritten
   )
     return "none"
   const end = mark.range[1]
