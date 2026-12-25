@@ -346,14 +346,18 @@ names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
 A `;` after a name that has no text but whitespace, such as `""` and a space,
 stays where that whitespace would go without it, since mermaid.js rejects the
-name without a text: where a comment follows on the line, which takes the
-whitespace before it, and where a line break stands between the name's last
-other character and the `;`, since the whitespace at the end of a printed line
-goes. So `connector "" ;%% c` is printed `connector "" ; %% c`, and a line `  ;`
-after a line `flow click ""` is printed as written. The comment follows past
-whitespace, directives, and more `;`, but not past a `;` that is printed as a
-statement of its own, as the second one of `connector "" ;;%% c` is in a `flow`:
-there the first `;` is dropped, and the whitespace before it stays.
+name without a text. That is so in two places: where only spaces and tabs stand
+between the name's last other character and the `;`, and a comment that follows
+on the line takes them; and where only spaces and tabs stand between that
+character and a line break that comes before the `;`, since the printer removes
+the whitespace at the end of a printed line and at the start of the next one. So
+`connector "" ;%% c` is printed `connector "" ; %% c`, and a line `  ;` after a
+line `flow click ""` is printed as written. Directives count as neither. Other
+whitespace on the line of that character, such as a no-break space, stays
+without the `;`, which is then dropped. The comment follows past whitespace,
+directives, and more `;`, but not past a `;` that is printed as a statement of
+its own, as the second one of `connector "" ;;%% c` is in a `flow`: there the
+first `;` is dropped, and the whitespace before it stays.
 
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-comment-in-flow]
@@ -367,7 +371,11 @@ names-and-headings/name-heading-blank-semicolon-empty-statement-comment]
 [fixture:
 names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
 [fixture:
-names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+names-and-headings/name-heading-blank-kept-semicolon-next-line-comment] [test:
+agentflow: no-break space after an empty string before a semicolon and a
+comment] [test: agentflow: no-break space after an empty string before a line
+break and a semicolon] [test: agentflow: no-break space at the start of the line
+of a semicolon after an empty string after click]
 
 The rules above and below for a name of several parts, for a name that holds a
 directive, and for the characters that a name needs apply where the text of the
@@ -385,11 +393,12 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
   line break removed mermaid.js rejects the text or reads another name. A `;` on
   the next line is dropped as after any other text, and its line can stay empty.
   At the end of the text, where the printer prints nothing after the name, that
-  line break goes too, with the whitespace around it, unless the name needs it
-  as its text, since the end of the text ends the click id: `connector click F`
-  followed by a last line `  ;` is printed `connector click F`. Where the name
-  holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`, its line is
-  one that is printed as written, and the `;` stays (see
+  line break goes too, with the spaces and tabs before it and the whitespace
+  after it, unless the name needs it as its text, since the end of the text ends
+  the click id: `connector click F` followed by a last line `  ;` is printed
+  `connector click F`. Where the name holds a `;` too, as in
+  `connector "a;b" click F%%{init: {}}%%`, its line is one that is printed as
+  written, and the `;` stays (see
   [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
   after the text of the name, is not closed. It takes what follows it, to the
@@ -615,11 +624,12 @@ Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
 that ends with another word keeps one space before the comment:
 `flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
 `flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow, and for a name of several parts, as
-`connector I "" J  ;%% c`, printed `connector I "" J %% c`. A name that holds a
-directive is not changed by this: `flow Front end %%{init: {}}%% ;  %% c` is
-printed `flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the
-name is part of the name, which this changes like any other name:
+for a connector, and for a flow in a flow, and for a name of several parts that
+ends with a word other than `end` and `global`, as `connector I "" J  ;%% c`,
+printed `connector I "" J %% c`. A name that holds a directive is not changed by
+this: `flow Front end %%{init: {}}%% ;  %% c` is printed
+`flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
+part of the name, which this changes like any other name:
 `flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
 `flow F%% c end ;  %% d` is printed `flow F%% c end%% d`. A name that ends with
 a U+2028 or U+2029 after the keyword keeps its `;`. The Db is the same for both
@@ -637,6 +647,7 @@ names-and-headings/heading-colon-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-only-end-keyword-semicolon-comment] [fixture:
 names-and-headings/connector-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-nested-end-keyword-semicolon-comment] [fixture:
+names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:

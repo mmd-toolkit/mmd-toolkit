@@ -378,12 +378,17 @@ click の id を終わらせる文字と、
 `""` と空白 1 つのように、空白のほかに本文がない名前があります。
 その後ろの `;` は、落とすとその空白がなくなる所では残します。
 本文がない名前を mermaid.js が拒否するためです。
-1 つは、同じ行にコメントが続く所です。
-コメントは直前の空白を取ります。
-もう 1 つは、名前の最後のほかの文字と `;` の間に改行がある所です。
-印字する行の末尾の空白は落ちます。
+1 つは、同じ行にコメントが続き、
+名前の最後のほかの文字と `;` の間がスペースとタブだけの所です。
+コメントは直前のスペースとタブを取ります。
+もう 1 つは、`;` より前に改行があり、
+その文字と改行の間がスペースとタブだけの所です。
+印字する行の末尾の空白と、次の行の先頭の空白は落ちます。
 そのため `connector "" ;%% c` は `connector "" ; %% c` になり、
 `flow click ""` の行の後ろの `  ;` の行は書かれたままになります。
+ディレクティブはどちらの条件でも数えません。
+その文字と同じ行にある、改行しないスペースなどのほかの空白は、
+`;` がなくても残るので、`;` は落とします。
 コメントは、空白、ディレクティブ、ほかの `;` を飛び越して数えます。
 ただし、独立した文として印字する `;` は飛び越しません。
 `flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例で、
@@ -398,6 +403,12 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+[test: agentflow: no-break space after an empty string before a semicolon and a
+comment]
+[test: agentflow: no-break space after an empty string before a line break and a
+semicolon]
+[test: agentflow: no-break space at the start of the line of a semicolon after an
+empty string after click]
 
 複数の部分からなる名前、ディレクティブを持つ名前、
 名前に要る文字についての上と下の決まりは、
@@ -419,8 +430,8 @@ click の id を終わらせる文字と、
   改行を取り除くと、mermaid.js はテキストを拒否するか、別の名前を読みます。
   次の行の `;` は、ほかのテキストの後と同じに落とし、
   その行は空のまま残ることがあります。
-  テキストの終わりで、名前の後ろに何も印字しないときは、
-  その改行も周りの空白と一緒に落とします。
+  テキストの終わりで、名前の後ろに何も印字しないときは、その改行も、
+  前のスペースとタブ、後ろの空白と一緒に落とします。
   テキストの終わりも click の id を終わらせるためです。
   ただし、名前が本文として要るときは残します。
   `connector click F` の行に最後の `  ;` の行が続く入力は、
@@ -673,7 +684,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 `flow Front fin ;  %% c` は `flow Front fin %% c` と印字し、
 `flow Front-end ;  %% c` も `flow Front-end %% c` と印字します。
 `global`、connector、flow の中の flow も同じです。
-複数の部分からなる名前も同じで、
+`end` と `global` 以外の語で終わる、複数の部分からなる名前も同じで、
 `connector I "" J  ;%% c` は `connector I "" J %% c` と印字します。
 ディレクティブを含む名前は、これで変わりません。
 `flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
@@ -696,6 +707,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-only-end-keyword-semicolon-comment]
 [fixture: names-and-headings/connector-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-nested-end-keyword-semicolon-comment]
+[fixture: names-and-headings/heading-multi-part-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-comment-touches]
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]

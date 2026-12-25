@@ -557,11 +557,8 @@ function findRequiredNameEnd(
   return position
 }
 
-/**
- * The ends of the names of the flows and connectors of a diagram that hold no
- * text but whitespace.
- */
-const findBlankNames = readOnce((diagram) => {
+/** The names of the flows and connectors of a diagram, by where each ends. */
+const findNamesByEnd = readOnce((diagram) => {
   const names = new Map<number, AgentflowName>()
   traverseNodes(diagram, {
     enterNode(node) {
@@ -578,8 +575,10 @@ const findBlankNames = readOnce((diagram) => {
  * Whether the `;` at `offset` stays because the name that it follows would be
  * left without a text: the name has no text but whitespace, and that whitespace
  * would go without the `;`, since a comment takes the spaces and tabs before it
- * and the printer removes those at the end of a line (docs/agentflow.md, Names
- * and headings).
+ * and the printer removes those at the end of a line and the whitespace at the
+ * start of one. Whitespace of any other kind on the line of the text stays
+ * without the `;`, so one before the `;` is text enough (docs/agentflow.md,
+ * Names and headings).
  */
 export function keepsNameTerminator(source: Source, offset: number): boolean {
   if (
@@ -588,7 +587,7 @@ export function keepsNameTerminator(source: Source, offset: number): boolean {
     source.ignoredSemicolons.has(offset)
   )
     return false
-  const names = findBlankNames(source.root.body)
+  const names = findNamesByEnd(source.root.body)
   let end = offset
   let name = names.get(end)
   while (name === undefined) {
@@ -601,9 +600,12 @@ export function keepsNameTerminator(source: Source, offset: number): boolean {
   if (!readNameNeeds(source, name, textEnd).needsText) return false
   for (let position = textEnd; position < offset; position++) {
     position = skipRemoved(source, position)
+    if (position >= offset) break
     const character = source.text[position]
-    if (position < offset && (character === "\n" || character === "\r"))
-      return true
+    // What follows a line break goes with the `;`, as the indentation of its
+    // line.
+    if (character === "\n" || character === "\r") return true
+    if (!isSpaceOrTab(character)) return false
   }
   return isCommentNext(source, offset + 1)
 }
@@ -611,8 +613,8 @@ export function keepsNameTerminator(source: Source, offset: number): boolean {
 /**
  * Whether a comment is the next thing on the line after `offset`, past
  * whitespace, directives, and the `;` that are printed as no statement of their
- * own. The whitespace holds the U+2028, U+2029, and no-break spaces that the
- * comment takes, as it takes spaces and tabs.
+ * own. The whitespace holds U+2028, U+2029, and no-break spaces, which the gap
+ * before a comment leaves out, as it does spaces and tabs.
  */
 function isCommentNext(source: Source, offset: number): boolean {
   let position = offset
@@ -778,7 +780,6 @@ export function isUnreadBeforeComment(
   if (source.ignoredSemicolons.has(offset)) return true
   if (
     directiveFollows ||
-    keepsNameTerminator(source, offset) ||
     isOnKeptLine(source, offset) ||
     isEmptyStatementInBlock(source, [offset, offset + 1])
   ) {

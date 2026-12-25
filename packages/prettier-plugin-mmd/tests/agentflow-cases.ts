@@ -1012,6 +1012,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  connector ""\u00a0 %% c\n  B\n',
   },
   {
+    name: "agentflow: no-break space after an empty string before a line break and a semicolon",
+    input: 'agentflow-beta\nconnector ""\u00a0\n;\nB\n',
+    output: 'agentflow-beta\n  connector ""\u00a0\n  B\n',
+  },
+  {
+    name: "agentflow: no-break space at the start of the line of a semicolon after an empty string after click",
+    input: 'agentflow-beta\nconnector click ""\n\u00a0;\nB\n',
+    output: 'agentflow-beta\n  connector click ""\n\u00a0;\n  B\n',
+  },
+  {
     name: "agentflow: no-break space after an empty string after click before a comment",
     input: 'agentflow-beta\nconnector click "" \u00a0 ; %% c\nB\n',
     output: 'agentflow-beta\n  connector click "" \u00a0 %% c\n  B\n',
