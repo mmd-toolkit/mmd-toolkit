@@ -3,6 +3,7 @@
 ---
 
 Print one space between the `:` or `,` around an empty item in `journey` and
-`gantt` data: `A: 3: a,,b` becomes `A: 3: a, , b`. The marks ran together, so
-the item was easy to miss. Data that ends in an empty item, such as `A: 3: a,`,
-still ends at its last mark.
+`gantt` data and in the arguments of a `click` call: `A: 3: a,,b` becomes
+`A: 3: a, , b`, and `f(x,,y)` becomes `f(x, , y)`. Since 0.6.0 such arguments
+were left as written, and the marks of such data ran together. Data that ends in
+an empty item still ends at its last mark.
