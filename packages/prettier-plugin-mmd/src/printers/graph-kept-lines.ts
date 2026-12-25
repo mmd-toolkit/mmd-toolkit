@@ -1,3 +1,4 @@
+import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -13,20 +14,38 @@ import type {
   AgentflowStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
+  Node,
   Range,
   Root,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  nodesAt,
+  editsChangeSemicolons,
+  findDirectionValueEnd,
+  gapsInMatchingRuns,
   isDroppedBeforeSeparator,
+  isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import type { TextEdit } from "./layout.ts"
+import { replaceInAtoms } from "./layout.ts"
+import type { AtomLayout } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
+import {
+  agentflowValueNodeTypes,
+  keepsIgnoredSemicolon,
+  keepsNameTerminator,
+} from "./agentflow-layout.ts"
+import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findFirstIndex,
+  isInlineWhitespace,
   isWhitespace,
   readDiagramText,
   textRead,
@@ -34,14 +53,25 @@ import {
 
 type GraphStatement = FlowchartStatement | AgentflowStatement
 
-type StyleStatement =
+/** The statements of a graph and the separators needed before a line break. */
+export interface GraphKeptLines<
+  Statement extends GraphStatement,
+> extends KeptLines {
+  readonly statements: readonly Statement[]
+  readonly afterWords: ReadonlySet<number>
+}
+
+type FlowchartStyles =
   | FlowchartStyleStatement
-  | AgentflowStyleStatement
   | FlowchartClassDefStatement
-  | AgentflowClassDefStatement
   | FlowchartLinkStyleStatement
-  | AgentflowLinkStyleStatement
   | FlowchartDefaultLinkStyleStatement
+
+type StyleStatement =
+  | FlowchartStyles
+  | AgentflowStyleStatement
+  | AgentflowClassDefStatement
+  | AgentflowLinkStyleStatement
   | AgentflowDefaultLinkStyleStatement
 
 /**
@@ -93,19 +123,25 @@ export function findSemicolonLeftByBlock(
 function isStyleStatement(
   statement: GraphStatement,
 ): statement is StyleStatement {
-  switch (statement.type) {
-    case "FlowchartStyleStatement":
-    case "AgentflowStyleStatement":
-    case "FlowchartClassDefStatement":
-    case "AgentflowClassDefStatement":
-    case "FlowchartLinkStyleStatement":
-    case "AgentflowLinkStyleStatement":
-    case "FlowchartDefaultLinkStyleStatement":
-    case "AgentflowDefaultLinkStyleStatement":
-      return true
-    default:
-      return false
-  }
+  return (
+    isFlowchartStyleStatement(statement) ||
+    statement.type === "AgentflowStyleStatement" ||
+    statement.type === "AgentflowClassDefStatement" ||
+    statement.type === "AgentflowLinkStyleStatement" ||
+    statement.type === "AgentflowDefaultLinkStyleStatement"
+  )
+}
+
+/** A statement whose styles use the flowchart layout, also in swimlane. */
+export function isFlowchartStyleStatement(
+  statement: GraphStatement,
+): statement is FlowchartStyles {
+  return (
+    statement.type === "FlowchartStyleStatement" ||
+    statement.type === "FlowchartClassDefStatement" ||
+    statement.type === "FlowchartLinkStyleStatement" ||
+    statement.type === "FlowchartDefaultLinkStyleStatement"
+  )
 }
 
 const DIRECTION = "direction"
@@ -236,28 +272,32 @@ export function textUpToLastWord(source: Source, range: Range): string {
   return textRead(source, range[0], findWordEnd(source, range))
 }
 
+/** The `;` after a word that keeps its line together. */
+interface WordSeparator {
+  readonly range: Range
+  /** Whether the word is `direction`. */
+  readonly followsDirection: boolean
+}
+
 /**
- * The lines that hold a `;` separating two statements after a statement
- * or a subgraph name that ends with one of `words`, or with
- * `direction` (see `endsWithWordReadWithLineBreaks`): the `;` is kept, and the
- * next statement stays on its line: a line break in place of the `;` would be
- * read with the word. The whitespace within the statements may change, as
- * on any line. Strings, with the fragments of a string that comment lines
- * cut (ast.md, Comment), and directives between the word and the `;` are
- * passed over: mermaid.js removes directives before it reads the text, so
- * `A-->click%%{init: {}}%%;B` is read as `A-->click;B` (common.md,
- * Directives).
+ * A separator after a statement or subgraph name that ends with one of
+ * `words` or with `direction` keeps its line together.
+ *
+ * Pass over strings and their fragments (ast.md, Comment) and directives
+ * between the word and the `;`. mermaid.js removes directives before it
+ * reads the text, so `A-->click%%{init: {}}%%;B` is read as `A-->click;B`
+ * (common.md, Directives).
  */
-export function findLinesAfterWords(
+export function findSeparatorsAfterWords(
   source: Source,
   statements: readonly GraphStatement[],
   words: readonly string[],
-): ReadonlySet<number> {
+): readonly WordSeparator[] {
   const { tokens }: Root = source.root
-  const lines = new Set<number>()
+  const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    if (!endsWithWordReadWithLineBreaks(textUpToLastWord(source, range), words))
-      continue
+    const text = textUpToLastWord(source, range)
+    if (!endsWithWordReadWithLineBreaks(text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -268,11 +308,50 @@ export function findLinesAfterWords(
     )
       after++
     const separator = tokens[after]
-    if (separator?.value === ";") {
-      lines.add(lineStartOf(source, separator.range[0]))
-    }
+    if (separator?.value === ";")
+      separators.push({
+        range: separator.range,
+        followsDirection: text.endsWith(DIRECTION),
+      })
   }
-  return lines
+  return separators
+}
+
+/**
+ * The separators after words that the lexer needs before a line break. A final
+ * `direction` takes the break only when a direction value follows it
+ * (diagrams/flowchart.md, The direction line). The printer drops a `;` that
+ * stands on a later line outside a subgraph, unless it keeps that line, so the
+ * value may follow one. `lines` are the completed kept lines.
+ */
+export function findSeparatorsBeforeLineBreaks(
+  source: Source,
+  separators: readonly WordSeparator[],
+  lines: KeptLines,
+): ReadonlySet<number> {
+  return new Set(
+    separators
+      .filter(
+        ({ range, followsDirection }) =>
+          !followsDirection ||
+          findDirectionValueEnd(
+            source,
+            range[1],
+            { values: DIRECTION_VALUES, ignoresCase: false },
+            (offset) => {
+              const line = lineStartOf(source, offset)
+              return (
+                source.text[offset] === ";" &&
+                line >= range[1] &&
+                !lines.joined.has(line) &&
+                !lines.verbatim.has(line) &&
+                !isEmptyStatementInBlock(source, [offset, offset + 1])
+              )
+            },
+          ) !== undefined,
+      )
+      .map(({ range }) => range[0]),
+  )
 }
 
 /**
@@ -298,6 +377,232 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
     }
   }
   return ranges
+}
+
+/**
+ * The statement whose printed value holds the `;` at `offset`. The values are
+ * the leaves that the layouts print as written, so a data block counts on a
+ * flow heading too, and a `;` of a block body is in no value. A `;` at the end
+ * of an agentflow name is in the range of the name also where the printer
+ * drops it, and then is none of its text (docs/agentflow.md, Names and
+ * headings).
+ */
+function findValueHolder(source: Source, offset: number): Node | undefined {
+  const nodes = nodesAt(source, offset)
+  const [value, parent] = nodes
+  if (
+    value === undefined ||
+    !(
+      flowchartValueNodeTypes.has(value.type) ||
+      agentflowValueNodeTypes.has(value.type)
+    )
+  )
+    return undefined
+  if (
+    parent?.type === "AgentflowName" &&
+    findSemicolonTail(source, value.range)?.semicolon === offset &&
+    !keepsIgnoredSemicolon(source, offset)
+  )
+    return undefined
+  return nodes.find((node) => node.type.endsWith("Statement"))
+}
+
+/**
+ * The lines with an ignored `;` inside a value that would be read if the line
+ * were split before the statement of that value: a string, a markdown string,
+ * the text of an edge, or a title that goes on to the next line holds the `;`,
+ * and the `style` or `classDef` that makes the rule ignore it stands in an
+ * earlier statement (docs/flowchart.md, Statements one per line;
+ * docs/agentflow.md, Kept lines).
+ */
+export function findLinesWithIgnoredSemicolonsInValues(
+  source: Source,
+): number[] {
+  const lines: number[] = []
+  for (const offset of source.ignoredSemicolons) {
+    const holder = findValueHolder(source, offset)
+    if (holder === undefined) continue
+    const line = lineStartOf(source, offset)
+    const start = Math.max(line, holder.range[0])
+    if (!isIgnoredByLineRule(source, offset, start)) lines.push(line)
+  }
+  return lines
+}
+
+/**
+ * Lay out the statements of a joined line together. A gap in one statement
+ * can change how the line rule reads a `;` in another (docs/flowchart.md,
+ * Statements one per line, and docs/agentflow.md, Kept lines). Use the same
+ * atoms and rules here and when printing the individual statements.
+ */
+export function graphStatementLayout<
+  Statement extends GraphStatement & { readonly body?: readonly Statement[] },
+>(
+  keptLinesOf: (source: Source) => GraphKeptLines<Statement>,
+  layoutOf: (
+    source: Source,
+    statement: Statement,
+    nested: boolean,
+  ) => AtomLayout,
+): (source: Source, statement: Statement, nested: boolean) => AtomLayout {
+  const bySource = new WeakMap<Source, Map<GraphStatement, AtomLayout>>()
+  return (source, statement, nested) => {
+    const { joined, statements, afterWords } = keptLinesOf(source)
+    if (joined.size === 0) return layoutOf(source, statement, nested)
+    const cached = bySource.get(source)
+    if (cached !== undefined)
+      return cached.get(statement) ?? layoutOf(source, statement, nested)
+
+    const layouts = new Map<GraphStatement, AtomLayout>()
+    const lines = new Map<number, GraphStatement[]>()
+
+    /**
+     * A container contributes its header. A multiline statement can end
+     * on a joined line even when it starts on a line of its own.
+     */
+    function collect(items: readonly Statement[], inside: boolean): void {
+      for (const item of items) {
+        const first = lineStartOf(source, item.range[0])
+        if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
+          const layout = layoutOf(source, item, inside)
+          layouts.set(item, layout)
+          const end = layout.atoms.at(-1)?.end ?? first
+          for (
+            let line = first;
+            line < end;
+            line = lineEndOf(source, line) + 1
+          ) {
+            if (!joined.has(line)) continue
+            const members = lines.get(line) ?? []
+            members.push(item)
+            lines.set(line, members)
+          }
+        }
+        if (item.body !== undefined) collect(item.body, true)
+      }
+    }
+
+    collect(statements, false)
+    for (const [line, members] of lines) {
+      protectJoinedLine(source, line, members, layouts, afterWords)
+    }
+    bySource.set(source, layouts)
+    return layouts.get(statement) ?? layoutOf(source, statement, nested)
+  }
+}
+
+/**
+ * Compare all the changes together first. One gap can let a different colon
+ * reach a hash when another gap would break the only written match. Where the
+ * styles alone are safe, print them and keep the gaps needed for that reading.
+ * Otherwise the style lists stay as written and the gaps are judged with them.
+ */
+function protectJoinedLine(
+  source: Source,
+  line: number,
+  statements: readonly GraphStatement[],
+  layouts: Map<GraphStatement, AtomLayout>,
+  afterWords: ReadonlySet<number>,
+): void {
+  const styles: TextEdit[] = []
+  const gaps: TextEdit[] = []
+  const end = lineEndOf(source, line)
+  for (const statement of statements) {
+    const layout = layouts.get(statement)!
+    // A gap can also be inside an atom, as between two call arguments.
+    for (const atom of layout.atoms) {
+      for (const edit of atom.edits ?? []) {
+        const [from, to] = edit.range
+        if (from < line || to > end) continue
+        if (isStyleStatement(statement)) styles.push(edit)
+        else if (
+          (from === to) !== (edit.replacement === "") &&
+          [...source.text.slice(from, to)].every(isInlineWhitespace) &&
+          [...edit.replacement].every(isInlineWhitespace)
+        )
+          gaps.push(edit)
+      }
+    }
+    appendItems(gaps, gapEditsOnLine(source, layout, line))
+  }
+  if (styles.length === 0 && gaps.length === 0) return
+  const accessibility = statements.find(isAccessibilityLineStatement)
+
+  /** Accessibility text reads to the end of the line, past its written range. */
+  function readsAsValue(offset: number): boolean {
+    return (
+      (accessibility !== undefined && accessibility.range[0] < offset) ||
+      findValueHolder(source, offset) !== undefined
+    )
+  }
+
+  /**
+   * A word can take the line break, and a comment the whitespace that an
+   * agentflow name needs. Only subgraphs and flows count empty statements as
+   * members (diagrams/flowchart.md and diagrams/agentflow.md, Rejections
+   * outside the grammar).
+   */
+  function needsTerminator(offset: number): boolean {
+    if (afterWords.has(offset) || keepsNameTerminator(source, offset))
+      return true
+    const [node, parent] = nodesAt(source, offset)
+    return (
+      (node?.type === "FlowchartEmptyStatement" ||
+        node?.type === "AgentflowEmptyStatement") &&
+      (parent?.type === "FlowchartSubgraphStatement" ||
+        parent?.type === "AgentflowFlowStatement")
+    )
+  }
+
+  /** Would the proposed spacing change the reading of the line? */
+  function changes(edits: readonly TextEdit[]): boolean {
+    return editsChangeSemicolons(
+      source,
+      line,
+      edits,
+      readsAsValue,
+      needsTerminator,
+    )
+  }
+
+  if (!changes([...styles, ...gaps])) return
+  const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
+  const protectedGaps =
+    keepStyles && (gaps.length === 0 || !changes(gaps))
+      ? new Set<number>()
+      : gapsInMatchingRuns(source, line, keepStyles ? [] : styles, gaps)
+  if (keepStyles) {
+    for (const edit of styles) protectedGaps.add(edit.range[1])
+  }
+  for (const statement of statements) {
+    const layout = layouts.get(statement)!
+    const rules = new Map(layout.rules)
+    // Without a rule, the gap keeps whether whitespace was written there.
+    for (const start of rules.keys()) {
+      if (protectedGaps.has(start)) rules.delete(start)
+    }
+    const remaining: TextEdit[] = []
+    const atoms = layout.atoms.map((atom) => {
+      if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
+        return atom
+      for (const edit of atom.edits) {
+        if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
+      }
+      return { ...atom, doc: undefined, edits: undefined }
+    })
+    replaceInAtoms(source, atoms, remaining)
+    layouts.set(statement, { ...layout, rules, atoms })
+  }
+}
+
+/** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
+function isAccessibilityLineStatement(statement: GraphStatement): boolean {
+  return (
+    statement.type === "FlowchartAccTitleStatement" ||
+    statement.type === "FlowchartAccDescrStatement" ||
+    statement.type === "AgentflowAccTitleStatement" ||
+    statement.type === "AgentflowAccDescrStatement"
+  )
 }
 
 /**

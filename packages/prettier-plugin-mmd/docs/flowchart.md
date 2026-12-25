@@ -258,6 +258,168 @@ in the middle of a line is no comment line, and the rule reads its text (see
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
+A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+ignores inside a value also keeps the statements on its line together where
+mermaid.js would read it once the statement of that value started a line of its
+own. When `style A fill:#f00,stroke:red;B["x;` continues on the next line with
+`y"]`, moving `B` to a line of its own would add the `;` after `x` to the label.
+The same holds for a markdown string, the text of an edge, and the title or name
+of a subgraph. In `B-->C;A["style:#x;`, continued by `y"]`, the label itself
+makes the rule ignore the `;`, so the line is split.
+
+[fixture: statements-one-per-line/ignored-semicolon-in-string-after-click]
+[fixture: statements-one-per-line/ignored-semicolon-in-string] [fixture:
+statements-one-per-line/ignored-semicolon-in-markdown-string] [fixture:
+statements-one-per-line/ignored-semicolon-in-edge-text] [fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-title] [fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-name] [fixture:
+statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
+
+A line that keeps its statements together keeps the `;` at its end too. This
+includes a line kept for a word that reads the line break, as in `A-->click;`,
+or for a description block on a subgraph header line. The formatter compares
+which `;` the line rule ignores before and after spacing the whole line. The
+spacing changes the reading where mermaid.js would start ignoring a `;` that it
+needs after a statement, or would start reading a `;` that completes an entity
+(`#word;`) or becomes part of a value, including the title or description that a
+written `accTitle:` or `accDescr:` reads to the end of the line. A `;` that is
+newly read and only separates statements changes nothing, and neither does a
+newly ignored `;` that ends the line and that no statement needs.
+
+Where the reading would change, the gaps between a `:` and a `#` that would
+change it keep whether whitespace was written there. In
+`A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
+`#` across the arrow. A space on either side of that arrow would make mermaid.js
+read `#35;` as an entity and reject the line, so it is printed
+`A --> click;style A fill: red;B["a:b"]-->C#35;`, also in a swimlane. The rule
+reads a line without its directives, so a directive beside the arrow makes no
+difference. The same holds where the arrow leads to `C["#x;` continued by `y"]`,
+whose label the spaces would change, for the gap after the comma in the call
+`f(style:x,#y)` before `;C#35;`, and where the `style` or `classDef` stands on
+the continuation of a label.
+
+[fixture: statements-one-per-line/edge-before-entity] [fixture:
+statements-one-per-line/swimlane-edge-before-entity] [fixture:
+statements-one-per-line/directive-before-edge] [fixture:
+statements-one-per-line/edge-before-value] [fixture:
+statements-one-per-line/argument-gap] [fixture:
+statements-one-per-line/continued-label]
+
+A space stays for the same reason where removing it would make the `:` reach the
+`#`: in `B:[ #z];D` and in `subgraph a: [#x];D` after
+`A-->click;style A fill:red;`, the rule would then ignore the `;` before `D`. It
+would ignore the `;` that `click` needs after it in `B:[ #z]-->click;`, and the
+`;` that counts as a member of a subgraph in `B:[ #z];;`. Outside a subgraph, a
+`;` after another `;` or after the `}` of a description block separates nothing,
+so `B:[ #z];;D` is printed `B:[#z];;D`. After the `end` of a subgraph, the `;`
+keeps the next word apart, so the space in `B:[ #z];end;D` stays. A line that
+ends in `B:[ #z];` is printed `B:[#z];`, since the line break ends the
+statement. A directive after that `;` makes no difference. The line break also
+ends the statement after the vertex `direction` in `N:[ #z]-->direction;` unless
+a [direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context)
+is the next text on the lines below. With `TB` there, losing the `;` would turn
+the two lines into a direction statement. An empty line, a comment line, or a
+`;` that the printer drops, on a line of its own or as in `;TB`, makes no
+difference before the value. A `;` that is printed keeps the value apart: one in
+a subgraph, and one that starts a line kept together, as in `;TB-->click;`.
+
+[fixture: statements-one-per-line/label-gap-before-separator] [fixture:
+statements-one-per-line/label-gap-before-second-separator] [fixture:
+statements-one-per-line/label-gap-before-block-separator] [fixture:
+statements-one-per-line/label-gap-before-separator-after-end] [fixture:
+statements-one-per-line/heading-gap] [fixture:
+statements-one-per-line/required-terminator] [fixture:
+statements-one-per-line/empty-statement] [fixture:
+statements-one-per-line/label-gap-before-end] [fixture:
+statements-one-per-line/label-before-directive] [fixture:
+statements-one-per-line/call-before-directive] [fixture:
+statements-one-per-line/direction-at-end] [fixture:
+statements-one-per-line/direction-before-value] [fixture:
+statements-one-per-line/direction-before-value-after-empty-line] [fixture:
+statements-one-per-line/direction-before-value-after-semicolon] [fixture:
+statements-one-per-line/direction-before-semicolon-in-subgraph] [fixture:
+statements-one-per-line/direction-before-semicolon-of-joined-line] [fixture:
+statements-one-per-line/direction-before-semicolon-of-verbatim-line]
+
+In `B:[%%{init: {}}%% %%#z];D` after `A-->click;style A fill:red;`, the label
+starts with `%%`, which touches the directive when printed. The space goes
+before the directive so that the `:` still cannot reach the `#` and the `;`
+still separates `D`.
+
+[fixture: statements-one-per-line/directive-before-percent-label]
+
+The gaps are spaced as usual where the rule still ignores the same `;`, as with
+`X["q:#"]` before `B["a:b"]-->C#35;`, where a blank elsewhere already keeps the
+`:` from the `#`, as in `B["a: b" ]-->C[#z];D`, and where the newly read `;`
+only ends the line, as in `B["a:b"]-->C[#z];`.
+
+[fixture: statements-one-per-line/edge-after-another-match] [fixture:
+statements-one-per-line/blank-in-label] [fixture:
+statements-one-per-line/edge-before-separator]
+
+The styles of the `style`, `classDef`, and `linkStyle` statements on the line
+keep the whitespace in their lists where spacing them would change the reading
+and keeping the other gaps does not prevent that; the hexadecimal digits of a
+color still take lower case. For example, mermaid.js would read `#f00;` as an
+entity and reject the line, so `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`, and so is `A-->click;style A fill:#F00;`.
+
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
+[fixture: statements-one-per-line/style-color-before-ignored-semicolon] [test:
+U+2028 after the ignored `;` of a flowchart style on a kept line] [test: U+2028
+before a flowchart style on a kept line whose `;` is ignored]
+
+The rule for `style` counts only a `:` after `style` that reaches a `#` without
+whitespace before the `;`. The rule for `classDef` does the same after
+`classDef`. In `B["q:#"]-->click;style A fill:#f00;`, the `:` in the label comes
+too early, so `fill:#f00` stays as written.
+
+[fixture: statements-one-per-line/colon-before-style]
+
+In `fill:red:x,#f00;`, a space after the comma would separate even the second
+`:` from the `#`. In `x\:y:#f00;`, the space would follow the second `:`, since
+the first is escaped. Both stay as written. In `fill:red,x\:#f00;`, the escaped
+`:` still reaches the `#` in the printed `fill: red, x\:#f00;`, so the `;` stays
+ignored.
+
+[fixture: statements-one-per-line/style-comma-before-hash] [fixture:
+statements-one-per-line/style-escaped-colon-before-colon] [fixture:
+statements-one-per-line/style-escaped-colon-before-hash]
+
+That comparison does not keep the styles where the rule ignores the same `;`
+after formatting them, as with a label `B["q:#"]` after `style`, or where the
+newly read `;` only separates statements.
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`, and
+`A-->click;style A fill:#f00`, with no `;` at its end, is printed
+`A --> click;style A fill: #f00`.
+
+[fixture:
+statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
+[fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
+In `linkStyle 0 stroke:red:x ,fill#f00,stroke-width:2px;C-->D` after
+`A-->click;style A fill:red;`, removing the space before the comma would let the
+`:` before `x` reach the `#`. The rule would then ignore the `;` before `C-->D`,
+so the styles of the line stay as written.
+
+[fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
+
+The styles and the other gaps are judged together. Before `B["a:b"]-->C#35;`,
+the styles of `A-->click;style A fill:#f00,stroke:red;` are spaced as usual,
+because the label still lets the rule ignore the `;` while the arrow has no
+spaces. With `B["a: b"]`, the only `:` that reaches a `#` is the one in
+`fill:#f00`, so the styles stay as written and the arrow is spaced. Before
+`B:[ #z];C#35;`, both are spaced, since `B:[#z]` lets the rule ignore the same
+`;`.
+
+[fixture: statements-one-per-line/style-and-edge] [fixture:
+statements-one-per-line/style-with-blank-in-label] [fixture:
+statements-one-per-line/style-and-label-gap]
+
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 
@@ -5026,10 +5188,10 @@ The blocks read no token, so that whitespace follows the name: the subgraph has
 the id `subGraph0`, and the id `S` without it. The id shows where a statement
 names it. After `click S href "u"`, the cluster of the form without the
 whitespace before the first block, between two blocks, or between the last block
-and a `;` is the target of the link, its class holding `clickable`, and the
-cluster of the form with the whitespace is not. This holds in every version that
-counts, with the layout that each version uses by default, and with `dagre` too
-in the versions whose default layout is ELK (see
+and a `;` has the class `clickable`, and the cluster of the form with the
+whitespace does not. This holds in every version that counts, with the layout
+that each version uses by default, and with `dagre` too in the versions whose
+default layout is ELK (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
 and
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)).
@@ -5052,17 +5214,61 @@ and a directive after an empty description block that touches a subgraph name
 holding `style:#`, in a swimlane diagram] [test: U+2028 between two empty
 description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
-Whitespace after the last block that a line break follows is read as the line
-break, and does not count.
+Whitespace after the last block that only a line break follows is read as the
+line break and does not count, apart from the case below.
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
+
+10.9.8 reads that whitespace as the end of the name. Where nothing else stands
+between the name and the line break outside the blocks, a name of one word
+without a title then gets a generated id, `subGraph` and the number of the
+subgraphs that end before it: `subgraph "S"accDescr {}` followed by a space is
+`subGraph0` there, and `S` without the space. `swimlane-beta`, which 10.9.8 does
+not have, is not affected. Directives, and a `;` that the line rule ignores, do
+not count as something that stands there.
+
+Formatting can change the id of such a line, and of a line with more than one
+whitespace character before its name (below). These lines are decided together,
+once for the whole diagram. All of them are kept as written where another
+statement names the name of one of them, or `subGraph` followed by digits alone,
+or where one of them has such a name itself. A vertex, the id of a link, a
+`style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
+subgraph name an id, wherever they stand. Where nothing names such an id, all of
+the lines are formatted. The rule reads which ids the diagram names, not the
+order in which mermaid.js takes the statements, so it also keeps some lines that
+would draw the same formatted, such as one whose id only a `click` before the
+subgraph names. The lines are not decided one by one, since formatting one of
+them alone can give two subgraphs one id.
+
+[fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
+subgraph-header/blanks-after-block-class-kept] [fixture:
+subgraph-header/blanks-after-block-vertex-kept] [fixture:
+subgraph-header/blanks-after-block-style-kept] [fixture:
+subgraph-header/blanks-after-block-same-name-kept] [fixture:
+subgraph-header/blanks-after-block-generated-id-kept] [fixture:
+subgraph-header/blanks-after-block-two-blocks-kept] [fixture:
+subgraph-header/blanks-after-block-graph-kept] [fixture:
+subgraph-header/blanks-after-block-elk-vertex-kept] [fixture:
+subgraph-header/blanks-after-block-directive-kept] [fixture:
+subgraph-header/blanks-after-block-ignored-semicolon-kept] [fixture:
+subgraph-header/blanks-after-block-click-before-kept] [fixture:
+subgraph-header/blanks-after-block-two-headers-kept] [fixture:
+subgraph-header/blanks-after-block-generated-name-kept] [fixture:
+subgraph-header/blanks-after-block-and-before-name-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-edge-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-inline-class-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-vertex-data-kept] [fixture:
+subgraph-header/blanks-after-block-and-before-name-dropped] [fixture:
+subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
+subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
+blocks of a subgraph line that a click names]
 
 Where the line of the header holds no whitespace outside the blocks from the end
 of the name to its first `;`, the name is read alone, and each block is printed
 on a line of its own, as [Statements one per line](#statements-one-per-line)
 prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
 `accDescr {}` on the next line. Whitespace that only the line break follows does
-not count here either.
+not count here either, apart from the same case.
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
@@ -5088,37 +5294,59 @@ flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
 
 Where such whitespace follows the name or a block (before the first block,
-between two blocks, before a `;`, or before a directive), the subgraph has a
-generated id, and the blocks stay on the line of the header, as written, with
-the `;` and the directives that follow them. Putting the blocks, with the
-directives that follow them and without the `;`, on a line of their own gives it
-the id that the title names, so that a `click U` after the subgraph links it,
-and draws a different SVG in every version that counts (see
+between two blocks, or before a `;`, also with directives in between), the
+subgraph has a generated id, and the blocks stay on the line of the header, as
+written, with the `;` and the directives that follow them. Putting the blocks,
+with the directives that follow them and without the `;`, on a line of their own
+gives it the id that the title names, so that a `click U` after the subgraph
+gives its cluster the class `clickable`, and draws a different SVG in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-The whitespace before a name of one word, written without a title, stays as
-written when more than one whitespace character stands between `subgraph` and
-the name, with the directives left out, and another statement names the name as
-an id: a vertex, a `style`, a `class`, a `click`, or a subgraph with the same
-name. Some versions that count read the first of those characters as the
-separator after the keyword and the others as the start of the name text, so the
-subgraph has a generated id there, while the form with one space has the name as
-its id. In `subgraph  S`, a later `S --> Z` is an edge between two vertices
-there, and in `subgraph S` it is an edge from the subgraph, and a later
-`click S href "u"` sets its link on the subgraph in the form with one space and
-on nothing in the other. Some of the versions that count that draw a swimlane
-diagram read it so there too (see
+Where a statement stands before `subgraph` on such a line, as in
+`end;subgraph "S" accDescr {}`, the line stays one. It joins the subgraph that
+ends on it to the one that starts on it, and several such lines join several
+subgraphs. A line such as `end;subgraph T`, without a block, is printed as two
+lines and joins nothing. With or without a statement before `subgraph`, the
+bodies of the subgraph and of those joined to it are formatted where none of the
+lines that hold the `subgraph` or `end` of one of them stays as written for
+another reason. A line of a body that stays as written then does not keep the
+other lines.
+
+[fixture: subgraph-header/whitespace-before-block-following-end-kept] [fixture:
+subgraph-header/blanks-after-block-following-end-kept] [fixture:
+subgraph-header/kept-line-in-body-before-following-end] [fixture:
+subgraph-header/kept-line-in-body-after-following-end] [fixture:
+subgraph-header/kept-line-after-following-end] [fixture:
+subgraph-header/kept-line-in-body-with-statement-after-end] [fixture:
+subgraph-header/kept-line-in-body-between-joined-subgraphs] [fixture:
+subgraph-header/kept-line-after-joined-subgraphs] [fixture:
+subgraph-header/kept-line-in-body-after-split-end]
+
+The whitespace before a name of one word, written without a title, can change
+the id too, where more than one whitespace character stands between `subgraph`
+and the name, with the directives left out. Some versions that count read the
+first of those characters as the separator after the keyword and the others as
+the start of the name text, so the subgraph has a generated id there, while the
+form with one space has the name as its id. In `subgraph  S`, a later `S --> Z`
+is an edge between two vertices there, and in `subgraph S` it is an edge from
+the subgraph, and a later `click S href "u"` gives the class `clickable` to the
+cluster of the form with one space and to nothing in the other. A later
+`click subGraph0 href "u"` does the reverse. Some of the versions that count
+that draw a swimlane diagram read it so there too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where no statement names the id, nobody sees it, and the whitespace becomes one
-space, as it does before a name with a title, before a name of several words,
-and where a single tab stands. A name follows one space after `subgraph`.
+Such a line is one of the lines that are decided together (above). Where they
+are formatted, the whitespace becomes one space, as it does before a name with a
+title, before a name of several words, and where a single tab stands. A name
+follows one space after `subgraph`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap for
 spaces and tabs, as Prettier prints `return  x` as `return x;`, before a
 subgraph name with a title, a name of several words, or a one-word name whose id
-no statement names, and where a single tab stands.
+nothing can change, and where a single tab stands.
 
+[fixture: subgraph-header/name-leading-space-generated-id-swimlane-kept]
 [fixture: subgraph-header/name-leading-space-run-named-kept] [fixture:
 subgraph-header/name-leading-space-run-style-kept] [fixture:
 subgraph-header/name-leading-space-run-class-kept] [fixture:
@@ -5244,6 +5472,15 @@ no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-stroke] [fixture:
+colors/colors-kept-where-css-reads-stroke-in-the-classic-look] [fixture:
+colors/colors-kept-where-css-reads-fill] [fixture:
+colors/swimlane-colors-kept-where-css-reads-fill]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/flowchart/colors/colors-in-lower-case-input.mmd)):

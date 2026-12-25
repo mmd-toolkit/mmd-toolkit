@@ -1060,7 +1060,9 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
 other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
-without the spaces and tabs at the ends of its parentheses,
+without the spaces and tabs at the ends of its parentheses, except where a
+selector in the settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
 `style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
 `style A fill:url( a,b ),stroke:red` is printed
 `style A fill: url(a,b), stroke: red` (see
@@ -2200,6 +2202,12 @@ it is never shortened, and a text that is no color stays as written (see
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 A `style` statement whose styles hold no second `:` keeps its colors as written
 (`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest

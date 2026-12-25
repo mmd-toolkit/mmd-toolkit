@@ -305,7 +305,9 @@ collapses consecutive blank lines to one beside comments too;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives blank lines
 around Gantt comment lines the same limit.
 
-[fixture: blank-lines/around-comment-lines]
+[fixture: blank-lines/around-comment-lines] [fixture:
+lists/blank-next-line-after-empty-lines-and-comment] [fixture:
+lists/blank-next-line-after-separated-comments]
 
 Empty lines around a `section` are kept, as one, and have no whitespace in them.
 Prettier keeps at most one blank line between structural items and leaves it
@@ -1095,25 +1097,84 @@ Commas with no item between them stay as written.
 
 [fixture: lists/empty-items-kept]
 
-The whitespace at the end of a list is dropped. Prettier removes the spaces and
-tabs at the end of a line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-removal at the end of an includes or excludes list.
+The whitespace at the end of a list is dropped unless it is the whole list text.
+Prettier removes the spaces and tabs at the end of a line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
+removal at the end of an `includes` or `excludes` list.
 
 [fixture: lists/trailing-whitespace-dropped]
 
-A list of whitespace only has no item, and mermaid.js needs a character of the
-list text after the whitespace that follows the keyword, so two whitespace
-characters stay after the keyword, as written. The same holds where a directive
-follows the whitespace: `includes`, two spaces, and `%%{init: {}}%%` stay, since
-mermaid.js takes the directive out before it reads the list, and every version
-of mermaid.js that counts rejects the form with one space (see
+A list of whitespace only has no items. mermaid.js needs one whitespace
+character after the keyword and at least one more character for the list text.
+When the list is on the same line as the keyword, two whitespace characters stay
+as written. The same holds where a directive follows the whitespace. `includes`,
+two spaces, and `%%{init: {}}%%` stay, since mermaid.js takes the directive out
+before it reads the list, and every version of mermaid.js that counts rejects
+the form with one space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text, as Prettier prints `return  x`
 as `return x;`; the rejected one-space form is why these two spaces stay.
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+When mermaid.js reads a line break as the separator after `includes` or
+`excludes`, a list of whitespace only keeps that line break and the first
+whitespace character of the list.
+
+[fixture: lists/blank-next-line-includes] [fixture:
+lists/blank-next-line-excludes] [fixture: lists/blank-next-line-at-end]
+[fixture: lists/blank-next-line-then-empty-lines] [fixture:
+lists/blank-next-line-after-empty-description] [fixture:
+lists/blank-next-line-before-hash] [fixture:
+lists/blank-next-line-before-semicolon] [test: a tab as the list on the next
+line] [test: U+00A0 as the list on the next line] [test: U+2028 as the list on
+the next line] [test: U+2029 as the list on the next line]
+
+Directives on the keyword line or the list line stay in place, as does a `;`
+that the line rule ignores after the keyword. mermaid.js removes them before
+reading the separator and the list text.
+
+[fixture: lists/blank-next-line-after-directive] [fixture:
+lists/blank-next-line-between-directives] [fixture:
+lists/blank-next-line-before-directive] [fixture:
+lists/blank-next-line-after-ignored-semicolon]
+
+Between the line break and the first character of the list,
+[comment lines](#comments) and [lines of directives](#directives) stand at the
+level of the following statement. Runs of [empty lines](#blank-lines) become one
+empty line. mermaid.js removes each comment line together with the empty lines
+and lines of directives immediately before it.
+
+[fixture: lists/blank-next-line-after-comment] [fixture:
+lists/blank-next-line-after-directive-line] [fixture:
+lists/blank-next-line-after-directive-and-comment] [fixture:
+lists/blank-next-line-after-empty-lines-and-comment] [fixture:
+lists/blank-next-line-after-separated-comments] [fixture:
+lists/blank-next-line-before-section] [fixture:
+lists/blank-next-line-comment-at-end]
+
+mermaid.js removes a comment line after U+2028 or U+2029
+[together with its line break](./compatibility.md#a-comment-line-after-u2028-or-u2029).
+When such a U+2028 or U+2029 separates the keyword from a list of whitespace
+only that ends the text, the separator and the first whitespace character of the
+list stay, with or without a final line break.
+
+[test: a blank Gantt list at EOF after U+2029 and a comment] [test: a blank
+Gantt list of a tab and a space at EOF after U+2028 and a comment] [test: a
+blank Gantt list before the final LF after U+2028 and a comment] [test: a blank
+Gantt list after a comment on a line of its own] [test: a blank Gantt list after
+a directive line between comments]
+
+Where a statement follows, the lines from the keyword to the list are kept as
+written.
+
+[test: a blank Gantt list between a comment and the next statement]
+
+When U+2028 or U+2029 is itself the first character of the list, the formatter
+drops the whitespace after the comment at the end of the text.
+
+[test: a blank Gantt list starting with U+2029 before the comment]
 
 mermaid.js lowers the case of the whole list text before it splits it. A capital
 sigma becomes the final `ς` when the characters before it that the conversion
@@ -1698,18 +1759,21 @@ the keyword with one space. At a line break after a keyword before what it
 takes, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
 form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-Empty lines there are dropped too.
+Empty lines there are dropped too. A [list of whitespace only](#lists) keeps its
+line break.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
-multi-line-statements/blank-lines-between-keyword-and-day]
+multi-line-statements/blank-lines-between-keyword-and-day] [fixture:
+lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
-accessibility line statements. Place later structural parts and standalone
-comments or directives one continuation level inside their statement, also under
-a section. Preserve each gap's first line tail and complete directive interiors;
-quoted strings, call names and arguments remain whole. A directive whose lines
-after the first start with `*` is the exception: the spaces at the start of
-those lines change, as [Directives](./flowchart.md#directives) says.
+accessibility line statements. Indent later structural parts and any standalone
+comments or directives before them one level inside the statement, also under a
+section; the comments and directives before a list of whitespace only stand as
+[Lists](#lists) says. Preserve each gap's first line tail and complete directive
+interiors; quoted strings, call names and arguments remain whole. A directive
+whose lines after the first start with `*` is the exception: the spaces at the
+start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]
@@ -2037,7 +2101,9 @@ standalone comment line inside a block one level deeper than the line that opens
 it, as Prettier prints the lines inside a block.
 
 [fixture: comments/levels-around-sections] [fixture:
-directives/levels-around-sections]
+directives/levels-around-sections] [fixture:
+lists/blank-next-line-after-comment] [fixture:
+lists/blank-next-line-after-empty-lines-and-comment]
 
 A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. The first
@@ -2101,7 +2167,8 @@ comments/after-keyword-statement-glued] [fixture: comments/after-day] [fixture:
 comments/after-description-block] [fixture: comments/after-click] [fixture:
 comments/after-directive-kept] [fixture:
 comments/after-statement-under-a-section] [fixture:
-comments/then-statement-on-next-line]
+comments/then-statement-on-next-line] [fixture:
+lists/blank-next-line-after-directive-and-comment]
 
 The statement after such a statement stands on the next line.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -2220,7 +2287,8 @@ directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides-collapsed] [fixture:
 directives/touching-one-side] [fixture:
 directives/after-statement-at-end-of-line] [fixture:
-directives/statement-after-directive-line]
+directives/statement-after-directive-line] [fixture:
+lists/blank-next-line-after-directive-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit; where the written directive touches the

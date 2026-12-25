@@ -15,6 +15,7 @@ import { isSeparatedComment, readGap } from "./gap.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
+  findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
   lineStartOf,
@@ -37,6 +38,7 @@ import { printAsWritten } from "./lines.ts"
 import { gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   findTokenStartingAt,
   findTokenEndingBefore,
@@ -215,30 +217,21 @@ export function railroadRuleLines(
 }
 
 /**
- * The range of the source that is printed on the lines of a statement. A
- * statement starts a line of its own, with the comments before it; a directive
- * before or after it keeps its neighbor on the line.
+ * The range of the source that is printed on the lines of a statement: from
+ * where the printer starts its first line to where it starts the line after
+ * it, and otherwise to the ends of its lines as written.
  */
 function printedLineRange(
   source: Source,
   start: number,
   end: number,
 ): [number, number] {
-  const lineStart = lineStartOf(source, start)
-  const previous = findTokenEndingBefore(source, start)
-  const before = source.text.slice(
-    Math.max(lineStart, previous?.range[1] ?? 0),
-    start,
-  )
-  const lineEnd = lineEndOf(source, end - 1)
-  const next = findTokensBetween(source, end, lineEnd)[0]
+  const cuts = findPrintedLineCuts(source)
+  const before = cuts[findFirstIndex(cuts, (cut) => cut > start) - 1]
+  const after = cuts[findFirstIndex(cuts, (cut) => cut >= end)]
   return [
-    source.text.slice(lineStart, start).includes("%%{")
-      ? lineStart
-      : start - before.trimStart().length,
-    source.text.slice(end, lineEnd).includes("%%{")
-      ? lineEnd
-      : (next?.range[0] ?? lineEnd),
+    Math.max(lineStartOf(source, start), before ?? 0),
+    Math.min(lineEndOf(source, end - 1), after ?? source.text.length),
   ]
 }
 

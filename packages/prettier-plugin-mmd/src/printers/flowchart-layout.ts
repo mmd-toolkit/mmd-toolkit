@@ -5,6 +5,7 @@ import type {
   Node,
 } from "@mmd-toolkit/ast"
 import {
+  flowchartStyleListUse,
   addHeadingTitleRules,
   addShapeRules,
   addEdgeIdAfterDataBlockRules,
@@ -16,11 +17,10 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import {
-  hasSpaceBeforeOneWordName,
-  isSubgraphIdNamedElsewhere,
-} from "./flowchart-clusters.ts"
-import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
-import { findFillOfLabel } from "./flowchart-link-styles.ts"
+  findFlowchartKeptLines,
+  keptHeaderSpace,
+} from "./flowchart-kept-lines.ts"
+import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
@@ -156,27 +156,6 @@ function endsLine(
 }
 
 /**
- * Whether the header keeps the whitespace between `subgraph` and its name as
- * written: a name of one word without a title, with more than one whitespace
- * character before it, that another statement names (see
- * `hasSpaceBeforeOneWordName` and `isSubgraphIdNamedElsewhere`). The versions
- * that read the extra whitespace as the start of the name give the subgraph a
- * generated id, and a statement that names the id of the form with one space
- * reads a vertex there (docs/flowchart.md, Subgraph header).
- */
-function keepsSpaceBeforeName(
-  source: Source,
-  subgraph: FlowchartSubgraphStatement,
-): boolean {
-  const { body } = source.root
-  return (
-    body.type === "FlowchartDiagram" &&
-    hasSpaceBeforeOneWordName(source, subgraph) &&
-    isSubgraphIdNamedElsewhere(source, body, subgraph)
-  )
-}
-
-/**
  * The layout of the `subgraph` line. A name of one word without a title is
  * printed with the whitespace after it, which mermaid.js reads as part of the
  * name; the whitespace at the end of the line of a name of several words
@@ -189,7 +168,7 @@ export function layoutSubgraphHeader(
 ): AtomLayout {
   if (
     holdsJoiningRegion(source, subgraph.range[0], headerEnd) ||
-    keepsSpaceBeforeName(source, subgraph)
+    keptHeaderSpace(source, subgraph) !== undefined
   ) {
     return keptAsWritten(subgraph.range[0], headerEnd)
   }
@@ -296,49 +275,13 @@ export function layoutStatement(
       atoms,
     ),
   }
-  if (
-    statement.type === "FlowchartStyleStatement" ||
-    statement.type === "FlowchartClassDefStatement" ||
-    statement.type === "FlowchartLinkStyleStatement" ||
-    statement.type === "FlowchartDefaultLinkStyleStatement"
-  ) {
-    // mermaid.js draws the same figure whatever the whitespace around the `:`
-    // and the `,` of the styles, except before a style that starts with `fill`
-    // in a `linkStyle` with link numbers, in the styles of a `linkStyle` where
-    // mermaid.js reads them as the styles of a link, around a `,` that a string
-    // holds, except in the `style` of a swimlane diagram (see
-    // `StyleListUse.keepsStringGaps`), between `stroke` and the `:` in the
-    // styles that can reach a link, and between `fill` and the `:` in a
-    // `linkStyle` (docs/flowchart.md, Whitespace between tokens).
-    const isLinkStyle =
-      statement.type === "FlowchartLinkStyleStatement" ||
-      statement.type === "FlowchartDefaultLinkStyleStatement"
-    normalizeStyleList(source, atoms, statement, {
-      keepsSpaceBeforeFill: statement.type === "FlowchartLinkStyleStatement",
-      labelStyleNames:
-        (statement.type === "FlowchartStyleStatement" || isLinkStyle) &&
-        source.root.diagramType !== "swimlane"
-          ? ["color", "text-align"]
-          : [],
-      labelStyleGaps: "first",
-      isLinkStyle,
-      joinsStyles: isLinkStyle || statement.type === "FlowchartStyleStatement",
-      keepsGapAfterStroke: statement.type !== "FlowchartStyleStatement",
-      fillOfLabel:
-        statement.type === "FlowchartLinkStyleStatement" ||
-        statement.type === "FlowchartDefaultLinkStyleStatement"
-          ? findFillOfLabel(source, statement)
-          : null,
-      escapesComma: statement.type === "FlowchartClassDefStatement",
-      collapsesWordGaps: true,
-      joinsFormFeeds: true,
-      // The whitespace around a `,` that a string holds stays, except in the
-      // `style` of a swimlane diagram, which every version that counts draws
-      // the same without it (docs/flowchart.md, Whitespace between tokens).
-      keepsStringGaps:
-        statement.type !== "FlowchartStyleStatement" ||
-        source.root.diagramType !== "swimlane",
-    })
+  if (isFlowchartStyleStatement(statement)) {
+    normalizeStyleList(
+      source,
+      atoms,
+      statement,
+      flowchartStyleListUse(source, statement),
+    )
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout
   return formatDescriptionBlock(
