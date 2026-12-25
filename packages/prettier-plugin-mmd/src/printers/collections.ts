@@ -44,3 +44,19 @@ export function findNodes(
   })
   return found
 }
+
+/**
+ * A value of a diagram that is read off its tree once, however often it is
+ * asked for.
+ */
+export function readOnce<T>(read: (diagram: Node) => T): (diagram: Node) => T {
+  const values = new WeakMap<Node, T>()
+  return (diagram) => {
+    let value = values.get(diagram)
+    if (value === undefined) {
+      value = read(diagram)
+      values.set(diagram, value)
+    }
+    return value
+  }
+}

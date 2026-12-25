@@ -1,3 +1,5 @@
+import type { AgentflowStatement } from "@mmd-toolkit/ast"
+import { appendItems } from "./collections.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -11,9 +13,10 @@ import {
   findLinesAfterEmptyStyle,
   findStyleLinesWithLineSeparators,
   hasDirectionTextOnFirstLine,
+  findSemicolonLeftByBlock,
 } from "./graph-kept-lines.ts"
 import { walk } from "./layout.ts"
-import { findTriviaBetween, textRead } from "./source.ts"
+import { findTokenEndingBefore, findTriviaBetween, textRead } from "./source.ts"
 import type { Source } from "./source.ts"
 
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
@@ -79,4 +82,53 @@ export function findAgentflowKeptLines(source: Source): KeptLines {
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The `;` that `findSemicolonLeftByBlock` finds after the empty description
+ * blocks that follow, on its line, the header of a `global`, or of a `flow`
+ * with a title or a data block, among the statements. Those blocks move to
+ * lines of their own (docs/agentflow.md, Semicolons). After the name alone the
+ * block stays on the line of the header.
+ */
+export function findSemicolonsLeftByContainerBlocks(
+  source: Source,
+  statements: readonly AgentflowStatement[],
+): number[] {
+  const found: number[] = []
+  for (const container of statements) {
+    if (
+      container.type !== "AgentflowFlowStatement" &&
+      container.type !== "AgentflowGlobalStatement"
+    )
+      continue
+    appendItems(
+      found,
+      findSemicolonsLeftByContainerBlocks(source, container.body),
+    )
+    if (
+      container.type === "AgentflowFlowStatement" &&
+      container.title === null &&
+      container.data.length === 0
+    )
+      continue
+    // The line where the header or the previous block ends.
+    let line: number | undefined
+    for (const block of container.body) {
+      if (
+        block.type !== "AgentflowAccDescrBlockStatement" ||
+        block.value !== null
+      )
+        break
+      line ??= lineStartOf(
+        source,
+        findTokenEndingBefore(source, block.range[0])!.range[1] - 1,
+      )
+      if (lineStartOf(source, block.range[0]) !== line) break
+      line = lineStartOf(source, block.range[1] - 1)
+      const semicolon = findSemicolonLeftByBlock(source, block, container.body)
+      if (semicolon !== undefined) found.push(semicolon)
+    }
+  }
+  return found
 }

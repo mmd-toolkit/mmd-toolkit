@@ -1285,22 +1285,49 @@ descriptions-and-labels/acc-block-runs-collapsed] [fixture:
 descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
 U+2028, U+2029, and U+00A0]
 
-The `:` of a description touches the id of its state and has one space after it:
-`A : waiting` becomes `A: waiting`. The whitespace before it is the one that the
-examples in the documentation of mermaid.js write at least twice as often as any
-other: the examples write 4 descriptions without a space before the `:` and 1
-with one (counted as under
+The `:` of a description touches the id of its state and has one space after it,
+except as the next paragraph says: `A : waiting` becomes `A: waiting`. The
+whitespace before it is the one that the examples in the documentation of
+mermaid.js write at least twice as often as any other: the examples write 4
+descriptions without a space before the `:` and 1 with one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-The `:` of a transition label has one space on each side, as the label stands
-between the transition and its text: `A-->B:submit` becomes `A --> B : submit`.
-The examples write 13 labels with a space before the `:` and 2 without, counted
-in the same way, which is more than twice as often, so the label keeps the
-space. A directive between the id and the `:` of a description is placed as
-under [Directives](#directives), where the gap is printed as without the
-directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
+The `:` of a transition label has one space on each side, with the same
+exception after it, as the label stands between the transition and its text:
+`A-->B:submit` becomes `A --> B : submit`. The examples write 13 labels with a
+space before the `:` and 2 without, counted in the same way, which is more than
+twice as often, so the label keeps the space. A directive between the id and the
+`:` of a description is placed as under [Directives](#directives), where the gap
+is printed as without the directive: `A %%{init: {}}%%: x` becomes
+`A%%{init: {}}%%: x`.
 
 [fixture: descriptions-and-labels/spaced] [fixture:
 descriptions-and-labels/directive-between-id-and-colon]
+
+Outside the body of a composite state or of an alias definition, a `%%` at the
+start of a description or of a transition label that touches the `:`, also with
+directives between the two, stays touching it: `A :%% c` becomes `A:%% c`, and
+`A --> B:%% c` becomes `A --> B :%% c`. mermaid.js 10.9.8 and 11.7.0 read such a
+`%%` there as the start of a comment and draw no text, while with one space
+after the `:` they draw `%% c` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where whitespace is written between the two, it is printed as one space:
+`A :  %% c` becomes `A: %% c`. Inside such a body, also in a nested one and
+after a `--`, every version that counts draws the touching form as the form with
+one space, so the space is added there: `A :%% c` in the body of `state C {` is
+printed `A: %% c`.
+
+[fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
+descriptions-and-labels/percent-after-label-colon-touching] [fixture:
+descriptions-and-labels/percent-after-colon-and-directive] [fixture:
+descriptions-and-labels/percent-after-colon-and-space] [fixture:
+descriptions-and-labels/percent-after-label-colon-and-directive] [fixture:
+descriptions-and-labels/percent-after-label-colon-and-space] [fixture:
+descriptions-and-labels/percent-after-colon-in-composite] [fixture:
+descriptions-and-labels/percent-after-colon-and-directive-in-composite]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count
@@ -1371,10 +1398,12 @@ stateDiagram-v2
 
 On a line that holds a `;`, whether whitespace follows the `:` is kept as
 written, as in a class diagram (see [Labels](./class.md#labels)): the line rule
-of mermaid.js reads a `:` followed directly by text up to a `#`.
+of mermaid.js reads a `:` followed directly by text up to a `#`. This holds in
+the body of a composite state too: `A :%% c;` there is printed `A:%% c;`.
 
 [fixture: descriptions-and-labels/semicolon-line-kept] [fixture:
-descriptions-and-labels/semicolon-line-space-after-colon-kept]
+descriptions-and-labels/semicolon-line-space-after-colon-kept] [fixture:
+descriptions-and-labels/percent-after-colon-on-semicolon-line-kept]
 
 Input
 ([descriptions-and-labels/semicolon-line-kept-input.mmd](../tests/fixtures/state/descriptions-and-labels/semicolon-line-kept-input.mmd)):

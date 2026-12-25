@@ -368,6 +368,7 @@ mermaid.js はその余白と空白の連なりを Db に残し、
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+id の後ろでは、
 空白とタブだけのラベルは空白 1 つで印字します（`S[   ]` は `S[ ]`）。
 空白を除くと対象にするどの版も拒否し、いくつあっても同じに描くからです。
 詳しくは
@@ -375,6 +376,13 @@ mermaid.js はその余白と空白の連なりを Db に残し、
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 `A[" "]` は変えません。
+id のない形では、ラベルが列やカードの id にもなるので、
+空白とタブだけのラベルは書かれたまま残します。
+それぞれ空白 1 つで印字すると、列 `[   ]` と `[ ]` は同じ id になり、
+どちらの列にもカードがあるボードを、
+対象にする版はどれも違って描きます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 引用符が文字列の始まりになるのは、開きの直後だけなので、
 `D[ "x" ]` のテキストは、引用符とその両側の空白を含む裸のテキスト `"x"` で、
 印字はそれらを動かしません。
@@ -399,9 +407,14 @@ id とラベルの引用符とバッククォートを除くと対象にする�
 [fixture: labels/lex-style-entity-two-semicolons]
 [fixture: labels/db-grid-html-attribute-item-label-quoted]
 [fixture: labels/db-grid-entity-item-label-quoted]
+[fixture: labels/blank-column-ids] [test: kanban: spaces and a tab as a card id]
+[fixture: labels/blank-id-comment] [fixture: labels/blank-id-directive]
+[fixture: labels/blank-id-ignored-semicolon]
+[test: kanban: a blank column id before a trailing U+2028]
+[fixture: labels/blank-id-empty-line] [fixture: labels/blank-id-end-of-text]
 
 印字は、ラベルに引用符や余白を足すことも、符号化することも、戻すこともしません。
-空白とタブだけのラベルを除き、両端の空白とタブは、
+id の後ろの空白とタブだけのラベルを除き、両端の空白とタブは、
 この節の最初の段落のとおり残ります。
 `A[x y]` と `A["x y"]` の Db は同じで、書き方は [引用符](#quotes) に従います。
 文字列の閉じ引用符の後の空白（`S["x" ]`）は拒否されるので、

@@ -342,13 +342,12 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  * whitespace (see `printShapeText`), since the padding of a label is drawn once
  * the label reaches its maximum width. Undefined where the line stays as
  * written: a line that starts with a directive, one over lines, one with a
- * comment or a directive on the same printed line, a node with a data block or a
- * bare
- * id, and the texts that `printDecoration` leaves. The id of a card and of a
- * column stays as written, with the whitespace before its shape and at its end:
- * mermaid.js tells two columns apart by it, so `todo [A]` and `todo[B]` are two
- * columns, and not once the space is gone, and the `id` of the node of a card
- * in the SVG holds it.
+ * comment or a directive on the same printed line, a node with a data block, a
+ * bare id or a shape alone, and the texts that `printDecoration` leaves. The id
+ * of a card and of a column stays as written, with the whitespace before its
+ * shape and at its end: mermaid.js tells two columns apart by it, so `todo [A]`
+ * and `todo[B]` are two columns, and not once the space is gone, and the `id`
+ * of the node of a card in the SVG holds it.
  */
 function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   const { node } = line
@@ -364,10 +363,13 @@ function printKanbanText(source: Source, line: KanbanLine): string | undefined {
   if (node.type === "KanbanClassStatement" || node.data.length > 0)
     return undefined
   const { id, shape } = node
-  if (shape === null) return undefined
+  // A shape alone takes its id from the label, so a blank label stays as
+  // written: with one space, two columns can get one id (docs/kanban.md,
+  // Labels). Such a node has no other text to print anew.
+  if (shape === null || id === null) return undefined
   // The text runs to the shape: a `;` that the line rule ignores between them
   // stays, as every `;` of a line does (docs/kanban.md, Semicolons).
-  const text = id === null ? "" : source.text.slice(id.range[0], shape.range[0])
+  const text = source.text.slice(id.range[0], shape.range[0])
   return text + printShapeText(source, shape)
 }
 

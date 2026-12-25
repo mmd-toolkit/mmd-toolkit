@@ -1,11 +1,11 @@
-import type { ParserOptions } from "prettier"
-import { util } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
+import { doc, util } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
 import { placeInPrinted } from "./directive-interior.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -15,6 +15,8 @@ import {
   isSpaceOrTab,
   isStructural,
 } from "./source.ts"
+
+const { printDocToString } = doc.printer
 
 /**
  * The colons of the tasks of a section, lined up in one column: the judgment
@@ -33,7 +35,7 @@ interface Task {
  * A task line whose colon the printer may move: the width of its name, the
  * column of its colon, whether its name is followed by more than one
  * whitespace character (or a tab) as padding, and the width of the line from
- * the colon on.
+ * the colon on, as printed.
  */
 export interface ColonRow<Statement> {
   readonly task: Statement
@@ -239,9 +241,11 @@ function printedName(
 
 /**
  * The row of a task whose line the printer may align, or null. `indentWidth` is
- * the width of the indentation that the first line of the task gets, and
+ * the width of the indentation that the first line of the task gets,
  * `isNoName` says whether the diagram reads the text of the name, from `from`
- * to `nameEnd`, as something else once whitespace follows it.
+ * to `nameEnd`, as something else once whitespace follows it, and `lineOf` is
+ * the line that the block prints for the task where no colon is moved, or
+ * undefined where the task does not start a line of the block.
  */
 export function readColonRow<Statement extends Task>(
   source: Source,
@@ -251,6 +255,7 @@ export function readColonRow<Statement extends Task>(
   indentWidth: number,
   options: ParserOptions<MermaidAst>,
   isNoName: (from: number, nameEnd: number) => boolean,
+  lineOf: (task: Statement) => Doc | undefined,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
   // since its colon would not line up with the others. This also leaves the
@@ -278,30 +283,53 @@ export function readColonRow<Statement extends Task>(
   )
     return null
   if (isNoName(from, nameEnd)) return null
+  const printedLine = lineOf(task)
+  if (printedLine === undefined) return null
   const padding = source.text.slice(nameEnd, colon)
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
   const nameWidth = util.getStringWidth(name[name.length - 1]) - indentWidth
-  // The statements after the task on its line are printed on lines of their
-  // own, unless the line is one whose statements stay together.
-  let dataEnd = lineEndOf(source, colon)
-  const lineStart = lineStartOf(source, task.range[0])
-  if (!kept.joined.has(lineStart)) {
-    const next = findTokensBetween(source, task.range[1], dataEnd).find(
-      (token) => isStructural(source, token),
-    )
-    if (next !== undefined) dataEnd = next.range[0]
-  }
-  while (dataEnd > colon && isSpaceOrTab(source.text[dataEnd - 1])) dataEnd--
+  const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {
     task,
     nameWidth,
     column: nameWidth + padding.length,
     padded: padding !== "" && padding !== " ",
     holdsTab: name.some((line) => line.includes("\t")),
-    widthFromColon: util.getStringWidth(source.text.slice(colon, dataEnd)),
-    staysAsWritten: stays.verbatim.has(lineStartOf(source, task.range[0])),
+    // The line that the block prints, with whatever it puts after the data,
+    // from the colon on.
+    widthFromColon: widthFromColonOfLine(
+      printedLine,
+      name.length,
+      name[name.length - 1],
+      options,
+    ),
+    staysAsWritten,
   }
+}
+
+/**
+ * The width of a line of the block that starts with a task, from the colon of
+ * the task on: the colon is the first one after `lastNameLine`, the last line of
+ * its name, which stands on line `nameLineCount`. The line of the block is not
+ * indented as that line of the name is, so the name is looked for without the
+ * whitespace before it.
+ */
+function widthFromColonOfLine(
+  line: Doc,
+  nameLineCount: number,
+  lastNameLine: string,
+  options: ParserOptions<MermaidAst>,
+): number {
+  const { formatted } = printDocToString(line, {
+    printWidth: Number.POSITIVE_INFINITY,
+    tabWidth: options.tabWidth,
+    useTabs: options.useTabs,
+  })
+  const colonLine = formatted.split("\n")[nameLineCount - 1]
+  const name = lastNameLine.trimStart()
+  const nameEnd = colonLine.indexOf(name) + name.length
+  return util.getStringWidth(colonLine.slice(colonLine.indexOf(":", nameEnd)))
 }
 
 /**
