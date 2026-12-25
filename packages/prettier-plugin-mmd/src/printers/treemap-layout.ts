@@ -23,6 +23,7 @@ import {
   collectAtoms,
   collectValueNodes,
   findLayoutEnd,
+  keptAsWritten,
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -35,6 +36,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
   holdsKeptSemicolon,
+  endsEntityName,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -44,6 +46,7 @@ import {
   findTriviaBetween,
   isLineSeparator,
   isWhitespace,
+  skipBlanks,
   textRead,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
@@ -453,6 +456,16 @@ export function layoutTreemapStatement(
     case "TreemapSection":
     case "TreemapLeaf":
     case "TreemapClassDefStatement": {
+      // A `classDef` that cannot be joined into one line without making
+      // mermaid.js ignore a `;` that the printer keeps stays as written: a
+      // space after a `:` or none before the `;` would change which `;` the
+      // line rule reads (docs/treemap.md, Style gaps).
+      if (
+        statement.type === "TreemapClassDefStatement" &&
+        holdsKeptSemicolon(source, start, end) &&
+        spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
+      )
+        return keptAsWritten(start, end)
       const dropped = findTrimmedStyleStretches(source, statement)
       const atoms = collectAtoms(
         source,
@@ -471,13 +484,6 @@ export function layoutTreemapStatement(
       )
       const rules = new Map<number, GapRule>()
       const joinedBefore = new Set<number>()
-      // A `classDef` keeps its line breaks where the joined line would make
-      // mermaid.js ignore a `;` that the printer keeps (docs/treemap.md,
-      // Style gaps).
-      const cannotJoin =
-        statement.type === "TreemapClassDefStatement" &&
-        holdsKeptSemicolon(source, start, end) &&
-        spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
       for (const [index, atom] of atoms.entries()) {
         const previous = atoms[index - 1]
         if (previous === undefined) continue
@@ -487,15 +493,18 @@ export function layoutTreemapStatement(
           statement.type === "TreemapClassDefStatement"
             ? token?.value !== ";"
             : before?.value === ":" || before?.value === ","
-        rules.set(atom.start, space ? "space" : "none")
+        if (
+          token?.value !== ";" ||
+          !keepsSpaceBeforeSemicolon(source, atom.start)
+        )
+          rules.set(atom.start, space ? "space" : "none")
         // In a `classDef`, a gap with directives joins only the line feed
         // after them (docs/treemap.md, Style gaps).
         if (
-          !cannotJoin &&
-          (findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-            (statement.type === "TreemapClassDefStatement" &&
-              findLineFeedAfterDirective(source, previous.end, atom.start) !==
-                undefined))
+          findTriviaBetween(source, previous.end, atom.start).length === 0 ||
+          (statement.type === "TreemapClassDefStatement" &&
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined)
         )
           joinedBefore.add(atom.start)
       }
@@ -567,6 +576,19 @@ export function layoutTreemapStatement(
 }
 
 /**
+ * Whether the whitespace before the `;` at `semicolon` stays: the printer keeps
+ * the `;`, and without the whitespace it would end an entity name
+ * (docs/treemap.md, Style gaps).
+ */
+function keepsSpaceBeforeSemicolon(source: Source, semicolon: number): boolean {
+  if (source.text[semicolon] !== ";" || isDroppedSemicolon(source, semicolon))
+    return false
+  let textEnd = semicolon
+  while (isWhitespace(source.text[textEnd - 1])) textEnd--
+  return textEnd < semicolon && endsEntityName(source, textEnd)
+}
+
+/**
  * Where the style at `range` ends without the directives at its end, and
  * without the U+2028 and U+2029 there with the whitespace around them: the
  * styles before them are printed as before any other end of a line.
@@ -628,7 +650,10 @@ function normalizeTreemapStyle(
       escapesComma: true,
       collapsesWordGaps: true,
       joinsFormFeeds: true,
-      trimsEnd: true,
+      trimsEnd: !keepsSpaceBeforeSemicolon(
+        source,
+        skipBlanks(source, range[1], statement.range[1] + 1),
+      ),
       readsRules: true,
       keepsStringGaps: true,
       formatsBesideDirectiveOrSemicolon: true,
