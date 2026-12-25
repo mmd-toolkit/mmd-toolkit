@@ -496,6 +496,9 @@ sequenceDiagram
 を参照）。
 `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
 空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
+`box` の色の中の連なりは、設定のセレクターが `fill` の値を比べるときは、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
@@ -598,6 +601,9 @@ sequenceDiagram
 空白の連なりは、
 ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
 `box aqua Team A` になります）。
+ただし、設定のセレクターが読む色の中では、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 タブだけの連なりは、折り返されるテキストで残します。
 折り返されるかどうかは、最初の語が色かどうかで変わります。
 設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
@@ -935,6 +941,23 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb( 1 %%{init: {}}%% ,2,3)` は、
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
+
+設定のスタイルシートに `fill` 属性の値を比べるセレクターがあるときは、
+どの `rect` の色も、ブラウザーが色と読む `box` の候補も、
+すべて書かれたまま残します。
+セレクターは色の中の空白を読めます。
+CSS は図全体に当たり、整形はセレクターを書かないので、
+書かれた形と印字した形で答えは同じです。
+どのブラウザーも色と読まない候補は、題の始まりです。
+題は、
+セレクターがない場合と同じように印字します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/rect-kept-where-css-reads-fill]
+[fixture: colors/box-kept-where-css-reads-fill]
+[fixture: colors/box-title-spaced-where-css-reads-fill]
+[fixture: colors/rect-kept-where-css-reads-words-of-fill]
+[fixture: colors/rect-spaced-where-css-asks-for-fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
@@ -2272,13 +2295,19 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  行の規則が `;` を無視する行でも、
+  flowchart と swimlane で記号や語の前にある隙間は、
+  [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
+  ほかの図では、行の規則が `;` を無視する行でも、
   記号の前の隙間と語の前の隙間を書かれたまま残します。
   書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
   どちらかで無視する場合です。
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
+  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
+  整形が落とす `;` は読みません。
+  quadrant chart の `title`、U+2029、`style:#x;` は、
+  `title style:#x` と印字します。
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
@@ -2472,6 +2501,26 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: sequence: U+2028 before an as that ends a participant]
   [test: sequence: U+2028 before an as that ends an actor]
   [test: timeline: U+2028 before the word of a style line, where the line rule cuts the rule]
+
+  [test: quadrant drops U+2028 at the start of a title before a point]
+  [test: quadrant drops U+2029 at the start of a title before a point]
+  [test: quadrant drops U+2029 at the start of a title]
+  [test: quadrant drops U+2029 at the start of a title after a directive]
+  [test: quadrant drops U+2029 after the colon of accTitle]
+  [test: quadrant drops U+2029 after the colon of accDescr]
+  [test: sequence drops U+2029 after the colon of accTitle]
+  [test: xychart drops U+2029 after the colon of accDescr]
+  [test: xychart drops U+2029 at the start of a title before a plot]
+  [test: quadrant drops U+2029 at the start of a title after a form feed]
+  [test: quadrant keeps U+2029 with two semicolons]
+  [test: quadrant keeps U+2029 with a semicolon in the title]
+  [test: quadrant keeps U+2029 with a statement after the semicolon]
+  [test: quadrant keeps U+2029 with a comment after the semicolon]
+  [test: quadrant keeps U+2029 before a separating semicolon that stays]
+  [test: xychart keeps U+2029 before a title that ends on a later line]
+  [test: agentflow keeps U+2029 in a link before a semicolon of a string]
+  [test: agentflow keeps U+2029 in a link after a click word]
+  [test: class keeps U+2029 and the semicolon of accTitle]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。
@@ -2999,6 +3048,14 @@ sequenceDiagram
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3013,6 +3070,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: sequence no-break-space-at-line-ends]
 [test: accessibility blocks: sequence whitespace-before-line-separators-kept]
+[test: accessibility blocks: sequence whitespace-at-the-end-of-the-text]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

@@ -318,13 +318,13 @@ export interface StyleReading {
    */
   readonly startsInString: boolean
   /**
-   * Whether the style starts inside a comment or inside the parentheses of
-   * `url(` that the style before it opens, so that the `,` between the two
-   * styles is a character of that comment or of that `url(`. The whitespace
-   * around that `,` stays as written, in every statement (docs/class.md,
-   * Whitespace between tokens).
+   * Whether the style starts inside a comment, a `url(`, or parentheses that
+   * an attribute selector can read. The whitespace around the `,` stays as
+   * written (docs/compatibility.md, Colors that are drawn the same).
    */
   readonly startsInKeptRegion: boolean
+  /** The parentheses whose whitespace stays as written in this style. */
+  readonly keptParentheses: readonly Range[]
 }
 
 /**
@@ -347,6 +347,7 @@ export function readStyles(
   from: number,
   to: number,
   escapesComma = false,
+  keepsParentheses?: (open: number) => boolean,
 ): readonly StyleReading[] {
   const { text } = source
   const readings: StyleReadingInProgress[] = []
@@ -358,6 +359,9 @@ export function readStyles(
   let textStart = from
   let braces = 0
   let nesting = 0
+  // Kept parentheses can span several styles: the decision at their `(` holds
+  // up to the `)` that closes them.
+  let kept: { depth: number; range: Range } | undefined
 
   /**
    * Ends the style at the `,` at `comma`; the next one starts after it, and
@@ -375,8 +379,9 @@ export function readStyles(
       comma + 1,
       continuedUntil,
       startsInString,
-      startsInKeptRegion,
+      startsInKeptRegion || kept !== undefined,
     )
+    if (kept !== undefined) current.keptParentheses.push(kept.range)
     if (continuedUntil === comma + 1 && nesting === 0) {
       waiting = []
       textStart = comma + 1
@@ -402,6 +407,17 @@ export function readStyles(
     if (regionEnd !== undefined) {
       const string = findStringIn(source, position, regionEnd)
       const keptRegion = isCommentOrUrl(source, position, regionEnd)
+      // The whitespace at the ends of the parentheses of `url(` is dropped
+      // too, so it is asked about as that of another parenthesis is.
+      const urlStart = endOfStyleMark(source, position, regionEnd, "url(")
+      const keptUrl =
+        urlStart !== undefined &&
+        kept === undefined &&
+        keepsParentheses?.(urlStart - 1) === true
+      if (keptUrl) {
+        kept = { depth: 0, range: [urlStart - 1, regionEnd] }
+        current.keptParentheses.push(kept.range)
+      }
       for (let index = position; index < regionEnd; index++)
         if (text[index] === ",")
           endStyle(
@@ -410,12 +426,27 @@ export function readStyles(
             string !== undefined && string[0] < index && index < string[1],
             keptRegion,
           )
+      if (keptUrl) kept = undefined
       position = regionEnd
       continue
     }
-    if (character === "(" || character === "[") nesting++
-    else if ((character === ")" || character === "]") && nesting > 0) nesting--
-    else if (character === "{" && nesting === 0) {
+    if (character === "(" || character === "[") {
+      nesting++
+      if (
+        character === "(" &&
+        kept === undefined &&
+        keepsParentheses?.(position) === true
+      ) {
+        kept = { depth: nesting, range: [position, to] }
+        current.keptParentheses.push(kept.range)
+      }
+    } else if ((character === ")" || character === "]") && nesting > 0) {
+      if (kept?.depth === nesting) {
+        kept.range[1] = position + 1
+        kept = undefined
+      }
+      nesting--
+    } else if (character === "{" && nesting === 0) {
       for (const style of waiting) style.role = "selector"
       waiting = []
       braces++
@@ -443,6 +474,7 @@ interface StyleReadingInProgress {
   readonly continuedUntil: number
   readonly startsInString: boolean
   readonly startsInKeptRegion: boolean
+  readonly keptParentheses: Range[]
 }
 
 /** The reading of a style that starts at `start`, before any `:` is read. */
@@ -459,6 +491,7 @@ function beginReading(
     continuedUntil,
     startsInString,
     startsInKeptRegion,
+    keptParentheses: [],
   }
 }
 

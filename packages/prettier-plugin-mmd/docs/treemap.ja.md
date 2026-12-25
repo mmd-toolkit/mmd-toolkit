@@ -429,6 +429,10 @@ mermaid.js のドキュメントの例は、
 文字列を `'` でも `"` でも書ける図種の 409 個の文字列のうち 408 個を、
 `"` で囲んで書いています。
 数えたのは、[`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)です。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 バックスラッシュは引用符をエスケープせず、`\n` も復号しません。
 これらの書き方は名前や受理を変えうるためです。
 
@@ -838,11 +842,15 @@ mermaid.js はその前後の空白をそのままスタイルシートに入れ
 `classDef kk fill:url(a,b)` は、`classDef kk fill: url(a,b)` と、
 `classDef kk fill:red /* a ,  b */` は、
 `classDef kk fill: red /* a ,  b */` と印字します。
-コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-括弧の両端の空白とタブは取り除きます。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`url(` の括弧の両端の空白とタブは取り除きます。
+たとえば、
 `classDef kk fill:url( a,b )` は `classDef kk fill: url(a,b)`
 と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+ただし、設定のセレクターがその空白の入る属性の値を比べるときは、
+空白とタブを残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -1064,8 +1072,8 @@ treemap
 例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
-対象にする版は、
-`#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
+設定のセレクターがその属性を比べないかぎり、
+対象にする版は `#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `url(#ABC)` の `#ABC` は要素を指すもので、
@@ -1077,6 +1085,13 @@ treemap
 を参照してください。
 
 [fixture: colors/colors-in-lower-case]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-style]
+[fixture: colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):
@@ -1872,6 +1887,19 @@ accDescr {
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 
@@ -1884,6 +1912,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treemap no-break-space-at-line-ends]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
 
 ### Long lines
 
