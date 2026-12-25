@@ -4,7 +4,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import { expectToken, isLineBreak, layoutKeywordHeader } from "./layout.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import { findCommentEndInLine } from "./indentation-lines.ts"
@@ -20,11 +20,7 @@ import { holdsJoiningRegion, lineStartOf } from "./kept-lines.ts"
 import { isPathOfType } from "./paths.ts"
 import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokenStartingAt,
-  findTriviaBetween,
-  isLineSeparator,
-} from "./source.ts"
+import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
 
 /**
  * Prints the body of a mindmap and the nodes below it, to the end of the text
@@ -107,16 +103,11 @@ function findSpacesBeforeDirectives(
   let end = offset
   for (const item of findTriviaBetween(source, offset, root.range[0])) {
     const space = source.text.slice(end, item.range[0])
-    if (item.type !== "Directive" || [...space].some(endsLine)) break
+    if (item.type !== "Directive" || [...space].some(isLineBreak)) break
     spaces.push([end, item.range[0]])
     end = item.range[1]
   }
   return spaces
-}
-
-/** Whether the character ends a line, or a diagram line. */
-function endsLine(character: string): boolean {
-  return character === "\n" || isLineSeparator(character)
 }
 
 /**
