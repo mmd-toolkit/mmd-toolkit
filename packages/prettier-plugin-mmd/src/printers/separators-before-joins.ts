@@ -3,17 +3,29 @@ import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import { findLineFeedAfterDirective, lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findTokensBetween, isSpaceOrTab } from "./source.ts"
+import {
+  findDirectiveEndingAt,
+  findTokensBetween,
+  isLineSeparator,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
-import { findKeptBodyOpenings } from "./state-layout.ts"
+import {
+  findBodyBraces,
+  findKeptBodyOpenings,
+  hasBodyBlock,
+} from "./state-layout.ts"
 
 /**
  * The text with each U+2028 and U+2029 written as a space where it stands in a
  * gap whose line feed is joined after a directive (docs/compatibility.md, Line
  * breaks after a directive). In the statements named by
  * `readsSeparatorAsSpace` the printer prints such a separator as a space, so
- * the line feed has to be joined already in the first formatting. Undefined
- * where there is no such character.
+ * the line feed has to be joined already in the first formatting. Also each one
+ * before a `{` whose line the printer writes anew from its start (see
+ * `findSeparatorsBeforeRewrittenOpenings`). Undefined where there is no such
+ * character.
  */
 export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
   const offsets: number[] = []
@@ -35,10 +47,68 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
       )
     }
   })
+  appendItems(offsets, findSeparatorsBeforeRewrittenOpenings(source))
   if (offsets.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of offsets) characters[offset] = " "
   return characters.join("")
+}
+
+/**
+ * The offsets of the separators before the `{` of a composite state where only
+ * whitespace and directives stand before the `{` on its line, unless the line
+ * that opens the body stays as written. The printer writes the start of such a
+ * line anew, so a statement after the `{` is judged without them already in the
+ * first formatting (docs/state.md, Line separators).
+ */
+function findSeparatorsBeforeRewrittenOpenings(
+  source: Source,
+): readonly number[] {
+  const diagram = source.root.body
+  if (diagram.type !== "StateDiagram") return []
+  const separators: number[] = []
+  const keptOpenings = findKeptBodyOpenings(source, diagram.body)
+  forEachNode(diagram, (node) => {
+    if (
+      (node.type !== "StateCompositeStatement" &&
+        node.type !== "StateAliasDefinitionStatement") ||
+      !hasBodyBlock(source, node)
+    ) {
+      return
+    }
+    const { opening } = findBodyBraces(source, node)
+    if (keptOpenings.has(opening.range[0])) return
+    appendItems(
+      separators,
+      findSeparatorsOnLineBefore(source, opening.range[0]),
+    )
+  })
+  return separators
+}
+
+/**
+ * The offsets of the separators between the line feed before `end` and `end`,
+ * where only whitespace and directives stand between them. Empty where
+ * anything else stands on the line before `end`.
+ */
+function findSeparatorsOnLineBefore(
+  source: Source,
+  end: number,
+): readonly number[] {
+  const separators: number[] = []
+  let offset = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, offset)
+    if (directive !== undefined) {
+      offset = directive.range[0]
+      continue
+    }
+    const character = source.text.charAt(offset - 1)
+    if (character === "\n") return separators
+    if (character === "" || !isWhitespace(character)) return []
+    if (isLineSeparator(character)) separators.push(offset - 1)
+    offset--
+  }
 }
 
 /**
