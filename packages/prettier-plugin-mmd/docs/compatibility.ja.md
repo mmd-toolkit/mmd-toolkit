@@ -14883,6 +14883,14 @@ cynefin のコロンも同じです。
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%`、
 `cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
 
+コロンの後の隠れた形は、コロンの直後でも空白の後でも、
+どちらの図でも前のディレクティブに接します。
+`radar-beta %%{x}%% : %%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と、
+`cynefin-beta%%{x}%%: %%{!x}%%` は `cynefin-beta %%{x}%%%%{!x}%%` と印字します。
+
+[fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture:
+cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -14966,8 +14974,8 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 
 cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に残す最初の文は、
 その行に残ります。
-除いたコロンがその文に接していたか、間にディレクティブだけがあったときは、
-ヘッダーの語の後ろに空白を 1 つ置きます。
+除いたコロンの前にディレクティブがなく、コロンが文に接していたか、
+間にディレクティブだけがあったときは、ヘッダーの語の後ろに空白を 1 つ置きます。
 [決め方 1](./printed-form.ja.md#1-記号の横の空白) が、
 キーワードとそれが取るものの間に与える空白です。
 置かないと文がヘッダーの語につながり、書かれた形を読む対象の版は、
@@ -14980,6 +14988,26 @@ cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に
 [fixture: gitgraph/header/header-colon-directive-hidden-line]
 [fixture: radar/header/colon-before-hidden-line-removed]
 [fixture: radar/header/colon-before-directive-and-hidden-line-removed]
+
+除くコロンの前にディレクティブがあるときは、
+ヘッダーの語とそのディレクティブの間の空白が文を離しているので、
+ほかの空白は足しません。
+文は、コロンの横の空白がどうであっても、
+コロンのないヘッダーと同じようにディレクティブに続きます。
+radar 図ではディレクティブに接し、cynefin 図では空白 1 つの後に置きます。
+`radar-beta%%{x}%% : title x%%{!x}%%` は `radar-beta %%{x}%%title x %%{!x}%%`
+と、
+`cynefin-beta%%{x}%%:title x%%{!x}%%` は `cynefin-beta %%{x}%% title x %%{!x}%%`
+と印字します。
+
+[fixture: radar/header/colon-after-directive-before-hidden-line-removed]
+[fixture: radar/header/colon-after-spaced-directive-before-hidden-line-removed]
+[fixture:
+radar/header/colon-after-directive-and-space-before-hidden-line-removed]
+[fixture:
+radar/header/colon-and-space-after-directive-before-hidden-line-removed]
+[fixture: radar/header/colon-between-directives-before-hidden-line-removed]
+[fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
 
 ### リンクのラベル
 

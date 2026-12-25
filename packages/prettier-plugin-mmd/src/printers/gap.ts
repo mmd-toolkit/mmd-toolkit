@@ -1982,7 +1982,9 @@ export function printAbsentItems(
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
-  // is not closed (see `staysTouching`).
+  // is not closed (see `staysTouching`). After them they take none before a
+  // statement: one that a hidden form keeps on the line touches them (see
+  // `flat-hidden-diagram.ts`), as the next format prints it.
   const beforeLeftOutColon = isLeftOutColon(source, end)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
@@ -2020,7 +2022,9 @@ export function printAbsentItems(
         !isWhitespace(source.text.charAt(end + 1)) &&
         // A hidden form stands against the directive before it once the colon
         // is gone, as the next format prints it.
-        findHiddenFormStartingAt(source, end + 1) === undefined
+        findHiddenFormStartingAt(source, end + 1) === undefined &&
+        (isFollowedByDirectivesOnly(source, end + 1) ||
+          isFollowedByComment(source, end + 1))
       : spacesEach || rule === "after"
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(end)) &&

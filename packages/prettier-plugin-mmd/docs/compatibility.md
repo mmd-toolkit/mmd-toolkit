@@ -14751,8 +14751,14 @@ before the colon is the one before the comment, are printed
 `cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
 end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
 `radar-beta %%{x}%%%%{y}%%`, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
-`cynefin-beta %%{x}%%%%{y}%%`.
+`cynefin-beta %%{x}%%%%{y}%%`. A hidden form after the colon, right after it or
+after whitespace, stands against the directive before it in either diagram type:
+`radar-beta %%{x}%% : %%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`, and
+`cynefin-beta%%{x}%%: %%{!x}%%` is printed `cynefin-beta %%{x}%%%%{!x}%%`.
 
+[fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture:
+cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
 [fixture: radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -14829,11 +14835,12 @@ Where `---` follows the directive after the colon, the colon stays.
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]
 
 A first statement that a hidden form keeps on the line of the header of a
-cynefin, gitGraph, or radar diagram stays there. Where the removed colon touched
-it, or only directives stood between them, one space stands after the header
-word, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-between a keyword and what it takes: without it the statement would join the
-header word, which every version that counts and reads the written form rejects.
+cynefin, gitGraph, or radar diagram stays there. Where no directive stands
+before the removed colon, and the colon touched the statement or only directives
+stood between them, one space stands after the header word, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
+keyword and what it takes: without it the statement would join the header word,
+which every version that counts and reads the written form rejects.
 `radar-beta:title x%%{!x}%%` is printed `radar-beta title x %%{!x}%%`, and
 `gitGraph:%%{init: {}}%%commit%%{!x}%%` is printed
 `gitGraph %%{init: {}}%%commit%%{!x}%%`.
@@ -14842,6 +14849,24 @@ header word, which every version that counts and reads the written form rejects.
 gitgraph/header/header-colon-directive-hidden-line] [fixture:
 radar/header/colon-before-hidden-line-removed] [fixture:
 radar/header/colon-before-directive-and-hidden-line-removed]
+
+Where a directive stands before the removed colon, the space between the header
+word and that directive already keeps the statement apart, so no other space is
+added. The statement then follows the directive as where the header never had
+the colon, whatever whitespace stood beside the colon: it touches the directive
+in a radar diagram and stands after one space in a cynefin diagram.
+`radar-beta%%{x}%% : title x%%{!x}%%` is printed
+`radar-beta %%{x}%%title x %%{!x}%%`, and `cynefin-beta%%{x}%%:title x%%{!x}%%`
+is printed `cynefin-beta %%{x}%% title x %%{!x}%%`.
+
+[fixture: radar/header/colon-after-directive-before-hidden-line-removed]
+[fixture: radar/header/colon-after-spaced-directive-before-hidden-line-removed]
+[fixture:
+radar/header/colon-after-directive-and-space-before-hidden-line-removed]
+[fixture:
+radar/header/colon-and-space-after-directive-before-hidden-line-removed]
+[fixture: radar/header/colon-between-directives-before-hidden-line-removed]
+[fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
 
 ### The label of a link
 
