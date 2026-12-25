@@ -33,7 +33,6 @@ import {
   isWhitespace,
   isWordCharacter,
   previousRead,
-  skipBlanksAndRemoved,
   skipRemoved,
   startsMark,
   textRead,
@@ -3380,10 +3379,10 @@ function withoutDroppedSemicolons(
 
 /**
  * Whether the `;` at `offset` is one that the line rule ignores and the printer
- * drops (see `isDroppedSemicolon`) at the end of a line that holds only a
- * title, an `accTitle:`, or an `accDescr:`. No other statement keeps the line
- * together, so a second formatting reads the line without the `;`
- * (docs/sequence.md, Line separators).
+ * drops (see `isDroppedSemicolon`) at the end of a line that starts with a
+ * title, an `accTitle:`, or an `accDescr:`. Another `;` before it would keep
+ * the line together, and this one with it. Without one, a second formatting
+ * reads the line without the `;` (docs/sequence.md, Line separators).
  */
 function endsTextLine(source: Source, offset: number): boolean {
   if (
@@ -3391,17 +3390,18 @@ function endsTextLine(source: Source, offset: number): boolean {
     !isDroppedSemicolon(source, offset)
   )
     return false
-  const first = skipBlanksAndRemoved(
-    source,
-    lineStartOf(source, offset),
-    offset,
+  const line = lineStartOf(source, offset)
+  const first = findTokensBetween(source, line, offset).find((token) =>
+    isStructural(source, token),
   )
-  const statement = findHoldingStatement(source, first)
+  if (first === undefined) return false
+  const statement = findHoldingStatement(source, first.range[0])
   return (
     statement !== undefined &&
+    !textRead(source, line, offset).includes(";") &&
     (statement.type.endsWith("TitleStatement") ||
       statement.type.endsWith("AccDescrStatement")) &&
-    statement.range[0] === first &&
+    statement.range[0] === first.range[0] &&
     statement.range[1] <= lineEndOf(source, offset)
   )
 }

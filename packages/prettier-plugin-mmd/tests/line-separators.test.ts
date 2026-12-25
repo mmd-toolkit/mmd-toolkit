@@ -11382,6 +11382,21 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "xychart\n  accDescr: style:#x\n",
     ],
     [
+      "xychart drops U+2029 at the start of a title before a plot",
+      'xychart\ntitle \u2029"style:#x" line [1];\n',
+      'xychart\n  title "style:#x"\n  line [1]\n',
+    ],
+    [
+      "quadrant drops U+2029 at the start of a title after a form feed",
+      "quadrantChart\n\ftitle \u2029style:#x;\n",
+      "quadrantChart\n  title style:#x\n",
+    ],
+    [
+      "quadrant keeps U+2029 with a semicolon in the title",
+      "quadrantChart\ntitle \u2029a;style:#x;\n",
+      "quadrantChart\n  title \u2029a;style:#x;\n",
+    ],
+    [
       "quadrant keeps U+2029 with two semicolons",
       "quadrantChart\ntitle \u2029style:#x;;\n",
       "quadrantChart\n  title \u2029style:#x;;\n",

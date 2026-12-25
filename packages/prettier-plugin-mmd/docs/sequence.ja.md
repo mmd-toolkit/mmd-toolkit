@@ -2304,7 +2304,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
-  題、`accTitle:`、`accDescr:` だけの行の末尾で整形が落とす `;` は、読みません。
+  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
+  整形が落とす `;` は読みません。
   quadrant chart の `title`、U+2029、`style:#x;` は、
   `title style:#x` と印字します。
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
@@ -2509,7 +2510,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: quadrant drops U+2029 after the colon of accDescr]
   [test: sequence drops U+2029 after the colon of accTitle]
   [test: xychart drops U+2029 after the colon of accDescr]
+  [test: xychart drops U+2029 at the start of a title before a plot]
+  [test: quadrant drops U+2029 at the start of a title after a form feed]
   [test: quadrant keeps U+2029 with two semicolons]
+  [test: quadrant keeps U+2029 with a semicolon in the title]
   [test: quadrant keeps U+2029 with a statement after the semicolon]
   [test: quadrant keeps U+2029 with a comment after the semicolon]
   [test: quadrant keeps U+2029 before a separating semicolon that stays]
