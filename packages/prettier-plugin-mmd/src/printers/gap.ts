@@ -4,7 +4,6 @@ import type {
   Range,
   StateTransitionStatement,
   Token,
-  TreemapClassDefStatement,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
@@ -20,6 +19,10 @@ import {
   printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
+import {
+  hasNoValue,
+  isReadAsAccValueByOlderVersions,
+} from "./acc-value-join.ts"
 import {
   isUnreadBeforeComment,
   keepsNameTerminator,
@@ -1721,7 +1724,10 @@ function followsSpaceTakingWord(source: Source, offset: number): boolean {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
     case "TimelineDiagram":
-      return followsKeywordPeriod(source, offset)
+      return (
+        statementTakingValueAt(source, offset)?.type ===
+        "TimelinePeriodStatement"
+      )
     case "VennDiagram":
       return followsKeywordWord(source, offset, ["title"])
     default:
@@ -2137,9 +2143,9 @@ const findReadingBraces = readOnce((diagram) => {
  * `%%` there can take its place (diagrams/treemap.md, Class definitions).
  */
 const findTreemapClassDefs = readOnce((diagram) => {
-  const definitions: TreemapClassDefStatement[] = []
+  const definitions: Range[] = []
   walk(diagram, (node) => {
-    if (node.type === "TreemapClassDefStatement") definitions.push(node)
+    if (node.type === "TreemapClassDefStatement") definitions.push(node.range)
   })
   return definitions
 })
@@ -2170,8 +2176,9 @@ export function keepsEndWhitespace(
  * The whitespace stays when other text precedes the `%%` on its line.
  * mermaid.js removes a comment line only where something follows the `%%`.
  * A bare `%%` can cause an error or become part of a statement
- * (docs/compatibility.md, A line of `%%` alone). Between two `?` marks in
- * EBNF it makes a special sequence (diagrams/railroad.md, EBNF units).
+ * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
+ * make it read, one question is asked: does a statement before the line read
+ * it, because it goes on past the line or takes a value from it?
  */
 function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   let before = offset
@@ -2187,44 +2194,6 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "InfoDiagram":
     case "SankeyDiagram":
       return true
-    case "GanttDiagram":
-    case "JourneyDiagram":
-    case "RequirementDiagram":
-    case "UsecaseDiagram":
-      return offset < body.range[0] || isInsideStatement(source, offset)
-    case "TimelineDiagram":
-      return (
-        offset < body.range[0] ||
-        isInsideStatement(source, offset) ||
-        followsKeywordPeriod(source, offset)
-      )
-    case "GitgraphDiagram":
-    case "PieDiagram":
-      // 10.9.8 reads a value that an accessibility line omits from here.
-      return followsOmittedValue(source, offset)
-    case "TreemapDiagram": {
-      const classes = findTreemapClassDefs(body)
-      const after = findFirstIndex(classes, (item) => item.range[0] >= offset)
-      const definition = classes[after - 1]
-      if (definition === undefined) return false
-      const end = definition.range[1]
-      return (
-        offset < end ||
-        (definition.style === null &&
-          findTokenEndingBefore(source, offset)?.range[1] === end)
-      )
-    }
-    case "RailroadDiagram":
-      return (
-        source.text[findReadEnd(source, offset) - 1] === "?" &&
-        source.text[findReadStart(source, offset + "%%".length)] === "?"
-      )
-    case "ClassDiagram":
-    case "QuadrantDiagram":
-    case "SequenceDiagram":
-    case "StateDiagram":
-    case "XychartDiagram":
-      return isInsideStatement(source, offset)
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
@@ -2234,8 +2203,135 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
         isFollowedByBlankLineAndText(source, offset)
       )
     default:
+      if (offset < body.range[0]) {
+        return (
+          body.type === "GanttDiagram" ||
+          body.type === "JourneyDiagram" ||
+          body.type === "RequirementDiagram" ||
+          body.type === "TimelineDiagram" ||
+          body.type === "UsecaseDiagram"
+        )
+      }
+      return (
+        statementContinuesAcrossLine(source, offset) ||
+        statementTakingValueAt(source, offset) !== undefined
+      )
+  }
+}
+
+/** Whether a statement that starts before the `%%` reads across its line. */
+function statementContinuesAcrossLine(source: Source, offset: number): boolean {
+  const { body } = source.root
+  switch (body.type) {
+    case "ClassDiagram":
+    case "GanttDiagram":
+    case "JourneyDiagram":
+    case "QuadrantDiagram":
+    case "RequirementDiagram":
+    case "SequenceDiagram":
+    case "StateDiagram":
+    case "TimelineDiagram":
+    case "UsecaseDiagram":
+    case "XychartDiagram":
+      return isInsideStatement(source, offset)
+    case "TreemapDiagram":
+      return findCoveringRange(findTreemapClassDefs(body), offset) !== undefined
+    case "RailroadDiagram": {
+      // In EBNF a bare `%%` between two `?` marks makes a special sequence.
+      // Only a postfix can open it: the closing `?` of a special sequence is
+      // part of its RawText (diagrams/railroad.md, EBNF units).
+      const end = findReadEnd(source, offset)
+      const before = findTokenStartingAt(source, end - 1)
+      return (
+        before?.type === "Punctuator" &&
+        before.value === "?" &&
+        source.text[findReadStart(source, offset + "%%".length)] === "?"
+      )
+    }
+    default:
       return false
   }
+}
+
+/**
+ * The lexers that read past the line break after an empty accessibility
+ * value. For gitGraph and pie this is the lexer of 10.9.8. C4, ER and
+ * flowchart keep the whitespace everywhere (see `keepsWhitespaceAfterPercent`).
+ */
+const bodiesReadingLaterAccValues: ReadonlySet<Node["type"]> = new Set([
+  "ClassDiagram",
+  "GanttDiagram",
+  "GitgraphDiagram",
+  "JourneyDiagram",
+  "PieDiagram",
+  "QuadrantDiagram",
+  "RequirementDiagram",
+  "SequenceDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * Whether a statement can take a bare `%%` on a later line as its value
+ * (docs/compatibility.md, A line of `%%` alone).
+ */
+function takesValueFromLaterLine(source: Source, node: Node): boolean {
+  switch (node.type) {
+    case "TimelinePeriodStatement":
+      // A space after the word makes the next line the text of a title or
+      // section (diagrams/timeline.md, The statement context).
+      return isKeywordWord(node.period.value)
+    case "TreemapClassDefStatement":
+      // A terminating `;` extends the range beyond the name
+      // (ast/treemap.md, TreemapClassDefStatement).
+      return node.style === null && node.range[1] === node.name.range[1]
+    case "StateClassDefStatement":
+      return node.styles.length === 0
+    case "StateStyleStatement":
+      return node.styles.length === 1 && node.styles[0] === null
+    case "StateFloatingNoteStatement":
+      return node.id === null
+    default:
+      // An accessibility line that 10.9.8 takes as a value cannot start
+      // another one (docs/pie.md, Accessibility lines).
+      return (
+        (node.type.endsWith("AccTitleStatement") ||
+          node.type.endsWith("AccDescrStatement")) &&
+        bodiesReadingLaterAccValues.has(source.root.body.type) &&
+        hasNoValue(node) &&
+        !isReadAsAccValueByOlderVersions(source, node)
+      )
+  }
+}
+
+/** Statements that take a value from a later line, by the end of their text. */
+const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
+
+/**
+ * The statement that would take the `%%` itself as a value. Skip whitespace,
+ * comments and directives on both sides of the comparison: a whitespace-only
+ * value can be part of the statement's range (docs/compatibility.md, A line
+ * of `%%` alone).
+ */
+function statementTakingValueAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const { body } = source.root
+  let statements = statementsTakingValues.get(source)
+  if (statements === undefined) {
+    const found = new Map<number, Node>()
+    walk(body, (node) => {
+      if (!takesValueFromLaterLine(source, node)) return
+      // A timeline period takes its value after the word, before any events.
+      const part = node.type === "TimelinePeriodStatement" ? node.period : node
+      found.set(findReadEnd(source, part.range[1]), node)
+    })
+    statements = found
+    statementsTakingValues.set(source, found)
+  }
+  return statements.get(findReadEnd(source, offset))
 }
 
 /** The statement list of a diagram, block, or section, even when empty. */
@@ -2246,18 +2342,14 @@ function statementListOf(node: Node): readonly Node[] | null {
 }
 
 /**
- * The starts of statements, the ranges of those that hold no statements or
- * events, and the ends of blocks and statements that omit a value read from
- * a later line. For a timeline, also the starts of events and the ends of
- * periods that are the word `title` or `section`.
+ * The starts of statements and timeline events, the ranges of statements
+ * that hold no statements or events, and the ends of blocks.
  */
 const findStatementEdges = readOnce((diagram) => {
   const starts = new Set<number>()
   const simpleStatements: Range[] = []
   const blockEnds = new Set<number>()
   const eventStarts = new Set<number>()
-  const keywordPeriodEnds = new Set<number>()
-  const omittedValueEnds = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
       const statements = statementListOf(node)
@@ -2274,25 +2366,6 @@ const findStatementEdges = readOnce((diagram) => {
       if ("events" in node) {
         for (const event of node.events) eventStarts.add(event.range[0])
       }
-      if (
-        node.type === "TimelinePeriodStatement" &&
-        isKeywordWord(node.period.value)
-      ) {
-        keywordPeriodEnds.add(node.period.range[1])
-      }
-      if (
-        ((node.type.endsWith("AccTitleStatement") ||
-          node.type.endsWith("AccDescrStatement")) &&
-          "value" in node &&
-          node.value === null) ||
-        (node.type === "StateClassDefStatement" && node.styles.length === 0) ||
-        (node.type === "StateStyleStatement" &&
-          node.styles.length === 1 &&
-          node.styles[0] === null) ||
-        (node.type === "StateFloatingNoteStatement" && node.id === null)
-      ) {
-        omittedValueEnds.add(node.range[1])
-      }
     },
     leaveNode() {
       // Only the way down is read.
@@ -2300,14 +2373,7 @@ const findStatementEdges = readOnce((diagram) => {
   })
   // A list is visited before the lists of the blocks it holds.
   simpleStatements.sort((a, b) => a[0] - b[0])
-  return {
-    starts,
-    simpleStatements,
-    blockEnds,
-    eventStarts,
-    keywordPeriodEnds,
-    omittedValueEnds,
-  }
+  return { starts, simpleStatements, blockEnds, eventStarts }
 })
 
 /** Skips whitespace, comments and directives forward from `offset`. */
@@ -2337,18 +2403,15 @@ function findReadEnd(source: Source, offset: number): number {
 /**
  * Whether mermaid.js reads the line of the `%%` at the offset as part of a
  * statement. Inside a statement that holds no statements or events, even
- * `end`, `}`, or `;` can be a value. A statement that omits a value can take
- * the `%%` itself as that value. Elsewhere, pass over each `;` that starts no
+ * `end`, `}`, or `;` can be a value. Elsewhere, pass over each `;` that starts no
  * statement, and check whether what follows starts a statement or an event of
  * a timeline or closes a block (docs/compatibility.md, A line of `%%` alone).
  */
 function isInsideStatement(source: Source, offset: number): boolean {
   const { text, root } = source
-  if (offset < root.body.range[0]) return false
   const { starts, simpleStatements, blockEnds, eventStarts } =
     findStatementEdges(root.body)
   if (findCoveringRange(simpleStatements, offset) !== undefined) return true
-  if (followsOmittedValue(source, offset)) return true
   let next = findReadStart(source, offset + "%%".length)
   while (text[next] === ";" && !starts.has(next))
     next = findReadStart(source, next + 1)
@@ -2365,29 +2428,6 @@ function isInsideStatement(source: Source, offset: number): boolean {
     (closing) =>
       blockEnds.has(next + closing.length) &&
       text.slice(next, next + closing.length).toLowerCase() === closing,
-  )
-}
-
-/**
- * Whether a statement that omits a value, which mermaid.js then reads from a
- * later line, stands before the comment at the offset with nothing that is read
- * between them.
- */
-function followsOmittedValue(source: Source, offset: number): boolean {
-  return findStatementEdges(source.root.body).omittedValueEnds.has(
-    findReadEnd(source, offset),
-  )
-}
-
-/**
- * Whether a period of a timeline that is the word `title` or `section` stands
- * before the comment at the offset with nothing that is read between them: the
- * lexer takes a space after the word on its line, and the line after it, as the
- * text of a title or a section (diagrams/timeline.md, The statement context).
- */
-function followsKeywordPeriod(source: Source, offset: number): boolean {
-  return findStatementEdges(source.root.body).keywordPeriodEnds.has(
-    findReadEnd(source, offset),
   )
 }
 
