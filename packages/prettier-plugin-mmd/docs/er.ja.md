@@ -781,35 +781,41 @@ mermaid.js は、テキストを読む前にその `;` を取り除くので、
 [test: er/statements-one-per-line/R44-er-subgraph-PS-c-before]
 
 いくつかの場合は、文を 1 行に残します。
-実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、別の文や、
+実体 `1` の直後に、空白なしで、またはディレクティブだけを挟んで、
+ASCII の英字か数字、`_`、引用符が続くときや、
 その subgraph の `end` が続くときは、そのままにします。
 `1a` は実体 `1` と `a` ですが、`1` と文字を 2 行に分けたり、
 間に空白を置いたりすると、
 カーディナリティ `only-one` と名前になるからです（diagrams/er.md、
 カーディナリティ、数、関係の線、規則 11）。
-2 桁以上の数の名前の実体も、直後に名前が続く文字（英字、`_`、`-`、`*`、
+ほかの整数の名前の実体も、直後に名前が続く文字（英字、`_`、`-`、`*`、
 ASCII 外の文字）があれば、その行に残します。
-`12a` は、固定した版では実体 `12` と `a` ですが、
+`2a` は、固定した版では実体 `2` と `a` ですが、
 対象にする版の一部では 1 つの名前で、2 行に分けると違って描くからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 数とその文字の間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
-`2.5x` のようなほかの数は、後ろの文と分けます。
-そのような実体の行は書かれたまま印字し、その行で終わる subgraph も、
-ヘッダーから `end` まで、行ごとの 1 段の字下げなしで書かれたまま印字します。
-その行と subgraph は、書かれたまま残します。
+直後に文が続くそのほかの数は、その文と分けます。
+`2.5x` の `2.5`、`12"x"` の `12`、`1é` の `1` などです。
+そうして残す実体の行は、空白を書かれたままにし、
+その行の関係のカーディナリティと線は記号で印字します。
+記号は[関係の空白](#関係の空白)にあります。
+その行で終わる subgraph も、ヘッダーから `end` まで、
+行ごとの 1 段の字下げなしで、同じように空白を書かれたままにします。
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
 [fixture: statements-one-per-line/number-name-one-digit-kept]
 [fixture: statements-one-per-line/number-name-two-digits-kept]
+[fixture: statements-one-per-line/number-name-other-digit-then-relationship-kept]
 [fixture: statements-one-per-line/number-name-before-uppercase]
 [fixture: statements-one-per-line/number-name-before-non-ascii]
 [fixture: statements-one-per-line/number-name-in-subgraph-kept]
 [fixture: statements-one-per-line/number-name-before-end-kept]
 [fixture: statements-one-per-line/number-name-before-directive-kept]
 [fixture: statements-one-per-line/number-name-then-name-split]
+[fixture: statements-one-per-line/number-name-one-before-non-ascii-split]
 [corpus fixture: er/lex-name-number-then-letter]
 [corpus fixture: er/lex-name-number2-then-letter]
 
@@ -2491,6 +2497,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 行全体で判断します。
 同じ行にほかの文が続く場合（`accDescr {x}; accDescr {direction RL}`）も、
 字句解析器は行頭から行全体を読むので、その文にある `direction` も数えます。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: accessibility-statements/semicolon-line-with-direction-text-first-column]
 [fixture: accessibility-statements/first-column-for-direction-text]
@@ -2506,6 +2513,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
+[test: U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram]
+[test: U+2029 between a directive and the colon of an accessibility title before a direction in an ER diagram]
 [fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture: accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-directive-takes-the-space-before-value]

@@ -912,16 +912,17 @@ mermaid.js の文書は、`rect` の色をこの形で書いています（例�
 2 個目と 3 個目は百分率です。
 どれも小文字です。
 例外は、点で終わる数（`rgb(5.,2,3)`）で、どのブラウザーも読みません。
-もう 1 つの例外は、`rgb` のチャンネルの小数部（`rgb(1.5,2,3)`）で、
+もう 1 つの例外は、`rgb` の数のチャンネルの小数部（`rgb(1.5,2,3)`）で、
 読まないブラウザーがあります。
 3 つ目の例外は、`rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）で、
 browser-compat-data はその最初の版を記録していません。
-整形ツールは、これらにも手を入れます。
+題を持たない `rect` では、整形ツールはこれらにも手を入れます。
+`box` では、書かれたまま残します。
 `box rgb(33,66,99) Team (x)` は、
 mermaid.js の正規表現が最後の `)` まで読むので、書かれたままです。
 `box RGB(33,66,99) Team`、`box rgb (33,66,99) Team`、
 関数のほかにテキストがある `rect` も、書かれたままです。
-こうした関数の、コンマの前、開き括弧 `(` の直後、
+この空白を入れる関数の、コンマの前、開き括弧 `(` の直後、
 閉じ括弧 `)` の直前にある空白とタブは、取り除きます。
 `rect rgb( 191 ,223,255 )` は `rect rgb(191, 223, 255)` と印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、そこに空白を置きません。
@@ -953,6 +954,8 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 [fixture: colors/box-close-paren-padding-dropped]
 [fixture: colors/box-comma-padding-dropped]
 [fixture: colors/functions-as-written]
+[fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
+[fixture: colors/box-percentages-with-a-fraction-spaced]
 [fixture: colors/functions-beside-comment-marks-and-directives]
 
 成分の中のディレクティブは、関数を認識する前に取り除かれます。
@@ -1409,7 +1412,7 @@ sequenceDiagram
 [fixture: title/text-padding-dropped-colon] [fixture: title/acctitle-runs-kept]
 [test: sequence accTitle runs beside U+2028, U+2029, and U+00A0]
 [fixture: title/title-white-space-start-blanks-kept]
-[fixture: title/title-white-space-end-blanks-dropped]
+[fixture: title/title-white-space-end-blanks-kept]
 [fixture: title/title-white-space-runs-kept]
 
 半角空白とタブだけのタイトルは、書かれたままにします。
@@ -1450,9 +1453,9 @@ sequenceDiagram
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
-末尾の空白とタブを除き、
 フロントマターもディレクティブも `white-space`
-をタイトルについて宣言しない図では先頭の空白とタブも除いて、タイトルを描きます。
+をタイトルについて宣言しない図では、先頭と末尾の空白とタブを除いて、
+タイトルを描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 そのため、`title`、改行、`A->>B: x` は `title A->>B: x` と印字し、
 次の行がタイトルになることが見えます。
@@ -1462,6 +1465,7 @@ mermaid.js はそのように読みます。
 [corpus fixture: sequence/db-title-next-line-indented]
 [fixture: title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
+宣言された `white-space` がタイトルに届く図のほかでは、
 タイトルの末尾の空白とタブは、後ろに `;` がある場合も除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 文を終える `;` の前にも行末にも空白を置かないからです。
@@ -1470,6 +1474,8 @@ mermaid.js はそのように読みます。
 `accDescr {style:#x} title x;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `title x` に印字します。
 空白がないときと同じです。
+宣言された `white-space` がタイトルに届く図では、その空白が描かれるので残し、
+`;` だけを除きます。
 行にそれ自身の別の `;` があるときは残します。
 実体の `#35;` や、その前にある `;` がそうです。
 文は行に残り、この `;` を落とすと、行の規則がもう一方の `;` を無視します。
@@ -1480,6 +1486,9 @@ Prettier も行末の空白を除くので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [fixture: title/trailing-whitespace-dropped]
+[fixture: title/title-white-space-blanks-before-semicolon-kept]
+[fixture: title/title-white-space-blanks-around-ignored-semicolon-kept]
+[fixture: title/title-white-space-blanks-before-hash-kept]
 [fixture: title/semicolon-after-whitespace-dropped]
 [fixture: title/ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]
 [fixture: title/colon-ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]

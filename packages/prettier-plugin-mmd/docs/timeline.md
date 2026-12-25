@@ -2074,6 +2074,11 @@ a statement stands on the next line, the line stays as written to its end, also
 after the `}` of a description block that starts on the line of the header, and
 before a period (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+After such a block, a line break or a space in place of the character puts the
+statement that follows the comment line on a line of its own, and some of the
+versions that count, which read what follows the direction on the header line as
+the text of periods, then draw another figure (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: a line separator and a comment line after the closing brace of a
 description block that starts on the line of the timeline header, before a

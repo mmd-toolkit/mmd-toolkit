@@ -2637,7 +2637,7 @@ diagram's direction. Thus `"accTitle:\n direction LR"` prints
 not a state direction, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no spaces or
 tabs before a key colon and one space after it for spaces, tabs, and line
-breaks, on the line of the key.
+breaks, on the line of the key. A directive before the `:` changes none of this.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2646,7 +2646,9 @@ multi-line-statements/next-line-direction-mixed-keyword] [fixture:
 multi-line-statements/next-line-direction-spaced-bt] [fixture:
 multi-line-statements/next-line-direction-after-text] [fixture:
 multi-line-statements/title-next-direction-directive-in-value] [fixture:
-multi-line-statements/next-line-direction-tb] [fixture:
+multi-line-statements/title-next-direction-directive-before-colon] [fixture:
+multi-line-statements/description-next-direction-directive-before-colon]
+[fixture: multi-line-statements/next-line-direction-tb] [fixture:
 multi-line-statements/next-line-direction-rl] [fixture:
 multi-line-statements/next-line-direction-td-joined]
 

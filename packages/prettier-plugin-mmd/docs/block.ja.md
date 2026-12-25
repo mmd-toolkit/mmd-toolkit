@@ -1746,7 +1746,15 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 そのほかの `;` は書かれたとおりに印字します。
+`style A fill:#f00;`、U+2028 か U+2029、`;` の、文字の後の `;` もそうです。
+この `;` があると、文字は `fill` の値の中に残り、値は色にならないので、
+ノードは既定の塗りのままです。
+`;` を除くと、文字は値の末尾になって mermaid.js が落とし、
+対象にするどの版もノードを `#f00` で塗ります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
+[test: style semicolons: block, a `;` after a `;` and U+2028 or U+2029]
 [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]
 

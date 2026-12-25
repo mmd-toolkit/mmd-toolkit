@@ -709,6 +709,18 @@ Prettier は `f( a )` を `f(a);` と印字します。
 `a:R -[ Label ]- L:b` は `a:R -[Label]- L:b` に、
 `a:R - [ "x" ] - L:b` は `a:R -["x"]- L:b` と印字します。
 引用符付きの空値と、空白とタブの連なりも含め、ラベルの残りの範囲を保ちます。
+連なりを残すのは、空白 1 つに置き換えると、図の描き方が変わる辺があるからです。
+空白の連なりは、対象にするどの版でも、
+`R` から `L` への辺の長いラベル（`[Alpha   Beta]` など）と、
+`T` と `B` の間の辺の短いラベル（`[x   y]` など）で、図の `viewBox` を変えます。
+タブの連なりは、11.17.2、12.0.0、12.3.0 で、
+`[Alphabetical<tab><tab>Ordering]` のように、
+ラベルを行に分ける位置を変えることがあります（11.7.0
+はラベルの中のタブを拒否します）。
+空白の連なりで図が変わるかは、辺の側とラベルの長さによるので、
+どの辺の連なりも残します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 コメントやディレクティブがあるラベルと、U+2028 や U+2029 を含む空白は、
 書かれたまま残します。
 
@@ -723,6 +735,12 @@ Prettier は `f( a )` を `f(a);` と印字します。
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-vertical-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-tabs-kept]
 
 [fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
@@ -3141,10 +3159,22 @@ U+2028 を空白に置き換えても、消しても、
 対象にするどの版でも mermaid.js がテキストを拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+`title` の行末の U+2028 か U+2029 も、後に文章の行が続くコメントの行の前では、
+書かれたまま残します。
+コメントの行は改行ごと除かれるので、
+mermaid.js はその次の行をタイトルの続きとして読みます。
+その文字の代わりに空白か改行を置くか、文字を消すと、
+次の行は独立した文になります。
+そのため、`title A`、U+2028、`%% c`、`B` は、
+対象にするどの版でも拒否されます（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: architecture/comments/comment-attachments]
 [fixture: architecture/comments/inline-gap-run-before-comment]
 [test: architecture: a U+2028 at the end of an accTitle line before a comment]
+[test: architecture: a U+2028 at the end of a title line before a comment]
+[test: architecture: a U+2029 at the end of a title line before a comment]
 
 [fixture: architecture/comments/value-ownership]
 

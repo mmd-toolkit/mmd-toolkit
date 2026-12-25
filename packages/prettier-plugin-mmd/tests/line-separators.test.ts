@@ -2213,6 +2213,16 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
+  [
     "U+2028 at the inline closing edge of a multiline ER description",
     "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
     "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
@@ -5615,6 +5625,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
   [
     "requirement/multi-line-statements/header-and-field-comment-regions-ls",
     "requirementDiagram\nrequirement\u2028%% heading\n r {\nid\u2028%% field\n : 1\n}\n",
@@ -31612,6 +31632,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn-beta\n  title \u2028 %%{x}%%%% c\nset A\n  set B\n",
   ],
   [
+    "venn: ps-title-directive-comment-kept",
+    "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\nset B\n",
+    "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n  set B\n",
+  ],
+  [
     "venn: ls-header-comment",
     "venn-beta %% style:#x;y\u2028set Hidden\nset A",
     "venn-beta %% style:#x;y\u2028set Hidden\n  set A\n",
@@ -41895,6 +41920,11 @@ describe("style semicolons", () => {
       "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
     ],
     [
+      "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
+      "block-beta\nA\nB\nstyle A fill:#f00;\u2028;\nstyle B fill:#f00;\u2029;\n",
+      "block-beta\n  A\n  B\n  style A fill:#f00;\u2028;\n  style B fill:#f00;\u2029;\n",
+    ],
+    [
       "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
       "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
       "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
@@ -48869,6 +48899,16 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "venn title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
       "venn-beta\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nset A\n",
       "venn-beta\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  set A\n",
+    ],
+    [
+      "Venn title: two U+2028 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n  set B\n",
+    ],
+    [
+      "Venn title: two U+2029 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n  set B\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

@@ -63,7 +63,8 @@ export function holdsDirection(
     readonly text: string | null
     /**
      * Where the value starts, for a statement with a `text`: the line break
-     * before it joins unless a comment or a directive stands in the gap.
+     * before it joins unless a comment or a directive stands in the gap after
+     * the `:`.
      */
     readonly valueStart?: number
   },
@@ -76,7 +77,11 @@ export function holdsDirection(
     statement.text !== null &&
     !spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true }) &&
     (statement.valueStart === undefined ||
-      !spansLinesThatCannotJoin(source, start, statement.valueStart))
+      !spansLinesThatCannotJoin(
+        source,
+        findValueGapStart(source, start),
+        statement.valueStart,
+      ))
   ) {
     // The value of the tree is the text that the lexer reads, without the
     // directives inside it. A directive inside the value does not keep the
@@ -118,6 +123,24 @@ export function holdsDirection(
     from = head.indexOf("direction", from + 1)
   }
   return false
+}
+
+/**
+ * Where the gap before the value of an `accTitle` or `accDescr:` statement
+ * starts: after the `:`, or at the start of the statement where the lexer reads
+ * the `:` on a later line, since the first line then ends before the value.
+ */
+function findValueGapStart(source: Source, start: number): number {
+  const keyword = findStructuralToken(source, start)
+  const colon =
+    keyword === undefined
+      ? undefined
+      : findStructuralToken(source, keyword.range[1])
+  if (colon === undefined) return start
+  const beforeColon = textRead(source, start, colon.range[0])
+  return beforeColon.includes("\n") || beforeColon.includes("\r")
+    ? start
+    : colon.range[1]
 }
 
 /**
