@@ -22172,15 +22172,18 @@ tooltipの前の必須の1単位は、その後の空白が値なので 1 文字
 番号つきの `linkStyle` の `fill` の前は除きます（詳しくは
 [Single space gaps](./agentflow.ja.md#single-space-gaps) を参照）。
 ラベルが続くときのラベルコメントの前の空白は文字です。
-名前の消されるclickと空の断片を保ちます。
-clickのIDとして名前を読むのを終える空白1文字も保ちます。
+名前の中で消される `click` と空の断片を残します。
+click の id を終わらせるには、入力がそこで終わるときを除き、
+空白文字が 1 つ要ります。
 区切りが改行になると、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 名前の外に出た末尾の空白とタブを除きます。
 Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
-空白が名前の唯一の本文なら、落とす `;` の後ろにあっても、
-mermaid.js が名前を受け付けるのに要るだけ残します。
-文を同じ行に残すときは、
-残す `;` の前に印字する空白も本文に数えます（詳しくは
+flow や connector の名前にほかの本文がなければ、
+キーワードの後の空白や click の id を終わらせる空白とは別に、
+名前に空白文字が 1 つ要ります。
+行の規則が無視する `;` の前後で、印字する行に残る空白を数えます。
+たとえば `A[style:#x];connector ;` と空白 2 つを 2 行に分けると、
+`connector` の行は空白 2 つで終わります（詳しくは
 [Names and headings](./agentflow.ja.md#names-and-headings) を参照）。
 
 [fixture: agentflow/single-space-gaps/style-first-spaces]
@@ -22189,6 +22192,11 @@ mermaid.js が名前を受け付けるのに要るだけ残します。
 [fixture: agentflow/names-and-headings/name-heading-blank-split-ignored-semicolon]
 [fixture: agentflow/names-and-headings/name-heading-blank-joined-separator-tab]
 [fixture: agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-blank-joined-space-after-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-click-blank-joined]
+[fixture: agentflow/names-and-headings/name-heading-whitespace-split]
+[fixture: agentflow/names-and-headings/name-heading-click-id-joined-end-of-text]
+[fixture: agentflow/names-and-headings/name-heading-click-id-split]
 
 clickのtextBeforeUrl/textBeforeTooltipも各前置部分と元の隙間を保ちます。
 click予約語の例外は使いません。

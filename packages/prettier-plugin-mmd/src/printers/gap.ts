@@ -85,6 +85,8 @@ export type GapItem = Trivia | Token | Node
  * they touch.
  */
 export interface ItemRun {
+  /** The items that remain on the line, with the spaces between them. */
+  readonly printedParts: readonly Part[]
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
@@ -1037,7 +1039,7 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printedParts.push(part)
+    printedParts.push({ ...part, spaceBefore: space })
     spacePending = false
   }
   if (printed === undefined) return null
@@ -1061,6 +1063,7 @@ function toRun(
     }
   }
   return {
+    printedParts,
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
     docWithSemicolonsAgainstItems,

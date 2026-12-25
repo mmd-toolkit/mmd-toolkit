@@ -2263,7 +2263,7 @@ export function readInlineRun(
   omittedRanges: readonly Range[] = [],
   relocatedWhitespace: readonly Range[] = [],
 ):
-  | Pick<ItemRun, "range" | "spaceBefore" | "doc" | "spaceAfter">
+  | Pick<ItemRun, "printedParts" | "spaceBefore" | "doc" | "spaceAfter">
   | null
   | undefined {
   // The `;` that the line rule ignores at the end of a line is dropped from a
@@ -2294,7 +2294,7 @@ export function readInlineRun(
   const absent = printAbsentItems(source, start, end, run, ordinaryRule, place)
   if (absent !== null)
     return {
-      range: run.range,
+      printedParts: run.printedParts,
       spaceBefore: false,
       doc: absent,
       spaceAfter: false,
@@ -2307,7 +2307,7 @@ export function readInlineRun(
   const standsAgainstText =
     place.followsTextLine === true && run.startsWithIgnoredSemicolon
   return {
-    range: run.range,
+    printedParts: run.printedParts,
     spaceBefore: run.spaceBefore && !place.atLineStart && !standsAgainstText,
     doc:
       place.followsTextLine === true

@@ -328,12 +328,12 @@ click の id を終わらせる文字と、
 そのため `connector click F  [T]` は `connector click F ["T"]` に、
 `connector ""  [T]` は `connector "" ["T"]` になります。
 名前が見出しの末尾にあり、その本文の後にディレクティブか `;` が続き、
-同じ行にコメントが続かないときは、要る文字を印字する行の上で数えます。
-ディレクティブや `;` の前に印字する空白は、要る文字に数えます。
-`;` と一緒に落ちる空白と、行末で取り除く空白は数えません。
-それで足りない分だけ、書かれた文字を名前に残します。
-先に最初のディレクティブの前の文字を残し、
-足りなければディレクティブの後の文字を残します。
+同じ行にコメントが続かないときは、
+印字する行を mermaid.js が読むとおりに空白を数えます。
+mermaid.js はディレクティブと行の規則が無視する `;` を読み飛ばします。
+それらの前や文を区切る `;` の前に印字する空白は数えます。
+行末で取り除く空白とタブは数えません。
+足りない分だけ、書かれた順に文字を名前に残します。
 そのため `connector ""  %%{init: {}}%% ;` は `connector "" %%{init: {}}%%`
 になります。
 2 文字が要る `connector click "" %%{init: {}}%% ;` は、
@@ -341,7 +341,8 @@ click の id を終わらせる文字と、
 この空白がないと、mermaid.js はテキストを拒否します。
 入力の終わりはそれだけで click の id を終わらせるので、
 そこでは `connector click F ;` は `connector click F` になります。
-後ろに文が続くときは、空白を 1 つ残します。
+行の規則が無視する末尾の `;` が行に残るときは `connector click F;` になります。
+後ろに文が続くときは、id を終わらせる空白を 1 つ残します。
 最初のディレクティブより前の改行しない空白は、名前の文字として残します。
 名前のテキストの間にある空の文字列は、書かれたまま残します。
 文字列を消すか、flow の見出しでその前後の空白の並びを変えると、
@@ -373,33 +374,52 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-multi-part-directive-end]
 [fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
+[fixture: names-and-headings/name-heading-click-id-joined-end-of-text]
+[fixture: names-and-headings/name-heading-click-id-split]
 
-文を同じ行に残す行では、そのような名前の後の `;` の前に何を印字するかで、
-名前に残すものが決まります。
-文を区切る `;` は、前に空白が書いてあれば空白を 1 つ置いて印字し、
-その空白が名前の本文になります。
-`connector ""` と `;B` の間のタブは、その空白 1 つになります。
-行の規則が行末で無視する `;` は名前に付けて印字するので、
-`connector "" ;` のように、名前の側が空白を持ち続けます。
-mermaid.js が `connector "";` を拒否するためです。
-その `;` の後にディレクティブがあれば、`;` の前にはまた空白を置きます。
+文を同じ行に残すとき、`connector ""` と `;B` の間のタブは空白 1 つになります。
+`connector  ;B` の最初の空白はキーワードと名前を区切り、次の空白が名前です。
+行の規則が末尾の `;` を無視するときは、前後どちらの空白も本文に使えます。
+`connector "" ;` では、空白は `;` の前に残ります。
+`connector "";` に空白が 2 つ続くときは、`;` の後ろに 1 つ残ります。
+`connector click "" ;` に空白が 1 つ続くときは、両方の空白が残ります。
+最初の空白が click の id を終わらせ、次の空白が名前の本文になります。
 
 [fixture: names-and-headings/name-heading-blank-joined-separator-tab]
+[fixture: names-and-headings/name-heading-whitespace-joined]
 [fixture: names-and-headings/name-heading-blank-joined-ignored-semicolon]
+[fixture: names-and-headings/name-heading-blank-joined-space-after-semicolon]
+[fixture: names-and-headings/name-heading-click-blank-joined]
+
+その `;` の隣のディレクティブの空白は、[ディレクティブ](#directives)に従います。
+ディレクティブと `;` の間のタブは空白 1 つになります。
+ディレクティブが `;` に続くとき、
+`;` の前だけに空白があれば `connector "" ;%%{x}%%` になります。
+後ろだけにあれば `connector ""; %%{x}%%` になります。
+
+[fixture: names-and-headings/name-heading-blank-joined-directive-tab]
 [fixture: names-and-headings/name-heading-blank-joined-ignored-semicolon-directive]
+[fixture: names-and-headings/name-heading-blank-joined-space-before-directive]
 
 行の文をそれぞれの行に移すと、
 名前の中の `;` を行の規則が無視しなくなることがあります。
-プリンタはその `;` を落とし、名前に要る空白は `;` の後ろにあっても残します。
+mermaid.js がその `;` を文の終わりと読まないように、`;` を落とします。
 `A[style:#x];` の後の `connector ""%%{x}%%;` と空白 2 つは、
 `connector ""%%{x}%%` と空白 1 つになります。
-`;` を残すと、mermaid.js は名前の本文より先に文の終わりを読むためです。
-ディレクティブの前に空白があればそれが本文になるので、後ろには残しません。
+ディレクティブの前に空白があれば、`connector "" %%{x}%%` となり、
+行末に空白は残りません。
+`connector click "" %%{x}%%` では、その空白が click の id を終わらせるので、
+ディレクティブの後ろにもう 1 つ残します。
+名前が空白だけなら、`connector ;` と空白 2 つは、
+`connector` と空白 2 つになります。
+キーワードの後に 1 つ、名前に 1 つ要るためです。
 
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-in-flow]
 [fixture: names-and-headings/name-heading-blank-split-space-before-directive]
+[fixture: names-and-headings/name-heading-click-blank-split-directive]
+[fixture: names-and-headings/name-heading-whitespace-split]
 
 `""` と空白 1 つのように、空白のほかに本文がない名前があります。
 その後ろの `;` は、落とすと残る空白が足りなくなる所では残します。
@@ -661,8 +681,8 @@ mermaid.js が行の中でその手前に読む `;` をプリンタが残すと�
 mermaid.js がテキストを拒否するためです。
 名前の後のそのような `;` はすべて残します。
 ディレクティブの中の `;` は mermaid.js が読むものではありません。
-名前の唯一の本文として要る空白があればそれも含めて、名前に付けて印字します。
-その後の空白はほかの `;` の後と同じにします。
+名前に空白が要るときと、上に述べたディレクティブの空白が残るときを除き、
+`;` は名前に付けて印字します。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 
