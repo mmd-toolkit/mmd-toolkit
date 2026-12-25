@@ -1005,35 +1005,33 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
       keepsIgnoredSemicolon(source, textEnd - 1)
     )
       return textEnd
-    const beforeComment = findNameEndBeforeComment(source, name)
-    if (beforeComment !== undefined) return beforeComment
+    // Before a removed separator, a final part of unquoted whitespace becomes
+    // exterior line whitespace, so the name is printed as that output is read
+    // and the next format cannot remove another fragment. The only text of a
+    // name stays where the `;` goes: nothing else would then give the name a
+    // text. Where the `;` stays, the space printed before it can give the
+    // name its text (docs/agentflow.md, Names and headings;
+    // diagrams/agentflow.md, Names, strings, and click text).
     const last = name.parts.at(-1)
     if (
-      name.parts.length < 2 ||
-      last?.type !== "AgentflowLabel" ||
-      last.kind !== "text" ||
-      last.value.trim() !== "" ||
-      name.range[1] === source.text.length
-    )
-      return name.range[1]
-    const next = readGapElement(source, name.range[1]).element
-    // Before a removed separator, a whitespace-only final Label becomes
-    // exterior line whitespace. Print the name as that output is read, so
-    // the next format cannot remove another fragment (docs/agentflow.md,
-    // Names and headings; diagrams/agentflow.md, Names, strings, and click text).
-    // The only text of a name stays where the `;` goes: nothing else would
-    // then give the name a text.
-    const isOnlyText = !name.parts
-      .slice(0, -1)
-      .some((part) => part.type === "AgentflowLabel")
-    if (
-      next.kind === "separator" &&
-      !isOnKeptLine(source, name.range[1]) &&
-      !keepsNameTerminator(source, name.range[1]) &&
-      (!isOnlyText || keepsSemicolon(source, name.range[1], name.range[1]))
-    )
-      return last.range[0]
-    return name.range[1]
+      name.parts.length > 1 &&
+      last?.type === "AgentflowLabel" &&
+      last.kind === "text" &&
+      last.value.trim() === "" &&
+      name.range[1] !== source.text.length
+    ) {
+      const next = readGapElement(source, name.range[1]).element
+      if (
+        next.kind === "separator" &&
+        !isOnKeptLine(source, name.range[1]) &&
+        !keepsNameTerminator(source, name.range[1]) &&
+        (!readNameNeeds(source, name, findNameTextEnd(source, ...name.range))
+          .needsText ||
+          keepsSemicolon(source, name.range[1], name.range[1]))
+      )
+        return last.range[0]
+    }
+    return findNameEndBeforeComment(source, name) ?? name.range[1]
   }
   let position = name.range[1]
   while (position < source.text.length) {
@@ -1158,9 +1156,6 @@ function findNameEndBeforeComment(
     source.text.slice(name.range[0], textEnd),
   )
   if (takesSpace !== (name.parts.length === 1)) return undefined
-  const last = name.parts.at(-1)
-  if (last?.type === "AgentflowLabel" && last.value.trim() === "")
-    return undefined
   if (isOnKeptLine(source, name.range[1])) return undefined
   const run = readPrintedRunAfter(source, name.range[1])
   if (run === null || run.separators.length > 0) return undefined

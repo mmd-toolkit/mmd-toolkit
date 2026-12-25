@@ -30,9 +30,19 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  connector I "" %% c\n  B\n',
   },
   {
+    name: "agentflow: blank string before spaces, a semicolon and a comment",
+    input: 'agentflow-beta\nconnector """ "  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector """ " %% c\n  B\n',
+  },
+  {
     name: "agentflow: U+00A0 as the only text after a click id",
     input: 'agentflow-beta\nconnector click ""\n\u00a0;\nB\n',
     output: 'agentflow-beta\n  connector click ""\n\u00a0\n  B\n',
+  },
+  {
+    name: "agentflow: U+00A0 and spaces as the only text before a semicolon",
+    input: 'agentflow-beta\nconnector click ""\n\u00a0  ;%% c\nB\n',
+    output: 'agentflow-beta\n  connector click ""\n\u00a0 %% c\n  B\n',
   },
   {
     name: "agentflow: U+00A0 after a click id, then a directive",
