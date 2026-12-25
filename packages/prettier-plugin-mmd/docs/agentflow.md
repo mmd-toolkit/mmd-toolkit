@@ -1808,6 +1808,24 @@ separator deletion.
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
 [fixture: semicolons/semicolons-global]
 
+A `;` after an empty description block on the line of the header of a `global`,
+or of a `flow` that has a title or a data block, is not printed where only
+directives and `end` follow it on the line. mermaid.js reads no element of the
+container there, and the block is printed on a line of its own, where the `;`
+would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%` is printed
+`flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line. The line
+rule does not keep such a line either:
+`flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
+that is an element, such as one after a block on a line of its own or a second
+`;`, stays on a line of its own. After a name alone the block stays on the line
+of the header.
+
+[fixture: semicolons/header-line-block-semicolon-dropped] [fixture:
+semicolons/header-line-block-semicolon-kept] [test: U+2028 after the `;` of an
+empty description block after a flow title, before `end`] [test: U+2029 after
+the `;` of an empty description block after a global keyword, before a
+statement]
+
 After a click statement that holds an erased `click`, a line of only a `;` stays
 at the first column where mermaid.js would reject the line without it, and a `;`
 of a flow or of `global` stays as an element where whitespace, a comment, or a

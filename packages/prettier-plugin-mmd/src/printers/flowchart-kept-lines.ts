@@ -1,3 +1,4 @@
+import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
@@ -219,7 +220,9 @@ export function isLeftByMovedBlocks(source: Source, offset: number): boolean {
     semicolons = new Set(
       body.type === "FlowchartDiagram"
         ? findSemicolonsLeftByBlocks(source, body.body)
-        : [],
+        : body.type === "AgentflowDiagram"
+          ? findSemicolonsLeftByContainerBlocks(source, body.body)
+          : [],
     )
     semicolonsBySource.set(source, semicolons)
   }

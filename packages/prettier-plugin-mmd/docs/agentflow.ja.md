@@ -1976,6 +1976,24 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-drop-member-unsafe]
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
+`global` か、題かデータブロックのある `flow` の、
+見出しの行にある空の説明ブロックの後の `;` は、
+行の続きがディレクティブと `end` だけなら印字しません。
+mermaid.js はそこにコンテナの要素を読まず、ブロックは自分の行に印字するので、
+そこでは `;` が要素になります。
+`flow T["Title"]accDescr {};%%{init: {}}%%` は、`flow T["Title"]` と、
+次の行の `accDescr {}%%{init: {}}%%` に印字します。
+行の規則があっても、このような行は保ちません。
+`flow E["style:#x"]accDescr {};accDescr {};end` は 4 行に印字します。
+自分の行にあるブロックの後の `;` や 2 つ目の `;` のように、
+要素である `;` は自分の行に残します。
+名前だけの見出しの後では、ブロックは見出しの行に残ります。
+
+[fixture: semicolons/header-line-block-semicolon-dropped]
+[fixture: semicolons/header-line-block-semicolon-kept]
+[test: U+2028 after the `;` of an empty description block after a flow title, before `end`]
+[test: U+2029 after the `;` of an empty description block after a global keyword, before a statement]
+
 消された `click` を持つ click 文の後では、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。
