@@ -22,6 +22,7 @@ import { isHeldByColonForm } from "./accessibility-form.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findCoveringRange,
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
@@ -222,7 +223,13 @@ export function alignBlockOpeningLine(
   let start = lineStartOf(source, opening)
   const kept =
     layout.lineBreaks === "joined" && layout.atoms.length > 0
-      ? findKeptBreaks(source, layout.atoms[0].start, layout.atoms.at(-1)!.end)
+      ? findKeptBreaks(
+          source,
+          layout.atoms[0].start,
+          layout.atoms.at(-1)!.end,
+          layout.printsColonsSpaced,
+          layout.statementEndingGapsBefore,
+        )
       : undefined
   for (let index = layout.atoms.length - 1; index > 0; index--) {
     const previous = layout.atoms[index - 1]
@@ -232,7 +239,13 @@ export function alignBlockOpeningLine(
     const joins =
       kept === undefined
         ? layout.joinedBefore?.has(next.start) === true
-        : !gapKeepsLineBreak(source, kept, previous.end, next.start)
+        : !gapKeepsLineBreak(
+            source,
+            kept,
+            previous.end,
+            next.start,
+            layout.statementEndingGapsBefore,
+          )
     if (!joins) break
     start = lineStartOf(source, previous.start)
   }
@@ -1378,6 +1391,38 @@ export function toAsciiLowerCase(text: string): string {
         : character,
     )
     .join("")
+}
+
+/**
+ * Whether `name`, which ends at `end`, is `title` in any letter case, and
+ * mermaid.js reads the whitespace before a directive on a later line as what
+ * follows it: at most directives, each touching what precedes it, and then
+ * spaces and tabs, which are not printed there, stand between the name and the
+ * end of its line, and the line that mermaid.js then reads is not empty. A
+ * comment region takes the empty lines and the lines of directives before its
+ * comment with it (common.md, Comment lines).
+ */
+export function readsIndentationAfterTitle(
+  source: Source,
+  name: string,
+  end: number,
+): boolean {
+  if (toAsciiLowerCase(name) !== "title") return false
+  let offset = end
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive === undefined) break
+    offset = directive[1]
+  }
+  while (isSpaceOrTab(source.text[offset] ?? "")) offset++
+  if (source.text[offset] !== "\n") return false
+  let position = offset + 1
+  for (;;) {
+    const region = findCoveringRange(source.commentRegions, position)
+    if (region === undefined) break
+    position = region[1]
+  }
+  return position < source.text.length && source.text[position] !== "\n"
 }
 
 /**

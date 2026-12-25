@@ -13,6 +13,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
+  agentflowStyleListUse,
   addHeadingTitleRules,
   addEdgeIdAfterDataBlockRules,
   addLinkRules,
@@ -23,6 +24,7 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
 import {
@@ -306,7 +308,7 @@ export function layoutContainerHeader(
  * the line rule would ignore that one (docs/agentflow.md, Names and headings).
  * A `;` of a directive is none that mermaid.js reads.
  */
-function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
+export function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
   for (let before = lineStartOf(source, offset); before < offset; before++) {
     if (
       source.text[before] === ";" &&
@@ -763,7 +765,7 @@ function trimSpacesAndTabsBefore(
  * it (see `keepsNameTerminator`), and no item but a comment follows the `;` on
  * its line (see `keepsSemicolon`).
  */
-function dropsSeparatorAt(source: Source, offset: number): boolean {
+export function dropsSeparatorAt(source: Source, offset: number): boolean {
   return (
     source.text[offset] === ";" &&
     !isOnKeptLine(source, offset) &&
@@ -1146,22 +1148,28 @@ function findNameEndBeforeComment(
   source: Source,
   name: AgentflowName,
 ): number | undefined {
-  // A name that holds a directive or a comment, or that ends with a character
-  // other than the spaces and tabs (U+2028 and U+2029 are text there), is
-  // printed as written.
-  if (findTriviaBetween(source, name.range[0], name.range[1]).length > 0)
-    return undefined
-  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], name.range[1])
+  const [start, end] = name.range
+  const written = trimSpacesAndTabsBefore(source, start, end)
+  let textEnd = written
+  if (findTriviaBetween(source, start, end).length > 0) {
+    // The heading layout handles a name of one part. In a name of several
+    // parts the comment takes the spaces and tabs after the last directive,
+    // unless the word before the directives takes them.
+    if (name.parts.length === 1 || source.text[end] !== ";") return undefined
+    const ending = findEndingDirectives(source, start, written)
+    if (ending.length === 0) return undefined
+    textEnd = findTextEndBefore(source, start, written, ending)
+  }
   const takesSpace = endsWithSpaceTakingKeyword(
-    source.text.slice(name.range[0], textEnd),
+    source.text.slice(start, textEnd),
   )
   if (takesSpace !== (name.parts.length === 1)) return undefined
-  if (isOnKeptLine(source, name.range[1])) return undefined
-  const run = readPrintedRunAfter(source, name.range[1])
+  if (isOnKeptLine(source, end)) return undefined
+  const run = readPrintedRunAfter(source, end)
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
-  return takesSpace ? first.range[0] : textEnd
+  return takesSpace ? first.range[0] : written
 }
 
 /**
@@ -1529,22 +1537,20 @@ export function layoutStatement(
         rules,
       )
       if (first) splitAfterDirective(source, statement, first, atoms, rules)
-      const isLinkStyle =
-        statement.type === "AgentflowLinkStyleStatement" ||
-        statement.type === "AgentflowDefaultLinkStyleStatement"
-      normalizeStyleList(source, atoms, statement, {
-        keepsSpaceBeforeFill: statement.type === "AgentflowLinkStyleStatement",
-        isLinkStyle,
-        joinsStyles: isLinkStyle,
-        keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
-        escapesComma: statement.type === "AgentflowClassDefStatement",
-        collapsesWordGaps: true,
-        trimsStart: true,
-        // The whitespace around a `,` that a string holds stays, except in a
-        // `style`, which every version that counts draws the same without it
-        // (docs/agentflow.md, Single space gaps).
-        keepsStringGaps: statement.type !== "AgentflowStyleStatement",
-      })
+      if (
+        !keepsStylesBeforeIgnoredSemicolon(
+          source,
+          findAgentflowKeptLines(source),
+          statement.range[0],
+        )
+      ) {
+        normalizeStyleList(
+          source,
+          atoms,
+          statement,
+          agentflowStyleListUse(statement),
+        )
+      }
       return { ...keptAsWritten(start, end), atoms, rules }
     }
     case "AgentflowClickUrlStatement":

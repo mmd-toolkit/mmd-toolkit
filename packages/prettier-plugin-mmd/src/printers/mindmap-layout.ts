@@ -8,7 +8,7 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
-import { holdsReadableClassText } from "./class-attribute.ts"
+import { holdsReadableClassText } from "./attribute-selectors.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,

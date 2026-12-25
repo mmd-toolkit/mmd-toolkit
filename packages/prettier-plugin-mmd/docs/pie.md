@@ -156,8 +156,11 @@ entities/HTML and hidden-looking percent text; a string between `'` is printed
 between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
 U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Keep converted-label collisions as separate
-occurrences; the resolved Map is not source.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Keep
+converted-label collisions as separate occurrences; the resolved Map is not
+source.
 
 [fixture: pie/labels/single-quote-sensitive-kept] [fixture:
 pie/labels/label-names-differing-in-whitespace] [fixture:
@@ -168,7 +171,8 @@ pie/labels/label-inner-trim-kept] [fixture: pie/labels/label-quote-one-form]
 pie/labels/div-retained-bare-unicode] [fixture: pie/labels/div-html-invalid]
 [fixture: pie/labels/label-whitespace-opposite] [fixture:
 pie/labels/label-html-entities] [fixture: pie/labels/label-converted-collisions]
-[fixture: pie/labels/label-quote-option]
+[fixture: pie/labels/label-quote-option] [fixture:
+pie/labels/label-quote-equals-after-tag-kept]
 
 Input (escaped): `"pie\n' single  label ':3\n\" double  label \":4\n'':2"`.
 
@@ -555,12 +559,21 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text. With a space in place of a
-no-break space at the end of a line that is not the last, some of the versions
-that count give the figure another description of the diagram, so the character
-stays (see
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did, except where the line of
+the `}` holds a `;` that the line rule ignores after another `;` with only
+whitespace and directives between them: the block then stays as written. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+With a space in place of a no-break space at the end of a line that is not the
+last, some of the versions that count give the figure another description of the
+diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -624,7 +637,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: pie no-break-space-at-line-ends] [test: accessibility blocks: pie
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: pie
+whitespace-at-the-end-of-the-text]
 
 Input (escaped):
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`.
