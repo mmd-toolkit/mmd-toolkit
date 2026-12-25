@@ -552,9 +552,11 @@ text without the `;` is. So `flow Front fin %%{init: {}}%% ;  %% c` is printed
 `flow Front fin %%{init: {}}%% %% c`, with the one space before a comment, and
 `flow Front fin %%{init: {}}%% ;` followed by a line break or by a statement is
 printed `flow Front fin %%{init: {}}%%`, the directive at the end of the name
-standing as it does above. A second `;` is a statement of its own in the body of
-a `flow` or a `global`, an empty statement, which stands on a line of its own
-with what follows it on its line (see [Semicolons](#semicolons)):
+standing as it does above. Where one string gives the name, the rule for
+[quotes](#quotes) applies to the string alone, since mermaid.js removes the
+directives after it. A second `;` is a statement of its own in the body of a
+`flow` or a `global`, an empty statement, which stands on a line of its own with
+what follows it on its line (see [Semicolons](#semicolons)):
 `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
 `flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
@@ -571,6 +573,9 @@ names-and-headings/directive-name-dropped-semicolon-before-empty-statement]
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
+[test: agentflow: a quoted name, a directive, a semicolon and a comment] [test:
+agentflow: a quoted name, a directive and a semicolon at line end] [test:
+agentflow: U+00A0 after click, a directive, a semicolon and a comment]
 
 The `;` that the line rule ignores after a name stays, whatever the name ends
 with, where mermaid.js reads before it on its line a `;` that the printer keeps:
@@ -641,7 +646,8 @@ for a connector, and for a flow in a flow, and for a name of several parts that
 ends with a word other than `end` and `global`, as `connector I "" J  ;%% c`,
 printed `connector I "" J %% c`. A name that holds a directive is not changed by
 this: `flow Front end %%{init: {}}%% ;  %% c` is printed
-`flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
+`flow Front end %%{init: {}}%% %% c`, and `connector I "" end %%{x}%%  ;%% c` as
+`connector I "" end %%{x}%% %% c`. A `%%` that touches a word of the name is
 part of the name, which this changes like any other name:
 `flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
 `flow F%% c end ;  %% d` is printed `flow F%% c end%% d`. A name that ends with
@@ -664,9 +670,9 @@ names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
-names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
-[fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
-[fixture:
+names-and-headings/heading-end-keyword-directive-semicolon-comment-kept] [test:
+agentflow: end and a directive in a name of several parts] [fixture:
+names-and-headings/heading-end-keyword-after-number-semicolon-comment] [fixture:
 names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
 [fixture:
