@@ -640,12 +640,17 @@ their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
 printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
-whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
-or a comment inside it stay as written. Between quotes, a directive or a comment
-would read as a part of the text of the label, which mermaid.js leaves out, and
-the brackets already show where the label ends.
+whitespace only stays as written.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
+space in `set A[ ]`, but every version that counts rejects `set A[]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label with a `%%`, a directive, or a comment inside also stays as written.
+Between quotes, a directive or a comment would read as a part of the text of the
+label, which mermaid.js leaves out, and the brackets already show where the
+label ends.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
