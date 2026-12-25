@@ -927,19 +927,21 @@ A directive between the keyword and the value stays where it is (see
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
-Where the line rule ignores a `;` touching `title`, the directives touching the
-`;` and one another before the separator stay there if a space on each side
-would add a blank to the title. With `accDescr {style:#x} title;%%{init: {}}%%`
-and `: e` on the next line, the line break becomes the one space after the
-directive. A space before it too would make the title ` : e` and change the
-drawing (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where the title already starts with a space, the directive gets a space on each
-side as usual. For a section name or a title reached by `white-space`, the one
-space goes before the directive, as it does on one line.
+Where the line rule ignores a `;` touching `title` or `section`, the gap after
+the keyword starts after the `;`, so a directive there gets the whitespace that
+it gets on one line. With `accDescr {style:#x} title;%%{init: {}}%%` and `: e`
+on the next line, the directive gets a space on each side, and the line break
+becomes the one after it. The title then starts with a space, which is drawn the
+same (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+Before a section name, and before a title reached by `white-space`, there is one
+space, before the directive.
 
 [fixture: titles-and-sections/title-semicolon-directive-before-line-break]
-[fixture: titles-and-sections/title-semicolon-touching-directives] [fixture:
+[fixture: titles-and-sections/title-semicolon-directive-before-colon] [fixture:
+titles-and-sections/title-semicolon-directive-before-comment] [fixture:
+titles-and-sections/title-semicolon-two-directives-before-text] [fixture:
+titles-and-sections/title-semicolon-touching-directives] [fixture:
 titles-and-sections/title-semicolon-directive-before-two-spaces] [fixture:
 titles-and-sections/title-semicolon-space-before-directive] [fixture:
 titles-and-sections/title-white-space-semicolon-before-directive] [fixture:

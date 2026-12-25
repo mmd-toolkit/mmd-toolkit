@@ -961,21 +961,22 @@ Prettier は、`return  x` を `return x;` と印字します。
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
-行の規則が `title` に接する `;` を無視し、
-区切りの前でその `;` にディレクティブが接しているとき、
-両側に空白を置くと題に空白が増えるなら、接したままにします。
-続けて接するディレクティブも同じです。
+行の規則が `title` や `section` に接する `;` を無視するときは、
+キーワードの後ろの隙間は `;` の後ろから始まります。
+そのため、そこのディレクティブの空白は、1 行で書いたときと同じになります。
 `accDescr {style:#x} title;%%{init: {}}%%` の次の行が `: e` なら、
-改行はディレクティブの後ろの空白 1 つになります。
-前にも空白を置くと題が ` : e` になり、
-描画が変わります（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+ディレクティブの両側に空白を置き、改行は後ろの空白になります。
+このとき題は空白で始まりますが、
+同じに描かれます（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
-題がすでに空白で始まるときは、通常どおり両側に空白を置きます。
-section の名前と `white-space` が効く題では、1 行で書いたときと同じく、
+section の名前の前と、`white-space` が効く題の前では、
 空白 1 つをディレクティブの前に置きます。
 
 [fixture: titles-and-sections/title-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/title-semicolon-directive-before-colon]
+[fixture: titles-and-sections/title-semicolon-directive-before-comment]
+[fixture: titles-and-sections/title-semicolon-two-directives-before-text]
 [fixture: titles-and-sections/title-semicolon-touching-directives]
 [fixture: titles-and-sections/title-semicolon-directive-before-two-spaces]
 [fixture: titles-and-sections/title-semicolon-space-before-directive]
@@ -1507,9 +1508,9 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 ブロックコメントの内部を書かれたまま印字します。
 そのときは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
+ディレクティブの後の改行をつなぐ所を除いて、
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+つなぐ所は、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 その空白は、

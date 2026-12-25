@@ -1,9 +1,14 @@
 import type { Source } from "./source.ts"
 import {
+  findHiddenFormStartingAt,
   findReadStart,
   findTokensBetween,
+  findTriviaAt,
+  isAtLineEnd,
   isLineSeparator,
   isSeparatorGapCharacter,
+  isWhitespace,
+  skipBlanksAndRemoved,
   skipRemoved,
 } from "./source.ts"
 
@@ -75,7 +80,10 @@ export function isReadAsAccValueByOlderVersions(
         hasNoValue(item)
       afterEmptyAcc = !afterEmptyAcc && empty
       afterReadAcc =
-        !afterReadAcc && empty && !takesNoLaterAccValue(source, item)
+        !afterReadAcc &&
+        empty &&
+        !takesNoLaterAccValue(source, item) &&
+        !readsNoStatementNext(source, item.range[1])
     }
     joined = { kept, values }
     joinedBySource.set(source, joined)
@@ -113,6 +121,36 @@ export function takesNoLaterAccValue(
   return findTokensBetween(source, start, after + 1).some((token) =>
     source.ignoredSemicolons.has(token.range[0]),
   )
+}
+
+/**
+ * Whether the first line after `offset` that 10.9.8 reads holds no statement of
+ * the tree: a `%%` and nothing else, or a hidden `%%{` block and nothing else.
+ * It removes blank lines, directives, and comments with a character after their
+ * `%%` first, and leaves those two, so such a line is the value of an empty
+ * accessibility line (docs/compatibility.md, A line of `%%` alone).
+ */
+function readsNoStatementNext(source: Source, offset: number): boolean {
+  let position = offset
+  while (position < source.text.length) {
+    const trivia = findTriviaAt(source, position)
+    if (trivia !== undefined) {
+      if (isBarePercentLine(source, position)) return true
+      position = trivia.range[1]
+    } else if (isWhitespace(source.text[position])) position++
+    else break
+  }
+  const form = findHiddenFormStartingAt(source, position)
+  if (form === undefined) return false
+  const rest = skipBlanksAndRemoved(source, form.range[1], source.text.length)
+  return isAtLineEnd(source, rest)
+}
+
+/** Whether a `%%` with nothing after it on its line starts at `offset`. */
+function isBarePercentLine(source: Source, offset: number): boolean {
+  if (!source.text.startsWith("%%", offset)) return false
+  const after = source.text[offset + 2]
+  return after === undefined || after === "\n" || after === "\r"
 }
 
 /** Whether an `accTitle:` or `accDescr:` statement has no value, or whitespace only. */
@@ -164,14 +202,6 @@ export function findPercentLineReadByOlderVersions(
   const valueEnd = (value.range as readonly [number, number])[1]
   if (!isLineSeparator(source.text[valueEnd - 1])) return undefined
   const position = skipRemoved(source, valueEnd)
-  if (
-    position === valueEnd ||
-    !source.text.startsWith("%%", position) ||
-    source.text.startsWith("%%{", position)
-  )
-    return undefined
-  const after = source.text[position + 2]
-  return after === undefined || after === "\n" || after === "\r"
-    ? position + 2
-    : undefined
+  if (position === valueEnd) return undefined
+  return isBarePercentLine(source, position) ? position + 2 : undefined
 }

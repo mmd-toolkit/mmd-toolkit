@@ -251,21 +251,15 @@ function layoutTimelineStatementUnits(
     [],
   )
   const rules = textStatementRules(source, statement)
-  // Start the gap after an ignored `;` so a directive gets the same spacing
-  // on a joined line as on one line. Where spacing both sides would add a
-  // blank to the title, keep the touching directives before its separator
-  // with the keyword (docs/timeline.md, Titles and sections).
+  // Start the gap after an ignored `;`, so that a directive there gets the same
+  // spacing on a joined line as on one line (docs/timeline.md, Titles and
+  // sections).
   const keyword = atoms[0]
-  if (!formatsTriviaLines && source.ignoredSemicolons.has(keyword.end)) {
-    const valueStart = atoms[1].start
-    const addsBlank =
-      rules.get(valueStart) === "space" &&
-      !isWhitespace(source.text[valueStart])
-    const keywordEnd = addsBlank
-      ? skipRemoved(source, keyword.end)
-      : skipIgnoredSemicolons(source, keyword.end)
-    atoms[0] = { ...keyword, end: keywordEnd }
-  }
+  if (!formatsTriviaLines)
+    atoms[0] = {
+      ...keyword,
+      end: skipIgnoredSemicolons(source, keyword.end),
+    }
   trimTextAfterKeyword(
     source,
     atoms,
