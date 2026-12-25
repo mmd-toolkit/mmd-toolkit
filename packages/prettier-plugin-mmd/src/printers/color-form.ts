@@ -1,6 +1,6 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
-import { findColorFunctionCommas } from "./color-reading.ts"
+import { answerAboutColor, findColorFunctionCommas } from "./color-reading.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { findClassKeptLines } from "./class-kept-lines.ts"
@@ -96,6 +96,10 @@ function findColorFunctionRespellings(
   if (target === null) return
   const [start, end] = target.range
   const text = textRead(source, start, end)
+  // A `box` whose color a browser does not read has its whole text as its
+  // title, where the respelling would be drawn.
+  if (node.type === "SequenceBoxText" && answerAboutColor(text) !== "color")
+    return
   const { offsetOf } = readDiagramText(source)
   const readStart = textRead(source, 0, start).length
   const commas = findColorFunctionCommas(text)

@@ -425,7 +425,8 @@
   
   > **NOTE:**\
   > Overturned in the next release: these color functions are also printed
-  > without spaces or tabs after the `(` and before a comma or the `)`.
+  > without spaces or tabs after the `(` and before a comma or the `)`, and in a
+  > `box`, a color that not every browser reads stays as written.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `TB` in the header of a `flowchart` as `TD`: `flowchart TB` becomes
   `flowchart TD`. Before, since 0.6.0, the direction stayed as written, because

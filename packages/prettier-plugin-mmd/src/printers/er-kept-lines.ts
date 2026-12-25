@@ -242,9 +242,9 @@ function findSubgraphHeaderLines(
  *   (diagrams/er.md, The cardinalities, numbers, and relationship lines,
  *   rule 11), so the statements cannot be split into lines of their own
  *   (docs/er.md, Statements one per line).
- * - An entity statement named by a number of two digits or more, with a
- *   character right after it that continues a name: `12a` is the entities
- *   `12` and `a` to the pinned lexer, and one name to a version that counts.
+ * - An entity statement named by a whole number other than `1`, with a
+ *   character right after it that continues a name: `2a` is the entities
+ *   `2` and `a` to the pinned lexer, and one name to a version that counts.
  * - A statement that starts with a whitespace character that is no space or
  *   tab (a U+2028, a U+2029, a U+00A0, a U+3000, and the others of
  *   `isNameWhitespace`), with following statements,
@@ -282,7 +282,7 @@ function findLinesReadByTheirPlace(
       statement.name.type === "ErIdentifier" &&
       (statement.name.name === "1"
         ? startsLikeRuleEleven(source, statement.range[1])
-        : isNumber(statement.name.name) &&
+        : isWholeNumber(statement.name.name) &&
           continuesName(
             source.text.charAt(skipRemoved(source, statement.range[1])),
           ))
@@ -522,9 +522,9 @@ function readWord(text: string, offset: number): string {
   return text.slice(offset, end)
 }
 
-/** Whether the text is a number of two digits or more. */
-function isNumber(text: string): boolean {
-  return text.length >= 2 && [...text].every((c) => c >= "0" && c <= "9")
+/** Whether the text is a whole number: ASCII digits and nothing else. */
+function isWholeNumber(text: string): boolean {
+  return [...text].every((c) => c >= "0" && c <= "9")
 }
 
 /**

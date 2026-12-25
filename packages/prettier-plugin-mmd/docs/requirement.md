@@ -1608,9 +1608,15 @@ column, also where `accTitle:` was written after an indentation: indenting
 `accTitle: direction LR` changes the accessible text in some of the versions
 that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A directive before the `:` changes none of this.
 
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
+[test: U+2028 between a directive and the colon of an accessibility title before
+a direction in a requirement diagram] [test: U+2029 between a directive and the
+colon of an accessibility title before a direction in a requirement diagram]
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 

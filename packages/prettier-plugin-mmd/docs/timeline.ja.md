@@ -2148,6 +2148,12 @@ U+2028 か U+2029 の後のコメント行は、次の行をその行につな�
 period の前でも同じです（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
+そのブロックの後では、この文字の代わりに改行か空白を置くと、
+コメント行の後の文が独立した行になります。
+対象にする版の一部は、ヘッダーの行の方向より後ろを period の文字として読むので、
+そうすると別の図を描きます（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [test: a line separator and a comment line after the closing brace of a description block that starts on the line of the timeline header, before a period]
 [test: timeline: an event that a comment after U+2028 joins to the next event line stays as written]

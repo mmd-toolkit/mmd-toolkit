@@ -390,22 +390,22 @@ export function findColorFunctionCommas(text: string): number[] | null {
  * - "color": the forms that every browser reads, those of CSS Color Module
  *   Level 3: with commas, without a sign, an exponent, an angle, or `none`, an
  *   alpha value that is a number and present for `rgba` and `hsla` only, and no
- *   fraction in a channel of an `rgb`;
- * - "depends on the browser": every other function that some browser reads.
- *   Of these, the forms that browser-compat-data records with a first version
- *   are an alpha value for `rgb` and `hsl`, whitespace in place of commas, a
- *   fraction in a channel of an `rgb`, an exponent, numbers and percentages
- *   mixed, a `calc()` as an argument (for Firefox only), and a relative color
- *   (`from`). The printer reads the forms with a sign, an angle, `none`, a
- *   percentage as the alpha value, or `rgba` and `hsla` without one, but no
- *   first version is recorded for them. It splits the arguments as CSS does,
- *   so that a sign, a `%`, or a second dot ends an argument where whitespace
- *   does not (`rgb(1+2+3)`, `rgb(10%20%30%)`, `rgb(1.5.5.5)`). It does not
- *   evaluate a function, a comment, or an escape inside, or a relative color,
- *   so it answers that the browser decides, also where no browser reads the
- *   function (`rgb(foo(1),2,3)`), and also where the parentheses do not match
- *   (`rgb(1,2,3) /* a)`). An `hsl` or an `hsla` that a `)` closes before the
- *   end of the text (`hsl(1,40%,90%) a)`) is read by WebKit alone, which
+ *   fraction in a numeric channel of an `rgb`;
+ * - "depends on the browser": every other function that some browser reads. Of
+ *   these, the forms that browser-compat-data records with a first version are
+ *   an alpha value for `rgb` and `hsl`, whitespace in place of commas, a
+ *   fraction in a numeric channel of an `rgb`, an exponent, numbers and
+ *   percentages mixed, a `calc()` as an argument (for Firefox only), and a
+ *   relative color (`from`). The printer reads the forms with a sign, an angle,
+ *   `none`, a percentage as the alpha value, or `rgba` and `hsla` without one,
+ *   but no first version is recorded for them. It splits the arguments as CSS
+ *   does, so that a sign, a `%`, or a second dot ends an argument where
+ *   whitespace does not (`rgb(1+2+3)`, `rgb(10%20%30%)`, `rgb(1.5.5.5)`). It
+ *   does not evaluate a function, a comment, or an escape inside, or a relative
+ *   color, so it answers that the browser decides, also where no browser reads
+ *   the function (`rgb(foo(1),2,3)`), and also where the parentheses do not
+ *   match (`rgb(1,2,3) /* a)`). An `hsl` or an `hsla` that a `)` closes before
+ *   the end of the text (`hsl(1,40%,90%) a)`) is read by WebKit alone, which
  *   accepts the text after the `)` for most of the functions that it reads by
  *   themselves. The answer is "not a color" where the function up to that `)`
  *   is none in any browser, and "depends on the browser" otherwise, also for a
@@ -433,7 +433,10 @@ function answerAboutColorFunction(text: string): ColorAnswer {
     withAlpha === (alpha !== null) &&
     alpha?.kind !== "percentage" &&
     components.every(isPlainArgument) &&
-    !(rgb && channels.some((channel) => channel.fraction))
+    !(
+      rgb &&
+      channels.some((channel) => channel.kind === "number" && channel.fraction)
+    )
   return everywhere ? "color" : "depends on the browser"
 }
 

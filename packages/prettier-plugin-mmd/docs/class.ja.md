@@ -2808,10 +2808,13 @@ classDiagram
 値が方向文として読まれるのを防ぎます。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: multi-line-statements/title-next-direction-tb]
 [fixture: class/multi-line-statements/direction-directive-in-value-kept]
 [fixture: class/multi-line-statements/title-next-direction-directive-in-value]
+[fixture: multi-line-statements/title-next-direction-directive-before-colon]
+[fixture: multi-line-statements/description-next-direction-directive-before-colon]
 [fixture: multi-line-statements/title-next-direction-bt]
 [fixture: multi-line-statements/title-next-direction-lr]
 [fixture: multi-line-statements/title-next-direction-rl]
