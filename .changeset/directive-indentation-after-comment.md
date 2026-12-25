@@ -2,7 +2,7 @@
 "prettier-plugin-mmd": minor
 ---
 
-Indent a directive line that follows a trailing comment with the statements in
-`classDiagram` and C4 diagrams where the line is indented; a line without
-indentation stays without it. The indentation was kept as written, but its width
-changes nothing that mermaid.js draws.
+Indent directives with the statements in more places: after a trailing comment
+in `classDiagram` and C4 diagrams, and the lines of a multi-line directive that
+all start with `*`, as ` * a` under `  %%{x`. Earlier versions kept them as
+written, so they stayed behind while the statements around them moved.

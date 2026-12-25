@@ -2,8 +2,8 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix the printing of an agentflow flow or connector name that ends with an empty
-string or `click` before a `;`: `connector "" ;` was printed `connector ""`,
-which mermaid.js rejects, and now keeps the one space after `""` that the name
-needs, and `connector click F  ;` no longer changes again on a second
-formatting.
+Fix `agentflow-beta` flow and connector names before a `;`, where formatting
+could drop a `;` or a space that mermaid.js needs: `connector "" ;` was printed
+`connector ""`, which it rejects. Names such as `click F` there no longer change
+again on a second formatting, and a name that ends with `click "" ""` no longer
+gets an empty line after it.
