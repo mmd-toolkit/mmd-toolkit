@@ -5760,12 +5760,27 @@ line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
 do. The lines of a description that keeps its columns, in a `subgraph`, a
 `flow`, or the `global` body, stay as written before a directive too.
 
+At the end of the text there are exceptions. Where only whitespace follows up to
+a `}` on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace
+beside it, and the whitespace before a `;` that the line rule ignores is printed
+as one space, except in a C4 or treeView diagram, and in a use case diagram
+whose text has more than one line, where it stays as written. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, except in a C4 diagram. The rules of each diagram type say
+what stands before the `}`, and what a directive or another `;` changes.
+
+[test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
+blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+usecase whitespace-at-the-end-of-the-text]
+
 | Place                                                             | Written                                                     | Printed                |
 | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
 | Before a directive that closes on the line, after the text        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
 | After a directive that closes on the line, at the end of the line | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
 | After a `;` that the line rule ignores, at the end of the line    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
-| Before a `;` that the line rule ignores                           | `style:#x`, two spaces, and `;`                             | as written             |
+| Before a `;` that the line rule ignores, with text after it       | `style:#x`, two spaces, and `;`                             | as written             |
 | At the end of the text on the line of the `{`                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
 | Before a U+2028 or a U+2029                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
 
@@ -7549,9 +7564,9 @@ last one are dropped like any spaces and tabs at the end of the line, so the
 line is printed alike whether or not spaces and tabs follow its last directive:
 `title T  %%{x}%%  %%{y}%%` and `title T  %%{x}%%  %%{y}%%  ` are both printed
 `title T %%{x}%% %%{y}%%`, `title T%%{x}%%%%{y}%%  ` is printed
-`title T%%{x}%%%%{y}%%`, or `title T %%{x}%%%%{y}%%` in a Gantt chart, a user
-journey, a timeline, a sequence diagram, and a C4 diagram (see
-[Directives at the end of a line](#directives-at-the-end-of-a-line)), and
+`title T %%{x}%%%%{y}%%` where
+[Directives at the end of a line](#directives-at-the-end-of-a-line) gives the
+space, and `title T%%{x}%%%%{y}%%` in the other diagram types, and
 `state "d" as A : x  %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`.
 mermaid.js removes the directives before it reads the text, so the spaces and
 tabs around them are spaces and tabs at the end of the text, which it draws the
@@ -7638,16 +7653,20 @@ diagram type. The table gives what each group of diagram types prints after
 a tab, and `as written` stands for the written title). The Langium types are a
 pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph,
 a cynefin diagram, a treemap, a Wardley map, a treeView, an info diagram, and a
-railroad diagram; the forms marked (c) omit the written line-end spaces and tabs
-where `%%` starts a comment, under
+railroad diagram; the forms marked (d) keep the directives touching the text in
+a gitGraph, a treemap, a treeView, and a railroad diagram, and, in the second
+table, in a quadrant chart (see
+[Directives at the end of a line](#directives-at-the-end-of-a-line)); the rows
+of the second table marked (t) leave out the `accTitle:` line of a pie chart and
+of a gitGraph, as the paragraph before that table says; the forms marked (c)
+omit the written line-end spaces and tabs where `%%` starts a comment, under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark). Where `%%` is value
 text, its written line-end spaces and tabs remain in the shown form. A pie chart
-is left out of the rows marked `but a pie chart`, and the `accDescr:` line of a
-pie chart and of a gitGraph out of the rows of the second table marked likewise:
-the form that they keep is stated with the pie rules. The rows of the second
-table marked `but a pie chart and a gitGraph` leave out both accessibility lines
-of those two diagrams, which keep a comment that touches their text as written
-(see [Pie comments](./pie.md#comments) and
+is left out of the rows marked `but a pie chart`: the form that it keeps is
+stated with the pie rules. The rows of the second table marked
+`but a pie chart and a gitGraph` leave out both accessibility lines of those two
+diagrams, which keep a comment that touches their text as written (see
+[Pie comments](./pie.md#comments) and
 [gitGraph comments](./gitgraph.md#comments)). The nine rows `T\u2028`,
 `T  \u2028`, `T\u2029`, `T\u2028  `, `\u2028%%{x}%%`, `\u2029%%{x}%%`,
 `T\u2028%%{x}%%`, `T %%{x}%%\u2028  `, and `T %%{x}%%\u2029  ` are for a title
@@ -7680,7 +7699,7 @@ that a statement follows directly or after which the text ends.
 | `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`               | `%%{x}%% %%{y}%%`      | as written                         | as written             | as written             |
 | `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`    |
 | `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`    |
-| `T%%{x}%%%%{y}%%  `            | `T%%{x}%%%%{y}%%`                | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`                  | `T%%{x}%%%%{y}%%`      | `T%%{x}%%%%{y}%%`      |
+| `T%%{x}%%%%{y}%%  `            | `T %%{x}%%%%{y}%%` (d)           | `T%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`                 | `T%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`     |
 | `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`                | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | as written             | as written             |
 | `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`                | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | as written             | as written             |
 | `T\u2028%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`            | as written                         | as written             | as written             |
@@ -8262,51 +8281,51 @@ journey, a timeline, a sequence diagram, and a C4 diagram changes with one space
 in place of U+3000 before a comment after the text of an accTitle: line and of
 an accDescr: line]
 
-| Written after `accTitle: ` or `accDescr: ` | Langium types                                                 | quadrant, Gantt, journey, timeline, sequence, C4    |
-| ------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------- |
-| `T  %%{x}%%  `                             | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T  %%{x}%%  %% c  `                       | `T %%{x}%% %% c` (c)                                          | `T  %%{x}%%  %% c`                                  |
-| `T %%{x}%%\u00a0`                          | as written                                                    | `T %%{x}%%`                                         |
-| `T %%{x}%%\u3000`                          | as written                                                    | `T %%{x}%%`                                         |
-| `T %%{x}%%\u2003`                          | as written                                                    | `T %%{x}%%`                                         |
-| `%%{x}%%\u00a0T %%{y}%%`                   | as written                                                    | `%%{x}%% T %%{y}%%`                                 |
-| `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                                    | `%%{x}%% T %%{y}%%`                                 |
-| `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                                    | `%%{x}%% T %%{y}%% U`                               |
-| `%%{x}%%  T  `                             | `%%{x}%% T`                                                   | `%%{x}%% T`                                         |
-| `T %%{x}%% U  `                            | `T %%{x}%% U`                                                 | `T %%{x}%% U`                                       |
-| `T %%{x}%%\u00a0U  `                       | `T %%{x}%%\u00a0U`                                            | `T %%{x}%%\u00a0U`                                  |
-| `T %%{x}%%  U  %%{y}%%  `                  | `T %%{x}%%  U  %%{y}%%`                                       | `T %%{x}%%  U %%{y}%%`                              |
-| `T\u00a0%%{x}%%`                           | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T\u3000%%{x}%%`                           | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T\u2003%%{x}%%`                           | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T\t%%{x}%%\t`                             | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T\u00a0%% c`                              | `T %% c` but the `accDescr:` of a pie chart and of a gitGraph | as written                                          |
-| `T  %% c  `                                | `T %% c` (c)                                                  | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
-| `T %%{x}%% %% c  `                         | `T %%{x}%% %% c` (c)                                          | `T %%{x}%% %% c`                                    |
-| `T\u00a0%%{x}%%%% c`                       | `T %%{x}%% %% c` but a pie chart and a gitGraph               | as written                                          |
-| `T %%{x}%%\u2028  `                        | `T %%{x}%%\u2028`                                             | `T %%{x}%%`                                         |
-| `T %%{x}%%\u2029  `                        | `T %%{x}%%\u2029`                                             | `T %%{x}%%`                                         |
-| `T\u2028%%{x}%%`                           | `T %%{x}%%`                                                   | `T %%{x}%%`                                         |
-| `T  %%{x}%%  %%{y}%%  `                    | `T %%{x}%% %%{y}%%`                                           | `T %%{x}%% %%{y}%%`                                 |
-| `T  %%{x}%%  %%{y}%%`                      | `T %%{x}%% %%{y}%%`                                           | `T %%{x}%% %%{y}%%`                                 |
-| `T%%{x}%%%%{y}%%  `                        | `T%%{x}%%%%{y}%%`                                             | `T%%{x}%%%%{y}%%`                                   |
-| `T%% c`                                    | `T %% c` but a pie chart and a gitGraph                       | as written                                          |
-| `T %% c %%{x}%%`                           | as written                                                    | as written                                          |
-| `T %%{x}%%\u00a0%% c`                      | as written                                                    | as written                                          |
-| `T  %%{x}%%  %%{y}%%  %% c`                | `T %%{x}%% %%{y}%% %% c`                                      | as written                                          |
-| `T\t%% c`                                  | `T %% c`                                                      | `T\t%% c` for `accTitle:`, `T %% c` for `accDescr:` |
-| `T\u3000%% c`                              | `T %% c` but the `accDescr:` of a pie chart and of a gitGraph | as written                                          |
-| `T\u2028`                                  | `T`                                                           | `T`                                                 |
-| `T  \u2028`                                | `T`                                                           | `T`                                                 |
-| `T\u2029`                                  | `T`                                                           | `T`                                                 |
-| `%%{x}%%  %% c  `                          | `%%{x}%%  %% c` (c)                                           | `%%{x}%%%% c`                                       |
-| `%%{x}%%\u00a0%% c`                        | as written                                                    | `%%{x}%%%% c`                                       |
-| `%%{x}%%\u3000%% c`                        | as written                                                    | `%%{x}%%%% c`                                       |
-| `%%{x}%%\u2003%% c`                        | as written                                                    | `%%{x}%%%% c`                                       |
-| `%%{x}%%\t%% c`                            | as written                                                    | `%%{x}%%%% c`                                       |
-| `T\u2028  `                                | `T`                                                           | `T`                                                 |
-| `\u2028T`                                  | `T`                                                           | `T`                                                 |
-| `\u2029T`                                  | `T`                                                           | `T`                                                 |
+| Written after `accTitle: ` or `accDescr: ` | Langium types                                   | quadrant, Gantt, journey, timeline, sequence, C4    |
+| ------------------------------------------ | ----------------------------------------------- | --------------------------------------------------- |
+| `T  %%{x}%%  `                             | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T  %%{x}%%  %% c  `                       | `T %%{x}%% %% c` (c) (t)                        | `T  %%{x}%%  %% c`                                  |
+| `T %%{x}%%\u00a0`                          | as written                                      | `T %%{x}%%`                                         |
+| `T %%{x}%%\u3000`                          | as written                                      | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2003`                          | as written                                      | `T %%{x}%%`                                         |
+| `%%{x}%%\u00a0T %%{y}%%`                   | as written                                      | `%%{x}%% T %%{y}%%`                                 |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0`             | as written                                      | `%%{x}%% T %%{y}%%`                                 |
+| `%%{x}%%\u00a0T %%{y}%% U`                 | as written                                      | `%%{x}%% T %%{y}%% U`                               |
+| `%%{x}%%  T  `                             | `%%{x}%% T`                                     | `%%{x}%% T`                                         |
+| `T %%{x}%% U  `                            | `T %%{x}%% U`                                   | `T %%{x}%% U`                                       |
+| `T %%{x}%%\u00a0U  `                       | `T %%{x}%%\u00a0U`                              | `T %%{x}%%\u00a0U`                                  |
+| `T %%{x}%%  U  %%{y}%%  `                  | `T %%{x}%%  U  %%{y}%%`                         | `T %%{x}%%  U %%{y}%%`                              |
+| `T\u00a0%%{x}%%`                           | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T\u3000%%{x}%%`                           | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T\u2003%%{x}%%`                           | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T\t%%{x}%%\t`                             | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T\u00a0%% c`                              | `T %% c` but a pie chart and a gitGraph         | as written                                          |
+| `T  %% c  `                                | `T %% c` (c) (t)                                | `T  %% c` for `accTitle:`, `T %% c` for `accDescr:` |
+| `T %%{x}%% %% c  `                         | `T %%{x}%% %% c` (c)                            | `T %%{x}%% %% c`                                    |
+| `T\u00a0%%{x}%%%% c`                       | `T %%{x}%% %% c` but a pie chart and a gitGraph | as written                                          |
+| `T %%{x}%%\u2028  `                        | `T %%{x}%%\u2028`                               | `T %%{x}%%`                                         |
+| `T %%{x}%%\u2029  `                        | `T %%{x}%%\u2029`                               | `T %%{x}%%`                                         |
+| `T\u2028%%{x}%%`                           | `T %%{x}%%`                                     | `T %%{x}%%`                                         |
+| `T  %%{x}%%  %%{y}%%  `                    | `T %%{x}%% %%{y}%%`                             | `T %%{x}%% %%{y}%%`                                 |
+| `T  %%{x}%%  %%{y}%%`                      | `T %%{x}%% %%{y}%%`                             | `T %%{x}%% %%{y}%%`                                 |
+| `T%%{x}%%%%{y}%%  `                        | `T %%{x}%%%%{y}%%` (d)                          | `T %%{x}%%%%{y}%%` (d)                              |
+| `T%% c`                                    | `T %% c` but a pie chart and a gitGraph         | as written                                          |
+| `T %% c %%{x}%%`                           | as written                                      | as written                                          |
+| `T %%{x}%%\u00a0%% c`                      | as written                                      | as written                                          |
+| `T  %%{x}%%  %%{y}%%  %% c`                | `T %%{x}%% %%{y}%% %% c` (t)                    | as written                                          |
+| `T\t%% c`                                  | `T %% c` (t)                                    | `T\t%% c` for `accTitle:`, `T %% c` for `accDescr:` |
+| `T\u3000%% c`                              | `T %% c` but a pie chart and a gitGraph         | as written                                          |
+| `T\u2028`                                  | `T`                                             | `T`                                                 |
+| `T  \u2028`                                | `T`                                             | `T`                                                 |
+| `T\u2029`                                  | `T`                                             | `T`                                                 |
+| `%%{x}%%  %% c  `                          | `%%{x}%%  %% c` (c)                             | `%%{x}%%%% c`                                       |
+| `%%{x}%%\u00a0%% c`                        | as written                                      | `%%{x}%%%% c`                                       |
+| `%%{x}%%\u3000%% c`                        | as written                                      | `%%{x}%%%% c`                                       |
+| `%%{x}%%\u2003%% c`                        | as written                                      | `%%{x}%%%% c`                                       |
+| `%%{x}%%\t%% c`                            | as written                                      | `%%{x}%%%% c`                                       |
+| `T\u2028  `                                | `T`                                             | `T`                                                 |
+| `\u2028T`                                  | `T`                                             | `T`                                                 |
+| `\u2029T`                                  | `T`                                             | `T`                                                 |
 
 [test: Langium types: a U+2028 between the text and a directive that ends an
 accessibility line, in each type] [test: a radar chart: a U+2028 between the
@@ -15006,8 +15025,8 @@ U+2029), and a run of spaces and tabs in it is printed by the rule of
 whatever follows the `}` on its line: a block that keeps its braces because a
 comment follows it is printed with the run as one space,
 `accDescr { a   b } %% c` as `accDescr { a b } %% c` in a gitGraph and a C4
-diagram. A block whose text ends with a `;` that the line rule ignores keeps its
-braces and is printed as the text of a line is (see
+diagram. A block written on one line whose text ends with a `;` that the line
+rule ignores keeps its braces and is printed as the text of a line is (see
 [Lines that hold a `;`](#lines-that-hold-a-)): the whitespace between the text
 and that `;` is not printed, as it is not in a line, and a run of spaces and
 tabs in the text is one space, as it is in a line where nothing follows the `;`.

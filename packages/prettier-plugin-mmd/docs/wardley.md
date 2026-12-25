@@ -3838,19 +3838,25 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text. Rule 1 keeps the line breaks
-between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. Directives
-and shared removed comment regions keep their complete source, including in a
-block that contains only a directive, and trivia keeps its shared continuation
-layout. In a block holding only a directive,
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. [test: accessibility blocks: wardley
+whitespace-at-the-end-of-the-text] The formatter keeps the other whitespace at
+the end of a line of text, such as a no-break space, as written, and drops it at
+the end of the last line of text. Rule 1 keeps the line breaks between the lines
+of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+empty lines among the lines of text, as it does for the statements of a block: a
+run of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The whitespace at
+the end of the last line of text is dropped where the closer stands on a line of
+its own, and is printed as one space where the closer follows it on that line.
+Directives and shared removed comment regions keep their complete source,
+including in a block that contains only a directive, and trivia keeps its shared
+continuation layout. In a block holding only a directive,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the directive
 line one level deeper than the opening line, as Prettier prints the lines inside
 a block. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
