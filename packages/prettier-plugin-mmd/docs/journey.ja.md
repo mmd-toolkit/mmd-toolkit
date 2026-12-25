@@ -654,9 +654,11 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 `section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
 その行で名前の前にある空白は名前の一部なので、
 1 段下げると別のセクションの名前になるからです。
-名前の前で行の先頭に書いたコメント行は、そこに残します。
-Prettier が JavaScript のオブジェクトのコメント行を、
-直後のプロパティと同じ字下げで印字するのと同じです。
+名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
+そこに残します。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
+そのコメント行を直後の行と同じ段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、後ろに `#` が続くときも、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
@@ -670,6 +672,7 @@ Prettier が JavaScript のオブジェクトのコメント行を、
 [fixture: titles-and-sections/title-blank-before-hash-kept]
 [fixture: titles-and-sections/section-padding-kept]
 [fixture: titles-and-sections/section-name-after-comment-line-kept]
+[fixture: titles-and-sections/section-name-after-indented-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]

@@ -22755,6 +22755,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")  %% c\n\u2028\n  Person(b, "B")\n',
   ],
   [
+    "c4: ps-whitespace-line-after-comment-kept",
+    'C4Context\nPerson(a,"A")  %% c\n\t\u2029 \nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n\t\u2029 \n  Person(b, "B")\n',
+  ],
+  [
     "c4: ls-whitespace-line-after-comment-before-closer-kept",
     'C4Context\nBoundary(b1,"B") {\nPerson(b,"B")  %% c\n\u2028\n}\n',
     'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n\u2028\n  }\n',

@@ -946,10 +946,13 @@ apart, and as one section once it is left out (see
 `section  A` after `section A` stays so. The line of a name that stands below
 `section`, after a comment line, stays as written too: whitespace before the
 name on that line is part of it, so one level of indentation would name another
-section. A comment line written at the start of its line before the name stays
-there, as Prettier prints a comment line of a JavaScript object at the
-indentation of the property after it. A title of spaces and tabs only stays as
-written. Every version that counts rejects `title` with nothing after it (see
+section. A comment line before the name that has the same indentation as the
+name, none included, stays there:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
+line at the level of the line after it, as Prettier prints a comment line
+between a key and its value in YAML at the level of the value. A title of spaces
+and tabs only stays as written. Every version that counts rejects `title` with
+nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
@@ -957,6 +960,7 @@ written. Every version that counts rejects `title` with nothing after it (see
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
 titles-and-sections/section-name-after-comment-line-kept] [fixture:
+titles-and-sections/section-name-after-indented-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/value-on-next-line] [fixture:
@@ -1718,14 +1722,18 @@ multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
 A `tickInterval` whose value stands on a line after a comment line keeps the
-value at the start of that line, and not one level inside as the value of a
-`weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
-level inside puts before the value turns its ticks into the default ones (see
-[Settings](#settings)). A comment line written at the start of its line before
-the value stays there with it, as Prettier prints a comment line of a JavaScript
-object at the indentation of the property after it.
+spaces and tabs before the value as written, and does not put the value one
+level inside as the value of a `weekday` stands. `tickInterval` is read as a
+whole, so the whitespace that one level inside puts before the value turns its
+ticks into the default ones (see [Settings](#settings)). A comment line before
+the value that has the same indentation as the value, none included, stays there
+with it: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a
+comment line at the level of the line after it, as Prettier prints a comment
+line between a key and its value in YAML at the level of the value.
 
-[fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[fixture:
+multi-line-statements/tick-interval-indented-comment-continuation-kept] [test:
 gantt keeps a comment region between a tickInterval and its value]
 
 A `;` alone does not prevent joining.
