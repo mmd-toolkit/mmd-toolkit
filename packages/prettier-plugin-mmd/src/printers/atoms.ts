@@ -44,6 +44,12 @@ export interface Atom {
   readonly edits?: readonly TextEdit[]
   /** Indentation before a later-line atom; empty when its range owns it. */
   readonly writtenIndentation?: string
+  /**
+   * A later-line atom stands at the first column, and so do the lines of
+   * comments and directives before it in its gap: mermaid.js would read their
+   * indentation as a text.
+   */
+  readonly atFirstColumn?: true
   /** Alignment of a later-line atom and its preceding own-line trivia. */
   readonly statementPadding?: string
   /**
@@ -507,7 +513,9 @@ export function printAtoms(
           // ends with, which the printer does not add to.
           // An indentation of the trivia that the layout sets is written as it
           // is, so the level inside the braces is part of it.
-          const triviaIndentation = alignedIndentation ?? indentation.trivia
+          const triviaIndentation = atom.atFirstColumn
+            ? ""
+            : (alignedIndentation ?? indentation.trivia)
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
@@ -532,7 +540,9 @@ export function printAtoms(
             : stretchLimit(blankLimit, gap.lines.length, stretches)
         // The `{` on a line of its own after a comment or a directive stands
         // where that comment or directive stands, and the `}` stands under it.
-        let lineIndentation = atom.writtenIndentation ?? alignedIndentation
+        let lineIndentation = atom.atFirstColumn
+          ? ""
+          : (atom.writtenIndentation ?? alignedIndentation)
         if (
           lineIndentation === undefined &&
           atom.start === braces?.opening &&

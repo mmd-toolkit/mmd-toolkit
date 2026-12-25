@@ -13,17 +13,29 @@ import type {
   AgentflowStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
+  Node,
   Range,
   Root,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  nodesAt,
+  styleEditsChangeSemicolons,
   isDroppedBeforeSeparator,
+  isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { normalizeStyleList } from "./statement-rules.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
+import {
+  agentflowValueNodeTypes,
+  keepsIgnoredSemicolon,
+} from "./agentflow-layout.ts"
+import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findFirstIndex,
@@ -34,14 +46,17 @@ import {
 
 type GraphStatement = FlowchartStatement | AgentflowStatement
 
-type StyleStatement =
+type FlowchartStyles =
   | FlowchartStyleStatement
-  | AgentflowStyleStatement
   | FlowchartClassDefStatement
-  | AgentflowClassDefStatement
   | FlowchartLinkStyleStatement
-  | AgentflowLinkStyleStatement
   | FlowchartDefaultLinkStyleStatement
+
+type StyleStatement =
+  | FlowchartStyles
+  | AgentflowStyleStatement
+  | AgentflowClassDefStatement
+  | AgentflowLinkStyleStatement
   | AgentflowDefaultLinkStyleStatement
 
 /**
@@ -93,19 +108,25 @@ export function findSemicolonLeftByBlock(
 function isStyleStatement(
   statement: GraphStatement,
 ): statement is StyleStatement {
-  switch (statement.type) {
-    case "FlowchartStyleStatement":
-    case "AgentflowStyleStatement":
-    case "FlowchartClassDefStatement":
-    case "AgentflowClassDefStatement":
-    case "FlowchartLinkStyleStatement":
-    case "AgentflowLinkStyleStatement":
-    case "FlowchartDefaultLinkStyleStatement":
-    case "AgentflowDefaultLinkStyleStatement":
-      return true
-    default:
-      return false
-  }
+  return (
+    isFlowchartStyleStatement(statement) ||
+    statement.type === "AgentflowStyleStatement" ||
+    statement.type === "AgentflowClassDefStatement" ||
+    statement.type === "AgentflowLinkStyleStatement" ||
+    statement.type === "AgentflowDefaultLinkStyleStatement"
+  )
+}
+
+/** A statement whose styles use the flowchart layout, also in swimlane. */
+export function isFlowchartStyleStatement(
+  statement: GraphStatement,
+): statement is FlowchartStyles {
+  return (
+    statement.type === "FlowchartStyleStatement" ||
+    statement.type === "FlowchartClassDefStatement" ||
+    statement.type === "FlowchartLinkStyleStatement" ||
+    statement.type === "FlowchartDefaultLinkStyleStatement"
+  )
 }
 
 const DIRECTION = "direction"
@@ -298,6 +319,148 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
     }
   }
   return ranges
+}
+
+/**
+ * The statement whose printed value holds the `;` at `offset`. The values are
+ * the leaves that the layouts print as written, so a data block counts on a
+ * flow heading too, and a `;` of a block body is in no value. A `;` at the end
+ * of an agentflow name is in the range of the name also where the printer
+ * drops it, and then is none of its text (docs/agentflow.md, Names and
+ * headings).
+ */
+function findValueHolder(source: Source, offset: number): Node | undefined {
+  const nodes = nodesAt(source, offset)
+  const [value, parent] = nodes
+  if (
+    value === undefined ||
+    !(
+      flowchartValueNodeTypes.has(value.type) ||
+      agentflowValueNodeTypes.has(value.type)
+    )
+  )
+    return undefined
+  if (
+    parent?.type === "AgentflowName" &&
+    findSemicolonTail(source, value.range)?.semicolon === offset &&
+    !keepsIgnoredSemicolon(source, offset)
+  )
+    return undefined
+  return nodes.find((node) => node.type.endsWith("Statement"))
+}
+
+/**
+ * The lines with an ignored `;` inside a value that would be read if the line
+ * were split before the statement of that value: a string, a markdown string,
+ * the text of an edge, or a title that goes on to the next line holds the `;`,
+ * and the `style` or `classDef` that makes the rule ignore it stands in an
+ * earlier statement (docs/flowchart.md, Statements one per line;
+ * docs/agentflow.md, Kept lines).
+ */
+export function findLinesWithIgnoredSemicolonsInValues(
+  source: Source,
+): number[] {
+  const lines: number[] = []
+  for (const offset of source.ignoredSemicolons) {
+    const holder = findValueHolder(source, offset)
+    if (holder === undefined) continue
+    const line = lineStartOf(source, offset)
+    const start = Math.max(line, holder.range[0])
+    if (!isIgnoredByLineRule(source, offset, start)) lines.push(line)
+  }
+  return lines
+}
+
+/** The lines of each source that `findLinesWithWrittenStyles` finds. */
+const writtenStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * Whether formatting the styles on the joined line of `offset` would change
+ * how mermaid.js reads a `;` (docs/flowchart.md, Statements one per line;
+ * docs/agentflow.md, Kept lines).
+ */
+export function keepsStylesBeforeIgnoredSemicolon(
+  source: Source,
+  kept: KeptLines,
+  offset: number,
+): boolean {
+  let lines = writtenStyleLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = findLinesWithWrittenStyles(source, kept)
+    writtenStyleLinesBySource.set(source, lines)
+  }
+  return lines.has(lineStartOf(source, offset))
+}
+
+/**
+ * Compare the line as written and with all its style edits. The line rule
+ * looks for a `:` after `style` (then after `classDef`) that reaches a `#`
+ * without whitespace. Only a newly read `;` that just separates statements
+ * is harmless. An accessibility title or description reads to the end of
+ * its line, even past its written range.
+ */
+function findLinesWithWrittenStyles(
+  source: Source,
+  kept: KeptLines,
+): ReadonlySet<number> {
+  const { body } = source.root
+  const statementsByLine = new Map<number, GraphStatement[]>()
+  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
+    addStatementsByLine(source, body.body, statementsByLine)
+  }
+  const lines = new Set<number>()
+  for (const [line, statements] of statementsByLine) {
+    if (!kept.joined.has(line)) continue
+    const edits = statements.filter(isStyleStatement).flatMap((statement) => {
+      // Both layouts keep the list of styles in one atom wherever
+      // normalizeStyleList can edit it. Only the edits are needed here.
+      const [start, end] = statement.range
+      const use = isFlowchartStyleStatement(statement)
+        ? flowchartStyleListUse(source, statement)
+        : agentflowStyleListUse(statement)
+      return normalizeStyleList(source, [{ start, end }], statement, use)
+    })
+    if (edits.length === 0) continue
+    const accessibility = statements.find(isAccessibilityLineStatement)
+    const changes = styleEditsChangeSemicolons(
+      source,
+      line,
+      edits,
+      (offset) =>
+        (accessibility !== undefined && accessibility.range[0] < offset) ||
+        findValueHolder(source, offset) !== undefined,
+    )
+    if (changes) lines.add(line)
+  }
+  return lines
+}
+
+/** Adds each statement that holds no other to the line that it starts on. */
+function addStatementsByLine(
+  source: Source,
+  statements: readonly GraphStatement[],
+  byLine: Map<number, GraphStatement[]>,
+): void {
+  for (const statement of statements) {
+    if (holdsStatements(statement)) {
+      addStatementsByLine(source, statement.body, byLine)
+      continue
+    }
+    const line = lineStartOf(source, statement.range[0])
+    const onLine = byLine.get(line)
+    if (onLine === undefined) byLine.set(line, [statement])
+    else onLine.push(statement)
+  }
+}
+
+/** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
+function isAccessibilityLineStatement(statement: GraphStatement): boolean {
+  return (
+    statement.type === "FlowchartAccTitleStatement" ||
+    statement.type === "FlowchartAccDescrStatement" ||
+    statement.type === "AgentflowAccTitleStatement" ||
+    statement.type === "AgentflowAccDescrStatement"
+  )
 }
 
 /**

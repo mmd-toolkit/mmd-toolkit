@@ -279,6 +279,10 @@
   0.7.0 (0.9.0 for `rect` and `venn-beta` colors) this whitespace had been taken
   for a part of the value, so one color came out in several forms. A `style` of a
   `state` diagram with a single `:` still keeps it.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the colors of a `rect`, a `box`, and a Venn
+  > `style` keep these spaces where CSS compares their attribute by value.
 
 - [#689](https://github.com/mmd-toolkit/mmd-toolkit/pull/689) [`efaebd2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/efaebd22e15374bbe7d5f5731159f290af2a1ecf) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print an empty `accDescr {}` that touches a subgraph name on its own line
   (`flowchart`, `swimlane`): `subgraph "T"accDescr {}` becomes `subgraph T` and
@@ -865,6 +869,11 @@
   > Overturned in 0.11.0: these color functions are also printed
   > without spaces or tabs after the `(` and before a comma or the `)`, and in a
   > `box`, a color that not every browser reads stays as written.
+  
+  > **NOTE:**\
+  > Overturned in the next release: the color of a `rect` or `box` stays as
+  > written where CSS compares `fill` by value, and the `stroke` and `fill` of a
+  > Venn `style` where CSS compares `stroke` by value.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `TB` in the header of a `flowchart` as `TD`: `flowchart TB` becomes
   `flowchart TD`. Before, since 0.6.0, the direction stayed as written, because
@@ -912,6 +921,10 @@
   of a `classDef` in `classDiagram`, and of a `style` with one style in
   `stateDiagram`, keep their case, because mermaid.js 10.9.8 draws those lines as
   text.
+  
+  > **NOTE:**\
+  > Overturned in the next release: where CSS compares `stroke` by value in
+  > `venn-beta`, the colors of `stroke` and `fill` in every `style` keep their case.
 
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
   `flowchart`, `swimlane-beta`, `agentflow-beta`, and `quadrantChart`:

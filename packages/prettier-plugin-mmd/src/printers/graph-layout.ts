@@ -15,6 +15,8 @@ import type {
   FlowchartStatement,
   Token,
 } from "@mmd-toolkit/ast"
+import { findFillOfLabel } from "./flowchart-link-styles.ts"
+import type { StyleListUse } from "./statement-rules.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
@@ -156,20 +158,20 @@ export function addLinkRules(
 }
 
 /**
- * Whether an agentflow link is printed with its label between two `|`: the
- * node after the second `|` is then read after exactly one whitespace
- * character. A label that the printer respells between two arrows (`A -- x -->
- * B`, docs/agentflow.md, Arrows) has the ordinary gap before its node.
+ * Whether a link is printed with its label between two `|`: the node after the
+ * second `|` is then read after at most one whitespace character, by
+ * mermaid.js in an agentflow diagram and by 11.x and before in a flowchart. A
+ * label written between `|` may be respelled between two arrows, and one
+ * written between two arrows between `|` (docs/flowchart.md, Link label form).
  */
 function keepsLabelBetweenBars(source: Source, link: GraphLink): boolean {
-  if (
-    link.type !== "AgentflowLink" ||
-    link.opening !== null ||
-    link.label === null
-  )
-    return false
-  const respelling = findRespellings(source).get(link.arrow.range[0])
-  return respelling === undefined || respelling.end < link.label.range[1]
+  if (link.label === null) return false
+  if (link.opening === null) {
+    const respelling = findRespellings(source).get(link.arrow.range[0])
+    return respelling === undefined || respelling.end < link.label.range[1]
+  }
+  const respelling = findRespellings(source).get(link.opening.range[0])
+  return respelling !== undefined && respelling.end >= link.arrow.range[1]
 }
 
 /**
@@ -406,6 +408,72 @@ export function layoutGraphHeader(
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
+  }
+}
+
+/** How the styles of a flowchart or swimlane statement are printed. */
+export function flowchartStyleListUse(
+  source: Source,
+  statement: FlowchartStatement,
+): StyleListUse {
+  // mermaid.js draws the same figure whatever the whitespace around the `:`
+  // and the `,` of the styles, except before a style that starts with `fill`
+  // in a `linkStyle` with link numbers, in the styles of a `linkStyle` where
+  // mermaid.js reads them as the styles of a link, around a `,` that a string
+  // holds, except in the `style` of a swimlane diagram (see
+  // `StyleListUse.keepsStringGaps`), between `stroke` and the `:` in the
+  // styles that can reach a link, and between `fill` and the `:` in a
+  // `linkStyle` (docs/flowchart.md, Whitespace between tokens).
+  const isLinkStyle =
+    statement.type === "FlowchartLinkStyleStatement" ||
+    statement.type === "FlowchartDefaultLinkStyleStatement"
+  return {
+    keepsSpaceBeforeFill: statement.type === "FlowchartLinkStyleStatement",
+    labelStyleNames:
+      (statement.type === "FlowchartStyleStatement" || isLinkStyle) &&
+      source.root.diagramType !== "swimlane"
+        ? ["color", "text-align"]
+        : [],
+    labelStyleGaps: "first",
+    isLinkStyle,
+    joinsStyles: isLinkStyle || statement.type === "FlowchartStyleStatement",
+    keepsGapAfterStroke: statement.type !== "FlowchartStyleStatement",
+    fillOfLabel:
+      statement.type === "FlowchartLinkStyleStatement" ||
+      statement.type === "FlowchartDefaultLinkStyleStatement"
+        ? findFillOfLabel(source, statement)
+        : null,
+    escapesComma: statement.type === "FlowchartClassDefStatement",
+    collapsesWordGaps: true,
+    joinsFormFeeds: true,
+    // The whitespace around a `,` that a string holds stays, except in the
+    // `style` of a swimlane diagram, which every version that counts draws
+    // the same without it (docs/flowchart.md, Whitespace between tokens).
+    keepsStringGaps:
+      statement.type !== "FlowchartStyleStatement" ||
+      source.root.diagramType !== "swimlane",
+  }
+}
+
+/** How the styles of an agentflow statement are printed. */
+export function agentflowStyleListUse(
+  statement: AgentflowStatement,
+): StyleListUse {
+  const isLinkStyle =
+    statement.type === "AgentflowLinkStyleStatement" ||
+    statement.type === "AgentflowDefaultLinkStyleStatement"
+  return {
+    keepsSpaceBeforeFill: statement.type === "AgentflowLinkStyleStatement",
+    isLinkStyle,
+    joinsStyles: isLinkStyle,
+    keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
+    escapesComma: statement.type === "AgentflowClassDefStatement",
+    collapsesWordGaps: true,
+    trimsStart: true,
+    // The whitespace around a `,` that a string holds stays, except in a
+    // `style`, which every version that counts draws the same without it
+    // (docs/agentflow.md, Single space gaps).
+    keepsStringGaps: statement.type !== "AgentflowStyleStatement",
   }
 }
 

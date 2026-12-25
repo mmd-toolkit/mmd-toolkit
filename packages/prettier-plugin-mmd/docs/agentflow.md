@@ -527,6 +527,8 @@ names-and-headings/heading-word-gap-before-semicolon] [fixture:
 names-and-headings/name-directive-trailing-dropped] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
+names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
+[fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
@@ -2006,6 +2008,54 @@ this form.
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
 kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
 
+An ignored `;` inside a value also keeps the statements on its line together
+where mermaid.js would read it once the statement of that value started a line
+of its own: it would then be a character of a string, a markdown string, the
+text of an edge, or the title, name, or data of a flow that continues on the
+next line. Where the value itself makes the rule ignore the `;`, the `;` does
+not keep the statements together: `B-->C;A["style:#x;`, continued by `y"]`, is
+split, while `A-->click;B["style:#x;`, continued by `y"]`, stays together for
+`click`.
+
+[fixture: kept-lines/ignored-semicolon-in-string-after-click] [fixture:
+kept-lines/ignored-semicolon-in-string] [fixture:
+kept-lines/ignored-semicolon-in-markdown-string] [fixture:
+kept-lines/ignored-semicolon-in-edge-text] [fixture:
+kept-lines/ignored-semicolon-in-flow-title] [fixture:
+kept-lines/ignored-semicolon-in-flow-name] [fixture:
+kept-lines/ignored-semicolon-in-flow-data] [fixture:
+kept-lines/ignored-semicolon-in-flow-data-after-click] [fixture:
+kept-lines/ignored-semicolon-in-string-with-own-trigger-split] [fixture:
+kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
+compares which `;` the line rule ignores on a kept line before and after
+formatting the styles of `style`, `classDef`, and `linkStyle`. The whitespace in
+those style lists stays as written (color digits still take lower case) if the
+rule would start ignoring a `;`, or if mermaid.js would start reading one as the
+end of an entity (`#word;`) or as part of a value, including the title or
+description after a written `accTitle:` or `accDescr:`.
+`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`. A
+newly read `;` that only separates statements does not keep them.
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`.
+
+[fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
+U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
+kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
+
+Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
+`B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
+space after the comma would separate even the second `:` from the `#`. In
+`x\:y:#f00;`, the space would follow the second `:`, since the first is escaped.
+Both stay as written. In `fill:red,x\:#f00;`, the escaped `:` still reaches the
+`#` in the printed `fill: red, x\:#f00;`, so the `;` stays ignored.
+
+[fixture: kept-lines/colon-before-style] [fixture:
+kept-lines/style-comma-before-hash] [fixture:
+kept-lines/style-escaped-colon-before-colon] [fixture:
+kept-lines/style-escaped-colon-before-hash]
+
 A `;` before a directive is treated as in a flowchart (see
 [Semicolons](./flowchart.md#semicolons)).
 
@@ -2857,7 +2907,14 @@ before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
 holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `flow` or the `global` body. The formatter drops
+that keeps its columns, in a `flow` or the `global` body. At the end of the text
+there are exceptions. Where only whitespace follows up to a `}` on a line of its
+own, a U+2028 or a U+2029 is dropped with the whitespace beside it, and the
+whitespace before a `;` that the line rule ignores is printed as one space.
+Where only whitespace follows such a `;` up to a `}` on its line, the whitespace
+before the `;` is not printed, and one space stands before the `}` where
+whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter drops
 the other whitespace at the end of the last line of text, such as a no-break
 space; at the end of another line of text, a no-break space and a U+3000 change
 the accessible text, so they stay as written.
@@ -2870,7 +2927,8 @@ accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: agentflow
+whitespace-at-the-end-of-the-text]
 
 ### Multiline statements and values
 
@@ -3114,17 +3172,20 @@ drawing: where it is not only whitespace, has no space, tab, or line break at
 its ends, holds no `"`, and does not start with a backquote, which a string
 would read as markdown. So `[a/b]` is printed `["a/b"]`, `[<b>x</b>]`
 `["<b>x</b>"]`, and `[日本語]` `["日本語"]`, while ``[`md`]`` stays as written.
-A title is put in quotes before a comment, a `;`, or a directive, which a string
-does not join: `connector C3 [T]%%{init: {}}%%` is printed
-`connector C3["T"]%%{init: {}}%%`. A name that a comment follows loses its
-quotes, since one space stands before the comment and mermaid.js reads the same
-name: `flow "C" %% note` and `flow "C"%% note` are printed `flow C %% note`.
+A text also stays without quotes where mermaid.js would read an added `"` as
+part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A title is put in
+quotes before a comment, a `;`, or a directive, which a string does not join:
+`connector C3 [T]%%{init: {}}%%` is printed `connector C3["T"]%%{init: {}}%%`. A
+name that a comment follows loses its quotes, since one space stands before the
+comment and mermaid.js reads the same name: `flow "C" %% note` and
+`flow "C"%% note` are printed `flow C %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/connector-titles-in-quotes] [fixture:
 quotes/connector-titles-as-written] [fixture:
 quotes/names-and-titles-before-a-comment] [fixture:
-quotes/name-touching-comment]
+quotes/name-touching-comment] [fixture: quotes/title-equals-after-tag-kept]
 
 The title of a flow and the label of a shape are printed in quotes in the same
 way, as the examples write the 17 titles and the 47 labels, none without quotes:
@@ -3147,6 +3208,14 @@ first and `text` for the second, but it draws the same figure (see
 [fixture: quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
+
+In a statement printed as written, a link label that touches the opening or the
+closing arrow keeps its quotes, as in `-- "box"-->`. Without them, a character
+of the label can be read as a part of the arrow: `--xb -->` and `-- a--->` are
+drawn as other figures than `--"xb" -->` and `-- "a-"-->`.
+
+[fixture: quotes/link-label-touching-closing-arrow] [fixture:
+quotes/link-label-touching-opening-arrow]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):

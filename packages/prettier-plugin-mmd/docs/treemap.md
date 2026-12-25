@@ -394,9 +394,12 @@ holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
 strings of the diagram types that read a string between `'` as well as between
-`"`, as counted in [Strings between `"`](./compatibility.md#strings-between-).
-Backslashes do not escape quotes or decode `\n`; these authored choices can
-affect the name or acceptance.
+`"`, as counted in [Strings between `"`](./compatibility.md#strings-between-). A
+string also stays between `'` where mermaid.js would read the added `"` as part
+of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Backslashes do not
+escape quotes or decode `\n`; these authored choices can affect the name or
+acceptance.
 
 [corpus fixture: treemap/db-empty-names] [corpus fixture:
 treemap/space-name-values] [corpus fixture: treemap/html-fields] [corpus
@@ -1746,9 +1749,18 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps the other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did, except where the line of
+the `}` holds a `;` that the line rule ignores after another `;` with only
+whitespace and directives between them: the block then stays as written. The
+formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
@@ -1758,7 +1770,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
-treemap whitespace-before-line-separators-kept]
+treemap whitespace-before-line-separators-kept] [test: accessibility blocks:
+treemap whitespace-at-the-end-of-the-text]
 
 ### Long lines
 

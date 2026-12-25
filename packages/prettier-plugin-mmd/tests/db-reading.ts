@@ -30,9 +30,11 @@ import {
 import * as prettier from "prettier"
 import type { Options } from "prettier"
 import type {
+  AgentflowLink,
   DiagramBody,
   Root,
   EventmodelingDataBlock,
+  FlowchartLink,
   Frontmatter,
   MindmapNode,
   Range,
@@ -415,6 +417,40 @@ function convertedAccessibilityBlocksOf(
 }
 
 /**
+ * The link respellings that need the gaps formatted can be skipped in a
+ * statement printed as written. Pair the links by their order to see which
+ * ones took bars and which labels lost their quotes.
+ */
+function printedLinkRespellings(
+  before: Root,
+  after: Root,
+): ReadonlySet<number> {
+  const offsets = new Set<number>()
+  if (
+    before.body.type !== "FlowchartDiagram" &&
+    before.body.type !== "AgentflowDiagram"
+  )
+    return offsets
+  const [written, printed] = [before, after].map((root) => {
+    const links: (FlowchartLink | AgentflowLink)[] = []
+    walk(root.body, (node) => {
+      if (node.type === "FlowchartLink" || node.type === "AgentflowLink")
+        links.push(node as FlowchartLink | AgentflowLink)
+    })
+    return links
+  })
+  if (written.length !== printed.length) return offsets
+  for (const [index, { opening, label }] of written.entries()) {
+    const link = printed[index]
+    if (opening !== null && link.opening === null && link.label !== null)
+      offsets.add(opening.range[0])
+    if (label?.kind === "string" && link.label?.kind === "text")
+      offsets.add(label.range[0])
+  }
+  return offsets
+}
+
+/**
  * Compare authored text while allowing treeview's explicitly redrawn outer
  * box structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
  * `droppableEntryCommasOf` may be removed from the input. Ignore common.md's
@@ -426,14 +462,16 @@ export function writtenTextKeptUpToSeparators(
   after: string,
 ): boolean {
   const beforeRoot = parse(before)
-  const accessibility = convertedAccessibilityBlocksOf(beforeRoot, parse(after))
+  const afterRoot = parse(after)
+  const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
+  const printedLinks = printedLinkRespellings(beforeRoot, afterRoot)
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
   ])
   const [input, output] = [before, after].map((text, side) => {
-    const root = parse(text)
+    const root = side === 0 ? beforeRoot : afterRoot
     // The spellings that are printed in one form change in the input, not in
     // the output (docs/compatibility.md, Spellings that are drawn the same).
     const respellings =
@@ -469,7 +507,10 @@ export function writtenTextKeptUpToSeparators(
         continue
       }
       const respelling = respellings.get(offset)
-      if (respelling !== undefined) {
+      if (
+        respelling !== undefined &&
+        (respelling.formattedOnly !== true || printedLinks.has(offset))
+      ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {
             written += character

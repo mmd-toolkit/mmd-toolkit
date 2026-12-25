@@ -278,6 +278,10 @@ use case diagram で対象にするどの版も、長いラベルを、
 U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 `"` を含む文字列は、`'` で囲んだまま残します。
 対象にする版の mermaid.js のすべてが、`B("a"b")` を拒否するからです。
 詳しくは
@@ -451,6 +455,10 @@ actor または use case の丸括弧内のラベル、id がある systemBounda
 `actor Bob(Display B)` は `actor Bob("Display B")`、
 `A -- likes --> B` は `A -- "likes" --> B`、
 `note for A text` は `note for A "text"` と印字します。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 バッククォートで始まるラベルは、書かれたままにします。
 これを二重引用符で囲んだ形は、対象にするどの版も拒否するか、違って描くためです。
 詳しくは
@@ -463,6 +471,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written]
 [fixture: quotes/square-bracket-labels]
+[fixture: quotes/tag-label-kept-without-quotes]
 
 固有のメタデータでは、引用符に囲まれたキーと、
 `icon` 以外のプロパティのスカラーは、そのような語であれば、
@@ -1873,6 +1882,23 @@ usecase-beta
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とします。
+行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
+ただし、ブロックの中でその `;` の行より前の行に、テキスト、コメント、
+ディレクティブのどれかがあるときは、書かれたまま残します。
+`{` の直後に空白を挟まず続けて書いたディレクティブは、ここでは数えません。
+そういう行が前になければ、`;` の行で `;` の後が空白と `;` だけで、
+その後の行がコメント行、ディレクティブ行、空行だけで、
+その最後がコメントのある行で、`}` がそのすぐ次の行の先頭にあるところでも、
+空白 1 つにします。
+最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
+書かれたまま残します。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1887,6 +1913,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: direction-and-accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: usecase no-break-space-at-line-ends]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
+[test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
