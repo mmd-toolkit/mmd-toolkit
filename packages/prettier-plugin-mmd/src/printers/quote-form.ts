@@ -10,7 +10,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { dropsSeparatorAt } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
@@ -2061,11 +2060,12 @@ function respell(
       if (written !== `"${content}"` && written !== `'${content}'`) return
       text = content as string
     } else {
-      // Before a dropped `;`, the name holds the spaces and tabs after the
-      // string, but its value omits the directives among them. Read that tail
-      // the same way, leaving the string itself as written so that only its
-      // quotes can go (docs/agentflow.md, Names and headings).
-      if (node.type === "AgentflowName" && dropsSeparatorAt(source, end)) {
+      // A name of one string may hold the spaces and tabs after the string,
+      // but its value omits the directives among them, whatever follows the
+      // name. Read that tail the same way, leaving the string itself as
+      // written so that only its quotes can go (docs/agentflow.md, Names and
+      // headings).
+      if (node.type === "AgentflowName") {
         const token = findTokenStartingAt(source, start)
         if (token?.type === "String")
           written =

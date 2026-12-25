@@ -131,36 +131,21 @@ export function layoutContainerHeader(
   // rules. Erased click/empty forms and their context-exit gaps are Name text
   // (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
   if (name.parts.length === 1) {
-    // The keyword takes one whitespace character, and the rest of the
-    // whitespace after it is read with the name, which mermaid.js trims: the
-    // name starts at its first character, past the directives and comments
-    // before it, which stand in the gap with the whitespace around them
-    // (docs/agentflow.md, Names and headings).
-    while (nameStart < nameEnd) {
-      const trivia = findTriviaBetween(source, nameStart, nameStart + 1).at(0)
-      if (trivia !== undefined) nameStart = Math.min(trivia.range[1], nameEnd)
-      else if (
-        isWhitespace(source.text[nameStart]) ||
-        source.ignoredSemicolons.has(nameStart)
-      )
-        nameStart++
-      else break
-    }
+    nameStart = findHeadingNameStart(source, name)
     // The data block of a heading without a title touches the name, whose
     // trailing whitespace mermaid.js trims, as the `[` of a title does; the
     // end of a heading with neither is trimmed the same way, since the flow
     // is the same flow with or without it. The directives that end the name
     // stand as directives after a unit do (docs/agentflow.md, Names and
     // headings).
-    const holdsNoTrivia =
-      findTriviaBetween(source, name.range[0], name.range[1]).length === 0
+    const trivia = findTriviaBetween(source, ...name.range)
     // Without the rules, a data block without a title touches only a name that
     // holds no directive and no comment.
     const hasSuffix =
       node.title !== null ||
-      (node.data.length > 0 && (endsOnItsLine || holdsNoTrivia))
+      (node.data.length > 0 && (endsOnItsLine || trivia.length === 0))
     if (hasSuffix) {
-      if (holdsNoTrivia) {
+      if (trivia.length === 0) {
         nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
@@ -175,7 +160,7 @@ export function layoutContainerHeader(
           endingDirectives,
         )
       }
-    } else if (holdsNoTrivia) {
+    } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
       // U+2029 are characters of the text there.
       // A `;` that the line rule ignores is removed like the whitespace
@@ -318,6 +303,32 @@ function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
   return false
 }
 
+/**
+ * The heading keyword takes one whitespace character. The rest is read with
+ * the name, which mermaid.js trims. Directives before the first character of
+ * a single-part name stand in the gap, outside the name both for printing
+ * and for recognizing its first word (docs/agentflow.md, Names and headings).
+ */
+export function findHeadingNameStart(
+  source: Source,
+  name: AgentflowName,
+): number {
+  let start = name.range[0]
+  const end = name.range[1]
+  if (name.parts.length !== 1) return start
+  while (start < end) {
+    const trivia = findTriviaBetween(source, start, start + 1).at(0)
+    if (trivia !== undefined) start = Math.min(trivia.range[1], end)
+    else if (
+      isWhitespace(source.text[start]) ||
+      source.ignoredSemicolons.has(start)
+    )
+      start++
+    else break
+  }
+  return start
+}
+
 /** Where the title or the first data block of a heading starts. */
 function findSuffixStart(
   source: Source,
@@ -379,7 +390,7 @@ function splitHeadingName(
   name: AgentflowName,
   nameStart: number,
 ): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
-  const headingEnd = findHeadingNameEnd(source, name)
+  const headingEnd = findHeadingNameEnd(source, name, "text")
   const ending = findEndingDirectives(source, nameStart, headingEnd)
   const requiredEnd = findRequiredNameEnd(source, name, headingEnd, ending)
   const endingDirectives = ending.filter(
@@ -396,20 +407,37 @@ function splitHeadingName(
  * that ends like an entity before a `;` that is printed, which would join it
  * without them (docs/agentflow.md, Names and headings). A name that needs
  * whitespace after its text is ended by `findNeededNameEnd`. A name for which
- * `keepsNameEndOnItsLine` is false ends where it is written to.
+ * `keepsNameEndOnItsLine` is false ends where it is written to. The block
+ * starts the gap after the heading, while the layout prints only its text.
  */
 export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
+  part: "heading" | "text" = "heading",
 ): number {
   const end = findNamePrintedEnd(source, name)
   if (!keepsNameEndOnItsLine(source, name)) return end
   const neededEnd = findNeededNameEnd(source, name, end)
   if (neededEnd !== undefined) return neededEnd
+  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
+  // A final keyword takes the spaces and tabs up to a dropped separator.
+  // End the name text at the keyword and start the gap at the comment, so
+  // the separator contributes no space. Without a separator a name with an
+  // internal directive stays as written (docs/agentflow.md, Names and headings).
+  if (
+    !source.ignoredSemicolons.has(end) &&
+    findTriviaBetween(source, name.range[0], textEnd).some(
+      (item) => item.type === "Directive",
+    ) &&
+    endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)) &&
+    dropsSeparatorAt(source, end)
+  ) {
+    if (part === "text") return textEnd
+    return readPrintedRunAfter(source, end)?.range[0] ?? textEnd
+  }
   const next = skipBlanks(source, end, source.text.length)
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
-  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
   const semicolon = skipDirectivesAt(source, next)
   const isBesideDirective =
     isBeforeDirective ||
@@ -712,11 +740,9 @@ export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
  * gives, one space before a comment, and where the printed line ends after the
  * name (see `readPrintedRunAfter`), the directives at the end of the name
  * stand after it, and the whitespace before them goes, as it does at the end
- * of any name. Not for a `;` that separates statements after a name whose last
- * word, before the directives at its end, is the keyword `end` or `global`:
- * that keyword takes the whitespace after it with or without the `;`, so that
- * whitespace is the name's own and stays as written (docs/agentflow.md, Names
- * and headings).
+ * of any name. A final `end` or `global` takes the whitespace after it, so
+ * `splitHeadingName` handles that name, including any directives after the
+ * keyword (docs/agentflow.md, Names and headings).
  */
 function readNameBeforeDroppedSemicolon(
   source: Source,
@@ -763,7 +789,7 @@ function trimSpacesAndTabsBefore(
  * it (see `keepsNameTerminator`), and no item but a comment follows the `;` on
  * its line (see `keepsSemicolon`).
  */
-export function dropsSeparatorAt(source: Source, offset: number): boolean {
+function dropsSeparatorAt(source: Source, offset: number): boolean {
   return (
     source.text[offset] === ";" &&
     !isOnKeptLine(source, offset) &&
@@ -1146,7 +1172,8 @@ function findNameEndBeforeComment(
   source: Source,
   name: AgentflowName,
 ): number | undefined {
-  const [start, end] = name.range
+  const start = findHeadingNameStart(source, name)
+  const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
   let textEnd = written
   if (findTriviaBetween(source, start, end).length > 0) {
