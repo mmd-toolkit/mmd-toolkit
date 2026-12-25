@@ -12,6 +12,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
+  agentflowStyleListUse,
   addHeadingTitleRules,
   addEdgeIdAfterDataBlockRules,
   addLinkRules,
@@ -1381,9 +1382,6 @@ export function layoutStatement(
         rules,
       )
       if (first) splitAfterDirective(source, statement, first, atoms, rules)
-      const isLinkStyle =
-        statement.type === "AgentflowLinkStyleStatement" ||
-        statement.type === "AgentflowDefaultLinkStyleStatement"
       if (
         !keepsStylesBeforeIgnoredSemicolon(
           source,
@@ -1391,20 +1389,12 @@ export function layoutStatement(
           statement.range[0],
         )
       ) {
-        normalizeStyleList(source, atoms, statement, {
-          keepsSpaceBeforeFill:
-            statement.type === "AgentflowLinkStyleStatement",
-          isLinkStyle,
-          joinsStyles: isLinkStyle,
-          keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
-          escapesComma: statement.type === "AgentflowClassDefStatement",
-          collapsesWordGaps: true,
-          trimsStart: true,
-          // The whitespace around a `,` that a string holds stays, except in a
-          // `style`, which every version that counts draws the same without it
-          // (docs/agentflow.md, Single space gaps).
-          keepsStringGaps: statement.type !== "AgentflowStyleStatement",
-        })
+        normalizeStyleList(
+          source,
+          atoms,
+          statement,
+          agentflowStyleListUse(statement),
+        )
       }
       return { ...keptAsWritten(start, end), atoms, rules }
     }

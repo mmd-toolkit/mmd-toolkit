@@ -1851,11 +1851,33 @@ diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
-A line that keeps its statements together keeps its `;`, and the styles on it
-stay as written where a space after their `:` would make mermaid.js read a `;`
-that it ignores and change what it reads, as in flowchart (see
-[Statements one per line](./flowchart.md#statements-one-per-line)):
-`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`, and
+[fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
+[fixture: kept-lines/line-rule-safe-terminal] [fixture:
+kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
+
+An ignored `;` inside a value also keeps the statements on its line together
+where mermaid.js would read it once the statement of that value started a line
+of its own: it would then be a character of a string, a markdown string, the
+text of an edge, or the title or name of a flow that continues on the next line.
+Where the value itself makes the rule ignore the `;`, as in `B-->C;A["style:#x;`
+continued by `y"]`, the line is split.
+
+[fixture: kept-lines/ignored-semicolon-in-string-after-click] [fixture:
+kept-lines/ignored-semicolon-in-string] [fixture:
+kept-lines/ignored-semicolon-in-markdown-string] [fixture:
+kept-lines/ignored-semicolon-in-edge-text] [fixture:
+kept-lines/ignored-semicolon-in-flow-title] [fixture:
+kept-lines/ignored-semicolon-in-flow-name] [fixture:
+kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
+compares which `;` the line rule ignores on a kept line before and after
+formatting the styles of `style`, `classDef`, and `linkStyle`. The styles stay
+as written if the rule would start ignoring a `;`, or if mermaid.js would start
+reading one as the end of an entity (`#word;`) or as part of a value, including
+the title or description after `accTitle:` or `accDescr:`.
+`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`.
+Where the newly read `;` only separates statements, the styles are formatted.
 `A-->click;style A fill:#f00,stroke-width:2px;` is printed
 `A --> click;style A fill: #f00, stroke-width: 2px;`.
 
@@ -1863,9 +1885,17 @@ that it ignores and change what it reads, as in flowchart (see
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
 kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
-[fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
-[fixture: kept-lines/line-rule-safe-terminal] [fixture:
-kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
+Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
+`B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
+space after the comma would separate even the second `:` from the `#`. In
+`x\:y:#f00;`, the space would follow the second `:`, since the first is escaped.
+Both stay as written. In `fill:red,x\:#f00;`, the escaped `:` still reaches the
+`#` in the printed `fill: red, x\:#f00;`, so the `;` stays ignored.
+
+[fixture: kept-lines/colon-before-style] [fixture:
+kept-lines/style-comma-before-hash] [fixture:
+kept-lines/style-escaped-colon-before-colon] [fixture:
+kept-lines/style-escaped-colon-before-hash]
 
 A `;` before a directive is treated as in a flowchart (see
 [Semicolons](./flowchart.md#semicolons)).

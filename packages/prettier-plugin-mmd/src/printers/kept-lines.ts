@@ -1,6 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -339,15 +340,16 @@ export function ignoredSemicolonAtCommentEnd(
  * Whether the line rule ignores the `;` at `offset` on its line as written
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
- * as one after it is.
+ * as one after it is. With `start`, whether it is still ignored on a line that
+ * starts there.
  */
-export function isIgnoredByLineRule(source: Source, offset: number): boolean {
+export function isIgnoredByLineRule(
+  source: Source,
+  offset: number,
+  start = lineStartOf(source, offset),
+): boolean {
   return ignoredSemicolonsIn(
-    readSegments(
-      source,
-      lineStartOf(source, offset),
-      lineEndOf(source, offset),
-    ),
+    readSegments(source, start, lineEndOf(source, offset)),
   ).includes(offset)
 }
 
@@ -987,7 +989,7 @@ function nodesAt(source: Source, offset: number): Node[] {
 }
 
 /** The innermost statement that holds `offset`, if one does. */
-function findHoldingStatement(
+export function findHoldingStatement(
   source: Source,
   offset: number,
 ): Node | undefined {
@@ -2177,54 +2179,45 @@ export function touchesStyleRuleStretch(
 }
 
 /**
- * The `;` of the line that starts at `start` that the line rule ignores as
- * written and reads once a space stands after each offset of `spaced`
- * (common.md, The `style` and `classDef` lines), each with whether a `#` and a
- * word stand before it, whitespace aside, so that it ends an entity once it is
- * read (common.md, Entities).
+ * Whether the style edits change which `;` the line rule ignores (common.md,
+ * The `style` and `classDef` lines). A newly read separator is harmless unless
+ * it completes an entity or becomes part of a value. The edits change no
+ * segment boundary or `;`, so both readings refer to the same source offsets.
  */
-export function findSemicolonsReadOnceSpaced(
+export function styleEditsChangeSemicolons(
   source: Source,
   start: number,
-  spaced: ReadonlySet<number>,
-): readonly { readonly offset: number; readonly endsEntity: boolean }[] {
-  const read: { offset: number; endsEntity: boolean }[] = []
-  for (const segment of readSegments(source, start, lineEndOf(source, start))) {
-    const stillIgnored = new Set(
-      ignoredSemicolonsIn([spaceAfter(segment, spaced)]),
-    )
-    for (const offset of ignoredSemicolonsIn([segment])) {
-      if (stillIgnored.has(offset)) continue
-      const before = segment.text
+  edits: readonly TextEdit[],
+  readsAsValue: (offset: number) => boolean,
+): boolean {
+  const end = lineEndOf(source, start)
+  const written = readSegments(source, start, end)
+  const printed = readSegments(
+    source,
+    start,
+    end,
+    edits.toSorted(
+      (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
+    ),
+  )
+  for (const [index, segment] of printed.entries()) {
+    const before = ignoredSemicolonsIn([written[index]])
+    const after = ignoredSemicolonsIn([segment])
+    if (after.some((offset) => !before.includes(offset))) return true
+    for (const offset of before) {
+      if (after.includes(offset)) continue
+      if (readsAsValue(offset)) return true
+      // The gap before a kept `;` can disappear, leaving `#word;` (common.md,
+      // Entities). Directives have already been removed from the segment.
+      const prefix = segment.text
         .slice(0, segment.offsets.indexOf(offset))
         .trimEnd()
-      let word = before.length
-      while (isWordCharacter(before[word - 1])) word--
-      const endsEntity = word < before.length && before[word - 1] === "#"
-      read.push({ offset, endsEntity })
+      let word = prefix.length
+      while (isWordCharacter(prefix[word - 1])) word--
+      if (word < prefix.length && prefix[word - 1] === "#") return true
     }
   }
-  return read
-}
-
-/**
- * The segment with a space after each offset of `spaced`. A space stands for no
- * character of the source, so its offset is -1.
- */
-function spaceAfter(
-  segment: ReadableSegment,
-  spaced: ReadonlySet<number>,
-): ReadableSegment {
-  let text = ""
-  const offsets: number[] = []
-  for (const [index, offset] of segment.offsets.entries()) {
-    text += segment.text[index]
-    offsets.push(offset)
-    if (!spaced.has(offset)) continue
-    text += " "
-    offsets.push(-1)
-  }
-  return { text, offsets }
+  return false
 }
 
 /**
@@ -3301,12 +3294,15 @@ interface ReadableSegment {
  * that lie outside all comments and directives (common.md, The `style` and
  * `classDef` lines). A `%%` in the middle of a line is no comment region and
  * stays in the text, which the rule reads, and so does a comment of a diagram
- * that reads its comment lines.
+ * that reads its comment lines. Style edits in source order replace colons
+ * and whitespace inside a segment. Their characters have no source offset,
+ * so each is marked with -1.
  */
 function readSegments(
   source: Source,
   start: number,
   end: number,
+  edits: readonly TextEdit[] = [],
 ): ReadableSegment[] {
   const trivia = findTriviaBetween(source, start, end)
   const removed: Range[] = [
@@ -3320,7 +3316,17 @@ function readSegments(
   let offsets: number[] = []
   let nextRemoved = 0
   let nextTrivia = 0
+  let nextEdit = 0
   for (let offset = start; offset < end; offset++) {
+    const edit = edits[nextEdit]
+    if (edit !== undefined && edit.range[0] === offset) {
+      text += edit.replacement
+      for (let index = 0; index < edit.replacement.length; index++)
+        offsets.push(-1)
+      nextEdit++
+      offset = edit.range[1] - 1
+      continue
+    }
     while (nextRemoved < removed.length && removed[nextRemoved][1] <= offset) {
       nextRemoved++
     }

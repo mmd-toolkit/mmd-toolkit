@@ -13,19 +13,23 @@ import type {
   AgentflowStatement,
   FlowchartStatement,
   FlowchartSubgraphStatement,
+  Node,
   Range,
   Root,
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  findSemicolonsReadOnceSpaced,
+  findHoldingStatement,
+  styleEditsChangeSemicolons,
   isDroppedBeforeSeparator,
+  isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { styleUnitsCanCompact } from "./statement-rules.ts"
+import { normalizeStyleList } from "./statement-rules.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   findCoveringRange,
   findFirstIndex,
@@ -36,33 +40,42 @@ import {
 
 type GraphStatement = FlowchartStatement | AgentflowStatement
 
-type StyleStatement =
+type FlowchartStyles =
   | FlowchartStyleStatement
-  | AgentflowStyleStatement
   | FlowchartClassDefStatement
-  | AgentflowClassDefStatement
   | FlowchartLinkStyleStatement
-  | AgentflowLinkStyleStatement
   | FlowchartDefaultLinkStyleStatement
+
+type StyleStatement =
+  | FlowchartStyles
+  | AgentflowStyleStatement
+  | AgentflowClassDefStatement
+  | AgentflowLinkStyleStatement
   | AgentflowDefaultLinkStyleStatement
 
 /** The style-bearing family shared by both graph line rules. */
 function isStyleStatement(
   statement: GraphStatement,
 ): statement is StyleStatement {
-  switch (statement.type) {
-    case "FlowchartStyleStatement":
-    case "AgentflowStyleStatement":
-    case "FlowchartClassDefStatement":
-    case "AgentflowClassDefStatement":
-    case "FlowchartLinkStyleStatement":
-    case "AgentflowLinkStyleStatement":
-    case "FlowchartDefaultLinkStyleStatement":
-    case "AgentflowDefaultLinkStyleStatement":
-      return true
-    default:
-      return false
-  }
+  return (
+    isFlowchartStyleStatement(statement) ||
+    statement.type === "AgentflowStyleStatement" ||
+    statement.type === "AgentflowClassDefStatement" ||
+    statement.type === "AgentflowLinkStyleStatement" ||
+    statement.type === "AgentflowDefaultLinkStyleStatement"
+  )
+}
+
+/** A statement whose styles use the flowchart layout, also in swimlane. */
+export function isFlowchartStyleStatement(
+  statement: GraphStatement,
+): statement is FlowchartStyles {
+  return (
+    statement.type === "FlowchartStyleStatement" ||
+    statement.type === "FlowchartClassDefStatement" ||
+    statement.type === "FlowchartLinkStyleStatement" ||
+    statement.type === "FlowchartDefaultLinkStyleStatement"
+  )
 }
 
 const DIRECTION = "direction"
@@ -257,15 +270,60 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
   return ranges
 }
 
+/**
+ * The statement with a value that holds the `;` at `offset`, if one does. Even
+ * in a string the token is an IgnoredSemicolon, so the ranges of the tree tell.
+ * A block spans its body, where a `;` can just separate statements, so only
+ * its name and title count (ast/flowchart.md, FlowchartSubgraphStatement;
+ * ast/agentflow.md, AgentflowFlowStatement).
+ */
+function findValueHolder(source: Source, offset: number): Node | undefined {
+  const holder = findHoldingStatement(source, offset)
+  if (holder === undefined || holder.type === "AgentflowGlobalStatement")
+    return undefined
+  if (
+    holder.type === "FlowchartSubgraphStatement" ||
+    holder.type === "AgentflowFlowStatement"
+  ) {
+    return [holder.name, holder.title].some(
+      (value) =>
+        value !== null && value.range[0] <= offset && offset < value.range[1],
+    )
+      ? holder
+      : undefined
+  }
+  return holder
+}
+
+/**
+ * The lines with an ignored `;` inside a value that would be read if the line
+ * were split before the statement of that value: a string, a markdown string,
+ * the text of an edge, or a title that goes on to the next line holds the `;`,
+ * and the `style` or `classDef` that makes the rule ignore it stands in an
+ * earlier statement (docs/flowchart.md, Statements one per line;
+ * docs/agentflow.md, Kept lines).
+ */
+export function findLinesWithIgnoredSemicolonsInValues(
+  source: Source,
+): number[] {
+  const lines: number[] = []
+  for (const offset of source.ignoredSemicolons) {
+    const holder = findValueHolder(source, offset)
+    if (holder === undefined) continue
+    const line = lineStartOf(source, offset)
+    const start = Math.max(line, holder.range[0])
+    if (!isIgnoredByLineRule(source, offset, start)) lines.push(line)
+  }
+  return lines
+}
+
 /** The lines of each source that `findLinesWithWrittenStyles` finds. */
 const writtenStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * Whether the styles on the line of `offset` stay as written: the line keeps
- * its statements together, and with them a `;` that the line rule of
- * mermaid.js ignores, and the space that the printer writes after the `:` of a
- * style would make mermaid.js read that `;` and change what it reads
- * (docs/flowchart.md, Statements one per line).
+ * Whether formatting the styles on the joined line of `offset` would change
+ * how mermaid.js reads a `;` (docs/flowchart.md, Statements one per line;
+ * docs/agentflow.md, Kept lines).
  */
 export function keepsStylesBeforeIgnoredSemicolon(
   source: Source,
@@ -281,13 +339,11 @@ export function keepsStylesBeforeIgnoredSemicolon(
 }
 
 /**
- * The lines that `keepsStylesBeforeIgnoredSemicolon` finds. The rule ignores
- * the `;` while a `:` reaches a `#` without whitespace, and the printer writes
- * a space after the first `:` of each style that it rewrites, so it reads the
- * `;` only where no other `:` of the line reaches a `#`. Read, the `;` ends an
- * entity where a `#` and a word stand before it, and is a character of the
- * title or the description where `accTitle:` or `accDescr:` reads the rest of
- * the line; anywhere else it only separates statements.
+ * Compare the line as written and with all its style edits. The line rule
+ * looks for a `:` after `style` (then after `classDef`) that reaches a `#`
+ * without whitespace. Only a newly read `;` that just separates statements
+ * is harmless. An accessibility title or description reads to the end of
+ * its line, even past its written range.
  */
 function findLinesWithWrittenStyles(
   source: Source,
@@ -301,15 +357,24 @@ function findLinesWithWrittenStyles(
   const lines = new Set<number>()
   for (const [line, statements] of statementsByLine) {
     if (!kept.joined.has(line)) continue
-    const colons = findStyleColons(source, statements)
-    // Without a style that the printer rewrites, nothing is to keep.
-    if (colons.size === 0) continue
+    const edits = statements.filter(isStyleStatement).flatMap((statement) => {
+      // Both layouts keep the list of styles in one atom wherever
+      // normalizeStyleList can edit it. Only the edits are needed here.
+      const [start, end] = statement.range
+      const use = isFlowchartStyleStatement(statement)
+        ? flowchartStyleListUse(source, statement)
+        : agentflowStyleListUse(statement)
+      return normalizeStyleList(source, [{ start, end }], statement, use)
+    })
+    if (edits.length === 0) continue
     const accessibility = statements.find(isAccessibilityLineStatement)
-    const changes = findSemicolonsReadOnceSpaced(source, line, colons).some(
-      (semicolon) =>
-        semicolon.endsEntity ||
-        (accessibility !== undefined &&
-          accessibility.range[0] < semicolon.offset),
+    const changes = styleEditsChangeSemicolons(
+      source,
+      line,
+      edits,
+      (offset) =>
+        (accessibility !== undefined && accessibility.range[0] < offset) ||
+        findValueHolder(source, offset) !== undefined,
     )
     if (changes) lines.add(line)
   }
@@ -342,33 +407,6 @@ function isAccessibilityLineStatement(statement: GraphStatement): boolean {
     statement.type === "AgentflowAccTitleStatement" ||
     statement.type === "AgentflowAccDescrStatement"
   )
-}
-
-/**
- * The offsets of the first `:` of each style among the statements that the
- * printer writes a space after: those of the statements that it rewrites (see
- * `styleUnitsCanCompact`).
- */
-function findStyleColons(
-  source: Source,
-  statements: readonly GraphStatement[],
-): ReadonlySet<number> {
-  const colons = new Set<number>()
-  for (const statement of statements) {
-    if (!isStyleStatement(statement)) continue
-    const styles = statement.styles.filter((style) => style !== null)
-    if (
-      styles.length !== statement.styles.length ||
-      !styleUnitsCanCompact(source, ...statement.range, styles)
-    ) {
-      continue
-    }
-    for (const style of styles) {
-      const colon = source.text.indexOf(":", style.range[0])
-      if (colon !== -1 && colon < style.range[1]) colons.add(colon)
-    }
-  }
-  return colons
 }
 
 /**

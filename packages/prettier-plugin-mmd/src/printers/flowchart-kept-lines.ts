@@ -19,6 +19,7 @@ import {
   findStyleLinesWithLineSeparators,
   findLinesAfterWords,
   findLinesAfterEmptyStyle,
+  findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
   textUpToLastWord,
@@ -64,6 +65,7 @@ export function findFlowchartKeptLines(source: Source): KeptLines {
   const directionText = findDirectionTextLines(source, statements)
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
+    ...findLinesWithIgnoredSemicolonsInValues(source),
     ...findLinesAfterWords(source, statements, wordsReadWithLineBreaks),
     ...findLinesAfterEmptyStyle(source, statements),
     ...findLinesOfSubgraphBlocks(source, statements),

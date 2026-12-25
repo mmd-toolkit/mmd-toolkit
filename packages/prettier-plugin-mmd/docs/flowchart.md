@@ -258,18 +258,33 @@ in the middle of a line is no comment line, and the rule reads its text (see
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
-A line that keeps its statements together keeps the `;` at its end too, also
-where it does so for a word that reads the line break, as `A-->click;` does, or
-for a description block on a subgraph header line. The
-[line rule](../../spec/docs/common.md#style-and-classdef-lines) ignores that `;`
-only while a `:` reaches a `#` without whitespace, and the formatter writes a
-space after the `:` of a style, which can make mermaid.js read the `;`. Read,
-the `;` ends an entity where a `#` and a word stand before it, as in
-`fill:#f00;`, and mermaid.js rejects the line; and it is a character of the
-title or the description where `accTitle:` or `accDescr:` reads the rest of the
-line. So the styles of the `style`, `classDef`, and `linkStyle` statements of a
-line stay as written where the line rule ignores such a `;` and no other `:` of
-the line reaches a `#` without whitespace. `A-->click;style A fill:#f00;` is
+A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+ignores inside a value also keeps the statements on its line together where
+mermaid.js would read it once the statement of that value started a line of its
+own. When `style A fill:#f00,stroke:red;B["x;` continues on the next line with
+`y"]`, moving `B` to a line of its own would add the `;` after `x` to the label.
+The same holds for a markdown string, the text of an edge, and the title or name
+of a subgraph. In `B-->C;A["style:#x;`, continued by `y"]`, the label itself
+makes the rule ignore the `;`, so the line is split.
+
+[fixture: statements-one-per-line/ignored-semicolon-in-string-after-click]
+[fixture: statements-one-per-line/ignored-semicolon-in-string] [fixture:
+statements-one-per-line/ignored-semicolon-in-markdown-string] [fixture:
+statements-one-per-line/ignored-semicolon-in-edge-text] [fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-title] [fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-name] [fixture:
+statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
+
+A line that keeps its statements together keeps the `;` at its end too. This
+includes a line kept for a word that reads the line break, as in `A-->click;`,
+or for a description block on a subgraph header line. The formatter compares
+which `;` the line rule ignores before and after formatting the styles of the
+`style`, `classDef`, and `linkStyle` statements on that line. If the rule would
+start ignoring a `;`, the styles stay as written. They also stay where
+mermaid.js would start reading a `;` that completes an entity (`#word;`) or
+becomes part of a value, including the title or description that `accTitle:` or
+`accDescr:` reads to the end of the line. For example, mermaid.js would read
+`#f00;` as an entity and reject the line, so `A-->click;style A fill:#f00;` is
 printed `A --> click;style A fill:#f00;`.
 
 [fixture:
@@ -279,11 +294,27 @@ statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kep
 [test: U+2028 after the ignored `;` of a flowchart style on a kept line] [test:
 U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
-Elsewhere the styles are formatted as on any line, since mermaid.js reads the
-line the same: a `;` that it reads there only separates statements, and a `:`
-that reaches a `#` in a text, as in `B["q:#"]`, keeps the `;` ignored.
-`A-->click;style A fill:#f00,stroke-width:2px;` is printed
-`A --> click;style A fill: #f00, stroke-width: 2px;`, and
+The rule for `style` counts only a `:` after `style` that reaches a `#` without
+whitespace before the `;`. The rule for `classDef` does the same after
+`classDef`. In `B["q:#"]-->click;style A fill:#f00;`, the `:` in the label comes
+too early, so `fill:#f00` stays as written.
+
+[fixture: statements-one-per-line/colon-before-style]
+
+In `fill:red:x,#f00;`, a space after the comma would separate even the second
+`:` from the `#`. In `x\:y:#f00;`, the space would follow the second `:`, since
+the first is escaped. Both stay as written. In `fill:red,x\:#f00;`, the escaped
+`:` still reaches the `#` in the printed `fill: red, x\:#f00;`, so the `;` stays
+ignored.
+
+[fixture: statements-one-per-line/style-comma-before-hash] [fixture:
+statements-one-per-line/style-escaped-colon-before-colon] [fixture:
+statements-one-per-line/style-escaped-colon-before-hash]
+
+The styles are formatted where the rule ignores the same `;` after formatting
+them, as with a label `B["q:#"]` after `style`, and where the newly read `;`
+only separates statements. `A-->click;style A fill:#f00,stroke-width:2px;` is
+printed `A --> click;style A fill: #f00, stroke-width: 2px;`, and
 `A-->click;style A fill:#f00`, with no `;` at its end, is printed
 `A --> click;style A fill: #f00`.
 

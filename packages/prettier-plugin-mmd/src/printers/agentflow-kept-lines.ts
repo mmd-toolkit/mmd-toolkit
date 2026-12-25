@@ -9,6 +9,7 @@ import {
   findLinesBeforeDirectionStatement,
   findLinesAfterWords,
   findLinesAfterEmptyStyle,
+  findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
   hasDirectionTextOnFirstLine,
 } from "./graph-kept-lines.ts"
@@ -50,6 +51,7 @@ export function findAgentflowKeptLines(source: Source): KeptLines {
   })
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
+    ...findLinesWithIgnoredSemicolonsInValues(source),
     // end/global never take LF, and %% after a separator is a real comment
     // (diagrams/agentflow.md, Shared units and Preserved comments;
     // docs/agentflow.md, Kept lines and Comments).
