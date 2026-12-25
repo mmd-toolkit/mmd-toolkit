@@ -39,6 +39,10 @@ export interface Line {
    */
   readonly spaceLineBefore?: boolean
   /**
+   * The statement whose text the line starts with, where it starts with one.
+   */
+  readonly statement?: object
+  /**
    * Indentation added to the line after the one of its block, for a line of
    * a statement that stands deeper than the others of the flat body that it
    * belongs to (see `BlockRules.extraIndentationOf`). A line that keeps its

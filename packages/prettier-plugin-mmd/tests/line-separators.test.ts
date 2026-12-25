@@ -286,6 +286,46 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
   ],
   [
+    "state: U+2028 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2029 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2029{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before and after a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{\u2028A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a directive before a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028%%{x}%%{ A\n}\n",
+    "stateDiagram-v2\n  state X\n  %%{x}%%{\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` after a comment line",
+    "stateDiagram-v2\nstate X\n%% c\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\n    %% c\n  {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` that moves to an alias definition",
+    'stateDiagram-v2\nstate "d" as X\n\u2028{ A\n}\n',
+    'stateDiagram-v2\n  state "d" as X {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 between a name and a `{` on one line stays",
+    "stateDiagram-v2\nstate X\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\u2028{ A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` after a state name stays",
+    "stateDiagram-v2\nstate A\nstate X\n\u2028{ B\n}\n",
+    "stateDiagram-v2\n  state A\n  state X\n\u2028{ B\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",
@@ -1851,6 +1891,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, and a statement",
     "flowchart TD\nB --> C\u2028%% c\n\n;\nD --> E\n",
     "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
+  ],
+  [
+    "U+2028 after the `;` of an empty description block after a flow title, before `end`",
+    'agentflow-beta TB\nflow T["t"]accDescr {};\u2028end\n',
+    'agentflow-beta TB\n  flow T["t"]\n    accDescr {}\n  end\n',
+  ],
+  [
+    "U+2029 after the `;` of an empty description block after a global keyword, before a statement",
+    "agentflow-beta TB\nglobal accDescr {};\u2029A\nend\n",
+    "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -5316,6 +5366,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\nsection A\nTask A                    :a1, 1d \u2028 %% c;\n\nTask B long               :a2, 2d\nsection B\nOther                     :a3, 1d\n",
     "gantt\n  section A\n    Task A                    :a1, 1d \u2028 %% c;\n\n    Task B long : a2, 2d\n  section B\n    Other : a3, 1d\n",
   ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `gantt\na      :a1, 1d\u2028\n${"b".repeat(69)} :x\n`,
+    `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
+  ],
 ]
 
 /**
@@ -5372,6 +5427,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
+    ],
+    [
+      "U+00A0 that ends a task line of a column as wide as the print width",
+      `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
+      `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
     ],
   ]
 
@@ -5476,6 +5536,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
     "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
+  ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u2028\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -5610,6 +5675,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+FEFF before a task",
     "journey\ntitle T\n\ufeffA: 5\n",
     "journey\n  title T\n  A: 5\n",
+  ],
+  [
+    "U+00A0 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u00a0\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -6008,6 +6078,116 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "U+2028 after a comment on the header line",
     "mindmap %% c\u2028root\n",
     "mindmap %% c\n  root\n",
+  ],
+  [
+    "mindmap: U+2028 after an ignored semicolon of a root on the header line",
+    "mindmap style:#a;\u2028\n   a\n",
+    "mindmap\n  style:#a;\u2028\n    a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with no node below it",
+    "mindmap\u2028%% c\n   root\n",
+    "mindmap\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it",
+    "mindmap\u2028%% c\n root\n      a\n",
+    "mindmap\u2028%% c\n root\n      a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it",
+    "mindmap\u2028%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a `;`",
+    "mindmap\u2029%% c\n   root;\n",
+    "mindmap\u2029%% c\n   root;\n",
+  ],
+  [
+    "mindmap: a directive on the header line before U+2028, a comment line, and the root",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line",
+    "mindmap r\u2028%% c\n   x\n",
+    "mindmap r\u2028%% c\n   x\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it",
+    "mindmap r\u2028%% c\n   x\n      a\n",
+    "mindmap\n  r\u2028%% c\n   x\n       a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with an icon",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+  ],
+  [
+    "mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%% %%{init: {}}%%\u2028%% c\n   root\n          a\n",
+    "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n      a\n",
+  ],
+  [
+    "mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap\u00a0%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a joined root with no indentation and a node below it",
+    "mindmap\u2028%% c\nroot\n      a\n",
+    "mindmap\n  %% c\n  root\n       a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a node below it",
+    "mindmap\u2029%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two comment lines before a joined root with a node below it",
+    "mindmap\u2028%% c\n%% d\n   root\n      a\n",
+    "mindmap\n  %% c\n  %% d\n  root\n    a\n",
+  ],
+  [
+    "mindmap: a joined root with a `;` and a node below it",
+    "mindmap\u2028%% c\n   root;\n      a\n",
+    "mindmap\n  %% c\n  root;\n    a\n",
+  ],
+  [
+    "mindmap: a comment line after a joined root with a node below it",
+    "mindmap\u2028%% c\n   root\n%% d\n      a\n",
+    "mindmap\n  %% c\n  root\n    %% d\n    a\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with a node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n      b\n",
+    "mindmap\n  %% c\n  x%%{y r\n   a\n    b\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with no node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+  ],
+  [
+    "mindmap: a joined root that starts with a `;`, with no node below it",
+    "mindmap\u2028%% c\n   ;root\n",
+    "mindmap\u2028%% c\n   ;root\n",
   ],
   [
     "U+2028 after a comment after a shape",
@@ -40853,6 +41033,11 @@ describe("style semicolons", () => {
       "treemap style terminators dropped and whitespace that CSS does not read kept",
       'treemap\nclassDef aa fill:coral\u00a0;\n%% c\n"x": 1\nclassDef bb fill:coral\u3000;\n%% d\n"y": 2\nclassDef cc fill:coral\u000b;\n%% e\n"z": 3\n',
       'treemap\n  classDef aa fill: coral\u00a0\n  %% c\n  "x": 1\n  classDef bb fill: coral\u3000\n  %% d\n  "y": 2\n  classDef cc fill: coral\u000b\n  %% e\n  "z": 3\n',
+    ],
+    [
+      "treemap style terminator kept and a form feed after it dropped on a line with a hash and a kept semicolon",
+      'treemap\nclassDef zz a:1 ; classDef yy color:#00f;\u000c\n"x": 1\n',
+      'treemap\n  classDef zz a:1 ; classDef yy color:#00f;\n  "x": 1\n',
     ],
     [
       "treemap style terminators dropped with a form feed, a space, and a tab",
