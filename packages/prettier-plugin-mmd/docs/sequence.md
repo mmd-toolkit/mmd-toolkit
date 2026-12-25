@@ -1616,8 +1616,9 @@ it is without the whitespace: the `;` is then the last `;` of the line, which
 does not keep the statements of the line together, so `accDescr {}` and a
 message `A->>B: x #style:#x;` followed by a space are printed on two lines, as
 they are without the space, and not on one line at the first formatting and on
-two at the second. A comment on a line of its own keeps the whitespace after its
-`;` with the rest of its text.
+two at the second. A comment on a line of its own keeps the whitespace between
+its `;` and the text after it, with the rest of its text. The whitespace at the
+end of its line is not printed.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
@@ -1627,7 +1628,8 @@ statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a
-directive]
+directive] [fixture:
+statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 A `;` that the line rule does not ignore stays in the comment, and the line
 stays together.
