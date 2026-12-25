@@ -2042,6 +2042,22 @@ these lines stays as written.
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
 
+In `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` inside `global`,
+printing `B:[#z]` makes the line rule ignore the last `;`, so the line ends in
+`accDescr: d;`. It does so also with a directive between the closing brace and
+the `;`. With `; %% c` after the block, the comment would become a part of the
+description after the colon, so the block keeps its braces.
+
+[fixture: kept-lines/label-before-global-description-block] [fixture:
+kept-lines/directive-before-description-semicolon] [fixture:
+kept-lines/comment-after-description-semicolon]
+
+In `A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{%%{wrap}%%# d};`,
+printing the colon before spacing the label would change `# d` to `# d;`. Keep
+the line as written.
+
+[fixture: kept-lines/label-before-block-with-text-directive]
+
 When `A-->click;style A fill:#f00,stroke:red;` shares its line with
 `flow f;accDescr {d};end` or `global;accDescr {d};end`, the `end` moves to its
 own line. The styles stay together without spaces, so the last `;` on the header

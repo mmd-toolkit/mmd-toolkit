@@ -19,6 +19,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isWhitespace,
+  previousRead,
   textRead,
 } from "./source.ts"
 import {
@@ -560,6 +561,25 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
 }
 
 /**
+ * The `;` right after `end`, past any directives, that separates statements
+ * and ends its line. A comment after it would become a part of the text of
+ * the form with the `:` once the line rule ignores the `;`.
+ */
+function finalSemicolonAfter(source: Source, end: number): number | undefined {
+  const [next, ...rest] = findTokensBetween(
+    source,
+    end,
+    lineEndOf(source, end),
+  ).filter((token) => token.type !== "Directive")
+  return next?.value === ";" &&
+    !source.ignoredSemicolons.has(next.range[0]) &&
+    rest.length === 0 &&
+    textRead(source, next.range[1], lineEndOf(source, end)).trim() === ""
+    ? next.range[0]
+    : undefined
+}
+
+/**
  * The edits of the colon spelling, leaving directives in their written
  * order. The line rule reads through them (common.md, Directives).
  */
@@ -581,6 +601,8 @@ interface DescriptionLine {
   readonly spacing: TextEdit[]
   readonly rewrites: TextEdit[]
   semicolon?: number
+  /** A `;` that separates statements and ends the line. */
+  final?: number
 }
 
 /**
@@ -605,6 +627,8 @@ export function rewriteDescriptionBlocks(
   verbatim: ReadonlyMap<number, number>
 } {
   const { body } = source.root
+  const checkCynefinGaps =
+    body.type === "CynefinDiagram" && source.ignoredSemicolons.size > 0
   const lines = new Map<number, DescriptionLine>()
   let kept: KeptLines | undefined
 
@@ -618,15 +642,24 @@ export function rewriteDescriptionBlocks(
     return changes
   }
 
+  /** The spacing that the layouts of a graph propose before `offset`. */
+  function editsBefore(line: number, offset: number): TextEdit[] {
+    return (graph?.editsOnLine(source, line) ?? []).filter(
+      (edit) => edit.range[0] < offset,
+    )
+  }
+
   forEachNode(body, (node) => {
     // Cynefin also inserts spaces between touching items, outside the
-    // individual statement layouts. Collect them as we pass each item.
+    // individual statement layouts. A directive or an ignored `;` in the
+    // gap preserves its spacing inside a match (see `printAbsentItems`).
+    const start = node.range[0]
     if (
-      body.type === "CynefinDiagram" &&
+      checkCynefinGaps &&
       cynefinInlineGapBefore(node) === "space" &&
-      !isWhitespace(source.text[node.range[0] - 1])
+      !isWhitespace(source.text[start - 1]) &&
+      previousRead(source, start) === start - 1
     ) {
-      const start = node.range[0]
       const line = lineStartOf(source, start)
       changesOn(line).spacing.push({ range: [start, start], replacement: " " })
     }
@@ -637,10 +670,25 @@ export function rewriteDescriptionBlocks(
       staysOnTimelineHeaderLine(source, node)
     )
       return
-    const line = lineStartOf(source, node.range[0])
+    const line = lineStartOf(source, start)
     const semicolon = ignoredAfterBlock(source, node.range[1])
     const directive =
       block.beforeBrace.length > 0 || block.beforeText.length > 0
+    const final =
+      graph === undefined || directive || semicolon !== undefined
+        ? undefined
+        : finalSemicolonAfter(source, node.range[1])
+    if (final !== undefined) kept ??= graph?.keptLines(source)
+    if (
+      final !== undefined &&
+      kept?.joined.has(line) &&
+      !kept.verbatim.has(line)
+    ) {
+      const changes = changesOn(line)
+      appendItems(changes.spacing, colonEdits(source, block))
+      appendItems(changes.spacing, editsBefore(line, node.range[0]))
+      changes.final = final
+    }
     if (!directive && semicolon === undefined) return
     if (semicolon !== undefined) {
       kept ??= graph?.keptLines(source)
@@ -659,9 +707,7 @@ export function rewriteDescriptionBlocks(
       // Only the last block can read the trailing `;`. Its colon replaces
       // its own layout, leaving the other statements' proposed spacing.
       changes.semicolon = semicolon
-      for (const edit of graph?.editsOnLine(source, line) ?? []) {
-        if (edit.range[0] < node.range[0]) changes.spacing.push(edit)
-      }
+      appendItems(changes.spacing, editsBefore(line, node.range[0]))
     }
     // Layout prints an ordinary block directly. Read the colon form first
     // for a directive or when the closing keyword moves to its own line.
@@ -677,21 +723,49 @@ export function rewriteDescriptionBlocks(
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
-  for (const [line, { spacing, rewrites, semicolon }] of lines) {
-    if (
-      semicolon !== undefined &&
-      editsChangeSemicolons(
+  for (const [line, { spacing, rewrites, semicolon, final }] of lines) {
+    /**
+     * Cynefin has no statement separators. Even where no block takes a
+     * colon, a space can expose a `;` in a value or after a closing brace
+     * (common.md, `style` and `classDef` lines, and docs/cynefin.md, Semicolons).
+     */
+    function changesReading(edits: readonly TextEdit[]): boolean {
+      return editsChangeSemicolons(
         source,
         line,
-        spacing,
-        (offset) => offset === semicolon,
+        edits,
+        (offset) => checkCynefinGaps || offset === semicolon,
         () => false,
       )
+    }
+
+    // A graph reads an early rewrite before its layouts close any gaps.
+    // A match that depends on closing one cannot protect the `;` yet.
+    if (
+      (checkCynefinGaps || semicolon !== undefined) &&
+      (changesReading(spacing) ||
+        (graph !== undefined &&
+          rewrites.length > 0 &&
+          changesReading(rewrites)))
     ) {
       verbatim.set(line, text.length + (line - from))
       continue
     }
-    for (const { range, replacement } of rewrites) {
+    // Where the spaced line ignores the `;` that separates statements as
+    // written, read the spaced line, so that the block takes the colon at
+    // once and not on a second formatting.
+    const printed =
+      final !== undefined &&
+      editsChangeSemicolons(
+        source,
+        line,
+        spacing,
+        (offset) => offset === final,
+        () => false,
+      )
+        ? spacing.toSorted((a, b) => a.range[0] - b.range[0])
+        : rewrites
+    for (const { range, replacement } of printed) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }

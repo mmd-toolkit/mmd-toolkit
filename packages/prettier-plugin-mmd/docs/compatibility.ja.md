@@ -15904,12 +15904,16 @@ cynefin 図の `complex "style:"accDescr{# d};` で `accDescr` の前に、
 または `complex "style:""x"accDescr{# d};`
 で引用符で囲んだ項目の間に空白を入れるだけでも、mermaid.js が `;` を読み、
 行を拒否します。
+`complex "style:"accDescr{# x %% y};` のように、
+`%%` のために波括弧を残すときも同じです。
+詳しくは [cynefin 図の文書](./cynefin.ja.md#semicolons)を参照してください。
 treemap や treeView では、`accDescr {style:}accDescr{# d};%% c` のように、
 その `;` に付いたコメントも付けたままにします。
 コメントの中の `;` は説明に入りません。
 radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は
 `accDescr: # d %% note;` になります。
 
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon]
 [fixture: cynefin/description-blocks/block-opening-gap-after-items]
 [fixture: treemap/description-blocks/block-opening-gap-before-comment]
 [fixture: treeview/description-blocks/block-opening-gap-before-comment]

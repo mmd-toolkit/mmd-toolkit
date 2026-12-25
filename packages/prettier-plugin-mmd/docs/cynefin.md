@@ -228,8 +228,8 @@ cynefin-beta
 Separate ordinary domain/item components that remain on one line by one space. A
 global directive within a printed line is placed as under
 [Global directives](#global-directives), and so are split gaps. Hidden closing
-padding retains its protected text. A kept `;` protects no other text than the
-stretch of the line rule (see [Semicolons](#semicolons)).
+padding retains its protected text. Where a space would make mermaid.js read a
+`;` it ignores, see [Semicolons](#semicolons).
 
 [fixture: cynefin/component-spacing/domain-hidden-contact]
 
@@ -1243,18 +1243,19 @@ cynefin-beta
 
 Keep every authored semicolon. A segment that holds a kept `;` is formatted as
 anywhere else, except where formatting could change which `;` the line rule
-ignores. The rule reads a segment from the first `:` after `style` or `classDef`
-to the last `#` before its last kept `;`, with no whitespace between the `:` and
-the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
-padding inside that stretch keep whether they hold whitespace, a run becoming
-one space, and the rest of the segment follows the ordinary rules of this
-diagram; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space for spaces and tabs between the domain keyword and its items and between
-successive items, as a keyword before what it takes and values that follow one
-another. Text that no part of the layout holds stays as written. A statement
-over several lines whose lines, joined with one space or with nothing, could
-change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written; the domain-to-item gap outside that text follows
+ignores. The rule applies when a `:` after `style` or `classDef` reaches a `#`
+without crossing whitespace and a `;` follows the `#` (see
+[Semicolons](./flowchart.md#semicolons)). From the first `:` after either
+keyword to the last `#` before the last kept `;`, gaps and padding within a
+statement keep whether they hold whitespace, a run becoming one space. The rest
+of the segment follows the ordinary rules of this diagram.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs between the domain keyword and its items and between successive
+items, as a keyword before what it takes and values that follow one another.
+Text that no part of the layout holds stays as written. A statement over several
+lines whose lines, joined with one space or with nothing, could change which `;`
+the line rule ignores keeps the text of each segment, up to its last kept `;`,
+as written; the domain-to-item gap outside that text follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), whose lines inside a
 block stand one level deeper than its opening line, so the domain stands on its
 own line and the item one level deeper; any other statement over several lines
@@ -1264,6 +1265,44 @@ is formatted like one on a single line.
 semicolons/no-stretch-formatted] [fixture: semicolons/semi-line-other-value]
 [fixture: semicolons/protected-domain-and-item-gaps] [fixture:
 semicolons/protected-multiline-domain-item-gap]
+
+Where inserting a space between touching components would make mermaid.js read a
+`;` it ignores, keep the line as written apart from indentation. In
+`complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
+`%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
+the `;`, even with a directive after the closing brace. A space between the
+items in `complex "classDef:""#x" accDescr{};` would do the same.
+
+[fixture: description-blocks/percent-before-ignored-semicolon] [fixture:
+description-blocks/directive-after-percent-block] [fixture:
+description-blocks/touching-items-before-empty-block]
+
+In `complex "style:"accDescr{# d; x}` a space before `accDescr` would change the
+description from `# d x` to `# d; x`. A `;` before `%%` in the block can enter
+the description too. In `complex "style:#a classDef:"accDescr{# x;};` the
+`style` rule would still ignore the last `;`, but the `classDef` rule would let
+the first one enter the description.
+
+[fixture: description-blocks/ignored-semicolon-inside-text] [fixture:
+description-blocks/ignored-semicolon-before-percent] [fixture:
+description-blocks/ignored-semicolons-inside-and-after]
+
+Even without a block, separating `"style:""#x;"` would change the second label.
+Where the `;` stands between items or after the next domain's item, breaking the
+match would make mermaid.js reject the line.
+
+[fixture: semicolons/match-across-items] [fixture:
+semicolons/match-before-item-separator] [fixture:
+semicolons/match-across-domains]
+
+Print the space before `accDescr` where `"style:#x"` already holds the match or
+the only `;` is in a following comment. A directive touching both the item and
+the block keeps that contact inside the match. Spaces before the item still
+become one.
+
+[fixture: description-blocks/match-inside-item] [fixture:
+description-blocks/semicolon-in-following-comment] [fixture:
+description-blocks/directive-touching-block]
 
 The first protected line uses its body depth, including item depth; content and
 later columns remain written. Count segments as Mermaid reads them, including

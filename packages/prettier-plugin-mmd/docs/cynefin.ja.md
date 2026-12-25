@@ -239,8 +239,8 @@ cynefin-beta
 [大域的なディレクティブ](#global-directives) のとおりに置きます。
 行に分ける所も同じです。
 隠れた形の閉じ記号の余白は保護されたままにします。
-保持する `;` が保護するのは、
-行の規則が読む範囲だけです（[セミコロン](#semicolons)を参照）。
+空白を入れると mermaid.js が無視していた `;` を読む場合は、
+[セミコロン](#semicolons)を参照してください。
 
 [fixture: cynefin/component-spacing/domain-hidden-contact]
 
@@ -1326,9 +1326,10 @@ cynefin-beta
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
-`style` か `classDef` の後の最初の `:` から、
-最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
-その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+`style` か `classDef` の後の `:` が空白を挟まずに `#` に届き、
+その後に `;` があるときに働きます。
+最初のキーワードの後の最初の `:` から、保つ最後の `;` の前の最後の `#` まで、
+文内の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従い、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 引数を取るキーワードと、値が続く並びに与える空白 1 つを、
@@ -1347,6 +1348,47 @@ cynefin-beta
 [fixture: semicolons/semi-line-other-value]
 [fixture: semicolons/protected-domain-and-item-gaps]
 [fixture: semicolons/protected-multiline-domain-item-gap]
+
+接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
+字下げを除いて行を書かれたままにします。
+`complex "style:"accDescr{# x %% y};` では、
+`%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
+`accDescr` の前に空白を入れると、
+閉じ波括弧の後にディレクティブがあっても mermaid.js が `;` を拒否します。
+`complex "classDef:""#x" accDescr{};` の項目の間に空白を入れても同じです。
+
+[fixture: description-blocks/percent-before-ignored-semicolon]
+[fixture: description-blocks/directive-after-percent-block]
+[fixture: description-blocks/touching-items-before-empty-block]
+
+`complex "style:"accDescr{# d; x}` では、
+`accDescr` の前に空白を入れると説明が `# d x` から `# d; x` に変わります。
+ブロック内の `%%` の前の `;` も説明に入り得ます。
+`complex "style:#a classDef:"accDescr{# x;};` では、
+`style` の規則が最後の `;` を引き続き無視しても、
+`classDef` の規則が最初の `;` を無視しなくなり、説明に入ります。
+
+[fixture: description-blocks/ignored-semicolon-inside-text]
+[fixture: description-blocks/ignored-semicolon-before-percent]
+[fixture: description-blocks/ignored-semicolons-inside-and-after]
+
+ブロックがなくても、`"style:""#x;"` の項目を離すと 2 番目のラベルが変わります。
+`;` が項目の間や次のドメインの項目の後にあるときは、
+`:` が `#` に届かなくなると mermaid.js が行を拒否します。
+
+[fixture: semicolons/match-across-items]
+[fixture: semicolons/match-before-item-separator]
+[fixture: semicolons/match-across-domains]
+
+`"style:#x"` の中で既に `:` が `#` に届くときや、
+`;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
+`:` から `#` までの間で項目とブロックの両方に接するディレクティブは、
+両方に接したままにします。
+項目の前の空白は 1 個にまとめます。
+
+[fixture: description-blocks/match-inside-item]
+[fixture: description-blocks/semicolon-in-following-comment]
+[fixture: description-blocks/directive-touching-block]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
 中身と後続行の列は保ちます。

@@ -459,6 +459,25 @@ on the same kept line keeps the braces, as in
 [fixture: statements-one-per-line/style-before-empty-description-block]
 [fixture: statements-one-per-line/description-block-before-read-semicolon]
 
+In `A-->click;style A fill:red;B:[ #z];accDescr {d};`, the last `;` separates
+statements as written, but printing `B:[#z]` makes the line rule ignore it. The
+block takes the colon at once, and the line ends in `accDescr: d;`. The same
+holds with a space before the `;`, a directive after it, the space before `)` in
+`call f(style:x );B[#z]`, or the space before the comma in
+`stroke:red:x ,fill#f00` of a swimlane diagram.
+
+[fixture: statements-one-per-line/label-before-description-block] [fixture:
+statements-one-per-line/space-before-description-semicolon] [fixture:
+statements-one-per-line/directive-after-description-semicolon] [fixture:
+statements-one-per-line/call-before-description-block] [fixture:
+statements-one-per-line/swimlane-link-style-before-description-block]
+
+A block that is empty, or that a second `;` follows, keeps its braces, and
+`B:[#z]` is printed in both cases.
+
+[fixture: statements-one-per-line/label-before-empty-description-block]
+[fixture: statements-one-per-line/two-semicolons-after-description-block]
+
 In `A-->click;style A fill:red;accDescr{# d};`, the `:` of `fill:red` reaches
 the `#` through the opening brace. The space in `accDescr: # d` would break that
 match. The line stays as written, also with a directive before the brace or
@@ -472,6 +491,21 @@ statements-one-per-line/block-opening-gap-before-brace-directive] [fixture:
 statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
 statements-one-per-line/block-opening-gap-with-label]
+
+With `C["q:"];accDescr%%{wrap}%%{# d};` after `B:[ #z]` on that line, the
+directive puts the colon on the line before the label is spaced. The `;` would
+already be part of the description at that point, so keep the line as written.
+With a directive after the text, the label and the block are spaced together and
+the line ends in `accDescr: # d %%{wrap}%%;`.
+
+[fixture: statements-one-per-line/label-before-block-with-brace-directive]
+[fixture: statements-one-per-line/label-before-block-with-trailing-directive]
+
+Where `fill:#f00,stroke:red` makes the rule ignore the `;` before spacing and
+`B:[#z]` makes it ignore the same `;` afterwards, print the colon even with a
+directive before the text.
+
+[fixture: statements-one-per-line/style-and-label-before-block-with-directive]
 
 In `style A fill:red;accDescr{# d};` the statements split onto separate lines,
 so the `;` drops and the description is printed `accDescr: # d`. In

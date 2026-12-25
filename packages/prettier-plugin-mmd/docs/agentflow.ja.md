@@ -2224,6 +2224,23 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/block-opening-gap]
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
 
+`global` の中の `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` では、
+`B:[#z]` と印字すると行の規則が最後の `;` を無視するので、
+行末は `accDescr: d;` になります。
+閉じ波括弧と `;` の間にディレクティブがあっても同じです。
+ブロックの後に `; %% c` があるときは、
+コロンの形にするとコメントが説明の一部になるので、波括弧を残します。
+
+[fixture: kept-lines/label-before-global-description-block]
+[fixture: kept-lines/directive-before-description-semicolon]
+[fixture: kept-lines/comment-after-description-semicolon]
+
+`A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{%%{wrap}%%# d};` では、
+ラベルの空白を整える前にコロンに書き換えると `# d` が `# d;` に変わります。
+行を書かれたままにします。
+
+[fixture: kept-lines/label-before-block-with-text-directive]
+
 `A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
 または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
 スタイルに空白を入れないので、見出しの行の最後の `;` は無視されたまま、

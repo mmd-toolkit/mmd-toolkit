@@ -15887,12 +15887,15 @@ removes the directive before applying the line rule.
 In a cynefin diagram, even a space before `accDescr` in
 `complex "style:"accDescr{# d};` or between the quoted items in
 `complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
-reject the line. In a treemap or treeView, a comment touching that `;` stays
-there, as in `accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself
-does not enter the description. In a radar diagram,
+reject the line. The same holds when `%%` keeps the braces in
+`complex "style:"accDescr{# x %% y};` (see [Cynefin](./cynefin.md#semicolons)).
+In a treemap or treeView, a comment touching that `;` stays there, as in
+`accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself does not
+enter the description. In a radar diagram,
 `axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
 
-[fixture: cynefin/description-blocks/block-opening-gap-after-items] [fixture:
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon] [fixture:
+cynefin/description-blocks/block-opening-gap-after-items] [fixture:
 treemap/description-blocks/block-opening-gap-before-comment] [fixture:
 treeview/description-blocks/block-opening-gap-before-comment] [fixture:
 radar/description-blocks/semicolon-in-comment] [fixture:

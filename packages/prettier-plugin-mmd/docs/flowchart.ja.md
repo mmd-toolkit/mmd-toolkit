@@ -491,6 +491,27 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-before-empty-description-block]
 [fixture: statements-one-per-line/description-block-before-read-semicolon]
 
+`A-->click;style A fill:red;B:[ #z];accDescr {d};` の最後の `;` は、
+書かれたままでは文を区切ります。
+`B:[#z]` と印字すると、行の規則がこの `;` を無視します。
+そのため、ブロックは 1 回の整形でコロンの形になり、
+行末は `accDescr: d;` になります。
+`;` の前に空白があるとき、後にディレクティブがあるとき、
+`call f(style:x );B[#z]` の `)` の前に空白があるとき、
+スイムレーンの `stroke:red:x ,fill#f00` のコンマの前に空白があるときも同じです。
+
+[fixture: statements-one-per-line/label-before-description-block]
+[fixture: statements-one-per-line/space-before-description-semicolon]
+[fixture: statements-one-per-line/directive-after-description-semicolon]
+[fixture: statements-one-per-line/call-before-description-block]
+[fixture: statements-one-per-line/swimlane-link-style-before-description-block]
+
+ブロックが空のときと、`;` がもう 1 つ続くときは、波括弧を残します。
+どちらでも `B:[#z]` と印字します。
+
+[fixture: statements-one-per-line/label-before-empty-description-block]
+[fixture: statements-one-per-line/two-semicolons-after-description-block]
+
 `A-->click;style A fill:red;accDescr{# d};` では、
 `fill:red` の `:` が開き波括弧を越えて `#` に届きます。
 `accDescr: # d` の空白で届かなくなるので、行全体を書かれたままにします。
@@ -506,6 +527,21 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/block-opening-gap-before-text-directive]
 [fixture: statements-one-per-line/block-opening-gap-with-style]
 [fixture: statements-one-per-line/block-opening-gap-with-label]
+
+この行の `B:[ #z]` に `C["q:"];accDescr%%{wrap}%%{# d};` が続くときは、
+ディレクティブがあるためラベルの空白を整える前にコロンに書き換えます。
+その時点で `;` が説明に入ってしまうので、行を書かれたままにします。
+ディレクティブが本文の後にあるときは、ラベルとブロックの空白を一緒に整え、
+行末は `accDescr: # d %%{wrap}%%;` になります。
+
+[fixture: statements-one-per-line/label-before-block-with-brace-directive]
+[fixture: statements-one-per-line/label-before-block-with-trailing-directive]
+
+空白を整える前は `fill:#f00,stroke:red` によって、
+整えた後は `B:[#z]` によって同じ `;` が無視されるときは、
+本文の前にディレクティブがあってもコロンで印字します。
+
+[fixture: statements-one-per-line/style-and-label-before-block-with-directive]
 
 `style A fill:red;accDescr{# d};` では文が別々の行に分かれるので、`;` を落とし、
 説明を `accDescr: # d` と印字します。
