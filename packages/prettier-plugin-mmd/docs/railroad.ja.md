@@ -333,6 +333,8 @@ mermaid.js は 2 つの規則を 1 つに読み、
 [fixture: railroad/assignment/ebnf-tag-across-strings]
 [fixture: railroad/assignment/ebnf-tag-across-strings-equals]
 [fixture: railroad/assignment/ebnf-tag-one-string]
+[fixture: railroad/assignment/ebnf-tag-string-with-directive]
+[fixture: railroad/assignment/ebnf-tag-string-with-comment-line]
 [fixture: railroad/assignment/ebnf-tag-space]
 
 入力（エスケープ表記）:

@@ -5,12 +5,9 @@
  * statements.
  */
 import type { Token } from "@mmd-toolkit/ast"
+import { findNodes } from "./collections.ts"
 import { railroadRuleLines } from "./railroad-layout.ts"
-import {
-  findFirstIndex,
-  findTokenStartingAt,
-  isWordCharacter,
-} from "./source.ts"
+import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
@@ -86,20 +83,19 @@ export function gapAfterMark(
 ): "space" | "none" {
   if (!mark.value.endsWith("=")) return "space"
   const { body } = source.root
-  if (body.type === "RailroadDiagram") {
-    const index = findFirstIndex(
-      body.body,
-      (item) => item.range[1] > mark.range[0],
-    )
-    const rule = body.body[index]
-    // A rule kept as written keeps its gaps even where `::=` becomes `=`
-    // (docs/railroad.md, Semicolons).
-    if (
-      rule?.type === "RailroadRule" &&
-      railroadRuleLines(source, rule).keptAsWritten
-    )
-      return "none"
-  }
+  const railroadStatement =
+    body.type === "RailroadDiagram"
+      ? body.body[
+          findFirstIndex(body.body, (item) => item.range[1] > mark.range[0])
+        ]
+      : undefined
+  // A rule kept as written keeps its gaps even where `::=` becomes `=`
+  // (docs/railroad.md, Semicolons).
+  if (
+    railroadStatement?.type === "RailroadRule" &&
+    railroadRuleLines(source, railroadStatement).keptAsWritten
+  )
+    return "none"
   const end = mark.range[1]
   if (source.text[end] !== '"') return "space"
   let pairs = pairsBySource.get(source)
@@ -116,16 +112,14 @@ export function gapAfterMark(
   }
   const closing = pairs.get(end)
   if (closing === undefined) return "space"
-  if (body.type === "RailroadDiagram") {
-    const token = findTokenStartingAt(source, end)
-    if (
-      token?.type === "String" &&
-      token.range[1] === closing + 1 &&
-      !canOpenAttribute(source.text, closing)
-    )
-      return "space"
-  }
-  return "none"
+  if (railroadStatement === undefined || canOpenAttribute(source.text, closing))
+    return "none"
+  const strings = findNodes(
+    railroadStatement,
+    ({ type, range }) =>
+      type === "StringLiteral" && range[0] === end && range[1] === closing + 1,
+  )
+  return strings.length > 0 ? "space" : "none"
 }
 
 /** A change of the text, as the printer writes it. */

@@ -315,6 +315,8 @@ railroad/assignment/ebnf-tag-string-ending-equals-colons] [fixture:
 railroad/assignment/ebnf-tag-across-strings] [fixture:
 railroad/assignment/ebnf-tag-across-strings-equals] [fixture:
 railroad/assignment/ebnf-tag-one-string] [fixture:
+railroad/assignment/ebnf-tag-string-with-directive] [fixture:
+railroad/assignment/ebnf-tag-string-with-comment-line] [fixture:
 railroad/assignment/ebnf-tag-space]
 
 Input (escaped):

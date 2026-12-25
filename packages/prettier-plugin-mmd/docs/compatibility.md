@@ -14546,15 +14546,15 @@ adding a `"` would form such a pair, the printer keeps the single quotes of a
 string or adds no quotes to an unquoted text, except in a railroad rule whose
 line, or whose gap after the assignment, stays as written for the line rule or
 an unclosed directive (see [Lines that hold a `;`](#lines-that-hold-a-)): there
-an added `"` can still form such a pair, and a `"` can be left out where it
-would form none. This applies to the string or text that would supply the `"`
-immediately after `=`. If that `"` is already written, it applies to the one
-that would supply the closing `"`. A `"` left out this way cannot close an
-earlier pair. For example, after `title <a`, with the labels `'x=' : 1` and
-`'c>' : 2`, the `="` of `"x="` and the `"` before `c>` would be such a pair, so
-the first label stays between `'` and the second is printed `"c>": 2`. Without
-the second label, `'x=' : 1` is printed `"x=": 1`. A Wardley map keeps more
-strings between `'`, as [Names and quotes](./wardley.md#names-and-quotes) says.
+an added `"` can still form such a pair. This applies to the string or text that
+would supply the `"` immediately after `=`. If that `"` is already written, it
+applies to the one that would supply the closing `"`. A `"` left out this way
+cannot close an earlier pair. For example, after `title <a`, with the labels
+`'x=' : 1` and `'c>' : 2`, the `="` of `"x="` and the `"` before `c>` would be
+such a pair, so the first label stays between `'` and the second is printed
+`"c>": 2`. Without the second label, `'x=' : 1` is printed `"x=": 1`. A Wardley
+map keeps more strings between `'`, as
+[Names and quotes](./wardley.md#names-and-quotes) says.
 
 [fixture: pie/labels/label-quote-equals-without-tag] [fixture:
 pie/labels/label-quote-equals-after-tag-kept] [fixture:
