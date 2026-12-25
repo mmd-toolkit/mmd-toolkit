@@ -50653,3 +50653,35 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
     await expectKept(input, output)
   })
 })
+
+describe("ishikawa whitespace after the directives of a line with a `;`", () => {
+  it.each([
+    [
+      "ishikawa: collapses the runs before a no-break space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ideographic space and a space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u3000 \n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before two touching directives",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%%%{z}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%%%{z}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before a comment line",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n%% c\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n    %% c\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ignored semicolon",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0;\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%;\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
