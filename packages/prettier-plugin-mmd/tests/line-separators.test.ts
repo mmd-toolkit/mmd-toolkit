@@ -11417,9 +11417,24 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'quadrantChart\n  title "style:#y"\u2029; accTitle: a\n',
     ],
     [
+      "xychart keeps U+2029 when a semicolon and directive stay with the title",
+      'xychart\ntitle \u2029"style:#x"; %%{init: {}}%%; line [1];\n',
+      'xychart\n  title \u2029"style:#x"; %%{init: {}}%%\n  line [1]\n',
+    ],
+    [
+      "quadrant keeps U+2029 when a semicolon and directive stay with the first point",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6]; %%{init: {}}%%; "b": [0.1, 0.2];\n',
+      'quadrantChart\n  "style:#x"\u2029: [0.3, 0.6]; %%{init: {}}%%\n  b: [0.1, 0.2]\n',
+    ],
+    [
       "xychart keeps U+2029 before a title that ends on a later line",
       'xychart\ntitle \u2029"style:#x;\ny"\nline [1]\n',
       'xychart\n  title \u2029"style:#x;\ny"\n  line [1]\n',
+    ],
+    [
+      "xychart keeps U+2028 before a plot title that continues after a semicolon and a line break",
+      'xychart\nline \u2028"style:#x;\ny" [1]\n',
+      'xychart\n  line \u2028"style:#x;\ny" [1]\n',
     ],
     [
       "agentflow keeps U+2029 in a link before a semicolon of a string",
@@ -11492,6 +11507,11 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  loop x\n    accTitle: style:#x\n  end\n",
     ],
     [
+      "sequence prints a space for U+2028 when a directive stays with the loop header",
+      "sequenceDiagram\nloop\u2028x; %%{init: {}}%%; accTitle: style:#x;\nend\n",
+      "sequenceDiagram\n  loop x; %%{init: {}}%%\n    accTitle: style:#x\n  end\n",
+    ],
+    [
       "sequence prints a space for U+2029 in a section header split from its body",
       "sequenceDiagram\npar\u2029x; accDescr: style:#x;\nend\n",
       "sequenceDiagram\n  par x\n    accDescr: style:#x\n  end\n",
@@ -11500,6 +11520,16 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequence keeps U+2029 in a box header with a semicolon after a comment",
       "sequenceDiagram\nbox\u2029style:#x;\nparticipant A\nend\n",
       "sequenceDiagram\n  box\u2029style:#x;\n    participant A\n  end\n",
+    ],
+    [
+      "sequence keeps U+2028 before the colon of a message with a semicolon after its comment",
+      "sequenceDiagram\nA->>B\u2028: x # style:#x;\n",
+      "sequenceDiagram\n  A ->> B\u2028: x # style:#x;\n",
+    ],
+    [
+      "agentflow prints a space for U+2028 in the diagram header split from a vertex",
+      'agentflow-beta\u2028TB; A["style:#x"];\n',
+      'agentflow-beta TB\n  A["style:#x"]\n',
     ],
     [
       "agentflow prints a space for U+2029 after the arrow of a link",
@@ -11512,9 +11542,19 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'agentflow-beta\n  flow A["style:#x"]\n  end\n',
     ],
     [
+      "agentflow drops U+2028 before the title of a flow split from its body",
+      'agentflow-beta\nflow F\u2028["style:#x"]; A;\nend\n',
+      'agentflow-beta\n  flow F["style:#x"]\n    A\n  end\n',
+    ],
+    [
       "agentflow prints a space for U+2029 after connector",
       'agentflow-beta\nconnector\u2029A["style:#x"];\n',
       'agentflow-beta\n  connector A["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 when a connector name ends with a semicolon and spaces",
+      "agentflow-beta\nconnector\u2029A style:#x;  \n",
+      "agentflow-beta\n  connector A style:#x\n",
     ],
     [
       "agentflow prints a space for U+2028 before the tooltip of a callback",
@@ -11542,6 +11582,16 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "classDiagram\n  classDef c, d style: #x\n",
     ],
     [
+      "class prints a space for U+2029 when a directive holds a semicolon and the style loses its own",
+      'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x;\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+    ],
+    [
+      "class prints a space for U+2029 when only a directive holds a semicolon",
+      'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+    ],
+    [
       "er drops U+2029 before the first style",
       "erDiagram\nA\nstyle A \u2029style:#x;\n",
       "erDiagram\n  A\n  style A style: #x\n",
@@ -11565,6 +11615,11 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "state keeps U+2028 on a style line printed as written",
       "stateDiagram-v2\nstyle\u2028A style:#x;\n",
       "stateDiagram-v2\n  style\u2028A style:#x;\n",
+    ],
+    [
+      "state keeps U+2029 before the colon of a description whose semicolon stays",
+      "stateDiagram-v2\nA\u2029: style:#x;\n",
+      "stateDiagram-v2\n  A\u2029: style:#x;\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)

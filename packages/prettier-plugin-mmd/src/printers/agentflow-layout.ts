@@ -26,7 +26,7 @@ import {
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
-import { findLineStartBetween } from "./data-blocks.ts"
+import { readPrintedRunAfter } from "./data-blocks.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -38,8 +38,7 @@ import {
   keptAsWritten,
   walk,
 } from "./layout.ts"
-import { readGap, readGapElement, readRunOnItsLine } from "./gap.ts"
-import type { ItemRun } from "./gap.ts"
+import { readGapElement } from "./gap.ts"
 import {
   endsEntityName,
   holdsJoiningRegion,
@@ -684,7 +683,7 @@ function findNameTextEnd(
 /**
  * Whether the block of an agentflow diagram drops a `;` that separates
  * statements before a comment (see `readGap`). The layouts that plan around
- * the printed gap ask `readRunOnItsLine` with the same value.
+ * the printed gap ask `readPrintedRunAfter` with the same value.
  */
 export const agentflowDropsSeparatorsBeforeComments = true
 
@@ -742,8 +741,12 @@ function readNameBeforeDroppedSemicolon(
   if (!ignoredAtEnd) {
     if (endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
       return undefined
-    if (readPrintedRunAfter(source, name.range[1]) !== null)
-      return { end, endingDirectives: [] }
+    const run = readPrintedRunAfter(
+      source,
+      name.range[1],
+      agentflowStatements(source),
+    )
+    if (run !== null) return { end, endingDirectives: [] }
   }
   return { end: textEnd, endingDirectives }
 }
@@ -839,38 +842,8 @@ export function agentflowStatements(source: Source): DiagramStatements {
   return {
     listsOf: statementListsOf,
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-  }
-}
-
-/**
- * The items that the printer prints after `offset` on the line of `offset`;
- * null where it prints none there. Where a thing that the printer puts at the
- * start of a line follows on the line (see `findLineStartBetween`): a
- * statement that it prints, or the `end` of a `flow` or a `global`, the line
- * holds what the gap before that thing leaves with the thing before it, as the
- * block printer reads the gap (see `readGap`); a `;` of its own that the
- * printer prints is such a thing, an empty statement, and the run of the whole
- * line would read it as a `;` that separates statements. Elsewhere it is the
- * run of the rest of the line (see `readRunOnItsLine`).
- */
-export function readPrintedRunAfter(
-  source: Source,
-  offset: number,
-): ItemRun | null {
-  const options = {
     dropsSeparatorsBeforeComments: agentflowDropsSeparatorsBeforeComments,
   }
-  const next = findLineStartBetween(
-    source,
-    agentflowStatements(source),
-    offset,
-    lineEndOf(source, offset),
-  )
-  if (next !== undefined)
-    return readGap(source, offset, next, false, options).trailing
-  // Any text after `offset` on its line starts a line of its own (see
-  // `findLineStartBetween`), so the run here holds the rest of the line.
-  return readRunOnItsLine(source, offset, options) ?? null
 }
 
 /**
@@ -885,10 +858,8 @@ function keepsSemicolon(
   nameEnd: number,
   semicolon: number,
 ): boolean {
-  return (
-    readPrintedRunAfter(source, nameEnd)?.separators.includes(semicolon) ===
-    true
-  )
+  const run = readPrintedRunAfter(source, nameEnd, agentflowStatements(source))
+  return run?.separators.includes(semicolon) === true
 }
 
 /**
@@ -983,7 +954,7 @@ function findEndWithoutLastLineBreak(
     !endsTheInput(source, end) ||
     isOnKeptLine(source, name.range[0]) ||
     isOnKeptLine(source, end) ||
-    readPrintedRunAfter(source, end) !== null ||
+    readPrintedRunAfter(source, end, agentflowStatements(source)) !== null ||
     readNameNeeds(source, name, findNameTextEnd(source, name.range[0], end))
       .needsText
   )
@@ -1168,7 +1139,7 @@ function findNameEndBeforeComment(
   )
   if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
-  const run = readPrintedRunAfter(source, end)
+  const run = readPrintedRunAfter(source, end, agentflowStatements(source))
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
