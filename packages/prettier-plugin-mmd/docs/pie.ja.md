@@ -172,6 +172,10 @@ pie
 U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 変換後に衝突するラベルも別の出現として残します。
 解決後の `Map` は原文ではないためです。
 
@@ -188,6 +192,7 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 [fixture: pie/labels/label-html-entities]
 [fixture: pie/labels/label-converted-collisions]
 [fixture: pie/labels/label-quote-option]
+[fixture: pie/labels/label-quote-equals-after-tag-kept]
 
 入力（エスケープ表記）:
 `"pie\n' single  label ':3\n\" double  label \":4\n'':2"`
@@ -597,6 +602,19 @@ Prettier が関数本体の文を印字する形です。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
 最後の行の行末では落とします。
@@ -661,6 +679,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: pie no-break-space-at-line-ends]
 [test: accessibility blocks: pie whitespace-before-line-separators-kept]
+[test: accessibility blocks: pie whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"pie\naccDescr {\n  first\n    second\n        }\n\"Data\":2"`

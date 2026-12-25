@@ -222,7 +222,13 @@ export function alignBlockOpeningLine(
   let start = lineStartOf(source, opening)
   const kept =
     layout.lineBreaks === "joined" && layout.atoms.length > 0
-      ? findKeptBreaks(source, layout.atoms[0].start, layout.atoms.at(-1)!.end)
+      ? findKeptBreaks(
+          source,
+          layout.atoms[0].start,
+          layout.atoms.at(-1)!.end,
+          layout.printsColonsSpaced,
+          layout.statementEndingGapsBefore,
+        )
       : undefined
   for (let index = layout.atoms.length - 1; index > 0; index--) {
     const previous = layout.atoms[index - 1]
@@ -232,7 +238,13 @@ export function alignBlockOpeningLine(
     const joins =
       kept === undefined
         ? layout.joinedBefore?.has(next.start) === true
-        : !gapKeepsLineBreak(source, kept, previous.end, next.start)
+        : !gapKeepsLineBreak(
+            source,
+            kept,
+            previous.end,
+            next.start,
+            layout.statementEndingGapsBefore,
+          )
     if (!joins) break
     start = lineStartOf(source, previous.start)
   }

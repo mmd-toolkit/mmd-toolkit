@@ -1,4 +1,5 @@
 import type { Node } from "@mmd-toolkit/ast"
+import { findAttributeColor } from "./attribute-selectors.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { answerAboutColor, findColorFunctionCommas } from "./color-reading.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
@@ -209,14 +210,16 @@ function styleColorEnd(
  * below `node` (see `styleColorEdits`): the form of Prettier's CSS formatter,
  * which draws the same figure, and the space after each comma of a color
  * function that stands alone in its text (docs/compatibility.md, Colors that
- * are drawn the same).
+ * are drawn the same). A selector that compares a color attribute keeps both
+ * the case and the whitespace of the colors that can supply it.
  */
 export function findColorRespellings(
   source: Source,
   found: Map<number, { readonly end: number; readonly text: string }>,
   node: Node = source.root,
 ): void {
-  findColorFunctionRespellings(source, found, node)
+  const kept = findAttributeColor(source, node)
+  if (kept === null) findColorFunctionRespellings(source, found, node)
   // mermaid.js 10.9.8 draws the text of such a `style` as the description of a
   // state, so the case of a color changes the drawing there.
   const fields =
@@ -229,8 +232,24 @@ export function findColorRespellings(
     for (const child of Array.isArray(value) ? value : [value]) {
       if (child === null || child === undefined) continue
       const item = child as Node
+      if (item === kept) continue
       if (!fields.includes(key)) {
         findColorRespellings(source, found, item)
+        continue
+      }
+      if (node.type === "VennStyleProperty" && item.type === "StringLiteral") {
+        // quote-form.ts has already replaced the whole string if it loses
+        // its quotes. Apply the edits of the bare value to that replacement.
+        const start = item.range[0]
+        const bare = found.get(start)
+        if (bare === undefined) continue
+        const innerStart = start + 1
+        const edits = styleColorEdits(source, innerStart, bare.end - 1)
+        if (edits.length === 0) continue
+        const characters = bare.text.split("")
+        for (const { range, replacement } of edits)
+          characters[range[0] - innerStart] = replacement
+        found.set(start, { end: bare.end, text: characters.join("") })
         continue
       }
       const end = styleColorEnd(

@@ -683,6 +683,94 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 [test: U+2029 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart]
 [test: U+2029 after two `end` of nested subgraphs on a kept line, in a flowchart]
 
+mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞれ別に読みます。
+この読み方は、
+仕様の
+[`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)
+にあります。
+これらの文字の代わりに空白を置くと、
+行の規則は両側を一続きのテキストとして読みます。
+`B["style"];`、U+2028、`C[":#x;"]` では、ラベルの `;` が消えます。
+そのため、文が同じ行に残る行に `style` か `classDef`、`:`、`#`、
+`;` がこの順にあれば、間に何があっても、文と文の間、`;` の前後、
+記号や語の前にある U+2028 と U+2029 を残します。
+
+[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
+[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
+[test: U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
+[test: U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram]
+[test: U+2028 on a line where only the `;` at its end would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` before a directive at its end would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart]
+[test: U+2028 between a statement and a `;` that would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` with a space before it would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where the `;` that ends an `accTitle` text would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart]
+[test: U+2028 before a label and an accTitle of one semicolon]
+[test: U+2028 before a label and an accDescr of one semicolon]
+[test: U+2028 before an accTitle of one semicolon in a subgraph]
+[test: U+2028 before a subgraph name ending in end]
+[test: U+2028 before a quoted subgraph name followed by a directive]
+[test: U+2028 before a subgraph title with U+2029 between two semicolons]
+[test: U+2028 before classDef with end and a directive on the same line]
+[test: U+2028 before a title with U+2029 after style]
+[test: U+2028 on a flowchart line ending in two spaced semicolons]
+[test: U+2028 before a titled subgraph with an empty description block]
+[test: U+2028 before a label and an empty description in a subgraph]
+[test: U+2028 after an empty description under a name with classDef]
+[test: U+2029 after end on its own line and U+2028 on the preceding line]
+[test: U+2029 before a label containing classDef in flowchart-elk]
+
+`end` が独立した行に移るときは、その直前で前の行が終わります。
+移った `end` から改めて 4 つを探します。
+その `end` の後の `;` が外側の subgraph の 1 つの文になるときも、
+`;` の後の隙間にはこの行を使います。
+`end` が同じ行に残るときは、`end` の先まで続けて探します。
+
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end]
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved swimlane end]
+[test: the line rule at U+2029 after a semicolon between two moved flowchart ends]
+[test: the line rule at U+2028 after a semicolon between two moved swimlane ends]
+[test: the line rule at U+2028 before classDef with end and a directive on one swimlane line]
+
+文が 1 つだけの行は、この行ではありません。
+`accTitle`、U+2028、`: style: #abc;z` は、
+本文が `style: #abc;z` の[アクセシビリティの行](#アクセシビリティの行)で、
+ほかに文がないので、`accTitle: style: #abc;z` と印字します。
+`B["style"];accTitle`、U+2028、`: :#x;` は 2 つの文が同じ行に残るので、
+U+2028 も残します。
+
+[test: the line rule at U+2028 before the colon of accTitle alone on its line]
+[test: the line rule at U+2028 before the colon of accTitle after a vertex]
+
+4 つは順序だけを見ます。
+間にあるものは、整形で変わるからです。
+`A["style"];`、U+2028、`B[x:]-->C[#z;y]` では矢印の両側に空白が入り、
+`A["style"];`、U+2028、`subgraph a: [#x;]` では `[` がコロンに接します。
+どちらも U+2028 を残します。
+`A;`、U+2028、`B["style:#x;"]` は、
+空白を置いても規則が無視する `;` が同じですが、この形も残します。
+
+[test: U+2028 before a link with a colon and a hash on opposite sides]
+[test: U+2028 before a subgraph whose title moves next to a colon]
+
+`A --`、U+2028、`a --> B;style A fill:#f00;` の文は、同じ行に残りません。
+`style` は次の行に移り、`a` の前の U+2028 は残りません。
+辺は flowchart では `A -- a --> B`、
+swimlane では `A -->|a| B`
+と印字します（[辺のラベルの書き方](#辺のラベルの書き方)を参照）。
+
+[test: U+2028 before a flowchart label when style moves to another line]
+[test: U+2028 before a swimlane label when style moves to another line]
+[test: U+2028 before a style statement that moves to another line]
+
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
 `style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。
@@ -2666,6 +2754,88 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
 
+この書き換えでは、矢印とラベルの間の空白を落とします。
+改行しない空白や全角空白も落とすので、
+swimlane と agentflow の図のラベルは 1 回の整形でその形になります。
+リンクの部品の間に LF か CR があるときは、リンクは書かれた形のままです。
+`style`、`classDef`、`direction` のどれもない行では、
+部品の間の U+2028 と U+2029 は、後ろに語か、`[`、`]`、`(`、`)`、`|`、`"`、
+`:` のどれかが続けば、空白と同じに落とします。
+`?` で始まるラベルの前のように、ほかの文字が続くときと、
+ラベルと後ろの閉じ矢印の間にあるときは、リンクは書かれた形のままです。
+
+[test: swimlane label between two arrows after U+00A0]
+[test: swimlane label between two arrows before U+3000]
+[test: swimlane label between two arrows after U+2028]
+[test: swimlane label between two arrows before U+2028]
+[test: swimlane label between two arrows that starts with a question mark after U+2029]
+[test: agentflow label between two arrows that starts with a question mark after U+2028]
+[test: agentflow label between pipes after U+00A0]
+[test: agentflow label between pipes with U+00A0 after the arrow]
+[fixture: link-label-form/swimlane-line-break-kept]
+[fixture: link-label-form/agentflow-line-break-kept]
+
+swimlane 図のリンクは、閉じ矢印と次のノードの間に改行（LF、CR、U+2028、
+U+2029）があれば、それがディレクティブの中でも、書かれた形のままです。
+対象にするすべての版の mermaid.js が、2 つ目の `|` の後の LF を拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+隙間に U+2028 か U+2029 があり、LF も CR もなく、
+それらがなければラベルが `|` の間に移るリンクでは、
+開き矢印から次のノードの最初のトークンの終わりまでを書かれたまま印字します。
+これが、1 回目の整形でこの規則が成り立つために必要な範囲です。
+区切り文字を空白に変えると、
+2 回目の整形でラベルが `|` の間に移ることがあります。
+
+[fixture: link-label-form/swimlane-line-break-after-arrow-kept]
+[fixture: link-label-form/swimlane-line-break-after-ignored-semicolon-kept]
+[test: swimlane link with CR after the closing arrow]
+[test: swimlane label between two arrows with U+2028 after the closing arrow]
+[test: swimlane label between two arrows with U+2029 after the closing arrow]
+[test: swimlane link before two U+2028]
+[test: swimlane link before U+2028 and a space]
+[test: swimlane link with U+2028 inside a closed directive]
+[test: swimlane link with U+2028 inside an unclosed directive]
+[test: swimlane label between two arrows with a directive after U+2028]
+[test: swimlane link with a directive before U+2028]
+[test: swimlane label between two arrows with a directive between two U+2028]
+[test: swimlane link before U+2028 in a chain on a style line]
+[test: swimlane link before U+2028 on a line that loses its semicolons]
+[test: swimlane link before an ignored semicolon and U+2028]
+[test: swimlane link before U+2028 and a comment line]
+[test: swimlane link before U+2028 in a subgraph]
+[test: swimlane link before U+2028 and LF]
+
+2 つ目の `|` の後で、mermaid.js の 11 系は空白を 1 文字までしか読みません。
+そこのディレクティブは、1 つの空白の後ろに置き、
+ノードに接します（[ディレクティブ](#ディレクティブ) を参照）。
+`A -- a -->%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
+mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#セミコロン)
+を参照）では、ディレクティブの両側それぞれで空白の有無を保ち、
+空白の連なりは 1 つの空白にします。
+そこで両側に空白があるときは、リンクは書かれた形のままです。
+
+[fixture: link-label-form/swimlane-directive-after-arrow-to-pipes]
+[fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-kept]
+[fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes]
+[fixture: link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
+
+書かれたまま印字する行では、空白の連なりは 1 つになりません。
+閉じ矢印とノードの間で mermaid.js が読む空白が 2 文字以上あれば、
+リンクは書かれた形のままです。
+ディレクティブと、閉じていないディレクティブが後ろに取り込む空白と、
+行の規則が無視する `;` は数えません。
+`A["style:#x"] -- a --> B;;` は、`B` の前の空白が 2 つならそのままで、
+1 つなら `A["style:#x"] -->|a| B;;` と印字します。
+
+[fixture: link-label-form/swimlane-two-spaces-on-line-as-written-kept]
+[fixture: link-label-form/swimlane-one-space-on-line-as-written-to-pipes]
+[fixture: link-label-form/swimlane-directive-on-line-as-written-kept]
+[fixture: link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes]
+[test: swimlane link with one space before an ignored semicolon on a kept line]
+[test: swimlane link with spaces around an ignored semicolon on a kept line]
+
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 
@@ -3011,6 +3181,14 @@ flowchart LR
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
 `subgraph` の本体にある、列を保つ説明の行も、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3034,6 +3212,8 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [test: accessibility blocks: flowchart whitespace-before-line-separators-kept]
 [test: accessibility blocks: swimlane no-break-space-at-line-ends]
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
+[test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: swimlane whitespace-at-the-end-of-the-text]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -4315,7 +4495,15 @@ mermaid.js は、`click A %%{init: {}}%% href "u"` を、
 `click A%%{init: {}}%% href "u"` は `click A %%{init: {}}%%href "u"`
 と印字します。
 
+`|` の間のリンクのラベルの後ろでは、10.9.8 と 11 系は、
+ノードの前の空白を 1 文字までしか読みません。
+どちらも `A -->|a| %%{init: {}}%% B` を拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+そのため、`A -->|a|%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
+
 [fixture: directives/count-sensitive-click-href]
+[fixture: directives/count-sensitive-link-label]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/whitespace-on-each-side]
 [fixture: directives/touching-token]
@@ -5049,6 +5237,16 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
+その空白の中の U+2028 と U+2029 は、
+[セミコロン](#セミコロン)が残すところで残します。
+`subgraph "style:#x"accDescr {}`、U+2028、`;end` は U+2028 を残し、
+`end` を独立した行に置きます。
+空白にすると、subgraph の id が変わります。
+
+[test: U+2028 before the `;` after an empty description block that touches a subgraph name holding `style:#`, in a flowchart]
+[test: U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram]
+[test: U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart]
+
 最後のブロックの後の空白に改行が続くときは、改行として読まれ、数えません。
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
@@ -5064,19 +5262,25 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 
-そのようなブロックに続く `;` は、
+そのようなブロックや、タイトルの行でタイトルに続くブロックの後の `;` は、
 その行の後ろがディレクティブと `end` だけのとき、
 ディレクティブの前でも印字しません。
 mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるもので、
 独立した行に置いたブロックの後では subgraph の文になります。
 `subgraph "S"accDescr {};%%{x}%%` は、`subgraph S` と、
 次の行の `accDescr {} %%{x}%%` になります。
+`subgraph S[t]accDescr {};%%{x}%%` も、`subgraph S[t]` と、
+次の行の `accDescr {} %%{x}%%` になります。
 行の規則がその `;` を無視するときは、
 `end` が独立した行に移ると `;` が行の末尾になるので、
 `;` は行を保つ理由にもなりません。
-`subgraph "style:#x"accDescr {};accDescr {};end` は 4 行に印字します。
+`subgraph "style:#x"accDescr {};accDescr {};end` と
+`subgraph S["style:#x"]accDescr {};accDescr {};end` は、
+どちらも 4 行に印字します。
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped]
+[fixture: subgraph-header/title-block-semicolon-dropped]
+[fixture: subgraph-header/title-blocks-semicolon-ignored-dropped]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
@@ -5483,6 +5687,23 @@ mermaid.js の行の規則が丸ごと読む行など、
 [fixture: quotes/swimlane-labels-with-two-dashes-between-arrows]
 [fixture: quotes/swimlane-labels-without-quotes]
 [fixture: quotes/link-labels-with-percent]
+
+書かれたまま印字する文では、
+矢印の間に残るリンクのラベルが開き矢印か閉じ矢印に接していれば、
+引用符を残します。
+別の行の `;` が理由で文全体を書かれたまま印字するときも同じです。
+flowchart と swimlane 図では、`-- "box"-->` の引用符を外すと、ラベルが `bo` に、
+閉じ矢印が `x-->` に変わるためです。
+同じ flowchart でラベルの両側に空白がある `-- "box" -->` は `-- box -->`
+と印字します。
+
+[fixture: quotes/link-label-touching-closing-arrow]
+[fixture: quotes/link-label-touching-both-arrows]
+[fixture: quotes/link-label-touching-opening-arrow]
+[fixture: quotes/link-label-before-directive-at-closing-arrow]
+[fixture: quotes/link-label-spaced-from-both-arrows]
+[fixture: quotes/swimlane-label-before-two-spaces]
+[fixture: quotes/swimlane-label-before-line-break]
 
 入力
 ([quotes/subgraph-names-without-quotes-input.mmd](../tests/fixtures/flowchart/quotes/subgraph-names-without-quotes-input.mmd)):
