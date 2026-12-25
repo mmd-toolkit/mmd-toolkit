@@ -11,12 +11,14 @@ import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import {
   isBraceReadWithComment,
+  findKeptBreaks,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
+  spansKeptBreaks,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -29,6 +31,7 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
+import { joinsClassStatement } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
@@ -51,6 +54,7 @@ import {
   findHiddenFormEndingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
+  findStructuralTokenEndingBefore,
   findTriviaAt,
   isCommentLine,
   isDiagramKeywordEnd,
@@ -61,6 +65,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
+  skipBlanks,
   skipRemoved,
   standsAgainst,
   textRead,
@@ -2171,6 +2176,13 @@ export function keepsEndWhitespace(
   )
 }
 
+/** Whether more than spaces and tabs stands before `offset` on its line. */
+function standsAfterText(source: Source, offset: number): boolean {
+  let before = offset
+  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+  return before > 0 && source.text[before - 1] !== "\n"
+}
+
 /**
  * Whether the `%%` at the offset keeps the whitespace that ends its line.
  * The whitespace stays when other text precedes the `%%` on its line.
@@ -2178,12 +2190,11 @@ export function keepsEndWhitespace(
  * A bare `%%` can cause an error or become part of a statement
  * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
  * make it read, one question is asked: does a statement before the line read
- * it, because it goes on past the line or takes a value from it?
+ * it, because it goes on past the line, takes a value from it, or ends with
+ * a `title` whose text it would be?
  */
 function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
-  let before = offset
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-  if (before > 0 && source.text[before - 1] !== "\n") return true
+  if (standsAfterText(source, offset)) return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
@@ -2214,9 +2225,116 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
       }
       return (
         statementContinuesAcrossLine(source, offset) ||
-        statementTakingValueAt(source, offset) !== undefined
+        statementTakingValueAt(source, offset) !== undefined ||
+        readsLineBreakAfterTitle(source, offset)
       )
   }
+}
+
+/**
+ * Whether mermaid.js would read the printed `%%` alone at `offset` as the text
+ * of a title: the line before it ends with `title` or `title:` where the line
+ * break is the one whitespace character of the keyword (diagrams/sequence.md
+ * and diagrams/requirement.md, The statement context, and diagrams/venn.md,
+ * Units and contexts; docs/compatibility.md, A line of `%%` alone).
+ */
+function readsLineBreakAfterTitle(source: Source, offset: number): boolean {
+  const lineFeed = previousRead(source, offset)
+  if (source.text[lineFeed] !== "\n") return false
+  const word = titleCandidateBefore(source, lineFeed)
+  return (
+    word !== undefined &&
+    toAsciiLowerCase(word) === "title" &&
+    !leavesEmptyLine(source, lineFeed, offset)
+  )
+}
+
+/**
+ * Whether an empty line stays right after the line feed once mermaid.js has
+ * removed the comment lines of the printed text up to the `%%` at `offset`
+ * (common.md, Comment lines). A removed comment line takes the empty lines
+ * before it with it. A `%%` alone after an empty line is printed bare and so
+ * is not removed. A directive line leaves its indentation, which is no empty
+ * line.
+ */
+function leavesEmptyLine(
+  source: Source,
+  lineFeed: number,
+  offset: number,
+): boolean {
+  let lineStart = lineFeed + 1
+  for (const item of findTriviaBetween(source, lineFeed, offset + 1)) {
+    if (item.type !== "Comment") continue
+    const rest = skipBlanks(source, item.range[0] + 2, source.text.length)
+    const alone =
+      !standsAfterText(source, item.range[0]) &&
+      (rest === source.text.length || source.text[rest] === "\n")
+    // A line of whitespace is printed empty.
+    const first = skipBlanks(
+      source,
+      lineStart,
+      offset,
+      (character) => character !== "\n" && isWhitespace(character),
+    )
+    if (alone && source.text[first] === "\n") return true
+    lineStart = lineEndOf(source, item.range[0]) + 1
+  }
+  return false
+}
+
+/**
+ * The last word in a position where the lexer tries the title rule.
+ * A text that ends with the word is already part of a larger unit.
+ */
+function titleCandidateBefore(
+  source: Source,
+  lineFeed: number,
+): string | undefined {
+  const { body } = source.root
+  const last = findStructuralTokenEndingBefore(source, lineFeed)
+  if (last === undefined) return undefined
+  const tail = textRead(source, last.range[1], lineFeed)
+
+  // A participant declaration reads its id in the id context. Only the
+  // id before the colon of an empty text can end the line with `title:`.
+  // A space after that colon stays (docs/sequence.md, Colons), and the
+  // `;` right after it are not printed at the end of the line.
+  if (body.type === "SequenceDiagram") {
+    const endsAtColon =
+      tail === "" ||
+      (tail.startsWith(";") && tail.replaceAll(";", "").trim() === "")
+    if (last.type !== "Punctuator" || last.value !== ":" || !endsAtColon)
+      return undefined
+    const id = findTextNodeAt(source, findReadEnd(source, last.range[0]) - 1)
+    return id?.type === "SequenceIdentifier" ? id.name : undefined
+  }
+
+  if (tail.trim() !== "") return undefined
+  // Each identifier of a bare style value is a token of its own, even
+  // after another atom as in `1title` (tokens/venn.md, Tokens).
+  if (body.type === "VennDiagram")
+    return last.type === "Identifier" ? last.value : undefined
+
+  if (body.type !== "RequirementDiagram") return undefined
+  const statement = findStatementBefore(body, lineFeed)
+  const word = findTextNodeAt(source, last.range[0])
+  if (
+    statement?.type === "RequirementValueField" ||
+    statement?.type === "RequirementElementField"
+  )
+    return word?.type === "RequirementLiteral" ? word.value : undefined
+  if (word?.type !== "RequirementIdentifier") return undefined
+  // A name joined to the line of `class` is read as a style word
+  // (diagrams/requirement.md, The style context).
+  if (statement?.type === "RequirementClassStatement") {
+    const [start, end] = statement.range
+    if (
+      joinsClassStatement(source, statement) &&
+      !spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end)
+    )
+      return undefined
+  }
+  return word.name
 }
 
 /** Whether a statement that starts before the `%%` reads across its line. */
@@ -2286,6 +2404,14 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
       return node.styles.length === 0
     case "StateStyleStatement":
       return node.styles.length === 1 && node.styles[0] === null
+    case "StateAliasDefinitionStatement":
+      // An alias can also have an empty id before a body or a second
+      // description. Only a final `as` takes the line break with it
+      // (diagrams/state.md, The state context).
+      return (
+        node.id === null &&
+        findTokenEndingBefore(source, node.range[1])?.type === "Keyword"
+      )
     case "StateFloatingNoteStatement":
       return node.id === null
     default:
@@ -2327,7 +2453,15 @@ function statementTakingValueAt(
     statements = found
     statementsTakingValues.set(source, found)
   }
-  return statements.get(findReadEnd(source, offset))
+  const statement = statements.get(findReadEnd(source, offset))
+  // A diagram comment, unlike a removed comment line, ends an alias id
+  // even when the id is empty (diagrams/state.md, The alias id context).
+  if (
+    statement?.type === "StateAliasDefinitionStatement" &&
+    textRead(source, statement.range[1], offset).trim() !== ""
+  )
+    return undefined
+  return statement
 }
 
 /** The statement list of a diagram, block, or section, even when empty. */
