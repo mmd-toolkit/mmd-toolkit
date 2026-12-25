@@ -367,6 +367,24 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  A[style:#x]; flow I %%{x}%% fin ; %% c\n    A\n  end\n",
   },
   {
+    name: "agentflow: a comment touching the semicolon after a space",
+    input:
+      'agentflow-beta\nA[style:#x]; flow I "" %%{x}%% fin ;%% c\n  A\nend\n',
+    output:
+      'agentflow-beta\n  A[style:#x]; flow I "" %%{x}%% fin ; %% c\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: a comment touching the semicolon after a string",
+    input: 'agentflow-beta\nA[style:#x]; flow I "";%% c\n  A\nend\n',
+    output: 'agentflow-beta\n  A[style:#x]; flow I ""; %% c\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: a comment touching the semicolon after a word",
+    input: "agentflow-beta\nA[style:#x]; flow I %%{x}%% fin;%% c\n  A\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow I %%{x}%% fin;%% c\n    A\n  end\n",
+  },
+  {
     name: "agentflow: U+00A0 after a click id, then a directive",
     input: 'agentflow-beta\nconnector click ""\n\u00a0;%%{x}%%\nB\n',
     output: 'agentflow-beta\n  connector click ""\n ;%%{x}%%\n  B\n',

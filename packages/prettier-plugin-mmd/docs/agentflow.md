@@ -595,14 +595,17 @@ text. Every such `;` after the name stays, and a `;` of a directive is none that
 mermaid.js reads. How the whitespace around it is printed depends on how the
 name ends. After a name that ends with neither `end` nor `global`, one space
 stands before the `;` where the source has whitespace there, and none where it
-has none. Spaces and tabs between the `;` and a comment become one space, and
-none is added where there are none: `A[style:#x]; flow I %%{x}%% fin  ;   %% c`
-is printed `A[style:#x]; flow I %%{x}%% fin ; %% c`. A name that ends with `end`
-or `global` takes the whitespace before the `;`. Where a directive stands
-between its words or after them, the whitespace on both sides of the `;` stays
-as written, as in `A[style:#x]; flow I %%{x}%% end ;  %% c`. Where it holds
-none, the spaces and tabs between the `;` and a comment become one space. A name
-of one part is then printed with the `;` against it, so
+has none. Spaces and tabs between the `;` and a comment become one space:
+`A[style:#x]; flow I %%{x}%% fin  ;   %% c` is printed
+`A[style:#x]; flow I %%{x}%% fin ; %% c`. Where the comment touches the `;`, one
+space is put between them if whitespace stands before the `;`, as in
+`flow I ;%% c`, or if the name ends with a string or a `[ ]` text, as in
+`flow I "";%% c`. None is added elsewhere, as in `flow I;%% c`. A name that ends
+with `end` or `global` takes the whitespace before the `;`. Where a directive
+stands between its words or after them, the whitespace on both sides of the `;`
+stays as written, as in `A[style:#x]; flow I %%{x}%% end ;  %% c`. Where it
+holds none, the spaces and tabs between the `;` and a comment become one space.
+A name of one part is then printed with the `;` against it, so
 `A[style:#x]; flow Front end ; %% c` is printed
 `A[style:#x]; flow Front end; %% c`, and a name of several parts keeps the
 whitespace before the `;` as written. `A[style:#x]; flow Front x; %%{y}%%` is
@@ -621,7 +624,9 @@ names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
 [test: agentflow: an ignored semicolon after a spaced flow name of several
 parts] [test: agentflow: an ignored semicolon after a flow name that ends with
 another word] [test: agentflow: an ignored semicolon after a directive name that
-ends with another word]
+ends with another word] [test: agentflow: a comment touching the semicolon after
+a space] [test: agentflow: a comment touching the semicolon after a string]
+[test: agentflow: a comment touching the semicolon after a word]
 
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after

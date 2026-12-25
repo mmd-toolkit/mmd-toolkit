@@ -644,10 +644,14 @@ mermaid.js がテキストを拒否するためです。
 `;` の前後の空白の印字は、名前の終わり方で決まります。
 `end` でも `global` でも終わらない名前の後では、
 `;` の前に空白があればスペースを 1 つ置き、なければ足しません。
-`;` とコメントの間のスペースとタブはスペース 1 つにし、
-ないところには足しません。
+`;` とコメントの間のスペースとタブはスペース 1 つにします。
 `A[style:#x]; flow I %%{x}%% fin  ;   %% c` は
 `A[style:#x]; flow I %%{x}%% fin ; %% c` と印字します。
+コメントが `;` に接しているときは、
+`flow I ;%% c` のように `;` の前に空白があるか、
+`flow I "";%% c` のように名前が文字列か `[ ]` のテキストで終わっていれば、
+間にスペースを 1 つ置きます。
+それ以外では、`flow I;%% c` のように、スペースを足しません。
 `end` か `global` で終わる名前は、`;` の前の空白を取り込みます。
 そのような名前の語と語の間か後ろにディレクティブがあるときは、
 `A[style:#x]; flow I %%{x}%% end ;  %% c` のように、
@@ -670,6 +674,9 @@ mermaid.js がテキストを拒否するためです。
 [test: agentflow: an ignored semicolon after a spaced flow name of several parts]
 [test: agentflow: an ignored semicolon after a flow name that ends with another word]
 [test: agentflow: an ignored semicolon after a directive name that ends with another word]
+[test: agentflow: a comment touching the semicolon after a space]
+[test: agentflow: a comment touching the semicolon after a string]
+[test: agentflow: a comment touching the semicolon after a word]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
