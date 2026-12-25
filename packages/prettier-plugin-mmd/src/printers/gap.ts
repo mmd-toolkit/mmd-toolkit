@@ -1,5 +1,4 @@
 import type {
-  Comment,
   Node,
   Range,
   StateTransitionStatement,
@@ -277,6 +276,8 @@ export interface Gap {
 interface Part {
   readonly item: GapItem
   readonly spaceBefore: boolean
+  /** The first item after a break in the gap or at the start of the text. */
+  readonly startsLine: boolean
   /** Whether the part is a `;` that separates statements (see `toRun`). */
   readonly separates: boolean
 }
@@ -556,13 +557,15 @@ function countGapsBeforePercentBrace(
  * `isCommentLine`): not where the printer leaves out the whitespace after a
  * `%%` with nothing else, which makes it a line of `%%` alone.
  */
-function isPrintedAsCommentLine(
-  source: Source,
-  comment: Pick<Comment, "type" | "mark" | "range">,
-): boolean {
-  if (!isCommentLine(source.text, source.root, comment)) return false
-  const written = source.text.slice(comment.range[0], comment.range[1])
-  return written.trimEnd() !== "%%" || keepsEndWhitespace(source, comment)
+function isPrintedAsCommentLine(source: Source, part: Part): boolean {
+  const { item } = part
+  if (item.type !== "Comment" || !isCommentLine(source.text, source.root, item))
+    return false
+  const written = source.text.slice(...item.range)
+  return (
+    written.trimEnd() !== "%%" ||
+    keepsEndWhitespace(source, item, part.startsLine)
+  )
 }
 
 /** The line of the gap that holds the parts of `line`, printed as `run`. */
@@ -583,7 +586,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part.item),
+        !isPrintedAsCommentLine(source, part),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -595,8 +598,7 @@ function toItemLine(
       line.parts.every(
         (part) =>
           part.item.type === "Directive" ||
-          (part.item.type === "Comment" &&
-            isPrintedAsCommentLine(source, part.item)),
+          isPrintedAsCommentLine(source, part),
       ),
   }
 }
@@ -797,7 +799,13 @@ function scanLines(
 
   /** Adds a part to the current line. */
   function addPart(item: GapItem, separates: boolean): void {
-    current.parts.push({ item, spaceBefore: spacePending, separates })
+    current.parts.push({
+      item,
+      spaceBefore: spacePending,
+      startsLine:
+        current.parts.length === 0 && (start === 0 || lines.length > 1),
+      separates,
+    })
     current.canBeEmpty = false
     spacePending = false
   }
@@ -941,8 +949,7 @@ function startsWithCommentLine(
   source: Source,
   parts: readonly Part[],
 ): boolean {
-  const first = parts.at(0)?.item
-  return first?.type === "Comment" && isPrintedAsCommentLine(source, first)
+  return parts.length > 0 && isPrintedAsCommentLine(source, parts[0])
 }
 
 /** Makes an empty scanned line. */
@@ -1041,6 +1048,8 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  const endsWithWhitespace =
+    tail !== "" || keepsEndWhitespace(source, printed.item, printed.startsLine)
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
@@ -1051,10 +1060,7 @@ function toRun(
       printed.item.range[0],
       printed.item.range[1],
     )
-    if (
-      endsWithSpaceOrTab(written) &&
-      !keepsEndWhitespace(source, printed.item)
-    ) {
+    if (endsWithSpaceOrTab(written) && !endsWithWhitespace) {
       doc.push(trim)
       docWithSemicolonsAgainstItems.push(trim)
     }
@@ -1082,7 +1088,7 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
+    endsWithWhitespace,
   }
 }
 
@@ -2135,6 +2141,7 @@ const findReadingBraces = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
+  startsLine = false,
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
@@ -2142,7 +2149,8 @@ export function keepsEndWhitespace(
   return (
     item.type !== "Comment" ||
     text === ";" ||
-    (text === "%%" && keepsWhitespaceAfterPercent(source, item.range[0]))
+    (text === "%%" &&
+      keepsWhitespaceAfterPercent(source, item.range[0], startsLine))
   )
 }
 
@@ -2154,10 +2162,18 @@ export function keepsEndWhitespace(
  * cases below rejects it or draws something else, in a version that counts or in
  * the parser (docs/compatibility.md, A line of `%%` alone).
  */
-function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
-  let before = offset
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-  if (before > 0 && source.text[before - 1] !== "\n") return true
+function keepsWhitespaceAfterPercent(
+  source: Source,
+  offset: number,
+  startsLine: boolean,
+): boolean {
+  // Only the gap scan knows which U+2028 and U+2029 become breaks. In
+  // text kept as written, only a line feed starts a new line.
+  if (!startsLine) {
+    let before = offset
+    while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+    if (before > 0 && source.text[before - 1] !== "\n") return true
+  }
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {

@@ -6529,6 +6529,11 @@ const mindmapWhitespaceExamples: readonly (readonly [
     "kanban\n  todo\n    a[ ]\n    %% c\n",
   ],
   [
+    "kanban: U+2028 before a directive and a comment after a blank label",
+    "kanban\n  S[Todo]\n    S[   ]\u2028%%{x}%% %% c\n",
+    "kanban\n  S[Todo]\n    S[   ]\u2028%%{x}%% %% c\n",
+  ],
+  [
     "kanban: U+2028 between an icon and a comment",
     "kanban\n  todo\n    a[x]\n    ::icon( fa )\u2028%% c\n",
     "kanban\n  todo\n    a[x]\n    ::icon(fa)\n    %% c\n",
@@ -49032,6 +49037,223 @@ describe("a line that a `;` keeps together, with a comment line after a line sep
       await expectKept(input, output)
     },
   )
+})
+
+/**
+ * A comment of just a space loses it where the printed line of %% alone
+ * can stand, including where the gap breaks at U+2028 or U+2029
+ * (docs/compatibility.md, A line of `%%` alone).
+ */
+describe("a space after %% following a line separator", () => {
+  it.each([
+    [
+      "sequence: U+2028 before a blank comment",
+      "sequenceDiagram\n  autonumber\u2028%% \n",
+      "sequenceDiagram\n  autonumber\n  %%\n",
+    ],
+    [
+      "class: U+2028 before a blank comment",
+      "classDiagram\n  class A\u2028%% \n",
+      "classDiagram\n  class A\n  %%\n",
+    ],
+    [
+      "state: U+2028 before a blank comment",
+      "stateDiagram-v2\n  A\u2028%% \n",
+      "stateDiagram-v2\n  A\n  %%\n",
+    ],
+    [
+      "gantt: U+2028 before a blank comment",
+      "gantt\n  a : 2024-01-01, 1d\u2028%% \n",
+      "gantt\n  a : 2024-01-01, 1d\n  %%\n",
+    ],
+    [
+      "journey: U+2028 before a blank comment",
+      "journey\n  a: 3: Me\u2028%% \n",
+      "journey\n  a: 3: Me\n  %%\n",
+    ],
+    [
+      "mindmap: U+2028 before a blank comment",
+      "mindmap\n  root\n    a  [x]\u2028%% \n",
+      "mindmap\n  root\n    a[x]\n    %%\n",
+    ],
+    [
+      "kanban: U+2028 before a blank comment",
+      "kanban\n  S[Todo]\n    a[x]\u2028%% \n",
+      "kanban\n  S[Todo]\n    a[x]\n    %%\n",
+    ],
+    [
+      "usecase: U+2028 before a blank comment",
+      "usecase-beta\n  accTitle: A\u2028%% \n",
+      "usecase-beta\n  accTitle: A\n  %%\n",
+    ],
+    [
+      "quadrant: U+2028 before a blank comment",
+      "quadrantChart\n  title t\u2028%% \n",
+      "quadrantChart\n  title t\n  %%\n",
+    ],
+    [
+      "requirement: U+2028 before a blank comment",
+      "requirementDiagram\n  element a {\n  }\u2028%% \n",
+      "requirementDiagram\n  element a {\n  }\n  %%\n",
+    ],
+    [
+      "xychart: U+2028 before a blank comment",
+      "xychart-beta\n  bar [1, 2]\u2028%% \n",
+      "xychart-beta\n  bar [1, 2]\n  %%\n",
+    ],
+    [
+      "pie: U+2028 before a blank comment",
+      "pie\n  title Slices\u2028%% \n",
+      "pie\n  title Slices\n  %%\n",
+    ],
+    [
+      "gitgraph: U+2028 before a blank comment",
+      "gitGraph\n  title History\u2028%% \n",
+      "gitGraph\n  title History\n  %%\n",
+    ],
+    [
+      "packet: U+2028 before a blank comment",
+      "packet-beta\n  title Packet\u2028%% \n",
+      "packet-beta\n  title Packet\n  %%\n",
+    ],
+    [
+      "architecture: U+2028 before a blank comment",
+      "architecture-beta\n  title Services\u2028%% \n",
+      "architecture-beta\n  title Services\n  %%\n",
+    ],
+    [
+      "radar: U+2028 before a blank comment",
+      "radar-beta\n  title Scores\u2028%% \n",
+      "radar-beta\n  title Scores\n  %%\n",
+    ],
+    [
+      "treemap: U+2028 before a blank comment",
+      "treemap\n  title T\u2028%% \n",
+      "treemap\n  title T\n%%\n",
+    ],
+    [
+      "railroad: U+2028 before a blank comment",
+      "railroad-beta\n  title Rules\u2028%% \n",
+      "railroad-beta\n  title Rules\n  %%\n",
+    ],
+    [
+      "wardley: U+2028 before a blank comment",
+      "wardley-beta\n  title Map\u2028%% \n",
+      "wardley-beta\n  title Map\n  %%\n",
+    ],
+    [
+      "cynefin: U+2028 before a blank comment",
+      "cynefin-beta\n  title Regions\u2028%% \n",
+      "cynefin-beta\n  title Regions\n  %%\n",
+    ],
+    [
+      "mindmap: U+2029 and spaces before a blank comment",
+      "mindmap\n  root\n    a[x]\u2029  %% \n",
+      "mindmap\n  root\n    a[x]\n    %%\n",
+    ],
+    [
+      "sequence: a no-break space at the start of a blank comment line",
+      "sequenceDiagram\n  autonumber\n\u00a0%% \n",
+      "sequenceDiagram\n  autonumber\n  %%\n",
+    ],
+    [
+      "sequence: initial U+2028 before a blank comment",
+      "sequenceDiagram\n  autonumber\n\u2028%% \n",
+      "sequenceDiagram\n  autonumber\n  %%\n",
+    ],
+    [
+      "sequence: initial U+2029 before a blank comment",
+      "sequenceDiagram\n  autonumber\n\u2029%% \n",
+      "sequenceDiagram\n  autonumber\n  %%\n",
+    ],
+    [
+      "mindmap: initial U+2028 and U+2029 before a blank comment",
+      "mindmap\n  root\n\u2028\u2029%% \n",
+      "mindmap\n  root\n  %%\n",
+    ],
+    [
+      "kanban: spaces between initial separators before a blank comment",
+      "kanban\n  S[Todo]\n\u2029  \u2028  %% \n",
+      "kanban\n  S[Todo]\n  %%\n",
+    ],
+    [
+      "flowchart: U+2028 before a blank comment",
+      "flowchart TD\n  A\u2028%% \n",
+      "flowchart TD\n  A\n  %% \n",
+    ],
+    [
+      "swimlane: U+2028 before a blank comment",
+      "swimlane-beta TB\n  A\u2028%% \n",
+      "swimlane-beta TB\n  A\n  %% \n",
+    ],
+    [
+      "block: U+2028 before a blank comment",
+      "block-beta\n  a\u2028%% \n",
+      "block-beta\n  a\n  %% \n",
+    ],
+    [
+      "c4: U+2028 before a blank comment",
+      'C4Context\n  Person(a, "A")\u2028%% \n',
+      'C4Context\n  Person(a, "A")\n  %% \n',
+    ],
+    [
+      "sankey: U+2028 before a blank comment",
+      "sankey-beta\na,b,1\u2028%% \n",
+      "sankey-beta\na,b,1\n%% \n",
+    ],
+    [
+      "info: U+2028 before a blank comment",
+      "info\n  title Info\u2028%% \n",
+      "info\n  title Info\n  %% \n",
+    ],
+    [
+      "agentflow: U+2028 before a blank comment",
+      "agentflow-beta\n  a[A]\u2028%% \n",
+      'agentflow-beta\n  a["A"] %% \n',
+    ],
+    [
+      "eventmodeling: U+2028 before a blank comment",
+      "eventmodeling\n  tf 01 ui A\u2028%% \n",
+      "eventmodeling\ntf 01 ui A %% \n",
+    ],
+    [
+      "er: U+2028 before a blank comment",
+      "erDiagram\n  A\u2028%% \n",
+      "erDiagram\n  A\u2028%% \n",
+    ],
+    [
+      "venn: U+2028 before a blank comment",
+      "venn-beta\n  set A\n  title T\u2028%% \n",
+      "venn-beta\n  set A\n  title T\u2028%% \n",
+    ],
+    [
+      "ishikawa: U+2028 before a blank comment",
+      "ishikawa\n  R\u2028%% \n",
+      "ishikawa\n  R\u2028%% \n",
+    ],
+    [
+      "timeline: U+2028 before a blank comment",
+      "timeline\n  a : b\u2028%% \n",
+      "timeline\n  a : b\u2028%% \n",
+    ],
+    [
+      "treeview: U+2028 before a blank comment",
+      'treeView-beta\n  "a"\u2028%% \n',
+      'treeView-beta\n  "a"\u2028%% \n',
+    ],
+    [
+      "state: a semicolon keeps U+2028 before a blank comment",
+      "stateDiagram-v2\n  A;\u2028%% \n",
+      "stateDiagram-v2\n  A;\u2028%% \n",
+    ],
+    [
+      "mindmap: U+2028 and a directive before a blank comment",
+      "mindmap\n  root\n    a[x]\u2028%%{x}%% %% \n",
+      "mindmap\n  root\n    a[x]\n    %%{x}%% %% \n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 /**

@@ -13239,11 +13239,12 @@ of the diagram can read the value of a `class` attribute: they stay as written,
 with the spaces and tabs at their ends (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)). A line of a
 mindmap that starts with a directive stays as written from that directive. A
-text over lines, and any other line with a `%%` or a directive in it or after
-it, stay as written, except that the runs between the words of an icon or a
-class on such a line are one space, on both sides of a directive between two
-words too, while a run beside a line break stays, and that the directives that
-end the text of a shape, of an icon, of a class, or of a card are printed as in
+text over lines, and any other line with a `%%` or a directive on the same
+printed line, stay as written, except that the runs between the words of an icon
+or a class on such a line are one space, on both sides of a directive between
+two words too, while a run beside a line break stays, and that the directives
+that end the text of a shape, of an icon, of a class, or of a card are printed
+as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).
 
 [fixture: mindmap/node-text/trailing-whitespace-kept] [fixture:
@@ -13271,7 +13272,8 @@ mindmap/decorations/icon-padding-kept-where-css-reads-class] [fixture:
 mindmap/decorations/class-padding-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-icon-kept-where-css-reads-class] [fixture:
 mindmap/decorations/blank-class-kept-where-css-reads-class] [fixture:
-kanban/trailing-whitespace/directives-end-blanks-dropped]
+kanban/trailing-whitespace/directives-end-blanks-dropped] [test: U+2028 between
+a shape and a comment]
 
 mermaid.js keeps the texts in the Db (`nodeId`, `descr`, `icon`, and `class`),
 so the Db of the printed text differs from the Db of the written text where the
@@ -19125,7 +19127,7 @@ before mermaid.js reads the text, so the line after it is the title. See
 
 ## A line of `%%` alone
 
-Spaces and tabs after a `%%` that has a line to itself are dropped under
+Spaces and tabs after a `%%` that has a printed line to itself are dropped under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as at the end of any
 comment: `%% `, with a space, is printed `%%`.
 
@@ -19164,13 +19166,46 @@ kanban/comments/percent-line-spaces-dropped-before-empty-and-comment-lines]
 [fixture:
 mindmap/comments/percent-line-spaces-dropped-before-empty-and-comment-lines]
 
+The same rule applies where the formatter breaks the line at U+2028 or U+2029
+before the `%%`. In a mindmap, `a  [x]`, U+2028, and `%% ` with a space are
+printed as `a[x]` and `%%` on separate lines. A U+2028 or U+2029 in the
+indentation before the `%%` also leaves it on a line of its own, even with
+several of them together or with spaces between them. A no-break space at the
+start of the line of the `%%` does not count as something before it.
+
+[test: sequence: U+2028 before a blank comment] [test: class: U+2028 before a
+blank comment] [test: state: U+2028 before a blank comment] [test: gantt: U+2028
+before a blank comment] [test: journey: U+2028 before a blank comment] [test:
+mindmap: U+2028 before a blank comment] [test: kanban: U+2028 before a blank
+comment] [test: usecase: U+2028 before a blank comment] [test: quadrant: U+2028
+before a blank comment] [test: requirement: U+2028 before a blank comment]
+[test: xychart: U+2028 before a blank comment] [test: pie: U+2028 before a blank
+comment] [test: gitgraph: U+2028 before a blank comment] [test: packet: U+2028
+before a blank comment] [test: architecture: U+2028 before a blank comment]
+[test: radar: U+2028 before a blank comment] [test: treemap: U+2028 before a
+blank comment] [test: railroad: U+2028 before a blank comment] [test: wardley:
+U+2028 before a blank comment] [test: cynefin: U+2028 before a blank comment]
+[test: mindmap: U+2029 and spaces before a blank comment] [test: sequence:
+initial U+2028 before a blank comment] [test: sequence: initial U+2029 before a
+blank comment] [test: mindmap: initial U+2028 and U+2029 before a blank comment]
+[test: kanban: spaces between initial separators before a blank comment] [test:
+sequence: a no-break space at the start of a blank comment line]
+
 In a treemap and a treeView diagram the printed line of `%%` alone stands at
 column one, since every version that counts rejects it indented.
 
 mermaid.js removes a comment line before it reads the text only where something
 follows the `%%`, so the printed line of `%%` alone goes to the grammar of the
 diagram. The spaces and tabs stay as written in the cases below. They also stay
-after a `%%` that stands after something on its line.
+where something precedes the `%%` on the same printed line, even a directive. A
+U+2028 or U+2029 kept as written does not start a new printed line.
+
+[test: agentflow: U+2028 before a blank comment] [test: eventmodeling: U+2028
+before a blank comment] [test: er: U+2028 before a blank comment] [test: venn:
+U+2028 before a blank comment] [test: ishikawa: U+2028 before a blank comment]
+[test: timeline: U+2028 before a blank comment] [test: treeview: U+2028 before a
+blank comment] [test: state: a semicolon keeps U+2028 before a blank comment]
+[test: mindmap: U+2028 and a directive before a blank comment]
 
 | Where                                                                                                                                                                                                                    | What happens to the line of `%%` alone                                                                                   | Fixtures                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19184,9 +19219,14 @@ after a `%%` that stands after something on its line.
 | Before the header of a usecase diagram                                                                                                                                                                                   | Every version that counts rejects the line                                                                               | [fixture: usecase/comments/percent-line-spaces-kept-before-header]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | In an ishikawa, a kanban, or a mindmap diagram, after a node, where an empty line, at once or after more lines of `%%` alone, and then more text follow once mermaid.js has removed the directives and the comment lines | Every version that counts that draws the diagram type rejects an odd number of lines of `%%` alone before the empty line | [fixture: ishikawa/comments/percent-line-spaces-kept-before-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
+[test: flowchart: U+2028 before a blank comment] [test: swimlane: U+2028 before
+a blank comment] [test: block: U+2028 before a blank comment] [test: sankey:
+U+2028 before a blank comment] [test: info: U+2028 before a blank comment]
+
 In a C4 diagram the spaces and tabs after such a `%%` are not left out.
 
-[fixture: c4/comments/percent-line-spaces-kept]
+[fixture: c4/comments/percent-line-spaces-kept] [test: c4: U+2028 before a blank
+comment]
 
 ## A line of only whitespace after a comment
 

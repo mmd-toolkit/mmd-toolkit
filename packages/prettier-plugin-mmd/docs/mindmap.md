@@ -1334,11 +1334,12 @@ Where only whitespace follows the shape of a node or an icon on its line, that
 whitespace is dropped, U+2028 and U+2029 among it, and the line is formatted as
 the line without it: `a (x)` followed by a U+2028 or a no-break space is printed
 `a(x)`, and `::icon( fa )` followed by one is printed `::icon(fa)`. After a
-class, a U+2028 or a U+2029 is dropped so too, while a no-break space or another
-whitespace character is part of the class name and stays. A comment line that
-starts after the U+2028 or the U+2029 is printed on a line of its own, and the
-line before it is formatted as without it: `a (x)`, a U+2028, and `%% c` print
-`a(x)` and, on the next line, `%% c`.
+class, U+2028 and U+2029 are dropped too. Spaces and tabs follow the rules for
+[Decorations](#decorations). Other whitespace characters, such as a no-break
+space, are part of the class name and stay. A comment line that starts after the
+U+2028 or the U+2029 is printed on a line of its own, and the line before it is
+formatted as without it: `a (x)`, a U+2028, and `%% c` print `a(x)` and, on the
+next line, `%% c`.
 
 [test: U+2028 after a shape with a space before it] [test: U+2029 after a shape
 with a space before it] [test: U+00A0 after a shape with a space before it]
