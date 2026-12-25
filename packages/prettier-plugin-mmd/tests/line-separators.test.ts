@@ -5378,6 +5378,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
     ],
+    [
+      "U+00A0 that ends a task line of a column as wide as the print width",
+      `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
+      `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
+    ],
   ]
 
 /**
@@ -5481,11 +5486,6 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
     "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
-  ],
-  [
-    "U+00A0 that ends a task line of a column as wide as the print width",
-    `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
-    `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
   ],
   [
     "U+2028 that ends a task line of a column as wide as the print width",

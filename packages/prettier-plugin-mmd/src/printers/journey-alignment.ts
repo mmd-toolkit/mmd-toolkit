@@ -97,24 +97,6 @@ export function findJourneyColons(
 }
 
 /**
- * The colons of a statement where no colon is moved: a task with padding before
- * its colon keeps it as written, as it does where its colon is not lined up.
- */
-export function unalignedColons(
-  source: Source,
-  statement: JourneyStatement,
-): Pick<JourneyColons, "spaces" | "asWritten"> {
-  return {
-    spaces: new Map(),
-    asWritten: new Set(
-      statement.type === "JourneyTaskStatement" && hasPadding(source, statement)
-        ? [statement]
-        : [],
-    ),
-  }
-}
-
-/**
  * The column of the colons of rows that share one: one space after the longest
  * name, or touching the names where they all have one width.
  */

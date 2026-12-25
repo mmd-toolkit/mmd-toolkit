@@ -297,12 +297,11 @@ export function readColonRow<Statement extends Task>(
     padded: padding !== "" && padding !== " ",
     holdsTab: name.some((line) => line.includes("\t")),
     // The line that the block prints, with whatever it puts after the data,
-    // from the colon on. The line of the last line of the name is indented only
-    // where it is the first one.
+    // from the colon on.
     widthFromColon: widthFromColonOfLine(
       printedLine,
       name.length,
-      name.length === 1 ? name[0].slice(indentWidth) : name[name.length - 1],
+      name[name.length - 1],
       options,
     ),
     staysAsWritten,
@@ -311,8 +310,10 @@ export function readColonRow<Statement extends Task>(
 
 /**
  * The width of a line of the block that starts with a task, from the colon of
- * the task on: the colon is the first one after `lastNameLine`, the text of the
- * last line of its name, which stands on line `nameLineCount`.
+ * the task on: the colon is the first one after `lastNameLine`, the last line of
+ * its name, which stands on line `nameLineCount`. The line of the block is not
+ * indented as that line of the name is, so the name is looked for without the
+ * whitespace before it.
  */
 function widthFromColonOfLine(
   line: Doc,
@@ -326,9 +327,9 @@ function widthFromColonOfLine(
     useTabs: options.useTabs,
   })
   const colonLine = formatted.split("\n")[nameLineCount - 1]
-  return util.getStringWidth(
-    colonLine.slice(colonLine.indexOf(":", lastNameLine.length)),
-  )
+  const name = lastNameLine.trimStart()
+  const nameEnd = colonLine.indexOf(name) + name.length
+  return util.getStringWidth(colonLine.slice(colonLine.indexOf(":", nameEnd)))
 }
 
 /**

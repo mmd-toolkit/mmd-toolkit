@@ -599,8 +599,9 @@ task-data/colon-column-directive-touching-data-counted-kept] [fixture:
 task-data/colon-column-space-before-directive-not-counted-aligned] [fixture:
 task-data/colon-column-statement-on-the-line-counted-kept] [fixture:
 task-data/colon-column-directive-over-lines-after-data-aligned] [fixture:
-task-data/colon-column-name-over-lines-at-print-width-aligned] [test: U+2028
-that ends a task line of a column as wide as the print width]
+task-data/colon-column-name-over-lines-at-print-width-aligned] [fixture:
+task-data/colon-column-name-continued-by-star-line-kept] [test: U+2028 that ends
+a task line of a column as wide as the print width]
 
 What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the
