@@ -10,17 +10,11 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  ignoredSemicolonsOfSeparatedLine,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findFirstIndex,
-  findTokenStartingAt,
-  isWhitespace,
-  textRead,
-} from "./source.ts"
+import { findFirstIndex, findTokenStartingAt, textRead } from "./source.ts"
 
 import {
   findStyleLinesWithLineSeparators,
@@ -207,153 +201,6 @@ export function movesHeaderBlocks(
   // Whitespace that only the line break follows is read as the line break.
   header += textRead(source, offset, lineEndOf(source, offset)).trimEnd()
   return header === "" || header.startsWith(";")
-}
-
-/** What `separatorsChangeLineRule` found for each line, of each source. */
-const separatorLinesBySource = new WeakMap<Source, Map<number, boolean>>()
-
-/**
- * Whether a space in place of the U+2028 and U+2029 of the line of `offset`
- * would change which `;` the line rule ignores, so that they stay
- * (docs/flowchart.md, Semicolons). The line is read as it is printed, without
- * the `end` that moves to a line of its own. A `;` that only ends the
- * statement it touches, the last one of the line, does not count: the rule
- * reads the same statements with it and without it.
- */
-export function separatorsChangeLineRule(
-  source: Source,
-  offset: number,
-): boolean {
-  const first = lineStartOf(source, offset)
-  let found = separatorLinesBySource.get(source)
-  if (found === undefined) {
-    found = new Map()
-    separatorLinesBySource.set(source, found)
-  }
-  let changes = found.get(first)
-  if (changes === undefined) {
-    const { asRead, asSpaces } = ignoredSemicolonsOfSeparatedLine(
-      source,
-      first,
-      findMovedEndStart(source, first),
-    )
-    changes =
-      findCountedSemicolons(source, asRead).join() !==
-      findCountedSemicolons(source, asSpaces).join()
-    found.set(first, changes)
-  }
-  return changes
-}
-
-/**
- * The `;` among those that the line rule ignores whose being ignored changes
- * what the line holds (see `separatorsChangeLineRule`).
- */
-function findCountedSemicolons(
-  source: Source,
-  semicolons: readonly number[],
-): number[] {
-  return semicolons.filter(
-    (semicolon) =>
-      isMoreThanTerminator(source, semicolon) ||
-      !endsStatementsOfLine(source, semicolon),
-  )
-}
-
-/**
- * Where the printed line that starts at `first` ends: before the first `end`
- * that only `;`, directives, and `end` follow, which is printed on a line of
- * its own, or else at the end of the line.
- */
-function findMovedEndStart(source: Source, first: number): number {
-  const { tokens } = source.root
-  const lineEnd = lineEndOf(source, first)
-  let moved = lineEnd
-  for (
-    let index =
-      findFirstIndex(tokens, (token) => token.range[0] >= lineEnd) - 1;
-    index >= 0 && tokens[index].range[0] >= first;
-    index--
-  ) {
-    const { type, value, range } = tokens[index]
-    if (value === "end") moved = range[0]
-    else if (type !== "Directive" && value !== ";") break
-  }
-  return moved
-}
-
-/** The `;` of `isMoreThanTerminator` in each source, found once. */
-const meaningfulSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * Whether the `;` at `offset` is more than the end of the statement before it:
- * a statement of its own in a subgraph, which lists it among its members, or
- * the `;` after the empty description blocks of a subgraph header.
- */
-function isMoreThanTerminator(source: Source, offset: number): boolean {
-  let semicolons = meaningfulSemicolonsBySource.get(source)
-  if (semicolons === undefined) {
-    const { body } = source.root
-    semicolons = new Set(
-      body.type === "FlowchartDiagram"
-        ? findMeaningfulSemicolons(source, body.body)
-        : [],
-    )
-    meaningfulSemicolonsBySource.set(source, semicolons)
-  }
-  return semicolons.has(offset)
-}
-
-/** The `;` of `isMoreThanTerminator` in the subgraphs among the statements. */
-function findMeaningfulSemicolons(
-  source: Source,
-  statements: readonly FlowchartStatement[],
-): number[] {
-  const found: number[] = []
-  const { tokens } = source.root
-  for (const subgraph of statements) {
-    if (subgraph.type !== "FlowchartSubgraphStatement") continue
-    appendItems(found, findMeaningfulSemicolons(source, subgraph.body))
-    for (const statement of subgraph.body) {
-      if (statement.type === "FlowchartEmptyStatement") {
-        found.push(statement.range[0])
-      }
-    }
-    const [, headerEnd] = (subgraph.title ?? subgraph.name).range
-    const block = findBlocksAfter(source, subgraph, headerEnd).at(-1)
-    if (block === undefined) continue
-    let after = findFirstIndex(
-      tokens,
-      (token) => token.range[0] >= block.range[1],
-    )
-    while (tokens[after]?.type === "Directive") after++
-    if (tokens[after]?.value === ";") found.push(tokens[after].range[0])
-  }
-  return found
-}
-
-/**
- * Whether the `;` at `offset` is a token that touches what precedes it and that
- * only `;`, directives, and the `end` of subgraphs follow on its line.
- */
-function endsStatementsOfLine(source: Source, offset: number): boolean {
-  if (
-    findTokenStartingAt(source, offset)?.value !== ";" ||
-    isWhitespace(source.text[offset - 1])
-  ) {
-    return false
-  }
-  const { tokens } = source.root
-  const lineEnd = lineEndOf(source, offset)
-  for (
-    let index = findFirstIndex(tokens, (token) => token.range[0] > offset);
-    index < tokens.length && tokens[index].range[0] < lineEnd;
-    index++
-  ) {
-    const { type, value } = tokens[index]
-    if (type !== "Directive" && value !== ";" && value !== "end") return false
-  }
-  return true
 }
 
 /** The `;` that moved blocks leave behind in each source, found once. */

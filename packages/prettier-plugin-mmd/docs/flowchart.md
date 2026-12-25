@@ -677,22 +677,16 @@ statement and the last `end`, in a flowchart] [test: U+2029 after the `;` after
 the inner `end` of nested subgraphs, before a statement and the last `end`, in a
 flowchart]
 
-A U+2028 or U+2029 ends a part of a line that the line rule of mermaid.js reads
-on its own (see the specification's
+A U+2028 or U+2029 ends a segment that mermaid.js reads on its own (see the
+specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)).
-Where a space in place of each of these characters would change which `;` of a
-line the rule ignores, the characters stay between two statements of the line
-and before a `;`, since with a space the rule reads both sides as one text. The
-line is read as it is printed, without the `end` that moves to a line of its own
-(above). A `;` does not count where it has no whitespace before it and only `;`,
-directives, and the `end` of subgraphs follow it on the line: the rule reads the
-same statements with it and without it. Such a `;` counts where it is a
-statement of its own in a subgraph, or follows the empty description blocks of a
-[subgraph header](#subgraph-header), since taking it out changes the members of
-the subgraph or where the blocks are printed. `B["style"];`, U+2028, and
-`C[":#x;"]` keeps the U+2028, where a space would change the label `:#x;` to
-`:#x`. `A;`, U+2028, and `B["style:#x;"]` is printed with a space: the rule
-ignores the `;` of the label either way.
+A space in its place lets the line rule read both sides as one text: in
+`B["style"];`, U+2028, and `C[":#x;"]`, the label would lose its `;`. So on a
+line whose statements stay together, a U+2028 or U+2029 between two statements,
+around a `;`, or before a mark or a word stays where the line holds `style` or
+`classDef`, then `:`, then `#`, then `;`, in that order, whatever stands between
+them. The text after an `end` that moves to a line of its own is read as that
+new line.
 
 [test: U+2028 after a `;` between two statements where a space would make the
 line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
@@ -721,7 +715,37 @@ would be ignored with a space, in a flowchart] [test: U+2028 on a line where a
 flowchart] [test: U+2028 on a line where the `;` after a description block that
 is a member of a subgraph would be ignored with a space, in a flowchart] [test:
 U+2028 before the `;` after an empty description block and a directive in a
-subgraph header holding `style:#`, in a flowchart]
+subgraph header holding `style:#`, in a flowchart] [test: U+2028 before a label
+and an accTitle of one semicolon] [test: U+2028 before a label and an accDescr
+of one semicolon] [test: U+2028 before an accTitle of one semicolon in a
+subgraph] [test: U+2028 before a subgraph name ending in end] [test: U+2028
+before a quoted subgraph name followed by a directive] [test: U+2028 before a
+subgraph title with U+2029 between two semicolons] [test: U+2028 before classDef
+with end and a directive on the same line] [test: U+2028 before a title with
+U+2029 after style] [test: U+2028 on a flowchart line ending in two spaced
+semicolons] [test: U+2028 before a titled subgraph with an empty description
+block] [test: U+2028 before a label and an empty description in a subgraph]
+[test: U+2028 after an empty description under a name with classDef] [test:
+U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
+before a label containing classDef in flowchart-elk]
+
+Only the order of the four is read, since formatting changes what stands between
+them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space
+on each side, and in `A["style"];`, U+2028, and `subgraph a: [#x;]`, the `[`
+moves next to the colon: the U+2028 stays in both. It also stays in `A;`,
+U+2028, and `B["style:#x;"]`, where the rule ignores the same `;` with a space.
+
+[test: U+2028 before a link with a colon and a hash on opposite sides] [test:
+U+2028 before a subgraph whose title moves next to a colon]
+
+In `A --`, U+2028, and `a --> B;style A fill:#f00;`, the statements do not stay
+together: the `style` goes to the next line and keeps no U+2028 before `a`, so
+the link is printed `A -- a --> B` in a flowchart and `A -->|a| B` in a swimlane
+diagram (see [Link label form](#link-label-form)).
+
+[test: U+2028 before a flowchart label when style moves to another line] [test:
+U+2028 before a swimlane label when style moves to another line] [test: U+2028
+before a style statement that moves to another line]
 
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as

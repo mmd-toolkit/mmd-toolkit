@@ -688,23 +688,13 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 仕様の
 [`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)
 にあります。
-これらの文字をそれぞれ空白にすると、行の規則が無視する `;` が変わる行では、
-行の文と文の間と `;` の前で、その文字を残します。
-空白を置くと、区切りの両側が一続きのテキストとして読まれるからです。
-行は印字する形で読みます。
-自分の行に移る `end` (前述) は含めません。
-前に空白がなく、後ろに `;`、ディレクティブ、
-subgraph の `end` しか続かない `;` は、数えません。
-その `;` があってもなくても、規則が読む文は同じだからです。
-そのような `;` でも、subgraph の中でそれだけで 1 つの文になるものは数えます。
-[subgraph のヘッダー](#subgraph-のヘッダー)の空の説明ブロックに続くものも、
-同じです。
-その `;` が無視されると、subgraph のメンバーか、
-ブロックを印字する場所が変わるからです。
-`B["style"];`、U+2028、`C[":#x;"]` は U+2028 を残します。
-空白にすると、ラベル `:#x;` が `:#x` になります。
-`A;`、U+2028、`B["style:#x;"]` は空白を置いて印字します。
-どちらでも、規則が無視するのはラベルの `;` です。
+これらの文字の代わりに空白を置くと、
+行の規則は両側を一続きのテキストとして読みます。
+`B["style"];`、U+2028、`C[":#x;"]` では、ラベルの `;` が消えます。
+そのため、文が同じ行に残る行に `style` か `classDef`、`:`、`#`、
+`;` がこの順にあれば、間に何があっても、文と文の間、`;` の前後、
+記号や語の前にある U+2028 と U+2029 を残します。
+独立した行に移る `end` の後ろは、そこから始まる行として読みます。
 
 [test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
 [test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
@@ -724,6 +714,41 @@ subgraph の `end` しか続かない `;` は、数えません。
 [test: U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart]
 [test: U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart]
 [test: U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart]
+[test: U+2028 before a label and an accTitle of one semicolon]
+[test: U+2028 before a label and an accDescr of one semicolon]
+[test: U+2028 before an accTitle of one semicolon in a subgraph]
+[test: U+2028 before a subgraph name ending in end]
+[test: U+2028 before a quoted subgraph name followed by a directive]
+[test: U+2028 before a subgraph title with U+2029 between two semicolons]
+[test: U+2028 before classDef with end and a directive on the same line]
+[test: U+2028 before a title with U+2029 after style]
+[test: U+2028 on a flowchart line ending in two spaced semicolons]
+[test: U+2028 before a titled subgraph with an empty description block]
+[test: U+2028 before a label and an empty description in a subgraph]
+[test: U+2028 after an empty description under a name with classDef]
+[test: U+2029 after end on its own line and U+2028 on the preceding line]
+[test: U+2029 before a label containing classDef in flowchart-elk]
+
+4 つは順序だけを見ます。
+間にあるものは、整形で変わるからです。
+`A["style"];`、U+2028、`B[x:]-->C[#z;y]` では矢印の両側に空白が入り、
+`A["style"];`、U+2028、`subgraph a: [#x;]` では `[` がコロンに接します。
+どちらも U+2028 を残します。
+`A;`、U+2028、`B["style:#x;"]` は、
+空白を置いても規則が無視する `;` が同じですが、この形も残します。
+
+[test: U+2028 before a link with a colon and a hash on opposite sides]
+[test: U+2028 before a subgraph whose title moves next to a colon]
+
+`A --`、U+2028、`a --> B;style A fill:#f00;` の文は、同じ行に残りません。
+`style` は次の行に移り、`a` の前の U+2028 は残りません。
+辺は flowchart では `A -- a --> B`、
+swimlane では `A -->|a| B`
+と印字します（[辺のラベルの書き方](#辺のラベルの書き方)を参照）。
+
+[test: U+2028 before a flowchart label when style moves to another line]
+[test: U+2028 before a swimlane label when style moves to another line]
+[test: U+2028 before a style statement that moves to another line]
 
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。

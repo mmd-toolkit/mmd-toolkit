@@ -9,7 +9,11 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { keepsStyleTerminator, lineEndOf } from "./kept-lines.ts"
+import {
+  keepsStyleTerminator,
+  lineEndOf,
+  separatorsDecideLineRule,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -20,14 +24,13 @@ import {
 import {
   findFlowchartKeptLines,
   findSemicolonOnLaterLine,
-  separatorsChangeLineRule,
 } from "./flowchart-kept-lines.ts"
 import {
   findSeveralWordsHeaderEnd,
   layoutStatement,
   layoutSubgraphHeader,
 } from "./flowchart-layout.ts"
-import { endsWithSpaceOrTab } from "./gap.ts"
+import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -41,7 +44,7 @@ import {
   significantIndentationWidth,
   withSignificantIndentation,
 } from "./lines.ts"
-import { isLineSeparator, type Source } from "./source.ts"
+import type { Source } from "./source.ts"
 
 /**
  * Prints the body of a flowchart and the nodes below it, to the end of the
@@ -244,11 +247,11 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
-    // Where a space in place of a U+2028 or U+2029 changes which `;` the line
-    // rule ignores, the character stays (docs/flowchart.md, Semicolons).
-    keptInlineGapEnd: (start, end) =>
-      [...source.text.slice(start, end)].some(isLineSeparator) &&
-      separatorsChangeLineRule(source, start)
+    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Semicolons).
+    keptInlineGapEnd: (start, end, printedLineStart) =>
+      includesLineSeparator(source.text.slice(start, end)) &&
+      separatorsDecideLineRule(source, start, printedLineStart)
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,

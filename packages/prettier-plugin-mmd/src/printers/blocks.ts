@@ -254,11 +254,16 @@ export interface BlockRules<Statement extends Positioned> {
    * The end of text kept as written within a joined line, with a U+2028 or
    * U+2029 in it. Unlike `keptGapEnd`, this keeps the spacing of a gap within a
    * line, and no line break. The gap runs from `start` to `end`, and is kept
-   * where the returned offset is after `start` and not before `end`. Where it
-   * keeps nothing, `printBlock` keeps the gap that holds a joining region of a
+   * where the returned offset is after `start` and not before `end`. A closing
+   * moved to a line of its own gives the gap after it a new `printedLineStart`.
+   * Where it keeps nothing, `printBlock` keeps the gap with a joining region of a
    * layout that sets `joiningRegionsPrintedAsWritten`.
    */
-  readonly keptInlineGapEnd?: (start: number, end: number) => number
+  readonly keptInlineGapEnd?: (
+    start: number,
+    end: number,
+    printedLineStart?: number,
+  ) => number
   /**
    * What precedes a closing delimiter on a joined line even without a
    * following statement. Empty description blocks can require attachment;
@@ -662,8 +667,12 @@ export function printBlock<Statement extends Positioned>(
    * U+2029 before a comment line stays as written (docs/compatibility.md, A
    * comment line after U+2028 or U+2029).
    */
-  function keptInlineGapEnd(start: number, end: number): number {
-    const own = rules.keptInlineGapEnd?.(start, end)
+  function keptInlineGapEnd(
+    start: number,
+    end: number,
+    printedLineStart?: number,
+  ): number {
+    const own = rules.keptInlineGapEnd?.(start, end, printedLineStart)
     if (own !== undefined && own > start) return own
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
@@ -2209,16 +2218,13 @@ export function printInlineGap(
   start: number,
   end: number,
   place: InlinePlace,
-  keptEnd?: (start: number, end: number) => number,
+  keptEnd?: (start: number, end: number, printedLineStart?: number) => number,
   ordinaryRule?: GapRule,
   omittedRanges: readonly Range[] = [],
   relocatedWhitespace: readonly Range[] = [],
 ): Doc {
-  if (
-    keptEnd !== undefined &&
-    keptEnd(start, end) > start &&
-    end <= keptEnd(start, end)
-  )
+  const keptTo = keptEnd?.(start, end, place.printedLineStart)
+  if (keptTo !== undefined && keptTo > start && end <= keptTo)
     return printAsWritten(source, start, end)
   if (start >= end)
     return (ordinaryRule === "space" || ordinaryRule === "single") &&

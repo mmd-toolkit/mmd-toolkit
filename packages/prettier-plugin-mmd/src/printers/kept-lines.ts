@@ -1,6 +1,9 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
-import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
+import {
+  findFlowchartKeptLines,
+  isLeftByMovedBlocks,
+} from "./flowchart-kept-lines.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -2630,6 +2633,19 @@ function findStyleWord(text: string): number {
 }
 
 /**
+ * The first colon after `style` or `classDef` and the last hash before
+ * `semicolon`, in that order, regardless of the whitespace between them.
+ */
+function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+  if (semicolon < 0) return undefined
+  const word = findStyleWord(text)
+  if (word === -1) return undefined
+  const colon = text.indexOf(":", word)
+  const hash = text.lastIndexOf("#", semicolon)
+  return colon !== -1 && colon < hash ? [colon, hash] : undefined
+}
+
+/**
  * The colon/hash stretches of the line from `start` to `end`, one for each
  * line-rule segment that has one, used for ordinary gaps. The rule reads a
  * segment without its directives and without the comment regions that
@@ -2653,12 +2669,9 @@ export function findPotentialStyleRuleStretches(
     cuts,
   )) {
     const semicolon = findLastKeptSemicolon(source, first, segment, ignored)
-    if (semicolon < 0) continue
-    const firstWord = findStyleWord(segment.text)
-    if (firstWord === -1) continue
-    const colon = segment.text.indexOf(":", firstWord)
-    const hash = segment.text.lastIndexOf("#", semicolon)
-    if (colon !== -1 && colon < hash) {
+    const stretch = styleRuleStretch(segment.text, semicolon)
+    if (stretch !== undefined) {
+      const [colon, hash] = stretch
       stretches.push([segment.offsets[colon], segment.offsets[hash]])
     }
   }
@@ -3780,56 +3793,24 @@ function findDirectionValueEnd(
   return holds ? second + 1 : undefined
 }
 
-/**
- * The `;` that the line rule ignores in the text from the start of a line,
- * `first`, to `end`, read as it is, segment by segment, and read with a space
- * in place of each U+2028 and U+2029 that ends a segment. Like
- * `separatorsDecideLineRule`, it reads the text without the `;` that is left
- * out before such a character.
- */
-export function ignoredSemicolonsOfSeparatedLine(
-  source: Source,
-  first: number,
-  end: number,
-): { readonly asRead: number[]; readonly asSpaces: number[] } {
-  const segments = readPrintedSegments(source, first, end)
-  return {
-    asRead: ignoredSemicolonsIn(segments),
-    asSpaces: ignoredSemicolonsIn([joinSegments(segments, " ")]),
-  }
-}
-
-/** The segments from `first` to `end`, as `separatorsDecideLineRule` reads them. */
-function readPrintedSegments(
-  source: Source,
-  first: number,
-  end: number,
-): readonly ReadableSegment[] {
-  return readSegments(source, first, end).map((segment) =>
-    withoutDroppedSemicolons(source, segment),
-  )
-}
-
 /** What `separatorsDecideLineRule` found for each line, of each source. */
 const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
 
 /**
- * Whether the line of `offset` is read by the line rule segment by segment, so
- * that reading its U+2028 and U+2029 as spaces could change which `;` the rule
- * ignores (common.md, The `style` and `classDef` lines). The rule reads a
- * segment at a time and a separator that no directive or comment holds ends a
- * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
- * ignores, and the same line with a space does. A line with several segments
- * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line. The line is read as it is printed, without the
- * `;` that is left out before a U+2028 or U+2029 (see
- * `isDroppedBeforeSeparator`).
+ * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
+ * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
+ * lines kept together can keep a `;` across statements. Look for the parts
+ * of the rule in order, since printing spaces around an arrow can change
+ * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
+ * A closing moved to its own line starts a new line for the gap after it.
+ * Other diagrams keep the gap if the rule ignores a `;` with or without
+ * the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
   offset: number,
+  first = lineStartOf(source, offset),
 ): boolean {
-  const first = lineStartOf(source, offset)
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
     found = new Map()
@@ -3837,15 +3818,22 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readPrintedSegments(
-      source,
-      first,
-      lineEndOf(source, first),
+    const segments = readSegments(source, first, lineEndOf(source, first)).map(
+      (segment) => withoutDroppedSemicolons(source, segment),
     )
-    decides =
-      segments.length > 1 &&
-      (ignoredSemicolonsIn(segments).length > 0 ||
-        ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
+    if (source.root.body.type === "FlowchartDiagram") {
+      const kept = findFlowchartKeptLines(source)
+      const text = segments.map((segment) => segment.text).join(" ")
+      decides =
+        segments.length > 1 &&
+        (kept.joined.has(first) || kept.verbatim.has(first)) &&
+        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
+    } else {
+      decides =
+        segments.length > 1 &&
+        (ignoredSemicolonsIn(segments).length > 0 ||
+          ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
+    }
     found.set(first, decides)
   }
   return decides
