@@ -1977,8 +1977,8 @@ globalの所属を平坦化しません。
 [fixture: semicolons/semicolons-flow] [fixture: semicolons/semicolons-global]
 
 `global` か、題かデータブロックのある `flow` の、
-見出しの行にある空の説明ブロックの後の `;` は、
-行の続きがディレクティブと `end` だけなら印字しません。
+見出しの行にある空の説明ブロックの後の `;` は、行の続きがディレクティブ、
+コメント、`end` だけなら印字しません。
 mermaid.js はそこにコンテナの要素を読まず、ブロックは自分の行に印字するので、
 そこでは `;` が要素になります。
 `flow T["Title"]accDescr {};%%{init: {}}%%` は、`flow T["Title"]` と、
