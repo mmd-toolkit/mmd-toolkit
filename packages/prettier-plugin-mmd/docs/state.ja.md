@@ -97,7 +97,7 @@ Prettier がブロックの中の行をそう印字するためです。
 次の行に書かれた `{` は、その行に移します。
 名前と `{` の間にコメントか、行の始めのディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+ただし、ディレクティブで終わる行に `{` の行をつなぐ場合は除きます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -122,27 +122,46 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 そこに空白とタブだけの行がある場合も同じです。
 mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
 ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
-その最初の行の前にも空行を印字しません。
+`{` までにコメント行がある場合を除き、その最初の行の前にも空行を印字しません。
 コメント行の前の空行は残します。
-ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
-その行が間にあってもつなぎます。
 ここまでのことは、本体が空でも同じです。
 
 [fixture: composite-states/whitespace-line-before-body-removed]
 [fixture: composite-states/empty-line-before-directive-before-body-removed]
 [fixture: composite-states/empty-line-after-comment-before-body-removed]
 [fixture: composite-states/empty-line-before-comment-line-before-body-kept]
-[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
 [fixture: composite-states/whitespace-line-before-empty-body-removed]
 [fixture: composite-states/empty-line-after-comment-before-empty-body-removed]
 [fixture: composite-states/empty-line-before-directive-and-empty-body-removed]
 [fixture: composite-states/empty-line-before-comment-line-before-empty-body-kept]
-[fixture: composite-states/whitespace-line-after-directive-before-empty-body-joined]
+[fixture: composite-states/empty-line-before-directive-then-comment-kept]
 [fixture: composite-states/alias-comment-before-empty-body]
 [fixture: composite-states/comment-after-name-before-empty-body]
 [fixture: composite-states/whitespace-line-before-body-with-directive-removed]
 [fixture: composite-states/nested-alias-directive-before-empty-body]
 [test: U+2028 on a line before the empty body of a state]
+[test: rejects an empty line after the comment on a state name before its body]
+
+名前の行の末尾にディレクティブがあるときは、空白とタブだけの行や、
+U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行につなぎます。
+`{` と同じ行でその前に別のディレクティブがあるときも同じです。
+本体が空でも、ディレクティブの周りの空白は 1 行に書いたときと同じにします。
+ただし、`{` に `%%` のコメントが接するときと、
+行をつなぐと mermaid.js が無視する `;` が変わるときは、
+空行を取り除いても改行を残します（[複数行の文](#複数行の文)）。
+
+[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+[fixture: composite-states/whitespace-line-after-directive-before-empty-body-joined]
+[fixture: composite-states/alias-tab-before-directive-joined]
+[fixture: composite-states/directive-touching-name-joined]
+[fixture: composite-states/directive-with-surrounding-blanks-joined]
+[fixture: composite-states/whitespace-line-between-directives-joined]
+[test: U+2028 on a line between a directive and an empty state body]
+[test: U+2029 on a line between a directive and an empty state body]
+[test: U+2028 on a line between a directive and a state body with a statement]
+[fixture: composite-states/brace-touching-comment-after-whitespace-line]
+[fixture: composite-states/brace-touching-comment-before-statement]
+[fixture: composite-states/semicolon-after-whitespace-line-kept]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
@@ -3192,6 +3211,8 @@ U+2028 とその前の空白 2 つは残します。
 [test: state: U+2028 before and after a `{` that moves to the name]
 [test: state: U+2028 before a directive before a `{` that moves to the name]
 [test: state: U+2028 before a `{` after a comment line]
+[test: U+2028 at the start of the line of an empty state body after a comment]
+[test: U+2029 at the start of the line of an empty state body after a comment]
 [test: state: U+2028 before a `{` that moves to an alias definition]
 [test: state: U+2028 before a `{` after a state name stays]
 [test: state: U+2028 between a name and a `{` on one line stays]
