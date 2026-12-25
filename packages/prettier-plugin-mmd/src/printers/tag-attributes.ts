@@ -7,7 +7,13 @@
 import type { Token } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
 import { railroadRuleLines } from "./railroad-layout.ts"
-import { findFirstIndex, isWhitespace, isWordCharacter } from "./source.ts"
+import {
+  findFirstIndex,
+  findTriviaAt,
+  isHiddenForm,
+  isWhitespace,
+  isWordCharacter,
+} from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
@@ -66,6 +72,17 @@ export function readAttributeQuotes(
   }
 }
 
+/** The pairs of the tags of a text from `from`, the opening quote first. */
+function findPairs(text: string, from: number): [number, number][] {
+  const pairs: [number, number][] = []
+  for (const tag of findTags(text, from)) {
+    readAttributeQuotes(text, tag, (opening, closing) =>
+      pairs.push([opening, closing]),
+    )
+  }
+  return pairs
+}
+
 /** The closing quote of each written attribute value, by its opening quote. */
 const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
 
@@ -73,13 +90,8 @@ const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
 function writtenPairs(source: Source): ReadonlyMap<number, number> {
   const pairs = pairsBySource.get(source)
   if (pairs !== undefined) return pairs
-  const found = new Map<number, number>()
   const from = source.root.frontmatter?.range[1] ?? 0
-  for (const tag of findTags(source.text, from)) {
-    readAttributeQuotes(source.text, tag, (opening, closing) =>
-      found.set(opening, closing),
-    )
-  }
+  const found = new Map(findPairs(source.text, from))
   pairsBySource.set(source, found)
   return found
 }
@@ -134,36 +146,181 @@ export function gapAfterMark(
 }
 
 /**
- * The value of each pair of attribute quotes of a printed text, in order,
- * without whitespace and quotes (docs/compatibility.md, Strings between `"`). A
- * pair whose two quotes are both in comment lines or directives is left out,
- * since mermaid.js reads nothing there otherwise: it removes comment lines
- * after it rewrites the quotes, and reads a `'` of a directive as `"`.
+ * The marks with which a printed text tells where each of its `"` is from.
+ * The characters are not in the written text, and the printer writes none of
+ * them.
  */
-export function tagPairs(text: string): string[] {
-  /** Whether the offset is on a comment line or in a directive. */
-  function isInTrivia(offset: number): boolean {
-    const line = text
-      .slice(text.lastIndexOf("\n", offset) + 1, offset)
-      .trimStart()
-    if (line.startsWith("%%") && !line.startsWith("%%{")) return true
-    const opening = text.lastIndexOf("%%{", offset)
-    return opening !== -1 && text.indexOf("}%%", opening) >= offset
+export interface QuoteMarks {
+  /** Stands for a written `"` that a respelling leaves out. */
+  readonly removed: string
+  /** Follows a `"` that a respelling adds. */
+  readonly added: string
+  /** Follows the frontmatter. */
+  readonly frontmatterEnd: string
+}
+
+/** The marks for a text whose `"` mermaid.js can pair in a tag. */
+export function chooseQuoteMarks(text: string): QuoteMarks | undefined {
+  if (!text.includes("=") || !text.includes("<") || !text.includes(">"))
+    return undefined
+  const marks: string[] = []
+  // Control characters take no width. Where the text holds them all, the
+  // characters for private use follow.
+  for (let code = 1; marks.length < 3; code++) {
+    if (code === 0x20) code = 0x7f
+    else if (code === 0xa0) code = 0xe000
+    const character = String.fromCharCode(code)
+    if (!isWhitespace(character) && !text.includes(character))
+      marks.push(character)
+  }
+  const [removed, added, frontmatterEnd] = marks
+  return { removed, added, frontmatterEnd }
+}
+
+/**
+ * Marks where the `"` of each respelling are from. A respelling that changes
+ * their number quotes or unquotes a text, so the `"` that it adds or leaves out
+ * are the outermost ones, and those inside stay. The marks stand at the ends
+ * of the text, so what reads its first or last character removes them first
+ * (`removeQuoteMarks`).
+ */
+export function markRespelledQuotes(
+  source: Source,
+  respellings: Map<number, Respelling>,
+  marks: QuoteMarks,
+): void {
+  for (const [start, respelling] of respellings) {
+    const { end, text } = respelling
+    const quotes = findQuotes(text)
+    const change =
+      quotes.length - findQuotes(source.text.slice(start, end)).length
+    if (change === 0) continue
+    /** How many of them stand before and after the ones that stay. */
+    const before = Math.ceil(Math.abs(change) / 2)
+    const after = Math.abs(change) - before
+    let marked = ""
+    if (change < 0) {
+      marked = marks.removed.repeat(before) + text + marks.removed.repeat(after)
+    } else {
+      let copied = 0
+      for (const [index, quote] of quotes.entries()) {
+        if (index >= before && index < quotes.length - after) continue
+        marked += text.slice(copied, quote + 1) + marks.added
+        copied = quote + 1
+      }
+      marked += text.slice(copied)
+    }
+    respellings.set(start, { ...respelling, text: marked })
+  }
+}
+
+/** The text without the marks of its quotes. */
+export function removeQuoteMarks(
+  text: string,
+  marks: QuoteMarks | undefined,
+): string {
+  if (marks === undefined) return text
+  return text
+    .replaceAll(marks.removed, "")
+    .replaceAll(marks.added, "")
+    .replaceAll(marks.frontmatterEnd, "")
+}
+
+/**
+ * Whether mermaid.js reads each `"` of a printed text as it reads it in the
+ * written one (docs/compatibility.md, Strings between `"`). It reads the `"`
+ * of a pair in a tag as `'`, so what counts is which written `"` it reads so.
+ * In a comment or a directive it reads nothing else for a `'`: it removes
+ * comment lines after it rewrites the quotes, and reads a `'` of a directive
+ * as `"`. It reads nothing of a YAML block in the body, or of a form of a
+ * directive's shape that is no directive.
+ */
+export function keepsQuoteReading(
+  source: Source,
+  printed: string,
+  marks: QuoteMarks,
+): boolean {
+  let text = ""
+  let body = 0
+  /** The offset in `text` of each written `"`, undefined where it is left out. */
+  const stands: (number | undefined)[] = []
+  for (const character of printed) {
+    if (character === marks.removed) stands.push(undefined)
+    else if (character === marks.added) stands.pop()
+    else if (character === marks.frontmatterEnd) body = text.length
+    else {
+      if (character === '"') stands.push(text.length)
+      text += character
+    }
   }
 
-  const pairs: string[] = []
-  for (const tag of findTags(text, 0)) {
-    readAttributeQuotes(text, tag, (opening, closing) => {
-      if (isInTrivia(opening) && isInTrivia(closing)) return
-      let value = ""
-      for (const character of text.slice(opening + 1, closing)) {
-        if (character !== '"' && character !== "'" && !isWhitespace(character))
-          value += character
-      }
-      pairs.push(value)
-    })
-  }
-  return pairs
+  // The two lists are matched from their ends, since what is printed of the
+  // frontmatter can hold another number of `"`.
+  const written = findQuotes(source.text)
+  const origins = new Map(
+    stands.map((offset, index) => [
+      offset,
+      written[written.length - stands.length + index],
+    ]),
+  )
+  /** The written offsets of the printed `"` read as `'`, none for an added one. */
+  const read = new Set(
+    findPairs(text, body)
+      .flat()
+      .map((offset) => origins.get(offset)),
+  )
+  const expected = findQuotesReadAsSingle(source)
+  const freed = findFreedPairs(source)
+  const freedQuotes = new Set(freed.flat())
+  const unread = findNodes(
+    source.root,
+    (node) =>
+      isHiddenForm(node) || ("kind" in node && node.kind === "yaml-block"),
+  )
+  return (
+    !read.has(undefined) &&
+    freed.every(
+      ([opening, closing]) => read.has(opening) === read.has(closing),
+    ) &&
+    written.every(
+      (offset) =>
+        read.has(offset) === expected.has(offset) ||
+        freedQuotes.has(offset) ||
+        findTriviaAt(source, offset) !== undefined ||
+        unread.some(({ range }) => offset >= range[0] && offset < range[1]),
+    )
+  )
+}
+
+/**
+ * The pairs that a space after a mark frees on purpose (`gapAfterMark`): the
+ * two quotes of one string of a railroad rule, which reads the same between
+ * them as between `'`.
+ */
+function findFreedPairs(source: Source): [number, number][] {
+  return source.root.tokens.flatMap(({ type, value, range }) => {
+    const [, end] = range
+    const closing =
+      type === "Punctuator" && value.endsWith("=")
+        ? writtenPairs(source).get(end)
+        : undefined
+    return closing !== undefined &&
+      gapAfterMark(source, { value, range }) === "space"
+      ? [[end, closing] as [number, number]]
+      : []
+  })
+}
+
+/** The offsets of the `"` of a text. */
+function findQuotes(text: string): number[] {
+  const offsets: number[] = []
+  for (
+    let offset = text.indexOf('"');
+    offset !== -1;
+    offset = text.indexOf('"', offset + 1)
+  )
+    offsets.push(offset)
+  return offsets
 }
 
 /** A change of the text, with the offsets of any double quotes it adds. */

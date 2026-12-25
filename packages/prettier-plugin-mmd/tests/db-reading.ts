@@ -461,6 +461,8 @@ export function writtenTextKeptUpToSeparators(
   before: string,
   after: string,
 ): boolean {
+  // A diagram whose `"` no layout reads as written is printed as written.
+  if (after === before) return true
   const beforeRoot = parse(before)
   const afterRoot = parse(after)
   const source = createSource(

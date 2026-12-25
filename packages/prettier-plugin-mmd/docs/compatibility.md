@@ -14680,11 +14680,13 @@ railroad/quotes/ebnf-tag-partner-dropped] [fixture:
 railroad/quotes/ebnf-tag-quote-left-out-in-kept-line] [fixture:
 usecase/quotes/tag-label-kept-without-quotes]
 
-If removing or moving a `"` would change any of these pairs, the formatter keeps
-the `"` and the link labels that contain them in place throughout the diagram.
-For example, in a swimlane diagram after `%% <a`, moving the label of
-``A -- "`x="v"`" --> B`` past the `>` would take `="v"` out of the tag. The
-label stays between the arrows, and so does `"go"` in a later `C -- "go" --> D`.
+The formatter prints a diagram only in a form in which mermaid.js reads each `"`
+as it does in the written text. It takes the first of these forms that does: the
+usual one; one that keeps the written `"`, and the link labels that contain
+them, in place throughout the diagram; and the text as written. For example, in
+a swimlane diagram after `%% <a`, moving the label of ``A -- "`x="v"`" --> B``
+past the `>` would take `="v"` out of the tag. The label stays between the
+arrows, and so does `"go"` in a later `C -- "go" --> D`.
 
 [fixture: architecture/quotes/tag-quote-pair-across-statements] [fixture:
 architecture/quotes/tag-quote-pair-in-next-tag] [fixture:
@@ -14710,28 +14712,53 @@ architecture/quotes/tag-quote-pair-partner-changes] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag] [fixture:
-flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+flowchart/link-label-form/swimlane-tag-quote-pair-moves-together] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-after-frontmatter]
 
-The pairs are those of the printed text, with the spaces that the formatter
-adds, and they are unchanged where their values, apart from whitespace and
-quotes, are the same in the same order. An architecture diagram prints
-`a:B >--<T:b` as `a:B >--< T:b`, where the `<` starts no tag. A line printed as
-written gets no such space: in a swimlane diagram `C =="x"==> D["style:#y"];;`
-stays as written, and moving the label of ``A -- "`<a`" --> B`` before it past
-the `>` would bring `="x"` into a tag, so that label stays between the arrows.
+What is compared is which `"` mermaid.js reads as `'`, each known by where it is
+written, not what a pair encloses: the same value between two other `"` is a
+change. It is compared on the printed text, with the spaces that the formatter
+adds. An architecture diagram prints `a:B >--<T:b` as `a:B >--< T:b`, where the
+`<` starts no tag; where that changes how a `"` is read, the diagram stays as
+written. A line printed as written gets no such space: in a swimlane diagram
+`C =="x"==> D["style:#y"];;` stays as written, and moving the label of
+``A -- "`<a`" --> B`` before it past the `>` would bring `="x"` into a tag, so
+that label stays between the arrows.
 
-[fixture: architecture/quotes/tag-quote-pair-after-backward-arrow] [fixture:
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-same-value]
+[fixture: architecture/quotes/tag-quote-pair-string-closes-early] [fixture:
+architecture/quotes/tag-quote-pair-padded-label] [fixture:
+architecture/quotes/tag-quote-pair-after-backward-arrow] [fixture:
 wardley/names-and-quotes/space-after-backward-arrow] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
 
-mermaid.js removes comment lines after it rewrites the quotes, and reads a `'`
-of a directive as `"`, so a pair whose two quotes are both in comment lines or
-directives does not count. A pair with one quote there counts.
+A `"` in a comment line or a directive does not count: mermaid.js removes
+comment lines after it rewrites the quotes, and reads a `'` of a directive as
+`"`. The comments and directives are those of the written text, so a `%%{` that
+starts no directive hides nothing, and a `%%` at the start of a line that an
+unclosed directive takes starts no comment.
 
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-comment-after-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-not-a-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-unclosed-directive]
 [fixture: architecture/quotes/tag-quote-pair-closes-in-comment] [fixture:
 architecture/quotes/tag-quote-pair-closes-in-directive]
+
+Nor is a `"` counted in a YAML block in the body, or in a form of the shape of a
+directive that is none, as `%%{! x="v">}%%`: mermaid.js reads nothing there.
+
+[fixture: architecture/quotes/tag-quote-pair-closes-in-yaml-block] [fixture:
+architecture/quotes/tag-quote-pair-closes-in-ignored-directive]
+
+Nor do the two `"` of the one string that [Assignment](./railroad.md#assignment)
+of a railroad diagram separates from its `=` with a space: mermaid.js reads the
+string the same between them as between `'`.
+
+[fixture: railroad/quotes/ebnf-tag-spaced-equals] [fixture:
+railroad/assignment/ebnf-tag-one-string]
 
 ### Numbers in the shortest form
 
@@ -15230,9 +15257,9 @@ label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
 the label stays between the arrows, and the directive has a space on each side,
 as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B` is
-printed as it is. Link labels containing `"` stay in place if removing or moving
-a `"` anywhere in the diagram would change how mermaid.js pairs quotes in an
-HTML tag (see [Strings between `"`](#strings-between-)).
+printed as it is. Link labels containing `"` stay in place if the usual form of
+the diagram would change which `"` mermaid.js reads as `'` in an HTML tag (see
+[Strings between `"`](#strings-between-)).
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
@@ -16439,9 +16466,9 @@ info/comments/comments-inline]
 names the versions for each form of this section that it lists.
 
 Every text of this section also stays without quotes where mermaid.js would read
-an added `"` as part of an HTML attribute, and keeps its `"` if removing or
-moving a `"` anywhere in the diagram would change how mermaid.js pairs quotes in
-an HTML tag (see [Strings between `"`](#strings-between-)).
+an added `"` as part of an HTML attribute, and keeps its `"` if the usual form
+of the diagram would change which `"` mermaid.js reads as `'` in an HTML tag
+(see [Strings between `"`](#strings-between-)).
 
 [fixture: usecase/quotes/tag-label-kept-without-quotes] [fixture:
 architecture/quotes/tag-quote-pair-across-statements] [fixture:

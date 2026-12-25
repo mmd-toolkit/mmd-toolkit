@@ -13,6 +13,7 @@ import {
   trimLineEndsAfterWordArguments,
 } from "./printers/source.ts"
 import { respellingsOf } from "./printers/spelling.ts"
+import { chooseQuoteMarks } from "./printers/tag-attributes.ts"
 
 /**
  * A document whose diagram type has a printer. Prettier walks from this node
@@ -98,9 +99,11 @@ export function parseDocument(text: string): FormattedDocument {
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line).
   const final = readAgain(spaced, rewriteDirectiveBlocks(spaced.source))
-  // A pair needs `="`, and the printer writes no `=` of its own.
   const { source } = final
-  if (!source.text.includes("=") || !respellingsOf(source).movesOrRemovesQuotes)
+  if (
+    source.quoteMarks === undefined ||
+    !respellingsOf(source).movesOrRemovesQuotes
+  )
     return final
   // Prettier caches the Doc of each node, so the two layouts need separate
   // trees of the same text (docs/compatibility.md, Strings between `"`).
@@ -148,6 +151,7 @@ function parseText(
       root,
       textRules?.keepsCommentLines,
       keepsWrittenQuotes,
+      chooseQuoteMarks(text),
     ),
     textRules,
   }

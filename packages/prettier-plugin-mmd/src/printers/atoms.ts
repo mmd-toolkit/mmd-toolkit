@@ -22,6 +22,7 @@ import {
 import type { Source } from "./source.ts"
 import { isSpaceOrTab } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
+import { removeQuoteMarks } from "./tag-attributes.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -640,10 +641,9 @@ export function printAtoms(
                   previous.end,
                   atom.start,
                   atom.doc === undefined
-                    ? writtenWithRespellings(
-                        source,
-                        atom.start,
-                        atom.end,
+                    ? removeQuoteMarks(
+                        writtenWithRespellings(source, atom.start, atom.end),
+                        source.quoteMarks,
                       ).charAt(0)
                     : source.text.charAt(atom.start),
                 )))

@@ -489,8 +489,9 @@ Prettier は、括弧の内側に空白を置かないからです。
 mermaid.js が `'` と読む `"` は `'` として数えます。
 詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
 を参照してください。
-`title <g` と `%% >` の間の `service s[ "x=" ]` は `service s[ "x="]`
-と印字します。
+`title <g`、`service s[ "x=" ]`、`service db["Data"]`、`%% >` の図では、
+`x=` の後の `"` と `Data` の前の `"` がそういう対になるので、
+`service s[ "x=" ]` は `service s[ "x="]` と印字します。
 
 [fixture: label-content/open-quote-padding]
 [fixture: quotes/tag-quote-pair-both-removed]

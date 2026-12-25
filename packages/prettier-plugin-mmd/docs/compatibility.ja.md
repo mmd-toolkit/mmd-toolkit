@@ -14787,8 +14787,10 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
 
-`"` を取るか動かすとこのような対が 1 つでも変わる場合は、図全体で `"` を残し、
-`"` を含むリンクのラベルは書かれた位置に残します。
+整形は、mermaid.js がどの `"` も書かれた文と同じに読む形でだけ、図を印字します。
+次の順で、最初に当てはまる形を使います。
+普段の形、図全体で書かれた `"` とそれを含むリンクのラベルを残した形、
+書かれたままの文です。
 例えば swimlane 図で、`%% <a` の後に ``A -- "`x="v"`" --> B`` があるとします。
 ラベルを `>` の後ろへ動かすと、`="v"` がタグの外に出ます。
 このラベルも、後に続く `C -- "go" --> D` の `"go"` も矢印の間に残します。
@@ -14818,29 +14820,57 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-frontmatter]
 
-対は、印字した結果のもので、整形が足す空白も含みます。
-対の値が、空白と引用符を除いて同じ順に並んでいれば、対は変わっていません。
+比べるのは、mermaid.js がどの `"` を `'` と読むかです。
+`"` は書かれた位置で区別し、対が囲む値は見ません。
+別の 2 つの `"` が同じ値を囲んでも、変わったことになります。
+比べる相手は印字した文なので、整形が足す空白も含みます。
 architecture 図は `a:B >--<T:b` を `a:B >--< T:b` と印字し、
 この `<` はタグを始めません。
+それで `"` の読み方が変わる図は、書かれたままにします。
 書かれたまま印字する行には、この空白が入りません。
 swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
 その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
 がタグに入るので、このラベルは矢印の間に残します。
 
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-same-value]
+[fixture: architecture/quotes/tag-quote-pair-string-closes-early]
+[fixture: architecture/quotes/tag-quote-pair-padded-label]
 [fixture: architecture/quotes/tag-quote-pair-after-backward-arrow]
 [fixture: wardley/names-and-quotes/space-after-backward-arrow]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
 
+コメント行かディレクティブの中の `"` は数えません。
 mermaid.js は引用符を書き換えた後でコメント行を取り除き、
-ディレクティブの `'` は `"` として読みます。
-そのため、2 つの引用符がどちらもコメント行かディレクティブにある対は数えません。
-片方の引用符だけがそこにある対は数えます。
+ディレクティブの `'` は `"` として読むからです。
+コメントとディレクティブは、書かれた文のものです。
+そのため、ディレクティブを始めない `%%{` は何も隠さず、
+閉じていないディレクティブが取り込んだ行頭の `%%` は、コメントを始めません。
 
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-comment-after-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-not-a-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-unclosed-directive]
 [fixture: architecture/quotes/tag-quote-pair-closes-in-comment]
 [fixture: architecture/quotes/tag-quote-pair-closes-in-directive]
+
+本文の YAML ブロックの中の `"` と、
+`%%{! x="v">}%%` のようなディレクティブの形をした、
+ディレクティブでない部分の中の `"` も数えません。
+mermaid.js は、そこを読まないからです。
+
+[fixture: architecture/quotes/tag-quote-pair-closes-in-yaml-block]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-ignored-directive]
+
+railroad 図には、[代入](./railroad.ja.md#代入) のとおり、
+`=` との間に空白を置く文字列があります。
+その文字列の 2 つの `"` も数えません。
+mermaid.js は、その文字列を `"` の間でも `'` の間でも同じに読むからです。
+
+[fixture: railroad/quotes/ebnf-tag-spaced-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
 
 ### 最短の形の数
 
@@ -15389,7 +15419,7 @@ flowchart のラベルは書かれたまま残します。
 ディレクティブは両側に空白 1 つずつを置きます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
 `A -- text %%{x}%% --> B` は、そのまま印字します。
-図のどこかで `"` を取るか動かすと HTML 属性の引用符の対が変わる場合は、
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わる場合は、
 `"` を含むリンクのラベルを書かれた位置に残します。
 詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
@@ -16444,7 +16474,7 @@ info を含むほかの図種では、空でない 1 行の説明を、
 
 この節のどのテキストも、
 足す `"` を mermaid.js が HTML の属性の一部として読むときは引用符で囲まず、
-図のどこかで `"` を取るか動かすと属性の引用符の対が変わるときは、
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わるときは、
 `"` を残します。
 詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 

@@ -1,5 +1,5 @@
 import type { AstPath, Doc, Options, ParserOptions, Printer } from "prettier"
-import { printer } from "prettier/doc"
+import { printer, utils } from "prettier/doc"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { breakGroups } from "./printers/directive-interior.ts"
@@ -7,7 +7,11 @@ import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
-import { tagPairs } from "./printers/tag-attributes.ts"
+import {
+  keepsQuoteReading,
+  removeQuoteMarks,
+} from "./printers/tag-attributes.ts"
+import type { QuoteMarks } from "./printers/tag-attributes.ts"
 
 /** The document of the current layout, which can itself be a child. */
 function documentOf(path: AstPath<MermaidAst>): FormattedDocument {
@@ -85,30 +89,38 @@ export const mermaidPrinter: Printer<MermaidAst> = {
   print(path, options, print): Doc {
     const document = documentOf(path)
     if (isPathOfType(path, "FormattedDocument")) {
-      const normal = print("root")
-      if (document.keptQuotes === undefined) return normal
+      const { source } = document
+      const { quoteMarks } = source
+      // The layout with the written quotes is printed from a child document.
+      if (quoteMarks === undefined || !path.isRoot) return print("root")
 
-      /** Compare the complete layouts, including lines printed as written. */
-      function render(doc: Doc): string {
-        return printer.printDocToString(breakGroups(doc), {
+      /**
+       * The layout without its marks, where mermaid.js reads its `"` as in
+       * the written text. The complete layout is compared, including lines
+       * printed as written.
+       */
+      function acceptLayout(layout: Doc, marks: QuoteMarks): Doc | undefined {
+        const { formatted } = printer.printDocToString(breakGroups(layout), {
           printWidth: options.printWidth,
           tabWidth: options.tabWidth,
           useTabs: options.useTabs,
-        }).formatted
+        })
+        return keepsQuoteReading(source, formatted, marks)
+          ? utils.mapDoc(layout, (part) =>
+              typeof part === "string" ? removeQuoteMarks(part, marks) : part,
+            )
+          : undefined
       }
 
-      const printed = render(normal)
-      // A line printed as written skips a removal that the decision for an
-      // added `"` counted on, so the printed text can hold the only `="`.
-      if (!document.source.text.includes('="') && !printed.includes('="'))
-        return normal
-      const kept = print("keptQuotes")
-      const pairs = tagPairs(printed)
-      const keptPairs = tagPairs(render(kept))
-      return pairs.length === keptPairs.length &&
-        pairs.every((pair, index) => pair === keptPairs[index])
-        ? normal
-        : kept
+      // The first of the normal layout, the one that keeps the written quotes,
+      // and the written text (docs/compatibility.md, Strings between `"`).
+      return (
+        acceptLayout(print("root"), quoteMarks) ??
+        (document.keptQuotes === undefined
+          ? undefined
+          : acceptLayout(print("keptQuotes"), quoteMarks)) ??
+        utils.replaceEndOfLine(options.originalText)
+      )
     }
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.

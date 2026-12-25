@@ -27,7 +27,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
-import { keepQuotesOfTags } from "./tag-attributes.ts"
+import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
@@ -537,6 +537,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     findArrowLengthRespellings(source, map)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    if (source.quoteMarks !== undefined)
+      markRespelledQuotes(source, map, source.quoteMarks)
     found = {
       byStart: map,
       starts: [...map.keys()].sort((a, b) => a - b),

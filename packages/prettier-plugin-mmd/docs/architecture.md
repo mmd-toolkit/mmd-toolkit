@@ -450,8 +450,9 @@ has no partner inside the brackets: without it, the quote would open a label in
 quotes, which can run on to a later `"]` or `']`, so `service s[ "open ]` is
 printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
-counts as `'`: between `title <g` and `%% >`, `service s[ "x=" ]` is printed
-`service s[ "x="]`.
+counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
+`service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
 
 [fixture: label-content/open-quote-padding] [fixture:
 quotes/tag-quote-pair-both-removed]

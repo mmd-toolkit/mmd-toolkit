@@ -2909,8 +2909,9 @@ mermaid.js はノードの id の位置にある `"C"` を文字列と読みま�
 [fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
 [fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
 
-swimlane 図で `"` を取るか動かすと HTML 属性の引用符の対が変わる場合も、
-図全体で `"` を含むリンクのラベルを書かれた位置に残します。
+swimlane 図では、
+普段の形だと mermaid.js が HTML のタグで `'` と読む `"` が変わる場合、
+`"` を含むリンクのラベルを書かれた位置に残します。
 `%% <a` の後の ``A -- "`x="v"`" --> B`` も、
 次の `C -- "go" --> D` もラベルを動かしません。
 [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列) を参照してください。
