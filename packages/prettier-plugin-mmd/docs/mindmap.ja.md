@@ -173,17 +173,60 @@ mindmap
 [fixture: root-on-header-line/text-after-spaces]
 [fixture: root-on-header-line/after-a-tab]
 
-行に `;` やディレクティブがあっても例外ではありません。
+ヘッダーの行の `;` やディレクティブは、根をその行に残す理由になりません。
 `mindmap` というキーワードには mermaid.js の行の規則が読むものがないので、
 根は `;` と一緒に動きます (`mindmap r;` は `mindmap` と `  r;` になります)。
-閉じていないディレクティブは次の行を根につなげ、その行は書かれたままです。
+閉じていないディレクティブは [ディレクティブ](#ディレクティブ)
+の節のとおりに印字し、根につながる行は書かれたままです。
 
 [fixture: root-on-header-line/semicolon]
 [fixture: root-on-header-line/semicolon-touching-the-header]
 [fixture: root-on-header-line/semicolon-ignored-by-the-line-rule]
 [fixture: root-on-header-line/semicolon-and-directive]
 [fixture: root-on-header-line/unclosed-directive-in-the-root]
+[fixture: root-on-header-line/unclosed-directive-before-a-word]
+[fixture: root-on-header-line/unclosed-directive-joining-two-lines]
 [test: mindmap: U+2028 after an ignored semicolon of a root on the header line]
+
+U+2028 か U+2029 の直後の `%%` のコメント行は、
+ヘッダーの行と次の行を 1 行にします。
+そうして 1 行になった行は、`;` やディレクティブがあっても、
+書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+そのような行の根をその行に残すのは、次のどちらかのときです。
+下にノードがないときと、キーワードと根の間の空白の幅が、
+出力での根の字下げと同じときです。
+この空白は、mermaid.js がコメント行を除いて読んだものです。
+それ以外では、ヘッダーの行のほかの根と同じく、自分の行に移します。
+そこに残すと、下のノードは根からの段の幅を保てず、
+もう一度整形すると字下げが変わるか、mermaid.js が拒否する文章になるためです。
+そのときヘッダーの行に残るディレクティブは、キーワードに接して印字します。
+ディレクティブを除くと空白で終わるヘッダーの行を、
+mermaid.js は拒否するためです。
+
+[test: mindmap: a root that a comment line joins to the header line, with no node below it]
+[test: mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it]
+[test: mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it]
+[test: mindmap: U+2029 and a comment line before a root with a `;`]
+[test: mindmap: a directive on the header line before U+2028, a comment line, and the root]
+[test: mindmap: U+2028 and a comment line inside the text of a root on the header line]
+[test: mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it]
+[test: mindmap: a root that a comment line joins to the header line, with an icon]
+[test: mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it]
+[test: mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a joined root with no indentation and a node below it]
+[test: mindmap: U+2029 and a comment line before a root with a node below it]
+[test: mindmap: two comment lines before a joined root with a node below it]
+[test: mindmap: a joined root with a `;` and a node below it]
+[test: mindmap: a comment line after a joined root with a node below it]
+[test: mindmap: an unclosed directive in a joined root with a node below it]
+[test: mindmap: an unclosed directive in a joined root with no node below it]
+[test: mindmap: a joined root that starts with a `;`, with no node below it]
 
 根のテキストの後ろの `%%` は、コメントではなくテキストの一部です。
 

@@ -1,5 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
-import type { MindmapDiagram } from "@mmd-toolkit/ast"
+import type { MindmapDiagram, MindmapNode, Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
@@ -16,11 +16,15 @@ import {
   flattenMindmap,
   layoutMindmapLine,
 } from "./mindmap-layout.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { holdsJoiningRegion, lineStartOf } from "./kept-lines.ts"
 import { isPathOfType } from "./paths.ts"
 import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  isLineSeparator,
+} from "./source.ts"
 
 /**
  * Prints the body of a mindmap and the nodes below it, to the end of the text
@@ -88,6 +92,34 @@ function printLine(
 }
 
 /**
+ * The whitespace before each directive that stands on the header line, which
+ * ends at `offset` with the keyword, where the root leaves that line past a
+ * comment region that joins it: the directives stay there and touch the
+ * keyword, since mermaid.js rejects a header line that ends with whitespace
+ * once they are left out (docs/mindmap.md, Root on header line).
+ */
+function findSpacesBeforeDirectives(
+  source: Source,
+  offset: number,
+  root: MindmapNode,
+): readonly Range[] {
+  const spaces: Range[] = []
+  let end = offset
+  for (const item of findTriviaBetween(source, offset, root.range[0])) {
+    const space = source.text.slice(end, item.range[0])
+    if (item.type !== "Directive" || [...space].some(endsLine)) break
+    spaces.push([end, item.range[0]])
+    end = item.range[1]
+  }
+  return spaces
+}
+
+/** Whether the character ends a line, or a diagram line. */
+function endsLine(character: string): boolean {
+  return character === "\n" || isLineSeparator(character)
+}
+
+/**
  * The block rules of the lines of a mindmap (see `BlockRules`): no line holds
  * others or is dropped, and each stands deeper than the block by the width of
  * its step beyond the root, written in the indentation character of the
@@ -141,10 +173,32 @@ function lineBlockRules(
   const isRootOnHeaderLine =
     rootStart !== undefined &&
     lineStartOf(source, rootStart) === lineStartOf(source, diagram.range[0])
+  // A comment region can join the header line to the lines after it, and such a
+  // line is kept as written (docs/mindmap.md, Root on header line). The root
+  // stays on it unless the nodes below would then not keep their steps beyond
+  // the root: unless some stand there and the root does not already have the
+  // indentation that the printer gives it.
+  const { root } = diagram
+  const joinedRoot =
+    root !== null && holdsJoiningRegion(source, keyword.range[1], root.range[1])
+      ? root
+      : null
+  const movesRoot =
+    isRootOnHeaderLine &&
+    !(
+      joinedRoot !== null &&
+      (joinedRoot.children.length === 0 ||
+        joinedRoot.indent === rootWidth + shift)
+    )
   const rootLineStart =
-    isRootOnHeaderLine && rootRun !== undefined ? keyword.range[1] : undefined
+    movesRoot && rootRun !== undefined ? keyword.range[1] : undefined
+  const omittedRanges =
+    movesRoot && joinedRoot !== null
+      ? findSpacesBeforeDirectives(source, keyword.range[1], joinedRoot)
+      : undefined
   return {
-    keepsOpeningLine: !isRootOnHeaderLine,
+    keepsOpeningLine: !movesRoot,
+    omittedRanges,
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
     writtenReplacements: (line) =>
