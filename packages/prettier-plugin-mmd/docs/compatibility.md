@@ -22978,8 +22978,9 @@ text. Common values and description blocks use shared exterior spacing while
 retaining internal text and trivia, except that a run of spaces and tabs inside
 the text of a `title` or an `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-Every semicolon stays, and the protected segments of a statement over several
-lines retain their columns without extra indentation inside them.
+[Semicolons](./treemap.md#semicolons) says which `;` at the end of a `classDef`
+line are dropped. The protected segments of a statement over several lines
+retain their columns without extra indentation inside them.
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]

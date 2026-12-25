@@ -23165,8 +23165,9 @@ class の再定義、空代入、未解決の selector、元順を保ちます�
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-全セミコロンを保ち、複数行にわたる文の保護区間の内部に字下げを足さず、
-列を保ちます。
+`classDef` の行の末尾の `;` のうちどれを落とすかは、
+[Semicolons](./treemap.ja.md#semicolons) で述べます。
+複数行にわたる文の保護区間の内部には字下げを足さず、列を保ちます。
 
 [fixture: treemap/numbers/underscore] [fixture: treemap/numbers/precision]
 [fixture: treemap/names/quotes] [fixture: treemap/names/physical-columns]
