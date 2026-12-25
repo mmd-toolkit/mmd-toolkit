@@ -384,8 +384,12 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
   break and what stands before it in the name stay as written, since with the
   line break removed mermaid.js rejects the text or reads another name. A `;` on
   the next line is dropped as after any other text, and its line can stay empty.
-  Where the name holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`,
-  its line is one that is printed as written, and the `;` stays (see
+  At the end of the text, where the printer prints nothing after the name, that
+  line break goes too, with the whitespace around it, unless the name needs it
+  as its text, since the end of the text ends the click id: `connector click F`
+  followed by a last line `  ;` is printed `connector click F`. Where the name
+  holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`, its line is
+  one that is printed as written, and the `;` stays (see
   [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
   after the text of the name, is not closed. It takes what follows it, to the
@@ -401,6 +405,15 @@ names-and-headings/name-heading-spaces-before-directive-and-line-break]
 names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-dropped-at-end-own-line]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-kept-before-statement]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-kept-before-comment]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was

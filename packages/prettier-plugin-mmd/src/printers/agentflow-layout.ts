@@ -924,13 +924,60 @@ function findEndingDirectives(
 }
 
 /**
+ * Where a heading name is printed to: with the whitespace that leaves a click
+ * context, without a line break that would end the printed text twice.
+ */
+function findNamePrintedEnd(source: Source, name: AgentflowName): number {
+  const end = findNameAndExitEnd(source, name)
+  return findEndWithoutLastLineBreak(source, name, end) ?? end
+}
+
+/**
+ * Where a name that ends the printed text stands without the line break that
+ * ends it at `end`, with the whitespace around it; undefined for any other
+ * name. A line break after a click id only leaves the click context, which the
+ * end of the text does too, and the printed line of the name ends the text with
+ * one of its own. Not where the line of the name or the line at `end` is kept,
+ * where the name needs the whitespace as its text, or where the printer prints
+ * something after it (docs/agentflow.md, Names and headings).
+ */
+function findEndWithoutLastLineBreak(
+  source: Source,
+  name: AgentflowName,
+  end: number,
+): number | undefined {
+  let position = end
+  let holdsLineBreak = false
+  for (;;) {
+    const character = source.text[position - 1] ?? ""
+    if (character === "\n" || character === "\r") holdsLineBreak = true
+    else if (
+      holdsLineBreak ? !isSpaceOrTab(character) : !isWhitespace(character)
+    )
+      break
+    position--
+  }
+  if (
+    !holdsLineBreak ||
+    !endsTheInput(source, end) ||
+    isOnKeptLine(source, name.range[0]) ||
+    isOnKeptLine(source, end) ||
+    readPrintedRunAfter(source, end) !== null ||
+    readNameNeeds(source, name, findNameTextEnd(source, name.range[0], end))
+      .needsText
+  )
+    return undefined
+  return position
+}
+
+/**
  * The written click-context exit after a final fragment can lie outside the
  * Name range. Keep that unit before the separator, so a generated LF does not
  * become the context exit and consume the next body line. At EOF the ordinary
  * final LF already preserves a written LF exit (diagrams/agentflow.md, Names,
  * strings, and click text; docs/agentflow.md, Names and headings).
  */
-function findNamePrintedEnd(source: Source, name: AgentflowName): number {
+function findNameAndExitEnd(source: Source, name: AgentflowName): number {
   if (!endsWithClickFragment(source, name.parts)) {
     // The name is printed up to a `;` that stays, so that the whitespace
     // between it and a comment is that of a gap after a `;`, not text of the

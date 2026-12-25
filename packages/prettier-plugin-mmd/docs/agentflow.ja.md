@@ -419,6 +419,12 @@ click の id を終わらせる文字と、
   改行を取り除くと、mermaid.js はテキストを拒否するか、別の名前を読みます。
   次の行の `;` は、ほかのテキストの後と同じに落とし、
   その行は空のまま残ることがあります。
+  テキストの終わりで、名前の後ろに何も印字しないときは、
+  その改行も周りの空白と一緒に落とします。
+  テキストの終わりも click の id を終わらせるためです。
+  ただし、名前が本文として要るときは残します。
+  `connector click F` の行に最後の `  ;` の行が続く入力は、
+  `connector click F` と印字します。
   `connector "a;b" click F%%{init: {}}%%` のように名前も `;` を含むときは、
   その行は書かれたまま印字する行なので、次の行の `;` も残します。
   詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
@@ -435,6 +441,11 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end]
+[fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end-own-line]
+[fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
+[fixture: names-and-headings/name-heading-click-id-line-break-kept-before-statement]
+[fixture: names-and-headings/name-heading-click-id-line-break-kept-before-comment]
 
 名前を終わらせるディレクティブや、
 名前とタイトルやデータブロックの間のディレクティブは、
