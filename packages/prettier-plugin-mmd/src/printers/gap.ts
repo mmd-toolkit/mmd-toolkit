@@ -24,10 +24,11 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
-import { childrenOf, collectValueNodes } from "./layout.ts"
+import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1689,7 +1690,7 @@ function followsSpaceTakingWord(source: Source, offset: number): boolean {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
     case "TimelineDiagram":
-      return followsKeywordWord(source, offset, ["title", "section"])
+      return followsKeywordWord(source, offset, timelineKeywordWords)
     case "VennDiagram":
       return followsKeywordWord(source, offset, ["title"])
     default:
@@ -1721,7 +1722,7 @@ function followsKeywordWord(
   const last = findTokenEndingBefore(source, end)
   return (
     last?.range[1] === end &&
-    words.includes(source.text.slice(...last.range).toLowerCase())
+    words.includes(toAsciiLowerCase(source.text.slice(...last.range)))
   )
 }
 
