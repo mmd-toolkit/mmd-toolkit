@@ -2970,10 +2970,12 @@ quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
 
 In a statement printed as written, a link label that touches the opening or the
-closing arrow keeps its quotes, as in `-- "box"-->`. The quotes show where the
-label starts and ends when the printer adds no space beside it.
+closing arrow keeps its quotes, as in `-- "box"-->`. Without them, a character
+of the label can be read as a part of the arrow: `--xb -->` and `-- a--->` are
+drawn as other figures than `--"xb" -->` and `-- "a-"-->`.
 
-[fixture: quotes/link-label-touching-closing-arrow]
+[fixture: quotes/link-label-touching-closing-arrow] [fixture:
+quotes/link-label-touching-opening-arrow]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):

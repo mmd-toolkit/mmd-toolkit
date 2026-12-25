@@ -2551,26 +2551,31 @@ space or an ideographic space too, so the label of a swimlane or an agentflow
 diagram takes its form in one run. Where LF or CR stands between the parts of
 the link, the link stays in the written form. On a line that holds none of
 `style`, `classDef`, and `direction`, a U+2028 or a U+2029 between those parts
-is dropped as a space is, except between a label and the closing arrow after it,
-where the link stays in the written form too.
+is dropped as a space is where a word or one of `[`, `]`, `(`, `)`, `|`, `"`,
+and `:` follows it. Before another character, as before a label that starts with
+`?`, and between a label and the closing arrow after it, the link stays in the
+written form too.
 
 [test: swimlane label between two arrows after U+00A0] [test: swimlane label
 between two arrows before U+3000] [test: swimlane label between two arrows after
-U+2028] [test: swimlane label between two arrows before U+2028] [test: agentflow
-label between pipes after U+00A0] [test: agentflow label between pipes with
-U+00A0 after the arrow] [fixture: link-label-form/swimlane-line-break-kept]
-[fixture: link-label-form/agentflow-line-break-kept]
+U+2028] [test: swimlane label between two arrows before U+2028] [test: swimlane
+label between two arrows that starts with a question mark after U+2029] [test:
+agentflow label between two arrows that starts with a question mark after
+U+2028] [test: agentflow label between pipes after U+00A0] [test: agentflow
+label between pipes with U+00A0 after the arrow] [fixture:
+link-label-form/swimlane-line-break-kept] [fixture:
+link-label-form/agentflow-line-break-kept]
 
 A swimlane link stays in its written form where a line break (LF, CR, U+2028, or
 U+2029) stands between the closing arrow and the next node, even inside a
 directive. Every version of mermaid.js that counts rejects a line feed after the
 second `|` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-When the gap contains U+2028 or U+2029 and no LF or CR, the printer keeps the
-text from the opening arrow through the first token of the next node as written.
-This is the range needed for the rule to hold on the first formatting. If the
-separator became a space, the second formatting could move the label between
-`|`.
+When the gap contains U+2028 or U+2029 and no LF or CR, and the label could
+otherwise move between `|`, the printer keeps the text from the opening arrow
+through the first token of the next node as written. This is the range needed
+for the rule to hold on the first formatting. If the separator became a space,
+the second formatting could move the label between `|`.
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
 link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
@@ -4178,8 +4183,8 @@ it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
 and `click A%%{init: {}}%% href "u"` is printed
 `click A %%{init: {}}%%href "u"`.
 
-The node after a link label between `|` is such a unit too: 10.9.8 and 11.x
-reject `A -->|a| %%{init: {}}%% B` (see
+After a link label between `|`, 10.9.8 and 11.x read at most one whitespace
+character before the node: they reject `A -->|a| %%{init: {}}%% B` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so `A -->|a|%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`.
 
@@ -5270,6 +5275,8 @@ to `bo` and the closing arrow to `x-->`. With spaces on both sides of the label
 in the same flowchart, `-- "box" -->` is printed `-- box -->`.
 
 [fixture: quotes/link-label-touching-closing-arrow] [fixture:
+quotes/link-label-touching-opening-arrow] [fixture:
+quotes/link-label-before-directive-at-closing-arrow] [fixture:
 quotes/link-label-touching-both-arrows] [fixture:
 quotes/link-label-spaced-from-both-arrows] [fixture:
 quotes/swimlane-label-before-two-spaces] [fixture:

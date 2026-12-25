@@ -16973,8 +16973,9 @@ counts, for `click A %%{init: {}}%% href "u"` of a flowchart, for
 touching form too), and for `A -->|x.y| %%{init: {}}%% B` of an agentflow
 diagram (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The node after a link label between `|` of a flowchart or a swimlane diagram is
-such a unit too: 10.9.8 and 11.x reject `A -->|a| %%{init: {}}%% B` (see
+After a link label between `|` of a flowchart or a swimlane diagram, 10.9.8 and
+11.x read at most one whitespace character before the node: they reject
+`A -->|a| %%{init: {}}%% B` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 so `A -->|a|%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`. For example,
 `A  %%{init: {}}%%  --> B` is printed `A %%{init: {}}%% --> B`, and

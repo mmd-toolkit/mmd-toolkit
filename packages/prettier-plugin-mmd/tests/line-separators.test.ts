@@ -10900,6 +10900,16 @@ describe("a link label beside whitespace", () => {
       "swimlane-beta TB\n  A -->|a| B\n",
     ],
     [
+      "swimlane label between two arrows that starts with a question mark after U+2029",
+      "swimlane-beta TB\nA -- \u2029? --> B\n",
+      "swimlane-beta TB\n  A -- \u2029? --> B\n",
+    ],
+    [
+      "agentflow label between two arrows that starts with a question mark after U+2028",
+      "agentflow-beta TB\nA -- \u2028? --> B\n",
+      "agentflow-beta TB\n  A -- \u2028? --> B\n",
+    ],
+    [
       "swimlane label between two arrows before U+2028",
       "swimlane-beta TB\nA -- a\u2028 --> B\n",
       "swimlane-beta TB\n  A -- a\u2028 --> B\n",

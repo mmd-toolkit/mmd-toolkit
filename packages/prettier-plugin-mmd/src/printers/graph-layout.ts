@@ -156,7 +156,7 @@ export function addLinkRules(
 
 /**
  * Whether a link is printed with its label between two `|`: the node after the
- * second `|` is then read after exactly one whitespace character, by
+ * second `|` is then read after at most one whitespace character, by
  * mermaid.js in an agentflow diagram and by 11.x and before in a flowchart. A
  * label written between `|` may be respelled between two arrows, and one
  * written between two arrows between `|` (docs/flowchart.md, Link label form).

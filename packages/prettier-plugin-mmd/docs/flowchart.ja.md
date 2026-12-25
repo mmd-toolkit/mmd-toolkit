@@ -2675,13 +2675,17 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 swimlane と agentflow の図のラベルは 1 回の整形でその形になります。
 リンクの部品の間に LF か CR があるときは、リンクは書かれた形のままです。
 `style`、`classDef`、`direction` のどれもない行では、
-部品の間の U+2028 と U+2029 は、空白と同じに落とします。
-ただし、ラベルと後ろの閉じ矢印の間にあるときは、書かれた形のままです。
+部品の間の U+2028 と U+2029 は、後ろに語か、`[`、`]`、`(`、`)`、`|`、`"`、
+`:` のどれかが続けば、空白と同じに落とします。
+`?` で始まるラベルの前のように、ほかの文字が続くときと、
+ラベルと後ろの閉じ矢印の間にあるときは、リンクは書かれた形のままです。
 
 [test: swimlane label between two arrows after U+00A0]
 [test: swimlane label between two arrows before U+3000]
 [test: swimlane label between two arrows after U+2028]
 [test: swimlane label between two arrows before U+2028]
+[test: swimlane label between two arrows that starts with a question mark after U+2029]
+[test: agentflow label between two arrows that starts with a question mark after U+2028]
 [test: agentflow label between pipes after U+00A0]
 [test: agentflow label between pipes with U+00A0 after the arrow]
 [fixture: link-label-form/swimlane-line-break-kept]
@@ -2693,7 +2697,8 @@ U+2029）があれば、それがディレクティブの中でも、書かれ�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-隙間に U+2028 か U+2029 があり、LF も CR もないときは、
+隙間に U+2028 か U+2029 があり、LF も CR もなく、
+それらがなければラベルが `|` の間に移るリンクでは、
 開き矢印から次のノードの最初のトークンの終わりまでを書かれたまま印字します。
 これが、1 回目の整形でこの規則が成り立つために必要な範囲です。
 区切り文字を空白に変えると、
@@ -4392,8 +4397,9 @@ mermaid.js は、`click A %%{init: {}}%% href "u"` を、
 `click A%%{init: {}}%% href "u"` は `click A %%{init: {}}%%href "u"`
 と印字します。
 
-`|` の間のリンクのラベルの後ろのノードも、そのような単位です。
-10.9.8 と 11 系は `A -->|a| %%{init: {}}%% B` を拒否します（詳しくは
+`|` の間のリンクのラベルの後ろでは、10.9.8 と 11 系は、
+ノードの前の空白を 1 文字までしか読みません。
+どちらも `A -->|a| %%{init: {}}%% B` を拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 そのため、`A -->|a|%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
@@ -5579,6 +5585,8 @@ flowchart と swimlane 図では、`-- "box"-->` の引用符を外すと、ラ�
 
 [fixture: quotes/link-label-touching-closing-arrow]
 [fixture: quotes/link-label-touching-both-arrows]
+[fixture: quotes/link-label-touching-opening-arrow]
+[fixture: quotes/link-label-before-directive-at-closing-arrow]
 [fixture: quotes/link-label-spaced-from-both-arrows]
 [fixture: quotes/swimlane-label-before-two-spaces]
 [fixture: quotes/swimlane-label-before-line-break]

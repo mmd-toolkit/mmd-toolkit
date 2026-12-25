@@ -3207,9 +3207,11 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 
 書かれたまま印字する文では、`-- "box"-->` のように、
 リンクのラベルが開き矢印か閉じ矢印に接していれば、引用符を残します。
-ラベルの脇に空白を足さないときも、引用符がラベルの始まりと終わりを示します。
+引用符がないと、ラベルの文字が矢印の一部に読まれることがあります。
+`--xb -->` と `-- a--->` は、`--"xb" -->` と `-- "a-"-->` とは違う図になります。
 
 [fixture: quotes/link-label-touching-closing-arrow]
+[fixture: quotes/link-label-touching-opening-arrow]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
