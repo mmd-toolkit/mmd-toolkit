@@ -172,6 +172,34 @@ function findPrintedLine(
 }
 
 /**
+ * Whether only whitespace that mermaid.js reads stands between a name and a
+ * line break that its statement keeps: after a string, the lexer of a
+ * requirement diagram skips the spaces and the line breaks together, but a name
+ * without quotes takes the spaces, and the line break that follows is rejected
+ * (docs/requirement.md, Names). A line feed of a region that joins lines is not
+ * one that mermaid.js reads; a statement that such a region keeps as written is
+ * judged by `followsJoiningRegion`.
+ */
+function endsKeptLine(
+  _before: string,
+  _after: string,
+  source: Source,
+  _start: number,
+  stringEnd: number,
+  node: Node,
+): boolean {
+  return [...findKeptBreaks(source, ...node.range)].some(
+    (lineFeed) =>
+      lineFeed >= stringEnd &&
+      !source.removedLineFeeds.has(lineFeed) &&
+      [...textRead(source, stringEnd, lineFeed)].every(isWhitespace),
+  )
+}
+
+/** A name of a requirement or an element. */
+const requirementNameRule = bare(requirementName, { joins: endsKeptLine })
+
+/**
  * The text that a printer writes for a text in the form of the examples, or
  * undefined where the text must stay in the form that it is written in.
  */
@@ -1601,19 +1629,19 @@ const quoteRules: Readonly<
   },
   RequirementClassShorthandStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(requirementName),
+    name: requirementNameRule,
   },
   RequirementElementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(requirementName),
+    name: requirementNameRule,
   },
   RequirementRelationshipStatement: {
-    left: bare(requirementName),
-    right: bare(requirementName),
+    left: requirementNameRule,
+    right: requirementNameRule,
   },
   RequirementRequirementStatement: {
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    name: bare(requirementName),
+    name: requirementNameRule,
   },
   RequirementStyleStatement: {
     names: bare(wordWithout(requirementReserved, { digits: true })),

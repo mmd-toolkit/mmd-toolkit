@@ -402,6 +402,16 @@ names/names-read-the-same-without-quotes] [test: a requirement name with a C0
 control character loses its quotes] [test: a requirement name with DEL loses its
 quotes] [test: a requirement name with a C1 control character loses its quotes]
 
+A name keeps its quotes too where a line break that its statement keeps follows
+it with only whitespace and directives between (see
+[Multi-line statements](#multi-line-statements)): the lexer reads the spaces and
+the line breaks after a string together as whitespace, but a name without quotes
+takes the spaces, and every version that counts rejects the line break that then
+follows.
+
+[fixture: names/names-before-kept-line-breaks-in-quotes] [test: requirement: a
+name before a directive line that holds U+2028 keeps its quotes]
+
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
 Two names that differ by a run are two requirements, and are drawn as two in

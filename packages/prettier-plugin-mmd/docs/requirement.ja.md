@@ -424,6 +424,16 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [test: a requirement name with DEL loses its quotes]
 [test: a requirement name with a C1 control character loses its quotes]
 
+文が保つ改行が名前の後に続き、間に空白とディレクティブしかない場合も、
+名前は引用符を保ちます（[複数行の文](#複数行の文)を参照）。
+字句解析器は、文字列の後の空白と改行をまとめて空白として読みます。
+しかし引用符のない名前は空白を取り込むので、その後の改行を、
+対象にするどの版も拒否します。
+
+[fixture: names/names-before-kept-line-breaks-in-quotes]
+[test: requirement: a name before a directive line that holds U+2028
+keeps its quotes]
+
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
 両端の空白は名前に入らないので落とします。

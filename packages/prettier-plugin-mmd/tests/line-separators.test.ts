@@ -5761,6 +5761,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     'requirementDiagram\n  style r fill:red "r"\n:::c;\u2028 %% c\n \t\n  class r c\n  r - satisfies -> b\n',
   ],
   [
+    "requirement: a name before a directive line that holds U+2028 keeps its quotes",
+    'requirementDiagram\nrequirement "a" \u2028%%{x}%%\n{\n}\n',
+    'requirementDiagram\n  requirement "a" \u2028%%{x}%%\n  {\n  }\n',
+  ],
+  [
     "requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line",
     'requirementDiagram\nrequirement \nr {\nid: 1\n}\nelement  \u2028 %%{x}%%  %% c  \n\n"e" \n:::c {\n}\n',
     'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element  \u2028 %%{x}%%  %% c  \n\n"e" \n:::c {\n  }\n',
