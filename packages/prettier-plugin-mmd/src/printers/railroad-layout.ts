@@ -89,16 +89,12 @@ export function layoutRailroadHeader(
 export function layoutRailroadStatement(
   source: Source,
   statement: RailroadBodyItem,
-  lines: "calls" | "joined" | "kept",
+  onOneLine: boolean,
+  keepsBreaks: boolean,
 ): AtomLayout {
   const [start, end] = statement.range
   const values = collectValueNodes(statement, railroadValueNodeTypes)
-  const hidden = values
-    .filter(
-      (value): value is RailroadIgnoredText =>
-        value.type === "RailroadIgnoredText",
-    )
-    .sort((a, b) => a.range[0] - b.range[0])
+  const hidden = hiddenTextsOf(values)
   let wrapsCalls = false
   let layout: AtomLayout
   switch (statement.type) {
@@ -127,7 +123,7 @@ export function layoutRailroadStatement(
       )
       break
     case "RailroadRule":
-      wrapsCalls = lines === "calls" && canWrapCalls(source, statement)
+      wrapsCalls = !onOneLine && canWrapCalls(source, statement)
       layout =
         !wrapsCalls && keepsUnwrappedRule(source, statement)
           ? keptAsWritten(start, end)
@@ -137,7 +133,7 @@ export function layoutRailroadStatement(
               values,
               hidden,
               wrapsCalls,
-              lines === "kept",
+              keepsBreaks,
             )
       break
     default:
@@ -157,7 +153,6 @@ export function layoutRailroadStatement(
             end,
             layout.atoms,
             grammaticalSemicolonsOf(source),
-            statement.type === "RailroadRule" ? lines === "kept" : undefined,
           ),
     },
     statement.type === "RailroadRule" && wrapsCalls
@@ -174,7 +169,7 @@ export function layoutRailroadStatement(
  * Argument lines cannot keep a stretch of the line rule intact. Semicolons
  * inside values alone do not prevent them (docs/railroad.md, Semicolons).
  */
-function canWrapCalls(source: Source, statement: RailroadRule): boolean {
+export function canWrapCalls(source: Source, statement: RailroadRule): boolean {
   const [start, end] = statement.range
   return (
     source.root.diagramType === "railroad" &&
@@ -220,7 +215,7 @@ function layoutRule(
   values: readonly Node[],
   hidden: readonly RailroadIgnoredText[],
   wrapsCalls: boolean,
-  keepBreaks: boolean,
+  keepsBreaks: boolean,
 ): AtomLayout {
   const [start, end] = statement.range
   // Native IR padding is independent of columns. Structural calls retain
@@ -233,7 +228,7 @@ function layoutRule(
           {
             start: statement.definition.range[0],
             end: statement.definition.range[1],
-            doc: printCall(source, statement.definition, hidden),
+            doc: printCall(source, statement.definition, hidden).doc,
           },
         ]
       : []),
@@ -290,7 +285,7 @@ function layoutRule(
     )
       outdented.add(atom.start)
     if (
-      !keepBreaks &&
+      !keepsBreaks &&
       findTriviaBetween(source, previous.end, atom.start).length === 0 &&
       !hidden.some(
         (item) =>
@@ -311,22 +306,47 @@ function layoutRule(
   return { atoms, rules, outdented, joinedBefore, lineBreaks: "kept" }
 }
 
+/** The ignored texts of a statement, in the order of the source. */
+function hiddenTextsOf(values: readonly Node[]): RailroadIgnoredText[] {
+  return values
+    .filter(
+      (value): value is RailroadIgnoredText =>
+        value.type === "RailroadIgnoredText",
+    )
+    .sort((a, b) => a.range[0] - b.range[0])
+}
+
+/**
+ * Whether the arguments of the call that defines the IR rule go on lines of
+ * their own where the rule may be wrapped.
+ */
+export function breaksCallArguments(
+  source: Source,
+  statement: RailroadRule,
+): boolean {
+  const values = collectValueNodes(statement, railroadValueNodeTypes)
+  const hidden = hiddenTextsOf(values)
+  return printCall(source, statement.definition, hidden).breaksArguments
+}
+
 /** IR calls expose argument structure; simple quoted leaves stay together. */
 function printCall(
   source: Source,
   expression: RailroadExpression,
   hidden: readonly RailroadIgnoredText[],
-): Doc {
+): { readonly doc: Doc; readonly breaksArguments: boolean } {
   if (expression.type === "StringLiteral") {
     // A run of spaces and tabs inside a string is drawn as one space, as in
     // the other syntaxes. A rule name holds no whitespace, so the string of a
     // nonterminal that holds a run refers to no rule (docs/compatibility.md,
     // Runs of whitespace in a text that are drawn the same).
     const [start, end] = expression.range
-    return (
-      collapsedRunsAtom(source, { start, end }).doc ??
-      printAsWritten(source, start, end)
-    )
+    return {
+      doc:
+        collapsedRunsAtom(source, { start, end }).doc ??
+        printAsWritten(source, start, end),
+      breaksArguments: false,
+    }
   }
   let arguments_: readonly RailroadExpression[],
     members: readonly RailroadExpressionMember[] | undefined
@@ -450,7 +470,7 @@ function printCall(
         breaksArguments ? (index === 0 ? softline : line) : "",
         "leading",
       ),
-      printCall(source, argument, hidden),
+      printCall(source, argument, hidden).doc,
     )
     previousEnd = argument.range[1]
   }
@@ -461,7 +481,7 @@ function printCall(
     printCallGap(closingGap, breaksArguments ? softline : "", "closing"),
     ")",
   ]
-  return group(
+  const doc = group(
     [
       printAsWritten(source, ...keyword.range),
       constructorGap.breaksLine && hasCallTrivia(constructorGap)
@@ -470,6 +490,7 @@ function printCall(
     ],
     { shouldBreak: breaksArguments },
   )
+  return { doc, breaksArguments }
 }
 
 /**

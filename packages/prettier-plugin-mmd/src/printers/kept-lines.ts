@@ -2900,18 +2900,86 @@ function printedRuleOffsets(
   return offsets
 }
 
+/** Whether a comment of the tree holds the character at `offset`. */
+function isInComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const after = findFirstIndex(comments, ({ range }) => range[1] > offset)
+  return comments[after] !== undefined && comments[after].range[0] < offset
+}
+
 /**
- * The printed lines where the line rule takes a different `;`. Directives and
- * removed comment regions are known from their source ranges (common.md,
- * The `style` and `classDef` lines; docs/railroad.md, Semicolons).
+ * The line feeds of the input that the printed line `line` joined and that
+ * part it: each stands as late as it can, so that the text before it newly
+ * ignores no `;`. Each is given as the offset of the character after it.
  */
-export function changedSemicolonLines(
+function findPartingBreaks(source: Source, line: ReadableSegment): number[] {
+  const joints: number[] = []
+  let previous = -1
+  for (const [index, offset] of line.offsets.entries()) {
+    if (offset < 0) continue
+    if (previous >= 0 && lineStartOf(source, offset) > previous)
+      joints.push(index)
+    previous = offset
+  }
+  const breaks: number[] = []
+  let from = 0
+  let last = 0
+  for (const to of [...joints, line.text.length]) {
+    const newlyIgnores = ignoredSemicolonsIn([
+      {
+        text: line.text.slice(from, to),
+        offsets: line.offsets.slice(from, to),
+      },
+    ]).some((offset) => !source.ignoredSemicolons.has(offset))
+    if (newlyIgnores && last > from) {
+      breaks.push(line.offsets[last])
+      from = last
+    }
+    last = to
+  }
+  return breaks
+}
+
+/** What the line rule finds on the printed lines of the rules. */
+export interface PrintedRuleLines {
+  /** The lines on which it takes a different `;`. */
+  readonly changed: readonly ChangedLine[]
+  /**
+   * The source offsets of each `:` through the `#` of a stretch of the rule
+   * (see `isInsideStyleRuleStretch`).
+   */
+  readonly stretches: readonly (readonly [number, number])[]
+}
+
+/** A printed line on which the line rule takes a different `;`. */
+export interface ChangedLine {
+  /** The source range whose rules stand on the line. */
+  readonly range: Range
+  /**
+   * The offsets before which the input's line break, put back, parts the line
+   * so that no `;` is newly ignored; empty where no break does.
+   */
+  readonly breaks: readonly number[]
+}
+
+/** The delimiters of the block comments (diagrams/railroad.md, Native comments). */
+const commentDelimiters: ReadonlySet<string> = new Set(["/*", "*/", "(*", "*)"])
+
+/**
+ * Read the printed rules as the line rule does. A `;` inside a comment is no
+ * text of the diagram, so a change of it counts, on either side, only where it
+ * opens or closes a comment. Directives and removed comment regions are known
+ * from their source ranges (common.md, The `style` and `classDef` lines;
+ * docs/railroad.md, Semicolons).
+ */
+export function readPrintedRuleLines(
   source: Source,
   start: number,
   printed: string,
-): Range[] {
+): PrintedRuleLines {
   const written = printedRuleOffsets(source, start, printed)
-  const changed: Range[] = []
+  const changed: ChangedLine[] = []
+  const stretches: (readonly [number, number])[] = []
   let text = ""
   let offsets: number[] = []
   const ranges = source.removedBeforeLineRule
@@ -2920,6 +2988,9 @@ export function changedSemicolonLines(
 
   /** Compare the semicolons by source offset, including those inside values. */
   function endLine(): void {
+    const stretch = styleRuleStretch(text, text.lastIndexOf(";"))
+    if (stretch !== undefined)
+      stretches.push([offsets[stretch[0]], offsets[stretch[1]]])
     const ignored = ignoredSemicolonsIn([{ text, offsets }])
     for (
       let at = text.indexOf(";");
@@ -2927,24 +2998,34 @@ export function changedSemicolonLines(
       at = text.indexOf(";", at + 1)
     ) {
       const offset = offsets[at]
-      if (ignored.includes(offset) === source.ignoredSemicolons.has(offset))
+      const inComment = isInComment(source, offset)
+      if (
+        inComment &&
+        !commentDelimiters.has(text.charAt(at - 1) + text.charAt(at + 1))
+      )
         continue
+      // The tree lists no `;` of a comment, so the line of the input is read.
+      const was = inComment
+        ? isIgnoredByLineRule(source, offset)
+        : source.ignoredSemicolons.has(offset)
+      if (ignored.includes(offset) === was) continue
       // A split can leave the word on the previous line. A join can
       // bring the last semicolon from a later rule onto this one.
-      if (source.ignoredSemicolons.has(offset))
-        changed.push([lineStartOf(source, offset), lineEndOf(source, offset)])
-      else
-        changed.push([
-          offsets[findStyleWord(text)],
-          offsets[text.lastIndexOf(";")] + 1,
-        ])
+      changed.push({
+        range: was
+          ? [lineStartOf(source, offset), lineEndOf(source, offset)]
+          : [offsets[findStyleWord(text)], offsets[text.lastIndexOf(";")] + 1],
+        // Where a `;` is no longer ignored, a later one of the line may be in
+        // its stead, and parting the line before that one gives it back.
+        breaks: findPartingBreaks(source, { text, offsets }),
+      })
     }
     text = ""
     offsets = []
   }
 
   const first = written.findIndex((offset) => offset >= 0)
-  if (first === -1) return changed
+  if (first === -1) return { changed, stretches }
   for (let index = first; index < printed.length; index++) {
     const offset = written[index]
     if (offset >= 0) {
@@ -2966,7 +3047,7 @@ export function changedSemicolonLines(
     }
   }
   endLine()
-  return changed
+  return { changed, stretches }
 }
 
 /** A physical line of a statement, and what the line rule reads in it. */

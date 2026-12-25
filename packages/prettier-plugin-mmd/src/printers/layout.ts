@@ -1410,10 +1410,9 @@ export function toAsciiLowerCase(text: string): string {
  *   one line.
  *
  * Callers can exclude required grammatical terminators, which are separate
- * atoms, and supply the decision from the printed lines where only some breaks
- * join (docs/railroad.md, Semicolons). A kept range includes source indentation;
- * later lines add none before it (docs/radar.md, Multi-line statements and
- * Semicolons).
+ * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
+ * includes source indentation; later lines add none before it (docs/radar.md,
+ * Multi-line statements and Semicolons).
  */
 export function protectSemicolonPrefixes(
   source: Source,
@@ -1421,9 +1420,8 @@ export function protectSemicolonPrefixes(
   end: number,
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
-  joiningChanges: boolean = joiningChangesIgnoredSemicolon(source, start, end),
 ): Atom[] {
-  if (joiningChanges) {
+  if (joiningChangesIgnoredSemicolon(source, start, end)) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []
