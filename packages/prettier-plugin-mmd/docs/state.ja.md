@@ -3149,6 +3149,23 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+複合状態の `{` の行で `{` の前に立つ U+2028 か U+2029 も、
+その行を名前の行につなぐときは例外です。
+その文字は、先頭に立つ行と一緒になくなるので、
+`{` の後ろはその文字がないものとして扱います。
+`state X` の次の行に U+2028 と `{ A` があれば、`state X {` と、
+次の行の `A` に印字します。
+本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は、
+その文字も残ります。
+
+[test: state: U+2028 at the start of the line of a `{` that moves to the name]
+[test: state: U+2029 at the start of the line of a `{` that moves to the name]
+[test: state: U+2028 before and after a `{` that moves to the name]
+[test: state: U+2028 before a directive before a `{` that moves to the name]
+[test: state: U+2028 before a `{` after a comment line]
+[test: state: U+2028 before a `{` that moves to an alias definition]
+[test: state: U+2028 before a `{` after a state name stays]
+
 U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。
 コメント行は独立した行に移り、その前の文字は出力しません。

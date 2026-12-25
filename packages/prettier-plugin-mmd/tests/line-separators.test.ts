@@ -286,6 +286,41 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
   ],
   [
+    "state: U+2028 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2029 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2029{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before and after a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{\u2028A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a directive before a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028%%{x}%%{ A\n}\n",
+    "stateDiagram-v2\n  state X\n  %%{x}%%{\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` after a comment line",
+    "stateDiagram-v2\nstate X\n%% c\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\n    %% c\n  {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` that moves to an alias definition",
+    'stateDiagram-v2\nstate "d" as X\n\u2028{ A\n}\n',
+    'stateDiagram-v2\n  state "d" as X {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 before a `{` after a state name stays",
+    "stateDiagram-v2\nstate A\nstate X\n\u2028{ B\n}\n",
+    "stateDiagram-v2\n  state A\n  state X\n\u2028{ B\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",

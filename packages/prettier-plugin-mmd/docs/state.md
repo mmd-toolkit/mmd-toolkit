@@ -2897,6 +2897,21 @@ of a state stays] [test: U+2029 before a colon in the text of a state stays]
 second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
 
+A U+2028 or U+2029 that stands before the `{` of a composite state on the line
+of the `{` is the exception too, where that line is joined to the line of the
+name: it goes with the line that it starts, so what stands after the `{` is
+judged without it. `state X`, followed by a line of U+2028 and `{ A`, is printed
+`state X {` and `A` on the next line. Where the line that opens the body stays
+as written (see [Composite states](#composite-states)), the character stays.
+
+[test: state: U+2028 at the start of the line of a `{` that moves to the name]
+[test: state: U+2029 at the start of the line of a `{` that moves to the name]
+[test: state: U+2028 before and after a `{` that moves to the name] [test:
+state: U+2028 before a directive before a `{` that moves to the name] [test:
+state: U+2028 before a `{` after a comment line] [test: state: U+2028 before a
+`{` that moves to an alias definition] [test: state: U+2028 before a `{` after a
+state name stays]
+
 A comment line that stands after a U+2028 or U+2029, with nothing after it but
 `%%` comment lines, directive lines, and lines of whitespace, is the exception:
 it goes to a line of its own, and the character before it is left out, as
