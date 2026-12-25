@@ -335,6 +335,13 @@ computes.
 colors/words-that-are-not-colors-as-written] [fixture:
 usecase/colors/color-directive-in-url-name-kept]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/colors-kept-where-css-reads-stroke]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/usecase/colors/colors-in-lower-case-input.mmd)):
 

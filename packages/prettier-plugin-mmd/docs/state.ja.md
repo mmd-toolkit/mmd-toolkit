@@ -2421,6 +2421,12 @@ state 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: state/colors/color-directive-in-url-name-kept]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 スタイルに 2 つ目の `:` がない `style` 文は、
 色を書かれたままにします（`style A fill:#ABC` は `style A fill: #ABC`
 と印字します）。

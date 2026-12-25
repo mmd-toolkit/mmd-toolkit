@@ -980,8 +980,9 @@ A color in the style of a `classDef` is printed in lower case under
 documentation examples use at least twice as often as any other: the examples
 write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
-`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
-that count draw `#ABCDEF` and `#abcdef` the same (see
+`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. Where no
+selector of the settings compares their attribute, the versions that count draw
+`#ABCDEF` and `#abcdef` the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
@@ -989,6 +990,13 @@ SVG in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colors/colors-in-lower-case]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-style] [fixture:
+colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):

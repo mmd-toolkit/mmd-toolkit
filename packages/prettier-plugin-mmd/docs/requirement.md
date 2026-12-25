@@ -2458,6 +2458,12 @@ word such as `#ABCDE`, which is no color, keeps its case.
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 A color that characters follow after a space stays as written:
 `style r fill:#F9F ab` is printed `style r fill: #F9F ab`. mermaid.js reads the
 style of a requirement diagram without its spaces, so the color is then part of

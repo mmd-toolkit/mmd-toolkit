@@ -2561,6 +2561,12 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。
 mermaid.js は requirement 図のスタイルを空白なしで読むので、

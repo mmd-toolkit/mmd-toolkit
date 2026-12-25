@@ -1068,8 +1068,8 @@ treemap
 例の中の文字を含む 16 進数の色は、小文字が 64 個で、ほかの形はありません。
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照してください。
 `classDef zz fill:#ABCDEF` は `classDef zz fill: #abcdef` と印字します。
-対象にする版は、
-`#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
+設定のセレクターがその属性を比べないかぎり、
+対象にする版は `#ABCDEF` と `#abcdef` を同じに描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `url(#ABC)` の `#ABC` は要素を指すもので、
@@ -1081,6 +1081,13 @@ treemap
 を参照してください。
 
 [fixture: colors/colors-in-lower-case]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-style]
+[fixture: colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):

@@ -2176,6 +2176,12 @@ class 図の `style` 文のスタイルの色が対象で、
 
 [corpus fixture: class/db-style-spaces]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 [fixture: colors/colors-in-lower-case]
 [fixture: class/colors/class-def-capitals-kept]
 [fixture: class/colors/color-directive-after-digits-kept]

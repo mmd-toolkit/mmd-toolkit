@@ -2201,6 +2201,12 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 A `style` statement whose styles hold no second `:` keeps its colors as written
 (`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest
 version of mermaid.js that counts draws the line as text, as a description of a
