@@ -496,6 +496,9 @@ sequenceDiagram
 を参照）。
 `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
 空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
+`box` の色の中の連なりは、設定のセレクターが `fill` の値を比べるときは、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
@@ -598,6 +601,9 @@ sequenceDiagram
 空白の連なりは、
 ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
 `box aqua Team A` になります）。
+ただし、設定のセレクターが読む色の中では、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 タブだけの連なりは、折り返されるテキストで残します。
 折り返されるかどうかは、最初の語が色かどうかで変わります。
 設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
@@ -935,6 +941,23 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb( 1 %%{init: {}}%% ,2,3)` は、
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
+
+設定のスタイルシートに `fill` 属性の値を比べるセレクターがあるときは、
+どの `rect` の色も、ブラウザーが色と読む `box` の候補も、
+すべて書かれたまま残します。
+セレクターは色の中の空白を読めます。
+CSS は図全体に当たり、整形はセレクターを書かないので、
+書かれた形と印字した形で答えは同じです。
+どのブラウザーも色と読まない候補は、題の始まりです。
+題は、
+セレクターがない場合と同じように印字します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/rect-kept-where-css-reads-fill]
+[fixture: colors/box-kept-where-css-reads-fill]
+[fixture: colors/box-title-spaced-where-css-reads-fill]
+[fixture: colors/rect-kept-where-css-reads-words-of-fill]
+[fixture: colors/rect-spaced-where-css-asks-for-fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
