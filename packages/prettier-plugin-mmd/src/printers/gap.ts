@@ -24,6 +24,7 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
+import { isKeywordWord } from "./timeline-layout.ts"
 import { childrenOf, collectValueNodes } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
@@ -2130,6 +2131,7 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   if (before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
+  if (isInsideStatement(source, offset)) return true
   switch (body.type) {
     case "BlockDiagram":
     case "C4Diagram":
@@ -2141,9 +2143,10 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "GanttDiagram":
     case "JourneyDiagram":
     case "RequirementDiagram":
-    case "TimelineDiagram":
     case "UsecaseDiagram":
       return offset < body.range[0]
+    case "TimelineDiagram":
+      return offset < body.range[0] || followsKeywordLine(source, offset)
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
@@ -2155,6 +2158,77 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     default:
       return false
   }
+}
+
+/**
+ * Where the statements of the lists of a diagram start, and where the nodes
+ * that hold such a list end.
+ */
+const findStatementEdges = readOnce((diagram) => {
+  const starts = new Set<number>()
+  const blockEnds = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      const statements = [
+        ...("body" in node && Array.isArray(node.body) ? node.body : []),
+        ...("sections" in node ? node.sections : []),
+        ...("children" in node ? node.children : []),
+        ...("decorations" in node ? node.decorations : []),
+        // Elsewhere `items` are parts of one statement.
+        ...(node.type === "CynefinDomainStatement" ? node.items : []),
+      ]
+      for (const statement of statements) starts.add(statement.range[0])
+      if (statements.length > 0) blockEnds.add(node.range[1])
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return { starts, blockEnds }
+})
+
+/**
+ * Whether the line of the `%%` at the offset stands inside a statement after
+ * the header: what mermaid.js reads next neither starts a statement nor closes
+ * a block, so the line lies between two parts of one statement, where the
+ * grammar reads the `%%` as a part of it (docs/compatibility.md, A line of
+ * `%%` alone).
+ */
+function isInsideStatement(source: Source, offset: number): boolean {
+  const { text, root } = source
+  if (offset < root.body.range[0]) return false
+  let next = offset + "%%".length
+  while (next < text.length) {
+    const trivia = findTriviaAt(source, next)
+    if (trivia !== undefined) next = trivia.range[1]
+    else if (text[next].trim() === "") next++
+    else break
+  }
+  if (next === text.length) return false
+  const { starts, blockEnds } = findStatementEdges(root.body)
+  const closesBlock = ["}", "end"].some(
+    (closing) =>
+      blockEnds.has(next + closing.length) &&
+      text.slice(next, next + closing.length).toLowerCase() === closing,
+  )
+  return !starts.has(next) && !closesBlock
+}
+
+/**
+ * Whether the line that mermaid.js reads before the `%%` at the offset is the
+ * word `title` or `section` alone: the lexer of a timeline takes the line after
+ * such a word as the text of a title or a section (diagrams/timeline.md, The
+ * statement context).
+ */
+function followsKeywordLine(source: Source, offset: number): boolean {
+  let end = offset
+  while (end > 0) {
+    const trivia = findTriviaAt(source, end - 1)
+    if (trivia !== undefined) end = trivia.range[0]
+    else if (source.text[end - 1].trim() === "") end--
+    else break
+  }
+  return isKeywordWord(textRead(source, lineStartOf(source, end), end).trim())
 }
 
 /**

@@ -95,7 +95,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
  * it: a period of that word touches its `:` (`title: x`), and a space before
  * the `:` would make the line a title with the text `: x`.
  */
-function isKeywordWord(text: string): boolean {
+export function isKeywordWord(text: string): boolean {
   const word = toAsciiLowerCase(text)
   return word === "title" || word === "section"
 }
