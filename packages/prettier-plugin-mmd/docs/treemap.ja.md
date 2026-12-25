@@ -1012,6 +1012,10 @@ mermaid.js が `#00f;` を実体参照として読むためです。
 [fixture: treemap/styles/class-def-semicolon-hash-space-before-directive-kept]
 [fixture: treemap/styles/class-def-semicolon-hash-two-semicolons-kept]
 [fixture: treemap/styles/class-def-semicolon-hash-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-in-style-kept]
 [test: treemap style terminator kept and a form feed after it dropped on a line with a hash and a kept semicolon]
 
 ほかの行では、ディレクティブや残る `;` があっても、

@@ -1404,17 +1404,9 @@ export function isDroppedSemicolon(
   ) {
     return false
   }
+  if (staysForEarlierSemicolon(source, offset, ignored)) return false
   const { kind } = semicolonRulesOf(source)
   if (ignored.has(offset)) {
-    // In a treemap, the `;` stays where an earlier one of its line stays:
-    // without it, the line rule would ignore that earlier one
-    // (docs/treemap.md, Semicolons). The offset is the last `;` of its line,
-    // so the call reaches only `;` that the line rule does not ignore.
-    if (
-      source.root.body.type === "TreemapDiagram" &&
-      holdsKeptSemicolon(source, lineStartOf(source, offset), offset)
-    )
-      return false
     return (
       kind === "separators" ||
       (kind === "text" &&
@@ -1501,6 +1493,23 @@ export function holdsKeptSemicolon(
     if (!isDroppedSemicolon(source, offset)) return true
   }
   return false
+}
+
+/**
+ * Whether the `;` at `offset` stays in a treemap because an earlier one of its
+ * line stays: the line rule ignores it, as `ignored` records, and without it
+ * would ignore that earlier one instead (docs/treemap.md, Semicolons).
+ */
+export function staysForEarlierSemicolon(
+  source: Source,
+  offset: number,
+  ignored: ReadonlySet<number>,
+): boolean {
+  return (
+    source.root.body.type === "TreemapDiagram" &&
+    ignored.has(offset) &&
+    holdsKeptSemicolon(source, lineStartOf(source, offset), offset)
+  )
 }
 
 /**

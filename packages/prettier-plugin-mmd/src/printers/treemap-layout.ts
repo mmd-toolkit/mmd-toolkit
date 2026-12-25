@@ -38,6 +38,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
   holdsKeptSemicolon,
+  staysForEarlierSemicolon,
   endsEntityName,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
@@ -375,8 +376,7 @@ function printStyleBeforeKeptSemicolon(
   const semicolon = endingSemicolonOf(source, statement.range, style)
   if (
     semicolon === undefined ||
-    !source.ignoredSemicolons.has(semicolon) ||
-    !holdsKeptSemicolon(source, lineStartOf(source, semicolon), semicolon)
+    !staysForEarlierSemicolon(source, semicolon, source.ignoredSemicolons)
   )
     return undefined
   for (
