@@ -2,5 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix a composite state with a comment line between `state` and its name and its
-`{` on a later line, which formatting a second time changed again.
+Fix composite states whose `{` stands on a later line, where the printed text
+could hold an empty line that mermaid.js rejects or change on a second
+formatting.
