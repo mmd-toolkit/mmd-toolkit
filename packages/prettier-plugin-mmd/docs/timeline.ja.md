@@ -603,11 +603,13 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
 その語の区切りは、後の行に出来事を持てます。
-語の行の後で、コメント行でない最初の行が空行でなければ、
+mermaid.js はテキストを読む前に、`%%` の後に文字があるコメント行を、
+その前の空行、空白だけの行、指令だけの行と一緒に取り除きます。
+そのうえで語の行の次に読む行が空行でなければ、
 その行には出来事の `:` か指令があり、その前の空白も同じように読まれます。
 そのため、区切りの `:` か指令のある行と、その間のコメント行は、
 1 列目に置きます。
-空行の後では、ほかの区切りと同じく字下げします。
+その行が空行なら、ほかの区切りと同じく字下げします。
 
 [fixture: periods-and-events/section-word-then-event-lines]
 [fixture: periods-and-events/title-word-then-directive-line-then-event-line]
@@ -615,6 +617,16 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/section-word-then-directive-on-event-line]
 [fixture: periods-and-events/section-word-with-directive-then-event-line]
 [fixture: periods-and-events/section-word-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-comment-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-directive-and-comment-lines-after-empty-line]
+[fixture:
+periods-and-events/section-word-then-comment-lines-around-whitespace-line]
+[fixture:
+periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):

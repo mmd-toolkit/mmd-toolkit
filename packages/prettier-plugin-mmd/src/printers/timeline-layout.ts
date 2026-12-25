@@ -52,9 +52,9 @@ import {
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
+  findCoveringRange,
   findDirectiveEndingAt,
   findStructuralToken,
-  findTriviaAt,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
@@ -479,10 +479,12 @@ function layoutEvents(
 /**
  * Whether the lexer would read the indentation of a line after the word `title`
  * or `section` that ends at `end` as the text of a title or a section: nothing
- * but directives follows the word on its line, and the next line that is no
- * comment line is not empty. That line holds the `:` of an event or a directive
- * (diagrams/timeline.md, The statement context, Keywords and what follows them;
- * Trivia between units).
+ * but directives follows the word on its line, and the line that mermaid.js
+ * reads after it is not empty. That line holds the `:` of an event or a
+ * directive. A comment region takes the empty lines and the lines of
+ * directives before its comment with it, so the line that follows the word is
+ * the one after those regions (diagrams/timeline.md, The statement context,
+ * Keywords and what follows them; common.md, Comment lines).
  */
 function readsIndentationAfterWord(source: Source, end: number): boolean {
   let offset = end
@@ -493,11 +495,10 @@ function readsIndentationAfterWord(source: Source, end: number): boolean {
   if (source.text[offset] !== "\n") return false
   let position = offset + 1
   for (;;) {
-    while (isSpaceOrTab(source.text[position])) position++
-    if (findTriviaAt(source, position)?.type !== "Comment") break
-    position = lineEndOf(source, position) + 1
+    const region = findCoveringRange(source.commentRegions, position)
+    if (region === undefined) return source.text[position] !== "\n"
+    position = region[1]
   }
-  return source.text[position] !== "\n"
 }
 
 /**
