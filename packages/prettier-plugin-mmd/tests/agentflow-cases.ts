@@ -85,6 +85,28 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta\n  connector %%{x: y Z\n  B\n",
   },
   {
+    name: "agentflow: an unclosed directive before a name and a closed one after it",
+    input: "agentflow-beta\nconnector  %%{x: a Z  %%{y}%%\nB\n",
+    output: "agentflow-beta\n  connector %%{x: a Z%%{y}%%\n  B\n",
+  },
+  {
+    name: "agentflow: a dropped semicolon before a second unclosed directive",
+    input: "agentflow-beta\nconnector  %%{x: a style:#x end  ;  %%{z",
+    output: "agentflow-beta\n  connector %%{x: a style:#x end%%{z\n",
+  },
+  {
+    name: "agentflow: a kept semicolon before a second unclosed directive",
+    input: "agentflow-beta\nA[style:#x]; connector  %%{x: a Front end  ;  %%{z",
+    output: "agentflow-beta\n  A[style:#x]; connector %%{x: a Front end;%%{z\n",
+  },
+  {
+    name: "agentflow: an unclosed directive before a name and a kept semicolon before a closed directive",
+    input:
+      "agentflow-beta\nA[style:#x]; connector  %%{x: a Front end  ;  %%{y}%%\nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector %%{x: a Front end;%%{y}%%\n  B\n",
+  },
+  {
     name: "agentflow: an ignored semicolon before an unclosed directive after a name",
     input: "agentflow-beta\nconnector style:#x end ;  %%{y \nB\n",
     output: "agentflow-beta\n  connector style:#x end %%{y \nB\n",
@@ -201,20 +223,25 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
+    name: "agentflow: one space after a dropped semicolon after a directive and end",
+    input: "agentflow-beta\nconnector I %%{x}%% end; %% c\nB\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end %% c\n  B\n",
+  },
+  {
     name: "agentflow: spaces only after a dropped semicolon after a directive and end",
     input: "agentflow-beta\nconnector I %%{x}%% end;  %% c\nB\n",
-    output: "agentflow-beta\n  connector I %%{x}%% end%% c\n  B\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end %% c\n  B\n",
   },
   {
     name: "agentflow: spaces on both sides of a dropped separator in a nested connector",
     input: "agentflow-beta\nflow F\nconnector I %%{x}%% end  ;  %% c\nend\n",
     output:
-      "agentflow-beta\n  flow F\n    connector I %%{x}%% end  %% c\n  end\n",
+      "agentflow-beta\n  flow F\n    connector I %%{x}%% end   %% c\n  end\n",
   },
   {
     name: "agentflow: U+00A0 after a dropped semicolon after a directive and end",
     input: "agentflow-beta\nconnector I %%{x}%% end  ;\u00a0%% c\nB\n",
-    output: "agentflow-beta\n  connector I %%{x}%% end  %% c\n  B\n",
+    output: "agentflow-beta\n  connector I %%{x}%% end   %% c\n  B\n",
   },
   {
     name: "agentflow: a tab before two dropped semicolons after a directive and end",
@@ -224,7 +251,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a word between a directive and end before spaced semicolons",
     input: "agentflow-beta\nconnector I %%{x}%% J end  ; ; %% c\nB\n",
-    output: "agentflow-beta\n  connector I %%{x}%% J end  %% c\n  B\n",
+    output: "agentflow-beta\n  connector I %%{x}%% J end   %% c\n  B\n",
   },
   {
     name: "agentflow: a directive and end before an empty statement in a flow",
@@ -241,6 +268,21 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: an unclosed directive before end in a name of several parts",
     input: 'agentflow-beta\nconnector I "" %%{x: a end  ;%% c\nB\n',
     output: 'agentflow-beta\n  connector I "" %%{x: a end  %% c\n  B\n',
+  },
+  {
+    name: "agentflow: an unclosed directive joins end to a connector id",
+    input: "agentflow-beta\nconnector I%%{x: a end;%% c\nB\n",
+    output: "agentflow-beta\n  connector I%%{x: a end %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an unclosed directive joins end to a flow id",
+    input: "agentflow-beta\nflow F%%{x: a end;%% c\nA\nend\n",
+    output: "agentflow-beta\n  flow F%%{x: a end %% c\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: an unclosed directive joins global to an id in a name of several parts",
+    input: 'agentflow-beta\nconnector I "" J%%{x: a global;%% c\nB\n',
+    output: 'agentflow-beta\n  connector I "" J%%{x: a global %% c\n  B\n',
   },
   {
     name: "agentflow: a semicolon at line end after a directive and end",

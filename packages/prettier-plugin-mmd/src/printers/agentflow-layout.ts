@@ -169,12 +169,14 @@ export function layoutContainerHeader(
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there. Before an unclosed
-      // directive the gap starts after those blanks, so the name keeps them.
+      // U+2029 are characters of the text there. An unclosed directive can
+      // take text from a later line, so where one follows the text of the
+      // name, the blanks beside it stay.
       // A `;` that the line rule ignores is removed like the whitespace
       // around it, unless it is one that stays (see `keepsIgnoredSemicolon`).
-      const afterDirectives = skipDirectivesAt(source, nameEnd)
-      if (endsOnItsLine || afterDirectives === nameEnd) {
+      const textEnd = findNameTextEnd(source, ...name.range)
+      const tailEnd = findNameTailEnd(source, textEnd)
+      if (!hasUnclosedDirective(source, textEnd, tailEnd)) {
         while (nameEnd > nameStart) {
           if (source.ignoredSemicolons.has(nameEnd - 1)) {
             if (keepsIgnoredSemicolon(source, nameEnd - 1))
@@ -191,12 +193,13 @@ export function layoutContainerHeader(
       // are removed before mermaid.js reads the text, so a separator behind
       // them touches the name as well. A separator is retained on a line that
       // stays as written, and before a directive on its line.
+      const semicolon = skipDirectivesAt(source, name.range[1])
       if (
-        source.text[afterDirectives] === ";" &&
+        source.text[semicolon] === ";" &&
         (findAgentflowKeptLines(source).verbatim.has(
           lineStartOf(source, name.range[0]),
         ) ||
-          keepsSemicolon(source, name.range[1], afterDirectives)) &&
+          keepsSemicolon(source, name.range[1], semicolon)) &&
         endsEntityName(source, nameEnd)
       )
         nameEnd = name.range[1]
@@ -368,6 +371,17 @@ function touchUnlessTrivia(
     rules.set(suffixStart, "none")
 }
 
+/** Whether an unclosed directive starts in the range from `start` to `end`. */
+function hasUnclosedDirective(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return findTriviaBetween(source, start, end).some(
+    (item) => item.type === "Directive" && !item.closed,
+  )
+}
+
 /**
  * Whether the rules for the whitespace after a heading name apply: what ends
  * the name stands on the line of the text of the name, no directive up to there
@@ -379,9 +393,7 @@ function touchUnlessTrivia(
 function keepsNameEndOnItsLine(source: Source, name: AgentflowName): boolean {
   const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
   const tailEnd = findNameTailEnd(source, textEnd)
-  const isUnclosed = findTriviaBetween(source, name.range[0], tailEnd).some(
-    (item) => item.type === "Directive" && !item.closed,
-  )
+  const isUnclosed = hasUnclosedDirective(source, name.range[0], tailEnd)
   const rest = source.text.slice(tailEnd, name.range[1])
   if (isUnclosed || rest.includes("\n") || rest.includes("\r")) return false
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
@@ -1181,11 +1193,15 @@ function findNameEndBeforeComment(
   const takesSpace = endsWithSpaceTakingKeyword(
     source.text.slice(start, textEnd),
   )
-  if (trivia.length > 0 && ending.length === 0) {
-    // A keyword after a directive already holds its spaces and tabs, in a
-    // name of one or several parts. Start the gap at the comment so that
-    // the dropped separator contributes no space of its own.
-    if (!takesSpace || !trivia.some((item) => item.type === "Directive"))
+  const hasOnlyInternalTrivia = trivia.length > 0 && ending.length === 0
+  if (hasOnlyInternalTrivia) {
+    // Removing a directive can join the keyword to an id. A comment that
+    // touches that id would then become part of it.
+    if (
+      !takesSpace ||
+      !trivia.some((item) => item.type === "Directive") ||
+      !endsWithSpaceTakingKeyword(textRead(source, start, textEnd))
+    )
       return undefined
   } else if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
@@ -1193,6 +1209,13 @@ function findNameEndBeforeComment(
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
+  if (hasOnlyInternalTrivia) {
+    // The keyword already holds the blanks before the first dropped `;`.
+    // Leave any whitespace after it to the gap before the comment.
+    for (let position = end; position < first.range[0]; position++) {
+      if (source.text[position] !== ";") return undefined
+    }
+  }
   return takesSpace ? first.range[0] : written
 }
 

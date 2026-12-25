@@ -445,7 +445,11 @@ and a tab before an unclosed directive at EOF] [test: agentflow: a flow name
 before an unclosed directive and a separator] [test: agentflow: a closed and an
 unclosed directive after a name] [test: agentflow: an unclosed directive before
 the text of a name] [test: agentflow: an ignored semicolon before an unclosed
-directive after a name]
+directive after a name] [test: agentflow: an unclosed directive before a name
+and a closed one after it] [test: agentflow: a dropped semicolon before a second
+unclosed directive] [test: agentflow: a kept semicolon before a second unclosed
+directive] [test: agentflow: an unclosed directive before a name and a kept
+semicolon before a closed directive]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was
@@ -588,18 +592,21 @@ The `;` that the line rule ignores after a name stays, whatever the name ends
 with, where mermaid.js reads before it on its line a `;` that the printer keeps:
 without it the line rule would ignore that one, and mermaid.js would reject the
 text. Every such `;` after the name stays, and a `;` of a directive is none that
-mermaid.js reads. Spaces and tabs between that `;` and a comment become one
-space, and none is added where there are none. After a name that ends with no
-`end` or `global`, one space stands before the `;` where the source has
-whitespace there, and none where it has none. A name that ends with `end` or
-`global` takes the whitespace before the `;`. A name of one part without a
-directive is printed with the `;` against it, so
+mermaid.js reads. How the whitespace around it is printed depends on how the
+name ends. After a name that ends with neither `end` nor `global`, one space
+stands before the `;` where the source has whitespace there, and none where it
+has none. Spaces and tabs between the `;` and a comment become one space, and
+none is added where there are none: `A[style:#x]; flow I %%{x}%% fin  ;   %% c`
+is printed `A[style:#x]; flow I %%{x}%% fin ; %% c`. A name that ends with `end`
+or `global` takes the whitespace before the `;`. Where a directive stands
+between its words or after them, the whitespace on both sides of the `;` stays
+as written, as in `A[style:#x]; flow I %%{x}%% end ;  %% c`. Where it holds
+none, the spaces and tabs between the `;` and a comment become one space. A name
+of one part is then printed with the `;` against it, so
 `A[style:#x]; flow Front end ; %% c` is printed
-`A[style:#x]; flow Front end; %% c`. A name of several parts keeps that
-whitespace as written. A name that holds a directive keeps the whitespace on
-both sides of the `;` as written, as in
-`A[style:#x]; flow I %%{x}%% end ;  %% c`. `A[style:#x]; flow Front x; %%{y}%%`
-is printed as written.
+`A[style:#x]; flow Front end; %% c`, and a name of several parts keeps the
+whitespace before the `;` as written. `A[style:#x]; flow Front x; %%{y}%%` is
+printed as written.
 
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture:
@@ -753,20 +760,26 @@ line, the whitespace after such a name is printed as written:
 `connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
 and `connector style:#%%{x}%% end; %% c`. Where the directive stands apart from
 the keyword and the `;` after the name is dropped, the spaces and tabs before it
-stay with the keyword, which takes them even without the `;`. A comment follows
-those characters directly, since the dropped separators and the whitespace after
-them are no part of the name. So `connector I %%{x}%% end  ;%% c` is printed
-`connector I %%{x}%% end  %% c`, and `connector I %%{x}%% end;  %% c` is printed
-`connector I %%{x}%% end%% c`. At the end of a line,
-`connector I %%{x}%% end  ;` keeps its two spaces. Where the directive touches
-the keyword in a name of one part, a comment after a dropped `;`, or one that
-touches the keyword, has one space before it: `connector I %%{x}%%end ;  %% c`
-and `connector I %%{x}%%end%% c` are printed `connector I %%{x}%%end %% c`. At
-the end of a line, the spaces before that `;` go with it. Where the directive
-touches the keyword in a name of several parts, the name keeps its spaces and
-tabs and the dropped `;` adds one space before the comment. So
-`connector I "" %%{x}%%end  ;%% c` is printed
-`connector I "" %%{x}%%end   %% c`.
+stay with the keyword, which takes them even without the `;`. Where only `;`
+stand between the first of them and a comment, the comment follows those spaces
+and tabs directly: `connector I %%{x}%% end  ;%% c` is printed
+`connector I %%{x}%% end  %% c`. Where whitespace stands there, one space stands
+for the `;` before the comment: `connector I %%{x}%% end;  %% c` is printed
+`connector I %%{x}%% end %% c`. At the end of a line,
+`connector I %%{x}%% end  ;` keeps its two spaces. A directive also touches the
+keyword where only a number stands between them, as in `%%{x}%%9end`. Where it
+touches the keyword in a name of one part, a comment after a dropped `;`, or one
+that touches the keyword, has one space before it:
+`connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are printed
+`connector I %%{x}%%end %% c`. At the end of a line, the spaces before that `;`
+go with it. Where it touches the keyword in a name of several parts, the name
+keeps its spaces and tabs, and the dropped `;` adds one space before the
+comment: `connector I "" %%{x}%%end  ;%% c` is printed
+`connector I "" %%{x}%%end   %% c`. A comment that touches the keyword there has
+one space before it too, so `connector I "" %%{x}%%end%% c` is printed
+`connector I "" %%{x}%%end %% c`. None of this holds where removing an unclosed
+directive joins the word to the id before it, since it is no keyword then:
+`connector I%%{x: a end;%% c` is printed `connector I%%{x: a end %% c`.
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name] [test:
@@ -789,7 +802,11 @@ and end] [test: agentflow: a word between a directive and end before spaced
 semicolons] [test: agentflow: a directive and end before an empty statement in a
 flow] [test: agentflow: an unclosed directive before end in a name of one part]
 [test: agentflow: an unclosed directive before end in a name of several parts]
-[test: agentflow: a directive touching end in a name of several parts]
+[test: agentflow: a directive touching end in a name of several parts] [test:
+agentflow: one space after a dropped semicolon after a directive and end] [test:
+agentflow: an unclosed directive joins end to a connector id] [test: agentflow:
+an unclosed directive joins end to a flow id] [test: agentflow: an unclosed
+directive joins global to an id in a name of several parts]
 
 Where the name is just `end` or `global`, directives before it stand in the gap
 after `flow` or `connector`. Since mermaid.js removes them before it reads the
