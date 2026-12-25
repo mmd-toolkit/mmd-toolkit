@@ -553,10 +553,12 @@ spaces and tabs before it, which mermaid.js reads with the name only because the
 `flow Front fin %%{init: {}}%% %% c`, with the one space before a comment, and
 `flow Front fin %%{init: {}}%% ;` followed by a line break or by a statement is
 printed `flow Front fin %%{init: {}}%%`, the directive at the end of the name
-standing as it does above. A second `;` is a statement of its own in the body of
-a `flow` or a `global`, an empty statement, which stands on a line of its own
-with what follows it on its line (see [Semicolons](#semicolons)):
-`flow Front fin %%{init: {}}%% ; ;  %% c` is printed
+standing as it does above. A name of several parts that holds the directive
+between its words is printed so too: `connector I "" %%{x}%% fin  ;%% c` is
+printed `connector I "" %%{x}%% fin %% c`. A second `;` is a statement of its
+own in the body of a `flow` or a `global`, an empty statement, which stands on a
+line of its own with what follows it on its line (see
+[Semicolons](#semicolons)): `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
 `flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
 `connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
@@ -564,9 +566,14 @@ the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
 [Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too.
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
-[fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
-[fixture: names-and-headings/directive-name-dropped-semicolon-before-statement]
-[fixture:
+[fixture: names-and-headings/multi-part-connector-directive-comment] [fixture:
+names-and-headings/multi-part-flow-directive-comment] [fixture:
+names-and-headings/multi-part-name-touching-directive-comment] [fixture:
+names-and-headings/multi-part-name-two-directives-comment] [fixture:
+names-and-headings/multi-part-name-directive-comment-in-global] [fixture:
+names-and-headings/multi-part-name-directive-semicolons-comment] [fixture:
+names-and-headings/directive-name-dropped-semicolon-at-line-end] [fixture:
+names-and-headings/directive-name-dropped-semicolon-before-statement] [fixture:
 names-and-headings/directive-name-dropped-semicolon-before-empty-statement]
 [fixture:
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]

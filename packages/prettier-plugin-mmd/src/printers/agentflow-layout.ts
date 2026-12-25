@@ -1160,19 +1160,23 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let textEnd = written
+  let text = source.text.slice(start, written)
   if (findTriviaBetween(source, start, end).length > 0) {
-    // The heading layout handles a name of one part. In a name of several
-    // parts the comment takes the spaces and tabs after the last directive,
-    // unless the word before the directives takes them.
+    // The heading layout handles a name of one part.
     if (name.parts.length === 1 || source.text[end] !== ";") return undefined
     const ending = findEndingDirectives(source, start, written)
-    if (ending.length === 0) return undefined
-    textEnd = findTextEndBefore(source, start, written, ending)
+    if (ending.length === 0) {
+      // A directive can touch or split the final keyword. Read the last
+      // part without it (diagrams/agentflow.md, Directives and ignored
+      // semicolons inside units).
+      const last = name.parts[name.parts.length - 1]
+      text = textRead(source, last.range[0], written)
+    } else {
+      const textEnd = findTextEndBefore(source, start, written, ending)
+      text = source.text.slice(start, textEnd)
+    }
   }
-  const takesSpace = endsWithSpaceTakingKeyword(
-    source.text.slice(start, textEnd),
-  )
+  const takesSpace = endsWithSpaceTakingKeyword(text)
   if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end)

@@ -594,6 +594,9 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
 `flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
+ディレクティブが語の間にある、複数の部分からなる名前も同じで、
+`connector I "" %%{x}%% fin  ;%% c` は `connector I "" %%{x}%% fin %% c`
+に印字します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
 空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
@@ -609,6 +612,12 @@ flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も�
 それを落とします。
 
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-comment]
+[fixture: names-and-headings/multi-part-connector-directive-comment]
+[fixture: names-and-headings/multi-part-flow-directive-comment]
+[fixture: names-and-headings/multi-part-name-touching-directive-comment]
+[fixture: names-and-headings/multi-part-name-two-directives-comment]
+[fixture: names-and-headings/multi-part-name-directive-comment-in-global]
+[fixture: names-and-headings/multi-part-name-directive-semicolons-comment]
 [fixture: names-and-headings/directive-name-dropped-semicolon-at-line-end]
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-statement]
 [fixture:
