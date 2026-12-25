@@ -2867,21 +2867,27 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `flow` or the `global` body. At the end of the text
-there are exceptions. Where only whitespace follows up to a `}` on a line of its
-own, a U+2028 or a U+2029 is dropped with the whitespace beside it, and the
-whitespace before a `;` that the line rule ignores is printed as one space.
-Where only whitespace follows such a `;` up to a `}` on its line, the whitespace
-before the `;` is not printed, and one space stands before the `}` where
-whitespace stood on either side of the `;`; after another `;` with only
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. The lines of a description that keeps its
+columns, in a `flow` or the `global` body, stay as written too. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
 whitespace and directives between them, it stays as written. The formatter drops
 the other whitespace at the end of the last line of text, such as a no-break
 space; at the end of another line of text, a no-break space and a U+3000 change
 the accessible text, so they stay as written.
 
-[fixture: accessibility/block-trailing-whitespace] [fixture:
+[fixture: accessibility/block-run-before-ignored-semicolon] [fixture:
+accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
 accessibility/block-trailing-before-comment-looking-line] [fixture:
 accessibility/block-trailing-before-directive-line] [fixture:
@@ -2889,8 +2895,10 @@ accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
-whitespace-before-line-separators-kept] [test: accessibility blocks: agentflow
-whitespace-at-the-end-of-the-text]
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+agentflow line-separator-after-the-opening-brace] [test: accessibility blocks:
+agentflow whitespace-before-line-separators-kept] [test: accessibility blocks:
+agentflow whitespace-at-the-end-of-the-text]
 
 ### Multiline statements and values
 

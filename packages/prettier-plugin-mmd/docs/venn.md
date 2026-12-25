@@ -479,13 +479,16 @@ venn/labels/white-space-theme-css-set-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-union-label-runs-collapsed] [fixture:
 venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
 
-Runs of spaces and tabs inside the label of a `text` statement are kept as
-written, also in the implicit form that an indentation selects.
+Runs of spaces and tabs inside the text of a `text` statement, its id in quotes
+or its label, are kept as written, also in the implicit form that an indentation
+selects.
 
 [fixture: venn/labels/text-label-runs-kept] [fixture:
 venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
-venn/labels/implicit-text-label-tabs-kept]
+venn/labels/implicit-text-label-tabs-kept] [fixture:
+venn/labels/text-bracket-label-runs-kept] [fixture:
+venn/labels/implicit-text-bracket-label-tabs-kept]
 
 Embedded trivia stays inside the label, and a directive beside a label or the
 `:` of a size is placed as under [Directives](./flowchart.md#directives).
@@ -560,10 +563,10 @@ venn/db-style-hex-seven]
 colors/quoted-color-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-With the same exception, a color function that stands alone as the value of a
-property, `rgb(` with three numbers or `rgba(` with four, in lower case, is
-printed with one space after each comma: `style A fill:rgb(1,2,3)` is printed
-`style A fill: rgb(1, 2, 3)`.
+With the same exception, a color function that stands alone as the unquoted
+value of a property, `rgb(` with three numbers or `rgba(` with four, in lower
+case, is printed with one space after each comma: `style A fill:rgb(1,2,3)` is
+printed `style A fill: rgb(1, 2, 3)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
@@ -579,12 +582,15 @@ units, and after a comma it stands between two spaces (see
 `style A fill: rgb(1%%{init: {}}%%, 2, 3)`, and
 `style A fill:rgb(1,%%{init: {}}%%2,3)` is printed
 `style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function in capitals
-(`RGB(1,2,3)`) or one that runs over lines stays as written.
+(`RGB(1,2,3)`) or one that runs over lines stays as written. So does a function
+in a quoted value: `style A fill:"rgba(0,  0,255,50%)"` is printed
+`style A fill: "rgba(0,  0,255,50%)"`.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped] [fixture:
 venn/directives/color-function-gaps] [fixture:
 colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
+[fixture: colors/quoted-color-function-as-written]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):

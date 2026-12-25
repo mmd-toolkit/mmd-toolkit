@@ -5775,11 +5775,24 @@ as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line: mermaid.js removes the directive,
 so the run is whitespace at the end of a line of the description, and the figure
 and the accessible text are the same with one space. A directive that touches
-the text stays touching it. Those before a `;` that the line rule ignores, or
-before a U+2028 or a U+2029, are not at the end of a line and stay as written. A
-line that holds a U+2028 or a U+2029 stays as written, as its blanks at the end
-do. The lines of a description that keeps its columns, in a `subgraph`, a
-`flow`, or the `global` body, stay as written before a directive too.
+the text stays touching it; a block that is printed with the colon follows the
+rules of that line instead. Those before a `;` that the line rule ignores, or
+before a U+2028 or a U+2029, are not at the end of a line and stay as written,
+except those before the `;` in a text on one line with no directive, U+2028, or
+U+2029 in it, which are one space, as the other runs of the text are. A line
+that holds a U+2028 or a U+2029 between parts of the text stays as written. One
+between the `{` and the text on the line of the `{` is dropped with the
+whitespace beside it, and so is one at the end of the text where the `}` is on
+its line and the block is printed with the colon. The lines of a description
+that keeps its columns, in a `subgraph`, a `flow`, or the `global` body, stay as
+written before a directive too.
+
+[fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
+accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
+accessibility blocks: pie
+directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
+accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
 
 At the end of the text there are exceptions. Where only whitespace follows up to
 a `}` on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace
@@ -7423,6 +7436,25 @@ that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
 after it (see the nine rows named before the first table).
 
+In a Gantt chart, a user journey, and a timeline, a directive that touches
+`title`, as in `title%%{init: {}}%% T`, gets one space before it:
+`title %%{init: {}}%% T`; so does one that touches `dateFormat` or `axisFormat`
+in a Gantt chart. mermaid.js removes the directive, so where one space or tab
+follows the directive, the text in the Db gains a space at its start (` T` for
+`T`), a difference of the Db that the drawing does not show where the diagram
+declares no `white-space`. In a sequence, Venn, or C4 diagram, the directive
+stays touching `title`, and in a C4 diagram `accDescription` too.
+
+[fixture: gantt/directives/touching-one-side] [fixture:
+journey/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture:
+timeline/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
+[fixture: gantt/settings/directive-between-keyword-and-value] [fixture:
+sequence/title/directive-after-keyword-kept] [fixture:
+venn/title/title-directive-touching-keyword-kept] [fixture:
+c4/title-and-accdescription/keyword-directive-touching-kept]
+
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
 spaces and tabs at the ends of some of these texts, and they stay as written
@@ -7748,7 +7780,7 @@ that a statement follows directly or after which the text ends.
 | `  %% c  `                     | `%% c` (c)                       | `%% c`                 | `%% c`                             | `%% c`                 | `%% c`                 |
 | `\u00a0%% c`                   | `%% c`                           | `%% c`                 | as written                         | as written             | as written             |
 | ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| a space and `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
+| a space and `%%{x}%%  %% c  `  | a space and `%%{x}%%  %% c` (c)  | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`       | `T %% c %%{x}%%`       |
 | `T\u3000%% c`                  | `T %% c` but a pie chart         | as written             | as written                         | as written             | as written             |
@@ -9675,7 +9707,7 @@ These stay as written:
 - The labels of packet fields written with a range whose two ends differ or with
   a count, or with a range whose two ends are the same and that has something
   other than whitespace and the `-` between them, the labels of the arrows of an
-  architecture diagram, the labels of the `text` statements of a Venn diagram,
+  architecture diagram, the texts of the `text` statements of a Venn diagram,
   and the annotation lines after the `:` of a class name that mermaid.js draws
   without their text (`A : <<inter   face>>` is drawn as `<>`).
 
@@ -9691,6 +9723,8 @@ These stay as written:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
   venn/labels/implicit-text-label-tabs-kept] [fixture:
+  venn/labels/text-bracket-label-runs-kept] [fixture:
+  venn/labels/implicit-text-bracket-label-tabs-kept] [fixture:
   class/member-lines/colon-annotation-runs-kept] [fixture:
   class/member-lines/colon-annotation-tabs-kept]
 
@@ -13975,11 +14009,11 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 `style A fill:rgb(1,2,3)` of a Venn diagram is printed
 `style A fill: rgb(1, 2, 3)`. The places are the text of a `rect` and the part
 of the text of a `box` that mermaid.js asks the browser about (the
-`color-candidate` of the specification), in a sequence diagram, and the value of
-a property of a `style` of a Venn diagram. Spaces and tabs before a comma, just
-after the opening `(`, and just before the closing `)` of a function that gets
-these spaces are dropped, in a `rect`, in a `box`, and in a Venn `style`:
-`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+`color-candidate` of the specification), in a sequence diagram, and an unquoted
+value of a property of a `style` of a Venn diagram. Spaces and tabs before a
+comma, just after the opening `(`, and just before the closing `)` of a function
+that gets these spaces are dropped, in a `rect`, in a `box`, and in a Venn
+`style`: `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
 units, and after a comma it stands between two spaces (see
@@ -15305,8 +15339,9 @@ directive stands between the `;` and the character, or after it, and where
 spaces stand beside it: `accDescr { a   b style:#x  ;`, U+2028, ` %%{x}%% }`,
 `accDescr { a   b style:#x  ;  %%{x}%%`, U+2028, and `}`, and
 `accDescr {   a   b style:#x  ;`, U+2028, and `  }`. A block with a no-break
-space between the `;` and a directive stays as written too:
-`accDescr { a   b style:#x  ;`, a no-break space, and `%%{x}%% }`.
+space between the `;` and a directive keeps the runs of the text and the
+whitespace before the `;` too: `accDescr { a   b style:#x  ;`, a no-break space,
+and `%%{x}%% }`.
 
 [fixture:
 pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -15902,9 +15937,10 @@ accessible text in a quadrant diagram (`accDescr {style:#x}; %% #a;`) and in an
 agentflow diagram (`accDescr {style:#x} ; %% #a;`), and in some of the versions
 that count in an XY chart (`accDescr {D}; %% c`), so the block stays (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A `;` that a statement after the block holds is none of these: that statement is
-printed on a line of its own with its `;`, and the block is printed in the form
-with the colon (`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
+A `;` that a statement after the block holds is none of these where the line
+lets that statement move: the statement is printed on a line of its own with its
+`;`, and the block is printed in the form with the colon
+(`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
 `accDescr {x} activate A; %% c` in a sequence diagram,
 `accDescr {x} r = "a"; %% c` in a railroad diagram). In a treeView diagram drawn
 with branch characters (a box), the characters of the drawing before the keyword
@@ -15995,8 +16031,9 @@ usecase/direction-and-accessibility/block-text-on-its-own-line-runs-collapsed]
 usecase/direction-and-accessibility/block-directive-line-after-the-text] [test:
 accessibility blocks: pie brace-after-ls-direction-converted]
 
-The block stays as written where the form with the colon would not hold what the
-block holds, or would not be read as the block is:
+The block keeps its braces, and is not printed with the colon, where the form
+with the colon would not hold what the block holds, or would not be read as the
+block is:
 
 - The diagram text is over several lines: the form with the colon is one line.
 
@@ -16290,8 +16327,9 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   flowchart/accessibility-lines/block-text-with-percent] [test:
   pie/line-terminators-and-unicode/unicode-values]
 
-- The diagram is a state diagram and a U+2028 or U+2029 stands in the block: the
-  state diagram prints a line that holds one as it is written (see
+- The diagram is a state diagram and a U+2028 or U+2029 stands inside the text,
+  or between the text and the `}` on its line: the state diagram prints a line
+  that holds one as it is written (see
   [State lines that hold a line separator](#state-lines-that-hold-a-line-separator)).
 
 [test: accessibility blocks: state text-with-ls-kept]
@@ -18354,12 +18392,12 @@ the end of the text keeps the terminator after whitespace that is no space or
 tab]
 
 In class, state, ER, requirement, block, Venn and usecase diagrams, a
-line-ending `;` that terminates a `classDef` or `style` statement is dropped.
-[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
-diagrams drop this statement-ending `;` too;
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form. This includes the ignored terminator and its preceding whitespace,
-with a closed directive before it retained.
+line-ending `;` of a `classDef` or `style` statement that the line rule ignores
+is dropped. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
+too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives this form. This includes the ignored terminator and its preceding
+whitespace, with a closed directive before it retained.
 
 [fixture:
 class/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
@@ -18400,9 +18438,9 @@ treemap/semicolons/class-terminator-directive-kept] [fixture:
 treemap/semicolons/class-terminator-touching-directive-kept] [fixture:
 treemap/semicolons/class-terminator-entity-kept]
 
-State style statements and block `classDef` statements drop a final `;` from the
-last style only when it is that style's sole semicolon and follows
-non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
+Without a `#` in the statement, state and block `classDef` statements drop a
+final `;` from the last style only when it is that style's sole semicolon and
+follows non-whitespace text. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;`
 too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
 gives this form. Other style semicolons remain where deleting them changes the
@@ -18662,11 +18700,14 @@ written only where an item below says so. That is the case on a line that holds
   U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
-A `;` after a directive that is closed, with no other `;`, changes nothing when
-it is dropped, so it is dropped: `A-->B %%{init: {}}%% ;` is printed as
-`A --> B %%{init: {}}%%`. [Flowchart](./flowchart.md#semicolons) and
-[swimlane](./flowchart.md#semicolons) diagrams drop this statement-ending `;` as
-a form decided under
+A `;` after a directive that is closed, with no other `;`, is dropped where the
+`;` that ends the same statement without the directive is dropped, since
+dropping it there changes nothing: `A-->B %%{init: {}}%% ;` is printed as
+`A --> B %%{init: {}}%%`. Elsewhere it stays, as the `;` of
+`A --> B %%{init: {}}%%;` in a state diagram and of
+`classDef c fill:red%%{init: {}}%%;` in a requirement diagram do.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement-ending `;` as a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form). For the
 other diagram types covered here,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -18674,6 +18715,10 @@ this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+[fixture:
+state/statements-one-per-line/transition-semicolon-after-directive-kept]
+[fixture:
+requirement/semicolons-at-the-end-of-a-style-statement/class-def-semicolon-after-directive-kept]
 
 A treemap, and an ER diagram where whitespace stands between the style and the
 directive, keep such a `;` where it is a unit of the statement.

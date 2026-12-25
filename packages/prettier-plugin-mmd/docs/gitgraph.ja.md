@@ -701,8 +701,13 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -718,7 +723,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残します。
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
-最後の行の行末では落とします。
+最後の行の行末では、そこの空白とタブと同じく印字します。
 最後でない行の行末の no-break space を空白に替えると、
 対象にする版の一部は図の説明を別のものにして描くので、
 その文字を残します（詳しくは
@@ -744,6 +749,7 @@ Prettier は、何も入っていない波括弧を、
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[fixture: gitgraph/title-and-common-values/block-run-before-ignored-semicolon]
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 [fixture: gitgraph/title-and-common-values/description-opener-directive]
@@ -760,6 +766,9 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/block-trailing-semicolon]
 [fixture: title-and-common-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: gitgraph no-break-space-at-line-ends]
+[test: accessibility blocks: gitgraph line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: gitgraph line-separator-after-the-opening-brace]
+[test: accessibility blocks: gitgraph no-break-space-before-brace-one-space]
 [test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-run-collapsed]

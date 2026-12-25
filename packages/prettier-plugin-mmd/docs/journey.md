@@ -172,15 +172,15 @@ mermaid.js: these examples use the colon three times and a one-line block never
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. After `accDescr { style:#x }`, `A;B: 5`
-is the task `AB`, while `A;B: 5` on a line of its own is rejected, since the `;`
-ends the task text and is taken by no rule. So the statements of such a line
-stay on it, with the whitespace between them formatted as anywhere else, and the
-`;` stays as written; one space separates a description block from the following
-task because the closing `}` already shows where the task starts, and a wider
-gap adds no boundary.
+mermaid.js removes the last `;` of a line that holds `style` and, after it, a
+`:` and a `#` with no whitespace between them, and moving a statement to a line
+of its own makes the rule stop ignoring a `;`, or ignore another. After
+`accDescr { style:#x }`, `A;B: 5` is the task `AB`, while `A;B: 5` on a line of
+its own is rejected, since the `;` ends the task text and is taken by no rule.
+So the statements of such a line stay on it, with the whitespace between them
+formatted as anywhere else, and the `;` stays as written; one space separates a
+description block from the following task because the closing `}` already shows
+where the task starts, and a wider gap adds no boundary.
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 statements-one-per-line/protected-description-task-gap]
@@ -1199,29 +1199,38 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. At the end of the text there are exceptions.
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where only whitespace
+follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
+printed, and one space stands before the `}` where whitespace stood on either
+side of the `;`; after another `;` with only whitespace and directives between
+them, it stays as written. At the end of the last line of text, the formatter
+prints other whitespace, such as a no-break space, as it prints spaces and tabs
+there; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
-[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
-[fixture: multi-line-values/block-trailing-tab] [fixture:
+[fixture: multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/description-block-inner-line-trailing-spaces-kept] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
 multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: journey no-break-space-at-line-ends] [test: accessibility blocks:
-journey whitespace-before-line-separators-kept] [test: accessibility blocks:
-journey whitespace-at-the-end-of-the-text]
+journey no-break-space-before-brace-one-space] [test: accessibility blocks:
+journey line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: journey line-separator-after-the-opening-brace] [test: accessibility
+blocks: journey whitespace-before-line-separators-kept] [test: accessibility
+blocks: journey whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

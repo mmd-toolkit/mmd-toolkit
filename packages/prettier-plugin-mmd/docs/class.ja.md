@@ -2492,8 +2492,13 @@ classDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -2507,6 +2512,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -2515,6 +2521,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: class no-break-space-at-line-ends]
+[test: accessibility blocks: class line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: class line-separator-after-the-opening-brace]
 [test: accessibility blocks: class whitespace-before-line-separators-kept]
 [test: accessibility blocks: class whitespace-at-the-end-of-the-text]
 
@@ -3073,8 +3081,10 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 - 値のテキスト。
-  文字列、バッククォートの名前、ラベルのテキスト、
-  スタイル（最初の `:` と `,` の前後の空白を除きます）、`accTitle` のテキスト。
+  namespace のラベルでない文字列、バッククォートの名前、ラベルのテキスト、
+  スタイル（最初の `:` と `,` の前後の空白と、コメント、`url(` の外で、
+  バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
+  `accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-colon-and-comma-spaced]
   [fixture: labels/accessibility-text-runs-collapsed]
@@ -3111,6 +3121,11 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   を参照してください。
 
   [fixture: indentation/header-v2-kept]
+
+namespace のラベルも書かれたまま残します。
+`namespace N["alpha  beta"]` の 2 つの空白は残ります。
+
+[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。

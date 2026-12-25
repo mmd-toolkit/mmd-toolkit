@@ -32,6 +32,360 @@ const cases = [
       "gitGraph\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  commit\n",
   },
   {
+    name: "accessibility blocks: architecture no-break-space-before-brace-one-space",
+    input:
+      "architecture-beta\naccDescr {\nx\u00a0\ny\u00a0}\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr {\n    x\u00a0\n    y }\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: cynefin no-break-space-before-brace-one-space",
+    input: "cynefin-beta\naccDescr {\nx\u00a0\ny\u00a0}\n",
+    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y }\n",
+  },
+  {
+    name: "accessibility blocks: gitgraph no-break-space-before-brace-one-space",
+    input: "gitGraph\naccDescr {\nx\u00a0\ny\u00a0}\ncommit\n",
+    output: "gitGraph\n  accDescr {\n    x\u00a0\n    y }\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: info no-break-space-before-brace-one-space",
+    input: "info\naccDescr {\nx\u00a0\ny\u00a0}\n",
+    output: "info\n  accDescr {\n    x\u00a0\n    y }\n",
+  },
+  {
+    name: "accessibility blocks: packet no-break-space-before-brace-one-space",
+    input: 'packet-beta\naccDescr {\nx\u00a0\ny\u00a0}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y }\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: pie no-break-space-before-brace-one-space",
+    input: 'pie\naccDescr {\nx\u00a0\ny\u00a0}\n"A": 1\n',
+    output: 'pie\n  accDescr {\n    x\u00a0\n    y }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: radar no-break-space-before-brace-one-space",
+    input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0}\naxis a\ncurve c{1}\n",
+    output:
+      "radar-beta\n  accDescr {\n    x\u00a0\n    y }\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: railroad no-break-space-before-brace-one-space",
+    input: 'railroad-beta\naccDescr {\nx\u00a0\ny\u00a0}\nr=terminal("x");\n',
+    output:
+      'railroad-beta\n  accDescr {\n    x\u00a0\n    y }\n  r = terminal("x");\n',
+  },
+  {
+    name: "accessibility blocks: treemap no-break-space-before-brace-one-space",
+    input: 'treemap-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"A": 1\n',
+    output: 'treemap\naccDescr {\n  x\u00a0\n  y }\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treeview no-break-space-before-brace-one-space",
+    input: 'treeView-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"a"\n',
+    output: 'treeView-beta\n  accDescr {\n    x\u00a0\n    y }\n  "a"\n',
+  },
+  {
+    name: "accessibility blocks: wardley no-break-space-before-brace-one-space",
+    input:
+      "wardley-beta\naccDescr {\nx\u00a0\ny\u00a0}\ncomponent A [0.5, 0.5]\n",
+    output:
+      "wardley-beta\n  accDescr {\n    x\u00a0\n    y }\n  component A [0.5, 0.5]\n",
+  },
+  {
+    name: "accessibility blocks: agentflow line-separator-at-the-end-of-a-block-on-one-line",
+    input: "agentflow-beta TB\naccDescr {x y  \u2028}\nA\n",
+    output: "agentflow-beta TB\n  accDescr: x y\n  A\n",
+  },
+  {
+    name: "accessibility blocks: agentflow line-separator-after-the-opening-brace",
+    input: "agentflow-beta TB\naccDescr {\u2028  x\ny}\nA\n",
+    output: "agentflow-beta TB\n  accDescr { x\n    y}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture line-separator-at-the-end-of-a-block-on-one-line",
+    input: "architecture-beta\naccDescr {x y  \u2028}\nservice a(server)[A]\n",
+    output: "architecture-beta\n  accDescr: x y\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: architecture line-separator-after-the-opening-brace",
+    input: "architecture-beta\naccDescr {\u2028  x\ny}\nservice a(server)[A]\n",
+    output:
+      "architecture-beta\n  accDescr { x\n    y}\n  service a(server)[A]\n",
+  },
+  {
+    name: "accessibility blocks: c4 line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'C4Context\naccDescr {x y  \u2028}\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr: x y\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: c4 line-separator-after-the-opening-brace",
+    input: 'C4Context\naccDescr {\u2028  x\ny}\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr { x\n    y}\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: class line-separator-at-the-end-of-a-block-on-one-line",
+    input: "classDiagram\naccDescr {x y  \u2028}\nclass A\n",
+    output: "classDiagram\n  accDescr: x y\n  class A\n",
+  },
+  {
+    name: "accessibility blocks: class line-separator-after-the-opening-brace",
+    input: "classDiagram\naccDescr {\u2028  x\ny}\nclass A\n",
+    output: "classDiagram\n  accDescr { x\n    y}\n  class A\n",
+  },
+  {
+    name: "accessibility blocks: cynefin line-separator-at-the-end-of-a-block-on-one-line",
+    input: "cynefin-beta\naccDescr {x y  \u2028}\n",
+    output: "cynefin-beta\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: cynefin line-separator-after-the-opening-brace",
+    input: "cynefin-beta\naccDescr {\u2028  x\ny}\n",
+    output: "cynefin-beta\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: er line-separator-at-the-end-of-a-block-on-one-line",
+    input: "erDiagram\naccDescr {x y  \u2028}\nA\n",
+    output: "erDiagram\n  accDescr: x y\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er line-separator-after-the-opening-brace",
+    input: "erDiagram\naccDescr {\u2028  x\ny}\nA\n",
+    output: "erDiagram\n  accDescr { x\n    y}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: flowchart line-separator-at-the-end-of-a-block-on-one-line",
+    input: "flowchart TD\naccDescr {x y  \u2028}\nA\n",
+    output: "flowchart TD\n  accDescr: x y\n  A\n",
+  },
+  {
+    name: "accessibility blocks: flowchart line-separator-after-the-opening-brace",
+    input: "flowchart TD\naccDescr {\u2028  x\ny}\nA\n",
+    output: "flowchart TD\n  accDescr { x\n    y}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: gantt line-separator-at-the-end-of-a-block-on-one-line",
+    input: "gantt\naccDescr {x y  \u2028}\n",
+    output: "gantt\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: gantt line-separator-after-the-opening-brace",
+    input: "gantt\naccDescr {\u2028  x\ny}\n",
+    output: "gantt\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: gitgraph line-separator-at-the-end-of-a-block-on-one-line",
+    input: "gitGraph\naccDescr {x y  \u2028}\ncommit\n",
+    output: "gitGraph\n  accDescr: x y\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: gitgraph line-separator-after-the-opening-brace",
+    input: "gitGraph\naccDescr {\u2028  x\ny}\ncommit\n",
+    output: "gitGraph\n  accDescr { x\n    y}\n  commit\n",
+  },
+  {
+    name: "accessibility blocks: info line-separator-at-the-end-of-a-block-on-one-line",
+    input: "info\naccDescr {x y  \u2028}\n",
+    output: "info\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: info line-separator-after-the-opening-brace",
+    input: "info\naccDescr {\u2028  x\ny}\n",
+    output: "info\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: journey line-separator-at-the-end-of-a-block-on-one-line",
+    input: "journey\naccDescr {x y  \u2028}\n",
+    output: "journey\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: journey line-separator-after-the-opening-brace",
+    input: "journey\naccDescr {\u2028  x\ny}\n",
+    output: "journey\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: packet line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'packet-beta\naccDescr {x y  \u2028}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr: x y\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: packet line-separator-after-the-opening-brace",
+    input: 'packet-beta\naccDescr {\u2028  x\ny}\n0-7: "a"\n',
+    output: 'packet-beta\n  accDescr { x\n    y}\n  0-7: "a"\n',
+  },
+  {
+    name: "accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'pie\naccDescr {x y  \u2028}\n"A": 1\n',
+    output: 'pie\n  accDescr: x y\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie line-separator-after-the-opening-brace",
+    input: 'pie\naccDescr {\u2028  x\ny}\n"A": 1\n',
+    output: 'pie\n  accDescr { x\n    y}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: quadrant line-separator-at-the-end-of-a-block-on-one-line",
+    input: "quadrantChart\naccDescr {x y  \u2028}\nquadrant-1 A\n",
+    output: "quadrantChart\n  accDescr: x y\n  quadrant-1 A\n",
+  },
+  {
+    name: "accessibility blocks: quadrant line-separator-after-the-opening-brace",
+    input: "quadrantChart\naccDescr {\u2028  x\ny}\nquadrant-1 A\n",
+    output: "quadrantChart\n  accDescr { x\n    y}\n  quadrant-1 A\n",
+  },
+  {
+    name: "accessibility blocks: radar line-separator-at-the-end-of-a-block-on-one-line",
+    input: "radar-beta\naccDescr {x y  \u2028}\naxis a\ncurve c{1}\n",
+    output: "radar-beta\n  accDescr: x y\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: radar line-separator-after-the-opening-brace",
+    input: "radar-beta\naccDescr {\u2028  x\ny}\naxis a\ncurve c{1}\n",
+    output: "radar-beta\n  accDescr { x\n    y}\n  axis a\n  curve c{1}\n",
+  },
+  {
+    name: "accessibility blocks: railroad line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'railroad-beta\naccDescr {x y  \u2028}\nr=terminal("x");\n',
+    output: 'railroad-beta\n  accDescr: x y\n  r = terminal("x");\n',
+  },
+  {
+    name: "accessibility blocks: railroad line-separator-after-the-opening-brace",
+    input: 'railroad-beta\naccDescr {\u2028  x\ny}\nr=terminal("x");\n',
+    output: 'railroad-beta\n  accDescr { x\n    y}\n  r = terminal("x");\n',
+  },
+  {
+    name: "accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line",
+    input: "requirementDiagram\naccDescr {x y  \u2028}\n",
+    output: "requirementDiagram\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: requirement line-separator-after-the-opening-brace",
+    input: "requirementDiagram\naccDescr {\u2028  x\ny}\n",
+    output: "requirementDiagram\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: sequence line-separator-at-the-end-of-a-block-on-one-line",
+    input: "sequenceDiagram\naccDescr {x y  \u2028}\nA->>B: x\n",
+    output: "sequenceDiagram\n  accDescr: x y\n  A ->> B: x\n",
+  },
+  {
+    name: "accessibility blocks: sequence line-separator-after-the-opening-brace",
+    input: "sequenceDiagram\naccDescr {\u2028  x\ny}\nA->>B: x\n",
+    output: "sequenceDiagram\n  accDescr { x\n    y}\n  A ->> B: x\n",
+  },
+  {
+    name: "accessibility blocks: state line-separator-at-the-end-of-a-block-on-one-line",
+    input: "stateDiagram-v2\naccDescr {x y  \u2028}\nA\n",
+    output: "stateDiagram-v2\n  accDescr {x y  \u2028}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: state line-separator-after-the-opening-brace",
+    input: "stateDiagram-v2\naccDescr {\u2028  x\ny}\nA\n",
+    output: "stateDiagram-v2\n  accDescr { x\n    y}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: timeline line-separator-at-the-end-of-a-block-on-one-line",
+    input: "timeline\naccDescr {x y  \u2028}\n",
+    output: "timeline\n  accDescr: x y\n",
+  },
+  {
+    name: "accessibility blocks: timeline line-separator-after-the-opening-brace",
+    input: "timeline\naccDescr {\u2028  x\ny}\n",
+    output: "timeline\n  accDescr { x\n    y}\n",
+  },
+  {
+    name: "accessibility blocks: treemap line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'treemap-beta\naccDescr {x y  \u2028}\n"A": 1\n',
+    output: 'treemap\naccDescr: x y\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treemap line-separator-after-the-opening-brace",
+    input: 'treemap-beta\naccDescr {\u2028  x\ny}\n"A": 1\n',
+    output: 'treemap\naccDescr { x\n  y}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: treeview line-separator-at-the-end-of-a-block-on-one-line",
+    input: 'treeView-beta\naccDescr {x y  \u2028}\n"a"\n',
+    output: 'treeView-beta\n  accDescr: x y\n  "a"\n',
+  },
+  {
+    name: "accessibility blocks: treeview line-separator-after-the-opening-brace",
+    input: 'treeView-beta\naccDescr {\u2028  x\ny}\n"a"\n',
+    output: 'treeView-beta\n  accDescr { x\n    y}\n  "a"\n',
+  },
+  {
+    name: "accessibility blocks: usecase line-separator-at-the-end-of-a-block-on-one-line",
+    input: "usecase-beta\naccDescr {x y  \u2028}\nA\n",
+    output: "usecase-beta\n  accDescr: x y\n  A\n",
+  },
+  {
+    name: "accessibility blocks: usecase line-separator-after-the-opening-brace",
+    input: "usecase-beta\naccDescr {\u2028  x\ny}\nA\n",
+    output: "usecase-beta\n  accDescr { x\n    y}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: wardley line-separator-at-the-end-of-a-block-on-one-line",
+    input: "wardley-beta\naccDescr {x y  \u2028}\ncomponent A [0.5, 0.5]\n",
+    output: "wardley-beta\n  accDescr: x y\n  component A [0.5, 0.5]\n",
+  },
+  {
+    name: "accessibility blocks: wardley line-separator-after-the-opening-brace",
+    input: "wardley-beta\naccDescr {\u2028  x\ny}\ncomponent A [0.5, 0.5]\n",
+    output: "wardley-beta\n  accDescr { x\n    y}\n  component A [0.5, 0.5]\n",
+  },
+  {
+    name: "accessibility blocks: xychart line-separator-at-the-end-of-a-block-on-one-line",
+    input: "xychart\naccDescr {x y  \u2028}\nline [1]\n",
+    output: "xychart\n  accDescr: x y\n  line [1]\n",
+  },
+  {
+    name: "accessibility blocks: xychart line-separator-after-the-opening-brace",
+    input: "xychart\naccDescr {\u2028  x\ny}\nline [1]\n",
+    output: "xychart\n  accDescr { x\n    y}\n  line [1]\n",
+  },
+  {
+    name: "accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon",
+    input: 'pie\naccDescr {D%%{x}%%}\n"A": 1\n',
+    output: 'pie\n  accDescr: D %%{x}%%\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: pie directive-touching-a-line-of-a-block-kept",
+    input: 'pie\naccDescr {D%%{x}%%\nc}\n"A": 1\n',
+    output: 'pie\n  accDescr {D%%{x}%%\n    c}\n  "A": 1\n',
+  },
+  {
+    name: "accessibility blocks: c4 no-break-space-before-brace-one-space",
+    input: 'C4Context\naccDescr {\nx\u00a0\ny\u00a0}\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr {\n    x\u00a0\n    y }\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: gantt no-break-space-before-brace-one-space",
+    input: "gantt\naccDescr {\nx\u00a0\ny\u00a0}\n",
+    output: "gantt\n  accDescr {\n    x\u00a0\n    y }\n",
+  },
+  {
+    name: "accessibility blocks: journey no-break-space-before-brace-one-space",
+    input: "journey\naccDescr {\nx\u00a0\ny\u00a0}\n",
+    output: "journey\n  accDescr {\n    x\u00a0\n    y }\n",
+  },
+  {
+    name: "accessibility blocks: quadrant no-break-space-before-brace-one-space",
+    input: "quadrantChart\naccDescr {\nx\u00a0\ny\u00a0}\nquadrant-1 A\n",
+    output:
+      "quadrantChart\n  accDescr {\n    x\u00a0\n    y }\n  quadrant-1 A\n",
+  },
+  {
+    name: "accessibility blocks: requirement no-break-space-before-brace-one-space",
+    input: "requirementDiagram\naccDescr {\nx\u00a0\ny\u00a0}\n",
+    output: "requirementDiagram\n  accDescr {\n    x\u00a0\n    y }\n",
+  },
+  {
+    name: "accessibility blocks: sequence no-break-space-before-brace-one-space",
+    input: "sequenceDiagram\naccDescr {\nx\u00a0\ny\u00a0}\nA->>B: x\n",
+    output:
+      "sequenceDiagram\n  accDescr {\n    x\u00a0\n    y }\n  A ->> B: x\n",
+  },
+  {
     name: "accessibility blocks: pie no-break-space-at-line-ends",
     input: 'pie\naccDescr {\nx\u00a0\ny\u00a0\n}\n"A": 1\n',
     output: 'pie\n  accDescr {\n    x\u00a0\n    y\n  }\n  "A": 1\n',

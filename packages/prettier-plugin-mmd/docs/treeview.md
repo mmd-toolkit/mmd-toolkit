@@ -2775,20 +2775,27 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it. Where only
-whitespace and directives follow a `;` that the line rule ignores up to a `}` on
-its line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. At the end of the text there are exceptions.
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it. Where only whitespace and
+directives follow a `;` that the line rule ignores up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did, except where the line of
+the `}` holds a `;` that the line rule ignores after another `;` with only
+whitespace and directives between them: the block then stays as written. The
+formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and at the end of the last line of text prints it as
+it prints spaces and tabs there.
 
-[fixture: description-blocks/block-trailing-whitespace] [fixture:
+[fixture: description-blocks/block-run-before-ignored-semicolon] [fixture:
+description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
 description-blocks/block-trailing-before-comment-line] [fixture:
 description-blocks/block-trailing-before-directive-line] [fixture:
@@ -2796,8 +2803,11 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treeview no-break-space-at-line-ends] [test: accessibility blocks:
-treeview whitespace-before-line-separators-kept] [test: accessibility blocks:
-treeview whitespace-at-the-end-of-the-text]
+treeview line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: treeview line-separator-after-the-opening-brace] [test: accessibility
+blocks: treeview no-break-space-before-brace-one-space] [test: accessibility
+blocks: treeview whitespace-before-line-separators-kept] [test: accessibility
+blocks: treeview whitespace-at-the-end-of-the-text]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them

@@ -3089,8 +3089,13 @@ agentflow-beta TB
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 `flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -3105,6 +3110,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[fixture: accessibility/block-run-before-ignored-semicolon]
 [fixture: accessibility/block-trailing-whitespace]
 [fixture: accessibility/block-trailing-tab]
 [fixture: accessibility/block-trailing-before-comment-looking-line]
@@ -3113,6 +3119,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility/block-trailing-semicolon]
 [fixture: accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: agentflow no-break-space-at-line-ends]
+[test: accessibility blocks: agentflow line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: agentflow line-separator-after-the-opening-brace]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 [test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
 

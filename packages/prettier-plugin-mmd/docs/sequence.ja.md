@@ -2304,6 +2304,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
+  ただし、pie、radar、treemap、gitGraph、info、packet、architecture、Cynefin、
+  Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
+  use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
+  このキーワードの後の隙間は、ほかの隙間と同じく印字します。
+  `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+
+  [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
+
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
@@ -2311,13 +2319,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、`{}` に詰める空の説明ブロックの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
-  state の `classDef` 文は、class の `classDef` 文と `style` 文、
-  block の `style` 文と同じに、書かれたまま残します。
-  空白に替えると、両方の形を受け付ける対象の版すべてで図が変わり、
-  block では 10.9.8 と 11.7.0 で変わるからです（詳しくは
+  state の `classDef` 文は、書かれたまま残します。
+  class と block の図の `classDef` 文と `style` 文の、
+  スタイルの中の隙間も残します。
+  スタイルの中で空白に替えると、
+  対象にする版の一部で図が変わるからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照してください）。
-  block の `classDef` 文も、書かれたまま残します。
+  class と block の図のこれらの文の、ほかの隙間は、ほかと同じく印字します。
   それぞれの形の節が、書かれたまま残すと述べる文、メンバー、余白、行の隙間も、
   同じく残します。
   たとえば sequence の中央接続の `(`
@@ -2325,9 +2334,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   block の矢印の方向の `)` の前（[形](./block.ja.md#形)）と、flowchart、
   swimlane、agentflow の `style`、`classDef`、`linkStyle` 文の、
   `,` に続く `:` の前がそうです。
-  state の `style` 文は、スタイルの中、最初のスタイルの前、
-  語で始まるスタイルの前にある文字を残します。
-  詳しくは[行区切り文字](./state.ja.md#行区切り文字)を参照してください。
+  state の `style` 文は、
+  [行区切り文字](./state.ja.md#行区切り文字)が述べるとおりに印字します。
 
   テキストの語と語の間の隙間は、書かれたまま残します。
   どのテキストがあり、なぜ隙間を残すかは、
@@ -3022,8 +3030,13 @@ sequenceDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -3032,11 +3045,12 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
+整形器は、テキストの最後の行の行末のほかの空白（たとえば no-break space）は、
+そこの空白とタブと同じく印字します。
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -3045,6 +3059,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: sequence no-break-space-at-line-ends]
+[test: accessibility blocks: sequence no-break-space-before-brace-one-space]
+[test: accessibility blocks: sequence line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: sequence line-separator-after-the-opening-brace]
 [test: accessibility blocks: sequence whitespace-before-line-separators-kept]
 [test: accessibility blocks: sequence whitespace-at-the-end-of-the-text]
 

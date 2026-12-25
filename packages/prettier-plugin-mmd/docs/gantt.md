@@ -1514,7 +1514,7 @@ accessibility-statements/keyword-and-colon-over-lines-joined]
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A single `%` after its `}` stays after the block: `accDescr {d}%c` is printed
-`accDescr { d }%c`, since the form with the colon, `accDescr: d%c`, holds the
+`accDescr { d } %c`, since the form with the colon, `accDescr: d%c`, holds the
 `%c` in the description, and every version of mermaid.js that counts puts
 another description text in the SVG (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1889,20 +1889,26 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. At the end of the text there are exceptions.
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where only whitespace
+follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
+printed, and one space stands before the `}` where whitespace stood on either
+side of the `;`; after another `;` with only whitespace and directives between
+them, it stays as written. At the end of the last line of text, the formatter
+prints other whitespace, such as a no-break space, as it prints spaces and tabs
+there; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
-[fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
+[fixture: multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
@@ -1910,6 +1916,9 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gantt no-break-space-at-line-ends] [test: accessibility blocks: gantt
+no-break-space-before-brace-one-space] [test: accessibility blocks: gantt
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+gantt line-separator-after-the-opening-brace] [test: accessibility blocks: gantt
 whitespace-before-line-separators-kept] [test: accessibility blocks: gantt
 whitespace-at-the-end-of-the-text]
 

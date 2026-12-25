@@ -198,8 +198,8 @@ event を自分の行に移すと、section の行の末尾にその空白が残
 [fixture: statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 `;` を含む行は、その行の文をまとめて残します。
-mermaid.js の行の規則は、`style` と、その後ろの `:`、
-さらに後ろの `#` を含む行の最後の `;` を取り除きます。
+mermaid.js の行の規則は、`style` と、
+その後ろに空白を挟まずに並ぶ `:` と `#` を含む行の最後の `;` を取り除きます。
 文を自分の行に移すと、対象にするどの版でも、
 図が変わるか変更後の形が拒否されます。
 詳しくは
@@ -497,8 +497,8 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 そのテキストが印字で表示されるためです。
 最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
 周りの空白を書かれたまま含めて、幅に数えます。
-行の規則が `;` を無視するには、行のその前に `style` と `:#` が要るので、
-period の前に別の文があります。
+行の規則が `;` を無視するには、行のその前に `style` と、
+空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
 `style:#x` を入れた説明ブロックがその例です。
 後ろの行の `:` は、period が行の頭にあるとしたときに最初の `:` が立つ桁に、
 文の字下げを加えて立ち、行は全体を保ちます。
@@ -1619,8 +1619,13 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1642,6 +1647,7 @@ Prettier が関数本体の文を印字する形です。
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
+[fixture: timeline/multi-line-values/block-run-before-ignored-semicolon]
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped]
 [fixture: timeline/multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/description-line-ending-whitespace]
@@ -1654,6 +1660,8 @@ Prettier が関数本体の文を印字する形です。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: timeline line-separator-after-the-opening-brace]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 [test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
 
@@ -2173,7 +2181,9 @@ U+2028 と U+2029 の後ろでも、
 の範囲で、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [test: U+2029 and spaces at the end of a timeline title]
+[test: U+2028 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of the last event of a line]
+[test: U+2029 and spaces at the end of the last event of a line]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
 次の行に文があるときは、その行は最後まで書かれたまま残ります。

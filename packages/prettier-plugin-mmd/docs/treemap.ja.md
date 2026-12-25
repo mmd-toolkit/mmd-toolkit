@@ -1122,6 +1122,18 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-hash-dropped]
 [fixture: semicolons/class-terminator-after-unit-dropped]
 
+行の規則が無視する `;` は、style のない `classDef` の後でも、
+テキストの終わりにあるか、コメントが接するときは消します。
+`"style:#x" classDef zz;%% c` は、`"style:#x"` と `classDef zz%% c` を、
+それぞれの行に印字します。
+style のある `classDef` の後では、後ろに続くディレクティブの前でも消します。
+`classDef zz color:#f00;%%{x}%%` は `classDef zz color: #f00%%{x}%%`
+と印字します。
+
+[fixture: semicolons/class-terminator-styleless-hash-dropped]
+[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
+[fixture: semicolons/class-terminator-hash-directive-after-dropped]
+
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
 [フローチャート](./flowchart.ja.md#セミコロン) と
 [スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
@@ -1209,7 +1221,6 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
-[fixture: semicolons/class-terminator-styleless-hash-dropped]
 
 文の単位である `;` は、同じ行にコメントが続くときも残します。
 `;` を消すと、対象にするどの版でも、
@@ -1220,12 +1231,10 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
 semicolons/class-terminator-comment-kept]
-[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
 
 文の単位である `;` は、同じ行にディレクティブが続くときも残します。
 
 [fixture: semicolons/class-terminator-directive-run-moved]
-[fixture: semicolons/class-terminator-hash-directive-after-dropped]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
@@ -1874,8 +1883,13 @@ accDescr {
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1890,8 +1904,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
-書かれたまま残し、最後の行の行末では落とします。
+書かれたまま残し、最後の行の行末では、そこの空白とタブと同じく印字します。
 
+[fixture: description-blocks/block-run-before-ignored-semicolon]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-tab]
 [fixture: description-blocks/block-trailing-before-comment-line]
@@ -1900,6 +1915,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treemap no-break-space-at-line-ends]
+[test: accessibility blocks: treemap line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: treemap line-separator-after-the-opening-brace]
+[test: accessibility blocks: treemap no-break-space-before-brace-one-space]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
 [test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
 

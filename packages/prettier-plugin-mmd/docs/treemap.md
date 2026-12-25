@@ -1029,6 +1029,17 @@ stays with it.
 semicolons/class-terminator-hash-dropped] [fixture:
 semicolons/class-terminator-after-unit-dropped]
 
+A `;` that the line rule ignores is dropped after a `classDef` without a style
+too, where it ends the text or a comment touches it:
+`"style:#x" classDef zz;%% c` is printed `"style:#x"` and `classDef zz%% c`,
+each on its line. After a `classDef` with a style, it is also dropped before a
+directive that follows it: `classDef zz color:#f00;%%{x}%%` is printed
+`classDef zz color: #f00%%{x}%%`.
+
+[fixture: semicolons/class-terminator-styleless-hash-dropped] [fixture:
+semicolons/class-terminator-styleless-hash-comment-dropped] [fixture:
+semicolons/class-terminator-hash-directive-after-dropped]
+
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
 it. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop the statement-ending `;`
@@ -1108,8 +1119,7 @@ every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons/terminator] [fixture:
-semicolons/class-terminator-before-row-kept] [fixture:
-semicolons/class-terminator-styleless-hash-dropped]
+semicolons/class-terminator-before-row-kept]
 
 A `;` that is a unit of the statement also stays when a comment follows it on
 its line: without the `;`, the `<style>` of the SVG holds no rule of the class
@@ -1135,9 +1145,7 @@ semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-directive-kept] [fixture:
-semicolons/class-terminator-touching-directive-kept] [fixture:
-semicolons/class-terminator-hash-directive-after-dropped] [fixture:
-semicolons/class-terminator-styleless-hash-comment-dropped]
+semicolons/class-terminator-touching-directive-kept]
 
 It stays too after a U+2028 or U+2029 and then a comment line. The character is
 no whitespace of the line rule and the comment line is removed, so the character
@@ -1748,21 +1756,27 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace and directives follow such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. One space stands before the `}` where
-whitespace stood before it, and none where none did, except where the line of
-the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. The
-formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. At the end of the text there are exceptions.
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where only whitespace and
+directives follow such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, except after another `;` with only whitespace and directives
+between them. One space stands before the `}` where whitespace stood before it,
+and none where none did, except where the line of the `}` holds a `;` that the
+line rule ignores after another `;` with only whitespace and directives between
+them: the block then stays as written. The formatter keeps the other whitespace
+at the end of a line of text, such as a no-break space, as written, and at the
+end of the last line of text prints it as it prints spaces and tabs there.
 
-[fixture: description-blocks/block-trailing-whitespace] [fixture:
+[fixture: description-blocks/block-run-before-ignored-semicolon] [fixture:
+description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
 description-blocks/block-trailing-before-comment-line] [fixture:
 description-blocks/block-trailing-before-directive-line] [fixture:
@@ -1770,8 +1784,11 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
-treemap whitespace-before-line-separators-kept] [test: accessibility blocks:
-treemap whitespace-at-the-end-of-the-text]
+treemap line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: treemap line-separator-after-the-opening-brace] [test: accessibility
+blocks: treemap no-break-space-before-brace-one-space] [test: accessibility
+blocks: treemap whitespace-before-line-separators-kept] [test: accessibility
+blocks: treemap whitespace-at-the-end-of-the-text]
 
 ### Long lines
 

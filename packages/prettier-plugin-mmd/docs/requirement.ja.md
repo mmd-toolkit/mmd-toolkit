@@ -1110,8 +1110,9 @@ requirementDiagram
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
 値の `lr` は `LR` と印字します。
-例が `LR` だけを使うので、ほかの値は書かれた大文字小文字のまま残します。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+ほかの値は書かれた大文字小文字のまま残します。
+詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+を参照してください。
 
 [fixture: direction/spacing] [fixture: direction/spaces-around]
 [fixture: direction/text-kept] [fixture: direction/text-inner-whitespace-kept]
@@ -1672,8 +1673,13 @@ Prettier が関数本体の文を印字する形です。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1682,8 +1688,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
+整形器は、テキストの最後の行の行末のほかの空白（たとえば no-break space）は、
+そこの空白とタブと同じく印字します。
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -1695,6 +1701,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[fixture: accessibility-statements/block-run-before-ignored-semicolon]
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace]
@@ -1706,6 +1713,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-trailing-semicolon]
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
+[test: accessibility blocks: requirement no-break-space-before-brace-one-space]
+[test: accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: requirement line-separator-after-the-opening-brace]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
 [test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]

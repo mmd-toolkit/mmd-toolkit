@@ -2795,8 +2795,13 @@ Db が字下げを持たないブロックの中の行として、その段を�
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -2811,7 +2816,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
-整形器はそれを書かれたまま残し、最後の行の行末では落とします。
+整形器はそれを書かれたまま残し、最後の行の行末では、
+そこの空白とタブと同じく印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -2840,6 +2846,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 波括弧の内側に空白を置きません（詳しくは
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: radar/description-blocks/block-run-before-ignored-semicolon]
 [fixture: radar/description-blocks/empty-block-directive-braces]
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: radar/description-blocks/blank-line-run-collapsed]
@@ -2856,6 +2863,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: radar no-break-space-at-line-ends]
+[test: accessibility blocks: radar line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: radar line-separator-after-the-opening-brace]
+[test: accessibility blocks: radar no-break-space-before-brace-one-space]
 [test: accessibility blocks: radar whitespace-before-line-separators-kept]
 [test: accessibility blocks: radar whitespace-at-the-end-of-the-text]
 

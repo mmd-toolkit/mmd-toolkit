@@ -2648,8 +2648,13 @@ stateDiagram-v2
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -2663,6 +2668,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ほかの行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/block-trailing-whitespace]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -2671,6 +2677,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: state no-break-space-at-line-ends]
+[test: accessibility blocks: state line-separator-after-the-opening-brace]
 [test: accessibility blocks: state whitespace-before-line-separators-kept]
 [test: accessibility blocks: state whitespace-at-the-end-of-the-text]
 
@@ -3596,7 +3603,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   ラベル、ノート、`as` の後の id、擬似状態の名前、
   スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
-  `class` 文の CSS クラス、`accTitle` のテキスト。
+  `accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
@@ -3640,6 +3647,11 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/header-v1]
   [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
+
+`class` 文の CSS クラスも書かれたまま残します。
+`class A alpha  beta` の 2 つの空白は残ります。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

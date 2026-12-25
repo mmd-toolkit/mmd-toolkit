@@ -284,13 +284,15 @@ mermaid.js は、`<` から `>` までの HTML のタグと読む範囲の `="�
 文をまたいでいても `='…'` に書き換えます。
 そこで引用符を変えると、別の図が描かれるか、拒否されることがあります。
 そのため、テキストが `=` で終わる文字列は `'` のままにし、
-`<` の後で最初に現れる `="` より後の文字列は、引用符を変えません。
+`<` の後で最初に現れる `="` より後の文字列のうち、引用符が残るものは、
+書かれた引用符を変えません。
 link のラベル（`+'moving'>`）は `'` で囲んだままにします。
 mermaid.js がその場所で読む引用符は、それだけだからです。
 
 [fixture: names-and-quotes/single-quote-sensitive-kept]
 [fixture: names-and-quotes/single-quote-names-with-marks]
 [fixture: names-and-quotes/single-quote-after-tag-attribute-kept]
+[fixture: names-and-quotes/quotes-dropped-after-tag-attribute]
 [fixture: names-and-quotes/single-quote-equals-end-kept]
 
 [corpus fixture: wardley/space-name-values]
@@ -3037,8 +3039,13 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
 行末にないので、書かれたまま残ります。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -3053,7 +3060,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
 整形器はテキストの行末にあるほかの空白（たとえば no-break space）を、
-書かれたまま残し、最後の行の行末では落とします。
+書かれたまま残し、最後の行の行末では、そこの空白とタブと同じく印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -3090,6 +3097,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 波括弧の内側に空白を置きません（詳しくは
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[fixture: wardley/accessibility/block-run-before-ignored-semicolon]
 [fixture: wardley/accessibility/empty-block-directive-braces]
 [fixture: wardley/accessibility/blank-lines-at-the-ends-dropped]
 [fixture: wardley/accessibility/blank-line-run-collapsed]
@@ -3108,6 +3116,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility/block-trailing-semicolon]
 [fixture: accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: wardley no-break-space-at-line-ends]
+[test: accessibility blocks: wardley line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: wardley line-separator-after-the-opening-brace]
+[test: accessibility blocks: wardley no-break-space-before-brace-one-space]
 [test: accessibility blocks: wardley whitespace-before-line-separators-kept]
 [fixture: wardley/accessibility/description-directive-line]
 [test: accessibility blocks: wardley whitespace-at-the-end-of-the-text]

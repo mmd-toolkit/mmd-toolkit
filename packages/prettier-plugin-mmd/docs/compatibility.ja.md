@@ -5835,11 +5835,23 @@ accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 mermaid.js はディレクティブを除くので、その連なりは説明の行の行末の空白で、
 空白 1 つでも図とアクセシビリティのテキストは同じです。
 テキストに接するディレクティブは接したままです。
+ただし、コロンの形で印字するブロックは、その行の決まりに従います。
 行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白は、
 行末にないので書かれたまま残します。
-U+2028 か U+2029 を含む行は、行末の空白と同じく、書かれたままです。
+ただし、ディレクティブも U+2028 も U+2029 もない 1 行のテキストでは、
+`;` の前の空白とタブは、テキストのほかの連なりと同じく空白 1 つになります。
+本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
+本文の末尾のものも、その行に `}` があって、
+ブロックをコロンの形で印字するときは落とします。
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
+
+[fixture: pie/description-blocks/block-run-before-ignored-semicolon]
+[test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: pie line-separator-after-the-opening-brace]
+[test: accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon]
+[test: accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
 
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -7562,6 +7574,27 @@ U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF で、
 そこでテキストが終わるときに除きます（下の最初の表の前に挙げた 9
 つの行を参照）。
 
+Gantt 図、user journey、timeline では、
+`title%%{init: {}}%% T` のように `title` に接するディレクティブの前に空白を 1
+つ置き、`title %%{init: {}}%% T` と印字します。
+Gantt 図の `dateFormat` と `axisFormat` に接するディレクティブも同じです。
+mermaid.js はディレクティブを取り除くので、
+ディレクティブの後に空白かタブが 1 つあるときは、
+Db のテキストの先頭に空白が増えます（`T` が ` T` になります）。
+`white-space` を宣言しない図では、この Db の違いは描画に現れません。
+sequence、Venn、C4 の図では、`title` に接するディレクティブは接したままで、
+C4 図の `accDescription` に接するディレクティブも同じです。
+
+[fixture: gantt/directives/touching-one-side]
+[fixture: journey/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture:
+timeline/titles-and-sections/title-directive-touching-keyword-space-added]
+[fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
+[fixture: gantt/settings/directive-between-keyword-and-value]
+[fixture: sequence/title/directive-after-keyword-kept]
+[fixture: venn/title/title-directive-touching-keyword-kept]
+[fixture: c4/title-and-accdescription/keyword-directive-touching-kept]
+
 フロントマターかディレクティブが
 [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図は、
 これらのテキストのうち一部の両端にある空白とタブを描くので、
@@ -7914,7 +7947,7 @@ pie 図と gitGraph の `accTitle:` の行は対象外です。
 | `  %% c  `                     | `%% c` (c)                       | `%% c`                 | `%% c`                             | `%% c`                 | `%% c`                 |
 | `\u00a0%% c`                   | `%% c`                           | `%% c`                 | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
 | ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| 空白 1 つと `%%{x}%%  %% c  `  | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
+| 空白 1 つと `%%{x}%%  %% c  `  | 空白 1 つと `%%{x}%%  %% c` (c)  | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
 | `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`       | `T %% c %%{x}%%`       |
 | `T\u3000%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
@@ -9794,7 +9827,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
-  architecture 図の矢印のラベル、Venn 図の `text` 文のラベル、
+  architecture 図の矢印のラベル、Venn 図の `text` 文のテキスト、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
   と描きます）。
@@ -9812,6 +9845,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept]
   [fixture: venn/labels/implicit-text-label-tabs-kept]
+  [fixture: venn/labels/text-bracket-label-runs-kept]
+  [fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
   [fixture: class/member-lines/colon-annotation-runs-kept]
   [fixture: class/member-lines/colon-annotation-tabs-kept]
 
@@ -14022,7 +14057,7 @@ ER 図の描画は各スタイルから JavaScript が切り落とす空白を�
 Venn 図の `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` になります。
 場所は、sequence 図の `rect` のテキストと、
 `box` のテキストのうち mermaid.js がブラウザーに尋ねる部分（仕様の
-`color-candidate`）と、Venn 図の `style` のプロパティの値です。
+`color-candidate`）と、Venn 図の `style` の、引用符のないプロパティの値です。
 この空白を入れる関数の、コンマの前、開き括弧 `(` の直後、
 閉じ括弧 `)` の直前にある空白とタブは、`rect`、`box`、
 Venn 図の `style` のどれでも取り除きます。
@@ -15483,7 +15518,7 @@ U+2029 でも同じです。
 `accDescr { a   b style:#x  ;  %%{x}%%`、U+2028、`}`、
 `accDescr {   a   b style:#x  ;`、U+2028、`  }` がその例です。
 `;` とディレクティブの間に no-break space があるブロックも、
-書かれたままにします。
+本文の連なりと `;` の前の空白を書かれたまま残します。
 `accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` がその例です。
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -15925,7 +15960,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ブロックの後の文が持つ `;` は、これに当たりません。
+ブロックの後の文を独立した行に移せる行では、その文が持つ `;` は、
+これに当たりません。
 その文は、その `;` とともに独立した行に印字し、
 ブロックはコロンの形で印字します（sequence 図の
 `accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` と
@@ -15989,7 +16025,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [test: accessibility blocks: pie brace-after-ls-direction-converted]
 
 コロンの形ではブロックの内容を保てないか、ブロックと同じに読まれない場合は、
-ブロックを書かれたまま残します。
+ブロックは波括弧のままで、コロンの形にはしません。
 
 - 図のテキストが複数行にまたがる場合です。
   コロンの形は 1 行だからです。
@@ -16285,7 +16321,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [fixture: flowchart/accessibility-lines/block-text-with-percent]
   [test: pie/line-terminators-and-unicode/unicode-values]
 
-- state 図で、ブロックに U+2028 か U+2029 がある場合です。
+- state 図で、本文の途中か、本文とその行の `}` の間に、
+  U+2028 か U+2029 がある場合です。
   state 図は、どちらかを含む行を書かれたまま印字します。
   （[行区切り文字を含む state の行](#行区切り文字を含む-state-の行)）。
 
@@ -18419,7 +18456,8 @@ block 図はコメント行の後ろまで読み続けないので、`;` とそ�
 [test: ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab]
 
 class、state、ER、requirement、block、Venn、usecase の図では、
-`classDef` 文か `style` 文を終える行末の `;` を削除します。
+`classDef` 文か `style` 文の行末の `;` のうち、
+行の規則が無視するものを削除します。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -18461,8 +18499,9 @@ style に接するディレクティブでも同じで、この場合、
 [fixture: treemap/semicolons/class-terminator-touching-directive-kept]
 [fixture: treemap/semicolons/class-terminator-entity-kept]
 
-state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
-そのスタイルで唯一のセミコロンで、前に空白以外のテキストがある場合に削除します。
+文に `#` がない state と block の `classDef` 文では、
+最後のスタイルの末尾の `;` が、そのスタイルで唯一のセミコロンで、
+前に空白以外のテキストがある場合に削除します。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)も文末の `;` を削除するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -18701,7 +18740,11 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   [test: style semicolons: block before U+2028 and a directive]
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
-落としても何も変わらないので、落とします。
+ディレクティブがない同じ文を終える `;` を落とす所では落とします。
+そこでは落としても何も変わらないからです。
+ほかの所では残します。
+state 図の `A --> B %%{init: {}}%%;` の `;` や、
+requirement 図の `classDef c fill:red%%{init: {}}%%;` の `;` は残ります。
 [flowchart 図](./flowchart.ja.md#セミコロン)と
 [swimlane 図](./flowchart.ja.md#セミコロン)では、文末の `;` を削除するこの形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -18712,6 +18755,8 @@ flowchart 図と swimlane 図を前例として、この形を与えます。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]
 [fixture: sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+[fixture: state/statements-one-per-line/transition-semicolon-after-directive-kept]
+[fixture: requirement/semicolons-at-the-end-of-a-style-statement/class-def-semicolon-after-directive-kept]
 
 ただし、文の単位である `;` は、treemap と、
 style とディレクティブの間に空白がある ER 図では、そのまま残します。

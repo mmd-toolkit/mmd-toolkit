@@ -2239,22 +2239,30 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. The `classDef` statement of a state diagram
-  stays as written, like the `classDef` and `style` statements of a class
-  diagram and the `style` statement of a block diagram: a space in place of the
-  character draws another figure in every version that counts that accepts both
-  forms, and for the block diagram in 10.9.8 and 11.7.0 (see
+  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
+  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
+  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
+  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  exception: the gap after it is printed as any other, so `title`, a space,
+  U+2029, and `style:#x;` is printed `title style:#x;`.
+
+  [test: a separator after the keyword of a title or an accessibility line with
+  a `;` that the line rule ignores]
+
+  The `classDef` statement of a state diagram stays as written, and so does a
+  gap inside the styles of a `classDef` or `style` statement of a class or a
+  block diagram: inside a style, a space in place of the character draws another
+  figure in some of the versions that count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The `classDef` statement of a block diagram stays as written too. So do the
-  gaps of a statement, a member, a padding, or a line that the section of its
-  form keeps as written, as before the `(` of a central connection of a sequence
-  diagram (see [Arrow spacing](#arrow-spacing)), before the `)` of the
-  directions of a block arrow (see [Shapes](./block.md#shapes)), and before a
-  `:` that follows a `,` in a `style`, `classDef`, or `linkStyle` statement of a
-  flowchart, swimlane, or agentflow diagram. A `style` statement of a state
-  diagram keeps the character where it stands inside a style, before the first
-  style, and before a style that starts with a word (see
-  [Line separators](./state.md#line-separators)).
+  The other gaps of those statements of class and block diagrams are printed as
+  any other. The gaps of a statement, a member, a padding, or a line that the
+  section of its form keeps as written stay too, as before the `(` of a central
+  connection of a sequence diagram (see [Arrow spacing](#arrow-spacing)), before
+  the `)` of the directions of a block arrow (see [Shapes](./block.md#shapes)),
+  and before a `:` that follows a `,` in a `style`, `classDef`, or `linkStyle`
+  statement of a flowchart, swimlane, or agentflow diagram. A `style` statement
+  of a state diagram is printed as [Line separators](./state.md#line-separators)
+  says.
 
   The gaps between the words of a text stay as written: each diagram type says
   which texts it has and why their gaps stay (for example
@@ -2894,20 +2902,26 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+line of the text, are not at the end of a line and stay as written, except those
+before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
+which are one space, as the other runs of the text are. A line that holds a
+U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. At the end of the text there are exceptions.
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where only whitespace
+follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
+printed, and one space stands before the `}` where whitespace stood on either
+side of the `;`; after another `;` with only whitespace and directives between
+them, it stays as written. At the end of the last line of text, the formatter
+prints other whitespace, such as a no-break space, as it prints spaces and tabs
+there; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
-[fixture: multi-line-values/block-trailing-whitespace] [fixture:
+[fixture: multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
@@ -2915,8 +2929,11 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
-sequence whitespace-before-line-separators-kept] [test: accessibility blocks:
-sequence whitespace-at-the-end-of-the-text]
+sequence no-break-space-before-brace-one-space] [test: accessibility blocks:
+sequence line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: sequence line-separator-after-the-opening-brace] [test: accessibility
+blocks: sequence whitespace-before-line-separators-kept] [test: accessibility
+blocks: sequence whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
