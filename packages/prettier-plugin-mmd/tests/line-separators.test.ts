@@ -50459,3 +50459,28 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
     await expectKept(input, output)
   })
 })
+
+describe("ishikawa whitespace after the directives of a line with a `;`", () => {
+  const head = "ishikawa-beta\nP\n  A   b style:#x ;\u00a0"
+  it.each([
+    ["a no-break space", "%%{y}%%\u00a0", "%%{y}%%"],
+    ["an ideographic space and a space", "%%{y}%%\u3000 ", "%%{y}%%"],
+    ["two touching directives", "%%{y}%%%%{z}%%\u00a0", "%%{y}%%%%{z}%%"],
+  ])(
+    "ishikawa: collapses the runs before %s",
+    async (_title, written, printed) => {
+      const output = await format(`${head}${written}\n`)
+      expect(output).toBe(`ishikawa\n  P\n    A b style:#x ;\u00a0${printed}\n`)
+      expect(await format(output)).toBe(output)
+      const dbBefore = dbOfText(`${head}${written}\n`, defaultEmbedded())
+      expect(
+        dbForFormattingComparison(
+          dbBefore,
+          dbOfText(output, defaultEmbedded()),
+          `${head}${written}\n`,
+          output,
+        ),
+      ).toEqual(dbBefore)
+    },
+  )
+})

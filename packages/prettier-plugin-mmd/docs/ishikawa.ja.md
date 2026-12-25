@@ -721,6 +721,10 @@ Prettier は行末の空白とタブを除きます。
 最後のディレクティブの後に空白とタブが続くときも続かないときも、
 テキストの中の連なりは空白 1 つにして印字します。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+最後のディレクティブの後の、ほかの空白文字は除くので、あっても同じです。
+`A   b style:#x ;`、ノーブレークスペース、`%%{y}%%`、ノーブレークスペースは、
+`A b style:#x ;`、最初のノーブレークスペース、`%%{y}%%` と印字し、
+最後のノーブレークスペースがない場合と同じです。
 連なりを書かれたままにするテキストでは、
 各ディレクティブの前の空白とタブも書かれたままにし、
 最後のディレクティブの後の空白とタブだけを除きます。
@@ -730,6 +734,9 @@ Prettier は行末の空白とタブを除きます。
 [fixture: ishikawa/trailing-whitespace/trailing-directive-gap-collapsed]
 [fixture: ishikawa/trailing-whitespace/trailing-directive-continuation]
 [fixture: ishikawa/inline-directives/directive-text-between-then-end-runs-collapsed]
+[test: ishikawa: collapses the runs before a no-break space]
+[test: ishikawa: collapses the runs before an ideographic space and a space]
+[test: ishikawa: collapses the runs before two touching directives]
 
 前にテキストのあるディレクティブの隣の、空白でもタブでもない空白文字（U+000B、
 U+000C、改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、
