@@ -1973,11 +1973,12 @@ separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line. A `linkStyle` statement with
-`interpolate`, as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one
-line for what is drawn: mermaid.js reads the space after the block as a style of
-whitespace only and adds `fill:none` to the link, and with the block on a line
-of its own the link takes the fill that `themeCSS` gives the links.
+description blocks that start on its line. A `linkStyle` statement that names
+links by number and holds `interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
