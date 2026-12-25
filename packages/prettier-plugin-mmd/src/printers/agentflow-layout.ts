@@ -390,7 +390,7 @@ function splitHeadingName(
   name: AgentflowName,
   nameStart: number,
 ): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
-  const headingEnd = findHeadingNameEnd(source, name, "text")
+  const headingEnd = findHeadingNameEnd(source, name)
   const ending = findEndingDirectives(source, nameStart, headingEnd)
   const requiredEnd = findRequiredNameEnd(source, name, headingEnd, ending)
   const endingDirectives = ending.filter(
@@ -407,37 +407,20 @@ function splitHeadingName(
  * that ends like an entity before a `;` that is printed, which would join it
  * without them (docs/agentflow.md, Names and headings). A name that needs
  * whitespace after its text is ended by `findNeededNameEnd`. A name for which
- * `keepsNameEndOnItsLine` is false ends where it is written to. The block
- * starts the gap after the heading, while the layout prints only its text.
+ * `keepsNameEndOnItsLine` is false ends where it is written to.
  */
 export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
-  part: "heading" | "text" = "heading",
 ): number {
   const end = findNamePrintedEnd(source, name)
   if (!keepsNameEndOnItsLine(source, name)) return end
   const neededEnd = findNeededNameEnd(source, name, end)
   if (neededEnd !== undefined) return neededEnd
-  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
-  // A final keyword takes the spaces and tabs up to a dropped separator.
-  // End the name text at the keyword and start the gap at the comment, so
-  // the separator contributes no space. Without a separator a name with an
-  // internal directive stays as written (docs/agentflow.md, Names and headings).
-  if (
-    !source.ignoredSemicolons.has(end) &&
-    findTriviaBetween(source, name.range[0], textEnd).some(
-      (item) => item.type === "Directive",
-    ) &&
-    endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)) &&
-    dropsSeparatorAt(source, end)
-  ) {
-    if (part === "text") return textEnd
-    return readPrintedRunAfter(source, end)?.range[0] ?? textEnd
-  }
   const next = skipBlanks(source, end, source.text.length)
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
+  const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
   const semicolon = skipDirectivesAt(source, next)
   const isBesideDirective =
     isBeforeDirective ||
@@ -740,9 +723,11 @@ export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
  * gives, one space before a comment, and where the printed line ends after the
  * name (see `readPrintedRunAfter`), the directives at the end of the name
  * stand after it, and the whitespace before them goes, as it does at the end
- * of any name. A final `end` or `global` takes the whitespace after it, so
- * `splitHeadingName` handles that name, including any directives after the
- * keyword (docs/agentflow.md, Names and headings).
+ * of any name. Not for a `;` that separates statements after a name whose last
+ * word, before the directives at its end, is the keyword `end` or `global`:
+ * that keyword takes the whitespace after it with or without the `;`, so that
+ * whitespace is the name's own and stays as written (docs/agentflow.md, Names
+ * and headings).
  */
 function readNameBeforeDroppedSemicolon(
   source: Source,

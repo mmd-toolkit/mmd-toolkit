@@ -582,10 +582,13 @@ Prettier は、
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-directive-before-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-connector-ignored-semicolon-after-whitespace-dropped]
 
-ディレクティブを含む名前のすぐ後で文を区切る `;` も、同じように落とします。
-その前のスペースとタブもいっしょです。
-mermaid.js は名前の両端の空白を取り除くので、名前は、
-そのスペースとタブと `;` がないときと同じ形で印字します。
+ディレクティブを含み、
+キーワード `end` か `global` で終わらない名前のすぐ後で文を区切る `;` も、
+同じように落とします。
+その前の空白とタブもいっしょです。
+mermaid.js がそれを名前とともに読むのは、`;` が名前を終えるからにすぎず、
+読んだ後に切り詰めます。
+名前は、`;` のないテキストと同じ形で印字します。
 `flow Front fin %%{init: {}}%% ;  %% c` は、コメントの前を空白 1 つにして、
 `flow Front fin %%{init: {}}%% %% c` に印字します。
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
@@ -615,22 +618,6 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 [test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
-
-名前の途中にディレクティブがあり、
-スペースを挟んで末尾のキーワード `end` か `global` が続くときは、
-キーワードが後ろのスペースとタブを取り込むので、
-落とした `;` の代わりの空白は置きません。
-`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end%% c` と印字し、
-行末の `connector I %%{x}%% end  ;` は `connector I %%{x}%% end` と印字します。
-`;` がないときは、`connector I %%{x}%% end  %% c` のように、
-コメントの前のスペースとタブを書かれたまま印字します。
-
-[test: agentflow: a directive between I and end, a semicolon and a comment]
-[test: agentflow: a directive between I and global in a flow name]
-[test: agentflow: an empty string and a directive before end in a name]
-[test: agentflow: a directive before end after click and U+00A0]
-[test: agentflow: a semicolon at line end after a directive and end]
-[test: agentflow: spaces after a directive and end without a semicolon]
 
 行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
 mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
@@ -778,6 +765,32 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: a tab before the keyword at the end of a flow name before a semicolon and a comment]
 [test: agentflow: a no-break space before the keyword at the end of a flow name before a semicolon and a comment]
 [test: agentflow: U+2029 after the keyword at the end of a flow name before a semicolon and a comment]
+
+`end` か `global` で終わる名前についての上の決まりは、
+次の 3 つをすべて満たす名前には当てません。
+名前の中の、そのキーワードより前にディレクティブがあること、
+キーワードの直前にスペースかタブがあること、
+キーワードの後にディレクティブがないことです。
+`I %%{x}%% end` がその例です。
+`connector I %%{x}%% end  %% c`、`connector I %%{x}%% end ; %% style:#x;`、
+`connector style:#%%{x}%% end; %% c` は書かれたまま印字します。
+このような名前の後の `;` を落とすときは、その前のスペースとタブを残し、
+後にコメントがあれば `;` の分のスペースを 1 つ置きます。
+`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
+行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
+ディレクティブがキーワードに接する名前では、`;` を落とすと、
+コメントの前のスペースは 1 つになります。
+`connector I %%{x}%%end ;  %% c` は `connector I %%{x}%%end %% c` と印字します。
+
+[test: agentflow: a directive between I and end, a semicolon and a comment]
+[test: agentflow: a directive between I and global in a flow name]
+[test: agentflow: an empty string and a directive before end in a name]
+[test: agentflow: a directive before end after click and U+00A0]
+[test: agentflow: a semicolon at line end after a directive and end]
+[test: agentflow: spaces after a directive and end without a semicolon]
+[test: agentflow: a directive before end and a semicolon that stays]
+[test: agentflow: a directive before end and a semicolon that the line rule ignores]
+[test: agentflow: a directive touching end and a semicolon]
 
 名前が `end` か `global` だけのとき、
 その前のディレクティブは `flow` や `connector` の後の隙間にあります。
