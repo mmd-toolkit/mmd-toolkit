@@ -24,6 +24,7 @@ import {
 import {
   findFlowchartKeptLines,
   findSemicolonOnLaterLine,
+  keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
 import {
   findSeveralWordsHeaderEnd,
@@ -175,6 +176,10 @@ function printSubgraph(
     {
       ...flowchartBlockRules(source, options),
       openingStatement: subgraph,
+      keepsOpeningLine:
+        keptHeaderSpace(source, subgraph) === "after-blocks"
+          ? "verbatim"
+          : true,
     },
   )
   const headerDoc = printAtoms(

@@ -17,10 +17,9 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import {
-  hasSpaceBeforeOneWordName,
-  isSubgraphIdNamedElsewhere,
-} from "./flowchart-clusters.ts"
-import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+  findFlowchartKeptLines,
+  keptHeaderSpace,
+} from "./flowchart-kept-lines.ts"
 import {
   isFlowchartStyleStatement,
   keepsStylesBeforeIgnoredSemicolon,
@@ -160,27 +159,6 @@ function endsLine(
 }
 
 /**
- * Whether the header keeps the whitespace between `subgraph` and its name as
- * written: a name of one word without a title, with more than one whitespace
- * character before it, that another statement names (see
- * `hasSpaceBeforeOneWordName` and `isSubgraphIdNamedElsewhere`). The versions
- * that read the extra whitespace as the start of the name give the subgraph a
- * generated id, and a statement that names the id of the form with one space
- * reads a vertex there (docs/flowchart.md, Subgraph header).
- */
-function keepsSpaceBeforeName(
-  source: Source,
-  subgraph: FlowchartSubgraphStatement,
-): boolean {
-  const { body } = source.root
-  return (
-    body.type === "FlowchartDiagram" &&
-    hasSpaceBeforeOneWordName(source, subgraph) &&
-    isSubgraphIdNamedElsewhere(source, body, subgraph)
-  )
-}
-
-/**
  * The layout of the `subgraph` line. A name of one word without a title is
  * printed with the whitespace after it, which mermaid.js reads as part of the
  * name; the whitespace at the end of the line of a name of several words
@@ -193,7 +171,7 @@ export function layoutSubgraphHeader(
 ): AtomLayout {
   if (
     holdsJoiningRegion(source, subgraph.range[0], headerEnd) ||
-    keepsSpaceBeforeName(source, subgraph)
+    keptHeaderSpace(source, subgraph) !== undefined
   ) {
     return keptAsWritten(subgraph.range[0], headerEnd)
   }

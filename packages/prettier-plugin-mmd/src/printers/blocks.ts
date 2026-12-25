@@ -269,9 +269,11 @@ export interface BlockRules<Statement extends Positioned> {
    * the layout moves an opening delimiter onto its call's line and the
    * grammar then requires a newline before the first child, when nothing but
    * whitespace is left on the opening line to keep, and when the root of a
-   * mindmap stands on it, which is printed on a line of its own.
+   * mindmap stands on it, which is printed on a line of its own. With
+   * `"verbatim"`, only the continuation is kept as written, so a block
+   * that ends on the same line can still be formatted.
    */
-  readonly keepsOpeningLine?: boolean
+  readonly keepsOpeningLine?: boolean | "verbatim"
   /**
    * Whether trailing spaces inside trivia at the end of a kept stretch are
    * value text. The default keeps the existing line-ending policy; Venn's
@@ -1282,7 +1284,14 @@ export function printBlock<Statement extends Positioned>(
           first,
           after: uncutAfter,
         }
-        if (!printsAsWritten(uncut, statements.slice(first, uncutAfter))) {
+        // Only standalone semicolons can be left out. A statement after
+        // them, as in `end;subgraph S`, stays in the stretch with them.
+        if (
+          statements
+            .slice(after, uncutAfter)
+            .every(rules.isDroppedAtTopLevel) &&
+          !printsAsWritten(uncut, statements.slice(first, uncutAfter))
+        ) {
           return {
             start,
             end: stretchEnd,
@@ -1334,6 +1343,8 @@ export function printBlock<Statement extends Positioned>(
     covered: readonly Statement[],
   ): boolean {
     return (
+      (stretch.start === bounds.start &&
+        rules.keepsOpeningLine === "verbatim") ||
       (holdsVerbatimLine(source, kept, stretch.start, stretch.end) &&
         !isEdgeLinesOfBlock(stretch, covered)) ||
       holdsJoiningRegion(

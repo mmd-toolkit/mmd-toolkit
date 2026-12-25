@@ -290,6 +290,10 @@
   change the subgraph's id, which happens only where a space or tab follows the
   name or a block. There the blocks still stay, as in `subgraph "T" accDescr {}`.
 
+  > **NOTE:**\
+  > Overturned in the next release: such a line stays as written where the
+  > diagram names an id that moving the block would change.
+
 - [#660](https://github.com/mmd-toolkit/mmd-toolkit/pull/660) [`b260604`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b260604e6c417edebe4f18ff8cc1c60ebadb2b58) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the labels of swimlane links that hold `%%` or markdown between `|`:
   `A -- a%%b --> B` becomes `A -->|a%%b| B`. Version 0.6.0 began to print swimlane
   labels so and left these as written, so the links of one diagram stood in two

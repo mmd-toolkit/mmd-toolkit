@@ -5336,17 +5336,27 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 10.9.8 は、その空白を名前の末尾として読みます。
 名前と改行の間に、ブロックのほかに何もないときは、
 タイトルのない 1 語の名前が生成された id になります。
+生成される id は、`subGraph` に、
+その subgraph より前に終わる subgraph の数を続けたものです。
 `subgraph "S"accDescr {}` の後に空白があると `subGraph0`、
 空白がなければ `S` です。
-そのため、ほかの文が 2 つの id のどちらかを挙げるときは、
-ヘッダーの行を書かれたまま残します。
-ほかの文は、頂点、`style`、別の subgraph と、
-`flowchart` と `graph` では subgraph の `end` より後の `click` と `class` です。
-それ以外では 2 つの形は id が違うだけなので、空白を取り除きます。
-`flowchart-elk` はそこでは subgraph にクラスを描かないので、
-`click` と `class` は数えません。
 10.9.8 にない `swimlane-beta` は対象外です。
 ディレクティブと、行の規則が無視する `;` は、そこにあるものとして数えません。
+
+整形すると id が変わりうる行は、この行と、
+名前の前に空白文字が 2 つ以上ある行 (後述) です。
+これらの行は、図全体で 1 度、まとめて決めます。
+ほかの文が、いずれかの行の名前か、`subGraph` に数字だけが続く id を挙げるか、
+いずれかの行の名前自体がその形のときは、すべて書かれたまま残します。
+id を挙げるのは、頂点、辺の id、`style`、`class`、`click`、`:::`、`@{ }`、
+ほかの subgraph の名前で、書かれた位置は問いません。
+そのような id を何も挙げなければ、すべて整形します。
+この決まりは、図がどの id を挙げるかを読み、
+mermaid.js が文を取る順は読みません。
+そのため、subgraph より前の `click` だけが id を挙げる行のように、
+整形しても同じに描ける行の一部も残します。
+行ごとに決めないのは、1 行だけを整形すると、
+2 つの subgraph が同じ id になりうるからです。
 
 [fixture: subgraph-header/blanks-after-block-click-kept]
 [fixture: subgraph-header/blanks-after-block-class-kept]
@@ -5359,9 +5369,14 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 [fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
 [fixture: subgraph-header/blanks-after-block-directive-kept]
 [fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]
-[fixture: subgraph-header/blanks-after-block-click-before-dropped]
-[fixture: subgraph-header/blanks-after-block-class-before-dropped]
-[fixture: subgraph-header/blanks-after-block-elk-click-dropped]
+[fixture: subgraph-header/blanks-after-block-click-before-kept]
+[fixture: subgraph-header/blanks-after-block-two-headers-kept]
+[fixture: subgraph-header/blanks-after-block-generated-name-kept]
+[fixture: subgraph-header/blanks-after-block-and-before-name-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-edge-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-inline-class-kept]
+[fixture: subgraph-header/name-leading-space-generated-id-vertex-data-kept]
+[fixture: subgraph-header/blanks-after-block-and-before-name-dropped]
 [fixture: subgraph-header/blanks-after-block-swimlane-dropped]
 [fixture: subgraph-header/blanks-after-block-two-words-dropped]
 [test: blanks after the blocks of a subgraph line that a click names]
@@ -5415,10 +5430,14 @@ subgraph の id は生成されたものになり、ブロックは、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 にあります。
 
-タイトルのない 1 語の名前の前の空白は、`subgraph` と名前の間に、
-ディレクティブを除いて空白文字が 2 つ以上あり、
-別の文がその名前を id として挙げているときは、書かれたまま残します。
-挙げる文は、頂点、`style`、`class`、`click`、同じ名前の subgraph です。
+そのような行で `subgraph` の前に文があるとき (`end;subgraph "S" accDescr {}`
+など) は、行を 1 つのまま残し、その前後の本文は整形します。
+
+[fixture: subgraph-header/whitespace-before-block-following-end-kept]
+[fixture: subgraph-header/blanks-after-block-following-end-kept]
+
+タイトルのない 1 語の名前の前の空白も、`subgraph` と名前の間に、
+ディレクティブを除いて空白文字が 2 つ以上あるときは、id が変わることがあります。
 対象にする版の一部は、その最初の文字をキーワードの後の区切りとして読み、
 残りを名前のテキストの始まりとして読むので、
 その版では subgraph の id が生成され、空白 1 つの形では名前が id になります。
@@ -5426,18 +5445,21 @@ subgraph の id は生成されたものになり、ブロックは、
 `subgraph S` では subgraph からの辺です。
 後ろの `click S href "u"` は、空白 1 つの形では subgraph にリンクを付け、
 もう一方では何にも付きません。
+後ろの `click subGraph0 href "u"` は、その逆です。
 swimlane 図を描く、対象にする版の一部も、そう読みます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-id を挙げる文がなければ、id は見えないので、空白は 1 つにします。
+このような行は、まとめて決める行 (上述) の 1 つです。
+それらを整形するときは、空白を 1 つにします。
 タイトルのある名前、複数の語の名前、タブ 1 つの場合も同じです。
 `subgraph` の後の名前の前は、空白 1 つです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 Prettier が `return  x` を `return x;` と印字するのと同じく、
-タイトルのある名前、複数の語の名前、id を挙げる文のない 1 語の名前の前や、
+タイトルのある名前、複数の語の名前、id が変わりようのない 1 語の名前の前や、
 タブ 1 つの場合に、この空白 1 つの形を与えます。
 
+[fixture: subgraph-header/name-leading-space-generated-id-swimlane-kept]
 [fixture: subgraph-header/name-leading-space-run-named-kept]
 [fixture: subgraph-header/name-leading-space-run-style-kept]
 [fixture: subgraph-header/name-leading-space-run-class-kept]

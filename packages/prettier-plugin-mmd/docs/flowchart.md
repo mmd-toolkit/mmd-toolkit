@@ -5061,15 +5061,24 @@ line break and does not count, apart from the case below.
 
 10.9.8 reads that whitespace as the end of the name. Where nothing else stands
 between the name and the line break outside the blocks, a name of one word
-without a title then gets a generated id: `subgraph "S"accDescr {}` followed by
-a space is `subGraph0` there, and `S` without the space. The line of the header
-is therefore kept as written where another statement names one of the two ids: a
-vertex, a `style`, or another subgraph, or, in `flowchart` and `graph`, a
-`click` or a `class` after the `end` of the subgraph. Elsewhere the two forms
-differ only in the id, and the whitespace is left out. `flowchart-elk` draws no
-class on a subgraph there, so a `click` or a `class` does not count with it, and
-`swimlane-beta`, which 10.9.8 does not have, is not affected. Directives, and a
-`;` that the line rule ignores, do not count as something that stands there.
+without a title then gets a generated id, `subGraph` and the number of the
+subgraphs that end before it: `subgraph "S"accDescr {}` followed by a space is
+`subGraph0` there, and `S` without the space. `swimlane-beta`, which 10.9.8 does
+not have, is not affected. Directives, and a `;` that the line rule ignores, do
+not count as something that stands there.
+
+Formatting can change the id of such a line, and of a line with more than one
+whitespace character before its name (below). These lines are decided together,
+once for the whole diagram. All of them are kept as written where another
+statement names the name of one of them, or `subGraph` followed by digits alone,
+or where one of them has such a name itself. A vertex, the id of a link, a
+`style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
+subgraph name an id, wherever they stand. Where nothing names such an id, all of
+the lines are formatted. The rule reads which ids the diagram names, not the
+order in which mermaid.js takes the statements, so it also keeps some lines that
+would draw the same formatted, such as one whose id only a `click` before the
+subgraph names. The lines are not decided one by one, since formatting one of
+them alone can give two subgraphs one id.
 
 [fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
 subgraph-header/blanks-after-block-class-kept] [fixture:
@@ -5082,9 +5091,14 @@ subgraph-header/blanks-after-block-graph-kept] [fixture:
 subgraph-header/blanks-after-block-elk-vertex-kept] [fixture:
 subgraph-header/blanks-after-block-directive-kept] [fixture:
 subgraph-header/blanks-after-block-ignored-semicolon-kept] [fixture:
-subgraph-header/blanks-after-block-click-before-dropped] [fixture:
-subgraph-header/blanks-after-block-class-before-dropped] [fixture:
-subgraph-header/blanks-after-block-elk-click-dropped] [fixture:
+subgraph-header/blanks-after-block-click-before-kept] [fixture:
+subgraph-header/blanks-after-block-two-headers-kept] [fixture:
+subgraph-header/blanks-after-block-generated-name-kept] [fixture:
+subgraph-header/blanks-after-block-and-before-name-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-edge-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-inline-class-kept] [fixture:
+subgraph-header/name-leading-space-generated-id-vertex-data-kept] [fixture:
+subgraph-header/blanks-after-block-and-before-name-dropped] [fixture:
 subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
 subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
 blocks of a subgraph line that a click names]
@@ -5130,27 +5144,35 @@ links it, and draws a different SVG in every version that counts (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-The whitespace before a name of one word, written without a title, stays as
-written when more than one whitespace character stands between `subgraph` and
-the name, with the directives left out, and another statement names the name as
-an id: a vertex, a `style`, a `class`, a `click`, or a subgraph with the same
-name. Some versions that count read the first of those characters as the
-separator after the keyword and the others as the start of the name text, so the
-subgraph has a generated id there, while the form with one space has the name as
-its id. In `subgraph  S`, a later `S --> Z` is an edge between two vertices
-there, and in `subgraph S` it is an edge from the subgraph, and a later
-`click S href "u"` sets its link on the subgraph in the form with one space and
-on nothing in the other. Some of the versions that count that draw a swimlane
-diagram read it so there too (see
+Where a statement stands before `subgraph` on such a line, as in
+`end;subgraph "S" accDescr {}`, the line stays one, and the bodies before and
+after it are formatted.
+
+[fixture: subgraph-header/whitespace-before-block-following-end-kept] [fixture:
+subgraph-header/blanks-after-block-following-end-kept]
+
+The whitespace before a name of one word, written without a title, can change
+the id too, where more than one whitespace character stands between `subgraph`
+and the name, with the directives left out. Some versions that count read the
+first of those characters as the separator after the keyword and the others as
+the start of the name text, so the subgraph has a generated id there, while the
+form with one space has the name as its id. In `subgraph  S`, a later `S --> Z`
+is an edge between two vertices there, and in `subgraph S` it is an edge from
+the subgraph, and a later `click S href "u"` sets its link on the subgraph in
+the form with one space and on nothing in the other. A later
+`click subGraph0 href "u"` does the reverse. Some of the versions that count
+that draw a swimlane diagram read it so there too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where no statement names the id, nobody sees it, and the whitespace becomes one
-space, as it does before a name with a title, before a name of several words,
-and where a single tab stands. A name follows one space after `subgraph`.
+Such a line is one of the lines that are decided together (above). Where they
+are formatted, the whitespace becomes one space, as it does before a name with a
+title, before a name of several words, and where a single tab stands. A name
+follows one space after `subgraph`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap for
 spaces and tabs, as Prettier prints `return  x` as `return x;`, before a
 subgraph name with a title, a name of several words, or a one-word name whose id
-no statement names, and where a single tab stands.
+nothing can change, and where a single tab stands.
 
+[fixture: subgraph-header/name-leading-space-generated-id-swimlane-kept]
 [fixture: subgraph-header/name-leading-space-run-named-kept] [fixture:
 subgraph-header/name-leading-space-run-style-kept] [fixture:
 subgraph-header/name-leading-space-run-class-kept] [fixture:
