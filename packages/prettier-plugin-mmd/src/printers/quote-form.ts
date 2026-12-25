@@ -10,6 +10,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { dropsSeparatorAt } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
@@ -37,6 +38,7 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
+  findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
   isBracketPadding,
@@ -51,6 +53,7 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
+import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
@@ -1871,7 +1874,7 @@ function endsLikeStyleKeyword(text: string): boolean {
  */
 export function findQuoteFormRespellings(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node = source.root,
 ): void {
   const fields = quoteRules[node.type]
@@ -1995,7 +1998,7 @@ function textBeforeAsPrinted(
  */
 function respell(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node,
   item: Node,
   index: number,
@@ -2059,6 +2062,16 @@ function respell(
       if (written !== `"${content}"` && written !== `'${content}'`) return
       text = content as string
     } else {
+      // Before a dropped `;`, the name holds the spaces and tabs after the
+      // string, but its value omits the directives among them. Read that tail
+      // the same way, leaving the string itself as written so that only its
+      // quotes can go (docs/agentflow.md, Names and headings).
+      if (node.type === "AgentflowName" && dropsSeparatorAt(source, end)) {
+        const token = findTokenStartingAt(source, start)
+        if (token?.type === "String")
+          written =
+            token.value + withoutClosedDirectives(source, token.range[1], end)
+      }
       const closing = written.lastIndexOf(written[0])
       const tail = written.slice(closing + 1)
       const inner = written.slice(1, closing)
@@ -2204,6 +2217,14 @@ function respell(
     found.set(item.range[0], {
       end: stringEnd,
       text: `${open}${isString ? printed : `"${printed}"`}${close}`,
+      // A statement printed as written puts no space between a label and
+      // an arrow that touches it. Without the quotes, `box-->` is `bo` and
+      // `x-->` in a flowchart (docs/flowchart.md, Quotes).
+      formattedOnly:
+        (node.type === "FlowchartLink" || node.type === "AgentflowLink") &&
+        node.opening !== null &&
+        (skipRemoved(source, node.opening.range[1]) === start ||
+          skipRemoved(source, stringEnd) === node.arrow.range[0]),
     })
   }
 }

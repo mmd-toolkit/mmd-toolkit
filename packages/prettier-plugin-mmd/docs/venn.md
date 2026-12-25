@@ -525,12 +525,28 @@ venn-beta
 
 ### Colors
 
-A color in a style is printed in lower case, as the examples in the
-documentation of mermaid.js write it and as the CSS formatter of Prettier prints
-it: `style A fill:#F9F` is printed `style A fill: #f9f`. The colors in the
-properties of a `style` statement of a Venn diagram are printed so. A color is a
-`#` and 3, 4, 6, or 8 hexadecimal digits that stand alone in the value of a
-style; it is never shortened, and a text that is no color stays as written (see
+If a style sheet in the settings has an attribute selector that compares
+`stroke` by value, every `style` keeps the values of `stroke` and `fill` as
+written. Either can give a hand-drawn outline its color. The selector can
+distinguish `#ABC` from `#abc` and read the spaces in a color function. CSS
+applies to the whole figure. Formatting writes no selectors, so the test for
+such a selector gives the same answer before and after formatting (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+The rules for [quotes](#quotes) and for
+[spaces between words](#style-properties) still apply.
+
+[fixture: colors/function-kept-where-css-reads-stroke] [fixture:
+colors/function-kept-with-an-entity-in-the-name] [fixture:
+colors/hex-colors-kept-where-css-reads-stroke] [fixture:
+colors/function-spaced-where-css-reads-fill]
+
+Except for the values kept above, hexadecimal colors are printed in lower case,
+as in the documentation of mermaid.js and in Prettier's CSS output. A selector
+on `stroke` does not affect `color`. The formatter prints `style A fill:#F9F` as
+`style A fill: #f9f` and `style A fill: "#ABC"` as `style A fill: #abc` on the
+first pass. A color is a `#` and 3, 4, 6, or 8 hexadecimal digits that stand
+alone in the value of a style; it is never shortened, and a text that is no
+color stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 Such a text is not lowercased, since its characters are characters of a text and
 no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)). A
@@ -541,11 +557,13 @@ so its spelling stays as written.
 venn/db-style-hex-seven]
 
 [fixture: colors/colors-in-lower-case] [fixture:
+colors/quoted-color-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
-A color function that stands alone as the value of a property, `rgb(` with three
-numbers or `rgba(` with four, in lower case, is printed with one space after
-each comma: `style A fill:rgb(1,2,3)` is printed `style A fill: rgb(1, 2, 3)`.
+With the same exception, a color function that stands alone as the value of a
+property, `rgb(` with three numbers or `rgba(` with four, in lower case, is
+printed with one space after each comma: `style A fill:rgb(1,2,3)` is printed
+`style A fill: rgb(1, 2, 3)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
@@ -645,12 +663,16 @@ their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
 printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
-whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
-or a comment inside it stay as written. Between quotes, a directive or a comment
-would read as a part of the text of the label, which mermaid.js leaves out, and
-the brackets already show where the label ends.
+whitespace only keeps whitespace between its brackets.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
+space in `set A[ ]`, but every version that counts rejects `set A[]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label with a `%%`, a directive, or a comment inside stays as written. Between
+quotes, a directive or a comment would read as a part of the text of the label,
+which mermaid.js leaves out, and the brackets already show where the label ends.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
@@ -1450,9 +1472,9 @@ Db-ineffective entries: two `set A` declarations are kept because mermaid.js
 draws a different figure when one is deleted. Swapping two `set` declarations,
 two `text` declarations, or two `title` declarations changes the drawing.
 Swapping two `union` declarations changes the SVG. The Db also has two subsets
-with `sets: ["A"]` and `size: 10`. Names, keys and colors retain case; the
-textual semicolon markers have exact case even though statement keywords are
-case-insensitive.
+with `sets: ["A"]` and `size: 10`. Names and keys retain case. For colors, see
+[Colors](#colors). The textual semicolon markers have exact case even though
+statement keywords are case-insensitive.
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form] [fixture:
 venn/keyword-case-and-order/identical-set-occurrences] [fixture:

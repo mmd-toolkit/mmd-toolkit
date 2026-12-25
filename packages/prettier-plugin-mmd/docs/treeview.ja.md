@@ -2807,6 +2807,18 @@ treeview/description-blocks/box-directive-and-comment-line-aligned]
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とします。
+行の規則が無視する `;` の行の `}` まで、
+空白とディレクティブしか続かないところでは、`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 
@@ -2819,6 +2831,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treeview no-break-space-at-line-ends]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

@@ -35,6 +35,11 @@ describe("input the parser rejects", () => {
   )
 })
 
+it("rejects an empty line after the comment on a state name before its body", async () => {
+  const input = "stateDiagram-v2\nstate X %% c\n\n{\n}\n"
+  await expect(formatMermaid(input)).rejects.toBeInstanceOf(SyntaxError)
+})
+
 // Class diagrams that mermaid.js and the parser reject: a `;` between
 // statements, and an empty body after a CSS class (diagrams/class.md, Class
 // statements). The error is on the line of the statement.

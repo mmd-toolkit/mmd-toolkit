@@ -572,14 +572,17 @@ inside the name or after the data, and a line that the line rule reads leave the
 task aligned, as the padding of a task that starts its line lies before the
 first `:` of the line, and the rule reads only the whitespace after it. The
 width of a name is the width as printed, so a directive inside the name counts,
-as the colons are lined up in the text. The width of the rest of the task, up to
-the next statement on its line (printed on a line of its own), is the width as
-written, and `%%` text or a directive after the data counts toward `printWidth`.
-The plugin counts the lines of the diagram alone: in a Markdown code block in a
-list or a block quote, Prettier passes it the `printWidth` as it is, without the
-width of what stands before the lines, so there the lines can be wider than
-`printWidth` on the screen, while `mmdfmt` passes the width less what it writes
-before the lines (see
+as the colons are lined up in the text. The width of the line from the colon of
+the task on is the width as printed too: the space that is added after a `:` or
+a `,` counts, a comment or a directive after the data counts with the whitespace
+that is printed before it, a next statement counts where it is printed on the
+same line, and of a directive that holds a line break only what stands on that
+line counts. Whitespace that is not printed, such as spaces at the end of the
+line, does not count. The plugin counts the lines of the diagram alone: in a
+Markdown code block in a list or a block quote, Prettier passes it the
+`printWidth` as it is, without the width of what stands before the lines, so
+there the lines can be wider than `printWidth` on the screen, while `mmdfmt`
+passes the width less what it writes before the lines (see
 [Code blocks in detail](../../mmdfmt/README.md#code-blocks-in-detail)).
 
 [test: Gantt in a list item: the width is that of the diagram alone] [fixture:
@@ -589,7 +592,16 @@ task-data/colon-column-directive-inside-name] [fixture:
 task-data/colon-column-comment-mark-after-data] [fixture:
 task-data/colon-column-percent-text-in-name] [fixture:
 task-data/colon-column-statement-after-task-moves] [fixture:
-task-data/colon-column-width-of-following-statement-ignored]
+task-data/colon-column-width-of-following-statement-ignored] [fixture:
+task-data/colon-column-too-wide-once-printed-kept] [fixture:
+task-data/colon-column-narrower-once-printed-aligned] [fixture:
+task-data/colon-column-directive-touching-data-counted-kept] [fixture:
+task-data/colon-column-space-before-directive-not-counted-aligned] [fixture:
+task-data/colon-column-statement-on-the-line-counted-kept] [fixture:
+task-data/colon-column-directive-over-lines-after-data-aligned] [fixture:
+task-data/colon-column-name-over-lines-at-print-width-aligned] [fixture:
+task-data/colon-column-name-continued-by-star-line-kept] [test: U+2028 that ends
+a task line of a column as wide as the print width]
 
 What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the
@@ -1878,10 +1890,17 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops other whitespace at the
+end of the last line of text, such as a no-break space; at the end of another
+line of text, a no-break space and a U+3000 change the accessible text, so they
+stay as written.
 
 [fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -1891,7 +1910,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gantt no-break-space-at-line-ends] [test: accessibility blocks: gantt
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: gantt
+whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

@@ -677,6 +677,96 @@ statement and the last `end`, in a flowchart] [test: U+2029 after the `;` after
 the inner `end` of nested subgraphs, before a statement and the last `end`, in a
 flowchart]
 
+A U+2028 or U+2029 ends a segment that mermaid.js reads on its own (see the
+specification's
+[`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)).
+A space in its place lets the line rule read both sides as one text: in
+`B["style"];`, U+2028, and `C[":#x;"]`, the label would lose its `;`. So on a
+line whose statements stay together, a U+2028 or U+2029 between two statements,
+around a `;`, or before a mark or a word stays where the line holds `style` or
+`classDef`, then `:`, then `#`, then `;`, in that order, whatever stands between
+them.
+
+[test: U+2028 after a `;` between two statements where a space would make the
+line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
+subgraph where a space would make the line rule ignore another `;`, in a
+swimlane diagram] [test: U+2028 after a `;` on a line where the line rule
+ignores the same `;` also with a space, in a flowchart] [test: U+2028 before a
+`;` on a line where the line rule ignores the same `;` also with a space, in a
+flowchart] [test: U+2028 before the `;` after an empty description block on a
+line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block that touches a
+subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
+[test: U+2029 on a line where only the `;` before `end` would be ignored with a
+space, in a swimlane diagram] [test: U+2028 on a line where only the `;` at its
+end would be ignored with a space, in a flowchart] [test: U+2028 on a line where
+only the `;` before a directive at its end would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where only the `;` before two `end`s would be
+ignored with a space, in a flowchart] [test: U+2028 on a line where only the `;`
+of a subgraph header before `end` would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that a statement follows after `end` would
+be ignored with a space, in a flowchart] [test: U+2028 between a statement and a
+`;` that would be ignored with a space, in a flowchart] [test: U+2028 on a line
+where a `;` with a space before it would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where the `;` that ends an `accTitle` text
+would be ignored with a space, in a flowchart] [test: U+2028 on a line where a
+`;` that is a member of a subgraph would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where the `;` after a description block that
+is a member of a subgraph would be ignored with a space, in a flowchart] [test:
+U+2028 before the `;` after an empty description block and a directive in a
+subgraph header holding `style:#`, in a flowchart] [test: U+2028 before a label
+and an accTitle of one semicolon] [test: U+2028 before a label and an accDescr
+of one semicolon] [test: U+2028 before an accTitle of one semicolon in a
+subgraph] [test: U+2028 before a subgraph name ending in end] [test: U+2028
+before a quoted subgraph name followed by a directive] [test: U+2028 before a
+subgraph title with U+2029 between two semicolons] [test: U+2028 before classDef
+with end and a directive on the same line] [test: U+2028 before a title with
+U+2029 after style] [test: U+2028 on a flowchart line ending in two spaced
+semicolons] [test: U+2028 before a titled subgraph with an empty description
+block] [test: U+2028 before a label and an empty description in a subgraph]
+[test: U+2028 after an empty description under a name with classDef] [test:
+U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
+before a label containing classDef in flowchart-elk]
+
+When an `end` moves to a line of its own, the preceding line stops just before
+it. The search for the four starts again at the `end`. This also applies to the
+gap after a `;` that follows the `end` and is a statement of the enclosing
+subgraph. When the `end` stays, the same line continues past it.
+
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved
+flowchart end] [test: the line rule at U+2028 before accDescr with a semicolon
+after a moved swimlane end] [test: the line rule at U+2029 after a semicolon
+between two moved flowchart ends] [test: the line rule at U+2028 after a
+semicolon between two moved swimlane ends] [test: the line rule at U+2028 before
+classDef with end and a directive on one swimlane line]
+
+A line with one statement is not such a line. `accTitle`, U+2028, and
+`: style: #abc;z` are one statement, an
+[accessibility line](#accessibility-lines) whose text is `style: #abc;z`, so
+they print as `accTitle: style: #abc;z`. In `B["style"];accTitle`, U+2028, and
+`: :#x;`, two statements stay together, and so does the U+2028.
+
+[test: the line rule at U+2028 before the colon of accTitle alone on its line]
+[test: the line rule at U+2028 before the colon of accTitle after a vertex]
+
+Only the order of the four is read, since formatting changes what stands between
+them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space
+on each side, and in `A["style"];`, U+2028, and `subgraph a: [#x;]`, the `[`
+moves next to the colon: the U+2028 stays in both. It also stays in `A;`,
+U+2028, and `B["style:#x;"]`, where the rule ignores the same `;` with a space.
+
+[test: U+2028 before a link with a colon and a hash on opposite sides] [test:
+U+2028 before a subgraph whose title moves next to a colon]
+
+In `A --`, U+2028, and `a --> B;style A fill:#f00;`, the statements do not stay
+together: the `style` goes to the next line and keeps no U+2028 before `a`, so
+the link is printed `A -- a --> B` in a flowchart and `A -->|a| B` in a swimlane
+diagram (see [Link label form](#link-label-form)).
+
+[test: U+2028 before a flowchart label when style moves to another line] [test:
+U+2028 before a swimlane label when style moves to another line] [test: U+2028
+before a style statement that moves to another line]
+
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
@@ -2595,6 +2685,80 @@ rejects `I -->|left|right| J` (see
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
 link-label-form/swimlane-percent-labels-to-pipes]
 
+The change drops the whitespace between the arrows and the label, a no-break
+space or an ideographic space too, so the label of a swimlane or an agentflow
+diagram takes its form in one run. Where LF or CR stands between the parts of
+the link, the link stays in the written form. On a line that holds none of
+`style`, `classDef`, and `direction`, a U+2028 or a U+2029 between those parts
+is dropped as a space is where a word or one of `[`, `]`, `(`, `)`, `|`, `"`,
+and `:` follows it. Before another character, as before a label that starts with
+`?`, and between a label and the closing arrow after it, the link stays in the
+written form too.
+
+[test: swimlane label between two arrows after U+00A0] [test: swimlane label
+between two arrows before U+3000] [test: swimlane label between two arrows after
+U+2028] [test: swimlane label between two arrows before U+2028] [test: swimlane
+label between two arrows that starts with a question mark after U+2029] [test:
+agentflow label between two arrows that starts with a question mark after
+U+2028] [test: agentflow label between pipes after U+00A0] [test: agentflow
+label between pipes with U+00A0 after the arrow] [fixture:
+link-label-form/swimlane-line-break-kept] [fixture:
+link-label-form/agentflow-line-break-kept]
+
+A swimlane link stays in its written form where a line break (LF, CR, U+2028, or
+U+2029) stands between the closing arrow and the next node, even inside a
+directive. Every version of mermaid.js that counts rejects a line feed after the
+second `|` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+When the gap contains U+2028 or U+2029 and no LF or CR, and the label could
+otherwise move between `|`, the printer keeps the text from the opening arrow
+through the first token of the next node as written. This is the range needed
+for the rule to hold on the first formatting. If the separator became a space,
+the second formatting could move the label between `|`.
+
+[fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
+link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
+swimlane link with CR after the closing arrow] [test: swimlane label between two
+arrows with U+2028 after the closing arrow] [test: swimlane label between two
+arrows with U+2029 after the closing arrow] [test: swimlane link before two
+U+2028] [test: swimlane link before U+2028 and a space] [test: swimlane link
+with U+2028 inside a closed directive] [test: swimlane link with U+2028 inside
+an unclosed directive] [test: swimlane label between two arrows with a directive
+after U+2028] [test: swimlane link with a directive before U+2028] [test:
+swimlane label between two arrows with a directive between two U+2028] [test:
+swimlane link before U+2028 in a chain on a style line] [test: swimlane link
+before U+2028 on a line that loses its semicolons] [test: swimlane link before
+an ignored semicolon and U+2028] [test: swimlane link before U+2028 and a
+comment line] [test: swimlane link before U+2028 in a subgraph] [test: swimlane
+link before U+2028 and LF]
+
+After the second `|`, mermaid.js 11.x reads at most one whitespace character. A
+directive there stands after the one space and touches the node (see
+[Directives](#directives)). `A -- a -->%%{init: {}}%%B` is printed
+`A -->|a| %%{init: {}}%%B`. Where the line rule of mermaid.js may read the
+whitespace (see [Semicolons](#semicolons)), each side of the directive keeps
+whether it holds whitespace, a run becoming one space. Where both sides then
+hold whitespace, the link stays in the written form.
+
+[fixture: link-label-form/swimlane-directive-after-arrow-to-pipes] [fixture:
+link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [fixture:
+link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes] [fixture:
+link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
+
+On a line printed as written, no run becomes one space. The link keeps its
+written form if mermaid.js reads more than one whitespace character between the
+closing arrow and the node. Directives, the whitespace an unclosed directive
+takes after it, and the `;` that the line rule ignores do not count.
+`A["style:#x"] -- a --> B;;` with two spaces before `B` stays, and with one
+space it is printed `A["style:#x"] -->|a| B;;`.
+
+[fixture: link-label-form/swimlane-two-spaces-on-line-as-written-kept] [fixture:
+link-label-form/swimlane-one-space-on-line-as-written-to-pipes] [fixture:
+link-label-form/swimlane-directive-on-line-as-written-kept] [fixture:
+link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes] [test:
+swimlane link with one space before an ignored semicolon on a kept line] [test:
+swimlane link with spaces around an ignored semicolon on a kept line]
+
 In a swimlane diagram, the label stays between the arrows where the last `=` of
 the closing arrow and the `"` immediately after it start a quoted HTML attribute
 value. Moving `wide` in `B == wide ==="C"` would separate the `=` and the `"`,
@@ -2936,10 +3100,17 @@ before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
 holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `subgraph`. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space. At the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+that keeps its columns, in a `subgraph`. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space. At the end of
+another line of text, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
@@ -2958,7 +3129,9 @@ accessibility-lines/swimlane-block-trailing-text-on-brace-line] [test:
 accessibility blocks: flowchart no-break-space-at-line-ends] [test:
 accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
 accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
-blocks: swimlane whitespace-before-line-separators-kept]
+blocks: swimlane whitespace-before-line-separators-kept] [test: accessibility
+blocks: flowchart whitespace-at-the-end-of-the-text] [test: accessibility
+blocks: swimlane whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -4171,7 +4344,13 @@ it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
 and `click A%%{init: {}}%% href "u"` is printed
 `click A %%{init: {}}%%href "u"`.
 
+After a link label between `|`, 10.9.8 and 11.x read at most one whitespace
+character before the node: they reject `A -->|a| %%{init: {}}%% B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so `A -->|a|%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`.
+
 [fixture: directives/count-sensitive-click-href] [fixture:
+directives/count-sensitive-link-label] [fixture:
 directives/whitespace-on-both-sides] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-token]
 [fixture: directives/header-keyword-touching] [fixture:
@@ -4852,6 +5031,17 @@ blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
+A U+2028 or U+2029 in that whitespace stays where [Semicolons](#semicolons)
+keeps it: `subgraph "style:#x"accDescr {}`, U+2028, and `;end` keeps the U+2028,
+with `end` on a line of its own, and with a space in its place the subgraph
+would get another id.
+
+[test: U+2028 before the `;` after an empty description block that touches a
+subgraph name holding `style:#`, in a flowchart] [test: U+2029 before the `;`
+and a directive after an empty description block that touches a subgraph name
+holding `style:#`, in a swimlane diagram] [test: U+2028 between two empty
+description blocks that touch a subgraph name holding `style:#`, in a flowchart]
+
 Whitespace after the last block that a line break follows is read as the line
 break, and does not count.
 
@@ -4867,16 +5057,21 @@ not count here either.
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
 
-A `;` that follows such a block is not printed where only directives and `end`
-follow it on the line, also before a directive. Where mermaid.js reads that `;`,
-it ends the header, and after the block, on a line of its own, it would be a
-statement of the subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed
-`subgraph S` with `accDescr {} %%{x}%%` on the next line. Where the line rule
-ignores that `;`, it ends its line once the `end` is on a line of its own, so it
-does not keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end`
-is printed on four lines.
+A `;` that follows such a block, or a block that follows a title on the line of
+the title, is not printed where only directives and `end` follow it on the line,
+also before a directive. Where mermaid.js reads that `;`, it ends the header,
+and after the block, on a line of its own, it would be a statement of the
+subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed `subgraph S` with
+`accDescr {} %%{x}%%` on the next line, and `subgraph S[t]accDescr {};%%{x}%%`
+is printed `subgraph S[t]` with the same line. Where the line rule ignores that
+`;`, it ends its line once the `end` is on a line of its own, so it does not
+keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end` and
+`subgraph S["style:#x"]accDescr {};accDescr {};end` are each printed on four
+lines.
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped] [fixture:
+subgraph-header/title-block-semicolon-dropped] [fixture:
+subgraph-header/title-blocks-semicolon-ignored-dropped] [fixture:
 subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
 a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty
@@ -5248,6 +5443,21 @@ quotes/labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-without-quotes] [fixture:
 quotes/link-labels-with-percent]
+
+In a statement printed as written, a link label that stays between the arrows
+keeps its quotes if it touches the opening or the closing arrow. This holds even
+when a `;` on another line keeps the statement as written. In a flowchart or a
+swimlane diagram, removing the quotes from `-- "box"-->` would change the label
+to `bo` and the closing arrow to `x-->`. With spaces on both sides of the label
+in the same flowchart, `-- "box" -->` is printed `-- box -->`.
+
+[fixture: quotes/link-label-touching-closing-arrow] [fixture:
+quotes/link-label-touching-opening-arrow] [fixture:
+quotes/link-label-before-directive-at-closing-arrow] [fixture:
+quotes/link-label-touching-both-arrows] [fixture:
+quotes/link-label-spaced-from-both-arrows] [fixture:
+quotes/swimlane-label-before-two-spaces] [fixture:
+quotes/swimlane-label-before-line-break]
 
 Input
 ([quotes/subgraph-names-without-quotes-input.mmd](../tests/fixtures/flowchart/quotes/subgraph-names-without-quotes-input.mmd)):

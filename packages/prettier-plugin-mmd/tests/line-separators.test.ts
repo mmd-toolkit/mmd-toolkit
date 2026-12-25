@@ -711,6 +711,36 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
       "stateDiagram-v2\n  [*] --> A\n",
     ],
     [
+      "U+2028 on a line before the empty body of a state",
+      'stateDiagram-v2\nstate X ""%% c\n\u2028\n{\n}\n',
+      'stateDiagram-v2\n  state X ""%% c\n    {}\n',
+    ],
+    [
+      "U+2028 on a line between a directive and an empty state body",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2028\n{}\n",
+      "stateDiagram-v2\n  state X %%{x}%% {}\n",
+    ],
+    [
+      "U+2029 on a line between a directive and an empty state body",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2029\n{}\n",
+      "stateDiagram-v2\n  state X %%{x}%% {}\n",
+    ],
+    [
+      "U+2028 on a line between a directive and a state body with a statement",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2028\n{ Y }\n",
+      "stateDiagram-v2\n  state X %%{x}%% {\n    Y\n  }\n",
+    ],
+    [
+      "U+2028 at the start of the line of an empty state body after a comment",
+      "stateDiagram-v2\nstate X %% c\n \n\u2028{}\n",
+      "stateDiagram-v2\n  state X %% c\n    {}\n",
+    ],
+    [
+      "U+2029 at the start of the line of an empty state body after a comment",
+      "stateDiagram-v2\nstate X %% c\n \n\u2029{}\n",
+      "stateDiagram-v2\n  state X %% c\n    {}\n",
+    ],
+    [
       "U+2028 on the closing line of a composite statement",
       "stateDiagram-v2\nstate A {\nB\n}\u2028\nC\n",
       "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
@@ -1893,6 +1923,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
   ],
   [
+    "U+2028 after the `;` of an empty description block after a flow title, before `end`",
+    'agentflow-beta TB\nflow T["t"]accDescr {};\u2028end\n',
+    'agentflow-beta TB\n  flow T["t"]\n    accDescr {}\n  end\n',
+  ],
+  [
+    "U+2029 after the `;` of an empty description block after a global keyword, before a statement",
+    "agentflow-beta TB\nglobal accDescr {};\u2029A\nend\n",
+    "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
+  ],
+  [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "agentflow-beta TB\nA --> B\u2028%% c\n\n;\n",
     "agentflow-beta TB\n  A --> B %% c\n",
@@ -1946,6 +1986,241 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S;\u2029%% c\nA\nend\n",
     "flowchart TD\n  subgraph S;\u2029%% c\nA\n  end\n",
+  ],
+  [
+    "U+2028 before the `;` after an empty description block that touches a subgraph name holding `style:#`, in a flowchart",
+    'flowchart LR\nsubgraph "style:#x"accDescr {}\u2028;end\n',
+    'flowchart LR\n  subgraph "style:#x"accDescr {}\u2028;\n  end\n',
+  ],
+  [
+    "U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram",
+    'swimlane-beta LR\nsubgraph "style:#x"accDescr {}\u2029;%%{x}%%\nend\n',
+    'swimlane-beta LR\n  subgraph "style:#x"accDescr {}\u2029;%%{x}%%\n  end\n',
+  ],
+  [
+    "U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart",
+    'flowchart LR\nsubgraph "style:#x"accDescr {}\u2028accDescr {};end\n',
+    'flowchart LR\n  subgraph "style:#x"accDescr {}\u2028accDescr {};\n  end\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart",
+    'flowchart LR\nsubgraph "x"accDescr {}\u2028;end\n',
+    'flowchart LR\n  subgraph "x"accDescr {} ;\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"]\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"]\n',
+  ],
+  [
+    "U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram",
+    'swimlane-beta LR\nsubgraph S\nB["style"]\u2029;C[":#x;"]\nend\n',
+    'swimlane-beta LR\n  subgraph S\n    B["style"]\u2029;C[":#x;"]\n  end\n',
+  ],
+  [
+    "U+2028 before a label and an accTitle of one semicolon",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];accTitle:;\nD\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"];accTitle:;\n  D\n',
+  ],
+  [
+    "U+2028 before a label and an accDescr of one semicolon",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];accDescr:;\nD\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"];accDescr:;\n  D\n',
+  ],
+  [
+    "U+2028 before an accTitle of one semicolon in a subgraph",
+    'flowchart TD\nsubgraph S\nB["style"];\u2028C[":#x;"];accTitle:;\nend\n',
+    'flowchart TD\n  subgraph S\n    B["style"];\u2028C[":#x;"];accTitle:;\n  end\n',
+  ],
+  [
+    "U+2028 before a subgraph name ending in end",
+    'flowchart TD\nB["style;"];\u2028subgraph X:#x end;\nA\nend\n',
+    'flowchart TD\n  B["style;"];\u2028subgraph X:#x end;\n    A\n  end\n',
+  ],
+  [
+    "U+2028 before a quoted subgraph name followed by a directive",
+    'flowchart TD\nB["style;"];\u2028subgraph "X:#x"; %%{x}%%\nA\nend\n',
+    'flowchart TD\n  B["style;"];\u2028subgraph "X:#x"; %%{x}%%\n    A\n  end\n',
+  ],
+  [
+    "U+2028 before a subgraph title with U+2029 between two semicolons",
+    'flowchart TD\nA["style"];\u2028subgraph S[":#x;\u2029style:#y;"]\nB\nend\n',
+    'flowchart TD\n  A["style"];\u2028subgraph S[":#x;\u2029style:#y;"]\n    B\n  end\n',
+  ],
+  [
+    "U+2028 before classDef with end and a directive on the same line",
+    'flowchart TD\nsubgraph S;A["style;"];\u2028B["classDef:#x"];end;%%{x}%%\n',
+    'flowchart TD\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
+  ],
+  [
+    "the line rule at U+2028 before classDef with end and a directive on one swimlane line",
+    'swimlane-beta LR\nsubgraph S;A["style;"];\u2028B["classDef:#x"];end;%%{x}%%\n',
+    'swimlane-beta LR\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
+  ],
+  [
+    "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
+    'flowchart TD\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
+    'flowchart TD\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 before accDescr with a semicolon after a moved swimlane end",
+    'swimlane-beta LR\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
+    'swimlane-beta LR\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
+  ],
+  [
+    "the line rule at U+2029 after a semicolon between two moved flowchart ends",
+    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\n',
+    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 after a semicolon between two moved swimlane ends",
+    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\n',
+    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 before the colon of accTitle alone on its line",
+    "flowchart TD\naccTitle\u2028: style: #abc;z\n",
+    "flowchart TD\n  accTitle: style: #abc;z\n",
+  ],
+  [
+    "the line rule at U+2028 before the colon of accTitle after a vertex",
+    'flowchart TD\nB["style"];accTitle\u2028: :#x;\n',
+    'flowchart TD\n  B["style"];accTitle\u2028: :#x;\n',
+  ],
+  [
+    "U+2029 after end on its own line and U+2028 on the preceding line",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"] ;end\u2029\nD\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"] ;\n  end\n  D\n',
+  ],
+  [
+    "U+2028 before a link with a colon and a hash on opposite sides",
+    'flowchart TD\nA["style"];\u2028B[x:]-->C[#z;y]\n',
+    'flowchart TD\n  A["style"];\u2028B[x:] --> C[#z;y]\n',
+  ],
+  [
+    "U+2028 before a title with U+2029 after style",
+    'flowchart TD\nA;\u2028subgraph S["style\u2029:#x;"]\nB\nend\n',
+    'flowchart TD\n  A;\u2028subgraph S["style\u2029:#x;"]\n    B\n  end\n',
+  ],
+  [
+    "U+2028 on a flowchart line ending in two spaced semicolons",
+    'flowchart TD\nB["style"];\u2028C[":#x;"]; ;\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"]; ;\n',
+  ],
+  [
+    "U+2028 before a titled subgraph with an empty description block",
+    'flowchart TD\nA["style;"];\u2028subgraph S[":#x"]accDescr {};\nB\nend\n',
+    'flowchart TD\n  A["style;"];\u2028subgraph S[":#x"]accDescr {};\n    B\n  end\n',
+  ],
+  [
+    "U+2028 before a subgraph whose title moves next to a colon",
+    'flowchart TD\nA["style"];\u2028subgraph a: [#x;]\nB\nend\n',
+    'flowchart TD\n  A["style"];\u2028subgraph a:[#x;]\n    B\n  end\n',
+  ],
+  [
+    "U+2028 before a label and an empty description in a subgraph",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr {};end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"];accDescr {};\n  end\n',
+  ],
+  [
+    "U+2028 after an empty description under a name with classDef",
+    'flowchart LR\nsubgraph "classDef:#x"accDescr {}\u2028;end\n',
+    'flowchart LR\n  subgraph "classDef:#x"accDescr {}\u2028;\n  end\n',
+  ],
+  [
+    "U+2029 before a label containing classDef in flowchart-elk",
+    'flowchart-elk LR\nA;\u2029B["classDef:#x;"]\n',
+    'flowchart-elk LR\n  A;\u2029B["classDef:#x;"]\n',
+  ],
+  [
+    "U+2028 before a flowchart label when style moves to another line",
+    "flowchart TB\n  A --\u2028a --> B;style A fill:#f00;\n",
+    "flowchart TD\n  A -- a --> B\n  style A fill: #f00\n",
+  ],
+  [
+    "U+2028 before a swimlane label when style moves to another line",
+    "swimlane-beta TB\n  A --\u2028a --> B;style A fill:#f00;\n",
+    "swimlane-beta TB\n  A -->|a| B\n  style A fill: #f00\n",
+  ],
+  [
+    "U+2028 before a style statement that moves to another line",
+    "flowchart TB\n  A-->B;\u2028style A fill:#f00;\n",
+    "flowchart TD\n  A --> B\n  style A fill: #f00\n",
+  ],
+  [
+    "U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nA;\u2028B["style:#x;"]\n',
+    'flowchart TD\n  A;\u2028B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nA\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A\u2028;B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nsubgraph "x"accDescr {}\u2028;B["style:#x;"]\nend\n',
+    'flowchart TD\n  subgraph "x"accDescr {}\u2028;B["style:#x;"]\n  end\n',
+  ],
+  [
+    "U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram",
+    'swimlane-beta LR\nsubgraph S;B["style"];\u2029C[":#x;"];end\n',
+    'swimlane-beta LR\n  subgraph S;B["style"];\u2029C[":#x;"];\n  end\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` at its end would be ignored with a space, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"];\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` before a directive at its end would be ignored with a space, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];%%{x}%%\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"];%%{x}%%\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\n',
+    'flowchart TD\n  subgraph T;subgraph S;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028subgraph ":#x;";\n    end\n    ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];end;D\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"]; end;D\n',
+  ],
+  [
+    "U+2028 between a statement and a `;` that would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"]\u2028;end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"]\u2028;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` with a space before it would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"] ;end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"] ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where the `;` that ends an `accTitle` text would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028accTitle: :#x;\nend\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028accTitle: :#x;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];; end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"];;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr { t };end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"];accDescr { t };\n  end\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart",
+    'flowchart TD\nsubgraph "style:#x"accDescr {}%%{x}%%\u2028;end\n',
+    'flowchart TD\n  subgraph "style:#x"accDescr {}%%{x}%%\u2028;\n  end\n',
   ],
   [
     "U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart",
@@ -5356,6 +5631,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\nsection A\nTask A                    :a1, 1d \u2028 %% c;\n\nTask B long               :a2, 2d\nsection B\nOther                     :a3, 1d\n",
     "gantt\n  section A\n    Task A                    :a1, 1d \u2028 %% c;\n\n    Task B long : a2, 2d\n  section B\n    Other : a3, 1d\n",
   ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `gantt\na      :a1, 1d\u2028\n${"b".repeat(69)} :x\n`,
+    `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
+  ],
 ]
 
 /**
@@ -5412,6 +5692,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
+    ],
+    [
+      "U+00A0 that ends a task line of a column as wide as the print width",
+      `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
+      `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
     ],
   ]
 
@@ -5516,6 +5801,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
     "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
+  ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u2028\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -5650,6 +5940,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+FEFF before a task",
     "journey\ntitle T\n\ufeffA: 5\n",
     "journey\n  title T\n  A: 5\n",
+  ],
+  [
+    "U+00A0 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u00a0\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -6048,6 +6343,116 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "U+2028 after a comment on the header line",
     "mindmap %% c\u2028root\n",
     "mindmap %% c\n  root\n",
+  ],
+  [
+    "mindmap: U+2028 after an ignored semicolon of a root on the header line",
+    "mindmap style:#a;\u2028\n   a\n",
+    "mindmap\n  style:#a;\u2028\n    a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with no node below it",
+    "mindmap\u2028%% c\n   root\n",
+    "mindmap\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it",
+    "mindmap\u2028%% c\n root\n      a\n",
+    "mindmap\u2028%% c\n root\n      a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it",
+    "mindmap\u2028%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a `;`",
+    "mindmap\u2029%% c\n   root;\n",
+    "mindmap\u2029%% c\n   root;\n",
+  ],
+  [
+    "mindmap: a directive on the header line before U+2028, a comment line, and the root",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line",
+    "mindmap r\u2028%% c\n   x\n",
+    "mindmap r\u2028%% c\n   x\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it",
+    "mindmap r\u2028%% c\n   x\n      a\n",
+    "mindmap\n  r\u2028%% c\n   x\n       a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with an icon",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+  ],
+  [
+    "mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%% %%{init: {}}%%\u2028%% c\n   root\n          a\n",
+    "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n      a\n",
+  ],
+  [
+    "mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap\u00a0%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a joined root with no indentation and a node below it",
+    "mindmap\u2028%% c\nroot\n      a\n",
+    "mindmap\n  %% c\n  root\n       a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a node below it",
+    "mindmap\u2029%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two comment lines before a joined root with a node below it",
+    "mindmap\u2028%% c\n%% d\n   root\n      a\n",
+    "mindmap\n  %% c\n  %% d\n  root\n    a\n",
+  ],
+  [
+    "mindmap: a joined root with a `;` and a node below it",
+    "mindmap\u2028%% c\n   root;\n      a\n",
+    "mindmap\n  %% c\n  root;\n    a\n",
+  ],
+  [
+    "mindmap: a comment line after a joined root with a node below it",
+    "mindmap\u2028%% c\n   root\n%% d\n      a\n",
+    "mindmap\n  %% c\n  root\n    %% d\n    a\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with a node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n      b\n",
+    "mindmap\n  %% c\n  x%%{y r\n   a\n    b\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with no node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+  ],
+  [
+    "mindmap: a joined root that starts with a `;`, with no node below it",
+    "mindmap\u2028%% c\n   ;root\n",
+    "mindmap\u2028%% c\n   ;root\n",
   ],
   [
     "U+2028 after a comment after a shape",
@@ -10919,6 +11324,146 @@ describe("a line separator that stays: before a word, a brace, or a style rule, 
   })
 })
 
+describe("a link label beside whitespace", () => {
+  it("swimlane link with CR after the closing arrow", async () => {
+    await expectKept(
+      "swimlane-beta TB\nA -- a -->\nB\n",
+      "swimlane-beta TB\r  A -- a -->\r    B\r",
+      { endOfLine: "cr" },
+    )
+  })
+
+  it.each([
+    [
+      "swimlane label between two arrows after U+00A0",
+      "swimlane-beta TB\nA -- \u00a0a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+3000",
+      "swimlane-beta TB\nA -- a\u3000 --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows after U+2028",
+      "swimlane-beta TB\nA -- \u2028a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows that starts with a question mark after U+2029",
+      "swimlane-beta TB\nA -- \u2029? --> B\n",
+      "swimlane-beta TB\n  A -- \u2029? --> B\n",
+    ],
+    [
+      "agentflow label between two arrows that starts with a question mark after U+2028",
+      "agentflow-beta TB\nA -- \u2028? --> B\n",
+      "agentflow-beta TB\n  A -- \u2028? --> B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+2028",
+      "swimlane-beta TB\nA -- a\u2028 --> B\n",
+      "swimlane-beta TB\n  A -- a\u2028 --> B\n",
+    ],
+    [
+      "swimlane label between two arrows with U+2028 after the closing arrow",
+      "swimlane-beta TB\nA -- a -->\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028B\n",
+    ],
+    [
+      "swimlane label between two arrows with U+2029 after the closing arrow",
+      "swimlane-beta TB\nA -- a -->\u2029B\n",
+      "swimlane-beta TB\n  A -- a -->\u2029B\n",
+    ],
+    [
+      "swimlane link before two U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028\u2028B\n",
+    ],
+    [
+      "swimlane link before U+2028 and a space",
+      "swimlane-beta TB\nA -- a -->\u2028 B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028 B\n",
+    ],
+    [
+      "swimlane link with U+2028 inside a closed directive",
+      "swimlane-beta TB\nA -- a -->%%{wrap\u2028foo}%%B\n",
+      "swimlane-beta TB\n  A -- a -->%%{wrap\u2028foo}%%B\n",
+    ],
+    [
+      "swimlane link with U+2028 inside an unclosed directive",
+      "swimlane-beta TB\nA -- a -->  %%{wrap\u2028foo B\n",
+      "swimlane-beta TB\n  A -- a -->  %%{wrap\u2028foo B\n",
+    ],
+    [
+      "swimlane label between two arrows with a directive after U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028%%{init: {}}%%B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%%{init: {}}%%B\n",
+    ],
+    [
+      "swimlane link with a directive before U+2028",
+      "swimlane-beta TB\nA -- a -->%%{init: {}}%%\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->%%{init: {}}%%\u2028B\n",
+    ],
+    [
+      "swimlane label between two arrows with a directive between two U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028%%{init: {}}%%\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%%{init: {}}%%\u2028B\n",
+    ],
+    [
+      "swimlane link before U+2028 in a chain on a style line",
+      'swimlane-beta TB\nE["style:"] --> A -- a -->\u2028B --> C["#35;"]\n',
+      'swimlane-beta TB\n  E["style:"] --> A -- a -->\u2028B --> C["#35;"]\n',
+    ],
+    [
+      "swimlane link before U+2028 on a line that loses its semicolons",
+      'swimlane-beta TB\nA["style:#x"] -- a -->\u2028B;;\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a -->\u2028B\n',
+    ],
+    [
+      "swimlane link before an ignored semicolon and U+2028",
+      'swimlane-beta TB\nA["style:#x"] -- a -->;\u2028B\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a -->;\u2028B\n',
+    ],
+    [
+      "swimlane link before U+2028 and a comment line",
+      "swimlane-beta TB\nA -- a -->\u2028%% c\nB\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%% c\nB\n",
+    ],
+    [
+      "swimlane link before U+2028 in a subgraph",
+      "swimlane-beta TB\nsubgraph s\nA -- a -->\u2028B\nend\n",
+      "swimlane-beta TB\n  subgraph s\n    A -- a -->\u2028B\n  end\n",
+    ],
+    [
+      "swimlane link before U+2028 and LF",
+      "swimlane-beta TB\nA -- a -->\u2028\nB\n",
+      "swimlane-beta TB\n  A -- a -->\n    B\n",
+    ],
+    [
+      "swimlane link with one space before an ignored semicolon on a kept line",
+      'swimlane-beta TB\nA["style:#x"] -- a --> ;B\u2028--> C\n',
+      'swimlane-beta TB\n  A["style:#x"] -->|a| ;B\u2028--> C\n',
+    ],
+    [
+      "swimlane link with spaces around an ignored semicolon on a kept line",
+      'swimlane-beta TB\nA["style:#x"] -- a --> ; B\u2028--> C\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a --> ; B\u2028--> C\n',
+    ],
+    [
+      "agentflow label between pipes after U+00A0",
+      "agentflow-beta TB\nA -->|\u00a0a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+    [
+      "agentflow label between pipes with U+00A0 after the arrow",
+      "agentflow-beta TB\nA -->\u00a0|a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+  ] as const)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -11817,6 +12362,16 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban: whitespace-values",
       "kanban\n S\n   A\u00a0B[x\ufeff\t\u3000y]\n",
       "kanban\n  S\n    A\u00a0B[x\ufeff\t\u3000y]\n",
+    ],
+    [
+      "kanban: spaces and a tab as a card id",
+      "kanban\n S\n   [ \t ]\n",
+      "kanban\n  S\n    [ \t ]\n",
+    ],
+    [
+      "kanban: a blank column id before a trailing U+2028",
+      "kanban\n  [   ]\u2028\n",
+      "kanban\n  [   ]\n",
     ],
     [
       "kanban: closed-whitespace-trim",

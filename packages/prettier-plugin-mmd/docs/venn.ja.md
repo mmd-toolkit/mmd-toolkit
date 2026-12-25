@@ -581,10 +581,26 @@ venn-beta
 
 ### 色
 
-スタイルの色は、mermaid.js の文書の例と Prettier の CSS 整形と同じく、
+設定のスタイルシートに `stroke` 属性の値を比べるセレクターがあるときは、
+どの `style` でも `stroke` と `fill` の値を書かれたまま残します。
+手描きでは、どちらも輪郭の色になり得ます。
+セレクターは、`#ABC` と `#abc` を区別でき、色関数の空白も読めます。
+CSS は図全体に当たり、整形はセレクターを書かないので、
+書かれた形と印字した形で答えは同じです（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+[引用符](#quotes)と[語の間の空白](#style-properties)の決まりは変わりません。
+
+[fixture: colors/function-kept-where-css-reads-stroke]
+[fixture: colors/function-kept-with-an-entity-in-the-name]
+[fixture: colors/hex-colors-kept-where-css-reads-stroke]
+[fixture: colors/function-spaced-where-css-reads-fill]
+
+上で残す値を除き、
+16 進色は mermaid.js の文書の例と Prettier の CSS 整形と同じく、
 小文字で印字します。
-`style A fill:#F9F` は `style A fill: #f9f` と印字します。
-Venn 図の `style` 文のプロパティの色が対象です。
+`stroke` のセレクターは `color` の印字に影響しません。
+`style A fill:#F9F` は `style A fill: #f9f` と、
+`style A fill: "#ABC"` は `style A fill: #abc` と、最初の整形で印字します。
 色は、スタイルの値の中で単独で立つ、`#` と 3、4、6、8 桁の 16 進数です。
 色を短くすることはなく、色でないテキストは書かれたままにします。
 （[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
@@ -598,9 +614,10 @@ Venn 図の `style` 文のプロパティの色が対象です。
 [corpus fixture: venn/db-style-hex-seven]
 
 [fixture: colors/colors-in-lower-case]
+[fixture: colors/quoted-color-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
-プロパティの値として単独で立つ色関数は、
+同じ例外を除き、プロパティの値として単独で立つ色関数は、
 小文字の `rgb(`（数 3 個）か `rgba(`（数 4 個）のとき、
 コンマごとの後ろに空白を 1 つ置いて印字します。
 `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` と印字します。
@@ -711,13 +728,19 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 括弧に接する空白、タブ、改行しない空白を除いたものです。
 `set A[ Alpha ]` は `set A["Alpha"]` になり、
 `set D[" Padded "]` は書かれたままです。
-空白だけのラベル（`[ ]`）、`%%` を含むラベル、
-内部にディレクティブかコメントのあるラベルは、書かれたまま保ちます。
+空白だけのラベルは、角括弧の間に空白を残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形は `set A[]` ですが、
+対象にするすべての版がこの形を拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+`%%` を含むラベルや、内部にディレクティブやコメントがあるラベルは、
+書かれたまま残します。
 引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
 ラベルのテキストの一部に見えます。
 ラベルの範囲は、角括弧がすでに示しています。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
+[fixture: labels/labels-empty-form-differs]
 
 対象のある text の対象、id、ラベルは、ほかの文の同じ部分と同じ部分なので、
 同じ形で印字します。
@@ -1592,7 +1615,8 @@ text A "x
 または 2 つの `title` 宣言を入れ替えると、図が変わります。
 2 つの `union` 宣言を入れ替えると、SVG が変わります。
 Db にも `sets: ["A"]` と `size: 10` を持つ部分集合が2つあります。
-名前、キーと色の大小文字は保ちます。
+名前とキーの大小文字は保ちます。
+色については、[色](#色)を参照してください。
 文のキーワードと異なり、セミコロンのテキストの印は大小文字を区別します。
 
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]

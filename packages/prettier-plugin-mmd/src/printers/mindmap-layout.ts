@@ -8,13 +8,13 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
-import { holdsReadableClassText } from "./class-attribute.ts"
+import { holdsReadableClassText } from "./attribute-selectors.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
-import { keptAsWritten } from "./layout.ts"
+import { expectToken, keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
   printShapeText,
@@ -24,7 +24,7 @@ import {
   collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { isWhitespace } from "./source.ts"
+import { findTokenStartingAt, isWhitespace } from "./source.ts"
 import { printedStretch } from "./spelling.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 
@@ -277,7 +277,16 @@ function findLeadingDirectiveRun(
   source: Source,
   line: MindmapLine,
 ): LeadingDirectiveRun | null {
-  let content = findNodeLineTextStart(source, line.range[0])
+  // The root may stand on the line of the header, whose text starts after the
+  // keyword.
+  const keyword = expectToken(
+    findTokenStartingAt(source, mindmapOf(source).range[0]),
+    "the header keyword",
+  )
+  let content = Math.max(
+    findNodeLineTextStart(source, line.range[0]),
+    keyword.range[1],
+  )
   while (content < line.range[0] && isWhitespace(source.text[content])) {
     content++
   }

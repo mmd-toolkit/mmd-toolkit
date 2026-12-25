@@ -1164,6 +1164,16 @@ statements-one-per-line/continued-with-directive-at-line-start-kept] [fixture:
 statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
 statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
+In `style r fill:#f00;"r"`, the `#` stays next to the colon. With the space that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts after the colon,
+the
+[line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines) no
+longer removes the `;`, and some of the versions that count reject
+`style r fill: #f00;"r"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
 A directive that ends a line of such a statement does not keep that line break
 (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
@@ -1205,16 +1215,16 @@ requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
-A line that holds a kept `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and moving a statement to a line of its own makes the rule
-stop ignoring a `;`, or ignore another. In
-`a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, the target of
-the second relationship is `fg`, while on a line of its own `f;g` is the target
-`f;g`. So the statements of such a line stay on it, with the whitespace between
-them formatted as anywhere else, and the kept `;` stays as written. A dropped
-style terminator lets a preceding block closer and the style move to separate
-lines.
+A line that holds a kept `;` keeps its statements together. Where `style`, `:`,
+and `#` occur in that order with no whitespace between the `:` and the `#`, the
+line rule of mermaid.js removes the last `;` after the `#`. Moving a statement
+to a line of its own can therefore make the rule stop ignoring a `;` or ignore
+another. In `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, the
+target of the second relationship is `fg`, while on a line of its own `f;g` is
+the target `f;g`. So the statements of such a line stay on it, with the
+whitespace between them formatted as anywhere else, and the kept `;` stays as
+written. A dropped style terminator lets a preceding block closer and the style
+move to separate lines.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/dropped-style-terminator-splits-line]
@@ -1583,13 +1593,20 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written. The whitespace at the end of the last line of
-text is dropped where the closer stands on a line of its own, and is printed as
-one space where the closer follows it on that line. A separate `}` stands at the
-level of the line that holds the `{`.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops other whitespace at the
+end of the last line of text, such as a no-break space; at the end of another
+line of text, a no-break space and a U+3000 change the accessible text, so they
+stay as written. The whitespace at the end of the last line of text is dropped
+where the closer stands on a line of its own, and is printed as one space where
+the closer follows it on that line. A separate `}` stands at the level of the
+line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block. A directive whose lines after the first start with `*`
@@ -1608,7 +1625,8 @@ accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
 requirement whitespace-before-line-separators-kept] [fixture:
-accessibility-statements/blank-line-run-collapsed]
+accessibility-statements/blank-line-run-collapsed] [test: accessibility blocks:
+requirement whitespace-at-the-end-of-the-text]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).

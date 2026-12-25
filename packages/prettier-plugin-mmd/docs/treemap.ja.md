@@ -1115,10 +1115,12 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 `classDef zz color:#f00;` のように
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視する最後の `;` も、同じく消します。
-同じ行にある別の `;` が下の規則で残るときは、この `;` も残ります。
+行の規則がこの `;` を無視し、同じ行の前の `;` が下の規則で残るときは、
+この `;` も残ります。
 
 [fixture: semicolons/class-terminator-dropped]
 [fixture: semicolons/class-terminator-hash-dropped]
+[fixture: semicolons/class-terminator-after-unit-dropped]
 
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
 [フローチャート](./flowchart.ja.md#セミコロン) と
@@ -1197,7 +1199,8 @@ semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
 [fixture: semicolons/class-terminator-empty-description-block-dropped]
 [fixture: style-gaps/css-comment-terminator-dropped]
 
-style のない `classDef` の後と、同じ行に別の文が続くときは、`;` を残します。
+style のない `classDef` の後と、同じ行に別の文が続くときは、
+文の単位である `;` を残します。
 style のない `classDef` の次の行に leaf があるときにその `;` を除くと、
 対象にするどの版でも図が変わります。
 詳しくは
@@ -1206,8 +1209,9 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
+[fixture: semicolons/class-terminator-styleless-hash-dropped]
 
-同じ行にコメントが続くときも残します。
+文の単位である `;` は、同じ行にコメントが続くときも残します。
 `;` を消すと、対象にするどの版でも、
 描く SVG の `<style>` にそのクラスの規則が入りません。
 詳しくは
@@ -1216,15 +1220,18 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
 semicolons/class-terminator-comment-kept]
+[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
 
-同じ行にディレクティブが続くときも残します。
+文の単位である `;` は、同じ行にディレクティブが続くときも残します。
 
 [fixture: semicolons/class-terminator-directive-run-moved]
+[fixture: semicolons/class-terminator-hash-directive-after-dropped]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
 
 [fixture: semicolons/class-terminator-directive-kept]
+[fixture: semicolons/class-terminator-touching-directive-kept]
 
 `classDef zz fill: #f00;` のように、`;` が style の一部であるときも残します。
 `#f00;` が文字参照だからです。
@@ -1281,8 +1288,8 @@ U+2028 か U+2029 が `;` の前にあり、間に空白があってもよく、
 [test: treemap directive and comment lines after a style terminator that follows U+2028]
 [test: treemap style terminators dropped with a form feed, a space, and a tab]
 
-行の規則が無視する `;` の前にディレクティブがあるときは、
-ディレクティブを残して `;` を消します。
+行の規則が無視する `;` を消すときも、
+その前にある閉じたディレクティブは残します。
 [フローチャート](./flowchart.ja.md#セミコロン) と
 [スイムレーン図](./flowchart.ja.md#セミコロン) もこの形を印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -1869,6 +1876,19 @@ accDescr {
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 
@@ -1881,6 +1901,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treemap no-break-space-at-line-ends]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
+[test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
 
 ### Long lines
 
