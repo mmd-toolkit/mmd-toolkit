@@ -2254,21 +2254,17 @@ function statementContinuesAcrossLine(source: Source, offset: number): boolean {
 }
 
 /**
- * The lexers that read past the line break after an empty accessibility
- * value. For gitGraph and pie this is the lexer of 10.9.8. C4, ER and
+ * The diagram types whose accessibility lines can stand without a value and
+ * whose lexer then reads past the line break. For gitGraph and pie this is the
+ * lexer of 10.9.8. Where the value is required, it stands on the later line and
+ * the statement reaches it (see `statementContinuesAcrossLine`). C4, ER and
  * flowchart keep the whitespace everywhere (see `keepsWhitespaceAfterPercent`).
  */
 const bodiesReadingLaterAccValues: ReadonlySet<Node["type"]> = new Set([
-  "ClassDiagram",
-  "GanttDiagram",
   "GitgraphDiagram",
-  "JourneyDiagram",
   "PieDiagram",
-  "QuadrantDiagram",
-  "RequirementDiagram",
   "SequenceDiagram",
   "StateDiagram",
-  "TimelineDiagram",
   "XychartDiagram",
 ])
 
