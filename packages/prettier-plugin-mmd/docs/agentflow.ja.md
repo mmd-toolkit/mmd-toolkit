@@ -1321,10 +1321,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
 
-[fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture: single-space-gaps/classdef-first-tab]
+[fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 [fixture: single-space-gaps/linkstyle-first-spaces]
-[fixture: single-space-gaps/style-directive-gap]
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/styles-inner-gaps]
 [fixture: single-space-gaps/style-comma-before-dropped]

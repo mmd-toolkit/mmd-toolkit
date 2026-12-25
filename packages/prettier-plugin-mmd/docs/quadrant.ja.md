@@ -834,6 +834,11 @@ Db はどちらの連なりも保持します。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
@@ -843,6 +848,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: titles-and-accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture: titles-and-accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: titles-and-accessibility-statements/directive-around-colon-and-braces]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([titles-and-accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/quadrant/titles-and-accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -1073,11 +1080,6 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-テキストの行の間の空行の形を与えます。
-ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
-ブロックの頭にも終わりにも空行を置きません。
-Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
@@ -1093,8 +1095,6 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/markdown-string-with-line-break-runs-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
-[fixture: multi-line-values/blank-line-run-collapsed]
-[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/quadrant/multi-line-values/string-with-line-breaks-kept-input.mmd)):
