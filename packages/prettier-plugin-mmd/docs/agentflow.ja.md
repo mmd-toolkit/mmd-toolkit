@@ -2213,12 +2213,13 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
 コロンで印字する `accDescr` ブロックは行末まで読みます。
-`A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
-スタイルの空白を整えると説明が `d` から `d;` に変わります。
-`A-->click;style A fill:red;accDescr{# d};` では、
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` は
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+スタイルの空白を整えると説明が `d` から `d;` に変わるためです。
+`A-->click;style A fill:red;accDescr{# d};` では、スタイルを保っても、
 `accDescr:` の後の空白で説明が `# d` から `# d;` に変わります。
+この行は書かれたままにします。
 開き波括弧の前にディレクティブがあっても同じです。
-いずれも行全体を書かれたままにします。
 
 [fixture: kept-lines/style-before-description-block]
 [fixture: kept-lines/block-opening-gap]
@@ -2250,6 +2251,15 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [fixture: kept-lines/label-before-block-with-text-directive]
 
+`flow` の中で `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`
+で始まる行の `B:[ #z];;accDescr {d};` は `B:[ #z];;accDescr: d;` と印字します。
+`#z` の前の空白を落とすと、`style` と `classDef` の両方の規則が当たり、
+フローの要素になる `;` が消えます。
+この空白を残し、`fill:#f00` によって最後の `;` が説明に入らないように、
+スタイルの並びの空白も保ちます。
+
+[fixture: kept-lines/classdef-before-style-and-description]
+
 `A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
 または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
 `flow` や `global` の本文の行が
@@ -2262,10 +2272,9 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/description-before-flow-end]
 [fixture: kept-lines/description-before-global-end]
 
-最初から `end` が後の行にあるときは、どちらの例の見出しの行も、
-`flow` や `global` の前の文を含めて書かれたままにします。
+最初から `end` が後の行にあるときも、
+どちらの例の見出しの行も `A --> click;` で始まり、`accDescr: d;` で終わります。
 フローにタイトルやデータがあるときも同じです。
-スタイルの空白を整えると、mermaid.js が最後の `;` を文として読むためです。
 `flow f;accDescr %%{init: {}}%%{d};`
 のように開き波括弧の前にディレクティブがあるときは、
 ディレクティブをコロンの前に置き、`fill:#f00` に空白を入れません。
@@ -2276,6 +2285,14 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/titled-flow-description-kept]
 [fixture: kept-lines/flow-description-after-data-kept]
 [fixture: kept-lines/flow-description-with-directive]
+
+`A-->click;flow f` でフローが始まり、
+本文に `style B fill:#f00,stroke:red;accDescr {d};` で終わる行があるときも、
+本文を字下げし、矢印の両側に空白を入れます。
+`X-->Y` を `X --> Y` と印字し、
+次の行を `B --> click;style B fill:#f00,stroke:red;accDescr: d;` と印字します。
+
+[fixture: kept-lines/joined-header-and-body-description]
 
 `A-->click;style A fill:red;flow;accDescr{# d};` では、
 `accDescr: # d` のコロンの後の空白だけで `:` が `#` に届かなくなります。

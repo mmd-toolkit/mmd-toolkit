@@ -1,4 +1,4 @@
-import { isEmptyStatementInBlock } from "./accessibility-form.ts"
+import { colonEditsOf, isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -547,7 +547,18 @@ function protectJoinedLine(
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
   const end = lineEndOf(source, line)
+  // The gaps are judged on the line as it is printed: a block that takes the
+  // colon form is written so, in place of its own layout.
+  const colons: TextEdit[] = []
+  const accessibility = statements.find(isAccessibilityLineStatement)
+  let block: GraphStatement | undefined
   for (const statement of statements) {
+    const colon = colonEditsOf(source, statement, line)
+    if (colon !== undefined) {
+      appendItems(colons, colon)
+      block ??= statement
+      continue
+    }
     const layout = layouts.get(statement)!
     // A gap can also be inside an atom, as between two call arguments.
     for (const atom of layout.atoms) {
@@ -567,12 +578,18 @@ function protectJoinedLine(
   }
   const spacing = [...styles, ...gaps]
   if (spacing.length === 0) return spacing
-  const accessibility = statements.find(isAccessibilityLineStatement)
 
-  /** Accessibility text reads to the end of the line, past its written range. */
+  /**
+   * Accessibility text reads to the end of the line, past its written range.
+   * A block that is printed with a `:` reads in the same way a `;` that is
+   * ignored as written.
+   */
   function readsAsValue(offset: number): boolean {
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
+      (block !== undefined &&
+        block.range[0] < offset &&
+        source.ignoredSemicolons.has(offset)) ||
       findValueHolder(source, offset) !== undefined
     )
   }
@@ -600,7 +617,7 @@ function protectJoinedLine(
     return editsChangeSemicolons(
       source,
       line,
-      edits,
+      [...edits, ...colons],
       readsAsValue,
       needsTerminator,
     )

@@ -2031,12 +2031,13 @@ U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
 kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), an `accDescr` block
-printed with a colon reads to the end of its line. In
-`A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles would
-change the description from `d` to `d;`. In
-`A-->click;style A fill:red;accDescr{# d};`, the space after `accDescr:` would
-change `# d` to `# d;`, even with a directive before the opening brace. Each of
-these lines stays as written.
+printed with a colon reads to the end of its line. The formatter prints
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` as
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;`. Spacing the styles
+would change the description from `d` to `d;`. In
+`A-->click;style A fill:red;accDescr{# d};`, even with the styles kept, the
+space after `accDescr:` would change `# d` to `# d;`. This line stays as
+written, also with a directive before the opening brace.
 
 [fixture: kept-lines/style-before-description-block] [fixture:
 kept-lines/block-opening-gap] [fixture:
@@ -2067,6 +2068,16 @@ the line as written.
 
 [fixture: kept-lines/label-before-block-with-text-directive]
 
+Inside a `flow`, on a line that starts with
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`, the formatter
+prints `B:[ #z];;accDescr {d};` as `B:[ #z];;accDescr: d;`. Without the space
+before `#z`, both the `style` and the `classDef` rules would match and the `;`
+that counts as a member would disappear. The formatter also keeps the spacing of
+both style lists. The `:` in `fill:#f00` still reaches the `#`, so mermaid.js
+ignores the last `;` and the description is `d`.
+
+[fixture: kept-lines/classdef-before-style-and-description]
+
 When `A-->click;style A fill:#f00,stroke:red;` shares its line with
 `flow f;accDescr {d};end` or `global;accDescr {d};end`, `end` moves to its own
 line. The same holds when `A-->click;style A fill:#f00,stroke:red;` and
@@ -2079,10 +2090,9 @@ kept-lines/style-before-global-description-block] [fixture:
 kept-lines/description-before-flow-end] [fixture:
 kept-lines/description-before-global-end]
 
-With `end` already on a later line, the header line of either example stays as
-written, including the statements before `flow` or `global`. This also holds for
-a flow with a title or data. Spacing the styles would make mermaid.js read the
-last `;` as a statement. With a directive before the opening brace in
+With `end` already on a later line, either header line also starts with
+`A --> click;` and ends in `accDescr: d;`. This holds for a flow with a title or
+data too. With a directive before the opening brace in
 `flow f;accDescr %%{init: {}}%%{d};`, the formatter puts the directive before
 the colon and keeps `fill:#f00` together, so the description in
 `accDescr %%{init: {}}%%: d;` is still `d`.
@@ -2092,6 +2102,13 @@ kept-lines/style-before-global-description-kept] [fixture:
 kept-lines/titled-flow-description-kept] [fixture:
 kept-lines/flow-description-after-data-kept] [fixture:
 kept-lines/flow-description-with-directive]
+
+When `A-->click;flow f` opens a flow and a line of its body ends in
+`style B fill:#f00,stroke:red;accDescr {d};`, the formatter indents the body and
+spaces the arrows. It prints `X-->Y` as `X --> Y` and the next line as
+`B --> click;style B fill:#f00,stroke:red;accDescr: d;`.
+
+[fixture: kept-lines/joined-header-and-body-description]
 
 In `A-->click;style A fill:red;flow;accDescr{# d};`, the space after the colon
 in `accDescr: # d` would itself break the match between `:` and `#`. The line

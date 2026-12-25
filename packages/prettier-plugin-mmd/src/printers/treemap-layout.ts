@@ -437,7 +437,7 @@ function findTrimmedStyleStretches(
  * (diagrams/treemap.md, Comments and authored boundaries;
  * docs/treemap.md, Component newlines).
  */
-function hasTrailingIndentation(
+export function hasTrailingIndentation(
   source: Source,
   start: number,
   end: number,

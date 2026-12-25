@@ -454,9 +454,12 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 も同じです。
 `A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
 スタイルの空白を整えてコロンで印字すると、最後の `;` が説明に入ります。
-そこで、行全体を書かれたままにします。
-スイムレーンでも、最後の `;` の前に空白があるときも、
-本文の前にディレクティブがあるときも同じです。
+そこで `A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+スイムレーンでも同じです。
+`fill:#f00` の `:` が `#` に届くので、説明は `d` のままです。
+最後の `;` の前の空白は落とします。
+本文の前にディレクティブがあるときは、
+行末は `accDescr: %%{init: {}}%% d;` になります。
 `red` の後に改行しない空白があるときは、
 その空白のために波括弧を含む行全体を書かれたままにします。
 
@@ -470,16 +473,19 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 `A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};` では、
 最後の `;` が無視されるには、
 ラベルの `:` が矢印を越えて `#` に届く必要があります。
-矢印の両側に空白を入れると届かなくなるので、この行も全体を書かれたままにします。
+2 つ目の矢印の両側には空白を入れず、最初の矢印とスタイルの空白を整え、
+`A --> click;style A fill: red;B["a:b"]-->C[#z];accDescr: d;` と印字します。
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
 どちらの例でも、`accDescr {d};` の前に `subgraph s;` があり、
-`end` が後の行にあるときは、`subgraph` の前の文も書かれたままにします。
-スタイルや矢印の空白を整えると、最後の `;` がサブグラフの要素になります。
-`accDescr {hasOwnProperty}` の後にこの要素が増えると、
-mermaid.js は図を拒否します。
-見出しの次の行の `X-->Y` は通常どおり `X --> Y` と印字します。
+`end` が後の行にあるときは、同じ間隔を保つと最後の `;` が説明に入りません。
+見出しの行の末尾は `accDescr: d;` になります。
+入れ子のサブグラフ、図の見出しの行にあるタイトル付きのサブグラフ、
+スイムレーンの `classDef` に続くサブグラフでも同じです。
+`accDescr {hasOwnProperty};` のときは、
+行末は `accDescr: hasOwnProperty;` になります。
+スタイルの後に改行しない空白があるときは、見出しの行も書かれたままにします。
 
 [fixture: statements-one-per-line/style-before-subgraph-description-kept]
 [fixture: statements-one-per-line/edge-before-subgraph-description-kept]
@@ -488,6 +494,37 @@ mermaid.js は図を拒否します。
 [fixture: statements-one-per-line/nested-subgraph-description-kept]
 [fixture: statements-one-per-line/swimlane-subgraph-description-kept]
 [test: U+00A0 after a style before a subgraph header with a description block]
+
+`A-->click;` が見出しと同じ行にあり、
+`X-->Y` の次の行で説明が `B-->click;style B fill:#f00,stroke:red;`
+に続くときも、本文を字下げし、`X-->Y` を `X --> Y` と印字します。
+説明の行は `B --> click;` で始まり、`accDescr: d;` で終わります。
+ディレクティブがあるときは、行末は `accDescr: %%{init: {}}%% d;` になります。
+説明が見出しの行にあり、`X-->Y` の後に `Z;end` が続くときは、
+`Z` と `end` を別々の行に印字します。
+
+[fixture: statements-one-per-line/joined-header-and-body-description]
+[fixture: statements-one-per-line/joined-header-and-body-description-with-directive]
+[fixture: statements-one-per-line/description-on-header-and-joined-end]
+
+サブグラフの中では、
+`B:[ #z]` の空白とスタイルの並びの空白が両方とも必要な場合があります。
+`A-->click;` で始まる行で、
+`classDef k fill:#f00,stroke:red;style A fill:red;` の後に
+`B:[ #z];;accDescr {d};` が続く場合です。
+`B:[#z]` と印字すると、`style` と `classDef` の両方の規則が当たり、
+最後の `;` とサブグラフの要素になる `;` が無視されます。
+一方、`B:[ #z]` の空白を残してスタイルの空白を整えると、
+どちらの規則も当たりません。
+そこで両方のスタイルの並びを保ち、`B:[ #z];;accDescr: d;` と印字します。
+要素の `;` は残り、説明は `d` のままです。
+前の 2 文が `style A fill:#f00,stroke:red;classDef k fill:red;` でも同じです。
+要素の `;` の前にもう一つ説明があるときは、
+行末は `B:[ #z];accDescr { a };;accDescr: d;` になります。
+
+[fixture: statements-one-per-line/classdef-before-style-and-description]
+[fixture: statements-one-per-line/style-before-classdef-and-description]
+[fixture: statements-one-per-line/member-between-descriptions]
 
 `A-->click;` のために `subgraph s;accDescr {d};end`
 が前の文と同じ行に残るときは、`end` を自分の行に移します。
@@ -571,8 +608,10 @@ mermaid.js は図を拒否します。
 `fill:red` の `:` が開き波括弧を越えて `#` に届きます。
 `accDescr: # d` の空白で届かなくなるので、行全体を書かれたままにします。
 開き波括弧の前や本文の前にディレクティブがあっても同じです。
-`fill:#f00,stroke:red` でも、スタイルの空白を整えると、
-もう一方の `:` も `#` に届かなくなります。
+`fill:#f00,stroke:red` のときは、`fill:#f00` の `:` が `#` に届くように、
+スタイルに空白を入れません。
+そのため `A --> click;style A fill:#f00,stroke:red;accDescr: # d;`
+と印字できます。
 `A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{# d};` では、
 `B:[#z]` と印字すると別の `:` が `#` に届くので、
 行末は `accDescr: # d;` になり、説明は `# d` のままです。

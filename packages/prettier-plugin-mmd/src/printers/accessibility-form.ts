@@ -612,6 +612,28 @@ export function printDescriptionBeforeSemicolon(
 }
 
 /**
+ * The edits that print `statement`, on a line that starts at `start`, with the
+ * colon, or undefined where it is not printed so.
+ */
+export function colonEditsOf(
+  source: Source,
+  statement: { readonly type: string; readonly range: Range },
+  start: number,
+): TextEdit[] | undefined {
+  const block = readDescriptionBlock(source, statement, [])
+  if (block === undefined) return undefined
+  // A block with a directive before its text takes the colon before layout.
+  return block.beforeBrace.length > 0 ||
+    block.beforeText.length > 0 ||
+    printAccessibilityLine(source, statement, [], {
+      start,
+      keepsFollowing: true,
+    }) !== undefined
+    ? colonEdits(source, block)
+    : undefined
+}
+
+/**
  * The edits of the colon spelling, leaving directives in their written
  * order. The line rule reads through them (common.md, Directives).
  */
@@ -717,17 +739,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
       // Only the last block can read the trailing `;`. Its colon replaces
       // its own layout, leaving the other statements' protected spacing.
       changes.semicolon = semicolon
-      // A block with a directive on a joined header takes its colon before
-      // layout. Test the colon itself here. With the colon in the tree,
-      // protectJoinedLine keeps the preceding gaps that the value needs.
-      const rewritesHeader =
-        directive &&
-        following === "trivia" &&
-        kept?.joined.has(line) &&
-        nodesAt(source, semicolon).some(
-          (item) => isGraphContainer(item) && item.range[0] >= line,
-        )
-      if (!rewritesHeader && graph !== undefined)
+      if (graph !== undefined)
         appendItems(changes.spacing, graph.editsBefore(source, start))
     }
     // Layout prints an ordinary block directly. Read the colon form first
