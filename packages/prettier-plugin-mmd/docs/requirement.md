@@ -54,8 +54,9 @@ states.
 
 The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
 which keeps the first column (see
-[Accessibility statements](#accessibility-statements)), and a directive line
-after a name or value `title` (see [Directives](#directives)).
+[Accessibility statements](#accessibility-statements)), and a `#` comment or
+directive line whose indentation mermaid.js would read with a name or value
+`title` (see [Comments](#comments) and [Directives](#directives)).
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -137,10 +138,17 @@ and indents other structural continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-The `{` stands after one space also where the name is unquoted, since a space is
-needed there anyway, so the statement has one form.
+The space before `{` also stands after an unquoted name, except for `title`.
 
 [fixture: bodies/opening-brace-after-one-space]
+
+The `{` touches an unquoted `title`, as in `element title{` and
+`requirement title{`. With a space, mermaid.js reads `title`, the space and the
+`{` as a title, which the grammar rejects (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: bodies/title-as-element-name] [fixture:
+bodies/title-as-requirement-name]
 
 The keyword of a requirement is one of six kinds, printed in the case that the
 examples in the documentation of mermaid.js use (`FUNCTIONALREQUIREMENT` is
@@ -167,8 +175,9 @@ no blank lines between its required opening and closing brace lines.
 
 [fixture: bodies/empty-body-on-two-lines]
 
-Empty lines at the start and the end of a body are dropped too (see
-[Blank lines](#blank-lines)). Prettier removes blank lines at block edges under
+Empty lines at the start and the end of a body are dropped too, except for the
+line that keeps a closing `}` out of a title (see [Blank lines](#blank-lines)).
+Prettier removes blank lines at block edges under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the same rule
 removes blank lines immediately inside a body's opening and closing braces.
 
@@ -420,8 +429,8 @@ every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
-headers, as Prettier prints `return  x` as `return x;`, and the space before
-their opening brace.
+headers, as Prettier prints `return  x` as `return x;`. For the space before the
+opening brace, see [Bodies](#bodies).
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -482,16 +491,23 @@ requirementDiagram
 ### Relationship spacing
 
 A relationship has one space between its units: the left name, the `-` or `<-`,
-the relation, the `->` or `-`, and the right name, however it was written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs on each side of another mark between two things, as Prettier
-prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js writes the
-units apart, and an unquoted name ends before the `-`, so the space does not
-change the name.
+the relation, the `->` or `-`, and the right name, except after an unquoted
+`title`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space for spaces and tabs on each side of another mark between two things, as
+Prettier prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js
+writes the units apart, and an unquoted name ends before the `-`, so the space
+does not change the name.
 
 [fixture: relationship-spacing/spaces-and-touching] [fixture:
 relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
+
+The first mark touches the left name when it is an unquoted `title`, as in
+`title- satisfies -> b`. With a space there, mermaid.js reads the relationship
+as a title and rejects it (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: relationship-spacing/title-as-left-name]
 
 The direction of the arrow is kept: `b <- copies - a` is not printed as
 `a - copies -> b`, the same relationship with the two names in the other order.
@@ -1369,6 +1385,18 @@ way.
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
+One empty line stays before `}` when it is the next line mermaid.js reads after
+the unquoted field value `title`. This also holds with a `%% c` line before the
+empty line. mermaid.js removes the
+[comment line](../../spec/docs/common.md#comment-lines), so without the empty
+line it would read `title`, the line feed and the line of the `}` as a title and
+reject the field (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: blank-lines/title-as-final-value] [fixture:
+blank-lines/title-as-final-value-before-comment] [fixture:
+blank-lines/title-and-space-as-final-value]
+
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/requirement/blank-lines/collapsed-input.mmd)):
 
@@ -2159,6 +2187,15 @@ Prettier prints the lines inside a block.
 
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/single-mark-lines-kept]
+
+A `#` comment stands at the first column when it starts the next line mermaid.js
+reads after an unquoted `title`, as after `a - satisfies -> title`. The `#`
+cannot start the text of a title. With indentation, mermaid.js would read
+`title`, the line feed and the indentation as a title and reject the line (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: comments/title-as-target-before-hash] [fixture:
+comments/title-and-space-as-target-before-hash]
 
 A comment line before the header stands at the first column, and one at the end
 of a body or of the text stays on a line of its own. The first column reads

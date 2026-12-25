@@ -433,6 +433,14 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
+   * The start of the line that the last unit of the statement reads across
+   * a line feed, if any. After an unquoted `title` in a requirement
+   * diagram, indenting a comment there or dropping an empty line before the
+   * closing brace would supply the text of a title (docs/requirement.md,
+   * Comments and Blank lines).
+   */
+  readonly lineStartReadAfter?: (statement: Statement) => number | undefined
+  /**
    * Whether mermaid.js rejects the line right after the statement where that
    * line holds a statement, the closing of a block, or whitespace only, unless
    * whitespace or a `;` after the statement ends it on its line. In an
@@ -551,8 +559,7 @@ export interface PrintedBlock {
    * Whether an empty line stays before what closes the block, where the block
    * drops one (see `printClosedBlock`): the statement before it needs the line
    * right after it not to be the closing (see
-   * `BlockRules.rejectsLineRightAfter`), which an empty line gives, and the
-   * source has nothing there but empty lines and lines of only a `;`.
+   * `BlockRules.rejectsLineRightAfter` and `BlockRules.lineStartReadAfter`).
    */
   readonly keepsBlankBeforeClosing: boolean
   /**
@@ -1054,18 +1061,23 @@ export function printBlock<Statement extends Positioned>(
    * those on lines of their own as lines. `nextIndex` is the index of the
    * statement after the gap, or the number of statements for the last gap, and
    * `atFirstColumn` says whether the line that it starts stands at the first
-   * column (see `startsAtFirstColumnRightAfter`).
+   * column (see `startsAtFirstColumnRightAfter`). Returns the start of the
+   * line read with the previous statement, if any, for the end of the gap.
    */
   function addItemLines(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
-  ): void {
+  ): number | undefined {
     const previous = statements[nextIndex - 1]
     blankLinePending =
       previous !== undefined && rules.blankAfterStatement?.(previous) === true
     const printedPrevious = printedBefore(nextIndex)
     const readsWhitespace = readsWhitespaceAfter(printedPrevious)
+    const readStart =
+      printedPrevious === undefined
+        ? undefined
+        : rules.lineStartReadAfter?.(printedPrevious)
     const rejectsLineRightAfterIt = endsRejectingStatement(gap, nextIndex)
     if (lines.length === 0)
       headerTrailing = spaced(gap.trailing, bounds.start, {
@@ -1117,6 +1129,7 @@ export function printBlock<Statement extends Positioned>(
         keptIndentation(
           unindented ||
             (readsWhitespace && line.directivesOnly) ||
+            line.run.range[0] === readStart ||
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
@@ -1152,6 +1165,7 @@ export function printBlock<Statement extends Positioned>(
     endsAfterBareMarker = afterBareMarker
     endsAfterTakingComment = keepsWhitespaceLines
     spaceLinePending = keepsWhitespaceLines && gap.whitespaceLineAfter
+    return readStart
   }
 
   /**
@@ -1928,7 +1942,17 @@ export function printBlock<Statement extends Positioned>(
     lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
       ? lines.length
       : undefined
-  addItemLines(gap, statements.length, false)
+  const readStart = addItemLines(gap, statements.length, false)
+  // Only an empty line after the last item would be dropped at the closing.
+  // A directive on the closing line already keeps the blank before it.
+  if (
+    !bounds.isTopLevel &&
+    gap.blankAfter &&
+    gap.leading === null &&
+    readStart !== undefined &&
+    readStart > (gap.lines.at(-1)?.run.range[1] ?? offset)
+  )
+    keepsBlankBeforeClosing = true
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
   return {
@@ -1972,9 +1996,10 @@ export function printBlock<Statement extends Positioned>(
             gap.leadingPercentBraceGaps,
             rules.oneCharacterIndentation,
           )
-        : rules.indentsOnlyCommentLines === true &&
-            gap.leading !== null &&
-            !gap.leadingStartsWithCommentLine
+        : gap.leading !== null &&
+            (gap.leading.range[0] === readStart ||
+              (rules.indentsOnlyCommentLines === true &&
+                !gap.leadingStartsWithCommentLine))
           ? ""
           : keptIndentation(
               gap.leadingDirectivesOnly &&

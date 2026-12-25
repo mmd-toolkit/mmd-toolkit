@@ -17,7 +17,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { expectToken } from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
@@ -39,7 +39,11 @@ import {
   layoutSequenceStatement,
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
+import {
+  findTokenEndingBefore,
+  findTokenStartingAt,
+  skipRemoved,
+} from "./source.ts"
 
 /**
  * The statements of a sequence diagram (see `DiagramStatements`): no
@@ -328,6 +332,19 @@ function sequenceBlockRules(
     dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    rejectsLineRightAfter: endsWithBareTitle,
+    // A bare `title:` takes the line feed and the indentation as a title
+    // where the message or note needs an id (diagrams/sequence.md, The
+    // statement context, rule 14). The rule of a rejected line right after it
+    // keeps a `;` or an empty line there, and the line that mermaid.js reads
+    // next is not indented either (docs/sequence.md, Directives).
+    lineStartReadAfter: (statement) => {
+      if (!endsWithBareTitle(statement)) return undefined
+      const end = skipRemoved(source, statement.range[1])
+      return source.text[end] === "\n"
+        ? skipRemoved(source, end + 1)
+        : undefined
+    },
   }
 }
 
@@ -379,4 +396,23 @@ function depthOf(path: AstPath<MermaidAst>): number {
         classifySequenceStatement(ancestor)?.kind === "body",
     ).length
   )
+}
+
+/**
+ * Whether a message or a note ends with the participant id `title` and a `:`
+ * with no text. A space after the colon stays, so only a line feed right after
+ * the colon is one that the lexer reads with the title.
+ */
+function endsWithBareTitle(statement: SequenceStatement): boolean {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement") ||
+    statement.text !== null
+  )
+    return false
+  const id =
+    statement.type === "SequenceMessageStatement"
+      ? statement.to
+      : statement.ids.at(-1)
+  return id !== undefined && toAsciiLowerCase(id.name) === "title"
 }

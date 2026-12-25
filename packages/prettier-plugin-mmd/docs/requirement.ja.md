@@ -53,8 +53,9 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 例外は 2 つあります。
 方向を含む `accTitle` と `accDescr` の文は、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
-名前か値の `title` の後のディレクティブの行も、
-1 桁目に置きます（[ディレクティブ](#ディレクティブ)を参照）。
+mermaid.js が字下げを名前か値の `title` と一緒に読む所では、
+`#` のコメントやディレクティブの行も 1 桁目に置きます
+([コメント](#コメント)と[ディレクティブ](#ディレクティブ)を参照)。
 
 入力
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -139,10 +140,20 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-`{` の前の空白 1 つは、引用符のない名前でもどのみち要るので、
-文の形は 1 つになります。
+`{` の前の空白 1 つは、引用符のない名前の後にも置きます。
+ただし、`title` は除きます。
 
 [fixture: bodies/opening-brace-after-one-space]
+
+引用符のない `title` の後では、
+`element title{` や `requirement title{` のように、
+`{` を `title` に接して置きます。
+空白を置くと、mermaid.js は `title` と空白と `{` を題として読み、
+文法がこれを拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: bodies/title-as-element-name]
+[fixture: bodies/title-as-requirement-name]
 
 requirement の種類のキーワードは 6 つあり、
 mermaid.js の文書の例が使う大文字小文字で印字します。
@@ -169,7 +180,8 @@ Prettier は、ブロックの先頭と末尾の空行を落とします。
 
 [fixture: bodies/empty-body-on-two-lines]
 
-本体の先頭と末尾の空行も落とします（[空行](#空行)を参照）。
+本体の先頭と末尾の空行も落とします。
+ただし、閉じる `}` が題に入るのを防ぐ空行は残します（[空行](#空行)を参照）。
 Prettier は、ブロックの先頭と末尾の空行を落とします。
 本体の開始と終了の波括弧のすぐ内側に空行を置かない形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -447,8 +459,8 @@ keeps its quotes]
 を見てください。
 空白とタブについて、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 requirement と element のヘッダーのキーワードと名前の間に空白 1 つを与えます。
-Prettier は `return  x` を `return x;` と印字し、
-開始波括弧の前の空白とタブにも、同じ規則が空白 1 つを与えます。
+Prettier は `return  x` を `return x;` と印字します。
+開始波括弧の前の空白は、[本体](#本体)を参照してください。
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -509,7 +521,7 @@ requirementDiagram
 ### 関係文の空白
 
 関係文は、左の名前、`-` または `<-`、関係、`->` または `-`、右の名前の間を、
-書かれ方によらず空白 1 つにします。
+引用符のない `title` の後を除いて、空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 2 つのものの間に置く、ほかの記号の両側の空白とタブを、空白 1 つずつにします。
@@ -519,6 +531,14 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/spaces-and-touching]
 [fixture: relationship-spacing/one-space-between-units]
 [fixture: relationship-spacing/string-names]
+
+左の名前が引用符のない `title` なら、`title- satisfies -> b` のように、
+最初の記号を名前に接して置きます。
+空白を置くと、mermaid.js は関係文を題として読み、
+拒否するためです
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: relationship-spacing/title-as-left-name]
 
 矢印の向きは書かれたまま残します。
 `b <- copies - a` は `a - copies -> b` と印字しません。
@@ -1431,6 +1451,18 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
+フィールドの値が引用符のない `title` で、
+mermaid.js が次に読む行が `}` の前の空行なら、空行を 1 行残します。
+空行の前に `%% c` の行があっても同じです。
+mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) を除くので、
+空行を落とすと、`title` と改行と `}` の行を題として読み、
+フィールドを拒否します
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: blank-lines/title-as-final-value]
+[fixture: blank-lines/title-as-final-value-before-comment]
+[fixture: blank-lines/title-and-space-as-final-value]
+
 入力
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/requirement/blank-lines/collapsed-input.mmd)):
 
@@ -2250,6 +2282,17 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/single-mark-lines-kept]
+
+`a - satisfies -> title` のように、
+引用符のない `title` の後で mermaid.js が次に読む行が `#`
+のコメントで始まる場合は、そのコメントを 1 桁目に置きます。
+`#` は題の本文の先頭にはなりませんが、その前に字下げがあると、
+mermaid.js は `title` と改行に続く字下げを題の本文として読み、
+拒否します
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: comments/title-as-target-before-hash]
+[fixture: comments/title-and-space-as-target-before-hash]
 
 ヘッダーの前のコメント行は 1 桁目に置き、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。

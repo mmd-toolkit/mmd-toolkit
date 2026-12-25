@@ -37,9 +37,9 @@ default.
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+statement is nothing to mermaid.js, so the printer chooses the indentation from
+the structure alone. For a directive line after `title:`, see
+[Directives](#directives).
 
 [fixture: indentation/sections]
 
@@ -2488,6 +2488,28 @@ directive stays as written with it.
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+When a message or a note ends with the participant id `title` and a bare `:`, a
+directive on the next line stands at the first column, as after `A ->> title:`
+or `Note over title:`. mermaid.js removes the directive. If the indentation
+remained, it would read `title:`, the line feed and the indentation as a title
+where it needs an id, and reject the message or note (see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14).
+
+[fixture: directives/title-as-message-destination] [fixture:
+directives/title-as-note-participant]
+
+The line that mermaid.js reads next after such a `title:` is not indented
+either, so a `#` comment there stands at the first column. An empty line or a
+line of only a `;` there is kept before the closing `end`, also with a `%% c`
+line before it, since without it the indented `end` would be read as the text of
+a title.
+
+[fixture: comments/title-as-message-destination-before-hash] [fixture:
+blank-lines/title-as-message-destination-before-end] [fixture:
+blank-lines/title-as-message-destination-before-comment-and-end] [fixture:
+statements-one-per-line/title-as-message-destination-before-semicolon]
 
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that

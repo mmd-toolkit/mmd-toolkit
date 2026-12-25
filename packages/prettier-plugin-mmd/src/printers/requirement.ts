@@ -28,12 +28,13 @@ import type {
 import {
   classifyRequirementStatement,
   findBlockBraces,
+  isUnquotedTitle,
   layoutBlockOpening,
   layoutBodyItem,
   layoutRequirementStatement,
 } from "./requirement-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt } from "./source.ts"
+import { findTokenStartingAt, isSpaceOrTab, skipRemoved } from "./source.ts"
 
 /** The level of the lines of the statements, one deeper than the header. */
 const statementDepth = 1
@@ -51,8 +52,8 @@ const itemDepth = statementDepth + 1
  * the body stands on a line of its own, at the level of that line. The rest
  * is as in an ER diagram: comments and directives on lines of their own stand
  * at the level of the statements around them, runs of empty lines become one,
- * and empty lines at the start and the end of a block are dropped (see
- * `printBlock`).
+ * and empty lines at the start and the end of a block are dropped, except
+ * where the lexer would read a title (see `printBlock`).
  */
 export function printRequirement(
   path: AstPath<MermaidAst>,
@@ -204,6 +205,7 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     keepsDirectiveLinesUnindented: false,
     readsDirectiveLineWhitespaceAfter: (statement) =>
       readsWhitespaceAfterTitleName(source, statement),
+    lineStartReadAfter: (statement) => lineAfterTitleName(source, statement),
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
     writtenIndentationOf: (statement) =>
@@ -222,6 +224,7 @@ function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
     keepsDirectiveLinesUnindented: false,
     readsDirectiveLineWhitespaceAfter: (item) =>
       readsWhitespaceAfterTitleName(source, item),
+    lineStartReadAfter: (item) => lineAfterTitleName(source, item),
   }
 }
 
@@ -247,6 +250,35 @@ function readsWhitespaceAfterTitleName(
         ? last.value
         : ""
   return readsIndentationAfterTitle(source, text, last.range[1])
+}
+
+/**
+ * The first character the lexer reads after the line feed. Here the
+ * directives themselves are absent too: a comment may start at this offset,
+ * or a second line feed may keep the closing brace out of the title
+ * (diagrams/requirement.md, The statement context, rule 1).
+ */
+function lineAfterTitleName(
+  source: Source,
+  statement: RequirementStatement | RequirementBodyItem,
+): number | undefined {
+  const last = findClosingTitleName(statement)
+  if (last === undefined) return undefined
+  // Spaces and tabs before the line feed are dropped when printed, so the
+  // line feed is then what the lexer reads right after the name.
+  let end = skipRemoved(source, last.range[1])
+  while (isSpaceOrTab(source.text[end] ?? "")) {
+    end = skipRemoved(source, end + 1)
+  }
+  return source.text[end] === "\n" ? skipRemoved(source, end + 1) : undefined
+}
+
+/** An unquoted `title` at the end of a statement or field. */
+function findClosingTitleName(
+  statement: RequirementStatement | RequirementBodyItem,
+) {
+  const last = findClosingName(statement)
+  return last !== undefined && isUnquotedTitle(last) ? last : undefined
 }
 
 /** The name or value that the statement context reads at the end of the statement or field. */

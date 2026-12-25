@@ -4,6 +4,8 @@ import type {
   RequirementElementField,
   RequirementElementStatement,
   RequirementIdentifier,
+  RequirementLiteral,
+  RequirementName,
   RequirementRelationshipStatement,
   RequirementRequirementStatement,
   RequirementRiskField,
@@ -35,6 +37,7 @@ import {
   layoutCompactEmptyDescriptionBlockWithFallback,
   layoutDescriptionBlock,
   layoutEmptyDescriptionBlock,
+  toAsciiLowerCase,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -150,9 +153,24 @@ export function findBlockBraces(
 }
 
 /**
+ * In the statement context, the lexer reads an unquoted `title` as a title
+ * if one whitespace character and a character other than `#`, `;`, or a line
+ * feed follow it (diagrams/requirement.md, The statement context, rule 1).
+ * The grammar accepts no title there.
+ */
+export function isUnquotedTitle(
+  name: RequirementName | RequirementLiteral,
+): boolean {
+  if (name.type === "StringLiteral") return false
+  const text = name.type === "RequirementIdentifier" ? name.name : name.value
+  return toAsciiLowerCase(text) === "title"
+}
+
+/**
  * The layout of the line that opens a body, from the start of the statement
  * to the end of its `{`: the keyword, the name, and the classes. One space
- * stands before the name and before the `{`, and the classes touch their
+ * stands before the name and before the `{` except after an unquoted
+ * `title` (see `isUnquotedTitle`), and the classes touch their
  * `:::` and the `,` between them (docs/requirement.md, Bodies and Class
  * lists). A statement written over lines, where the lexer reads the line
  * break as whitespace, stands on one line; one with a comment or a directive
@@ -169,9 +187,10 @@ export function layoutBlockOpening(
   if (holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
   }
+  const beforeBrace = statement.cssClasses.at(-1) ?? statement.name
   const rules = new Map<number, GapRule>([
     [statement.name.range[0], "space"],
-    [opening.range[0], "space"],
+    [opening.range[0], isUnquotedTitle(beforeBrace) ? "none" : "space"],
   ])
   addClassListRules(
     source,
@@ -276,7 +295,8 @@ export function layoutBodyItem(
  *   `accDescr` block are lines of its text, and are kept (docs/requirement.md,
  *   Accessibility statements). A `class` statement is laid out as
  *   `joinsClassStatement` says.
- * - A relationship has one space between its units. Comments and directives
+ * - A relationship has one space between its units except after an unquoted
+ *   `title` (see `isUnquotedTitle`). Comments and directives
  *   prevent joining its lines, while the existing atoms still align structural
  *   gaps. Joining regions and textual semicolon boundaries keep their source
  *   (docs/requirement.md, Relationship spacing).
@@ -447,21 +467,23 @@ function statementRules(
 }
 
 /**
- * The rules of a relationship: one space between its units, the left name,
- * the `-` or `<-`, the relation, the `->` or `-`, and the right name
- * (docs/requirement.md, Relationship spacing).
+ * One space between the units of a relationship, except between an unquoted
+ * `title` and the first mark (docs/requirement.md, Relationship spacing).
  */
 function relationshipRules(
   source: Source,
   statement: RequirementRelationshipStatement,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>([[statement.right.range[0], "space"]])
+  let gap: GapRule = isUnquotedTitle(statement.left) ? "none" : "space"
   for (const token of findTokensBetween(
     source,
     statement.left.range[1],
     statement.right.range[0],
   )) {
-    if (isStructural(source, token)) rules.set(token.range[0], "space")
+    if (!isStructural(source, token)) continue
+    rules.set(token.range[0], gap)
+    gap = "space"
   }
   return rules
 }

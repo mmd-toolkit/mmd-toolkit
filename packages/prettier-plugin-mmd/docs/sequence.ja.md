@@ -39,8 +39,9 @@ Prettier が `} else {` を `if` と同じ段に印字する形です。
 
 入力に書かれた字下げは保ちません。
 文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
-字下げは構造だけで決められるので、段ごとに 1 つの規則で、
-入力の字下げによらず同じテキストになります。
+そのため、文の字下げは構造だけで決めます。
+`title:` の後のディレクティブの行は、
+[ディレクティブ](#ディレクティブ)を参照してください。
 
 [fixture: indentation/sections]
 
@@ -2580,6 +2581,29 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/touching-kept] [fixture: directives/block-lines-kept]
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+`A ->> title:` や `Note over title:` のように、
+メッセージやノートの行が参加者の id `title` と `:` で終わるときは、
+次の行に単独で立つディレクティブを 1 桁目に置きます。
+mermaid.js はディレクティブを除きます。
+字下げが残ると、id が必要な所で `title:` と改行と字下げを題として読み、
+メッセージやノートを拒否します
+([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈) の規則 14
+を参照)。
+
+[fixture: directives/title-as-message-destination]
+[fixture: directives/title-as-note-participant]
+
+そのような `title:` の次に mermaid.js が読む行も字下げしないので、
+そこの `#` のコメントは 1 桁目に置きます。
+そこの空行と `;` だけの行は、間に `%% c` の行があっても、
+閉じる `end` の前に残します。
+ないと、字下げした `end` を題の本文として読むためです。
+
+[fixture: comments/title-as-message-destination-before-hash]
+[fixture: blank-lines/title-as-message-destination-before-end]
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: statements-one-per-line/title-as-message-destination-before-semicolon]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。
