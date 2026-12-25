@@ -713,7 +713,8 @@ function holdsSeparatorsOnlyAtItsEnd(
  * up to it (docs/compatibility.md, Lines that hold a `;`).
  *
  * On an `unjoined` line the printer replaces the separator with a line break,
- * so the `;` still ends the same segment (docs/c4.md, Comments).
+ * or keeps the gap that holds it as written, so the `;` still ends the same
+ * segment (docs/c4.md, Comments).
  */
 export function findLinesEndedBySemicolon(
   source: Source,

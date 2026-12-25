@@ -36,7 +36,6 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
-import { separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -277,14 +276,14 @@ export function c4BoundaryBraces(
  * Whether a comment follows `offset`, the end of the `{` of a boundary, on its
  * line. mermaid.js reads the comment with the line break after it, which the
  * grammar requires after a `{` on the line of its call and not after one on a
- * line of its own (docs/c4.md, Boundary bodies). A comment after a U+2028 or
- * U+2029 is printed on the next line, where that line break is printed.
+ * line of its own (docs/c4.md, Boundary bodies). The line is the one that
+ * mermaid.js reads (see `lineEndOf`): no U+2028 or U+2029 ends it.
  */
 function isFollowedByCommentOnItsLine(source: Source, offset: number): boolean {
   const comment = findTriviaBetween(
     source,
     offset,
-    lineEndOf(source, offset, true),
+    lineEndOf(source, offset),
   ).find((item) => item.type === "Comment")
   return (
     comment !== undefined &&
@@ -325,17 +324,15 @@ export function layoutC4Call(
   const start = statement.range[0]
   const opening = findTokenEndingBefore(source, end)
   let keptFrom: number | undefined
-  let hasTrailingComment = false
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     // Joining even the first empty block on this line would take the brace
     // and its comment up to the call's line (docs/c4.md, Comments).
-    if (separatorAfterBrace(source, opening) === "keeps-gap")
+    if (isFollowedByCommentOnItsLine(source, opening.range[1]))
       keptFrom = findKeptBraceLineStart(
         source,
         statement.beforeBody,
         opening.range[0],
       )
-    hasTrailingComment = isFollowedByCommentOnItsLine(source, opening.range[1])
     const previous = expectToken(
       findTokensBetween(source, start, opening.range[0]).findLast(
         (token) => token.type !== "Directive",
@@ -350,7 +347,6 @@ export function layoutC4Call(
       !gap.includes("\u2029")
     if (
       keptFrom === undefined &&
-      !hasTrailingComment &&
       (onLaterLine ||
         findLineFeedAfterDirective(
           source,
@@ -466,7 +462,6 @@ export function layoutC4Call(
     if (
       afterCall &&
       (keptFrom === undefined || atom.start < keptFrom) &&
-      !(text === "{" && hasTrailingComment) &&
       findTriviaBetween(source, previous.end, atom.start).length === 0
     )
       joinedBefore.add(atom.start)

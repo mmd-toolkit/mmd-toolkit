@@ -127,9 +127,10 @@ export function findC4KeptLines(source: Source): KeptLines {
 }
 
 /**
- * The lines of the gaps where the printer ends the line at a brace (see
- * `separatorAfterBrace`): none of them is joined to the next one, which is
- * formatted as any other (docs/c4.md, Comments).
+ * The lines of the gaps that `separatorAfterBrace` names: the printer ends the
+ * line at the brace or keeps the gap as written, so none of them is kept as a
+ * joined line, and the statement after the gap is formatted (docs/c4.md,
+ * Comments).
  */
 function findC4LinesEndedAfterBraces(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
@@ -143,10 +144,7 @@ function findC4LinesEndedAfterBraces(source: Source): ReadonlySet<number> {
       (token) => token.range[1] > comment.range[0],
     )
     const brace = tokens[after - 1]
-    if (
-      brace === undefined ||
-      separatorAfterBrace(source, brace) !== "breaks-line"
-    )
+    if (brace === undefined || separatorAfterBrace(source, brace) === undefined)
       continue
     for (let at = start; at < end; at++) {
       if (source.removedLineFeeds.has(at)) lines.add(lineStartOf(source, at))
@@ -158,18 +156,17 @@ function findC4LinesEndedAfterBraces(source: Source): ReadonlySet<number> {
 /**
  * What the printer does where a U+2028 or U+2029 follows `brace`, the `{` of a
  * boundary or the `}` of a description block with a text, before the first
- * comment after it; undefined where neither does.
+ * comment after it (docs/c4.md, Comments).
  *
- * - "breaks-line": the character is printed as a line break. The `{` moves up
- *   to the line of the keyword, where no version that counts reads the comment
- *   after the character before a statement line, and the `}` ends what stands
- *   before the comment.
- * - "keeps-gap": a comment after the `{` holds only `%%` after directives are
- *   removed. The parser rejects such a line, so the line of the `{` stays
- *   together and the gap stays as written. After a `}` the ordinary comment
- *   rules apply instead (docs/c4.md, Comments).
+ * - "keeps-gap": the comment follows the `{` on its line, so the gap stays as
+ *   written (mermaid.js ends no line at the character).
+ * - "breaks-line": the character is printed as a line break: after a `{` whose
+ *   comment stands on a later line, and after a `}`.
+ * - undefined: no such character, or a comment after a `}` holds only `%%`
+ *   after directives are removed. The parser rejects such a line, so the
+ *   ordinary comment rules apply.
  */
-export function separatorAfterBrace(
+function separatorAfterBrace(
   source: Source,
   brace: Token,
 ): "breaks-line" | "keeps-gap" | undefined {
@@ -187,17 +184,8 @@ export function separatorAfterBrace(
     comments,
     (comment) => comment.range[0] >= brace.range[1],
   )
-  let at = first
-  let holdsBarePercents = false
-  while (at < comments.length && comments[at].range[0] < end) {
-    const comment = comments[at++]
-    if (
-      comment.mark === "%%" &&
-      commentWithoutDirectives(source.text, source.root, comment) === "%%"
-    )
-      holdsBarePercents = true
-  }
-  if (at === first) return undefined
+  const last = findFirstIndex(comments, (comment) => comment.range[0] >= end)
+  if (last === first) return undefined
   for (
     let position = brace.range[1];
     position < comments[first].range[0];
@@ -208,8 +196,19 @@ export function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
-      if (!holdsBarePercents) return "breaks-line"
-      return opens ? "keeps-gap" : undefined
+      if (opens)
+        return comments[first].range[0] < lineEndOf(source, brace.range[1])
+          ? "keeps-gap"
+          : "breaks-line"
+      const holdsBarePercents = comments
+        .slice(first, last)
+        .some(
+          (comment) =>
+            comment.mark === "%%" &&
+            commentWithoutDirectives(source.text, source.root, comment) ===
+              "%%",
+        )
+      return holdsBarePercents ? undefined : "breaks-line"
     }
   }
   return undefined
