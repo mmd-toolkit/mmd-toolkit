@@ -272,6 +272,87 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する `;`
+が値の中にある行は、
+その値を持つ文から行を始めると mermaid.js がその `;` を読むときに、
+文をまとめて残します。
+`style A fill:#f00,stroke:red;B["x;` の次の行に `y"]` が続くとき、
+`B` を別の行に移すと、`x` の後の `;` がラベルに入ります。
+Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じです。
+`B-->C;A["style:#x;` の次の行に `y"]` が続くときは、
+ラベル自身の文字で規則が `;` を無視するので、行を分けます。
+
+[fixture: statements-one-per-line/ignored-semicolon-in-string-after-click]
+[fixture: statements-one-per-line/ignored-semicolon-in-string]
+[fixture: statements-one-per-line/ignored-semicolon-in-markdown-string]
+[fixture: statements-one-per-line/ignored-semicolon-in-edge-text]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-title]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-name]
+[fixture: statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
+
+文をまとめたまま残す行は、行末の `;` も残します。
+`A-->click;` のように改行を読む語がある行や、
+説明ブロックのある subgraph の見出しの行も同じです。
+その行の `style`、`classDef`、`linkStyle` の文のスタイルを整形する前と後で、
+行の規則がどの `;` を無視するかを比べます。
+新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
+書かれたままにします。
+色の 16 進の数字は、このときも小文字にします。
+mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
+値の一部になったりするときも同じです。
+書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明も、そのような値です。
+例えば、`#f00;` がエンティティになると mermaid.js が行を拒否するので、
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` と印字し、
+`A-->click;style A fill:#F00;` も同じに印字します。
+
+[fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
+[fixture: statements-one-per-line/style-color-before-ignored-semicolon]
+[test: U+2028 after the ignored `;` of a flowchart style on a kept line]
+[test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
+
+`style` の規則が数えるのは、`style` より後ろにあり、
+`;` より前の `#` に空白なしで届く `:` だけです。
+`classDef` の規則も、`classDef` より後ろの `:` を同じように数えます。
+`B["q:#"]-->click;style A fill:#f00;` では、
+ラベルの `:` は `style` より前にあるので、`fill:#f00` は書かれたままです。
+
+[fixture: statements-one-per-line/colon-before-style]
+
+`fill:red:x,#f00;` では、コンマの後に空白を入れると、
+2 つ目の `:` からも `#` に届かなくなります。
+`x\:y:#f00;` では、最初の `:` がエスケープされているので、
+空白が入るのは 2 つ目の `:` の後です。
+どちらも書かれたままにします。
+`fill:red,x\:#f00;` は、`fill: red, x\:#f00;` と印字しても、
+エスケープされた `:` が `#` に届くので、`;` は無視されたままです。
+
+[fixture: statements-one-per-line/style-comma-before-hash]
+[fixture: statements-one-per-line/style-escaped-colon-before-colon]
+[fixture: statements-one-per-line/style-escaped-colon-before-hash]
+
+整形した後も行の規則が同じ `;` を無視するときは、
+この比べではスタイルを書かれたままにしません。
+`style` より後ろにラベル `B["q:#"]` がある行がこれに当たります。
+新たに読まれる `;` が文を区切るだけのときも同じです。
+`A-->click;style A fill:#f00,stroke-width:2px;` は
+`A --> click;style A fill: #f00, stroke-width: 2px;` に印字し、
+末尾に `;` のない `A-->click;style A fill:#f00` は、
+`A --> click;style A fill: #f00` に印字します。
+
+[fixture:
+statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
+[fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
+`A-->click;style A fill:red;` の後の
+`linkStyle 0 stroke:red:x ,fill#f00,stroke-width:2px;C-->D` では、
+コンマの前の空白を取ると、`x` の前の `:` が `#` に届きます。
+すると規則が `C-->D` の前の `;` を無視するので、
+その行のスタイルは書かれたままにします。
+
+[fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
+
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 
@@ -5450,6 +5531,15 @@ flowchart と swimlane 図の `style`、`classDef`、
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-stroke]
+[fixture: colors/colors-kept-where-css-reads-stroke-in-the-classic-look]
+[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/swimlane-colors-kept-where-css-reads-fill]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/flowchart/colors/colors-in-lower-case-input.mmd)):

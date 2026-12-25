@@ -1,0 +1,15 @@
+---
+config:
+  themeCSS: '[fill="#ABC"] { fill: red }'
+---
+agentflow-beta LR
+  A
+  B
+  C
+  A --> B
+  B --> C
+  style A fill: #ABC, stroke: #def, color: #fed
+  classDef k fill: #ABC, stroke: #DEF, color: #fed
+  class B k
+  linkStyle 0 stroke: #ABC,fill: #def
+  linkStyle default stroke: #ABC, fill: #def
