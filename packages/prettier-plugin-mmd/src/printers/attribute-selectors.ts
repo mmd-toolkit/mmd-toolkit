@@ -1,7 +1,7 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { textRead } from "./source.ts"
+import { isCssWhitespace, textRead } from "./source.ts"
 import { answerAboutColor } from "./color-reading.ts"
 import type { CssReading } from "./css-reading.ts"
 import {
@@ -10,13 +10,18 @@ import {
   skipSpaceAndComments,
 } from "./css-reading.ts"
 import { readStyleSheets } from "./settings.ts"
+import { readStyles } from "./style-text.ts"
 import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
+/** An attribute of the drawing that can hold a color as it is written. */
+type ColorAttribute = "style" | "fill" | "stroke"
+
 const readsClassBySource = new WeakMap<Source, boolean>()
-const readsColorBySource = {
-  fill: new WeakMap<Source, boolean>(),
-  stroke: new WeakMap<Source, boolean>(),
+const readsColorBySource: Record<ColorAttribute, WeakMap<Source, boolean>> = {
+  style: new WeakMap(),
+  fill: new WeakMap(),
+  stroke: new WeakMap(),
 }
 
 /**
@@ -79,6 +84,93 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
 }
 
 /**
+ * Whether a style sheet of the settings compares by value an attribute that can
+ * hold the text at `at`, a color or a `(`, in the style of `statement` that
+ * starts at `from`. mermaid.js splits styles at each `,`, and a literal of a
+ * class diagram holds the whole list, so the key is what stands between the
+ * last `,` and the next `:`. The whitespace in it is left out, as ER,
+ * requirement, and class diagrams read a key. Where the last `,` is escaped or
+ * in a string, it need not start a declaration, so each of the three
+ * attributes can matter (docs/compatibility.md, Colors that are drawn the
+ * same).
+ */
+export function canReadStyleColor(
+  source: Source,
+  statement: Node["type"],
+  from: number,
+  at: number,
+): boolean {
+  // Without such a selector the key makes no difference, and is not read.
+  const all: readonly ColorAttribute[] = ["style", "fill", "stroke"]
+  if (!all.some((name) => canReadColorAttribute(source, name))) return false
+  const before = textRead(source, from, at)
+  const comma = before.lastIndexOf(",")
+  const isKeyUnknown =
+    before[comma - 1] === "\\" ||
+    (comma !== -1 &&
+      (before.includes('"') || before.includes("'")) &&
+      readStyles(source, from, at).at(-1)?.startsInString === true)
+  const [declared = ""] = before.slice(comma + 1).split(":")
+  const key = [...declared].filter((c) => !isCssWhitespace(c)).join("")
+  const attributes = isKeyUnknown ? all : styleColorAttributes(statement, key)
+  return attributes.some((name) => canReadColorAttribute(source, name))
+}
+
+/**
+ * The attributes that can hold a color of the style `key` in a statement of the
+ * type `statement`: none for a statement that is not listed. Every look and
+ * shape counts.
+ */
+function styleColorAttributes(
+  statement: Node["type"],
+  key: string,
+): readonly ColorAttribute[] {
+  switch (statement) {
+    // A node. A hand-drawn fill is drawn with strokes.
+    case "AgentflowStyleStatement":
+    case "BlockClassDefStatement":
+    case "BlockStyleStatement":
+    case "ClassClassDefStatement":
+    case "ClassStyleStatement":
+    case "ErClassDefStatement":
+    case "ErStyleStatement":
+    case "FlowchartStyleStatement":
+    case "RequirementClassDefStatement":
+    case "RequirementStyleStatement":
+    case "StateClassDefStatement":
+    case "StateStyleStatement":
+      if (key === "fill") return ["style", "fill", "stroke"]
+      return key === "stroke" ? ["style", "stroke"] : ["style"]
+    // An edge. Its arrowheads take the `stroke` in `stroke` and in `fill`.
+    case "AgentflowDefaultLinkStyleStatement":
+    case "AgentflowLinkStyleStatement":
+    case "FlowchartDefaultLinkStyleStatement":
+    case "FlowchartLinkStyleStatement":
+      return key === "stroke" ? ["style", "stroke", "fill"] : ["style"]
+    // A node or an edge.
+    case "AgentflowClassDefStatement":
+    case "FlowchartClassDefStatement":
+      return key === "fill" || key === "stroke"
+        ? ["style", "stroke", "fill"]
+        : ["style"]
+    // A node or an edge. No node of a usecase diagram takes a `fill` in `fill`.
+    case "UsecaseClassDefStatement":
+    case "UsecaseStyleStatement":
+      if (key === "stroke") return ["style", "stroke", "fill"]
+      return key === "fill" ? ["style", "stroke"] : ["style"]
+    case "TreemapClassDefStatement":
+      return ["style"]
+    // A point of a quadrant chart is a circle.
+    case "QuadrantClassDefStatement":
+    case "QuadrantPointStatement":
+      if (key === "color") return ["fill"]
+      return key === "stroke-color" ? ["stroke"] : []
+    default:
+      return []
+  }
+}
+
+/**
  * Whether a style sheet of the settings has an attribute selector on the
  * attribute `name` that compares the value. Such a selector can distinguish
  * the case of hexadecimal digits and the spaces in a color function.
@@ -86,10 +178,7 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
  * that it reads. A selector that only asks for the attribute (`[fill]`) does
  * not.
  */
-function canReadColorAttribute(
-  source: Source,
-  name: "fill" | "stroke",
-): boolean {
+function canReadColorAttribute(source: Source, name: ColorAttribute): boolean {
   let can = readsColorBySource[name].get(source)
   if (can === undefined) {
     can = readStyleSheets(source).some(({ css, startsIn }) =>

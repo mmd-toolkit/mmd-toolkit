@@ -2410,6 +2410,38 @@ spaces and tabs on each side of each part, including beside the text.
 [fixture: arrow-spacing/text-between-other-link-kinds] [fixture:
 arrow-spacing/directive-in-text-between-arrows]
 
+A `"` written against the `=` that ends a thick arrow, the one before a link
+text or before the node after the link, stays against it where mermaid.js reads
+the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes). Inside
+a tag, mermaid.js reads `="…"` as `='…'`. After `A["<a"]`, in a tag that a later
+`>` closes, the text of `B =="y"==> C` is `'y'`, with both single quotes, and
+the node after the link of `B ==="C"` is `'C'`. With a space, the `"` would
+start a string. The link text would be `y`, which every version that counts
+draws differently, and every version that counts rejects `B === "C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Outside a tag, or where a space, a directive, or a comment line separates `==`
+from `"` in the written text, no quoted HTML attribute value starts at the last
+`=` of `==`: mermaid.js looks for `="` inside tags before it removes directives
+and comment lines. A link text that is a string is then printed as elsewhere
+(`B == y ==> C`, see [Quotes](#quotes)).
+
+[fixture: arrow-spacing/thick-link-tag] [fixture:
+arrow-spacing/thick-link-tag-arrow] [fixture:
+arrow-spacing/thick-link-tag-circle] [fixture:
+arrow-spacing/thick-link-tag-cross] [fixture:
+arrow-spacing/thick-link-tag-space] [fixture: arrow-spacing/thick-link-no-tag]
+[fixture: arrow-spacing/thick-link-tag-id] [fixture:
+arrow-spacing/thick-link-tag-directive] [fixture:
+arrow-spacing/thick-link-tag-comment] [fixture:
+arrow-spacing/thick-link-tag-long] [fixture: arrow-spacing/thick-link-tag-both]
+[fixture: arrow-spacing/thick-link-tag-markdown] [fixture:
+arrow-spacing/thick-link-tag-edge-id] [fixture:
+arrow-spacing/thick-link-tag-swimlane] [fixture:
+arrow-spacing/thick-link-tag-swimlane-id] [fixture:
+arrow-spacing/thick-link-tag-comment-opens] [fixture:
+arrow-spacing/thick-link-tag-closing-quote]
+
 A label between `|` touches the arrow and its `|`, and an edge id touches its
 `@` and the arrow. Apart from the arrow, such a label or id would read as a
 thing of its own, while mermaid.js reads each as a part of that arrow, so
@@ -2525,6 +2557,26 @@ Output
 flowchart LR
   A -- text --> B
   C == thick ==> D
+```
+
+Input
+([arrow-spacing/thick-link-tag-input.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-input.mmd)):
+
+```mmd
+flowchart LR
+A["<a"]
+B =="y"==> C
+D["c>"]
+```
+
+Output
+([arrow-spacing/thick-link-tag-output.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-output.mmd)):
+
+```mmd
+flowchart LR
+  A["<a"]
+  B =="y" ==> C
+  D["c>"]
 ```
 
 Input
@@ -2955,6 +3007,17 @@ link-label-form/swimlane-directive-on-line-as-written-kept] [fixture:
 link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes] [test:
 swimlane link with one space before an ignored semicolon on a kept line] [test:
 swimlane link with spaces around an ignored semicolon on a kept line]
+
+In a swimlane diagram, the label stays between the arrows where the last `=` of
+the closing arrow and the `"` immediately after it start a quoted HTML attribute
+value. Moving `wide` in `B == wide ==="C"` would separate the `=` and the `"`,
+so mermaid.js would read `"C"` as a string where it expects a node id. Every
+version that counts rejects `B ===|wide| "C"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:
+link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
+link-label-form/swimlane-thick-link-tag-id-markdown]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -5420,6 +5483,15 @@ no spelling of a color (see [A spelling](./printed-form.md#3-a-spelling)).
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-stroke] [fixture:
+colors/colors-kept-where-css-reads-stroke-in-the-classic-look] [fixture:
+colors/colors-kept-where-css-reads-fill] [fixture:
+colors/swimlane-colors-kept-where-css-reads-fill]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/flowchart/colors/colors-in-lower-case-input.mmd)):

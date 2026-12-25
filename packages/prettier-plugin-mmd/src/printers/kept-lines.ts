@@ -557,13 +557,15 @@ export function findSemicolonLines(
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number>,
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
+    const line = lineStartOf(source, offset)
+    if (unjoined?.has(line) || isDroppedBeforeSeparator(source, offset))
+      continue
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
-    const line = lineStartOf(source, offset)
-    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -720,13 +722,18 @@ function holdsSeparatorsOnlyAtItsEnd(
  * whitespace and directives, at the end of the line after the `;` is no
  * character that keeps the line, since the line without it is read as the line
  * up to it (docs/compatibility.md, Lines that hold a `;`).
+ *
+ * On an `unjoined` line the printer replaces the separator with a line break,
+ * or keeps the gap that holds it as written, so the `;` still ends the same
+ * segment (docs/c4.md, Comments).
  */
 export function findLinesEndedBySemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number> = new Set(),
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set(
-    findLinesWithEndDecidedBySemicolon(source, trimmedLines),
+    findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
   for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
     lines.add(line)
@@ -746,9 +753,10 @@ export function findLinesEndedBySemicolon(
 export function findLinesWithEndDecidedBySemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number> = new Set(),
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set(
-    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines),
+    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines, unjoined),
   )
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
@@ -3122,9 +3130,9 @@ function isNextToTrivia(
 ): boolean {
   const { text } = source
   let before = at - 1
-  while (before >= start && isSpaceOrTab(text[before])) before--
+  while (before >= start && isInlineWhitespace(text[before])) before--
   let after = at + 1
-  while (after < end && isSpaceOrTab(text[after])) after++
+  while (after < end && isInlineWhitespace(text[after])) after++
   const earlier = before >= start ? findTriviaAt(source, before) : undefined
   const later = after < end ? findTriviaAt(source, after) : undefined
   return (
@@ -3453,20 +3461,52 @@ function joinSegments(
 }
 
 /**
- * The segment without the `;` that the printer leaves out before a U+2028 or
- * U+2029 (see `isDroppedBeforeSeparator`).
+ * The segment without the `;` that the printer leaves out: before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`), and the one that it drops at the
+ * end of a title or accessibility line (see `endsTextLine`).
  */
 function withoutDroppedSemicolons(
   source: Source,
   { text, offsets }: ReadableSegment,
 ): ReadableSegment {
   const kept = offsets.flatMap((offset, index) =>
-    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+    isDroppedBeforeSeparator(source, offset) || endsTextLine(source, offset)
+      ? []
+      : [index],
   )
   return {
     text: kept.map((index) => text[index]).join(""),
     offsets: kept.map((index) => offsets[index]),
   }
+}
+
+/**
+ * Whether the `;` at `offset` is one that the line rule ignores and the printer
+ * drops (see `isDroppedSemicolon`) at the end of a line that starts with a
+ * title, an `accTitle:`, or an `accDescr:`. Another `;` before it would keep
+ * the line together, and this one with it. Without one, a second formatting
+ * reads the line without the `;` (docs/sequence.md, Line separators).
+ */
+function endsTextLine(source: Source, offset: number): boolean {
+  if (
+    !source.ignoredSemicolons.has(offset) ||
+    !isDroppedSemicolon(source, offset)
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  const first = findTokensBetween(source, line, offset).find((token) =>
+    isStructural(source, token),
+  )
+  if (first === undefined) return false
+  const statement = findHoldingStatement(source, first.range[0])
+  return (
+    statement !== undefined &&
+    !textRead(source, line, offset).includes(";") &&
+    (statement.type.endsWith("TitleStatement") ||
+      statement.type.endsWith("AccDescrStatement")) &&
+    statement.range[0] === first.range[0] &&
+    statement.range[1] <= lineEndOf(source, offset)
+  )
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */

@@ -482,9 +482,10 @@ function findStylesStart(
  *   mermaid.js drops that whitespace (docs/flowchart.md, Label inner
  *   whitespace).
  * - A link has one space before and after it, and one space on each side of
- *   text between two arrows (docs/flowchart.md, Arrow spacing). An edge id
- *   touches its `@` and the arrow, and touches the data block before it. Text
- *   between `|` touches the `|` and the `|` touch the arrow.
+ *   text between two arrows, except where a quote must touch a thick arrow
+ *   (docs/flowchart.md, Arrow spacing). An edge id touches its `@` and the
+ *   arrow, and touches the data block before it. Text between `|` touches the
+ *   `|` and the `|` touch the arrow.
  */
 function vertexStatementRules(
   source: Source,
