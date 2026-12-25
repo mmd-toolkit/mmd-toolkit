@@ -2982,8 +2982,6 @@ export function findLineFeedAfterDirective(
     isSpaceOrTab(character) || character === "\r",
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): number | undefined {
-  const dropsEmptyLines =
-    source.text[to] === "}" || dropsEmptyLinesBefore?.has(to) === true
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
@@ -2993,13 +2991,14 @@ export function findLineFeedAfterDirective(
     for (let offset = position; offset < itemStart; offset++) {
       const character = source.text[offset]
       if (character === "\n") {
-        // Empty lines that are dropped however the gap is printed have their
-        // line feeds joined with the first one.
+        // Before the `{` of a state body the empty lines go also where a
+        // directive starts the line of the brace. Before a `}` only the last
+        // stretch of whitespace loses its empty lines.
         const droppedEmptyLine =
           lineFeed !== undefined &&
           lineFeed >= position &&
-          index === trivia.length &&
-          dropsEmptyLines
+          (dropsEmptyLinesBefore?.has(to) === true ||
+            (source.text[to] === "}" && index === trivia.length))
         if (index === 0 || (lineFeed !== undefined && !droppedEmptyLine))
           return undefined
         lineFeed ??= offset
@@ -3111,6 +3110,20 @@ export function spansKeptBreaks(
 }
 
 /**
+ * Whether any line feed of the gap stays. The line rule and a comment touching
+ * a brace can keep the last line feed even where a directive allows the first
+ * one to join (docs/state.md, Composite states).
+ */
+export function gapHasKeptBreak(
+  kept: ReadonlySet<number>,
+  from: number,
+  to: number,
+): boolean {
+  for (const offset of kept) if (from <= offset && offset < to) return true
+  return false
+}
+
+/**
  * Whether the gap from `from` to `to`, which holds a line break, stays broken
  * where the layout joins its line breaks: it holds a line feed of `kept` (see
  * `findKeptBreaks`), or a comment or a directive, other than directives that
@@ -3121,11 +3134,18 @@ export function gapKeepsLineBreak(
   kept: ReadonlySet<number>,
   from: number,
   to: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
-  for (const offset of kept) if (from <= offset && offset < to) return true
   return (
-    findTriviaBetween(source, from, to).length > 0 &&
-    findLineFeedAfterDirective(source, from, to) === undefined
+    gapHasKeptBreak(kept, from, to) ||
+    (findTriviaBetween(source, from, to).length > 0 &&
+      findLineFeedAfterDirective(
+        source,
+        from,
+        to,
+        undefined,
+        dropsEmptyLinesBefore,
+      ) === undefined)
   )
 }
 

@@ -711,6 +711,36 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
       "stateDiagram-v2\n  [*] --> A\n",
     ],
     [
+      "U+2028 on a line before the empty body of a state",
+      'stateDiagram-v2\nstate X ""%% c\n\u2028\n{\n}\n',
+      'stateDiagram-v2\n  state X ""%% c\n    {}\n',
+    ],
+    [
+      "U+2028 on a line between a directive and an empty state body",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2028\n{}\n",
+      "stateDiagram-v2\n  state X %%{x}%% {}\n",
+    ],
+    [
+      "U+2029 on a line between a directive and an empty state body",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2029\n{}\n",
+      "stateDiagram-v2\n  state X %%{x}%% {}\n",
+    ],
+    [
+      "U+2028 on a line between a directive and a state body with a statement",
+      "stateDiagram-v2\nstate X %%{x}%%\n\u2028\n{ Y }\n",
+      "stateDiagram-v2\n  state X %%{x}%% {\n    Y\n  }\n",
+    ],
+    [
+      "U+2028 at the start of the line of an empty state body after a comment",
+      "stateDiagram-v2\nstate X %% c\n \n\u2028{}\n",
+      "stateDiagram-v2\n  state X %% c\n    {}\n",
+    ],
+    [
+      "U+2029 at the start of the line of an empty state body after a comment",
+      "stateDiagram-v2\nstate X %% c\n \n\u2029{}\n",
+      "stateDiagram-v2\n  state X %% c\n    {}\n",
+    ],
+    [
       "U+2028 on the closing line of a composite statement",
       "stateDiagram-v2\nstate A {\nB\n}\u2028\nC\n",
       "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
