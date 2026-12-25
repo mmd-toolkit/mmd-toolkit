@@ -566,11 +566,14 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
 
-余白を取るとステレオタイプの引用符の読み方が変わる場合は、
-両端の余白を書かれたまま残します。
-`<< role key="staff" >>` で `<<` の後の空白を取ると、
-2 つ目の `<` に語の文字 `r` が続くため、そこから HTML タグが始まります。
-mermaid.js はディレクティブやコメント行を取り除く前に、
+`<<` の後の余白を取ると、
+mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わる場合は、
+そこに空白を 1 つ置きます。
+`<< role key="staff" >>` と `<<  role key="staff"  >>` は、
+どちらも `<< role key="staff">>` になります。
+この空白を取ると、2 つ目の `<` に語の文字 `r` が続くため、
+そこから HTML タグが始まります。
+mermaid.js はディレクティブやコメント行、無視する `;` を取り除く前に、
 タグの最初の `>` までにある各 `="…"` を `='…'` に書き換えます。
 詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
 を参照してください。
@@ -579,10 +582,35 @@ mermaid.js はディレクティブやコメント行を取り除く前に、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: stereotypes/attribute-actor]
+[fixture: stereotypes/attribute-actor] [fixture: stereotypes/attribute-spaces]
+[test: usecase: stereotype attribute after a tab]
 [fixture: stereotypes/attribute-directive]
 [test: usecase: stereotype attribute with no-break space and tab padding]
 [test: usecase: stereotype attribute after a comment line]
+
+値の後にディレクティブや無視される `;`、LS か PS に続くコメント行があっても、
+`>>` の最初の `>` がタグを閉じることがあります。
+コメントの中の `"` が、値に残る `"` と組になることもあります。
+同じ actor を 2 回宣言するときも、両方の宣言に同じ規則を適用します。
+片方だけが単一引用符に変わると、ステレオタイプが食い違うため、
+mermaid.js は入力を拒否します。
+詳しくは [文法の外の拒否](../../spec/docs/diagrams/usecase.ja.md#文法の外の拒否)
+を参照してください。
+
+[fixture: stereotypes/attribute-before-directive]
+[fixture: stereotypes/attribute-before-semicolon]
+[test: usecase: stereotype attribute before U+2028 and a final comment line]
+[test: usecase: stereotype attribute closed in a comment after U+2029]
+[fixture: stereotypes/attribute-repeated-directive]
+[fixture: stereotypes/attribute-repeated-semicolon]
+[test: usecase: repeated actor with a comment before the stereotype closer]
+
+`<<` の前ですでにタグが開いていると、2 つ目の `<` から別のタグは始まりません。
+`A["<b"] << role key="staff" >>` や、コメント行 `%% <a` の後では、
+空白の有無にかかわらず引用符は先に開いたタグの中にあるので、余白を取り除きます。
+
+[fixture: stereotypes/attribute-tag-in-label]
+[fixture: stereotypes/attribute-tag-in-comment]
 
 引用符のない `<< role >>` や、
 2 つ目の `<` がすでにタグの始まりである `<<role key="staff"  >>` では、
@@ -600,6 +628,22 @@ mermaid.js はディレクティブやコメント行を取り除く前に、
 [fixture: stereotypes/attribute-unquoted]
 [fixture: stereotypes/attribute-no-equals]
 [fixture: stereotypes/attribute-after-gt]
+
+末尾の `>` と `>>` の間には空白を 1 つ置きます。
+空白がないと、
+mermaid.js は
+[最初の `>>` でステレオタイプを閉じ](../../spec/docs/diagrams/usecase.ja.md#stereotype-文脈)、
+余った `>` を対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`<< role > >>` は `<<role > >>` になります。
+`<< role <b key="staff"> >>` では、引用符がすでにタグの中にあるので、
+末尾の空白だけを残します。
+`<< role key="staff" > >>` では両端の空白が必要です。
+
+[fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces]
+[fixture: stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
@@ -641,9 +685,13 @@ U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字�
 [test: usecase: stereotype-comment-region-padding-removed]
 [test: usecase: stereotype attribute after a comment line]
 
-領域が結合する行が `>>` だけのときは、その行の先頭の空白が残ります。
+コメントの次の行が `>>` で始まるときは、コメントが値の外にあるので、
+LS か PS と `%%` の間に空白を加えません。
+その行が空白で始まり、その後に `>>` が続くときは、行頭の空白が残ります。
 `actor A <<x`、U+2028、`%% c`、改行、空白 3 つと `>>` は、空白 3 つを保ちます。
 
+[test: usecase: stereotype closer at the start of the line after a comment]
+[test: usecase: stereotype attribute closed in a comment after U+2029]
 [test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
@@ -665,7 +713,7 @@ mermaid.js はコメント行を取り除いて、
 を参照してください。
 文字の前の空白 2 つやタブは、空白 1 つに印字しません。
 対象にする 2 つの版とも、空白 1 つにした形は違って描くためです。
-その文字と、コメント行の `%%` の間には、空白 1 つを置きます。
+値の中では、その文字とコメント行の `%%` の間に空白を 1 つ置きます。
 そこに何もないときも、空白、タブ、
 U+2028 と U+2029 以外の空白文字があるときも同じです。
 空白文字は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、U+1680、

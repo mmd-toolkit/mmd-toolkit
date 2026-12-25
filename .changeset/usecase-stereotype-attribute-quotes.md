@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep the padding in a `usecase-beta` stereotype when removing it changes the
-quotes mermaid.js draws, as in `actor A << role key="staff" >>`, previously
-printed as `actor A <<role key="staff">>`.
+Print one space where a `usecase-beta` stereotype needs it to preserve quotes or
+a final `>`, as in `<< role key="staff" >>` becoming `<< role key="staff">>` and
+`<< role > >>` becoming `<<role > >>`.

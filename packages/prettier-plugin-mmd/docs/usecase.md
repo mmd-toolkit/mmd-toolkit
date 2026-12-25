@@ -508,20 +508,46 @@ stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab] [test:
 usecase: a directive beside the text of a stereotype] [test: usecase:
 stereotype-comment-region-padding-removed]
 
-The padding at both ends stays as written if removing it would change how
-mermaid.js reads the quotes in the stereotype. In `<< role key="staff" >>`,
-removing the space after `<<` would start an HTML tag at the second `<` because
-`r` is a word character. Before removing directives and comment lines,
-mermaid.js rewrites each `="…"` up to the first `>` of the tag as `='…'`
+The formatter prints one space after `<<` if removing the padding there would
+change which `"` in the stereotype mermaid.js reads as `'`. Thus
+`<< role key="staff" >>` and `<<  role key="staff"  >>` both become
+`<< role key="staff">>`. Without the space, the second `<` would start an HTML
+tag because `r` is a word character. Before removing directives, comment lines
+and ignored `;`, mermaid.js rewrites each `="…"` up to the first `>` of the tag
+as `='…'`
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
 Every version that counts draws `role key='staff'` differently from
 `role key="staff"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: stereotypes/attribute-actor] [fixture:
+[fixture: stereotypes/attribute-actor] [fixture: stereotypes/attribute-spaces]
+[test: usecase: stereotype attribute after a tab] [fixture:
 stereotypes/attribute-directive] [test: usecase: stereotype attribute with
 no-break space and tab padding] [test: usecase: stereotype attribute after a
 comment line]
+
+The first `>` of `>>` can end that tag even when a directive, an ignored `;`, or
+a comment line after LS or PS follows the value. A `"` in the comment can close
+a pair whose first `"` remains in the value. The same rule applies to each
+declaration of an actor. If only one declaration changed to single quotes,
+mermaid.js would
+[reject the conflicting stereotypes](../../spec/docs/diagrams/usecase.md#rejections-outside-the-grammar).
+
+[fixture: stereotypes/attribute-before-directive] [fixture:
+stereotypes/attribute-before-semicolon] [test: usecase: stereotype attribute
+before U+2028 and a final comment line] [test: usecase: stereotype attribute
+closed in a comment after U+2029] [fixture:
+stereotypes/attribute-repeated-directive] [fixture:
+stereotypes/attribute-repeated-semicolon] [test: usecase: repeated actor with a
+comment before the stereotype closer]
+
+If a tag is already open at `<<`, the second `<` cannot start another tag. In
+`A["<b"] << role key="staff" >>` and after a comment line `%% <a`, the quotes
+belong to the earlier tag with or without the space, so the formatter removes
+the padding.
+
+[fixture: stereotypes/attribute-tag-in-label] [fixture:
+stereotypes/attribute-tag-in-comment]
 
 The formatter removes the padding in `<< role >>`, which has no quotes, and in
 `<<role key="staff"  >>`, where the second `<` already starts a tag. In
@@ -535,6 +561,18 @@ stereotypes/attribute-trailing-padding] [fixture: stereotypes/attribute-nonword]
 [fixture: stereotypes/attribute-unclosed] [fixture:
 stereotypes/attribute-unquoted] [fixture: stereotypes/attribute-no-equals]
 [fixture: stereotypes/attribute-after-gt]
+
+At the other end, one space separates a final `>` from `>>`. Without it,
+mermaid.js would
+[close the stereotype at the first `>>`](../../spec/docs/diagrams/usecase.md#stereotype-context)
+and every version that counts rejects the extra `>` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Thus `<< role > >>` becomes `<<role > >>`. In `<< role <b key="staff"> >>` the
+quotes are already in a tag, so only the space at the end stays. In
+`<< role key="staff" > >>` both spaces are needed.
+
+[fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces] [fixture:
+stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
 
 Actors and use cases follow the same padding rule, including relationship
 endpoints and declarations inside system boundaries. Whitespace before `<<` is
@@ -571,12 +609,16 @@ U+2029 and the comment line is printed as one space (see below).
 [test: usecase: stereotype-comment-region-padding-removed] [test: usecase:
 stereotype attribute after a comment line]
 
-Where the line that the region joins holds nothing but the `>>`, the whitespace
-at its start stays: `actor A <<x`, U+2028, `%% c`, a line break, and three
-spaces and `>>` keeps the three spaces.
+Where `>>` starts the line immediately after the comment, the comment lies
+outside the value. No space is added between LS or PS and `%%` there. Where the
+line starts with whitespace followed by `>>`, that whitespace stays. For
+example, `actor A <<x`, U+2028, `%% c`, a line break, and three spaces and `>>`
+keeps the three spaces.
 
-[test: usecase: a comment region in a stereotype, a joined line that holds only
-the closer]
+[test: usecase: stereotype closer at the start of the line after a comment]
+[test: usecase: stereotype attribute closed in a comment after U+2029] [test:
+usecase: a comment region in a stereotype, a joined line that holds only the
+closer]
 
 A comment line that stands at the start of the text, after a U+2028 or U+2029
 and a line break, changes nothing in how the padding before the `>>` is removed:
@@ -594,13 +636,13 @@ reads the two lines as one stereotype, and every version that counts rejects the
 text with a space or a line break in place of the character (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Two spaces or a tab before the character are not printed as one space: both
-versions that count draw the text with one space differently. One space stands
-between the character and the `%%` of the comment line, where none stands there
-and where spaces, a tab, or another whitespace character that is no U+2028 or
-U+2029 stands there (a no-break space, a form feed, a vertical tab, U+3000,
-U+FEFF, U+1680, U+202F, U+205F, or one of U+2000 to U+200A): mermaid.js removes
-that whitespace with the comment line, so both versions that count draw the
-written and the printed text the same (see
+versions that count draw the text with one space differently. Inside the value,
+one space stands between the character and the `%%` of the comment line, where
+none stands there and where spaces, a tab, or another whitespace character that
+is no U+2028 or U+2029 stands there (a no-break space, a form feed, a vertical
+tab, U+3000, U+FEFF, U+1680, U+202F, U+205F, or one of U+2000 to U+200A):
+mermaid.js removes that whitespace with the comment line, so both versions that
+count draw the written and the printed text the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where the character is shown as nothing or as a mark, a `%%` that follows it
 without a space stands against the text before it and reads as a part of that

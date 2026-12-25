@@ -44,6 +44,7 @@ import {
   isLineSeparator,
   isStructural,
   isWhitespace,
+  previousRead,
   skipRemoved,
 } from "./source.ts"
 import {
@@ -745,11 +746,12 @@ function startsCommentLine(source: Source, offset: number): boolean {
  * Whether removing the padding after `<<` changes which quotes of the
  * stereotype mermaid.js reads as single quotes (common.md, HTML attribute
  * quotes; docs/usecase.md, Stereotypes). A tag can already be open at `<<`,
- * so include the text since the preceding `>` and the first `>` of the closer.
+ * so include the text since the preceding `>`. The first `>` of the closer
+ * can end the tag even where the value ends before the closer.
  */
 function trimmingChangesStereotypeQuotes(
   source: Source,
-  [start, end]: Range,
+  [start, closer]: Range,
   trimmedStart: number,
 ): boolean {
   if (start === trimmedStart) return false
@@ -764,7 +766,7 @@ function trimmingChangesStereotypeQuotes(
    * the quotes that remain in the stereotype, at their written offsets.
    */
   function attributeQuotes(first: number): number[] {
-    const text = prefix + source.text.slice(first, end + 1)
+    const text = prefix + source.text.slice(first, closer + 1)
     const quotes: number[] = []
     for (const tag of findTags(text, 0))
       readAttributeQuotes(text, tag, (opening, closing) => {
@@ -829,15 +831,18 @@ function addElementRules(
         item.type === "Directive" &&
         (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
     )
-    let range = trimmed
-    if (!edgeDirective) {
-      if (trimmingChangesStereotypeQuotes(source, stereotype.range, trimmed[0]))
-        range = stereotype.range
-      rules.set(range[0], "none")
-      rules.set(closing.range[0], "none")
-    }
-    stereotypes.push({ value: stereotype, range })
-    joinedBefore.add(range[0])
+    const interior: Range = [stereotype.range[0], closing.range[0]]
+    if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
+      rules.set(trimmed[0], "space")
+    else if (!edgeDirective) rules.set(trimmed[0], "none")
+    // A final `>` would start the first `>>` once directives and ignored
+    // semicolons are gone. One space in the gap separates it from the
+    // closer (diagrams/usecase.md, Stereotype context).
+    if (source.text[previousRead(source, trimmed[1])] === ">")
+      rules.set(closing.range[0], "single")
+    else if (!edgeDirective) rules.set(closing.range[0], "none")
+    stereotypes.push({ value: stereotype, range: trimmed })
+    joinedBefore.add(trimmed[0])
     joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
