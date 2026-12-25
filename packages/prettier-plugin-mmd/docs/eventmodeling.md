@@ -784,9 +784,15 @@ inside an inline directive, does not add this step: the step stands for a
 continuation line that the printer indents, a joined LF leaves none, and the
 lines of a directive stay as written. Native hidden header forms retain their
 boundary columns and use the ordinary one-step body rule. Use spaces even with
-`useTabs`. At `tabWidth: 0`, keep the body as written, since the margin there is
-none, and removing the margin of a later line draws a different diagram in every
-version that counts (see
+`useTabs`: mermaid.js splits the body at spaces alone (see below), so a tab in
+the margin stays in the text that it measures, and every version that counts
+draws the box of a frame that reads the block at another width (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A note and a `data` block that no frame reads draw nothing; they take spaces
+too, so that a body is printed alike whether a frame reads it or not. At
+`tabWidth: 0`, keep the body as written, since the margin there is none, and
+removing the margin of a later line draws a different diagram in every version
+that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count):
 a later line at column one against two spaces in). A body of one line, and a
 body none of whose later lines has a margin, is kept as written. This does not
@@ -807,6 +813,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/hidden-forms/hidden-data-tag-owners]
+
+[fixture: eventmodeling/data-blocks/body-use-tabs]
 
 [fixture: eventmodeling/data-blocks/body-common-margin]
 

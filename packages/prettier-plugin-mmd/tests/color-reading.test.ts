@@ -253,6 +253,7 @@ const colorFunctionCases: readonly ColorFunctionCase[] = [
       "hsl(120.5,50%,50%)",
       "hsla(10, 40%, 90%, 0.5)",
       "rgb(10%,20%,30%)",
+      "rgb(12.5%,20%,30%)",
     ],
     answer: "color",
     cssSupports: true,
@@ -270,7 +271,7 @@ const colorFunctionCases: readonly ColorFunctionCase[] = [
     cssSupports: true,
   },
   {
-    name: "a fraction in a channel of an rgb depends on the browser",
+    name: "a fraction in a numeric channel of an rgb depends on the browser",
     candidates: ["rgb(1.5,2,3)"],
     answer: "depends on the browser",
     cssSupports: true,
