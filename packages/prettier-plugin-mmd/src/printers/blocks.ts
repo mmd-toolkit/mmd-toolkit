@@ -31,6 +31,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
+  separatorsDecideLineRule,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -55,6 +56,7 @@ import {
   findTokenStartingAt,
   findTriviaBetween,
   findTriviaAt,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -2242,6 +2244,14 @@ export function printInlineGap(
   // keeps the other gaps of a region as written before it gets here (see
   // `findJoiningRegionEndInLine`, which says why the two are not one decision).
   if (gap.breaksLine) return printAsWritten(source, start, end)
+  // Where the line rule reads the line segment by segment, a space in place of
+  // a U+2028 or U+2029 changes which `;` it ignores (docs/flowchart.md,
+  // Semicolons).
+  if (
+    [...source.text.slice(start, end)].some(isLineSeparator) &&
+    separatorsDecideLineRule(source, start)
+  )
+    return printAsWritten(source, start, end)
   const run = gap.leading ?? gap.trailing
   if (run === null) {
     if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)

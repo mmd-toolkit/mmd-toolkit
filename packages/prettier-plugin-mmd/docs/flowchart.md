@@ -4789,6 +4789,18 @@ blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
+A U+2028 or U+2029 in that whitespace stays where the line rule of mermaid.js
+reads the line segment by segment (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): with a space in
+its place, the rule would ignore a `;` that mermaid.js reads after it, and the
+subgraph would get another id. `subgraph "style:#x"accDescr {}`, U+2028, and
+`;end` keeps the U+2028, with `end` on a line of its own.
+
+[test: U+2028 before the `;` after an empty description block that touches a
+subgraph name holding `style:#`, in a flowchart] [test: U+2029 before the `;`
+and a directive after an empty description block that touches a subgraph name
+holding `style:#`, in a swimlane diagram]
+
 Whitespace after the last block that a line break follows is read as the line
 break, and does not count.
 
@@ -4804,16 +4816,19 @@ not count here either.
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
 
-A `;` that follows such a block is not printed where only directives and `end`
-follow it on the line, also before a directive. Where mermaid.js reads that `;`,
-it ends the header, and after the block, on a line of its own, it would be a
-statement of the subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed
-`subgraph S` with `accDescr {} %%{x}%%` on the next line. Where the line rule
-ignores that `;`, it ends its line once the `end` is on a line of its own, so it
-does not keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end`
-is printed on four lines.
+A `;` that follows such a block, or a block that follows a title on the line of
+the title, is not printed where only directives and `end` follow it on the line,
+also before a directive. Where mermaid.js reads that `;`, it ends the header,
+and after the block, on a line of its own, it would be a statement of the
+subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed `subgraph S` with
+`accDescr {} %%{x}%%` on the next line, and `subgraph S[t]accDescr {};%%{x}%%`
+is printed `subgraph S[t]` with the same line. Where the line rule ignores that
+`;`, it ends its line once the `end` is on a line of its own, so it does not
+keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end` is
+printed on four lines.
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped] [fixture:
+subgraph-header/title-block-semicolon-dropped] [fixture:
 subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
 a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty

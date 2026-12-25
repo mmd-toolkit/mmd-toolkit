@@ -5049,6 +5049,17 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
+mermaid.js の行の規則が行を区切りごとに読むときは、
+その空白の中の U+2028 と U+2029 を残します（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+代わりに空白を置くと、mermaid.js が読むはずの後ろの `;` を規則が無視し、
+subgraph の id が変わります。
+`subgraph "style:#x"accDescr {}`、U+2028、`;end` は U+2028 を残し、
+`end` を独立した行に置きます。
+
+[test: U+2028 before the `;` after an empty description block that touches a subgraph name holding `style:#`, in a flowchart]
+[test: U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram]
+
 最後のブロックの後の空白に改行が続くときは、改行として読まれ、数えません。
 
 [fixture: subgraph-header/whitespace-after-last-block-dropped]
@@ -5064,12 +5075,14 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 
-そのようなブロックに続く `;` は、
+そのようなブロックや、タイトルの行でタイトルに続くブロックの後の `;` は、
 その行の後ろがディレクティブと `end` だけのとき、
 ディレクティブの前でも印字しません。
 mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるもので、
 独立した行に置いたブロックの後では subgraph の文になります。
 `subgraph "S"accDescr {};%%{x}%%` は、`subgraph S` と、
+次の行の `accDescr {} %%{x}%%` になります。
+`subgraph S[t]accDescr {};%%{x}%%` も、`subgraph S[t]` と、
 次の行の `accDescr {} %%{x}%%` になります。
 行の規則がその `;` を無視するときは、
 `end` が独立した行に移ると `;` が行の末尾になるので、
@@ -5077,6 +5090,7 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 `subgraph "style:#x"accDescr {};accDescr {};end` は 4 行に印字します。
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped]
+[fixture: subgraph-header/title-block-semicolon-dropped]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
