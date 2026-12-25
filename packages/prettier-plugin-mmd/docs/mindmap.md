@@ -339,18 +339,28 @@ take the space before the shape with it: `a (x)` is printed `a(x)`.
 for spaces and tabs before the `(` of a call or the `[` of an index, as Prettier
 prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
 id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
-of the id, but the node is drawn the same: the id is not drawn where a shape
-stands (see
+of the id, but the node is drawn the same, except in the two cases below: the id
+is not drawn where a shape stands (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/space-before-a-shape-dropped]
 
-A node whose id is `::icon`, in any case, keeps one space before a shape that
-opens with `(`: `::icon(` starts an icon line, so `::icon (x)` is a node, and
-`::icon(x)` the icon `x` of the node above it. A run of spaces and tabs there is
-printed as that one space.
+A node keeps one space before its shape where the id and the shape written
+together start another unit. A node whose id is `::icon`, in any case, keeps it
+before a shape that opens with `(`: `::icon(` starts an icon line, so
+`::icon (x)` is a node, and `::icon(x)` the icon `x` of the node above it. A
+node whose id is `-` keeps it before a shape that opens with `)`: `-)` is an
+opener, so `- )x(` is the node `-` with the shape `)x(`, and `-)x(` is another
+shape with no id. A run of spaces and tabs there is printed as that one space. A
+line that holds a comment, a directive, or a line break stays as written, its
+spaces and tabs included.
 
-[fixture: node-text/space-before-a-shape-of-an-icon-node-kept]
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-on-header-line-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept] [fixture:
+node-text/space-before-a-shape-of-a-dash-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-dash-node-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of

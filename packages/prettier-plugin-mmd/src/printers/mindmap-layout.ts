@@ -195,16 +195,20 @@ function printMindmapText(
       ? ""
       : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))
   const text = printShapeText(source, shape)
-  return name + (startsIconLine(name + text) ? " " : "") + text
+  return name + (startsAnotherUnit(name, text) ? " " : "") + text
 }
 
 /**
- * Whether the text of a node with a shape, written without a space, is read as
- * an icon line: `::icon(` in any case starts one, so a node `::icon` keeps one
- * space before a `(` (docs/mindmap.md, Node text).
+ * Whether the text of a node, written against its shape, starts another unit
+ * than a node text: `::icon(` in any case starts an icon line, and `-)` is an
+ * opener, so a node `::icon` keeps one space before a `(`, and a node `-` one
+ * before a `)` (docs/mindmap.md, Node text).
  */
-function startsIconLine(written: string): boolean {
-  return written.slice(0, "::icon(".length).toLowerCase() === "::icon("
+function startsAnotherUnit(name: string, shape: string): boolean {
+  const written = (name + shape).toLowerCase()
+  return (
+    name !== "" && (written.startsWith("::icon(") || written.startsWith("-)"))
+  )
 }
 
 /**
