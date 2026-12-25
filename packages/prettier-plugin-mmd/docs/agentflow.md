@@ -1996,10 +1996,11 @@ formatting the styles of `style`, `classDef`, and `linkStyle`. The whitespace in
 those style lists stays as written (color digits still take lower case) if the
 rule would start ignoring a `;`, or if mermaid.js would start reading one as the
 end of an entity (`#word;`) or as part of a value, including the title or
-description after `accTitle:` or `accDescr:`. `A-->click;style A fill:#f00;` is
-printed `A --> click;style A fill:#f00;`. A newly read `;` that only separates
-statements does not keep them. `A-->click;style A fill:#f00,stroke-width:2px;`
-is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
+description after a written `accTitle:` or `accDescr:`.
+`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`. A
+newly read `;` that only separates statements does not keep them.
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`.
 
 [fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:

@@ -283,11 +283,11 @@ which `;` the line rule ignores before and after formatting the styles of the
 start ignoring a `;`, the whitespace in those style lists stays as written; the
 hexadecimal digits of a color still take lower case. It also stays where
 mermaid.js would start reading a `;` that completes an entity (`#word;`) or
-becomes part of a value, including the title or description that `accTitle:` or
-`accDescr:` reads to the end of the line. For example, mermaid.js would read
-`#f00;` as an entity and reject the line, so `A-->click;style A fill:#f00;` is
-printed `A --> click;style A fill:#f00;`, and so is
-`A-->click;style A fill:#F00;`.
+becomes part of a value, including the title or description that a written
+`accTitle:` or `accDescr:` reads to the end of the line. For example, mermaid.js
+would read `#f00;` as an entity and reject the line, so
+`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`, and
+so is `A-->click;style A fill:#F00;`.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]

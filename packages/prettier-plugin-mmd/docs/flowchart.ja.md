@@ -300,7 +300,7 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 色の 16 進の数字は、このときも小文字にします。
 mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
 値の一部になったりするときも同じです。
-`accTitle:` や `accDescr:` が行末まで読む題や説明もそのような値です。
+書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明も、そのような値です。
 例えば、`#f00;` がエンティティになると mermaid.js が行を拒否するので、
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` と印字し、
 `A-->click;style A fill:#F00;` も同じに印字します。

@@ -2227,17 +2227,21 @@ export function styleEditsChangeSemicolons(
     ),
   )
   for (const [index, segment] of printed.entries()) {
-    const before = ignoredSemicolonsIn([written[index]])
-    const after = ignoredSemicolonsIn([segment])
-    if (after.some((offset) => !before.includes(offset))) return true
-    for (const offset of before) {
-      if (after.includes(offset)) continue
+    const ignored = ignoredSemicolonsIn([written[index]])
+    const stillIgnored = ignoredSemicolonsIn([segment])
+    if (stillIgnored.some((offset) => !ignored.includes(offset))) return true
+    for (const offset of ignored) {
+      if (stillIgnored.includes(offset)) continue
       if (readsAsValue(offset)) return true
-      // The gap before a kept `;` can disappear, leaving `#word;` (common.md,
-      // Entities). Directives have already been removed from the segment.
-      const prefix = segment.text
-        .slice(0, segment.offsets.indexOf(offset))
-        .trimEnd()
+      // Whitespace alone before a kept `;` can disappear, leaving `#word;`
+      // (common.md, Entities). Whitespace beside a directive there stays.
+      const before = segment.text.slice(0, segment.offsets.indexOf(offset))
+      const value = before.trimEnd()
+      const gap = source.text.slice(
+        segment.offsets[value.length - 1] + 1,
+        offset,
+      )
+      const prefix = gap.trim() === "" ? value : before
       let word = prefix.length
       while (isWordCharacter(prefix[word - 1])) word--
       if (word < prefix.length && prefix[word - 1] === "#") return true
