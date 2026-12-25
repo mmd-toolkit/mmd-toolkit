@@ -165,12 +165,16 @@ strings, in which `\n` is a line break:
 A body without members that holds a directive keeps it: on one line, the body
 stays on the line of the class. A comment stands on a line of its own (a `%%` on
 the line of the `{` is a member), so a body with only a comment is written over
-several lines, and printed as a body; so is a body with only a directive written
-over several lines.
+several lines, and printed as a body; so is a body with a directive on a line of
+its own. Line breaks that only follow directives that end their lines are joined
+(see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%%}`.
 
 [fixture: member-bodies/empty-unified] [fixture:
 member-bodies/comment-only-over-lines-kept] [fixture:
 member-bodies/directive-only-over-lines-kept] [fixture:
+member-bodies/empty-body-after-a-directive-at-line-end] [fixture:
 member-bodies/percent-member-kept] [corpus fixture: class/lex-member-percent]
 
 The start of the member is read after the `;` that the line rule ignores is
@@ -2469,8 +2473,10 @@ multi-line-statements/acc-descr-joined] [fixture:
 multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
 
-A line break next to a comment or a directive stays, while structural
-continuations and intervening trivia stand one level deeper.
+A line break next to a comment or a directive stays, except a line break after a
+directive that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+while structural continuations and intervening trivia stand one level deeper.
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 

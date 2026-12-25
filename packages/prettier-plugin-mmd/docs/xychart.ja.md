@@ -254,7 +254,7 @@ mermaid.js はどちらも同じ図種として読みますが、
 2 つ目以降のヘッダーは自分の行に置き、取り除きません。
 向きを持つ後のヘッダーは向きを変えるからです。
 向きのない後のヘッダーは何も変えませんが、これも残します。
-隙間にコメント行か指令があるヘッダーは、その改行を保ち、
+隙間にコメント行か、行の始めの指令があるヘッダーは、その改行を保ち、
 続きの列をヘッダーより 1 段深くそろえます（[複数行の文](#複数行の文)を参照）。
 コメントは行の終わりまでを取るので、
 コメント行の後の `horizontal` は自分の行に置きます。
@@ -675,6 +675,7 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/keywords-and-markup-in-strings]
 [fixture: quotes/comment-mark-in-a-string]
 [fixture: quotes/empty-strings-where-the-grammar-takes-them]
+[fixture: quotes/quoted-title-with-a-directive-before-range]
 
 入力
 ([quotes/titles-in-quotes-input.mmd](../tests/fixtures/xychart/quotes/titles-in-quotes-input.mmd)):
@@ -1034,7 +1035,11 @@ mermaid.js が複数行にわたって読む文は、
 [fixture: multi-line-statements/next-statement-after-trailing-whitespace]
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
-構造部分の隙間にコメントや指令がある場合、その改行を保ちます。
+構造部分の隙間にコメントか、行の始めの指令がある場合、その改行を保ちます。
+行の終わりの指令の後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 たとえばmermaid.js は、
 `xychart %% orientation` と次の行の `horizontal` を拒否するので、
 コメントをヘッダーの行へ移せません。

@@ -27,17 +27,14 @@ import {
   spaceDescriptionOpening,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
-import {
-  collapseRunEdits,
-  editsBesides,
-  isReachedByWhiteSpace,
-} from "./text-runs.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -56,6 +53,7 @@ import {
 import {
   spaceDirectivesEndingText,
   accessibilityRules,
+  keptTextEdits,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -319,14 +317,19 @@ export function layoutC4Call(
       "the end of a C4 boundary call",
     )
     const gap = source.text.slice(previous.range[1], opening.range[0])
-    if (
+    const onLaterLine =
       gap.includes("\n") &&
       gap.trim() === "" &&
       !gap.includes("\u2028") &&
-      !gap.includes("\u2029") &&
-      findTriviaBetween(source, previous.range[1], opening.range[0]).length ===
-        0 &&
-      !keepsBraceLine
+      !gap.includes("\u2029")
+    if (
+      !keepsBraceLine &&
+      (onLaterLine ||
+        findLineFeedAfterDirective(
+          source,
+          previous.range[1],
+          opening.range[0],
+        ) !== undefined)
     ) {
       // The brace is structural whitespace after the complete call, even
       // when a semicolon keeps the call's own text or the first child line.
@@ -623,22 +626,19 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       const showsBlanks =
         statement.type === "C4TitleStatement" &&
         isReachedByWhiteSpace(source, ...value.range)
-      const afterKeyword = showsBlanks
-        ? []
-        : trimmedTextDirectiveEdits(source, [separator, value.range[1]])
-      // The runs of the text after the directives at its start are one space,
-      // as without the directives (docs/compatibility.md, Runs of whitespace
-      // in a text that are drawn the same).
       replaceInAtoms(
         source,
         atoms,
-        [
-          ...afterKeyword,
-          ...editsBesides(
-            afterKeyword,
-            collapseRunEdits(source, separator, value.range[1]),
-          ),
-        ].sort((a, b) => a.range[0] - b.range[0]),
+        keptTextEdits(
+          source,
+          statement.range,
+          [separator, value.range[1]],
+          (line) =>
+            showsBlanks
+              ? []
+              : trimmedTextDirectiveEdits(line, [separator, value.range[1]]),
+          showsBlanks,
+        ),
       )
       if (!showsBlanks && isAtLineEnd(source, end))
         spaceDirectivesEndingText(source, atoms, statement, separator + 1, end)
