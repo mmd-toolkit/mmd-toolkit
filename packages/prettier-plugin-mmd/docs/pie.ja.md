@@ -32,6 +32,21 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: pie/header/header-two-hidden-forms]
 [fixture: pie/header/header-spare-visible-lf]
 
+見出しの行の `showData` より前に、
+mermaid.js 10.9.8 がコメントとして読むディレクティブがあるときは、
+`showData` の後に書かれた文をその行に残します。
+10.9.8 は行の残りをコメントとして読み、その文を描きませんが、
+別の行に置くと描くためです。
+10.9.8 は `%%{` の後に語が続くものだけをディレクティブとして読むので、
+`%%{!x}%%` はそのようなコメントで、`%%{x}%%` は違います。
+`pie %%{!x}%% showData title T` は `title T` を見出しの行に残します。
+
+[fixture: pie/header/flag-comment-directive-title-kept]
+[fixture: pie/header/flag-comment-directive-section-kept]
+[fixture: pie/header/flag-comment-directive-acc-title-kept]
+[fixture: pie/header/flag-word-directive-title-moved]
+[fixture: pie/header/flag-comment-directive-line-before]
+
 入力（エスケープ表記）: `" \tpie   showData \"Revenue\":8"`
 
 出力
