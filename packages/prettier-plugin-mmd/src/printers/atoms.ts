@@ -7,6 +7,7 @@ import {
   gapHasKeptBreak,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  lineStartOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -20,7 +21,11 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import {
+  isInlineWhitespace,
+  isSpaceOrTab,
+  textReadBeforeLineRule,
+} from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
@@ -685,8 +690,51 @@ interface StatementLine extends Line {
   readonly outdented: boolean
 }
 
+/**
+ * The gaps whose rules insert or remove whitespace on a joined graph line.
+ * The line rule reads through directives, so only the presence of whitespace
+ * outside them counts. The `after` rule adds a space only with a directive.
+ * An existing style-rule stretch already keeps the presence of whitespace.
+ */
+export function gapEditsOnLine(
+  source: Source,
+  layout: AtomLayout,
+  line: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  const atoms = mergeRespelledAtoms(source, layout.atoms)
+  for (let index = 1; index < atoms.length; index++) {
+    const previous = atoms[index - 1]
+    const atom = atoms[index]
+    const rule = layout.rules.get(atom.start)
+    if (rule === undefined || layout.writtenGapsBefore?.has(atom.start))
+      continue
+    const start = previous.end
+    const end = atom.start
+    if (lineStartOf(source, end) !== line) continue
+    const written = textReadBeforeLineRule(source, start, end)
+    if (
+      ![...written].every(isInlineWhitespace) ||
+      isInsideStyleRuleStretch(source, start, end)
+    )
+      continue
+    const replacement =
+      rule === "after" && end > start + written.length
+        ? " "
+        : spaceFor(rule, previous, atom)
+    if ((written === "") !== (replacement === "")) {
+      edits.push({ range: [start, end], replacement })
+    }
+  }
+  return edits
+}
+
 /** The space printed between two atoms on one line with nothing between them. */
-function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
+function spaceFor(
+  rule: GapRule | undefined,
+  previous: Atom,
+  next: Atom,
+): string {
   if (rule === "space" || rule === "single") return " "
   if (rule === "none" || rule === "after" || rule === "braced-directives") {
     return ""

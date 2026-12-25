@@ -1991,16 +1991,20 @@ kept-lines/ignored-semicolon-in-string-with-own-trigger-split] [fixture:
 kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
-compares which `;` the line rule ignores on a kept line before and after
-formatting the styles of `style`, `classDef`, and `linkStyle`. The whitespace in
-those style lists stays as written (color digits still take lower case) if the
-rule would start ignoring a `;`, or if mermaid.js would start reading one as the
-end of an entity (`#word;`) or as part of a value, including the title or
-description after a written `accTitle:` or `accDescr:`.
-`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`. A
-newly read `;` that only separates statements does not keep them.
-`A-->click;style A fill:#f00,stroke-width:2px;` is printed
-`A --> click;style A fill: #f00, stroke-width: 2px;`.
+compares which `;` the line rule ignores before and after spacing a whole kept
+line, and keeps the gaps that would change the reading. In
+`A-->click;style A fill:red;B["a:b"]-->C#35;`, a space on either side of the
+second arrow would make mermaid.js read `#35;` as an entity and reject the line,
+so it is printed `A --> click;style A fill: red;B["a:b"]-->C#35;`.
+
+[fixture: kept-lines/edge-before-entity]
+
+The whitespace in the style lists stays as written (color digits still take
+lower case) where spacing them would change the reading and keeping the other
+gaps does not prevent that. `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`. A newly read `;` that only separates
+statements does not keep them. `A-->click;style A fill:#f00,stroke-width:2px;`
+is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
 
 [fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:

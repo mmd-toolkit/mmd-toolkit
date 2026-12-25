@@ -21,10 +21,7 @@ import {
   isSubgraphIdNamedElsewhere,
 } from "./flowchart-clusters.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
-import {
-  isFlowchartStyleStatement,
-  keepsStylesBeforeIgnoredSemicolon,
-} from "./graph-kept-lines.ts"
+import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
@@ -300,14 +297,7 @@ export function layoutStatement(
       atoms,
     ),
   }
-  if (
-    isFlowchartStyleStatement(statement) &&
-    !keepsStylesBeforeIgnoredSemicolon(
-      source,
-      findFlowchartKeptLines(source),
-      statement.range[0],
-    )
-  ) {
+  if (isFlowchartStyleStatement(statement)) {
     normalizeStyleList(
       source,
       atoms,
