@@ -517,6 +517,8 @@ Prettier は、
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
 [fixture: names-and-headings/name-directive-trailing-dropped]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
+[fixture:
+names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
@@ -2031,9 +2033,12 @@ agentflow-beta TB
 その値を持つ文から行を始めると mermaid.js がその `;` を読むときに、
 文をまとめて残します。
 そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
-flow の題や名前の文字になります。
-`B-->C;A["style:#x;` の次の行に `y"]` が続くときのように、
-値自身の文字で規則が `;` を無視するときは、行を分けます。
+flow の題や名前やデータの文字になります。
+値自身の文字で規則が `;` を無視するときは、
+その `;` のために文をまとめることはしません。
+`B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
+`A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
+まとめたまま残します。
 
 [fixture: kept-lines/ignored-semicolon-in-string-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string]
@@ -2041,18 +2046,23 @@ flow の題や名前の文字になります。
 [fixture: kept-lines/ignored-semicolon-in-edge-text]
 [fixture: kept-lines/ignored-semicolon-in-flow-title]
 [fixture: kept-lines/ignored-semicolon-in-flow-name]
+[fixture: kept-lines/ignored-semicolon-in-flow-data]
+[fixture: kept-lines/ignored-semicolon-in-flow-data-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
+[fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、文をまとめた行では、
 `style`、`classDef`、`linkStyle` のスタイルを整形する前と後で、
 行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、行のスタイルを書かれたままにします。
+新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
+書かれたままにします（色の 16 進の数字は、このときも小文字にします）。
 mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
 値の一部になったりするときも同じです。
 `accTitle:` や `accDescr:` の後の題や説明もそのような値です。
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
 と印字します。
-新たに読まれる `;` が文を区切るだけのときは、スタイルを整形します。
+新たに読まれる `;` が文を区切るだけのときは、
+そのためにスタイルを書かれたままにはしません。
 `A-->click;style A fill:#f00,stroke-width:2px;` は
 `A --> click;style A fill: #f00, stroke-width: 2px;` と印字します。
 

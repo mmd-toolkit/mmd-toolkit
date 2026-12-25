@@ -280,19 +280,22 @@ includes a line kept for a word that reads the line break, as in `A-->click;`,
 or for a description block on a subgraph header line. The formatter compares
 which `;` the line rule ignores before and after formatting the styles of the
 `style`, `classDef`, and `linkStyle` statements on that line. If the rule would
-start ignoring a `;`, the styles stay as written. They also stay where
+start ignoring a `;`, the whitespace in those style lists stays as written; the
+hexadecimal digits of a color still take lower case. It also stays where
 mermaid.js would start reading a `;` that completes an entity (`#word;`) or
 becomes part of a value, including the title or description that `accTitle:` or
 `accDescr:` reads to the end of the line. For example, mermaid.js would read
 `#f00;` as an entity and reject the line, so `A-->click;style A fill:#f00;` is
-printed `A --> click;style A fill:#f00;`.
+printed `A --> click;style A fill:#f00;`, and so is
+`A-->click;style A fill:#F00;`.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
-[test: U+2028 after the ignored `;` of a flowchart style on a kept line] [test:
-U+2028 before a flowchart style on a kept line whose `;` is ignored]
+[fixture: statements-one-per-line/style-color-before-ignored-semicolon] [test:
+U+2028 after the ignored `;` of a flowchart style on a kept line] [test: U+2028
+before a flowchart style on a kept line whose `;` is ignored]
 
 The rule for `style` counts only a `:` after `style` that reaches a `#` without
 whitespace before the `;`. The rule for `classDef` does the same after
@@ -311,16 +314,24 @@ ignored.
 statements-one-per-line/style-escaped-colon-before-colon] [fixture:
 statements-one-per-line/style-escaped-colon-before-hash]
 
-The styles are formatted where the rule ignores the same `;` after formatting
-them, as with a label `B["q:#"]` after `style`, and where the newly read `;`
-only separates statements. `A-->click;style A fill:#f00,stroke-width:2px;` is
-printed `A --> click;style A fill: #f00, stroke-width: 2px;`, and
+That comparison does not keep the styles where the rule ignores the same `;`
+after formatting them, as with a label `B["q:#"]` after `style`, or where the
+newly read `;` only separates statements.
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`, and
 `A-->click;style A fill:#f00`, with no `;` at its end, is printed
 `A --> click;style A fill: #f00`.
 
 [fixture:
 statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
+In `linkStyle 0 stroke:red:x ,fill#f00,stroke-width:2px;C-->D` after
+`A-->click;style A fill:red;`, removing the space before the comma would let the
+`:` before `x` reach the `#`. The rule would then ignore the `;` before `C-->D`,
+so the styles of the line stay as written.
+
+[fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
 
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

@@ -306,7 +306,7 @@ export function layoutContainerHeader(
  * the line rule would ignore that one (docs/agentflow.md, Names and headings).
  * A `;` of a directive is none that mermaid.js reads.
  */
-function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
+export function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
   for (let before = lineStartOf(source, offset); before < offset; before++) {
     if (
       source.text[before] === ";" &&

@@ -467,6 +467,8 @@ names-and-headings/heading-word-gap-before-semicolon] [fixture:
 names-and-headings/name-directive-trailing-dropped] [fixture:
 names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
+names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
+[fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
@@ -1858,9 +1860,11 @@ kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
 An ignored `;` inside a value also keeps the statements on its line together
 where mermaid.js would read it once the statement of that value started a line
 of its own: it would then be a character of a string, a markdown string, the
-text of an edge, or the title or name of a flow that continues on the next line.
-Where the value itself makes the rule ignore the `;`, as in `B-->C;A["style:#x;`
-continued by `y"]`, the line is split.
+text of an edge, or the title, name, or data of a flow that continues on the
+next line. Where the value itself makes the rule ignore the `;`, the `;` does
+not keep the statements together: `B-->C;A["style:#x;`, continued by `y"]`, is
+split, while `A-->click;B["style:#x;`, continued by `y"]`, stays together for
+`click`.
 
 [fixture: kept-lines/ignored-semicolon-in-string-after-click] [fixture:
 kept-lines/ignored-semicolon-in-string] [fixture:
@@ -1868,18 +1872,21 @@ kept-lines/ignored-semicolon-in-markdown-string] [fixture:
 kept-lines/ignored-semicolon-in-edge-text] [fixture:
 kept-lines/ignored-semicolon-in-flow-title] [fixture:
 kept-lines/ignored-semicolon-in-flow-name] [fixture:
-kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
+kept-lines/ignored-semicolon-in-flow-data] [fixture:
+kept-lines/ignored-semicolon-in-flow-data-after-click] [fixture:
+kept-lines/ignored-semicolon-in-string-with-own-trigger-split] [fixture:
+kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
 compares which `;` the line rule ignores on a kept line before and after
-formatting the styles of `style`, `classDef`, and `linkStyle`. The styles stay
-as written if the rule would start ignoring a `;`, or if mermaid.js would start
-reading one as the end of an entity (`#word;`) or as part of a value, including
-the title or description after `accTitle:` or `accDescr:`.
-`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`.
-Where the newly read `;` only separates statements, the styles are formatted.
-`A-->click;style A fill:#f00,stroke-width:2px;` is printed
-`A --> click;style A fill: #f00, stroke-width: 2px;`.
+formatting the styles of `style`, `classDef`, and `linkStyle`. The whitespace in
+those style lists stays as written (color digits still take lower case) if the
+rule would start ignoring a `;`, or if mermaid.js would start reading one as the
+end of an entity (`#word;`) or as part of a value, including the title or
+description after `accTitle:` or `accDescr:`. `A-->click;style A fill:#f00;` is
+printed `A --> click;style A fill:#f00;`. A newly read `;` that only separates
+statements does not keep them. `A-->click;style A fill:#f00,stroke-width:2px;`
+is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
 
 [fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:

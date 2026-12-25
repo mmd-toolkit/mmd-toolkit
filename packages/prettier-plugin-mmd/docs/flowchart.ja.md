@@ -295,17 +295,20 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 説明ブロックのある subgraph の見出しの行も同じです。
 その行の `style`、`classDef`、`linkStyle` の文のスタイルを整形する前と後で、
 行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、行のスタイルを書かれたままにします。
+新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
+書かれたままにします。
+色の 16 進の数字は、このときも小文字にします。
 mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
 値の一部になったりするときも同じです。
 `accTitle:` や `accDescr:` が行末まで読む題や説明もそのような値です。
 例えば、`#f00;` がエンティティになると mermaid.js が行を拒否するので、
-`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
-と印字します。
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` と印字し、
+`A-->click;style A fill:#F00;` も同じに印字します。
 
 [fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
+[fixture: statements-one-per-line/style-color-before-ignored-semicolon]
 [test: U+2028 after the ignored `;` of a flowchart style on a kept line]
 [test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
@@ -329,9 +332,10 @@ statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kep
 [fixture: statements-one-per-line/style-escaped-colon-before-colon]
 [fixture: statements-one-per-line/style-escaped-colon-before-hash]
 
-整形した後も行の規則が同じ `;` を無視するときは、スタイルを整形します。
+整形した後も行の規則が同じ `;` を無視するときは、
+この比べではスタイルを書かれたままにしません。
 `style` より後ろにラベル `B["q:#"]` がある行がこれに当たります。
-新たに読まれる `;` が文を区切るだけのときも、スタイルを整形します。
+新たに読まれる `;` が文を区切るだけのときも同じです。
 `A-->click;style A fill:#f00,stroke-width:2px;` は
 `A --> click;style A fill: #f00, stroke-width: 2px;` に印字し、
 末尾に `;` のない `A-->click;style A fill:#f00` は、
@@ -340,6 +344,14 @@ statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kep
 [fixture:
 statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
+`A-->click;style A fill:red;` の後の
+`linkStyle 0 stroke:red:x ,fill#f00,stroke-width:2px;C-->D` では、
+コンマの前の空白を取ると、`x` の前の `:` が `#` に届きます。
+すると規則が `C-->D` の前の `;` を無視するので、
+その行のスタイルは書かれたままにします。
+
+[fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

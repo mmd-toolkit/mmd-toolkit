@@ -19,7 +19,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  findHoldingStatement,
+  nodesAt,
   styleEditsChangeSemicolons,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
@@ -30,6 +30,12 @@ import {
 import type { Source } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
 import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
+import {
+  agentflowValueNodeTypes,
+  keepsIgnoredSemicolon,
+} from "./agentflow-layout.ts"
+import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findFirstIndex,
@@ -271,28 +277,31 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
 }
 
 /**
- * The statement with a value that holds the `;` at `offset`, if one does. Even
- * in a string the token is an IgnoredSemicolon, so the ranges of the tree tell.
- * A block spans its body, where a `;` can just separate statements, so only
- * its name and title count (ast/flowchart.md, FlowchartSubgraphStatement;
- * ast/agentflow.md, AgentflowFlowStatement).
+ * The statement whose printed value holds the `;` at `offset`. The values are
+ * the leaves that the layouts print as written, so a data block counts on a
+ * flow heading too, and a `;` of a block body is in no value. A `;` at the end
+ * of an agentflow name is in the range of the name also where the printer
+ * drops it, and then is none of its text (docs/agentflow.md, Names and
+ * headings).
  */
 function findValueHolder(source: Source, offset: number): Node | undefined {
-  const holder = findHoldingStatement(source, offset)
-  if (holder === undefined || holder.type === "AgentflowGlobalStatement")
+  const nodes = nodesAt(source, offset)
+  const [value, parent] = nodes
+  if (
+    value === undefined ||
+    !(
+      flowchartValueNodeTypes.has(value.type) ||
+      agentflowValueNodeTypes.has(value.type)
+    )
+  )
     return undefined
   if (
-    holder.type === "FlowchartSubgraphStatement" ||
-    holder.type === "AgentflowFlowStatement"
-  ) {
-    return [holder.name, holder.title].some(
-      (value) =>
-        value !== null && value.range[0] <= offset && offset < value.range[1],
-    )
-      ? holder
-      : undefined
-  }
-  return holder
+    parent?.type === "AgentflowName" &&
+    findSemicolonTail(source, value.range)?.semicolon === offset &&
+    !keepsIgnoredSemicolon(source, offset)
+  )
+    return undefined
+  return nodes.find((node) => node.type.endsWith("Statement"))
 }
 
 /**

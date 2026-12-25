@@ -976,7 +976,7 @@ function heldNodesOf(source: Source): readonly HeldNode[] {
  * node that starts at or before `offset` and its holders, so that a `;` costs
  * no walk over the whole tree.
  */
-function nodesAt(source: Source, offset: number): Node[] {
+export function nodesAt(source: Source, offset: number): Node[] {
   const heldNodes = heldNodesOf(source)
   const after = findFirstIndex(heldNodes, ({ node }) => node.range[0] > offset)
   const found: Node[] = []
@@ -989,7 +989,7 @@ function nodesAt(source: Source, offset: number): Node[] {
 }
 
 /** The innermost statement that holds `offset`, if one does. */
-export function findHoldingStatement(
+function findHoldingStatement(
   source: Source,
   offset: number,
 ): Node | undefined {
