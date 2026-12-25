@@ -24,6 +24,7 @@ import {
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
+  findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
   endsWithSpaceTakingKeyword,
@@ -1788,7 +1789,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // whatever else their source line holds before the printer splits it.
   const last = findTokenEndingBefore(source, end)
   if (last?.type === "Keyword" && last.range[1] === end) return false
-  const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
+  // A directive in the gap before the name can touch its first word. Its
+  // closing percent signs belong to no id run of the name.
+  const statement = findStatementBefore(source.root.body, end)
+  const start =
+    (statement?.type === "AgentflowFlowStatement" ||
+      statement?.type === "AgentflowConnectorStatement") &&
+    statement.name !== null &&
+    end <= statement.name.range[1]
+      ? findHeadingNameStart(source, statement.name)
+      : lineStartOf(source, offset)
+  const text = source.text.slice(start, end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 
