@@ -1018,11 +1018,13 @@ it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. This
 holds for the `;` that is a unit of the statement, as in
 `classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores, as in `classDef zz color:#f00;`. Where another `;` of the line stays,
-as the paragraphs below describe, this one stays with it.
+ignores, as in `classDef zz color:#f00;`. Where the line rule ignores this `;`
+and an earlier `;` of the line stays, as the paragraphs below describe, this one
+stays with it.
 
 [fixture: semicolons/class-terminator-dropped] [fixture:
-semicolons/class-terminator-hash-dropped]
+semicolons/class-terminator-hash-dropped] [fixture:
+semicolons/class-terminator-after-unit-dropped]
 
 Spaces, tabs, and form feeds immediately before the dropped `;` are dropped with
 it. [Flowchart](./flowchart.md#semicolons) and
@@ -1096,24 +1098,26 @@ semicolons/class-terminator-blank-and-comment-lines-dropped] [fixture:
 semicolons/class-terminator-empty-description-block-dropped] [fixture:
 style-gaps/css-comment-terminator-dropped]
 
-The `;` stays after a `classDef` without a style, and before another statement
-on the same line. Dropping the semicolon after a styleless `classDef` before a
-leaf on the next line changes the drawing in every version that counts (see
+A `;` that is a unit of the statement stays after a `classDef` without a style,
+and also before another statement on the same line. Dropping the semicolon after
+a styleless `classDef` before a leaf on the next line changes the drawing in
+every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons/terminator] [fixture:
-semicolons/class-terminator-before-row-kept]
+semicolons/class-terminator-before-row-kept] [fixture:
+semicolons/class-terminator-styleless-hash-dropped]
 
-It stays too when a comment follows it on its line: without the `;`, the
-`<style>` of the SVG holds no rule of the class in every version that counts
-(see
+A `;` that is a unit of the statement also stays when a comment follows it on
+its line: without the `;`, the `<style>` of the SVG holds no rule of the class
+in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-It stays too when a directive follows it on its line, when a directive stands
-right before the `;` that is a unit of the statement, with or without whitespace
-between, when it is part of the style, as in `classDef zz fill: #f00;`, where
-`#f00;` is an entity, and when another `;` is beside it, with a directive
-between the two or not: `classDef zz color:#f00;;` draws another figure than
-`classDef zz color: #f00`, the form without them (see
+That `;` also stays when a directive follows it on its line or stands right
+before it, with or without whitespace between. A `;` also stays when it is part
+of the style, as in `classDef zz fill: #f00;`, where `#f00;` is an entity, and
+when another `;` is beside it, with a directive between the two or not:
+`classDef zz color:#f00;;` draws another figure than `classDef zz color: #f00`,
+the form without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where it is part of the style, as in `classDef zz fill: #f00;`, dropping it
 changes the SVG: the `<style>` of `fill: #f00` holds a rule of the class that
@@ -1127,7 +1131,10 @@ semicolons/class-terminator-directive-run-moved] [fixture:
 semicolons/class-terminator-directive-kept] [fixture:
 semicolons/class-terminator-entity-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-kept] [fixture:
-semicolons/class-terminator-beside-semicolon-directive-kept]
+semicolons/class-terminator-beside-semicolon-directive-kept] [fixture:
+semicolons/class-terminator-touching-directive-kept] [fixture:
+semicolons/class-terminator-hash-directive-after-dropped] [fixture:
+semicolons/class-terminator-styleless-hash-comment-dropped]
 
 It stays too after a U+2028 or U+2029 and then a comment line. The character is
 no whitespace of the line rule and the comment line is removed, so the character
@@ -1157,8 +1164,8 @@ U+2029 keeps the terminator before comments] [test: treemap directive and
 comment lines after a style terminator that follows U+2028] [test: treemap style
 terminators dropped with a form feed, a space, and a tab]
 
-A directive before a `;` that the line rule ignores stays and the `;` is
-dropped. [Flowchart](./flowchart.md#semicolons) and
+Where the `;` that the line rule ignores is dropped, a closed directive before
+it stays. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams print this form too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.

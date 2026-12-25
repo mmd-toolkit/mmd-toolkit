@@ -18220,16 +18220,20 @@ and each other.
 [fixture:
 er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 
-A treemap `classDef` statement with a style drops its terminating `;` unit on
-the same condition, with or without a `#`.
+A treemap `classDef` statement with a style drops its terminating `;` unit at
+the end of its line, with or without a `#`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. A
-`;` inside the style, as in `fill: #f00;`, stays because removing it changes the
-drawing in every version that counts (see
+treemap keeps that `;` where a directive stands right before it, with or without
+whitespace between, also a directive that touches the style, where an ER diagram
+without a `#` in the statement drops it. [Semicolons](./treemap.md#semicolons)
+says where else it stays. A `;` inside the style, as in `fill: #f00;`, stays
+because removing it changes the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: treemap/semicolons/class-terminator-dropped] [fixture:
 treemap/semicolons/class-terminator-directive-kept] [fixture:
+treemap/semicolons/class-terminator-touching-directive-kept] [fixture:
 treemap/semicolons/class-terminator-entity-kept]
 
 State style statements and block `classDef` statements drop a final `;` from the
@@ -18506,6 +18510,12 @@ this form, with a flowchart and a swimlane diagram as its precedent.
 
 [fixture: flowchart/semicolons/closed-directive-formatted] [fixture:
 sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+
+A treemap, and an ER diagram where whitespace stands between the style and the
+directive, keep such a `;` where it is a unit of the statement.
+
+[fixture: treemap/semicolons/class-terminator-directive-kept] [fixture:
+er/semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 At the end of a statement, a `;` after a directive that is not closed is printed
 as written, and so is an ignored `;` beside another `;`. The documents of

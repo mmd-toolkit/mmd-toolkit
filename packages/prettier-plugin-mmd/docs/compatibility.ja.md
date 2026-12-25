@@ -18263,10 +18263,15 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 
-treemap の `classDef` 文は、style があり同じ条件のとき、
-`#` の有無にかかわらず終端の `;` の単位を削除します。
+treemap の `classDef` 文は、style があるとき、行末にある終端の `;` の単位を、
+`#` の有無にかかわらず削除します。
 [決まり 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#セミコロン)が、文末の `;` を削除するためです。
+`;` の直前にディレクティブがあるときは、間の空白の有無にかかわらず、
+その `;` を残します。
+style に接するディレクティブでも同じで、この場合、
+文に `#` のない ER 図は `;` を削除します。
+ほかに残る場合は [Semicolons](./treemap.ja.md#semicolons) で述べます。
 `fill: #f00;` のように style の中にある `;` は、
 除くと対象にするどの版でも図が変わるため、残します。
 詳しくは
@@ -18275,6 +18280,7 @@ treemap の `classDef` 文は、style があり同じ条件のとき、
 
 [fixture: treemap/semicolons/class-terminator-dropped]
 [fixture: treemap/semicolons/class-terminator-directive-kept]
+[fixture: treemap/semicolons/class-terminator-touching-directive-kept]
 [fixture: treemap/semicolons/class-terminator-entity-kept]
 
 state のスタイル文と block の `classDef` 文では、最後のスタイルの末尾の `;` が、
@@ -18528,6 +18534,12 @@ flowchart 図と swimlane 図を前例として、この形を与えます。
 
 [fixture: flowchart/semicolons/closed-directive-formatted]
 [fixture: sequence/statements-one-per-line/compat-closed-directive-semicolon-dropped]
+
+ただし、文の単位である `;` は、treemap と、
+style とディレクティブの間に空白がある ER 図では、そのまま残します。
+
+[fixture: treemap/semicolons/class-terminator-directive-kept]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 文の末尾にある、閉じていないディレクティブの後の `;` は、
 書かれたとおりに印字します。
