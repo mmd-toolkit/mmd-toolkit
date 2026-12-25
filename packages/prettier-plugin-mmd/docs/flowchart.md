@@ -5146,15 +5146,18 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 Where a statement stands before `subgraph` on such a line, as in
-`end;subgraph "S" accDescr {}`, the line stays one. Where nothing else keeps
-that line as written, the bodies before and after it are formatted, and a line
-of theirs that stays as written does not keep the other lines.
+`end;subgraph "S" accDescr {}`, the line stays one. With or without such a
+statement, the body of the subgraph, and the bodies of the subgraphs that share
+lines with it, are formatted where none of the lines around these bodies, which
+hold their `subgraph` or `end`, stays as written for another reason. A line of a
+body that stays as written then does not keep the other lines.
 
 [fixture: subgraph-header/whitespace-before-block-following-end-kept] [fixture:
 subgraph-header/blanks-after-block-following-end-kept] [fixture:
 subgraph-header/kept-line-in-body-before-following-end] [fixture:
 subgraph-header/kept-line-in-body-after-following-end] [fixture:
-subgraph-header/kept-line-after-following-end]
+subgraph-header/kept-line-after-following-end] [fixture:
+subgraph-header/kept-line-in-body-with-statement-after-end]
 
 The whitespace before a name of one word, written without a title, can change
 the id too, where more than one whitespace character stands between `subgraph`

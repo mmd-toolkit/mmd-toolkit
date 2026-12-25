@@ -5432,14 +5432,18 @@ subgraph の id は生成されたものになり、ブロックは、
 
 そのような行で `subgraph` の前に文があるとき (`end;subgraph "S" accDescr {}`
 など) は、行を 1 つのまま残します。
-ほかにその行を書かれたまま残す理由がなければ、前後の本文は整形し、
-本文に書かれたまま残る行があっても、ほかの行は残しません。
+`subgraph` の前に文があってもなくても、
+本文を囲む行 (それらの `subgraph` か `end` がある行) のどれも、
+ほかの理由で書かれたまま残らなければ、その subgraph の本文と、
+行を分け合う subgraph の本文は整形します。
+このとき、本文に書かれたまま残る行があっても、ほかの行は残しません。
 
 [fixture: subgraph-header/whitespace-before-block-following-end-kept]
 [fixture: subgraph-header/blanks-after-block-following-end-kept]
 [fixture: subgraph-header/kept-line-in-body-before-following-end]
 [fixture: subgraph-header/kept-line-in-body-after-following-end]
 [fixture: subgraph-header/kept-line-after-following-end]
+[fixture: subgraph-header/kept-line-in-body-with-statement-after-end]
 
 タイトルのない 1 語の名前の前の空白も、`subgraph` と名前の間に、
 ディレクティブを除いて空白文字が 2 つ以上あるときは、id が変わることがあります。
