@@ -1271,11 +1271,10 @@ descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
 U+2028, U+2029, and U+00A0]
 
 The `:` of a description touches the id of its state and has one space after it,
-except before a `%%` that touches it (see the next paragraph): `A : waiting`
-becomes `A: waiting`. The whitespace before it is the one that the examples in
-the documentation of mermaid.js write at least twice as often as any other: the
-examples write 4 descriptions without a space before the `:` and 1 with one
-(counted as under
+except as the next paragraph says: `A : waiting` becomes `A: waiting`. The
+whitespace before it is the one that the examples in the documentation of
+mermaid.js write at least twice as often as any other: the examples write 4
+descriptions without a space before the `:` and 1 with one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 The `:` of a transition label has one space on each side, with the same
 exception after it, as the label stands between the transition and its text:
@@ -1289,21 +1288,30 @@ is printed as without the directive: `A %%{init: {}}%%: x` becomes
 [fixture: descriptions-and-labels/spaced] [fixture:
 descriptions-and-labels/directive-between-id-and-colon]
 
-A `%%` at the start of a description or of a transition label that touches the
-`:`, also with directives between the two, stays touching it: `A :%% c` becomes
-`A:%% c`, and `A --> B:%% c` becomes `A --> B :%% c`. mermaid.js 10.9.8 and
-11.7.0 read such a `%%` as the start of a comment and draw no text, while with
-one space after the `:` they draw `%% c` (see
+Outside the body of a composite state or of an alias definition, a `%%` at the
+start of a description or of a transition label that touches the `:`, also with
+directives between the two, stays touching it: `A :%% c` becomes `A:%% c`, and
+`A --> B:%% c` becomes `A --> B :%% c`. mermaid.js 10.9.8 and 11.7.0 read such a
+`%%` there as the start of a comment and draw no text, while with one space
+after the `:` they draw `%% c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where whitespace is written between the two, it is printed as one space:
-`A :  %% c` becomes `A: %% c`.
+`A :  %% c` becomes `A: %% c`. Inside such a body, also in a nested one and
+after a `--`, every version that counts draws the touching form as the form with
+one space, so the space is added there: `A :%% c` in the body of `state C {` is
+printed `A: %% c`.
 
 [fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
 descriptions-and-labels/percent-after-label-colon-touching] [fixture:
 descriptions-and-labels/percent-after-colon-and-directive] [fixture:
 descriptions-and-labels/percent-after-colon-and-space] [fixture:
 descriptions-and-labels/percent-after-label-colon-and-directive] [fixture:
-descriptions-and-labels/percent-after-label-colon-and-space]
+descriptions-and-labels/percent-after-label-colon-and-space] [fixture:
+descriptions-and-labels/percent-after-colon-in-composite] [fixture:
+descriptions-and-labels/percent-after-label-colon-in-composite] [fixture:
+descriptions-and-labels/percent-after-colon-in-nested-composite] [fixture:
+descriptions-and-labels/percent-after-colon-in-concurrency-region] [fixture:
+descriptions-and-labels/percent-after-colon-in-alias-body]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count

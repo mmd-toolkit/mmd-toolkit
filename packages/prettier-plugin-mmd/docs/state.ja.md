@@ -1411,7 +1411,7 @@ stateDiagram-v2
 [test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
-ただし、`%%` が `:` に接しているときは、次の段落のとおり後に空白を置きません。
+ただし、次の段落の場合は、後に空白を置きません。
 `A : waiting` は `A: waiting` になります。
 `:` の前の空白は、mermaid.js の文書の例が、
 ほかのどの形よりも 2 倍以上の頻度で書く形です。
@@ -1433,16 +1433,20 @@ stateDiagram-v2
 [fixture: descriptions-and-labels/spaced]
 [fixture: descriptions-and-labels/directive-between-id-and-colon]
 
-説明と遷移のラベルの先頭の `%%` が `:` に接しているときは、
+複合状態と別名の定義の本体の外では、
+説明と遷移のラベルの先頭の `%%` が `:` に接しているとき、
 間にディレクティブがあっても、接したままにします。
 `A :%% c` は `A:%% c` に、`A --> B:%% c` は `A --> B :%% c` になります。
-mermaid.js 10.9.8 と 11.7.0 は、このような `%%` をコメントの始まりとして読み、
-文字を描きません。
+mermaid.js 10.9.8 と 11.7.0 は、
+本体の外のこのような `%%` をコメントの始まりとして読み、文字を描きません。
 `:` の後ろに空白を 1 つ置くと、`%% c` を描きます。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 も参照してください。
 `:` と `%%` の間に空白を書いたときは、1 つの空白にして印字します。
 `A :  %% c` は `A: %% c` になります。
+こうした本体の中 (入れ子の本体や `--` の後も含みます) では、対象にするどの版も、
+接した形を空白 1 つの形と同じに描くので、空白を足します。
+`state C {` の本体の `A :%% c` は `A: %% c` と印字します。
 
 [fixture: descriptions-and-labels/percent-after-colon-touching]
 [fixture: descriptions-and-labels/percent-after-label-colon-touching]
@@ -1450,6 +1454,11 @@ mermaid.js 10.9.8 と 11.7.0 は、このような `%%` をコメントの始ま
 [fixture: descriptions-and-labels/percent-after-colon-and-space]
 [fixture: descriptions-and-labels/percent-after-label-colon-and-directive]
 [fixture: descriptions-and-labels/percent-after-label-colon-and-space]
+[fixture: descriptions-and-labels/percent-after-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
