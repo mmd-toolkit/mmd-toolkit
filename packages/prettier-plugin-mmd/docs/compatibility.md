@@ -15029,11 +15029,13 @@ reject `switch`; the examples write `checkout` 160 times and never `switch`, so
 `Rel_Right` as `Rel_U`, `Rel_D`, `Rel_L`, and `Rel_R`; the examples write
 `Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
 printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
-diagram reads `::=` as `=`; the examples write `=` 35 times and `::=` never, so
-`::=` is printed `=`. A range of a packet diagram that starts and ends at the
-same position is the position alone; the examples write the position alone 7
-times and the range with equal ends never, so `4-4` is printed `4`, unless
-something other than whitespace and the `-` lies between the ends (see
+diagram reads `::=` as `=`. The examples write `=` 35 times and `::=` never, so
+`::=` is printed `=` except where the line rule needs the colons to ignore a `;`
+outside a comment (see [Assignment](./railroad.md#assignment)). A range of a
+packet diagram that starts and ends at the same position is the position alone;
+the examples write the position alone 7 times and the range with equal ends
+never, so `4-4` is printed `4`, unless something other than whitespace and the
+`-` lies between the ends (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 Eventmodeling has two spellings of a frame keyword and of four entity types, and
@@ -15043,6 +15045,7 @@ prints the short one (see
 [fixture: gitgraph/checkout-aliases/alias-one-form] [fixture:
 c4/argument-forms/relationship-direction-long-forms] [fixture:
 railroad/assignment/ebnf-assignment-equals] [fixture:
+railroad/assignment/ebnf-colons-needed] [fixture:
 packet/block-forms-and-order/equal-range-single]
 
 ### The colon after a header
@@ -23735,7 +23738,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` (see
+as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
@@ -23746,7 +23749,8 @@ accessible text. The comparison Db excludes body titles; that does not permit
 dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
-railroad/ebnf-sequences/mixed] [fixture: railroad/calls/ir-singletons] [fixture:
+railroad/assignment/ebnf-colons-needed] [fixture: railroad/ebnf-sequences/mixed]
+[fixture: railroad/calls/ir-singletons] [fixture:
 railroad/groups/peg-delimiters] [fixture: railroad/source-order/ir-duplicates]
 [fixture: railroad/source-order/ebnf-duplicates] [fixture:
 railroad/source-order/abnf-duplicates] [fixture:

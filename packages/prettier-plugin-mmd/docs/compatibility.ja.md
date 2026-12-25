@@ -15156,7 +15156,9 @@ C4 は `Rel_Up`、`Rel_Down`、`Rel_Left`、`Rel_Right` を、`Rel_U`、`Rel_D`�
 例は `Rel_U` と `Rel_R` をそれぞれ 1 回書き、長い形は書かないので、
 長い形は短い形で印字し、`Rel_Back` と `BiRel` は残します。
 railroad 図の EBNF 記法は `::=` を `=` として読みます。
-例は `=` を 35 回書き、`::=` は書かないので、`::=` は `=` と印字します。
+例は `=` を 35 回書き、`::=` は書かないので、
+行の規則がコメントの外の `;` を無視するのに `:` が必要な場合を除き、
+`::=` は `=` と印字します（[代入](./railroad.ja.md#代入)を参照）。
 packet 図の範囲の始まりと終わりが同じ位置のときは、その位置だけになります。
 例は位置だけを 7 回書き、両端が同じ範囲は書かないので、
 両端の間に空白と `-` 以外がない限り、
@@ -15170,6 +15172,7 @@ eventmodeling は、フレームキーワードと 4 つの実体の種類に 2 
 [fixture: gitgraph/checkout-aliases/alias-one-form]
 [fixture: c4/argument-forms/relationship-direction-long-forms]
 [fixture: railroad/assignment/ebnf-assignment-equals]
+[fixture: railroad/assignment/ebnf-colons-needed]
 [fixture: packet/block-forms-and-order/equal-range-single]
 
 ### ヘッダーの後のコロン
@@ -23953,7 +23956,8 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 ## railroad の方言と書かれた値
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
-EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は `=` と印字します。
+EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
+コメントの外の `;` が無視されるかどうかが変わらなければ `=` と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
 正規化した Db が同じでも要素が 1 つの call と group は残します。
@@ -23966,6 +23970,7 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 比較 Db は本文の title を除きますが、その内容を削除する許可にはなりません。
 
 [fixture: railroad/assignment/ebnf-spellings]
+[fixture: railroad/assignment/ebnf-colons-needed]
 [fixture: railroad/ebnf-sequences/mixed] [fixture: railroad/calls/ir-singletons]
 [fixture: railroad/groups/peg-delimiters]
 [fixture: railroad/source-order/ir-duplicates]
