@@ -5668,16 +5668,16 @@ description block (`accDescr { … }`), as the row The end of a line of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: Prettier
 prints no spaces or tabs at the end of a line. This holds in every diagram type
 of the table below, a timeline among them, where the figure shows no
-description. A C4 block over several lines that holds a `;` stays as written,
-though (see [Description blocks](./c4.md#description-blocks)). A text of each
-diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
-break, a line of two spaces, a line break, `y` and two spaces, a line break, and
-`}`, was drawn in Chromium by each version that counts for the diagram type,
-with that whitespace and without it. In each recorded pair, with the two spaces
-after `x` removed, the accessible name and description that Chromium computes
-for the figure were the same as with them, wherever a version that counts draws
-the texts, and so they were in the two recorded pie pairs with the tab or the
-form feed after `x` removed (see
+description. Some C4 blocks that hold a `;` stay as written, though (see
+[Description blocks](./c4.md#description-blocks)). A text of each diagram type
+below, `accDescr {`, a line break, `x` and two spaces, a line break, a line of
+two spaces, a line break, `y` and two spaces, a line break, and `}`, was drawn
+in Chromium by each version that counts for the diagram type, with that
+whitespace and without it. In each recorded pair, with the two spaces after `x`
+removed, the accessible name and description that Chromium computes for the
+figure were the same as with them, wherever a version that counts draws the
+texts, and so they were in the two recorded pie pairs with the tab or the form
+feed after `x` removed (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 Where the Db of the pinned version holds the whitespace (the second column of
@@ -5775,9 +5775,10 @@ follow that line, the last of them holds a comment, and the `}` stands at the
 start of the line right after it. A directive line or an empty line between the
 last comment line and the `}` keeps it as written there. Where only whitespace
 follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
-printed, except in a C4 block written over several lines, where it stays as
-written. The rules of each diagram type say what stands before the `}`, and what
-a directive or another `;` changes.
+printed, except in the C4 blocks that stay as written for a `;` (see
+[Description blocks](./c4.md#description-blocks)). The rules of each diagram
+type say what stands before the `}`, and what a directive or another `;`
+changes.
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
@@ -19202,8 +19203,8 @@ the text, and no line break is added after it. See
 
 Separate an ordinary `accDescr` keyword and its opening `{` with one space,
 including in empty blocks. This is how Prettier prints the space before a `{`,
-without changing its text. Interior contacts and trivia keep their own rules. A
-C4 block over several lines that holds a `;` stays as written instead (see
+without changing its text. Interior contacts and trivia keep their own rules.
+Some C4 blocks that hold a `;` stay as written instead (see
 [Description blocks](./c4.md#description-blocks)).
 
 [fixture: info/description-blocks/block-gap-presence] [fixture:
