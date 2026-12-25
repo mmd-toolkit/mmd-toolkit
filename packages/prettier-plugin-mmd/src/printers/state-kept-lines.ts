@@ -28,12 +28,12 @@ import {
 import type { Source } from "./source.ts"
 import {
   printsEveryColonSpaced,
+  readStyleList,
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
 import {
   holdsSeparatorsBesideColonOnly,
   readsStyleAsDescription,
-  readStyles,
 } from "./style-text.ts"
 import {
   findFirstIndex,
@@ -322,7 +322,7 @@ export function printsStyleCommas(
  * Whether the `,` at `comma` stands between two styles of `style` where the
  * printer removes the whitespace before it: every style is there, the line
  * holds two `:` at least (see `readsStyleAsDescription`), and no string,
- * comment, or `url(` holds the `,`.
+ * comment, `url(`, or parentheses kept for an attribute hold the `,`.
  */
 export function standsBeforeStyleComma(
   source: Source,
@@ -330,17 +330,14 @@ export function standsBeforeStyleComma(
   comma: number,
 ): boolean {
   const styles = style.styles.filter((item) => item !== null)
-  const first = styles.at(0)
-  const last = styles.at(-1)
   if (
     styles.length !== style.styles.length ||
-    first === undefined ||
-    last === undefined ||
+    styles.length === 0 ||
     !printsStyleCommas(source, style, styles)
   )
     return false
   const next = styles.findIndex((item) => item.range[0] > comma)
-  const reading = readStyles(source, first.range[0], last.range[1])[next]
+  const reading = readStyleList(source, style.type, styles)[next]
   return (
     reading !== undefined &&
     !reading.startsInString &&

@@ -18,6 +18,7 @@ import {
 } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
+  findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
   findFirstIndex,
@@ -567,13 +568,15 @@ export function findSemicolonLines(
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number>,
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
+    const line = lineStartOf(source, offset)
+    if (unjoined?.has(line) || isDroppedBeforeSeparator(source, offset))
+      continue
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
-    const line = lineStartOf(source, offset)
-    if (isDroppedBeforeSeparator(source, offset)) continue
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
       !(
@@ -730,13 +733,18 @@ function holdsSeparatorsOnlyAtItsEnd(
  * whitespace and directives, at the end of the line after the `;` is no
  * character that keeps the line, since the line without it is read as the line
  * up to it (docs/compatibility.md, Lines that hold a `;`).
+ *
+ * On an `unjoined` line the printer replaces the separator with a line break,
+ * or keeps the gap that holds it as written, so the `;` still ends the same
+ * segment (docs/c4.md, Comments).
  */
 export function findLinesEndedBySemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number> = new Set(),
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set(
-    findLinesWithEndDecidedBySemicolon(source, trimmedLines),
+    findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
   for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
     lines.add(line)
@@ -756,9 +764,10 @@ export function findLinesEndedBySemicolon(
 export function findLinesWithEndDecidedBySemicolon(
   source: Source,
   trimmedLines: ReadonlySet<number> = new Set(),
+  unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const lines = new Set(
-    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines),
+    findLinesWithSeparatorAfterIgnoredSemicolon(source, trimmedLines, unjoined),
   )
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
@@ -2216,49 +2225,132 @@ export function touchesStyleRuleStretch(
 }
 
 /**
- * Whether the style edits change which `;` the line rule ignores (common.md,
+ * Whether the edits change which `;` the line rule ignores (common.md,
  * The `style` and `classDef` lines). A newly read separator is harmless unless
- * it completes an entity or becomes part of a value. The edits change no
- * segment boundary or `;`, so both readings refer to the same source offsets.
+ * it completes an entity or becomes part of a value. A gap can lose a U+2028
+ * or U+2029 and join two segments, so compare the source offsets of the `;`.
  */
-export function styleEditsChangeSemicolons(
+export function editsChangeSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
   readsAsValue: (offset: number) => boolean,
+  needsTerminator: (offset: number) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
-  const written = readSegments(source, start, end)
-  const printed = readSegments(
-    source,
-    start,
-    end,
-    edits.toSorted(
-      (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
-    ),
-  )
-  for (const [index, segment] of printed.entries()) {
-    const ignored = ignoredSemicolonsIn([written[index]])
-    const stillIgnored = ignoredSemicolonsIn([segment])
-    if (stillIgnored.some((offset) => !ignored.includes(offset))) return true
-    for (const offset of ignored) {
-      if (stillIgnored.includes(offset)) continue
+  const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
+  const printed = readSegments(source, start, end, edits.toSorted(compareEdits))
+
+  /**
+   * The line rule sees an inline comment, but its `;` contributes nothing to
+   * the diagram. An ignored `;` at the end has a token just outside the
+   * comment's range (ast.md, Comment).
+   */
+  function inComment(offset: number): boolean {
+    return (
+      findTriviaAt(source, offset)?.type === "Comment" ||
+      findCommentEndingAt(source, offset + 1) !== undefined
+    )
+  }
+
+  /**
+   * Does losing this `;` change the reading? Only tokens that the lexer
+   * reads need separating. Comments and directives need no separator, and an
+   * empty statement, as after a description block, separates only two words.
+   */
+  function changesIfLost(offset: number): boolean {
+    if (inComment(offset)) return false
+    if (
+      readsAsValue(offset) ||
+      endsEntityName(source, offset) ||
+      needsTerminator(offset)
+    )
+      return true
+    const [node] = nodesAt(source, offset)
+    if (
+      (node?.type === "FlowchartEmptyStatement" ||
+        node?.type === "AgentflowEmptyStatement") &&
+      !isWordCharacter(source.text[previousRead(source, offset)])
+    )
+      return false
+    return (
+      findTokensBetween(source, offset + 1, end).some(
+        (token) =>
+          token.type !== "Directive" &&
+          token.type !== "IgnoredSemicolon" &&
+          token.value.trim() !== "",
+      ) || statementContinuesAfter(source, offset)
+    )
+  }
+
+  for (const segment of printed) {
+    const after = ignoredSemicolonsIn([segment])
+    for (const offset of after) {
+      if (!before.has(offset) && changesIfLost(offset)) return true
+    }
+    if (before.size === 0) continue
+    for (const [index, offset] of segment.offsets.entries()) {
+      if (!before.has(offset) || after.includes(offset) || inComment(offset))
+        continue
       if (readsAsValue(offset)) return true
       // Whitespace alone before a kept `;` can disappear, leaving `#word;`
       // (common.md, Entities). Whitespace beside a directive there stays.
-      const before = segment.text.slice(0, segment.offsets.indexOf(offset))
-      const value = before.trimEnd()
+      const text = segment.text.slice(0, index)
+      const value = text.trimEnd()
       const gap = source.text.slice(
         segment.offsets[value.length - 1] + 1,
         offset,
       )
-      const prefix = gap.trim() === "" ? value : before
+      const prefix = gap.trim() === "" ? value : text
       let word = prefix.length
       while (isWordCharacter(prefix[word - 1])) word--
       if (word < prefix.length && prefix[word - 1] === "#") return true
     }
   }
   return false
+}
+
+/**
+ * Gaps inside a colon/hash pair whose match the gap rules can change. Read
+ * through the gaps that would lose their whitespace, and leave out the spaces
+ * that would be added. A blank that neither rule changes still stops a match.
+ * The innermost pair suffices: a later colon reaches the same hash.
+ */
+export function gapsInMatchingRuns(
+  source: Source,
+  start: number,
+  styles: readonly TextEdit[],
+  gapEdits: readonly TextEdit[],
+): Set<number> {
+  const gaps = gapEdits.toSorted(compareEdits)
+  const edits = [...styles, ...gaps.filter((gap) => gap.replacement === "")]
+  const protectedGaps = new Set<number>()
+  let next = 0
+  for (const { text, offsets } of readSegments(
+    source,
+    start,
+    lineEndOf(source, start),
+    edits.sort(compareEdits),
+  )) {
+    const word = findStyleWord(text)
+    if (word === -1) continue
+    const last = text.lastIndexOf(";")
+    let match = findColonAndHash(text, word, last)
+    while (match !== undefined) {
+      const [colon, hash] = match
+      while (next < gaps.length && gaps[next].range[1] <= offsets[hash]) {
+        const gap = gaps[next++]
+        if (offsets[colon] < gap.range[0]) protectedGaps.add(gap.range[1])
+      }
+      match = findColonAndHash(text, hash + 1, last)
+    }
+  }
+  return protectedGaps
+}
+
+/** Insertions precede a replacement at the same offset, as in `replaceInAtoms`. */
+function compareEdits(a: TextEdit, b: TextEdit): number {
+  return a.range[0] - b.range[0] || a.range[1] - b.range[1]
 }
 
 /**
@@ -2359,9 +2451,11 @@ function commentEndSemicolonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The index in `segment` of its last `;` that the printer keeps, or -1. The
- * printer drops the `;` that the line rule ignores at the end of the line (see
- * `isDroppedSemicolon`), and the `;` tokens that separate statements on a line
+ * The index in `segment` of its last `;` kept by the shared rules, or -1.
+ * A graph can keep more separators, as after `click`. For those lines
+ * `protectJoinedLine` compares the proposed spacing with the written line.
+ * The shared rules drop the `;` ignored at the end of the line (see
+ * `isDroppedSemicolon`) and the `;` tokens that separate statements on a line
  * that keeps no `;` of its own (see `findSemicolonLines`). A `;` inside a token
  * stays, except one that ends a comment and that the line rule ignores, which
  * the printer prints as the token that it is where no whitespace follows. The
@@ -2812,20 +2906,25 @@ function findSemicolonIgnoredByWord(text: string, word: string): number {
   const first = text.indexOf(word)
   const semicolon = text.lastIndexOf(";")
   if (first === -1 || semicolon === -1) return -1
-  let colon = text.indexOf(":", first + word.length)
-  while (colon !== -1) {
-    let stop = colon + 1
-    while (
-      stop < text.length &&
-      text[stop] !== "#" &&
-      !isWhitespace(text[stop])
-    )
-      stop++
-    if (text[stop] === "#") return stop < semicolon ? semicolon : -1
-    // A later `:` among the characters reaches the same whitespace.
-    colon = text.indexOf(":", stop)
+  return findColonAndHash(text, first + word.length, semicolon) === undefined
+    ? -1
+    : semicolon
+}
+
+/** The first `#` reached without whitespace and the last `:` that reaches it. */
+function findColonAndHash(
+  text: string,
+  start: number,
+  end: number,
+): Range | undefined {
+  let colon = -1
+  for (let index = start; index < end; index++) {
+    const character = text[index]
+    if (character === ":") colon = index
+    else if (character === "#" && colon !== -1) return [colon, index]
+    else if (isWhitespace(character)) colon = -1
   }
-  return -1
+  return undefined
 }
 
 /** A physical line of a statement, and what the line rule reads in it. */
@@ -3038,9 +3137,9 @@ function isNextToTrivia(
 ): boolean {
   const { text } = source
   let before = at - 1
-  while (before >= start && isSpaceOrTab(text[before])) before--
+  while (before >= start && isInlineWhitespace(text[before])) before--
   let after = at + 1
-  while (after < end && isSpaceOrTab(text[after])) after++
+  while (after < end && isInlineWhitespace(text[after])) after++
   const earlier = before >= start ? findTriviaAt(source, before) : undefined
   const later = after < end ? findTriviaAt(source, after) : undefined
   return (
@@ -3412,9 +3511,9 @@ interface ReadableSegment {
  * that lie outside all comments and directives (common.md, The `style` and
  * `classDef` lines). A `%%` in the middle of a line is no comment region and
  * stays in the text, which the rule reads, and so does a comment of a diagram
- * that reads its comment lines. Style edits in source order replace colons
- * and whitespace inside a segment. Their characters have no source offset,
- * so each is marked with -1.
+ * that reads its comment lines. Spacing edits in source order can include
+ * the colon between two gaps. Keep its offset for the gaps it can reach.
+ * The replacement whitespace has no source offset and is marked with -1.
  */
 function readSegments(
   source: Source,
@@ -3439,8 +3538,8 @@ function readSegments(
     const edit = edits[nextEdit]
     if (edit !== undefined && edit.range[0] === offset) {
       text += edit.replacement
-      for (let index = 0; index < edit.replacement.length; index++)
-        offsets.push(-1)
+      for (const character of edit.replacement)
+        offsets.push(character === ":" ? source.text.indexOf(":", offset) : -1)
       nextEdit++
       offset = edit.range[1] - 1
       continue
@@ -3909,17 +4008,20 @@ function findDirectionStretches(
  * of a `direction` that the lexer reads, starts with whitespace (line feeds
  * included, and the comment lines and directives that the lexer does not read
  * stand in it) and then one of the direction values of the rule, not necessarily
- * ending at a word boundary.
+ * ending at a word boundary. `isDropped` tells the characters between them that
+ * the printer drops.
  */
-function findDirectionValueEnd(
+export function findDirectionValueEnd(
   source: Source,
   offset: number,
-  rule: DirectionLineRule,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+  isDropped: (offset: number) => boolean = () => false,
 ): number | undefined {
   let position = skipRemoved(source, offset)
   let separated = false
-  while (position < source.text.length && isWhitespace(source.text[position])) {
-    separated = true
+  while (position < source.text.length) {
+    if (isWhitespace(source.text[position])) separated = true
+    else if (!isDropped(position)) break
     position = skipRemoved(source, position + 1)
   }
   if (!separated) return undefined
