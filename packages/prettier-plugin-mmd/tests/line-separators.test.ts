@@ -22996,8 +22996,8 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "c4: ls-directive-line-before-closed-boundary-line",
-    'C4Context\nBoundary(b,"B") {\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")}\n',
-    'C4Context\n  Boundary(b, "B") {\n    accDescr: style:#x;\n    %% c\n    %%{x}%%\n    Person(a, "A")\n  }\n',
+    'C4Context\nBoundary(b,"B") {\nPerson(p,"P")\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(p, "P")\n    accDescr: style:#x;\n    %% c\n    %%{x}%%\n    Person(a, "A")\n  }\n',
   ],
   [
     "c4: ls-no-break-space-at-end-after-description-semicolon",
