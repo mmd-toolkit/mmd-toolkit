@@ -18,12 +18,14 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findSemicolonsReadOnceSpaced,
   isDroppedBeforeSeparator,
   joinsNextLine,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { styleUnitsCanCompact } from "./statement-rules.ts"
 import {
   findCoveringRange,
   findFirstIndex,
@@ -255,24 +257,118 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
   return ranges
 }
 
+/** The lines of each source that `findLinesWithWrittenStyles` finds. */
+const writtenStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
- * Whether the line that holds `offset` keeps its statements together and the
- * line rule of mermaid.js ignores a `;` of it. The `;` that ends such a line is
- * printed, so the styles on it stay as written: a space after a `:` that stands
- * before a `#` would make mermaid.js read that `;` (docs/flowchart.md,
- * Statements one per line).
+ * Whether the styles on the line of `offset` stay as written: the line keeps
+ * its statements together, and with them a `;` that the line rule of
+ * mermaid.js ignores, and the space that the printer writes after the `:` of a
+ * style would make mermaid.js read that `;` and change what it reads
+ * (docs/flowchart.md, Statements one per line).
  */
 export function keepsStylesBeforeIgnoredSemicolon(
   source: Source,
   kept: KeptLines,
   offset: number,
 ): boolean {
-  const start = lineStartOf(source, offset)
-  if (!kept.joined.has(start)) return false
-  const end = lineEndOf(source, offset)
-  return [...source.ignoredSemicolons].some(
-    (semicolon) => start <= semicolon && semicolon < end,
+  let lines = writtenStyleLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = findLinesWithWrittenStyles(source, kept)
+    writtenStyleLinesBySource.set(source, lines)
+  }
+  return lines.has(lineStartOf(source, offset))
+}
+
+/**
+ * The lines that `keepsStylesBeforeIgnoredSemicolon` finds. The rule ignores
+ * the `;` while a `:` reaches a `#` without whitespace, and the printer writes
+ * a space after the first `:` of each style that it rewrites, so it reads the
+ * `;` only where no other `:` of the line reaches a `#`. Read, the `;` ends an
+ * entity where a `#` and a word stand before it, and is a character of the
+ * title or the description where `accTitle:` or `accDescr:` reads the rest of
+ * the line; anywhere else it only separates statements.
+ */
+function findLinesWithWrittenStyles(
+  source: Source,
+  kept: KeptLines,
+): ReadonlySet<number> {
+  const { body } = source.root
+  const statementsByLine = new Map<number, GraphStatement[]>()
+  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
+    addStatementsByLine(source, body.body, statementsByLine)
+  }
+  const lines = new Set<number>()
+  for (const [line, statements] of statementsByLine) {
+    if (!kept.joined.has(line)) continue
+    const colons = findStyleColons(source, statements)
+    // Without a style that the printer rewrites, nothing is to keep.
+    if (colons.size === 0) continue
+    const accessibility = statements.find(isAccessibilityLineStatement)
+    const changes = findSemicolonsReadOnceSpaced(source, line, colons).some(
+      (semicolon) =>
+        semicolon.endsEntity ||
+        (accessibility !== undefined &&
+          accessibility.range[0] < semicolon.offset),
+    )
+    if (changes) lines.add(line)
+  }
+  return lines
+}
+
+/** Adds each statement that holds no other to the line that it starts on. */
+function addStatementsByLine(
+  source: Source,
+  statements: readonly GraphStatement[],
+  byLine: Map<number, GraphStatement[]>,
+): void {
+  for (const statement of statements) {
+    if (holdsStatements(statement)) {
+      addStatementsByLine(source, statement.body, byLine)
+      continue
+    }
+    const line = lineStartOf(source, statement.range[0])
+    const onLine = byLine.get(line)
+    if (onLine === undefined) byLine.set(line, [statement])
+    else onLine.push(statement)
+  }
+}
+
+/** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
+function isAccessibilityLineStatement(statement: GraphStatement): boolean {
+  return (
+    statement.type === "FlowchartAccTitleStatement" ||
+    statement.type === "FlowchartAccDescrStatement" ||
+    statement.type === "AgentflowAccTitleStatement" ||
+    statement.type === "AgentflowAccDescrStatement"
   )
+}
+
+/**
+ * The offsets of the first `:` of each style among the statements that the
+ * printer writes a space after: those of the statements that it rewrites (see
+ * `styleUnitsCanCompact`).
+ */
+function findStyleColons(
+  source: Source,
+  statements: readonly GraphStatement[],
+): ReadonlySet<number> {
+  const colons = new Set<number>()
+  for (const statement of statements) {
+    if (!isStyleStatement(statement)) continue
+    const styles = statement.styles.filter((style) => style !== null)
+    if (
+      styles.length !== statement.styles.length ||
+      !styleUnitsCanCompact(source, ...statement.range, styles)
+    ) {
+      continue
+    }
+    for (const style of styles) {
+      const colon = source.text.indexOf(":", style.range[0])
+      if (colon !== -1 && colon < style.range[1]) colons.add(colon)
+    }
+  }
+  return colons
 }
 
 /**

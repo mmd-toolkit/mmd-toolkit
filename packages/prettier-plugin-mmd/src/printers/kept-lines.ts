@@ -2177,6 +2177,57 @@ export function touchesStyleRuleStretch(
 }
 
 /**
+ * The `;` of the line that starts at `start` that the line rule ignores as
+ * written and reads once a space stands after each offset of `spaced`
+ * (common.md, The `style` and `classDef` lines), each with whether a `#` and a
+ * word stand before it, whitespace aside, so that it ends an entity once it is
+ * read (common.md, Entities).
+ */
+export function findSemicolonsReadOnceSpaced(
+  source: Source,
+  start: number,
+  spaced: ReadonlySet<number>,
+): readonly { readonly offset: number; readonly endsEntity: boolean }[] {
+  const read: { offset: number; endsEntity: boolean }[] = []
+  for (const segment of readSegments(source, start, lineEndOf(source, start))) {
+    const stillIgnored = new Set(
+      ignoredSemicolonsIn([spaceAfter(segment, spaced)]),
+    )
+    for (const offset of ignoredSemicolonsIn([segment])) {
+      if (stillIgnored.has(offset)) continue
+      const before = segment.text
+        .slice(0, segment.offsets.indexOf(offset))
+        .trimEnd()
+      let word = before.length
+      while (isWordCharacter(before[word - 1])) word--
+      const endsEntity = word < before.length && before[word - 1] === "#"
+      read.push({ offset, endsEntity })
+    }
+  }
+  return read
+}
+
+/**
+ * The segment with a space after each offset of `spaced`. A space stands for no
+ * character of the source, so its offset is -1.
+ */
+function spaceAfter(
+  segment: ReadableSegment,
+  spaced: ReadonlySet<number>,
+): ReadableSegment {
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, offset] of segment.offsets.entries()) {
+    text += segment.text[index]
+    offsets.push(offset)
+    if (!spaced.has(offset)) continue
+    text += " "
+    offsets.push(-1)
+  }
+  return { text, offsets }
+}
+
+/**
  * Whether the line rule ignores a `;` on the line of `offset` after it: a `;`
  * token that it ignores, or the `;` that ends a comment with only spaces and
  * tabs after it.

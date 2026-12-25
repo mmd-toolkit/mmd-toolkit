@@ -1851,12 +1851,17 @@ diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
-Where the line rule ignores a `;` of such a line, the styles of a statement on
-it stay as written, as in flowchart: `A-->click;style A fill:#f00;` is printed
-`A --> click;style A fill:#f00;`.
+A line that keeps its statements together keeps its `;`, and the styles on it
+stay as written where a space after their `:` would make mermaid.js read a `;`
+that it ignores and change what it reads, as in flowchart (see
+[Statements one per line](./flowchart.md#statements-one-per-line)):
+`A-->click;style A fill:#f00;` is printed `A --> click;style A fill:#f00;`, and
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`.
 
 [fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
-U+2029 after the ignored `;` of an agentflow style on a kept line]
+U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
+kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:

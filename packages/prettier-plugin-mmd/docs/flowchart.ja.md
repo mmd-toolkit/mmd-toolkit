@@ -275,16 +275,39 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 文をまとめたまま残す行は、行末の `;` も残します。
 `A-->click;` のように改行を読む語がある行や、
 説明ブロックのある subgraph の見出しの行も同じです。
-そのため、行の規則がそのような行の `;` を無視するときは、行の上の `style`、
-`classDef`、`linkStyle` の文のスタイルを書かれたままにします。
-`fill:#f00` の `:` の後に空白を入れると、
-mermaid.js はその `;` を無視しなくなり、`#f00;` をエンティティとして扱って、
-行を拒否するためです。
-`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` に印字し、
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)がその `;`
+を無視するのは、`:` から空白なしで `#` に届く所がある間だけです。
+整形はスタイルの `:` の後に空白を書くので、
+mermaid.js がその `;` を読むようになることがあります。
+読まれた `;` は、
+`fill:#f00;` のように前に `#` と語があるときはエンティティを閉じるので、
+mermaid.js は行を拒否します。
+`accTitle:` や `accDescr:` が行の残りを読むときは、
+その題か説明の文字になります。
+そこで、行の規則がそのような `;` を無視していて、
+行のほかのどの `:` も空白なしで `#` に届かないときは、行の `style`、`classDef`、
+`linkStyle` の文のスタイルを書かれたままにします。
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
+に印字します。
+
+[fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
+[test: U+2028 after the ignored `;` of a flowchart style on a kept line]
+[test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
+
+ほかの行は、mermaid.js の読み方が変わらないので、
+どの行とも同じようにスタイルを整形します。
+そこで読まれる `;` は文を区切るだけで、
+`B["q:#"]` のように文字列の中の `:` が `#` に届く行では、
+`;` は無視されたままです。
+`A-->click;style A fill:#f00,stroke-width:2px;` は
+`A --> click;style A fill: #f00, stroke-width: 2px;` に印字し、
 末尾に `;` のない `A-->click;style A fill:#f00` は、
 `A --> click;style A fill: #f00` に印字します。
 
-[fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture:
+statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
 
 入力

@@ -260,16 +260,35 @@ in the middle of a line is no comment line, and the rule reads its text (see
 
 A line that keeps its statements together keeps the `;` at its end too, also
 where it does so for a word that reads the line break, as `A-->click;` does, or
-for a description block on a subgraph header line. So where the line rule
-ignores a `;` of such a line, the styles of a `style`, `classDef`, or
-`linkStyle` statement on it stay as written: with a space after the `:` of
-`fill:#f00`, mermaid.js no longer ignores that `;`, takes `#f00;` for an entity,
-and rejects the line. `A-->click;style A fill:#f00;` is printed
-`A --> click;style A fill:#f00;`, while `A-->click;style A fill:#f00`, with no
-`;` at its end, is printed `A --> click;style A fill: #f00`.
+for a description block on a subgraph header line. The
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) ignores that `;`
+only while a `:` reaches a `#` without whitespace, and the formatter writes a
+space after the `:` of a style, which can make mermaid.js read the `;`. Read,
+the `;` ends an entity where a `#` and a word stand before it, as in
+`fill:#f00;`, and mermaid.js rejects the line; and it is a character of the
+title or the description where `accTitle:` or `accDescr:` reads the rest of the
+line. So the styles of the `style`, `classDef`, and `linkStyle` statements of a
+line stay as written where the line rule ignores such a `;` and no other `:` of
+the line reaches a `#` without whitespace. `A-->click;style A fill:#f00;` is
+printed `A --> click;style A fill:#f00;`.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
+[test: U+2028 after the ignored `;` of a flowchart style on a kept line] [test:
+U+2028 before a flowchart style on a kept line whose `;` is ignored]
+
+Elsewhere the styles are formatted as on any line, since mermaid.js reads the
+line the same: a `;` that it reads there only separates statements, and a `:`
+that reaches a `#` in a text, as in `B["q:#"]`, keeps the `;` ignored.
+`A-->click;style A fill:#f00,stroke-width:2px;` is printed
+`A --> click;style A fill: #f00, stroke-width: 2px;`, and
+`A-->click;style A fill:#f00`, with no `;` at its end, is printed
+`A --> click;style A fill: #f00`.
+
+[fixture:
+statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
 
 Input
