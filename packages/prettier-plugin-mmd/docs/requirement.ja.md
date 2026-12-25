@@ -424,6 +424,16 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [test: a requirement name with DEL loses its quotes]
 [test: a requirement name with a C1 control character loses its quotes]
 
+文が保つ改行が名前の後に続き、間に空白、ディレクティブ、コメントしかない場合も、
+名前は引用符を保ちます（[複数行の文](#複数行の文)を参照）。
+字句解析器は、文字列に続く空白と、その後の改行をまとめて空白として読みます。
+しかし引用符のない名前は空白を取り込むので、その後の改行を、
+対象にするどの版も拒否します。
+
+[fixture: names/names-before-kept-line-breaks-in-quotes]
+[test: requirement: a name before a directive line that holds U+2028
+keeps its quotes]
+
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
 両端の空白は名前に入らないので落とします。
@@ -676,8 +686,12 @@ mermaid.js は、
 引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
 詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
+requirement や element の `:::` の後のクラスは、名前と同じく、
+文が保つ改行がクラスの後に続き、間に空白、ディレクティブ、
+コメントしかない場合は引用符を保ちます（[名前](#名前)を参照）。
 
 [fixture: class-lists/quoted-names-and-classes]
+[fixture: class-lists/classes-before-kept-line-breaks-in-quotes]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -2375,6 +2389,11 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
 と印字し、行末の `id: "1%%{x}%%"` は `id: 1%%{x}%%` と印字します。
+そのような端で接するディレクティブは、
+その端に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
+引用符のないテキストを整形した形と同じです。
+関係の左の `"a%%{x}%%%%{y}%%"` は `a %%{x}%% %%{y}%%` と印字し、
+右の同じ名前は `a%%{x}%%%%{y}%%` と印字します。
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
@@ -2383,6 +2402,7 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 [fixture: directives/at-ends-of-classes]
 [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
+[fixture: directives/touching-at-ends-of-quoted-names]
 
 閉じたディレクティブの中の `;` は、
 その行や文字列の引用符を残す理由になりません。

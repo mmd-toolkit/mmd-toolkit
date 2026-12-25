@@ -118,6 +118,21 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: multi-line-statements/brace-after-comment-line-kept]
 [fixture: multi-line-statements/brace-after-directive-joined]
 
+名前の行の直後と、`{` の前の最後のコメント行の直後には、空行を印字しません。
+そこに空白とタブだけの行がある場合も同じです。
+mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
+ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
+その最初の行の前にも空行を印字しません。
+コメント行の前の空行は残します。
+ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
+その行が間にあってもつなぎます。
+
+[fixture: composite-states/whitespace-line-before-body-removed]
+[fixture: composite-states/empty-line-before-directive-before-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-body-kept]
+[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
 [requirement](./requirement.ja.md#本体) の本体は、空でない内容と閉じる `}` を、
@@ -3149,6 +3164,26 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces after a U+2028]
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
+
+複合状態の `{` の前に立つ U+2028 か U+2029 も、
+`{` の行で `{` の前に空白とディレクティブしかないときは例外です。
+ただし、本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は除きます。
+整形器はその行の先頭を書き直すので、文字は出力されず、
+`{` の後ろはその文字がないものとして扱います。
+`state X` の次の行に U+2028 と `{ A` があれば、`state X {` と、
+次の行の `A` に印字します。
+コメント行の後のように `{` が自分の行に残るときも、文字は出力されません。
+`state X`、U+2028、`{ A` のように名前が `{` と同じ行にあるときは、
+文字は残ります。
+
+[test: state: U+2028 at the start of the line of a `{` that moves to the name]
+[test: state: U+2029 at the start of the line of a `{` that moves to the name]
+[test: state: U+2028 before and after a `{` that moves to the name]
+[test: state: U+2028 before a directive before a `{` that moves to the name]
+[test: state: U+2028 before a `{` after a comment line]
+[test: state: U+2028 before a `{` that moves to an alias definition]
+[test: state: U+2028 before a `{` after a state name stays]
+[test: state: U+2028 between a name and a `{` on one line stays]
 
 U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。
