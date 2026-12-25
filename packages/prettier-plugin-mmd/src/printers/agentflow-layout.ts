@@ -942,7 +942,7 @@ function findNamePrintedEnd(source: Source, name: AgentflowName): number {
       keepsIgnoredSemicolon(source, textEnd - 1)
     )
       return textEnd
-    const beforeComment = findCommentAfterDroppedSemicolon(source, name)
+    const beforeComment = findNameEndBeforeComment(source, name)
     if (beforeComment !== undefined) return beforeComment
     const last = name.parts.at(-1)
     if (
@@ -1067,35 +1067,34 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
 }
 
 /**
- * Where the comment starts that follows a name that ends with the keyword
- * `end` or `global`, when the printer drops the `;` between them: that
- * keyword takes the whitespace after it, also before a comment, so the
- * whitespace is the name's own and a comment touches the name. Printing the
- * name up to the comment leaves the dropped `;` and the whitespace around it
- * out, so that the next formatting reads the same text (docs/agentflow.md,
- * Names and headings). Which `;` stay is the decision of the printed run (see
- * `readRunOnItsLine`). Undefined for any other name.
+ * Where a name ends that a `;` follows which is dropped before a comment, for
+ * the two kinds of names that need it; undefined for any other. A name that
+ * ends with `end` or `global` keeps the whitespace after that keyword up to the
+ * comment (see `endsWithSpaceTakingKeyword`), and a name of several parts that
+ * ends with anything else ends before its spaces and tabs, which the comment
+ * takes without the `;` (docs/agentflow.md, Names and headings). The heading
+ * layout trims a name of one part that ends with anything else.
  */
-function findCommentAfterDroppedSemicolon(
+function findNameEndBeforeComment(
   source: Source,
   name: AgentflowName,
 ): number | undefined {
   // A name that holds a directive or a comment, or that ends with a character
-  // other than the spaces and tabs that the keyword takes (U+2028 and U+2029
-  // are text there), is printed as written.
-  if (
-    name.parts.length !== 1 ||
-    findTriviaBetween(source, name.range[0], name.range[1]).length > 0
-  )
+  // other than the spaces and tabs (U+2028 and U+2029 are text there), is
+  // printed as written.
+  if (findTriviaBetween(source, name.range[0], name.range[1]).length > 0)
     return undefined
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], name.range[1])
-  if (!endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
-    return undefined
+  const takesSpace = endsWithSpaceTakingKeyword(
+    source.text.slice(name.range[0], textEnd),
+  )
+  if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, name.range[1])) return undefined
   const run = readPrintedRunAfter(source, name.range[1])
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
-  return first?.type === "Comment" ? first.range[0] : undefined
+  if (first?.type !== "Comment") return undefined
+  return takesSpace ? first.range[0] : textEnd
 }
 
 /**
