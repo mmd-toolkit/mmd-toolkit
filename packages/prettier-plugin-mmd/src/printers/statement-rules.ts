@@ -715,6 +715,8 @@ export function normalizeStyleList(
   const edits: TextEdit[] = []
   const [from, to] = [first.range[0], last.range[1]]
   const readings = readStyleList(source, statement.type, styles, escapesComma)
+  // A quoted `\,` can split a reading without ending a style in a treemap.
+  const keptParentheses = readings.flatMap((read) => read.keptParentheses)
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
   let previousEnd = -1
   let hasFillColonBefore = false
@@ -765,7 +767,7 @@ export function normalizeStyleList(
           source,
           core,
           edits,
-          read?.keptParentheses ?? [],
+          keptParentheses,
           joinsFormFeeds,
           reading,
           keepsParenthesisPadding,

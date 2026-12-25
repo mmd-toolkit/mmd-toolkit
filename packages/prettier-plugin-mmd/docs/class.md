@@ -1008,11 +1008,13 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill:url(a ,  b)` is printed `classDef k fill: url(a ,  b)`,
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `classDef k fill:red /* a ,  b */` is printed
-`classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef k fill:url( a,b )` is printed
-`classDef k fill: url(a,b)`), and a `%%` after the style, which is part of the
-last style, or a directive inside the parentheses is read as in a `style`.
+`classDef k fill: red /* a ,  b */`. A `,` after the comment or the closing
+parenthesis is printed like any other `,`. As in a `style`, the formatter drops
+the spaces and tabs just inside the parentheses of `url(` unless a selector in
+the settings compares by value an attribute that holds them (see
+[Colors](#colors)). Without such a selector, `classDef k fill:url( a,b )` is
+printed `classDef k fill: url(a,b)`. A `%%` after the style, which is part of
+the last style, or a directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`, as for a `style`. The form with one space after
 the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
@@ -1951,11 +1953,15 @@ written: lowercasing its fragment changes the `fill` that the browser computes.
 
 [corpus fixture: class/db-style-spaces]
 
-A color keeps its case where a selector in the settings compares by value an
-attribute that it can go into (see
+In a `style`, a color keeps its case where a selector in the settings compares
+by value an attribute that can hold it. In both a `style` and a `classDef`, the
+whitespace inside parentheses stays as written where a selector compares the
+value of an attribute that can hold that whitespace (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
-[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/function-padding-kept-where-css-reads-fill] [fixture:
+colors/class-def-function-padding-kept-where-css-reads-style]
 
 [fixture: colors/colors-in-lower-case] [fixture:
 class/colors/class-def-capitals-kept] [fixture:

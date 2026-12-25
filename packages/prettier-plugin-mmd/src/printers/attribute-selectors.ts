@@ -130,6 +130,7 @@ function styleColorAttributes(
     case "AgentflowStyleStatement":
     case "BlockClassDefStatement":
     case "BlockStyleStatement":
+    case "ClassClassDefStatement":
     case "ClassStyleStatement":
     case "ErClassDefStatement":
     case "ErStyleStatement":

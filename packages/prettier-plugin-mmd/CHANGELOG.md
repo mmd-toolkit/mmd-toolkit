@@ -281,8 +281,9 @@
   `state` diagram with a single `:` still keeps it.
   
   > **NOTE:**\
-  > Overturned in the next release: the colors of a `rect`, a `box`, and a Venn
-  > `style` keep these spaces where CSS compares their attribute by value.
+  > Overturned in the next release: where CSS compares an attribute of the
+  > drawing by value, the text in parentheses that the attribute holds keeps
+  > these spaces.
 
 - [#689](https://github.com/mmd-toolkit/mmd-toolkit/pull/689) [`efaebd2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/efaebd22e15374bbe7d5f5731159f290af2a1ecf) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print an empty `accDescr {}` that touches a subgraph name on its own line
   (`flowchart`, `swimlane`): `subgraph "T"accDescr {}` becomes `subgraph T` and

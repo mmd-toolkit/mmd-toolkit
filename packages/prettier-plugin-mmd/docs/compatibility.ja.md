@@ -7290,7 +7290,10 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 スタイルの語は続けて並ぶ値で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-CSS は連なりを 1 つの空白として読むので、描かれる図は同じですが、
+ただし、設定のセレクターが括弧の中の連なりを含む属性の値を比べるときは、
+その連なりを書かれたまま残します（詳しくは
+[同じに描かれる色](#同じに描かれる色)を参照）。
+それ以外では、CSS は連なりを 1 つの空白として読むので、描かれる図は同じですが、
 連なりが値の文字になる所は、書かれたまま残します。
 文字列（`"…"` や `'…'`）の中、コメント（`/* … */`）の中、
 `url(` の括弧の中（両端を除きます）と、CSS が値の一部として読む、
@@ -7318,6 +7321,7 @@ CSS は連なりを 1 つの空白として読むので、描かれる図は同�
 [fixture: usecase/classes-and-styles/css-url-runs-kept]
 [fixture: class/whitespace-between-tokens/style-url-runs-kept]
 [fixture: class/whitespace-between-tokens/style-comment-runs-kept]
+[fixture: block/colors/function-run-kept-where-css-reads-style]
 
 mermaid.js は、class 図では `:` のないスタイルの語を、
 ER と requirement の図ではすべてのスタイルの単位をつなげて読むため、
@@ -14145,8 +14149,10 @@ Venn 図の `style` の値は `fill` 属性に入らないので、
 ほかの図のスタイルの色は、mermaid.js が書かれたまま描画に書き込むので、
 色が入りうる属性の値をセレクターが比べるときは、大文字小文字を保ちます。
 flowchart、swimlane、agentflow、block、class、ER、requirement、
-state の図の `style` と、block、ER、requirement、state の図の `classDef` は、
-ノードに当たります。
+state の図の `style` と、block、class、ER、requirement、
+state の図の `classDef` は、ノードに当たります。
+class 図の `classDef` では、色の大文字小文字を常に保つので、
+括弧の中の空白を残すかどうかだけをこの表で決めます。
 `linkStyle` は辺に当たります。
 flowchart、swimlane、agentflow の図の `classDef` と、
 use case 図の `style` と `classDef` は、どちらにも当たります。
@@ -14167,6 +14173,8 @@ use case 図の `style` と `classDef` は、どちらにも当たります。
 [fixture: agentflow/colors/colors-kept-where-css-reads-fill]
 [fixture: block/colors/colors-kept-where-css-reads-fill]
 [fixture: class/colors/colors-kept-where-css-reads-fill]
+[fixture: class/colors/class-def-function-padding-kept-where-css-reads-style]
+[fixture: class/colors/class-def-capitals-kept]
 [fixture: er/colors/colors-kept-where-css-reads-fill]
 [fixture: requirement/colors/colors-kept-where-css-reads-fill]
 [fixture: state/colors/colors-kept-where-css-reads-fill]
@@ -14216,18 +14224,20 @@ ER 図、requirement 図、class 図は、キーの途中の空白も除いて�
 [fixture: requirement/colors/stroke-kept-where-css-reads-stroke-and-a-space-splits-the-key]
 [fixture: class/colors/fill-kept-where-css-reads-fill-and-a-space-splits-the-key]
 
-`,` は新しい宣言の始まりです。
+通常、`,` は新しい宣言の始まりです。
 class 図と treemap では、ツリーが 1 つの文の宣言を 1 つのテキストに持ちますが、
 そこでも同じです。
-色の前の最後の `,` の前にバックスラッシュがあるか、
-その `,` が文字列の中にあると、そこから宣言が始まるとは限りません。
-そのとき整形ツールは色がどの属性に入るかを決めないので、`style`、`fill`、
+バックスラッシュの直後や文字列の中の `,` からは、宣言が始まるとは限りません。
+色の前の最後の `,` がこのどちらかで、
+ツリーがその両側を 1 つのスタイルに持つときは、`style`、`fill`、
 `stroke` のどれかの値を比べるセレクターがあれば、色を残します。
+ツリーがその `,` でスタイルを分けるときは、`,` の前のキーは色に適用しません。
 
 [fixture: class/colors/colors-kept-where-css-reads-fill]
 [fixture: flowchart/colors/color-kept-after-an-escaped-comma-where-css-reads-stroke]
 [fixture: usecase/colors/colors-kept-after-an-escaped-comma-where-css-reads-stroke]
 [fixture: usecase/colors/color-kept-after-a-quoted-comma-where-css-reads-stroke]
+[fixture: block/colors/color-in-lower-case-after-a-comma-that-splits-styles]
 
 値を比べるセレクターが、その位置の色が入る属性を指すときは、
 スタイルの括弧の中の空白を、そこにある `,` の前後のものも含めて、
@@ -14247,6 +14257,7 @@ class 図、block 図、state 図、use case 図、treemap では、
 [fixture: class/colors/url-padding-kept-where-css-reads-style]
 [fixture: state/colors/function-padding-kept-where-css-reads-style]
 [fixture: usecase/colors/function-padding-kept-where-css-reads-style]
+[fixture: treemap/colors/function-padding-kept-after-a-quoted-escaped-comma]
 
 [fixture: sequence/colors/functions-spaced]
 [fixture: sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced]

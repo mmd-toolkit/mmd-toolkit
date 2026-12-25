@@ -7168,15 +7168,18 @@ stands between two words stays as written: `style A fill   #f00` is printed
 `style A fill #f00`, and `style A fill#f00` stays.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one space:
 the words of a style are values that follow one another, and Prettier prints
-`margin: 1px    2px;` in CSS as `margin: 1px 2px;`. CSS reads a run as one
-whitespace, so the figure is the same, except where the run is a character of
-the value, and there it stays as written: inside a string (`"…"` or `'…'`),
-inside a comment (`/* … */`), inside the parentheses of `url(` but not at their
-ends, and the escape after a backslash, which CSS reads as part of the value:
-the hexadecimal digits (at most six) and the one space or tab that follows them,
-or else the next character, so that `a\   b` is printed `a\  b`, and
-`Arial\20   Black` is printed `Arial\20  Black`. A string, a comment, or `url(`
-that is not closed runs to the end of the style.
+`margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run in parentheses stays
+as written where a selector in the settings compares by value an attribute that
+holds the run (see
+[Colors that are drawn the same](#colors-that-are-drawn-the-same)). Otherwise
+CSS reads a run as one space, so the figure is the same, except where the run is
+a character of the value, and there it stays as written: inside a string (`"…"`
+or `'…'`), inside a comment (`/* … */`), inside the parentheses of `url(` but
+not at their ends, and the escape after a backslash, which CSS reads as part of
+the value: the hexadecimal digits (at most six) and the one space or tab that
+follows them, or else the next character, so that `a\   b` is printed `a\  b`,
+and `Arial\20   Black` is printed `Arial\20  Black`. A string, a comment, or
+`url(` that is not closed runs to the end of the style.
 
 [fixture: flowchart/whitespace-between-tokens/style-string-runs-kept] [fixture:
 flowchart/whitespace-between-tokens/style-backslash-run-spaced] [fixture:
@@ -7193,7 +7196,8 @@ block/styles/style-string-runs-kept] [fixture: block/styles/style-url-runs-kept]
 [fixture: usecase/classes-and-styles/css-string-runs-kept] [fixture:
 usecase/classes-and-styles/css-url-runs-kept] [fixture:
 class/whitespace-between-tokens/style-url-runs-kept] [fixture:
-class/whitespace-between-tokens/style-comment-runs-kept]
+class/whitespace-between-tokens/style-comment-runs-kept] [fixture:
+block/colors/function-run-kept-where-css-reads-style]
 
 mermaid.js joins the words of a style that has no `:` in a class diagram, and
 the native style units of ER and requirement diagrams in every style, so the Db
@@ -14092,8 +14096,10 @@ mermaid.js writes the colors in the styles of the other diagram types into the
 drawing as they are written, so there a color keeps its case where a selector
 compares by value an attribute that the color can go into. A `style` of a
 flowchart, swimlane, agentflow, block, class, ER, requirement, or state diagram
-styles a node, and so does a `classDef` of a block, ER, requirement, or state
-diagram. A `linkStyle` styles an edge. A `classDef` of a flowchart, swimlane, or
+styles a node, and so does a `classDef` of a block, class, ER, requirement, or
+state diagram. A `classDef` of a class diagram always keeps the case of its
+colors, so the table decides only whether to keep the whitespace in parentheses.
+A `linkStyle` styles an edge. A `classDef` of a flowchart, swimlane, or
 agentflow diagram styles either, and so do a `style` and a `classDef` of a use
 case diagram. The attributes, by the key of the color, are these:
 
@@ -14112,6 +14118,8 @@ flowchart/colors/swimlane-colors-kept-where-css-reads-fill] [fixture:
 agentflow/colors/colors-kept-where-css-reads-fill] [fixture:
 block/colors/colors-kept-where-css-reads-fill] [fixture:
 class/colors/colors-kept-where-css-reads-fill] [fixture:
+class/colors/class-def-function-padding-kept-where-css-reads-style] [fixture:
+class/colors/class-def-capitals-kept] [fixture:
 er/colors/colors-kept-where-css-reads-fill] [fixture:
 requirement/colors/colors-kept-where-css-reads-fill] [fixture:
 state/colors/colors-kept-where-css-reads-fill] [fixture:
@@ -14161,18 +14169,20 @@ requirement/colors/stroke-kept-where-css-reads-stroke-and-a-space-splits-the-key
 [fixture:
 class/colors/fill-kept-where-css-reads-fill-and-a-space-splits-the-key]
 
-A `,` starts a new declaration, also in a class diagram and a treemap, where the
-tree holds the declarations of one statement in one text. Where the last `,`
-before a color has a backslash before it or stands in a string, it need not
-start one, so the formatter does not tell which attribute the color goes into,
-and keeps it where a selector compares any of `style`, `fill`, and `stroke` by
-value.
+A `,` normally starts a new declaration, also in a class diagram and a treemap,
+where the tree holds the declarations of one statement in one text. A `,` after
+a backslash or in a string need not start one. If the last `,` before a color is
+of either kind and the tree holds both sides in one style, the formatter keeps
+the color where a selector compares any of `style`, `fill`, and `stroke` by
+value. Where the tree splits the styles at that `,`, the key before it does not
+apply to the color.
 
 [fixture: class/colors/colors-kept-where-css-reads-fill] [fixture:
 flowchart/colors/color-kept-after-an-escaped-comma-where-css-reads-stroke]
 [fixture:
 usecase/colors/colors-kept-after-an-escaped-comma-where-css-reads-stroke]
 [fixture: usecase/colors/color-kept-after-a-quoted-comma-where-css-reads-stroke]
+[fixture: block/colors/color-in-lower-case-after-a-comma-that-splits-styles]
 
 The whitespace in the parentheses of a style, also around a `,` there, stays as
 written where a selector compares by value an attribute that a color at that
@@ -14189,7 +14199,8 @@ such a selector (see
 class/colors/function-commas-kept-where-css-reads-style] [fixture:
 class/colors/url-padding-kept-where-css-reads-style] [fixture:
 state/colors/function-padding-kept-where-css-reads-style] [fixture:
-usecase/colors/function-padding-kept-where-css-reads-style]
+usecase/colors/function-padding-kept-where-css-reads-style] [fixture:
+treemap/colors/function-padding-kept-after-a-quoted-escaped-comma]
 
 [fixture: sequence/colors/functions-spaced] [fixture:
 sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced] [fixture:
