@@ -114,6 +114,21 @@ composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
 multi-line-statements/brace-after-directive-joined]
 
+No empty line is printed right after the line of the name, or after the last
+comment line before the `{`, also where the text has a line of only spaces and
+tabs there: mermaid.js reads an empty line there as the end of the statement,
+and rejects the `{`. A line that holds only a directive is such an empty line
+once the directive is removed, so none is printed before the first of them
+either. An empty line before a comment line stays. Where a directive ends the
+line of the name, the line breaks up to the `{` are joined also where such a
+line stands between.
+
+[fixture: composite-states/whitespace-line-before-body-removed] [fixture:
+composite-states/empty-line-before-directive-before-body-removed] [fixture:
+composite-states/empty-line-after-comment-before-body-removed] [fixture:
+composite-states/empty-line-before-comment-line-before-body-kept] [fixture:
+composite-states/whitespace-line-after-directive-before-body-joined]
+
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements
 around it. A nonempty body in [requirement](./requirement.md#bodies) places its

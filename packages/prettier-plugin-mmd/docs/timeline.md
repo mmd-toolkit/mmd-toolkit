@@ -530,7 +530,9 @@ periods-and-events/continuation-trivia]
 
 A comment after a period stays on its line, with the whitespace written before
 it, which is part of the period. A comment that touches the period has one space
-before it, as other touching comments have (see [Comments](#comments)).
+before it, as other touching comments have, except after a period that is the
+word `title` or `section` alone, where it stays touching (see
+[Comments](#comments)).
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1803,6 +1805,22 @@ comments/after-statement-under-a-section] [fixture:
 comments/after-direction-kept] [fixture:
 comments/after-direction-and-directive-kept] [fixture:
 comments/after-direction-and-open-directive-kept]
+
+A comment that touches a period that is the word `title` or `section`, in any
+case, stays touching, also with directives between the two: a space there would
+make the word the keyword, and the comment the text of a title or a section. In
+`title%%{x}%%#c`, `title` is a period and `#c` a comment, and `title%%{x}%% #c`
+is the title `#c` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: comments/after-title-word-period-kept] [fixture:
+comments/after-title-word-period-directive-kept] [fixture:
+comments/after-section-word-period-kept] [fixture:
+comments/after-section-word-period-two-directives-kept] [fixture:
+comments/header-title-word-period-kept] [fixture:
+comments/title-word-period-before-event-kept] [fixture:
+comments/title-word-period-at-end-kept] [fixture:
+comments/after-description-block-title-word-period-kept]
 
 A description block that a `%%` comment follows on its line stays a block.
 

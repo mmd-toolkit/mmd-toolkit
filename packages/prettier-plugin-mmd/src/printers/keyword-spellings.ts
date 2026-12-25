@@ -1,4 +1,10 @@
 /**
+ * The words that a timeline reads as the keyword of a title or a section once
+ * whitespace follows them, in lower case.
+ */
+export const timelineKeywordWords: readonly string[] = ["title", "section"]
+
+/**
  * The keywords that are printed in the form of the examples in the
  * documentation of the pinned mermaid.js (docs/compatibility.md, Spellings that
  * are drawn the same), by the diagram type and the keyword in lower case.
