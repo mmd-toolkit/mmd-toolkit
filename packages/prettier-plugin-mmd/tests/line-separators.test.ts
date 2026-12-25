@@ -48910,6 +48910,46 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\nset B\n",
       "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n  set B\n",
     ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%% z\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%% z\nset A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, directly before a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, the end of the text after a set",
+      "venn-beta\nset A\ntitle \u2028 %%{x}%%%% c\n",
+      "venn-beta\n  set A\n  title \u2028 %%{x}%% %% c\n",
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, directly before a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, an empty line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
+      'C4Context\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nPerson(a, "A")\n',
+      'C4Context\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, the end of the text after a person",
+      'C4Context\nPerson(a, "A")\ntitle \u2028 %%{x}%%%% c\n',
+      'C4Context\n  Person(a, "A")\n  title \u2028 %%{x}%%%% c\n',
+    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
