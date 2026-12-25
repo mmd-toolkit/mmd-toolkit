@@ -2140,8 +2140,8 @@ title は末尾の空白を除き（`title %%{x}%%%%{y}%%  T  ` は
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照してください。
 ディレクティブだけの title は、最後のディレクティブの後の空白とタブを除きます。
-2 つのディレクティブの間に空白があるときは、
-最後のディレクティブの前の空白を書かれたまま残します。
+2 つのディレクティブの間に空白かタブがあるときは、
+最後のディレクティブの前の空白とタブを書かれたまま残します。
 
 [fixture: title/title-directives-end-blanks-dropped]
 [test: treeview/title/directive-end-two-spaces]

@@ -223,12 +223,12 @@ The wrong forms of this section are listed in
   skill `conventions`). What prints is the formatter, not a released version of
   it: a sentence about a release is false once the next one prints otherwise.
   Wrong: "the released version keeps it as written".
-- A rules document states the printed form and its reason, and says nothing of a
-  form that has no reason: no sentence that no rule gives the form, no sentence
-  that a rule gives another form that the formatter does not print, and no word
-  of how long a form is printed so. The one exception is `docs/printed-form.md`,
-  which says beside a form that it decides that the formatter does not print it
-  yet (the skill `conventions`).
+- A rules document states the printed form and its reason, and does not say of a
+  form that has no reason that it has none: no sentence that no rule gives the
+  form, no sentence that a rule gives another form that the formatter does not
+  print, and no word of how long a form is printed so. The one exception is
+  `docs/printed-form.md`, which says beside a form that it decides that the
+  formatter does not print it yet (the skill `conventions`).
   - A form that no rule gives, and that no reason of readability backs as
     section 4 of the printed-form document says, is written as the form that is
     printed. How such a form is decided is said once, in that section 4. Wrong:

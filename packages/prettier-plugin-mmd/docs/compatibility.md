@@ -165,13 +165,14 @@ a reading of the source, not a drawing.
 
 A form that the rules of [How the printed form is decided](./printed-form.md)
 would give is not printed where one of the
-[versions that count](#versions-of-mermaidjs-that-count) rejects it or draws it
-differently. This table lists each such form: the form that stays as written,
-the form that the rules would print, the rule that would give it, the versions
-that need the kept form, and a fixture. The diagram column links to the rules of
-the diagram type, which give the reason of the kept form; for a form that every
-diagram type keeps, it says every diagram type and links to the shared rule. A
-row that lists diagram types lists those for which the same versions count.
+[versions that count](#versions-of-mermaidjs-that-count) that accepts the
+written form rejects it or draws it differently. This table lists each such
+form: the form that stays as written, the form that the rules would print, the
+rule that would give it, the versions that need the kept form, and a fixture.
+The diagram column links to the rules of the diagram type, which give the reason
+of the kept form; for a form that every diagram type keeps, it says every
+diagram type and links to the shared rule. A row that lists diagram types lists
+those for which the same versions count.
 
 The rows of every diagram type were drawn in these diagram types: flowchart,
 sequence, class, state, ER, gantt, pie, gitGraph, user journey, mindmap,
@@ -8245,9 +8246,9 @@ The seven rows `T %%{x}%%\u2028  `, `T %%{x}%%\u2029  `, `T\u2028%%{x}%%`,
 that a statement follows directly or after which the text ends, as the same rows
 of the first table are. A line of directives only is not in the table: the
 Langium types leave out the spaces and tabs after the last directive, as in a
-title of directives only, and print one space before the first one, but where
-whitespace stands between two directives, they keep the whitespace before the
-last directive as written. Where the first directive touches the colon, a
+title of directives only, and print one space before the first one, but where a
+space or a tab stands between two directives, they keep the whitespace before
+the last directive as written. Where the first directive touches the colon, a
 gitGraph, a railroad diagram, a treemap, and a treeView diagram print no space
 there (`accTitle:%%{x}%%`). In a Gantt chart, a user journey, a timeline, a
 quadrant chart, a sequence diagram, and a C4 diagram, the next line that holds

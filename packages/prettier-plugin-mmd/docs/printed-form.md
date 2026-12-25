@@ -887,7 +887,7 @@ output. Where readers pick the other form, or differ, the form is decided as
 AGENTS.md (item 4) says, added to these rules, and printed after that. Where
 they differ, the reasons of each side are first assessed by another reader who
 is not told the conclusion, and no form is decided on the answer of one reader
-or on the judgment of whoever is working on the formatter alone.
+alone.
 
 One such reason holds for every diagram type, for a whitespace character that is
 no space or tab (a no-break space, U+2028, U+2029, a form feed, U+3000, and the
@@ -900,8 +900,8 @@ start or the end of a line, and on a line of its own, the text reads better
 printed as the same text is with that space or that line break in place of the
 character: `title`, a no-break space, a space, and `T` in a Venn diagram are
 printed `title T`, and a U+2028 after the `end` of a subgraph of a flowchart is
-left out. Where, for each of the two, a version that counts draws another figure
-with it, the character stays (see
+left out. Where, for each of the two, a version that counts rejects it or draws
+another figure with it, the character stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter does not print this form at every such place yet; the document of
 the diagram type says where it still keeps the character.

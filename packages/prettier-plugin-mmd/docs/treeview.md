@@ -2133,8 +2133,8 @@ between the keyword and the text, and Prettier prints one space on each side of
 a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives only loses the spaces and tabs after the last directive;
-where whitespace stands between two directives, the whitespace before the last
-one stays as written.
+where a space or a tab stands between two directives, the whitespace before the
+last one stays as written.
 
 [fixture: title/title-directives-end-blanks-dropped] [test:
 treeview/title/directive-end-two-spaces] [test:

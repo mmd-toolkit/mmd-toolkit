@@ -105,10 +105,11 @@ that document says.
    rule that decides, and the facts. Say which forms change the Db.
 3. For each candidate form, run the text before and after formatting through the
    pinned mermaid.js and the versions that count (that document), and check that
-   the Db does not change and that every one of those versions accepts the form
-   and draws it the same. A form that one of them rejects or draws differently
-   is not printed. Each case that the choice distinguishes has a fixture
-   (section 6). Attach the results, marked as checked by running.
+   the Db does not change and that every one of those versions that accepts the
+   written form accepts the printed one and draws it the same. A form that one
+   of them rejects or draws differently is not printed. Each case that the
+   choice distinguishes has a fixture (section 6). Attach the results, marked as
+   checked by running.
 4. Implement the forms that the rules decide. Where a rule gives a form that
    reads worse than another form that draws the same, or no rule gives a form,
    decide the form that reads best and add it to the rules first with a reason

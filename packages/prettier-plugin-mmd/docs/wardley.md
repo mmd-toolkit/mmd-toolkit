@@ -939,11 +939,12 @@ at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
 only, and the line meets the conditions above for directive layouts, the line
-stays as written if spaces or tabs follow the last directive, whether the end of
-the line or a comment comes after them, or if spaces or tabs stand between two
-directives, and item 3 does not apply to it; otherwise the other items print it
-as they print a line of any other text, so each run of spaces and tabs before a
-directive, the one after the keyword included, is one space.
+stays as written, except that item 1 still leaves out the spaces and tabs at its
+end, if a comment follows spaces or tabs after the last directive, or if spaces
+or tabs stand between two directives, and item 3 does not apply to it; otherwise
+the other items print it as they print a line of any other text, so each run of
+spaces and tabs before a directive, the one after the keyword included, is one
+space.
 
 A line with directives and a `;` inside a comment stays as written.
 
@@ -2743,12 +2744,12 @@ Prettier prints `x = 1;   // c` as `x = 1; // c`.
 at the end of the line (item 1), as Prettier ends no line with whitespace.
 
 Where a U+2028 or U+2029 stands inside the text, or the value holds directives
-only, and the line meets those conditions, the line stays as written if spaces
-or tabs follow the last directive, whether the end of the line or a comment
-comes after them, or if spaces or tabs stand between two directives, and item 3
-does not apply to it; otherwise the other items print it as they print a line of
-any other text, so each run of spaces and tabs before a directive, the one after
-the keyword included, is one space.
+only, and the line meets those conditions, the line stays as written, except
+that item 1 still leaves out the spaces and tabs at its end, if a comment
+follows spaces or tabs after the last directive, or if spaces or tabs stand
+between two directives, and item 3 does not apply to it; otherwise the other
+items print it as they print a line of any other text, so each run of spaces and
+tabs before a directive, the one after the keyword included, is one space.
 
 A line with directives and a `;` inside a comment stays as written.
 
