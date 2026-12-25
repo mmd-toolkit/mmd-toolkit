@@ -2476,7 +2476,7 @@ export function printInlineGap(
   // text: the gap follows its ordinary rule as if they were absent (see
   // `printAbsentItems`).
   const absent = printAbsentItems(source, start, end, run, ordinaryRule, place)
-  if (absent !== null) return absent
+  if (absent !== null) return absent.doc
   // The spaces and tabs between the text of a title or accessibility line and
   // a `;` that the line rule ignores are not printed: the `;` stands against
   // the text, as it does where nothing follows it (docs/compatibility.md,

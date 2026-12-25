@@ -1,7 +1,9 @@
 import type { AgentflowStatement } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
+import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
@@ -9,7 +11,8 @@ import {
 import {
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
-  findLinesAfterWords,
+  findSeparatorsAfterWords,
+  findSeparatorsBeforeLineBreaks,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
@@ -20,10 +23,15 @@ import { walk } from "./layout.ts"
 import { findTokenEndingBefore, findTriviaBetween, textRead } from "./source.ts"
 import type { Source } from "./source.ts"
 
-const keptLinesBySource = new WeakMap<Source, KeptLines>()
+const keptLinesBySource = new WeakMap<
+  Source,
+  GraphKeptLines<AgentflowStatement>
+>()
 
 /** Flowchart's textual selection and priority rules, with Agentflow's vocabulary. */
-export function findAgentflowKeptLines(source: Source): KeptLines {
+export function findAgentflowKeptLines(
+  source: Source,
+): GraphKeptLines<AgentflowStatement> {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
   if (source.root.body.type !== "AgentflowDiagram")
@@ -52,19 +60,20 @@ export function findAgentflowKeptLines(source: Source): KeptLines {
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
+  // end/global never take LF, and %% after a separator is a real comment
+  // (diagrams/agentflow.md, Shared units and Preserved comments;
+  // docs/agentflow.md, Kept lines and Comments).
+  const separators = findSeparatorsAfterWords(source, statements, [
+    "accTitle",
+    "accDescr",
+    "click",
+    "call",
+    "href",
+  ])
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    // end/global never take LF, and %% after a separator is a real comment
-    // (diagrams/agentflow.md, Shared units and Preserved comments;
-    // docs/agentflow.md, Kept lines and Comments).
-    ...findLinesAfterWords(source, statements, [
-      "accTitle",
-      "accDescr",
-      "click",
-      "call",
-      "href",
-    ]),
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
   ])
   const verbatim = new Set([
@@ -82,8 +91,17 @@ export function findAgentflowKeptLines(source: Source): KeptLines {
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
+  const result: GraphKeptLines<AgentflowStatement> = {
+    ...kept,
+    statements,
+    afterWords: findSeparatorsBeforeLineBreaks(
+      source,
+      separators,
+      completeKeptLines(source, kept),
+    ),
+  }
+  keptLinesBySource.set(source, result)
+  return result
 }
 
 /**

@@ -708,7 +708,11 @@ function normalizeTreemapStyle(
   return normalizeStyleList(
     source,
     atoms,
-    { range: [statement.range[0], styleEnd], styles: [{ ...style, range }] },
+    {
+      type: statement.type,
+      range: [statement.range[0], styleEnd],
+      styles: [{ ...style, range }],
+    },
     {
       escapesComma: true,
       collapsesWordGaps: true,

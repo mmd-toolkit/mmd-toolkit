@@ -88,6 +88,12 @@ export interface SectionedDiagram<Statement extends Node> {
    * none does.
    */
   readonly staysOnHeaderLine?: (source: Source, statement: Statement) => boolean
+  /**
+   * Whether the lines inside the statement stand at the level of the next
+   * statement: they are the comments and directives before a Gantt list of
+   * whitespace only, which is no line that can be indented.
+   */
+  readonly indentsLikeNext?: (source: Source, statement: Statement) => boolean
 }
 
 /**
@@ -137,14 +143,18 @@ export function printSectionedDiagram<Statement extends Node>(
     layOut: (statement: Statement) => AtomLayout,
   ): PrintedBlock {
     return printBlock(
-      bounds.statements.map((statement) =>
-        printStatement(
+      bounds.statements.map((statement, index) => {
+        const likeNext = diagram.indentsLikeNext?.(source, statement) === true
+        const indentLike = likeNext
+          ? (bounds.statements[index + 1] ?? statement)
+          : statement
+        return printStatement(
           source,
           options,
           layOut(statement),
-          deeper.has(statement),
-        ),
-      ),
+          deeper.has(indentLike),
+        )
+      }),
       source,
       bounds,
       rules,
@@ -216,8 +226,9 @@ function printStatement(
 ): Doc {
   const printed = printLine(source, options, layout, isDeeper ? 2 : 1)
   // The line breaks inside the statement stand at the level of the statement,
-  // which is one more than the block's under a section; its first line gets
-  // that from the line break before it (see `BlockRules.extraIndentationOf`).
+  // or of the next one (see `indentsLikeNext`), which is one more than the
+  // block's under a section; its first line gets its level from the line break
+  // before it (see `BlockRules.extraIndentationOf`).
   return isDeeper ? indent(printed) : printed
 }
 

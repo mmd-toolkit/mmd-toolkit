@@ -281,8 +281,9 @@
   `state` diagram with a single `:` still keeps it.
   
   > **NOTE:**\
-  > Overturned in the next release: the colors of a `rect`, a `box`, and a Venn
-  > `style` keep these spaces where CSS compares their attribute by value.
+  > Overturned in the next release: where CSS compares an attribute of the
+  > drawing by value, the text in parentheses that the attribute holds keeps
+  > these spaces.
 
 - [#689](https://github.com/mmd-toolkit/mmd-toolkit/pull/689) [`efaebd2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/efaebd22e15374bbe7d5f5731159f290af2a1ecf) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print an empty `accDescr {}` that touches a subgraph name on its own line
   (`flowchart`, `swimlane`): `subgraph "T"accDescr {}` becomes `subgraph T` and
@@ -923,8 +924,8 @@
   text.
   
   > **NOTE:**\
-  > Overturned in the next release: where CSS compares `stroke` by value in
-  > `venn-beta`, the colors of `stroke` and `fill` in every `style` keep their case.
+  > Overturned in the next release: where CSS compares an attribute of the
+  > drawing by value, a color of a style that the attribute holds keeps its case.
 
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
   `flowchart`, `swimlane-beta`, `agentflow-beta`, and `quadrantChart`:
