@@ -592,6 +592,9 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
 `flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
+名前を 1 つの文字列で書いたときは、
+mermaid.js がその後のディレクティブを取り除くので、
+[引用符](#quotes)の規則は文字列だけに適用します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
 空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
@@ -615,6 +618,9 @@ names-and-headings/directive-name-dropped-semicolon-before-empty-statement]
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
+[test: agentflow: a quoted name, a directive, a semicolon and a comment]
+[test: agentflow: a quoted name, a directive and a semicolon at line end]
+[test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
 
 行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
 mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
@@ -696,7 +702,9 @@ id の連なりの中（`Front-end`、`Front9end`、
 `end` と `global` 以外の語で終わる、複数の部分からなる名前も同じで、
 `connector I "" J  ;%% c` は `connector I "" J %% c` と印字します。
 ディレクティブを含む名前は、これで変わりません。
-`flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%%  %% c`
+`flow Front end %%{init: {}}%% ;  %% c` は `flow Front end %%{init: {}}%% %% c`
+と印字します。
+`connector I "" end %%{x}%%  ;%% c` は `connector I "" end %%{x}%% %% c`
 と印字します。
 名前の語に接する `%%` は名前の一部で、ほかの名前と同じようにこれで変わります。
 `flow F%% c fin ;  %% d` は `flow F%% c fin %% d` と、
@@ -721,6 +729,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[test: agentflow: end and a directive in a name of several parts]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
@@ -3023,6 +3032,14 @@ agentflow-beta TB
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
 `flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -3037,6 +3054,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: agentflow no-break-space-at-line-ends]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
+[test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
 
 ### Multiline statements and values
 
@@ -3280,6 +3298,10 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 バッククォートで始まると、文字列は Markdown として読みます。
 `[a/b]` は `["a/b"]` に、`[<b>x</b>]` は `["<b>x</b>"]` に、
 `[日本語]` は `["日本語"]` に印字し、``[`md`]`` は書かれたままです。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 タイトルは、コメント、`;`、ディレクティブの前でも引用符で囲みます。
 文字列はそれらを取り込まないためです。
 `connector C3 [T]%%{init: {}}%%` を印字すると、
@@ -3293,6 +3315,7 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
 [fixture: quotes/name-touching-comment]
+[fixture: quotes/title-equals-after-tag-kept]
 
 flow のタイトルと形のラベルも、例と同じく引用符つきで印字します。
 例では 17 個のタイトルと 47 個のラベルを、
@@ -3320,6 +3343,14 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+
+書かれたまま印字する文では、`-- "box"-->` のように、
+リンクのラベルが開き矢印か閉じ矢印に接していれば、引用符を残します。
+引用符がないと、ラベルの文字が矢印の一部に読まれることがあります。
+`--xb -->` と `-- a--->` は、`--"xb" -->` と `-- "a-"-->` とは違う図になります。
+
+[fixture: quotes/link-label-touching-closing-arrow]
+[fixture: quotes/link-label-touching-opening-arrow]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):

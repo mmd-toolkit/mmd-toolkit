@@ -1,5 +1,5 @@
 import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
   FlowchartStatement,
@@ -8,11 +8,14 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
 } from "./kept-lines.ts"
+import { findGraphEndKeyword } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
 import { findFirstIndex, findTokenStartingAt, textRead } from "./source.ts"
 
@@ -86,8 +89,21 @@ export function findFlowchartKeptLines(source: Source): KeptLines {
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
+  // A gap in a statement can be printed before the subgraph that ends
+  // its line. Decide the closing joins here with the block printer's lines.
+  const splitClosings: number[] = []
+  const lines = completeKeptLines(source, kept)
+  for (const subgraph of findNodes(
+    root.body,
+    (node) => node.type === "FlowchartSubgraphStatement",
+  )) {
+    const start = findGraphEndKeyword(source, subgraph).range[0]
+    if (splitsClosing(source, lines, start)) splitClosings.push(start)
+  }
+  splitClosings.sort((a, b) => a - b)
+  const result = { ...kept, splitClosings }
+  keptLinesBySource.set(source, result)
+  return result
 }
 
 /**
@@ -210,9 +226,10 @@ const semicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * Whether the `;` at `offset` is left behind by an empty description block that
  * moves to a line of its own, so that it is not printed (see
  * `findSemicolonLeftByBlock`): a block that leaves the line of a subgraph
- * header (see `movesHeaderBlocks`; docs/flowchart.md, Subgraph header), or
- * that of a `global` or `flow` header (see
- * `findSemicolonsLeftByContainerBlocks`; docs/agentflow.md, Semicolons).
+ * header, because it moves from a name (see `movesHeaderBlocks`) or follows a
+ * title (docs/flowchart.md, Subgraph header), or a block that leaves the line
+ * of a `global` or `flow` header (see `findSemicolonsLeftByContainerBlocks`;
+ * docs/agentflow.md, Semicolons).
  */
 export function isLeftByMovedBlocks(source: Source, offset: number): boolean {
   let semicolons = semicolonsBySource.get(source)
@@ -239,8 +256,13 @@ function findSemicolonsLeftByBlocks(
   for (const subgraph of statements) {
     if (subgraph.type !== "FlowchartSubgraphStatement") continue
     appendItems(found, findSemicolonsLeftByBlocks(source, subgraph.body))
-    if (!movesHeaderBlocks(source, subgraph)) continue
-    for (const block of findBlockRun(source, subgraph)) {
+    let blocks: FlowchartAccDescrBlockStatement[] = []
+    if (subgraph.title !== null) {
+      blocks = findBlocksAfter(source, subgraph, subgraph.title.range[1])
+    } else if (movesHeaderBlocks(source, subgraph)) {
+      blocks = findBlockRun(source, subgraph)
+    }
+    for (const block of blocks) {
       const semicolon = findSemicolonLeftByBlock(source, block, subgraph.body)
       if (semicolon !== undefined) found.push(semicolon)
     }
@@ -258,8 +280,21 @@ function findBlockRun(
   subgraph: FlowchartSubgraphStatement,
 ): FlowchartAccDescrBlockStatement[] {
   if (subgraph.title !== null) return []
+  return findBlocksAfter(source, subgraph, subgraph.name.range[1])
+}
+
+/**
+ * The empty description blocks at the start of the body, one after the other,
+ * as far as they are written on the line where what precedes them ends: the
+ * header, which ends at `headerEnd`, or the previous block.
+ */
+function findBlocksAfter(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+  headerEnd: number,
+): FlowchartAccDescrBlockStatement[] {
   const blocks: FlowchartAccDescrBlockStatement[] = []
-  let previousLine = lineStartOf(source, subgraph.name.range[1] - 1)
+  let previousLine = lineStartOf(source, headerEnd - 1)
   for (const next of subgraph.body) {
     if (
       next.type !== "FlowchartAccDescrBlockStatement" ||

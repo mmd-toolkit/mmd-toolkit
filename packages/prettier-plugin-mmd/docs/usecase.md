@@ -250,8 +250,11 @@ draws a long label with them otherwise than without them (see
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. A string that holds a `"` stays between `'`,
-since every version of mermaid.js that counts rejects `B("a"b")` (see
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A string that holds
+a `"` stays between `'`, since every version of mermaid.js that counts rejects
+`B("a"b")` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: usecase/lex-actor-label-unicode-padding] [corpus fixture:
@@ -409,9 +412,11 @@ A label between parentheses of an actor or of a use case, the title of a system
 boundary that has an id, the label of a split association, and the label of a
 note are printed in quotes: `actor Bob(Display B)` is printed
 `actor Bob("Display B")`, `A -- likes --> B` is printed `A -- "likes" --> B`,
-and `note for A text` is printed `note for A "text"`. A label that starts with a
-backquote stays as it is, since every version that counts rejects it in double
-quotes or draws it differently (see
+and `note for A text` is printed `note for A "text"`. A text also stays without
+quotes where mermaid.js would read an added `"` as part of an HTML attribute
+(see [Strings between `"`](./compatibility.md#strings-between-)). A label that
+starts with a backquote stays as it is, since every version that counts rejects
+it in double quotes or draws it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A label between square brackets of a use case is printed without quotes where it
 is words of ASCII letters, digits, and `_` with one space between them:
@@ -419,7 +424,7 @@ is words of ASCII letters, digits, and `_` with one space between them:
 `Num["Costs 19.95"]` stay.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written] [fixture:
-quotes/square-bracket-labels]
+quotes/square-bracket-labels] [fixture: quotes/tag-label-kept-without-quotes]
 
 In the native metadata, a key in quotes and the scalar of a property but `icon`
 are printed without quotes where they are such a word (`"type": "hollow"` is
@@ -1751,10 +1756,23 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it. The whitespace
+before a `;` that the line rule ignores is printed as one space there, unless a
+line of the block before that of the `;` holds text, a comment, or a directive,
+where it stays as written. Directives written right after the `{`, with no
+whitespace between them, are not counted there. With no such line before it, it
+is one space too where only whitespace and `;` follow the `;` on its line, only
+comment lines, directive lines, and empty lines follow that line, the last of
+them holds a comment, and the `}` stands at the start of the line right after
+it. A directive line or an empty line between the last comment line and the `}`
+keeps it as written. Where only whitespace and directives follow such a `;` up
+to a `}` on its line, the whitespace before the `;` is not printed. One space
+stands before the `}` where whitespace stood before it, and none where none did.
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [fixture: direction-and-accessibility/block-trailing-tab] [fixture:
@@ -1764,7 +1782,8 @@ direction-and-accessibility/block-trailing-before-closed-directive] [fixture:
 direction-and-accessibility/block-trailing-semicolon] [fixture:
 direction-and-accessibility/block-trailing-text-on-brace-line] [test:
 accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
-blocks: usecase whitespace-before-line-separators-kept]
+blocks: usecase whitespace-before-line-separators-kept] [test: accessibility
+blocks: usecase whitespace-at-the-end-of-the-text]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them

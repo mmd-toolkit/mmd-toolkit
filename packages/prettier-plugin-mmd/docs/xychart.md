@@ -577,16 +577,19 @@ in quotes where they are one word, and a category is printed without quotes
 where it is one word, as the examples in the documentation of mermaid.js write
 them (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `title Sales` is printed `title "Sales"`, and `x-axis ["a", "b"]` is printed
-`x-axis [a, b]`. A word is ASCII letters, digits, `_`, and `-` with no space.
-mermaid.js drops the spaces of a text without quotes (`a b` is the text `ab`),
-so `"a b"` and `a b` are not the same text, and a text of several words stays as
-written, with quotes or without. A category in quotes keeps its quotes where the
-lexer would read part of the text as a unit of its own: a keyword (`title`,
-`xychart-beta`, `xychart`, `x-axis`, `y-axis`, `line`, `bar`, where no letter,
-digit, or `_` follows it) or an orientation (`vertical`, `horizontal`) that
-starts the text or follows a digit, a `_`, or a `-`, in any case. So `"line"`
-and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
-title of a bar is printed in quotes as the title of a line is (see
+`x-axis [a, b]`. A text also stays without quotes where mermaid.js would read an
+added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A word is ASCII
+letters, digits, `_`, and `-` with no space. mermaid.js drops the spaces of a
+text without quotes (`a b` is the text `ab`), so `"a b"` and `a b` are not the
+same text, and a text of several words stays as written, with quotes or without.
+A category in quotes keeps its quotes where the lexer would read part of the
+text as a unit of its own: a keyword (`title`, `xychart-beta`, `xychart`,
+`x-axis`, `y-axis`, `line`, `bar`, where no letter, digit, or `_` follows it) or
+an orientation (`vertical`, `horizontal`) that starts the text or follows a
+digit, a `_`, or a `-`, in any case. So `"line"` and `"a-line"` stay in quotes,
+and `"line1"` and `"Barcelona"` lose them. The title of a bar is printed in
+quotes as the title of a line is (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer
@@ -864,10 +867,17 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space; at the end of
+another line of text, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-tab] [fixture:
@@ -877,7 +887,8 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
-xychart whitespace-before-line-separators-kept]
+xychart whitespace-before-line-separators-kept] [test: accessibility blocks:
+xychart whitespace-at-the-end-of-the-text]
 
 ### Empty description blocks
 

@@ -267,9 +267,7 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
-      // mermaid.js reads an empty line between the name and the `{` as the end
-      // of the statement, and rejects the `{`.
-      statementEndingGapsBefore: new Set([opening.range[0]]),
+      statementEndingGapsBefore: findOpeningGaps(source, statement),
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -278,6 +276,24 @@ export function layoutBodyOpening(
     },
     opening.range[0],
   )
+}
+
+/**
+ * The starts of the `{` before which no empty line is printed: mermaid.js reads
+ * an empty line between the name and the `{` of a body as the end of the
+ * statement, and rejects the `{`, also where the body is empty.
+ */
+function findOpeningGaps(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): ReadonlySet<number> {
+  const classified = classifyStateStatement(statement)
+  if (classified.kind !== "body" || classified.statement.body === null) {
+    return new Set()
+  }
+  return new Set([
+    findBodyBraces(source, classified.statement).opening.range[0],
+  ])
 }
 
 /**
@@ -298,14 +314,14 @@ function keepsBodyOpening(
 }
 
 /**
- * Where the `{` stands of each body in `statements`, nested ones included,
- * whose opening line stays as written.
+ * The starts of the `{` whose opening line the printer writes anew, including
+ * nested and empty bodies (docs/state.md, Line separators).
  */
-export function findKeptBodyOpenings(
+export function findRewrittenBodyOpenings(
   source: Source,
   statements: readonly StateStatement[],
 ): ReadonlySet<number> {
-  const kept = new Set<number>()
+  const openings = new Set<number>()
   for (const [index, statement] of statements.entries()) {
     const classified = classifyStateStatement(statement)
     if (classified?.kind !== "body" || classified.statement.body === null) {
@@ -314,23 +330,23 @@ export function findKeptBodyOpenings(
     const { opening } = findBodyBraces(source, classified.statement)
     const previous = index > 0 ? statements[index - 1] : null
     if (
-      keepsBodyOpening(
+      !keepsBodyOpening(
         source,
         classified.statement,
         opening,
         isStateNameStatement(previous),
       )
     ) {
-      kept.add(opening.range[0])
+      openings.add(opening.range[0])
     }
-    for (const offset of findKeptBodyOpenings(
+    for (const offset of findRewrittenBodyOpenings(
       source,
       classified.statement.body,
     )) {
-      kept.add(offset)
+      openings.add(offset)
     }
   }
-  return kept
+  return openings
 }
 
 /**
@@ -483,7 +499,14 @@ export function layoutStateStatement(
   const printsColonsSpaced =
     printedStyled !== undefined &&
     printsEveryColonSpaced(source, start, readEnd, printedStyled.styles)
-  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
+  const statementEndingGapsBefore = findOpeningGaps(source, statement)
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    readEnd,
+    printsColonsSpaced,
+    statementEndingGapsBefore,
+  )
   if (
     holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
@@ -561,7 +584,13 @@ export function layoutStateStatement(
   }
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+      gapKeepsLineBreak(
+        source,
+        keptBreaks,
+        from,
+        to,
+        statementEndingGapsBefore,
+      ),
     ),
     rules: statementRules(source, printed, inBody),
     writtenGapsBefore: new Set(
@@ -571,6 +600,7 @@ export function layoutStateStatement(
     ),
     outdented: new Set(),
     spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
+    statementEndingGapsBefore,
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
     printsColonsSpaced,
   }

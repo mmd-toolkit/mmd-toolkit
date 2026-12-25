@@ -235,6 +235,10 @@ mermaid.js の文書の例と同じく引用符で囲んで印字します。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 `component "Customer"` は `component Customer` と印字し、
 `accelerator Market` は `accelerator "Market"` と印字します。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 引用符なしで読める名前は、ASCII の英字で始まり、ASCII の英字、数字、
 `_` からなる語を空白 1 つで区切った形で、
 字句解析器が命令か戦略として読む小文字の語（`build`、`component`、
@@ -3035,6 +3039,19 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器はテキストの行末にあるほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
@@ -3093,6 +3110,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: accessibility blocks: wardley no-break-space-at-line-ends]
 [test: accessibility blocks: wardley whitespace-before-line-separators-kept]
 [fixture: wardley/accessibility/description-directive-line]
+[test: accessibility blocks: wardley whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`

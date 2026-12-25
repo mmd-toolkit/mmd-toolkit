@@ -11,11 +11,7 @@ import {
   isWhitespace,
 } from "./source.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
-import {
-  findBodyBraces,
-  findKeptBodyOpenings,
-  hasBodyBlock,
-} from "./state-layout.ts"
+import { findRewrittenBodyOpenings } from "./state-layout.ts"
 
 /**
  * The text with each U+2028 and U+2029 written as a space where it stands in a
@@ -24,13 +20,18 @@ import {
  * `readsSeparatorAsSpace` the printer prints such a separator as a space, so
  * the line feed has to be joined already in the first formatting. Also each one
  * before a `{` whose line the printer writes anew from its start (see
- * `findSeparatorsBeforeRewrittenOpenings`). Undefined where there is no such
+ * `findRewrittenBodyOpenings`). Undefined where there is no such
  * character.
  */
 export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
   const offsets: number[] = []
-  forEachNode(source.root.body, (node) => {
-    const readsAt = readsSeparatorAsSpace(source, node)
+  const diagram = source.root.body
+  const openings =
+    diagram.type === "StateDiagram"
+      ? findRewrittenBodyOpenings(source, diagram.body)
+      : new Set<number>()
+  forEachNode(diagram, (node) => {
+    const readsAt = readsSeparatorAsSpace(source, node, openings)
     if (readsAt === undefined) return
     const tokens = findTokensBetween(source, ...node.range).filter(
       (token) => token.type !== "Directive",
@@ -43,47 +44,19 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
           source,
           tokens[index - 1].range[1],
           tokens[index].range[0],
+          openings,
         ),
       )
     }
   })
-  appendItems(offsets, findSeparatorsBeforeRewrittenOpenings(source))
+  // The printer writes the start of the line of the `{` anew even where the
+  // line break stays, as after a comment (docs/state.md, Line separators).
+  for (const opening of openings)
+    appendItems(offsets, findSeparatorsOnLineBefore(source, opening))
   if (offsets.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of offsets) characters[offset] = " "
   return characters.join("")
-}
-
-/**
- * The offsets of the separators before the `{` of a composite state where only
- * whitespace and directives stand before the `{` on its line, unless the line
- * that opens the body stays as written. The printer writes the start of such a
- * line anew, so a statement after the `{` is judged without them already in the
- * first formatting (docs/state.md, Line separators).
- */
-function findSeparatorsBeforeRewrittenOpenings(
-  source: Source,
-): readonly number[] {
-  const diagram = source.root.body
-  if (diagram.type !== "StateDiagram") return []
-  const separators: number[] = []
-  const keptOpenings = findKeptBodyOpenings(source, diagram.body)
-  forEachNode(diagram, (node) => {
-    if (
-      (node.type !== "StateCompositeStatement" &&
-        node.type !== "StateAliasDefinitionStatement") ||
-      !hasBodyBlock(source, node)
-    ) {
-      return
-    }
-    const { opening } = findBodyBraces(source, node)
-    if (keptOpenings.has(opening.range[0])) return
-    appendItems(
-      separators,
-      findSeparatorsOnLineBefore(source, opening.range[0]),
-    )
-  })
-  return separators
 }
 
 /**
@@ -125,17 +98,16 @@ function findSeparatorsOnLineBefore(
 function readsSeparatorAsSpace(
   source: Source,
   node: Node,
+  openings: ReadonlySet<number>,
 ): ((previous: Token, next: Token) => boolean) | undefined {
   switch (node.type) {
     case "C4BoundaryStatement":
       return opensBlock
-    case "StateDiagram": {
-      const keptOpenings = findKeptBodyOpenings(source, node.body)
+    case "StateDiagram":
       return (previous, next) =>
         opensBlock(previous, next)
-          ? !keptOpenings.has(next.range[0])
+          ? openings.has(next.range[0])
           : !holdsKeptLine(source, previous.range[1], next)
-    }
     case "ClassDeclaration":
     case "ErEntityStatement":
       return standsInEmptyBlock
@@ -196,6 +168,7 @@ function findJoinedSeparators(
   source: Source,
   from: number,
   to: number,
+  dropsEmptyLinesBefore: ReadonlySet<number>,
 ): readonly number[] {
   const separators: number[] = []
   for (let offset = from; offset < to; offset++) {
@@ -212,6 +185,7 @@ function findJoinedSeparators(
       to,
       (character) =>
         isSpaceOrTab(character) || "\r\u2028\u2029".includes(character),
+      dropsEmptyLinesBefore,
     ) !== undefined
   return isJoined ? separators : []
 }
