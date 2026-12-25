@@ -1379,10 +1379,14 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k fill:url(a,b)` は、`classDef k fill: url(a,b)` と、
 `style A fill:red /* a ,  b */` は、
 `style A fill: red /* a ,  b */` と印字します。
-コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-括弧の両端の空白とタブは取り除きます。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`url(` の括弧の両端の空白とタブは取り除きます。
+たとえば、
 `style A fill:url( a,b )` は `style A fill: url(a,b)` と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
+ただし、設定のセレクターがその空白の入る属性の値を比べるときは、
+空白とタブを残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 ほかのスタイルと同じに読みます。
 `,` の横の空白とタブについては、
@@ -2263,6 +2267,12 @@ block 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: block/colors/color-directive-in-url-name-kept]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):

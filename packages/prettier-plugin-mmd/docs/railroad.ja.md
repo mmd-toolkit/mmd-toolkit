@@ -773,6 +773,9 @@ IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープ�
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
 ABNF のバックスラッシュをエスケープとして扱うと、mermaid.js は別の図を描きます。
+IR、EBNF、PEG の文字列は、
+HTML の属性について [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+が挙げる場合も、`'` のまま残します。
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept]
 [fixture: railroad/quotes/ebnf-single-quote-sensitive-kept]
@@ -1441,6 +1444,19 @@ Db で LF 後の字下げが取り除かれるためです。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
@@ -1479,6 +1495,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: railroad no-break-space-at-line-ends]
 [test: accessibility blocks: railroad whitespace-before-line-separators-kept]
+[test: accessibility blocks: railroad whitespace-at-the-end-of-the-text]
 
 同じ行の後ろにその図種固有のコメントが続くブロックは、
 ブロックのまま残します（ABNF 図では `accDescr { d } ; c`、

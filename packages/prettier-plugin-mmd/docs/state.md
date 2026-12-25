@@ -1060,7 +1060,9 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
 `,` after the comment or after the closing parenthesis is printed as around any
 other `,`, `classDef k fill:url( a,b )` is printed `classDef k fill: url(a,b)`
-without the spaces and tabs at the ends of its parentheses,
+without the spaces and tabs at the ends of its parentheses, except where a
+selector in the settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
 `style A fill:url( a,b )`, where the styles hold no second `:`, keeps them, and
 `style A fill:url( a,b ),stroke:red` is printed
 `style A fill: url(a,b), stroke: red` (see
@@ -2201,6 +2203,12 @@ it is never shortened, and a text that is no color stays as written (see
 colors/words-that-are-not-colors-as-written] [fixture:
 state/colors/color-directive-in-url-name-kept]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 A `style` statement whose styles hold no second `:` keeps its colors as written
 (`style A fill:#ABC` is printed `style A fill: #ABC`), because the oldest
 version of mermaid.js that counts draws the line as text, as a description of a
@@ -2413,10 +2421,17 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. Other whitespace at the end of the
-last line of text, such as a no-break space, is dropped; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. Other whitespace at the end of the last line
+of text, such as a no-break space, is dropped; at the end of another line of
+text, a no-break space and a U+3000 change the accessible text, so they stay as
+written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2426,7 +2441,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: state no-break-space-at-line-ends] [test: accessibility blocks: state
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: state
+whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
