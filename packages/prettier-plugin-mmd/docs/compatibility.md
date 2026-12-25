@@ -7977,11 +7977,11 @@ on a line of their own, `title` stands alone on its line, and mermaid.js reads
 as the title the line that then follows, once the comment lines, with the blank
 lines before them, and the directives are removed. In a Venn diagram and a C4
 diagram, where that line is empty or there is none, every version that counts
-rejects the text. Where it holds anything, as a statement that follows directly
-or after comment lines does, that line is the title in both forms, and only the
-written one keeps the U+2028 or U+2029 in it, so what a screen reader reads of
-the title differs, and in a Venn diagram, where it is a statement, the pixels
-too (see
+rejects the text. Where it holds a statement or spaces, as a statement that
+follows directly or after comment lines does, that line is the title in both
+forms, and only the written one keeps the U+2028 or U+2029 in it, so what a
+screen reader reads of the title differs, and where it is a statement, the
+pixels too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 Where the title stays as written, the first line after it stays as written too:
