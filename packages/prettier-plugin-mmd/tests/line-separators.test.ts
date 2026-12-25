@@ -48821,6 +48821,71 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
     ],
     [
+      "gantt title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "gantt\ntitle \u2029 %%{init: {\u2029}}%%%% c\nsection S\nT : a1, 2024-01-01, 1d\n",
+      "gantt\n  title \u2029 %%{init: {\u2029}}%%%% c\n  section S\n    T : a1, 2024-01-01, 1d\n",
+    ],
+    [
+      "journey title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "journey\ntitle \u2029 %%{init: {\u2029}}%%%% c\nsection S\nT: 5: Me\n",
+      "journey\n  title \u2029 %%{init: {\u2029}}%%%% c\n  section S\n    T: 5: Me\n",
+    ],
+    [
+      "timeline title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "timeline\ntitle \u2029 %%{init: {\u2029}}%%%% c\n2020 : e\n",
+      "timeline\n  title \u2029 %%{init: {\u2029}}%%%% c\n  2020 : e\n",
+    ],
+    [
+      "sequence title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "sequenceDiagram\ntitle \u2029 %%{init: {\u2029}}%%%% c\nA->>B: x\n",
+      "sequenceDiagram\n  title \u2029 %%{init: {\u2029}}%%%% c\n  A ->> B: x\n",
+    ],
+    [
+      "c4 title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      'C4Context\ntitle \u2029 %%{init: {\u2029}}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2029 %%{init: {\u2029}}%%%% c\n  Person(a, "A")\n',
+    ],
+    [
+      "venn title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "venn-beta\ntitle \u2029 %%{init: {\u2029}}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029 %%{init: {\u2029}}%%%% c\n  set A\n",
+    ],
+    [
+      "kanban: a card long enough to wrap, U+2028, a comment, and an indented line",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a column title long enough to wrap, U+2028, a comment, and an indented line",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a card long enough to wrap, U+2029, a comment, and an indented line",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a column title long enough to wrap, U+2029, a comment, and an indented line",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "mindmap: a node text long enough to wrap, U+2029, a comment, and an indented line",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "mindmap: a short node text, U+2028, a comment, and an indented line",
+      "mindmap\n  root\n    A\u2028%% c\n   B\n",
+      "mindmap\n  root\n    A\u2028%% c\n   B\n",
+    ],
+    [
+      "treeview: an empty accDescr, U+2029, a comment, and an indented name",
+      'treeView-beta\naccDescr {}\u2029%% c\n   "a"\n',
+      'treeView-beta\naccDescr {}\u2029%% c\n   "a"\n',
+    ],
+    [
       "mindmap: a node text long enough to wrap, U+2028, a comment, and an indented line",
       "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
       "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
