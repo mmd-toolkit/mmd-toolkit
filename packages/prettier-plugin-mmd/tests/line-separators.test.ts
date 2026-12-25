@@ -5532,6 +5532,16 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  inclusiveEndDates\n",
   ],
   [
+    "U+2028 as the list on the next line",
+    "gantt\nexcludes\n\u2028\ntitle T\n",
+    "gantt\n  excludes\n\u2028\n  title T\n",
+  ],
+  [
+    "U+2029 as the list on the next line",
+    "gantt\nincludes\n\u2029\ntitle T\n",
+    "gantt\n  includes\n\u2029\n  title T\n",
+  ],
+  [
     "U+2028 inside a task description",
     "gantt\na\u2028b : 1d\n",
     "gantt\n  a\u2028b : 1d\n",
@@ -5654,12 +5664,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
 ]
 
 /**
- * Each example is a Gantt chart with a whitespace character other than a space
- * and a tab, which no file of this package may hold: U+00A0 and U+FEFF. Where
- * the lexer reads one whitespace character, a space stands for it; a
- * description keeps it before its colon; and a list keeps a U+FEFF between its
- * items, which the conversion to lower case ignores (docs/gantt.md, Lists and
- * Whitespace characters).
+ * Gantt charts with a tab, U+00A0 or U+FEFF. A list of whitespace only on
+ * the next line keeps its first character. A description keeps whitespace
+ * before its colon, and a list keeps a U+FEFF between its items, which the
+ * conversion to lower case ignores (docs/gantt.md, Lists and Whitespace
+ * characters).
  */
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
@@ -5707,6 +5716,16 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
+    ],
+    [
+      "a tab as the list on the next line",
+      "gantt\nexcludes\n\t\ntitle T\n",
+      "gantt\n  excludes\n\t\n  title T\n",
+    ],
+    [
+      "U+00A0 as the list on the next line",
+      "gantt\nincludes\n\u00a0\ntitle T\n",
+      "gantt\n  includes\n\u00a0\n  title T\n",
     ],
     [
       "U+00A0 that ends a task line of a column as wide as the print width",
