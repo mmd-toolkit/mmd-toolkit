@@ -522,6 +522,19 @@ style がその定義に属することを見分けやすくするためです�
 
 [fixture: treemap/style-gaps/directive-at-line-end-joined]
 
+つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
+印字する行で判定します。
+`classDef`、改行、
+`zz fill:#f00,color:blue ; classDef yy color:red` は
+`classDef zz fill: #f00, color: blue; classDef yy color:red` と印字します。
+`zz a:b:#f00 ; classDef yy color:red` では、
+印字が `#` の前に空白を足さないので、2 行は書かれたままにします。
+
+[fixture: treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
+
 行をつなぐと、印字で残す `;` を mermaid.js が無視するようになる所では、
 ディレクティブで終わる行の後でも、`classDef` の改行を保ちます。
 `classDef`、改行、`zz fill:#f00;` では、
@@ -543,9 +556,11 @@ mermaid.js は `#f00;` を実体参照として読み、クラスに色は付き
 `classDef`、改行、`zz fill:#f00 ; classDef yy color:red` の空白を取り除くと、
 `#f00;` が実体参照になり、クラス `yy` がなくなります。
 
-[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-kept]
-[fixture: treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-kept]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-joined]
 [fixture: treemap/style-gaps/class-def-line-break-spaced-value-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-comment-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-directive-joined]
 
 [fixture: treemap/style-gaps/spaces]
 
