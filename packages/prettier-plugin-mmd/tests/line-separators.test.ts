@@ -5302,6 +5302,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  includes\u2028%% c\n \n",
   ],
   [
+    "a blank Gantt list of a tab and a space at EOF after U+2028 and a comment",
+    "gantt\nincludes\u2028%% c\n\t ",
+    "gantt\n  includes\u2028%% c\n\t\n",
+  ],
+  [
     "a blank Gantt list after a comment on a line of its own",
     "gantt\nexcludes\u2029\n%% c\n ",
     "gantt\n  excludes\u2029\n  %% c\n \n",

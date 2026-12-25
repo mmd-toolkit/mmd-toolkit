@@ -132,7 +132,7 @@ export function findBlankRemainder(
     // The keyword takes one whitespace character (diagrams/gantt.md, The
     // statement context, rules 16 and 17). The list can start on a later
     // line even when a comment region takes the line feed (common.md,
-    // Comment lines). A line already kept whole needs no separate atom.
+    // Comment lines). A list on the line of the keyword is handled below.
     const separator = skipRemoved(source, start)
     const listStart = skipRemoved(source, separator + 1)
     const listLine = lineStartOf(source, listStart)

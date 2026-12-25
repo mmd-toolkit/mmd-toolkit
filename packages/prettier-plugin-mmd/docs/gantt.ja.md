@@ -1211,11 +1211,12 @@ mermaid.js は、U+2028 か U+2029 の後のコメント行を、
 末尾に改行があってもなくても、区切りとリストの最初の空白 1 文字を残します。
 
 [test: a blank Gantt list at EOF after U+2029 and a comment]
+[test: a blank Gantt list of a tab and a space at EOF after U+2028 and a comment]
 [test: a blank Gantt list before the final LF after U+2028 and a comment]
 [test: a blank Gantt list after a comment on a line of its own]
 [test: a blank Gantt list after a directive line between comments]
 
-後ろに文があるときは、行は書かれたまま残ります。
+後ろに文があるときは、キーワードからリストまでの行は書かれたまま残ります。
 
 [test: a blank Gantt list between a comment and the next statement]
 
@@ -1845,6 +1846,8 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 を参照してください。
 後続の構造部分と、その前の独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
+空白だけのリストの前にあるコメント行と指令行は、
+[リスト](#リスト)で述べる段に置きます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
