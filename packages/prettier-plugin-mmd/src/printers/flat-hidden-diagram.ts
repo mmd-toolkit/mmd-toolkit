@@ -22,7 +22,13 @@ import { lineStartOf } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, isWhitespace } from "./source.ts"
+import {
+  findDirectiveEndingAt,
+  findFirstIndex,
+  isHiddenForm,
+  isWhitespace,
+} from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 
 /** A statement with its own authored body and opening/closing layouts. */
 export interface HiddenBlockLayout<Statement extends Node> {
@@ -161,15 +167,35 @@ export function createFlatHiddenDiagramPrinter<
       true,
       headerHiddenEnds,
     )
-    const header = openingLine(
+    const opening = openingLine(
       printAtoms(source, headerLayout, { statement: "", continuation: "" }).doc,
       block,
       false,
     )
+    // Where a hidden form keeps the first statement on the line of the header
+    // and nothing but directives stood between it and a `:` that is left out,
+    // a space takes the place of the `:`, so that the statement does not join
+    // the keyword (docs/compatibility.md, The colon after a header).
+    const firstItem = diagram.body.at(0)
+    const header =
+      block.continuesOpeningLine &&
+      firstItem !== undefined &&
+      inlineGapBefore(firstItem) !== "space" &&
+      !isHiddenForm(firstItem) &&
+      followsLeftOutColon(source, firstItem)
+        ? { ...opening, doc: [opening.doc, " "] }
+        : opening
     return [
       printAsWritten(source, diagram.range[0], first.start),
       printDiagramBlock(source, header, block, options, bodyDepth),
     ]
+
+    /** The rule of the gap before an item that stays on the line of another. */
+    function inlineGapBefore(item: Statement): GapRule | undefined {
+      return needsSpaceBefore(source, item)
+        ? "space"
+        : layouts.inlineGapBefore?.(item)
+    }
 
     /** The forms whose preceding statement needs no line feed after them. */
     function findFreeEnds(
@@ -404,10 +430,7 @@ export function createFlatHiddenDiagramPrinter<
                   (layouts.prefixes?.(statement).length ?? 0) > 0))
             )
           },
-          inlineGapBefore: (item) =>
-            needsSpaceBefore(source, item)
-              ? "space"
-              : layouts.inlineGapBefore?.(item),
+          inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
         },
       )
@@ -415,6 +438,20 @@ export function createFlatHiddenDiagramPrinter<
   }
 
   return { print, keepsPrefix }
+}
+
+/**
+ * Whether a header `:` that is left out touches the statement, with nothing but
+ * directives between them.
+ */
+function followsLeftOutColon(source: Source, statement: Node): boolean {
+  let offset = statement.range[0]
+  let directive = findDirectiveEndingAt(source, offset)
+  while (directive !== undefined) {
+    offset = directive.range[0]
+    directive = findDirectiveEndingAt(source, offset)
+  }
+  return findRespellings(source).get(offset - 1)?.text === ""
 }
 
 /** Whether an ordered atom list contains exactly this authored range. */

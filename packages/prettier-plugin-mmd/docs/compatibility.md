@@ -14828,6 +14828,21 @@ Where `---` follows the directive after the colon, the colon stays.
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]
 
+A first statement that a hidden form keeps on the line of the header of a
+cynefin, gitGraph, or radar diagram stays there. Where the removed colon touched
+it, or only directives stood between them, one space stands after the header
+word, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+between a keyword and what it takes: without it the statement would join the
+header word, which every version that counts and reads the written form rejects.
+`radar-beta:title x%%{!x}%%` is printed `radar-beta title x %%{!x}%%`, and
+`gitGraph:%%{init: {}}%%commit%%{!x}%%` is printed
+`gitGraph %%{init: {}}%%commit%%{!x}%%`.
+
+[fixture: gitgraph/header/header-colon-hidden-line] [fixture:
+gitgraph/header/header-colon-directive-hidden-line] [fixture:
+radar/header/colon-before-hidden-line-removed] [fixture:
+radar/header/colon-before-directive-and-hidden-line-removed]
+
 ### The label of a link
 
 A label can be written between two arrows (`-- text -->`) or between `|` after

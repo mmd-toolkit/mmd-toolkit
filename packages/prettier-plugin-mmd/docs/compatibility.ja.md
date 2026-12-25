@@ -14964,6 +14964,23 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept]
 
+cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に残す最初の文は、
+その行に残ります。
+除いたコロンがその文に接していたか、間にディレクティブだけがあったときは、
+ヘッダーの語の後ろに空白を 1 つ置きます。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) が、
+キーワードとそれが取るものの間に与える空白です。
+置かないと文がヘッダーの語につながり、書かれた形を読む対象の版は、
+どれも拒否します。
+`radar-beta:title x%%{!x}%%` は `radar-beta title x %%{!x}%%` と、
+`gitGraph:%%{init: {}}%%commit%%{!x}%%` は
+`gitGraph %%{init: {}}%%commit%%{!x}%%` と書きます。
+
+[fixture: gitgraph/header/header-colon-hidden-line]
+[fixture: gitgraph/header/header-colon-directive-hidden-line]
+[fixture: radar/header/colon-before-hidden-line-removed]
+[fixture: radar/header/colon-before-directive-and-hidden-line-removed]
+
 ### リンクのラベル
 
 ラベルは、2 つの矢印の間（`-- text -->`）か、
