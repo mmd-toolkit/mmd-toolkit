@@ -650,10 +650,15 @@ label, as for the title of a group or a service (see
 tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 Preserve the rest of the label range, including empty quoted content and runs of
-spaces and tabs. A run stays because one space in its place gives the figure
-another `viewBox`: a run of spaces in a long label, as `[Alpha   Beta]`, in
-every version that counts, and a run of tabs in 11.17.2, 12.0.0, and 12.3.0,
-where 11.7.0 rejects a tab in the label (see
+spaces and tabs. A run stays because one space in its place draws the figure
+otherwise on some edges: a run of spaces gives the figure another `viewBox` in a
+long label, as `[Alpha   Beta]`, of an edge from `R` to `L`, and in a short one,
+as `[x   y]`, of an edge between `T` and `B`, in every version that counts, and
+a run of tabs can change where the label breaks into lines, as in
+`[Alphabetical<tab><tab>Ordering]`, in 11.17.2, 12.0.0, and 12.3.0, where 11.7.0
+rejects a tab in the label. Whether a run of spaces changes the figure depends
+on the sides of the edge and the length of the label, so a run stays on every
+edge (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A label with a comment or a directive stays as written, and so does a padding
 with a U+2028 or U+2029 in it.
@@ -671,6 +676,10 @@ with a U+2028 or U+2029 in it.
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
 [fixture: architecture/arrow-labels/edge-label-long-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-vertical-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-tabs-kept]
 
 [fixture: architecture/arrow-labels/edge-label-tabs-kept]
 

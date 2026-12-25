@@ -710,10 +710,6 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 引用符で囲むと、mermaid.js が読まないディレクティブやコメントが、
 ラベルのテキストの一部に見えます。
 ラベルの範囲は、角括弧がすでに示しています。
-空白だけのラベルを残すのは、空白のない形の `[]` を、
-対象にするどの版も拒否するからです（詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照）。
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 

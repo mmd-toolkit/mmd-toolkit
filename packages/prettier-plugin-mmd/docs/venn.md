@@ -643,10 +643,7 @@ printed `set A["Alpha"]`, and `set D[" Padded "]` stays as written. A label of
 whitespace only (`[ ]`), a label with a `%%` in it, and a label with a directive
 or a comment inside it stay as written. Between quotes, a directive or a comment
 would read as a part of the text of the label, which mermaid.js leaves out, and
-the brackets already show where the label ends. A label of whitespace only stays
-because the form without its whitespace, `[]`, is rejected by every version that
-counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+the brackets already show where the label ends.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
 

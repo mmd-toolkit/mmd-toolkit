@@ -48851,9 +48851,14 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
     ],
     [
-      "Venn title: two U+2029 before a directive and a touching comment, then a set",
-      "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\n",
-      "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n",
+      "Venn title: two U+2028 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n  set B\n",
+    ],
+    [
+      "Venn title: two U+2029 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n  set B\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
