@@ -2546,6 +2546,15 @@ rejects `I -->|left|right| J` (see
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
 link-label-form/swimlane-percent-labels-to-pipes]
 
+The change drops whitespace beside the label and the arrows, a no-break space or
+an ideographic space too, so the label of a swimlane or an agentflow diagram
+takes its form in one run. Where a line break stands there, the link stays in
+the written form.
+
+[test: swimlane label between two arrows after U+00A0] [test: swimlane label
+between two arrows before U+3000] [test: agentflow label between pipes after
+U+00A0] [fixture: link-label-form/swimlane-line-break-kept]
+
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 

@@ -2670,6 +2670,16 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
 
+この書き換えでは、ラベルと矢印の脇の空白を落とします。
+改行しない空白や全角空白も落とすので、
+swimlane と agentflow の図のラベルは 1 回の整形でその形になります。
+そこに改行があるときは、リンクは書かれた形のままです。
+
+[test: swimlane label between two arrows after U+00A0]
+[test: swimlane label between two arrows before U+3000]
+[test: agentflow label between pipes after U+00A0]
+[fixture: link-label-form/swimlane-line-break-kept]
+
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 

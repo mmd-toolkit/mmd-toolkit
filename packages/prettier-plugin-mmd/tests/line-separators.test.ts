@@ -93,6 +93,21 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
     "swimlane-beta TB\n  A\n  style A color: #c0ffee\n",
   ],
   [
+    "swimlane label between two arrows after U+00A0",
+    "swimlane-beta TB\nA -- \u00a0a --> B\n",
+    "swimlane-beta TB\n  A -->|a| B\n",
+  ],
+  [
+    "swimlane label between two arrows before U+3000",
+    "swimlane-beta TB\nA -- a\u3000 --> B\n",
+    "swimlane-beta TB\n  A -->|a| B\n",
+  ],
+  [
+    "agentflow label between pipes after U+00A0",
+    "agentflow-beta TB\nA -->|\u00a0a| B\n",
+    "agentflow-beta TB\n  A -- a --> B\n",
+  ],
+  [
     "class color after dropped form feed",
     "classDiagram\nclass A\nstyle A color:#C0FFEE\f",
     "classDiagram\n  class A\n  style A color: #c0ffee\n",
