@@ -1718,9 +1718,9 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 すると `end` は拒否されます。
 メッセージ、`loop` の見出し、区切り、`links` の行、
 データブロックと `as` のある `participant` は描画が変わります。
-`details` と `properties` の行は `#a;` が文字に入り、
-`details` がページから読むリンクのメニューと、属性が失われます。
-どれも別の行に分けません。
+`details` の行は読む要素がページにあるとき、
+`properties` の行は `class` か `icon` を持つときに、描画が変わります。
+これらは別の行に分けません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1939,6 +1939,10 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 入力

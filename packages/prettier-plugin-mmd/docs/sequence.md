@@ -1631,11 +1631,10 @@ an entity, the line stays together, with the `;`, whether or not whitespace
 follows it. The same holds for a `loop` header. On a line of its own, what
 follows the `accDescr {…}` block has no `style:#` on its line, so mermaid.js
 reads `#a;` as an entity and not as the end of a comment: `end` is then
-rejected; a message, a `loop` header, a divider, a `links` line, and a
-`participant` with a data block and `as` are drawn otherwise; and a `details`
-and a `properties` line take `#a;` into their text, so that the menu of links
-that `details` reads from the page and the properties are lost. None of them is
-split off.
+rejected, and a message, a `loop` header, a divider, a `links` line, and a
+`participant` with a data block and `as` are drawn otherwise. So are a `details`
+line, where the page holds the element that it reads, and a `properties` line
+that holds `class` or `icon`. None of these is split off.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1914,6 +1913,10 @@ statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
 [fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
+[fixture:
 statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 Input
@@ -2079,7 +2082,7 @@ characters as escapes too (see
 
 - As the whitespace character that follows `title`: `title`, U+2028, and ` ;`
   stays as written, with the `;`. Every version that counts rejects `title ;`,
-  `title`, U+2028, and `;`, and `title` with U+2028 and no `;`.
+  `title`, U+2028, and `;`, and `title` that ends with U+2028.
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]
