@@ -295,7 +295,7 @@ sequenceDiagram
 flowchart と同じです。
 空行の連続は 1 つにし、ブロックの先頭と末尾の空行は取り除きます。
 ただし、
-閉じる `end` が題の本文と読まれる場合は除きます
+ブロックかその節を閉じる行が題の本文と読まれる場合は除きます
 ([ディレクティブ](#ディレクティブ)を参照)。
 Prettier は空白だけの行も、空行として扱います。
 空白とタブだけの行を空にし、文の間の空行を 1 つまでにする形は、
@@ -2612,9 +2612,10 @@ mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) �
 [fixture: directives/title-id-comment-before-directive]
 [fixture: directives/title-id-comment-after-directive]
 
-このような `title:` と閉じる `end` の間で mermaid.js が読むのが、
-空行か `;` だけの行の 1 行なら、その行を元の位置に残します。
-取り除くと、mermaid.js が `end` の行を題の本文として読むためです。
+このような `title:` と、ブロックかその節を閉じる行（`end`、`else`、`and`、
+`option`）の間で mermaid.js が読むのが、空行か `;` だけの行の 1 行なら、
+その行を元の位置に残します。
+取り除くと、mermaid.js が閉じる行を題の本文として読むためです。
 空行の前や `;` だけの行の前後どちらかに `%% c` の行があっても同じです。
 `;` の前の字下げも題の本文になるので、`;` は 1 桁目に置きます。
 
@@ -2623,8 +2624,11 @@ mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) �
 [fixture: statements-one-per-line/title-as-message-destination-before-semicolon]
 [fixture: statements-one-per-line/title-id-comment-before-semicolon]
 [fixture: statements-one-per-line/title-id-comment-after-semicolon]
+[fixture: blank-lines/title-id-before-and]
+[fixture: statements-one-per-line/title-id-semicolon-before-else]
+[fixture: statements-one-per-line/title-id-semicolon-before-option]
 
-`end` や `else` の行でその前に書かれたディレクティブは、単独の行に移します。
+閉じる行のキーワードの前に書かれたディレクティブは、単独の行に移します。
 ディレクティブの前の空行は、ノートの後でも、
 コロンの後に空白があるメッセージの後でも、その位置に残します。
 ディレクティブの行が本体の最後の行になるので、
@@ -2634,12 +2638,14 @@ mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) �
 [fixture: blank-lines/title-id-note-directive-on-end]
 [fixture: blank-lines/title-id-space-directive-on-end]
 [fixture: blank-lines/title-id-directive-on-else]
+[fixture: blank-lines/title-id-directive-on-and]
+[fixture: blank-lines/title-id-directive-on-option]
 
 コロンの後に空白、タブ、NBSP（U+00A0）が残る場合は、
 mermaid.js は改行を題の一部として読みません（[コロン](#コロン)を参照）。
 同じ行のディレクティブの前に空白を印字する場合も同じです。
 次の行のディレクティブや `#` のコメントは通常どおり字下げし、
-`end` の前の空行や `;` だけの行は取り除きます。
+閉じる行の前の空行や `;` だけの行は取り除きます。
 
 [fixture: directives/title-id-space] [fixture: directives/title-id-tab]
 [test: U+00A0 after a message to title before a directive]

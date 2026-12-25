@@ -1452,7 +1452,8 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
-印字したフィールドの値が引用符のない `title` で、その直後が改行のとき、
+印字したフィールドの値が引用符のない `title` で、改行までの間に何もないか、
+`title%%{y}%%` のように接するディレクティブしかないとき、
 mermaid.js が次に読む行が `}` の前の空行なら、空行を 1 行残します。
 空行の前に `%% c` の行があっても同じです。
 mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) を除くので、
@@ -1463,6 +1464,7 @@ mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) �
 [fixture: blank-lines/title-as-final-value]
 [fixture: blank-lines/title-as-final-value-before-comment]
 [fixture: blank-lines/title-and-space-as-final-value]
+[fixture: blank-lines/title-touching-directive-before-brace]
 
 `title` と同じ行のディレクティブの前に空白があると、
 mermaid.js がディレクティブを除いた後にも空白が残ります。
@@ -2290,8 +2292,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/lines-at-statement-level]
 [fixture: comments/single-mark-lines-kept]
 
-`a - satisfies -> title` のように、
-印字した行が引用符のない `title` の直後で終わり、
+`a - satisfies -> title` や `a - satisfies -> title%%{y}%%` のように、
+印字した行で引用符のない `title` の後に何もないか、
+接するディレクティブしかなく、
 mermaid.js が次に読む行が `#` のコメントで始まる場合は、
 そのコメントを 1 桁目に置きます。
 `#` は題の本文の先頭にはなりませんが、その前に字下げがあると、
@@ -2301,6 +2304,7 @@ mermaid.js は `title` と改行に続く字下げを題の本文として読み
 
 [fixture: comments/title-as-target-before-hash]
 [fixture: comments/title-and-space-as-target-before-hash]
+[fixture: comments/title-touching-directive-before-hash]
 
 `title` とその後のディレクティブの間に空白があると、
 改行を題の一部として読まないので、

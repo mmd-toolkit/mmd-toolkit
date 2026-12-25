@@ -1386,17 +1386,19 @@ way.
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
-When a line feed immediately follows the unquoted field value `title` in the
-printed text, one empty line stays before `}` if that empty line is the next
-line mermaid.js reads. This also holds with a `%% c` line before the empty line.
-mermaid.js removes the [comment line](../../spec/docs/common.md#comment-lines),
-so without the empty line it would read `title`, the line feed and the line of
-the `}` as a title and reject the field (see
+When nothing, or only a directive that touches it as in `title%%{y}%%`, stands
+between the unquoted field value `title` and the line feed in the printed text,
+one empty line stays before `}` if that empty line is the next line mermaid.js
+reads. This also holds with a `%% c` line before the empty line. mermaid.js
+removes the [comment line](../../spec/docs/common.md#comment-lines), so without
+the empty line it would read `title`, the line feed and the line of the `}` as a
+title and reject the field (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: blank-lines/title-as-final-value] [fixture:
 blank-lines/title-as-final-value-before-comment] [fixture:
-blank-lines/title-and-space-as-final-value]
+blank-lines/title-and-space-as-final-value] [fixture:
+blank-lines/title-touching-directive-before-brace]
 
 When a space separates `title` from a directive on the same line, that space
 remains after mermaid.js removes the directive. It no longer reads across the
@@ -2195,15 +2197,17 @@ Prettier prints the lines inside a block.
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/single-mark-lines-kept]
 
-When the printed line ends immediately after an unquoted `title`, as in
-`a - satisfies -> title`, a `#` comment that starts the next line mermaid.js
-reads stands at the first column. The `#` cannot start the text of a title. With
-indentation, mermaid.js would read `title`, the line feed and the indentation as
-a title and reject the line (see
+When nothing, or only a directive that touches it, follows an unquoted `title`
+on the printed line, as in `a - satisfies -> title` and
+`a - satisfies -> title%%{y}%%`, a `#` comment that starts the next line
+mermaid.js reads stands at the first column. The `#` cannot start the text of a
+title. With indentation, mermaid.js would read `title`, the line feed and the
+indentation as a title and reject the line (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: comments/title-as-target-before-hash] [fixture:
-comments/title-and-space-as-target-before-hash]
+comments/title-and-space-as-target-before-hash] [fixture:
+comments/title-touching-directive-before-hash]
 
 With a space between `title` and a directive on the same line, mermaid.js does
 not read across the line feed, so the `#` comment takes the usual indentation
