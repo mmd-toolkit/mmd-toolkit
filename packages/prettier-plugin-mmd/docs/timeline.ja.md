@@ -1827,6 +1827,18 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 period の後ろでは、`#` の前に書かれた空白は period の一部なので、
 書かれたままです（[period と event](#period-と-event)を参照）。
 
+`title` か `section` の語だけの period (大文字小文字は問いません)
+に接するコメントは、間にディレクティブがあっても、接したままにします。
+そこに空白を置くと、語がキーワードになり、
+コメントが題かセクションのテキストになるためです。
+`title%%{x}%%#c` の `title` は period で `#c` はコメントですが、
+`title%%{x}%% #c` は `#c` という題です。
+
+[fixture: comments/after-title-word-period-kept]
+[fixture: comments/after-title-word-period-directive-kept]
+[fixture: comments/after-section-word-period-kept]
+[fixture: comments/after-section-word-period-two-directives-kept]
+
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block]

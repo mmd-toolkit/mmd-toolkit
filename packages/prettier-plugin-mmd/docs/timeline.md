@@ -1766,6 +1766,17 @@ before the `%%` would change the text they draw (see
 After a period, whitespace written before the `#` is part of the period, and
 stays as it is (see [Periods and events](#periods-and-events)).
 
+A comment that touches a period that is the word `title` or `section`, in any
+case, stays touching, also with directives between the two: a space there would
+make the word the keyword, and the comment the text of a title or a section. In
+`title%%{x}%%#c`, `title` is a period and `#c` a comment, and `title%%{x}%% #c`
+is the title `#c`.
+
+[fixture: comments/after-title-word-period-kept] [fixture:
+comments/after-title-word-period-directive-kept] [fixture:
+comments/after-section-word-period-kept] [fixture:
+comments/after-section-word-period-two-directives-kept]
+
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block] [fixture:
