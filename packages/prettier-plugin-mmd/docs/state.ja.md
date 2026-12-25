@@ -118,6 +118,21 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: multi-line-statements/brace-after-comment-line-kept]
 [fixture: multi-line-statements/brace-after-directive-joined]
 
+名前の行の直後と、`{` の前の最後のコメント行の直後には、空行を印字しません。
+そこに空白とタブだけの行がある場合も同じです。
+mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
+ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
+その最初の行の前にも空行を印字しません。
+コメント行の前の空行は残します。
+ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
+その行が間にあってもつなぎます。
+
+[fixture: composite-states/whitespace-line-before-body-removed]
+[fixture: composite-states/empty-line-before-directive-before-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-body-kept]
+[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
 [requirement](./requirement.ja.md#本体) の本体は、空でない内容と閉じる `}` を、
