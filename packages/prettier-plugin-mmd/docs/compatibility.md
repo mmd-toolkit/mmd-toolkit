@@ -3537,6 +3537,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox hsl(120,100,50) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `sequenceDiagram\nbox hsl(120, 100, 50) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox rgb(10%,20,30) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `sequenceDiagram\nbox rgb(10%, 20, 30) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox rgb(1,2) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `sequenceDiagram\nbox rgb(1, 2) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
+| [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nbox rgb(5.,2,3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\nbox rgb(5., 2, 3) Team\nparticipant A\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect rgba(0,0,255,.1)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `sequenceDiagram\nrect rgba(0, 0, 255, .1)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect hsl(120,100%,50%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `sequenceDiagram\nrect hsl(120, 100%, 50%)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
 | [sequence](./compatibility.md#colors-that-are-drawn-the-same)                               | `sequenceDiagram\nrect hsla(120,100%,50%,0.5)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `sequenceDiagram\nrect hsla(120, 100%, 50%, 0.5)\nA->>B: x\nend\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels; the SVG differs only in whitespace inside a CSS value, which CSS reads the same                                                                                |
@@ -9756,12 +9757,12 @@ These stay as written:
   case, whose arguments are separated by commas: three, and for `rgba` and
   `hsla` a fourth, which is a number. Each argument is a number or a percentage
   without a sign and without an exponent. The first three arguments of an `rgb`
-  are all numbers or all percentages, and none of them has a fraction. The first
-  argument of an `hsl` is a number, and the second and the third are
-  percentages. The runs of tabs alone are printed as one space where the text
-  does not wrap with such a word as a color, as in `box Purple nowrap: x` where
-  the settings make the diagram wrap. Every version that counts draws that text
-  with them and with one space the same (see
+  are all numbers without a fraction or all percentages. The first argument of
+  an `hsl` is a number, and the second and the third are percentages. The runs
+  of tabs alone are printed as one space where the text does not wrap with such
+  a word as a color, as in `box Purple nowrap: x` where the settings make the
+  diagram wrap. Every version that counts draws that text with them and with one
+  space the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture:
@@ -9890,13 +9891,14 @@ These stay as written:
   browser-compat-data records a first version for these forms: whitespace in
   place of the commas and an alpha value in an `rgb` or an `hsl` (`rgb(1 2 3)`,
   `rgb(1, 2, 3, 0.5)`: Chrome 65, Firefox 52, Safari 12.1), a fraction in a
-  channel of an `rgb` (Chrome 66, Firefox 52, Safari 12.1), an exponent (Chrome
-  43, Firefox 29, Safari 10.1), numbers and percentages mixed (`rgb(10% 20 30)`:
-  Chrome 122, Firefox 113, Safari 18; `hsl(120 50 50)`: Chrome 121, Firefox 122,
-  Safari 18), a `calc()` as an argument (Firefox 59, which a note of
-  browser-compat-data gives), and a relative color (`rgb(from red r g b)`,
-  `hsl(from red h s l)`: Chrome 119, Firefox 128, Safari 16.4, where Chrome
-  before 122 (`hsl`: 125) and Safari before 18 compute the channels wrongly)
+  numeric channel of an `rgb` (Chrome 66, Firefox 52, Safari 12.1), an exponent
+  (Chrome 43, Firefox 29, Safari 10.1), numbers and percentages mixed
+  (`rgb(10% 20 30)`: Chrome 122, Firefox 113, Safari 18; `hsl(120 50 50)`:
+  Chrome 121, Firefox 122, Safari 18), a `calc()` as an argument (Firefox 59,
+  which a note of browser-compat-data gives), and a relative color
+  (`rgb(from red r g b)`, `hsl(from red h s l)`: Chrome 119, Firefox 128, Safari
+  16.4, where Chrome before 122 (`hsl`: 125) and Safari before 18 compute the
+  channels wrongly)
   ([`css/types/color.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/color.json),
   [`css/types/number.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/number.json),
   [`css/types/calc.json`](https://github.com/mdn/browser-compat-data/blob/aceb0e46d566d2f635934f09bb3111bb6a09ecd8/css/types/calc.json)).
@@ -9947,22 +9949,22 @@ These stay as written:
   [fixture:
   sequence/whitespace-between-tokens/box-color-added-later-tab-runs-collapsed]
   [test: an alpha value with commas, or whitespace in place of the commas,
-  depends on the browser] [test: a fraction in a channel of an rgb depends on
-  the browser] [test: an exponent depends on the browser] [test: numbers and
-  percentages mixed depend on the browser] [test: a calc() as an argument
-  depends on the browser] [test: a relative color depends on the browser] [test:
-  an argument with a sign depends on the browser] [test: an angle for the hue
-  depends on the browser] [test: none as an argument depends on the browser]
-  [test: a percentage as the alpha value depends on the browser] [test: an rgba
-  or an hsla without an alpha value depends on the browser] [test: a var() or a
-  comment inside a color function depends on the browser] [test: arguments that
-  CSS ends at a sign, a percent sign, or a second dot depend on the browser]
-  [test: a color function with an escape depends on the browser] [test: a color
-  function that the printer does not evaluate depends on the browser] [test: an
-  hsl or an hsla that a closing parenthesis closes before the end depends on the
-  browser] [test: an hsl or an hsla that a closing parenthesis closes before the
-  end depends on the browser also where WebKit rejects it] [test: a from that no
-  whitespace follows starts no relative color]
+  depends on the browser] [test: a fraction in a numeric channel of an rgb
+  depends on the browser] [test: an exponent depends on the browser] [test:
+  numbers and percentages mixed depend on the browser] [test: a calc() as an
+  argument depends on the browser] [test: a relative color depends on the
+  browser] [test: an argument with a sign depends on the browser] [test: an
+  angle for the hue depends on the browser] [test: none as an argument depends
+  on the browser] [test: a percentage as the alpha value depends on the browser]
+  [test: an rgba or an hsla without an alpha value depends on the browser]
+  [test: a var() or a comment inside a color function depends on the browser]
+  [test: arguments that CSS ends at a sign, a percent sign, or a second dot
+  depend on the browser] [test: a color function with an escape depends on the
+  browser] [test: a color function that the printer does not evaluate depends on
+  the browser] [test: an hsl or an hsla that a closing parenthesis closes before
+  the end depends on the browser] [test: an hsl or an hsla that a closing
+  parenthesis closes before the end depends on the browser also where WebKit
+  rejects it] [test: a from that no whitespace follows starts no relative color]
 
   A text is what mermaid.js reads of the line: a closed directive at its end and
   a `;` after it are no part of it, and the whitespace before the directive is
@@ -13832,8 +13834,8 @@ each comma: `rect rgb(191,223,255)` is printed `rect rgb(191, 223, 255)`,
 of the text of a `box` that mermaid.js asks the browser about (the
 `color-candidate` of the specification), in a sequence diagram, and the value of
 a property of a `style` of a Venn diagram. Spaces and tabs before a comma, just
-after the opening `(`, and just before the closing `)` of such a function are
-dropped, in a `rect`, in a `box`, and in a Venn `style`:
+after the opening `(`, and just before the closing `)` of a function that gets
+these spaces are dropped, in a `rect`, in a `box`, and in a Venn `style`:
 `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
@@ -13847,26 +13849,27 @@ and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 dot, with a `%` after it for a percentage, and a `)`; the first three arguments
 of an `rgb` are all numbers or all percentages, and the first of an `hsl` is a
 number and the second and the third are percentages. That is a color in every
-browser, except for three forms that the printer prints with the spaces as well:
-a number that ends in a dot (`rgb(5.,2,3)`), which no browser reads; a fraction
-in a channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers read from a
-version on; and a percentage as the alpha value of an `rgba` or an `hsla`
-(`rgba(1,2,3,50%)`), which the current browsers read and for which
-browser-compat-data records no first version (see
+browser, except for three forms, which the printer prints with the spaces in a
+`rect` and in a Venn `style` only: a number that ends in a dot (`rgb(5.,2,3)`),
+which no browser reads; a fraction in a numeric channel of an `rgb`
+(`rgb(1.5,2,3)`), which some browsers read from a version on; and a percentage
+as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the
+current browsers read and for which browser-compat-data records no first version
+(see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A Venn `style` takes no `%` (mermaid.js rejects it), so the third form stands in
-a `rect` and a `box` only. A function in any other form stays as written:
-mermaid.js asks the browser, and takes the whole text of a `box` for its title
-when it is not a color
+a `rect` and a `box` only. A function in any other form stays as written, and so
+do these three in a `box`: mermaid.js asks the browser, and takes the whole text
+of a `box` for its title when it is not a color
 ([`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)),
 so the spaces would change the title where no browser reads the function, and
 where some browsers read it and others do not (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 So `box rgb(33,66,99) Team (x,y)` (the pattern of mermaid.js reads up to the
 last `)`), `box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`,
-`box hsl(120,100,50) Team`, `box rgb(10%,20,30) Team`, and `box rgb(1,2) Team`
-stay as written; each version that counts for sequence diagrams drew the two
-texts of each of them differently (see
+`box hsl(120,100,50) Team`, `box rgb(10%,20,30) Team`, `box rgb(1,2) Team`, and
+`box rgb(5.,2,3) Team` stay as written; each version that counts for sequence
+diagrams drew the two texts of each of them differently (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The documentation of mermaid.js writes the colors of a `rect` with a space after
 the commas 4 times and without it never, those of a `box` 2 times with it and 2
@@ -13899,6 +13902,8 @@ sequence/colors/box-open-paren-padding-dropped] [fixture:
 sequence/colors/box-close-paren-padding-dropped] [fixture:
 sequence/colors/box-comma-padding-dropped] [fixture:
 sequence/colors/functions-as-written] [fixture:
+sequence/colors/box-functions-that-some-or-no-browser-reads-as-written]
+[fixture: sequence/colors/box-percentages-with-a-fraction-spaced] [fixture:
 sequence/colors/functions-beside-comment-marks-and-directives] [fixture:
 venn/colors/functions-spaced] [fixture: venn/colors/function-padding-dropped]
 [fixture: venn/colors/function-padding-runs-dropped] [fixture:
