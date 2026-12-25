@@ -316,8 +316,9 @@ statement after the vertex `direction` in `N:[ #z]-->direction;` unless a
 [direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context)
 is the next text on the lines below. With `TB` there, losing the `;` would turn
 the two lines into a direction statement. An empty line, a comment line, or a
-lone `;` before the value makes no difference, but in a subgraph the lone `;` is
-printed and keeps the value apart.
+`;` that the printer drops, on a line of its own or as in `;TB`, makes no
+difference before the value. A `;` that is printed keeps the value apart: one in
+a subgraph, and one that starts a line kept together, as in `;TB-->click;`.
 
 [fixture: statements-one-per-line/label-gap-before-separator] [fixture:
 statements-one-per-line/heading-gap] [fixture:
@@ -330,7 +331,9 @@ statements-one-per-line/direction-at-end] [fixture:
 statements-one-per-line/direction-before-value] [fixture:
 statements-one-per-line/direction-before-value-after-empty-line] [fixture:
 statements-one-per-line/direction-before-value-after-semicolon] [fixture:
-statements-one-per-line/direction-before-semicolon-in-subgraph]
+statements-one-per-line/direction-before-semicolon-in-subgraph] [fixture:
+statements-one-per-line/direction-before-semicolon-of-joined-line] [fixture:
+statements-one-per-line/direction-before-semicolon-of-verbatim-line]
 
 In `B:[%%{init: {}}%% %%#z];D` after `A-->click;style A fill:red;`, the label
 starts with `%%`, which touches the directive when printed. The space goes

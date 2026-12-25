@@ -1,7 +1,9 @@
 import type { AgentflowStatement } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
+  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
@@ -10,6 +12,7 @@ import {
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
+  findSeparatorsBeforeLineBreaks,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
@@ -60,15 +63,17 @@ export function findAgentflowKeptLines(
   // end/global never take LF, and %% after a separator is a real comment
   // (diagrams/agentflow.md, Shared units and Preserved comments;
   // docs/agentflow.md, Kept lines and Comments).
-  const { wordLines, afterWords } = findSeparatorsAfterWords(
-    source,
-    statements,
-    ["accTitle", "accDescr", "click", "call", "href"],
-  )
+  const separators = findSeparatorsAfterWords(source, statements, [
+    "accTitle",
+    "accDescr",
+    "click",
+    "call",
+    "href",
+  ])
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...wordLines,
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
   ])
   const verbatim = new Set([
@@ -81,15 +86,22 @@ export function findAgentflowKeptLines(
     statements,
     { joined, verbatim },
   )
-  const kept: GraphKeptLines<AgentflowStatement> = {
-    statements,
-    afterWords,
+  const kept: KeptLines = {
     joined,
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
+  const result: GraphKeptLines<AgentflowStatement> = {
+    ...kept,
+    statements,
+    afterWords: findSeparatorsBeforeLineBreaks(
+      source,
+      separators,
+      completeKeptLines(source, kept),
+    ),
+  }
+  keptLinesBySource.set(source, result)
+  return result
 }
 
 /**

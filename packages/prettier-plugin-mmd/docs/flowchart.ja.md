@@ -335,9 +335,11 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈) でなければ、
 改行で文が終わります。
 それが `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
-値の前に空行、コメント行、`;` だけの行があっても同じです。
-ただし subgraph の中では、`;` だけの行を印字するので、
-値と `direction` はつながりません。
+値の前に空行、コメント行、印字で落とす `;` があっても同じです。
+`;` は、その行に単独で書いた形でも、`;TB` の形でもかまいません。
+印字に残る `;` があれば、値と `direction` はつながりません。
+subgraph の中の `;` と、
+`;TB-->click;` のように文をまとめたまま残す行の先頭の `;` がそうです。
 
 [fixture: statements-one-per-line/label-gap-before-separator]
 [fixture: statements-one-per-line/heading-gap]
@@ -351,6 +353,8 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: statements-one-per-line/direction-before-value-after-empty-line]
 [fixture: statements-one-per-line/direction-before-value-after-semicolon]
 [fixture: statements-one-per-line/direction-before-semicolon-in-subgraph]
+[fixture: statements-one-per-line/direction-before-semicolon-of-joined-line]
+[fixture: statements-one-per-line/direction-before-semicolon-of-verbatim-line]
 
 `A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
 ラベルの先頭の `%%` をディレクティブに付けて印字します。
