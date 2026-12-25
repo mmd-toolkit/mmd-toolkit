@@ -9520,6 +9520,163 @@ describe("a sequence diagram with a line separator", () => {
 })
 
 /**
+ * Line whitespace and a dropped semicolon leave the comment on a line of
+ * its own. The space after the mark is then dropped where the diagram reads
+ * the bare mark the same way (docs/compatibility.md, A line of `%%` alone).
+ */
+describe("an indented line of %% alone", () => {
+  it.each([
+    [
+      "sequence with U+00A0 before %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2028 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2028%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2029 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2029%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+00A0 before a dropped semicolon and %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0; %% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "agentflow with U+00A0 before %% alone",
+      "agentflow-beta TB\nA\n\u00a0%% \nA --> B\n",
+      "agentflow-beta TB\n  A\n  %%\n  A --> B\n",
+    ],
+    [
+      "architecture with U+00A0 before %% alone",
+      "architecture-beta\n\u00a0%% \nservice a\n",
+      "architecture-beta\n  %%\n  service a\n",
+    ],
+    [
+      "class with U+00A0 before %% alone",
+      "classDiagram\nclass A\n\u00a0%% \nA --> B\n",
+      "classDiagram\n  class A\n  %%\n  A --> B\n",
+    ],
+    [
+      "cynefin with U+00A0 before %% alone",
+      'cynefin-beta\ncomplex\n\u00a0%% \n  "a"\n',
+      'cynefin-beta\n  complex\n    %%\n    "a"\n',
+    ],
+    [
+      "eventmodeling with U+00A0 before %% alone",
+      "eventmodeling\ntf 01 ui A\n\u00a0%% \ntf 02 cmd B\n",
+      "eventmodeling\ntf 01 ui A\n%%\ntf 02 cmd B\n",
+    ],
+    [
+      "gantt with U+00A0 before %% alone",
+      "gantt\n\u00a0%% \ntitle T\n",
+      "gantt\n  %%\n  title T\n",
+    ],
+    [
+      "gitgraph with U+00A0 before %% alone",
+      "gitGraph\n\u00a0%% \ncommit\n",
+      "gitGraph\n  %%\n  commit\n",
+    ],
+    [
+      "ishikawa with U+00A0 before %% alone",
+      "ishikawa\nR\n\u00a0%% \n",
+      "ishikawa\n  R\n  %%\n",
+    ],
+    [
+      "journey with U+00A0 before %% alone",
+      "journey\ntitle T\n\u00a0%% \na: 3: Me\n",
+      "journey\n  title T\n  %%\n  a: 3: Me\n",
+    ],
+    [
+      "kanban with U+00A0 before %% alone",
+      "kanban\na[A]\n\u00a0%% \n  b[B]\n",
+      "kanban\n  a[A]\n    %%\n    b[B]\n",
+    ],
+    [
+      "mindmap with U+00A0 before %% alone",
+      "mindmap\nroot\n\u00a0%% \n  a\n",
+      "mindmap\n  root\n    %%\n    a\n",
+    ],
+    [
+      "packet with U+00A0 before %% alone",
+      'packet-beta\n\u00a0%% \n0-7: "a"\n',
+      'packet-beta\n  %%\n  0-7: "a"\n',
+    ],
+    [
+      "pie with U+00A0 before %% alone",
+      'pie\n\u00a0%% \n"a": 1\n',
+      'pie\n  %%\n  "a": 1\n',
+    ],
+    [
+      "quadrant with U+00A0 before %% alone",
+      "quadrantChart\nx-axis a\n\u00a0%% \nP: [0.3, 0.4]\n",
+      "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
+    ],
+    [
+      "radar with U+00A0 before %% alone",
+      "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
+      "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",
+    ],
+    [
+      "railroad with U+00A0 before %% alone",
+      'railroad-peg-beta\n\u00a0%% \nr <- "x" ;\n',
+      'railroad-peg-beta\n  %%\n  r <- "x";\n',
+    ],
+    [
+      "requirement with U+00A0 before %% alone",
+      "requirementDiagram\n\u00a0%% \nelement a {\n}\n",
+      "requirementDiagram\n  %%\n  element a {\n  }\n",
+    ],
+    [
+      "state with U+00A0 before %% alone",
+      "stateDiagram-v2\n\u00a0%% \na --> b\n",
+      "stateDiagram-v2\n  %%\n  a --> b\n",
+    ],
+    [
+      "timeline with U+00A0 before %% alone",
+      "timeline\n\u00a0%% \na : b\n",
+      "timeline\n  %%\n  a : b\n",
+    ],
+    [
+      "treemap with U+00A0 before %% alone",
+      'treemap-beta\n"a"\n\u00a0%% \n  "b": 1\n',
+      'treemap\n  "a"\n%%\n    "b": 1\n',
+    ],
+    [
+      "treeview with U+00A0 before %% alone",
+      'treeView-beta\n"a"\n\u00a0%% \n    "b"\n',
+      'treeView-beta\n  "a"\n%%\n    "b"\n',
+    ],
+    [
+      "usecase with U+00A0 before %% alone",
+      "usecase-beta\nactor A\n\u00a0%% \nactor B\n",
+      "usecase-beta\n  actor A\n  %%\n  actor B\n",
+    ],
+    [
+      "venn with U+00A0 before %% alone",
+      "venn-beta\nset A\n\u00a0%% \nset B\n",
+      "venn-beta\n  set A\n  %%\n  set B\n",
+    ],
+    [
+      "wardley with U+00A0 before %% alone",
+      "wardley-beta\n\u00a0%% \ncomponent a [0.5, 0.5]\n",
+      "wardley-beta\n  %%\n  component a [0.5, 0.5]\n",
+    ],
+    [
+      "xychart with U+00A0 before %% alone",
+      "xychart-beta\nx-axis [a, b]\n\u00a0%% \nbar [1, 2]\n",
+      "xychart-beta\n  x-axis [a, b]\n  %%\n  bar [1, 2]\n",
+    ],
+  ])("drops the trailing space in %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * mermaid.js removes directive lines, so a comment line after U+2028 that only
  * such lines follow goes to a line of its own (docs/compatibility.md, A comment
  * line after U+2028 or U+2029).

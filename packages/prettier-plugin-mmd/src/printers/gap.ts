@@ -56,6 +56,7 @@ import {
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
+  isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
@@ -2219,7 +2220,9 @@ function keepsWhitespaceAfterPercent(
   runStart: number,
 ): boolean {
   let before = runStart
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+  // Skip all indentation. Any line whitespace can indent a comment, including
+  // U+2028 and U+2029 (common.md, Comment lines).
+  while (isSeparatorGapCharacter(source.text[before - 1])) before--
   if (before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
@@ -2337,20 +2340,34 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
           node.type.endsWith("AccDescrStatement")) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
-        !isReadAsAccValueByOlderVersions(source, node)
+        !isReadAsAccValueByOlderVersions(source, node) &&
+        !isAccLineUnreadByOlderVersions(source, node)
       )
   }
+}
+
+/**
+ * Whether the line is one of pie or gitGraph with a `;` that the line rule
+ * ignores. Only a `%%{` block that is no directive can put `style:#` on such a
+ * line, and 10.9.8 reads no accessibility line after one on its line
+ * (docs/compatibility.md, A line of `%%` alone).
+ */
+function isAccLineUnreadByOlderVersions(source: Source, node: Node): boolean {
+  const { type } = source.root.body
+  return (
+    (type === "PieDiagram" || type === "GitgraphDiagram") &&
+    source.ignoredSemicolons.has(findReadStart(source, node.range[1]))
+  )
 }
 
 /** Statements that take a value from a later line, by the end of their text. */
 const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
 
 /**
- * The statement that would take the `%%` itself as a value. Skip whitespace,
- * comments, directives and dropped `;` on both sides of the comparison: a
- * whitespace-only value can be part of the statement's range, and a `;` that
- * the line rule ignores can follow an empty value (docs/compatibility.md,
- * A line of `%%` alone).
+ * The statement that would take the `%%` itself as a value. Look back with
+ * `findReadEnd` from both offsets because a whitespace-only value can lie
+ * inside the statement's range and a `;` that the line rule ignores just
+ * outside it (docs/compatibility.md, A line of `%%` alone).
  */
 function statementTakingValueAt(
   source: Source,
@@ -2426,7 +2443,11 @@ function findReadStart(source: Source, offset: number): number {
   return start
 }
 
-/** Skips whitespace, comments, directives and dropped `;` backward from `offset`. */
+/**
+ * Skips whitespace, comments, directives and dropped `;` backward from `offset`.
+ * A `;` that the line rule ignores is absent from the text mermaid.js reads
+ * even when the printer keeps it (common.md, `style` and `classDef` lines).
+ */
 function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
@@ -2434,6 +2455,7 @@ function findReadEnd(source: Source, offset: number): number {
     if (trivia !== undefined) end = trivia.range[0]
     else if (
       isWhitespace(source.text[end - 1]) ||
+      source.ignoredSemicolons.has(end - 1) ||
       isDroppedSemicolon(source, end - 1)
     )
       end--
