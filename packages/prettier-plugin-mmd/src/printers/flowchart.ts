@@ -9,11 +9,7 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import {
-  keepsStyleTerminator,
-  lineEndOf,
-  separatorsDecideLineRule,
-} from "./kept-lines.ts"
+import { keepsStyleTerminator, lineEndOf } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -24,6 +20,7 @@ import {
 import {
   findFlowchartKeptLines,
   findSemicolonOnLaterLine,
+  separatorsChangeLineRule,
 } from "./flowchart-kept-lines.ts"
 import {
   findSeveralWordsHeaderEnd,
@@ -247,12 +244,11 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
-    // Where the line rule reads the line segment by segment, a space in place
-    // of a U+2028 or U+2029 may change which `;` it ignores
-    // (docs/flowchart.md, Semicolons).
+    // Where a space in place of a U+2028 or U+2029 changes which `;` the line
+    // rule ignores, the character stays (docs/flowchart.md, Semicolons).
     keptInlineGapEnd: (start, end) =>
       [...source.text.slice(start, end)].some(isLineSeparator) &&
-      separatorsDecideLineRule(source, start)
+      separatorsChangeLineRule(source, start)
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,

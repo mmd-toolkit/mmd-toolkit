@@ -577,25 +577,6 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [fixture: semicolons/compat-ignored-semicolon-in-label]
 [fixture: semicolons/compat-ignored-semicolon-in-string]
 
-mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞれ別に読みます。
-この読み方は、
-仕様の
-[`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)
-にあります。
-これらの文字で分かれ、規則が `;` を無視する行では、行の文と文の間と `;` の前で、
-その文字を残します。
-`;` を無視するかどうかは、そのまま読んだ行と、
-それぞれの文字を空白にして読んだ行の両方で見ます。
-空白を置くと、区切りの両側が一続きのテキストとして読まれ、
-規則が無視する `;` が変わることがあるからです。
-`B["style"];`、U+2028、`C[":#x;"]` は U+2028 を残します。
-空白にすると、ラベル `:#x;` が `:#x` になります。
-
-[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
-[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
-[test: U+2028 before a `;` on a line where the line rule ignores a `;` also with the U+2028, in a flowchart]
-[test: U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
-
 そのような行で、
 後ろに `;` と空白とディレクティブしか続かない subgraph の `end` は、
 自分の行に移ります。
@@ -701,6 +682,48 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 [test: U+2029 after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart]
 [test: U+2029 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart]
 [test: U+2029 after two `end` of nested subgraphs on a kept line, in a flowchart]
+
+mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞれ別に読みます。
+この読み方は、
+仕様の
+[`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)
+にあります。
+これらの文字をそれぞれ空白にすると、行の規則が無視する `;` が変わる行では、
+行の文と文の間と `;` の前で、その文字を残します。
+空白を置くと、区切りの両側が一続きのテキストとして読まれるからです。
+行は印字する形で読みます。
+自分の行に移る `end` (前述) は含めません。
+前に空白がなく、後ろに `;`、ディレクティブ、
+subgraph の `end` しか続かない `;` は、数えません。
+その `;` があってもなくても、規則が読む文は同じだからです。
+そのような `;` でも、subgraph の中でそれだけで 1 つの文になるものは数えます。
+[subgraph のヘッダー](#subgraph-のヘッダー)の空の説明ブロックに続くものも、
+同じです。
+その `;` が無視されると、subgraph のメンバーか、
+ブロックを印字する場所が変わるからです。
+`B["style"];`、U+2028、`C[":#x;"]` は U+2028 を残します。
+空白にすると、ラベル `:#x;` が `:#x` になります。
+`A;`、U+2028、`B["style:#x;"]` は空白を置いて印字します。
+どちらでも、規則が無視するのはラベルの `;` です。
+
+[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
+[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
+[test: U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
+[test: U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram]
+[test: U+2028 on a line where only the `;` at its end would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` before a directive at its end would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart]
+[test: U+2028 between a statement and a `;` that would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` with a space before it would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where the `;` that ends an `accTitle` text would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart]
 
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。

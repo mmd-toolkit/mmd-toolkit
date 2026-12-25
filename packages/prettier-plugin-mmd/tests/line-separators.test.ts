@@ -1938,9 +1938,79 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'swimlane-beta LR\n  subgraph S\n    B["style"]\u2029;C[":#x;"]\n  end\n',
   ],
   [
-    "U+2028 before a `;` on a line where the line rule ignores a `;` also with the U+2028, in a flowchart",
+    "U+2028 after a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nA;\u2028B["style:#x;"]\n',
+    'flowchart TD\n  A; B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before a `;` on a line where the line rule ignores the same `;` also with a space, in a flowchart",
     'flowchart TD\nA\u2028;B["style:#x;"]\n',
-    'flowchart TD\n  A\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A ;B["style:#x;"]\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block on a line where the line rule ignores the same `;` also with a space, in a flowchart",
+    'flowchart TD\nsubgraph "x"accDescr {}\u2028;B["style:#x;"]\nend\n',
+    'flowchart TD\n  subgraph "x"accDescr {} ;B["style:#x;"]\n  end\n',
+  ],
+  [
+    "U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram",
+    'swimlane-beta LR\nsubgraph S;B["style"];\u2029C[":#x;"];end\n',
+    'swimlane-beta LR\n  subgraph S;B["style"]; C[":#x;"];\n  end\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` at its end would be ignored with a space, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];\n',
+    'flowchart TD\n  B["style"]; C[":#x;"];\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` before a directive at its end would be ignored with a space, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"];%%{x}%%\n',
+    'flowchart TD\n  B["style"]; C[":#x;"];%%{x}%%\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\n',
+    'flowchart TD\n  subgraph T;subgraph S;B["style"]; C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\n',
+    'flowchart TD\n  subgraph S;B["style"]; subgraph ":#x;";\n    end\n    ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];end;D\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"]; end;D\n',
+  ],
+  [
+    "U+2028 between a statement and a `;` that would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"]\u2028;end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"]\u2028;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` with a space before it would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"] ;end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"] ;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where the `;` that ends an `accTitle` text would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028accTitle: :#x;\nend\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028accTitle: :#x;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];; end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"];;\n  end\n',
+  ],
+  [
+    "U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart",
+    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr { t };end\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"];accDescr { t };\n  end\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart",
+    'flowchart TD\nsubgraph "style:#x"accDescr {}%%{x}%%\u2028;end\n',
+    'flowchart TD\n  subgraph "style:#x"accDescr {}%%{x}%%\u2028;\n  end\n',
   ],
   [
     "U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart",

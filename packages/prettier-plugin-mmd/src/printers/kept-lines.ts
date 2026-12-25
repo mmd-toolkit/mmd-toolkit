@@ -3714,6 +3714,36 @@ function findDirectionValueEnd(
   return holds ? second + 1 : undefined
 }
 
+/**
+ * The `;` that the line rule ignores in the text from the start of a line,
+ * `first`, to `end`, read as it is, segment by segment, and read with a space
+ * in place of each U+2028 and U+2029 that ends a segment. Like
+ * `separatorsDecideLineRule`, it reads the text without the `;` that is left
+ * out before such a character.
+ */
+export function ignoredSemicolonsOfSeparatedLine(
+  source: Source,
+  first: number,
+  end: number,
+): { readonly asRead: number[]; readonly asSpaces: number[] } {
+  const segments = readPrintedSegments(source, first, end)
+  return {
+    asRead: ignoredSemicolonsIn(segments),
+    asSpaces: ignoredSemicolonsIn([joinSegments(segments, " ")]),
+  }
+}
+
+/** The segments from `first` to `end`, as `separatorsDecideLineRule` reads them. */
+function readPrintedSegments(
+  source: Source,
+  first: number,
+  end: number,
+): readonly ReadableSegment[] {
+  return readSegments(source, first, end).map((segment) =>
+    withoutDroppedSemicolons(source, segment),
+  )
+}
+
 /** What `separatorsDecideLineRule` found for each line, of each source. */
 const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
 
@@ -3741,8 +3771,10 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) => withoutDroppedSemicolons(source, segment),
+    const segments = readPrintedSegments(
+      source,
+      first,
+      lineEndOf(source, first),
     )
     decides =
       segments.length > 1 &&
