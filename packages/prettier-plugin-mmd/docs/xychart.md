@@ -577,16 +577,19 @@ in quotes where they are one word, and a category is printed without quotes
 where it is one word, as the examples in the documentation of mermaid.js write
 them (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `title Sales` is printed `title "Sales"`, and `x-axis ["a", "b"]` is printed
-`x-axis [a, b]`. A word is ASCII letters, digits, `_`, and `-` with no space.
-mermaid.js drops the spaces of a text without quotes (`a b` is the text `ab`),
-so `"a b"` and `a b` are not the same text, and a text of several words stays as
-written, with quotes or without. A category in quotes keeps its quotes where the
-lexer would read part of the text as a unit of its own: a keyword (`title`,
-`xychart-beta`, `xychart`, `x-axis`, `y-axis`, `line`, `bar`, where no letter,
-digit, or `_` follows it) or an orientation (`vertical`, `horizontal`) that
-starts the text or follows a digit, a `_`, or a `-`, in any case. So `"line"`
-and `"a-line"` stay in quotes, and `"line1"` and `"Barcelona"` lose them. The
-title of a bar is printed in quotes as the title of a line is (see
+`x-axis [a, b]`. A text also stays without quotes where mermaid.js would read an
+added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A word is ASCII
+letters, digits, `_`, and `-` with no space. mermaid.js drops the spaces of a
+text without quotes (`a b` is the text `ab`), so `"a b"` and `a b` are not the
+same text, and a text of several words stays as written, with quotes or without.
+A category in quotes keeps its quotes where the lexer would read part of the
+text as a unit of its own: a keyword (`title`, `xychart-beta`, `xychart`,
+`x-axis`, `y-axis`, `line`, `bar`, where no letter, digit, or `_` follows it) or
+an orientation (`vertical`, `horizontal`) that starts the text or follows a
+digit, a `_`, or a `-`, in any case. So `"line"` and `"a-line"` stay in quotes,
+and `"line1"` and `"Barcelona"` lose them. The title of a bar is printed in
+quotes as the title of a line is (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
 title that touches a unit other than its keyword (the `a` of `x-axis a-1 --> 2`,
 whose `-1` is the start of the range), and a text on a line that the printer

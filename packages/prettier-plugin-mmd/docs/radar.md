@@ -584,13 +584,16 @@ printed as one space, and a text of spaces and tabs only printed as one space:
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
-`"`, and not the option: the examples in the documentation of mermaid.js write
-408 of the 409 strings of the diagram types that read a string between `'`
-between `"` (see [Strings between `"`](./compatibility.md#strings-between-)).
-Removing an empty label changes the ID fallback. The quotes around
-`["<b>N</b> &amp; #35;"]` stay because the pinned mermaid.js rejects the bare
-label `[<b>N</b> &amp; #35;]` at the opening `<`.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+[Rule 3](./printed-form.md#3-a-spelling) gives `"`, and not the option: the
+examples in the documentation of mermaid.js write 408 of the 409 strings of the
+diagram types that read a string between `'` between `"` (see
+[Strings between `"`](./compatibility.md#strings-between-)). Removing an empty
+label changes the ID fallback. The quotes around `["<b>N</b> &amp; #35;"]` stay
+because the pinned mermaid.js rejects the bare label `[<b>N</b> &amp; #35;]` at
+the opening `<`.
 
 [fixture: radar/quotes/single-quote-sensitive-kept] [fixture:
 radar/quotes/quotes-and-empty]

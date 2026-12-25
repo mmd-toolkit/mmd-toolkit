@@ -156,8 +156,11 @@ entities/HTML and hidden-looking percent text; a string between `'` is printed
 between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
 U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Keep converted-label collisions as separate
-occurrences; the resolved Map is not source.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Keep
+converted-label collisions as separate occurrences; the resolved Map is not
+source.
 
 [fixture: pie/labels/single-quote-sensitive-kept] [fixture:
 pie/labels/label-names-differing-in-whitespace] [fixture:
@@ -168,7 +171,8 @@ pie/labels/label-inner-trim-kept] [fixture: pie/labels/label-quote-one-form]
 pie/labels/div-retained-bare-unicode] [fixture: pie/labels/div-html-invalid]
 [fixture: pie/labels/label-whitespace-opposite] [fixture:
 pie/labels/label-html-entities] [fixture: pie/labels/label-converted-collisions]
-[fixture: pie/labels/label-quote-option]
+[fixture: pie/labels/label-quote-option] [fixture:
+pie/labels/label-quote-equals-after-tag-kept]
 
 Input (escaped): `"pie\n' single  label ':3\n\" double  label \":4\n'':2"`.
 
