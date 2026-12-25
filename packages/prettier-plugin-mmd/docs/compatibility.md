@@ -5715,11 +5715,13 @@ With a no-break space or a U+3000 in the place of the spaces after `x`, the
 accessible text differs in the versions that the table gives (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 so they stay as written. The formatter keeps a no-break space, a U+3000, and a
-form feed at the end of a line of text as written, also on the last line of text
-where a comment line or a directive line follows it. Where only whitespace
-follows up to the `}`, it prints them as it prints spaces and tabs there:
-mermaid.js removes the whitespace at the ends of the whole text from the
-description, and with a no-break space at the end of the last line of text,
+form feed at the end of a line of text as written where the block keeps its
+braces and something other than whitespace follows before the `}`. Elsewhere it
+prints them as it prints spaces and tabs there, and so it does in class, ER,
+flowchart, Gantt, journey, quadrant, requirement, sequence, state, swimlane,
+timeline, and xychart diagrams where the only line of text stands on the line of
+the `{`: mermaid.js removes the whitespace at the ends of the whole text from
+the description, and with a no-break space at the end of the last line of text,
 alone or after a space, the figure and the Db are the same in the recorded pie
 pair and in the recorded gitGraph pair (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -5730,8 +5732,18 @@ with the spaces and tabs at their ends except at the end of the last line of
 text (see
 [Lines inside a block](./printed-form.md#1-the-whitespace-beside-a-mark)).
 
-[test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
-accessibility blocks: pie form-feed-at-the-end-of-the-last-line] [fixture:
+[test: accessibility blocks: class no-break space before a comment line stays]
+[test: accessibility blocks: class no-break space before a directive line after
+text stays] [test: accessibility blocks: class no-break space in a block printed
+with the colon is left out] [test: accessibility blocks: class no-break space on
+the line of the brace before a comment line] [test: accessibility blocks: pie
+no-break space before a comment line stays] [test: accessibility blocks: pie
+no-break space before a directive line after text stays] [test: accessibility
+blocks: pie no-break space in a block printed with the colon is left out] [test:
+accessibility blocks: pie no-break space on the line of the brace before a
+comment line] [test: accessibility blocks: pie
+U+3000-at-the-end-of-the-last-line] [test: accessibility blocks: pie
+form-feed-at-the-end-of-the-last-line] [fixture:
 flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
 [fixture:
 flowchart/multi-line-values/swimlane-accdescr-block-subgraph-line-end-blanks-kept]
@@ -5778,28 +5790,24 @@ before a comment after something on its line: mermaid.js removes the directive,
 so the run is whitespace at the end of a line of the description, and the figure
 and the accessible text are the same with one space. A directive that touches
 the text stays touching it; a block that is printed with the colon follows the
-rules of that line instead. Those before a `;` that the line rule ignores, or
-before a U+2028 or a U+2029, are not at the end of a line and stay as written,
-except those before the `;` in a description whose text is one line with no
-U+2028 or U+2029 in it and no directive between its parts: they are one space,
-as the other runs of the text are. In a block, however, a directive that follows
-the text on its line keeps them as written in architecture, Cynefin, gitGraph,
-info, packet, pie, radar, railroad, treemap, and Wardley diagrams; in agentflow,
-class, ER, flowchart, Gantt, journey, quadrant, requirement, sequence, state,
-timeline, and xychart diagrams it does so only where the `{` is on an earlier
-line than the text. In a block of a C4, treeView, or use case diagram, they stay
-as written where the `{` or the `}` is on another line than the text, or where a
-directive follows the text on its line. They stay as written in the `accDescr:`
-line of a composite state of a state diagram too. A line that holds a U+2028 or
-a U+2029 between parts of the text stays as written. One between the `{` and the
-text on the line of the `{` is dropped with the whitespace beside it, and so is
-one at the end of the text where the `}` is on its line and the block is printed
-with the colon. The lines of a description that keeps its columns, in a
-`subgraph`, a `flow`, or the `global` body, stay as written before a directive
-too.
+rules of that line instead. Those before a U+2028 or a U+2029 are not at the end
+of a line and stay as written. Those before a `;` that the line rule ignores are
+printed as the other runs of the text are, except at the end of the text, where
+the rules documents of the diagram types say what is printed. A line that holds
+a U+2028 or a U+2029 between parts of the text stays as written. One between the
+`{` and the text on the line of the `{` is dropped with the whitespace beside
+it, and so is one at the end of the text where the `}` is on its line and the
+block is printed with the colon. The lines of a description that keeps its
+columns, in a `subgraph`, a `flow`, or the `global` body, stay as written before
+a directive too.
 
-[fixture:
-state/multi-line-values/accdescr-composite-run-before-ignored-semicolon-kept]
+[test: accessibility blocks: class runs before an ignored semicolon that text
+follows] [test: accessibility blocks: class runs before an ignored semicolon in
+a text of two lines] [test: accessibility blocks: class runs before an ignored
+semicolon that only a directive follows] [test: accessibility blocks: pie runs
+before an ignored semicolon that text follows] [test: accessibility blocks: pie
+runs before an ignored semicolon in a text of two lines] [test: accessibility
+blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
 accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
@@ -5831,15 +5839,14 @@ accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
 usecase whitespace-at-the-end-of-the-text]
 
-| Place                                                                             | Written                                                     | Printed                |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| Before a directive that closes on the line, after the text                        | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`     |
-| After a directive that closes on the line, at the end of the line                 | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces |
-| After a `;` that the line rule ignores, at the end of the line                    | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces |
-| Before a `;` that the line rule ignores, in a block on one line with no directive | `style:#x`, two spaces, and `; z`                           | one space              |
-| Before a `;` that the line rule ignores, in a text of several lines               | `style:#x`, two spaces, `;`, a line break, and `z`          | as written             |
-| At the end of the text on the line of the `{`                                     | `accDescr {x` and two spaces                                | `accDescr {x`          |
-| Before a U+2028 or a U+2029                                                       | `a`, two spaces, a U+2028, and `b`                          | as written             |
+| Place                                                                   | Written                                                     | Printed                       |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------- |
+| Before a directive that closes on the line, after the text              | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`            |
+| After a directive that closes on the line, at the end of the line       | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces        |
+| After a `;` that the line rule ignores, at the end of the line          | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces        |
+| Before a `;` that the line rule ignores, with text after it on its line | `style:#x`, two spaces, and `; z`                           | as the other runs of the text |
+| At the end of the text on the line of the `{`                           | `accDescr {x` and two spaces                                | `accDescr {x`                 |
+| Before a U+2028 or a U+2029                                             | `a`, two spaces, a U+2028, and `b`                          | as written                    |
 
 [fixture: er/accessibility-statements/block-opening-text-run-before-directive]
 [test: accessibility blocks: er run-before-directive-on-a-separator-line-kept]

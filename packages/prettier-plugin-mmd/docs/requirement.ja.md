@@ -1671,15 +1671,10 @@ Prettier が関数本体の文を印字する形です。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-ただし、説明のテキストが 1 行で、U+2028 も U+2029 もなく、
-途中にディレクティブがないときは、`;` の前の空白とタブを、
-テキストのほかの連なりと同じく空白 1 つにします。
-ブロックでは、`{` がテキストより前の行にあり、
-テキストの後に同じ行でディレクティブが続くときは、
-`;` の前の空白とタブを書かれたまま残します。
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+行の規則が無視する `;` の前のものは、テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
 `{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
 本文の末尾のものも、その行に `}` があって、
@@ -1692,9 +1687,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-整形器は、テキストの行末のほかの空白（たとえば no-break space）を、
-書かれたまま残します。
-ただし、そこから `}` まで空白しか続かないときは、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
@@ -1707,6 +1702,13 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: accessibility blocks: requirement runs before an ignored semicolon that text follows]
+[test: accessibility blocks: requirement runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: requirement runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: requirement no-break space before a comment line stays]
+[test: accessibility blocks: requirement no-break space before a directive line after text stays]
+[test: accessibility blocks: requirement no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: requirement no-break space on the line of the brace before a comment line]
 [fixture: accessibility-statements/block-run-before-ignored-semicolon]
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]

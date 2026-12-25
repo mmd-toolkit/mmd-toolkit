@@ -5770,11 +5770,13 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 表の版でアクセシビリティのテキストが違いました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 そのため、それらは書かれたまま残します。
-整形器は、テキストの行末の no-break space、U+3000、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末の no-break space、U+3000、
 フォームフィードを書かれたまま残します。
-最後のテキストの行でも、後にコメント行やディレクティブ行が続くときは同じです。
-そこから `}` まで空白しか続かないときは、
-空白やタブがその位置にあるときと同じ形で印字します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
+class、ER、flowchart、Gantt、journey、quadrant、requirement、sequence、state、
+swimlane、timeline、xychart の図では、テキストが 1 行だけで、
+その行が `{` の行であるところでも同じです。
 mermaid.js は説明の両端の空白を取り除きます。
 また、最後のテキストの行の行末に no-break space があるときは、
 その前に空白があってもなくても、
@@ -5789,6 +5791,14 @@ mermaid.js がノードの名前として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」の行を、
 参照してください。
 
+[test: accessibility blocks: class no-break space before a comment line stays]
+[test: accessibility blocks: class no-break space before a directive line after text stays]
+[test: accessibility blocks: class no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: class no-break space on the line of the brace before a comment line]
+[test: accessibility blocks: pie no-break space before a comment line stays]
+[test: accessibility blocks: pie no-break space before a directive line after text stays]
+[test: accessibility blocks: pie no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: pie no-break space on the line of the brace before a comment line]
 [test: accessibility blocks: pie U+3000-at-the-end-of-the-last-line] [test:
 accessibility blocks: pie form-feed-at-the-end-of-the-last-line]
 [fixture: flowchart/multi-line-values/accdescr-block-subgraph-line-end-blanks-kept]
@@ -5838,21 +5848,9 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 空白 1 つでも図とアクセシビリティのテキストは同じです。
 テキストに接するディレクティブは接したままです。
 ただし、コロンの形で印字するブロックは、その行の決まりに従います。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-ただし、説明のテキストが 1 行で、U+2028 も U+2029 もなく、
-途中にディレクティブがないときは、`;` の前の空白とタブを、
-テキストのほかの連なりと同じく空白 1 つにします。
-ただしブロックでは、architecture、Cynefin、gitGraph、info、packet、pie、radar、
-railroad、treemap、Wardley の図で、
-テキストの後に同じ行でディレクティブが続くときは、書かれたまま残します。
-agentflow、class、ER、flowchart、Gantt、journey、quadrant、requirement、
-sequence、state、timeline、xychart の図では、
-`{` がテキストより前の行にあるときだけ、そのように残します。
-C4、treeView、ユースケース図のブロックでは、
-`{` か `}` がテキストとは別の行にあるときや、
-テキストの後に同じ行でディレクティブが続くときに、書かれたまま残します。
-state の図の入れ子の状態の中の `accDescr:` の行でも、書かれたまま残します。
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
+行の規則が無視する `;` の前のものは、テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、図の種類の規則の文書が述べる形になります。
 本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
 `{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
 本文の末尾のものも、その行に `}` があって、
@@ -5860,7 +5858,12 @@ state の図の入れ子の状態の中の `accDescr:` の行でも、書かれ�
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
 
-[fixture: state/multi-line-values/accdescr-composite-run-before-ignored-semicolon-kept]
+[test: accessibility blocks: class runs before an ignored semicolon that text follows]
+[test: accessibility blocks: class runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: class runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: pie runs before an ignored semicolon that text follows]
+[test: accessibility blocks: pie runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
 [test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace]
@@ -5893,15 +5896,14 @@ U+2028 や U+2029 を横の空白とともに落とし、
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 
-| 場所                                                                | 書かれた形                                        | 印字した形         |
-| ------------------------------------------------------------------- | ------------------------------------------------- | ------------------ |
-| テキストの後の、その行で閉じる指令の前                              | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%` |
-| その行で閉じる指令の後の、行末                                      | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし      |
-| 行の規則が無視する `;` の後の、行末                                 | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし      |
-| 行の規則が無視する `;` の前（1 行のブロックにディレクティブがない） | `style:#x`、空白 2 つ、`; z`                      | 空白 1 つ          |
-| 行の規則が無視する `;` の前（テキストが複数行）                     | `style:#x`、空白 2 つ、`;`、改行、`z`             | 書かれたまま       |
-| `{` と同じ行のテキストの終わり                                      | `accDescr {x` と空白 2 つ                         | `accDescr {x`      |
-| U+2028 や U+2029 の前                                               | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま       |
+| 場所                                                        | 書かれた形                                        | 印字した形                   |
+| ----------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
+| テキストの後の、その行で閉じる指令の前                      | `x`、空白 2 つ、`%%{init: {}}%%`                  | `x %%{init: {}}%%`           |
+| その行で閉じる指令の後の、行末                              | `x`、空白 1 つ、`%%{init: {}}%%`、空白 2 つ       | 空白 2 つなし                |
+| 行の規則が無視する `;` の後の、行末                         | `style:#x;` と空白 2 つ、`style:#x;;` と空白 2 つ | 空白 2 つなし                |
+| 行の規則が無視する `;` の前（同じ行の後ろにテキストがある） | `style:#x`、空白 2 つ、`; z`                      | テキストのほかの連なりと同じ |
+| `{` と同じ行のテキストの終わり                              | `accDescr {x` と空白 2 つ                         | `accDescr {x`                |
+| U+2028 や U+2029 の前                                       | `a`、空白 2 つ、U+2028、`b`                       | 書かれたまま                 |
 
 [fixture:
 er/accessibility-statements/block-opening-text-run-before-directive]

@@ -1753,20 +1753,17 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written, except those
-before the `;` in a description whose text is one line with no U+2028 or U+2029
-in it and no directive between its parts: they are one space, as the other runs
-of the text are. In a block, however, they stay as written where the `{` or the
-`}` is on another line than the text, or where a directive follows the text on
-its line. A line that holds a U+2028 or a U+2029 between parts of the text stays
-as written. One between the `{` and the text on the line of the `{` is dropped
-with the whitespace beside it, and so is one at the end of the text where the
-`}` is on its line and the block is printed with the colon. At the end of the
-text there are exceptions. Where only whitespace follows up to a `}` on a line
-of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it. The
-whitespace before a `;` that the line rule ignores is printed as one space
+before a comment after something on its line. The spaces and tabs before a
+U+2028 or a U+2029, which does not end a line of the text, are not at the end of
+a line and stay as written. Those before a `;` that the line rule ignores are
+printed as the other runs of the text are, with the exceptions at the end of the
+text below. A line that holds a U+2028 or a U+2029 between parts of the text
+stays as written. One between the `{` and the text on the line of the `{` is
+dropped with the whitespace beside it, and so is one at the end of the text
+where the `}` is on its line and the block is printed with the colon. At the end
+of the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it.
+The whitespace before a `;` that the line rule ignores is printed as one space
 there, unless a line of the block before that of the `;` holds text, a comment,
 or a directive, where it stays as written. Directives written right after the
 `{`, with no whitespace between them, are not counted there. With no such line
@@ -1778,14 +1775,24 @@ and the `}` keeps it as written. Where only whitespace and directives follow
 such a `;` up to a `}` on its line, the whitespace before the `;` is not
 printed. One space stands before the `}` where whitespace stood before it, and
 none where none did. The formatter keeps other whitespace at the end of a line
-of text, such as a no-break space, as written unless only whitespace follows up
-to the `}`. In that case the formatter prints it as it prints spaces and tabs
-there. At the end of a line of text other than the last, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+of text, such as a no-break space, as written where the block keeps its braces
+and something other than whitespace follows it before the `}`. Elsewhere it
+prints it as it prints spaces and tabs there. At the end of a line of text other
+than the last, a no-break space and a U+3000 change the accessible text, so they
+stay as written.
 
-[fixture: direction-and-accessibility/block-run-before-ignored-semicolon]
-[fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
-[fixture: direction-and-accessibility/block-trailing-tab] [fixture:
+[test: accessibility blocks: usecase runs before an ignored semicolon that text
+follows] [test: accessibility blocks: usecase runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: usecase runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+usecase no-break space before a comment line stays] [test: accessibility blocks:
+usecase no-break space before a directive line after text stays] [test:
+accessibility blocks: usecase no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: usecase no-break space on the line of
+the brace before a comment line] [fixture:
+direction-and-accessibility/block-run-before-ignored-semicolon] [fixture:
+direction-and-accessibility/acc-descr-line-trailing-spaces-kept] [fixture:
+direction-and-accessibility/block-trailing-tab] [fixture:
 direction-and-accessibility/block-trailing-before-comment-line] [fixture:
 direction-and-accessibility/block-trailing-before-directive-line] [fixture:
 direction-and-accessibility/block-trailing-before-closed-directive] [fixture:

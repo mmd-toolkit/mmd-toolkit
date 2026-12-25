@@ -1366,3 +1366,150 @@ describe.each(semicolonBlockCases)(
     )
   },
 )
+
+/**
+ * The diagram types whose rules documents state where a no-break space at the
+ * end of a line of a description block stays, and what a run before a `;` that
+ * text follows is printed as, each with its header.
+ */
+const lineEndTypes: readonly (readonly [string, string])[] = [
+  ["agentflow", "agentflow-beta TB"],
+  ["architecture", "architecture-beta"],
+  ["c4", "C4Context"],
+  ["class", "classDiagram"],
+  ["cynefin", "cynefin-beta"],
+  ["er", "erDiagram"],
+  ["flowchart", "flowchart LR"],
+  ["gantt", "gantt"],
+  ["gitgraph", "gitGraph"],
+  ["info", "info"],
+  ["journey", "journey"],
+  ["packet", "packet-beta"],
+  ["pie", "pie"],
+  ["quadrant", "quadrantChart"],
+  ["radar", "radar-beta"],
+  ["railroad", "railroad-beta"],
+  ["requirement", "requirementDiagram"],
+  ["sequence", "sequenceDiagram"],
+  ["state", "stateDiagram-v2"],
+  ["swimlane", "swimlane-beta TB"],
+  ["timeline", "timeline"],
+  ["treemap", "treemap"],
+  ["treeview", "treeView-beta"],
+  ["usecase", "usecase-beta"],
+  ["wardley", "wardley-beta"],
+  ["xychart", "xychart-beta"],
+]
+
+/**
+ * The diagram types where a comment line after the only line of text, on the
+ * line of the `{`, does not keep a no-break space at the end of that line.
+ */
+const openingLineSpaceTypes: ReadonlySet<string> = new Set([
+  "class",
+  "er",
+  "flowchart",
+  "gantt",
+  "journey",
+  "quadrant",
+  "requirement",
+  "sequence",
+  "state",
+  "swimlane",
+  "timeline",
+  "xychart",
+])
+
+/**
+ * The diagram types that print one space in a run before an ignored `;` that
+ * only a directive follows, before a `}` on the next line.
+ */
+const runsBeforeDirectiveCollapsedTypes: ReadonlySet<string> = new Set([
+  "agentflow",
+  ...openingLineSpaceTypes,
+])
+
+/** The indentation of a statement of the body: a treemap has none. */
+function statementIndent(diagram: string): string {
+  return diagram === "treemap" ? "" : "  "
+}
+
+describe("whitespace at the end of a line and before an ignored semicolon", () => {
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s no-break space before a comment line stays",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      await expectFormatted(
+        `${header}\naccDescr {\nx\u00a0\n%% c\n}\n`,
+        `${header}\n${indent}accDescr {\n${indent}  x\u00a0\n${indent}  %% c\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s no-break space before a directive line after text stays",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      await expectFormatted(
+        `${header}\naccDescr {\nb\nx\u00a0\n%%{init: {}}%%\n}\n`,
+        `${header}\n${indent}accDescr {\n${indent}  b\n${indent}  x\u00a0\n${indent}  %%{init: {}}%%\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s no-break space in a block printed with the colon is left out",
+    async (diagram, header) => {
+      await expectFormatted(
+        `${header}\naccDescr {\nx\u00a0\n}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr: x\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s no-break space on the line of the brace before a comment line",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      const space = openingLineSpaceTypes.has(diagram) ? "" : "\u00a0"
+      await expectFormatted(
+        `${header}\naccDescr {x\u00a0\n%% c\n}\n`,
+        `${header}\n${indent}accDescr {x${space}\n${indent}  %% c\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s runs before an ignored semicolon that text follows",
+    async (diagram, header) => {
+      await expectFormatted(
+        `${header}\naccDescr {a   b style:#x  ; c}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr {a b style:#x ; c}\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s runs before an ignored semicolon in a text of two lines",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      // A C4 block that holds a `;` keeps its later lines as written.
+      const second = diagram === "c4" ? "" : `${indent}  `
+      await expectFormatted(
+        `${header}\naccDescr {a   b style:#x  ; c\nd}\n`,
+        `${header}\n${indent}accDescr {a   b style:#x  ; c\n${second}d}\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
+    "accessibility blocks: %s runs before an ignored semicolon that only a directive follows",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      const written = "a   b style:#x  ;"
+      const printed = runsBeforeDirectiveCollapsedTypes.has(diagram)
+        ? "a b style:#x ;"
+        : written
+      // A C4 block that holds a `;` keeps its later lines as written.
+      const closing = diagram === "c4" ? "" : indent
+      await expectFormatted(
+        `${header}\naccDescr {${written} %%{init: {}}%%\n}\n`,
+        `${header}\n${indent}accDescr {${printed} %%{init: {}}%%\n${closing}}\n`,
+      )
+    },
+  )
+})

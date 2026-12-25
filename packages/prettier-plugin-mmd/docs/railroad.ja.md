@@ -1440,14 +1440,10 @@ Db で LF 後の字下げが取り除かれるためです。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-ただし、説明のテキストが 1 行で、U+2028 も U+2029 もなく、
-途中にディレクティブがないときは、`;` の前の空白とタブを、
-テキストのほかの連なりと同じく空白 1 つにします。
-ブロックでは、テキストの後に同じ行でディレクティブが続くときは、
-`;` の前の空白とタブを書かれたまま残します。
+U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
+行の規則が無視する `;` の前のものは、テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
 `{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
 本文の末尾のものも、その行に `}` があって、
@@ -1465,10 +1461,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-整形器は、テキストの行末のほかの空白（たとえば no-break space）を、
-書かれたまま残します。
-ただし、そこから `}` まで空白しか続かないときは、
-空白やタブがその位置にあるときと同じ形で印字します。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -1487,6 +1482,13 @@ Prettier がブロックを閉じる行を印字する形です。
 その段は、
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が与えます。
 
+[test: accessibility blocks: railroad runs before an ignored semicolon that text follows]
+[test: accessibility blocks: railroad runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: railroad runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: railroad no-break space before a comment line stays]
+[test: accessibility blocks: railroad no-break space before a directive line after text stays]
+[test: accessibility blocks: railroad no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: railroad no-break space on the line of the brace before a comment line]
 [fixture: railroad/description-blocks/block-run-before-ignored-semicolon]
 [fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: railroad/description-blocks/blank-line-run-collapsed]
