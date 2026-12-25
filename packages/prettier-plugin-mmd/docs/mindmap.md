@@ -577,10 +577,11 @@ mindmap
 
 ### Multi-line texts
 
-A shape text, a string, a markdown string, and an icon may go over lines. The
-whitespace at the start of the later lines is part of the text, not an
-indentation, so the lines are printed as written, and the nodes below keep their
-steps as the rules above say.
+A shape text, a string, a markdown string, and an icon may go over lines. Every
+version that counts draws a shape text otherwise with a space in place of its
+line break, and the whitespace at the start of the later lines is part of the
+text, not an indentation, so the lines are printed as written, and the nodes
+below keep their steps as the rules above say.
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
@@ -912,22 +913,25 @@ node] [test: a comment and spaces after the directive that follows a shape of a
 mindmap node] [test: U+3000 after the directive that follows a shape of a
 mindmap node] [test: U+3000 between two directives of a bare mindmap node]
 [test: text between two directives of a bare mindmap node, with spaces at the
-end] [test: U+3000 after the directive of a mindmap node with a class] [test:
-U+3000 and spaces after the directive of a mindmap node with a class] [test:
-U+3000 between two directives of a mindmap node with a class] [test: a
-whitespace character that is no space or tab after the directive that follows a
-shape of a mindmap node] [test: a whitespace character that is no space or tab
-after the directive that follows an icon of a mindmap node] [test: a whitespace
-character that is no space or tab after the directive of a bare mindmap node, a
-class, and the root text] [test: a comment that touches the directive that
+end] [test: U+3000 after the directive of a bare mindmap node with ::: in its
+text] [test: U+3000 and spaces after the directive of a bare mindmap node with
+::: in its text] [test: U+3000 between two directives of a bare mindmap node
+with ::: in its text] [test: U+3000 after the directive of a mindmap node with a
+class] [test: U+3000 and spaces after the directive of a mindmap node with a
+class] [test: U+3000 between two directives of a mindmap node with a class]
+[test: a whitespace character that is no space or tab after the directive that
 follows a shape of a mindmap node] [test: a whitespace character that is no
-space or tab before the directive that follows a shape or an icon of a mindmap
-node] [test: a whitespace character that is no space or tab before the directive
-of a bare mindmap node and of the root text] [test: a directive that holds a
-U+2028 on a class line of a mindmap node] [test: a directive that holds a U+2029
-on a class line of a mindmap node] [test: a directive that holds a U+2028 in the
-text of a shape of a mindmap node] [test: a directive that holds a U+2029 in the
-text of a shape of a mindmap node]
+space or tab after the directive that follows an icon of a mindmap node] [test:
+a whitespace character that is no space or tab after the directive of a bare
+mindmap node, a class, and the root text] [test: a comment that touches the
+directive that follows a shape of a mindmap node] [test: a whitespace character
+that is no space or tab before the directive that follows a shape or an icon of
+a mindmap node] [test: a whitespace character that is no space or tab before the
+directive of a bare mindmap node and of the root text] [test: a directive that
+holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
+a U+2029 on a class line of a mindmap node] [test: a directive that holds a
+U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
+U+2029 in the text of a shape of a mindmap node]
 
 A directive between two units stays where it is, and a directive inside a text
 is part of the text.

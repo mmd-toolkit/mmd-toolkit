@@ -13,6 +13,7 @@ import { util } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { readGap } from "./gap.ts"
+import { timelineKeywordWords } from "./keyword-spellings.ts"
 import {
   lineEndOf,
   findKeptBreaks,
@@ -95,8 +96,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
  * the `:` would make the line a title with the text `: x`.
  */
 function isKeywordWord(text: string): boolean {
-  const word = toAsciiLowerCase(text)
-  return word === "title" || word === "section"
+  return timelineKeywordWords.includes(toAsciiLowerCase(text))
 }
 
 /**
@@ -257,13 +257,19 @@ function layoutTimelineStatementUnits(
       : null,
     "collapsed",
     undefined,
-    "both",
+    true,
   )
   if (
     statement.type === "TimelineTitleStatement" &&
     isAtLineEnd(source, textEnd)
   )
-    spaceDirectivesEndingText(source, atoms, statement.value.range[0], textEnd)
+    spaceDirectivesEndingText(
+      source,
+      atoms,
+      statement,
+      statement.value.range[0],
+      textEnd,
+    )
   const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
@@ -441,6 +447,7 @@ function layoutEvents(
     spaceDirectivesEndingText(
       source,
       atoms,
+      statement,
       event.range[0],
       Math.min(lineEndOf(source, event.range[0]), statement.range[1]),
     )

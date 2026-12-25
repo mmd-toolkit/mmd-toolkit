@@ -1226,13 +1226,10 @@ whitespace-between-tokens/header-and-tabs-collapsed] [corpus fixture:
 flowchart/gram-data-shape-known] [corpus fixture:
 flowchart/gram-data-space-before]
 
-A `:::` touches the vertex before it and the class after it (`A:::c`). It is a
-mark between two things, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
-on each side for spaces and tabs, but every version that counts rejects
-`A ::: c`, `A :::c`, and `A::: c`, in a swimlane diagram too, so a vertex keeps
-its `:::` touching (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A `:::` touches the vertex before it and the class after it (`A:::c`), in a
+swimlane diagram too: the class is a part of how the statement names one vertex,
+a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: whitespace-between-tokens/class-marker-touching-kept] [fixture:
 whitespace-between-tokens/class-marker-touching-kept-swimlane]
@@ -2677,9 +2674,11 @@ next line.
 
 [fixture: accessibility-lines/next-line-values]
 
-A real comment or directive prevents compact joining: mermaid.js rejects
-`accTitle: %% actual comment` followed by `Comment-separated title` and the node
-`A` on separate lines. Keep the previous
+A comment, or a directive that starts a line, prevents compact joining, while a
+line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+mermaid.js rejects `accTitle: %% actual comment` followed by
+`Comment-separated title` and the node `A` on separate lines. Keep the previous
 [Multi-line statements](#multi-line-statements) layout: continuation lines,
 including comment and directive lines, stand one level deeper than the keyword;
 the comment/directive text and the authored statement breaks remain. Other rules

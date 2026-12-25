@@ -650,8 +650,18 @@ label, as for the title of a group or a service (see
 tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 Preserve the rest of the label range, including empty quoted content and runs of
-spaces and tabs. A label with a comment or a directive stays as written, and so
-does a padding with a U+2028 or U+2029 in it.
+spaces and tabs. A run stays because one space in its place draws the figure
+otherwise on some edges: a run of spaces gives the figure another `viewBox` in a
+long label, as `[Alpha   Beta]`, of an edge from `R` to `L`, and in a short one,
+as `[x   y]`, of an edge between `T` and `B`, in every version that counts, and
+a run of tabs can change where the label breaks into lines, as in
+`[Alphabetical<tab><tab>Ordering]`, in 11.17.2, 12.0.0, and 12.3.0, where 11.7.0
+rejects a tab in the label. Whether a run of spaces changes the figure depends
+on the sides of the edge and the length of the label, so a run stays on every
+edge (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label with a comment or a directive stays as written, and so does a padding
+with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -664,6 +674,12 @@ does a padding with a U+2028 or U+2029 in it.
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-vertical-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-tabs-kept]
 
 [fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
@@ -3882,9 +3898,12 @@ one space so the block boundary is clear.
 spaces and tabs: Prettier prints one space between a keyword and the `{` of its
 block (`try  { a }` is printed with `try {`, and `else   { z }` with `else {`).
 Whitespace-only interiors become `{}` because no text needs surrounding space.
-Plain opener whitespace can join; real trivia keeps its break.
+Plain opener whitespace can join; a comment keeps its break, and so does a
+directive on a line of its own.
 
-A line break next to a comment or a directive stays.
+A line break next to a comment or a directive stays, except a line break after a
+directive that ends a line, which is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this for a
 comment or a directive written on a line of its own, with nothing after it on
 that line, between the parts of a statement: it stays on a line of its own, as
@@ -3893,11 +3912,12 @@ or without a space before it, is printed as a line break when a comment follows
 it, with the comment on a line of its own one level deeper so that its separate
 line does not depend on how an editor displays an invisible separator, and as
 one space when only a directive follows it and the `{` stands on a later line,
-with the directive on the line of `accDescr`. When a comment follows the
-directive, the directive and the comment stand on a line of their own one level
-deeper, as the comment does, so that their separate line does not depend on how
-an editor displays an invisible separator. Where the `{` follows the directive
-on its line, the line stays as written.
+with the directive on the line of `accDescr`; a block written with the colon has
+no space there. When a comment follows the directive, the directive and the
+comment stand on a line of their own one level deeper, as the comment does, so
+that their separate line does not depend on how an editor displays an invisible
+separator. Where the `{` follows the directive on its line, the line stays as
+written.
 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty
@@ -4123,10 +4143,19 @@ gives. A U+2028 at the end of an `accTitle:` line of an architecture diagram,
 before a comment, stays as written: replacing it with a space, or leaving it
 out, makes mermaid.js reject the text in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or a U+2029 at the end of a `title` line, before a comment line that a
+line of text follows, stays as written too: the comment line is removed with its
+line break, so mermaid.js reads the line after it as more of the title, and with
+a space or a line break in place of the character, or without it, as a statement
+of its own. `title A`, U+2028, `%% c`, and `B` is then rejected in every version
+that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment] [test: architecture: a
-U+2028 at the end of an accTitle line before a comment]
+U+2028 at the end of an accTitle line before a comment] [test: architecture: a
+U+2028 at the end of a title line before a comment] [test: architecture: a
+U+2029 at the end of a title line before a comment]
 
 [fixture: architecture/comments/value-ownership]
 

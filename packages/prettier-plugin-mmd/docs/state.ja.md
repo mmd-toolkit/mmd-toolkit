@@ -88,14 +88,19 @@ Prettier がブロックの中の行をそう印字するためです。
 内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
+[fixture: composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment]
 [fixture: composite-states/multiline-alias-label-kept]
 
 複合状態と、本体を持つ別名の定義の `{` は、空白 1 つの後に、名前の行に置きます。
 次の行に書かれた `{` は、その行に移します。
-名前と `{` の間にコメントかディレクティブがあれば改行を残し、
+名前と `{` の間にコメントか、行の始めのディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
@@ -111,7 +116,22 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/alias-brace-on-next-line]
 [fixture: composite-states/directive-before-body]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
+
+名前の行の直後と、`{` の前の最後のコメント行の直後には、空行を印字しません。
+そこに空白とタブだけの行がある場合も同じです。
+mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
+ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
+その最初の行の前にも空行を印字しません。
+コメント行の前の空行は残します。
+ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
+その行が間にあってもつなぎます。
+
+[fixture: composite-states/whitespace-line-before-body-removed]
+[fixture: composite-states/empty-line-before-directive-before-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-body-kept]
+[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
@@ -290,6 +310,7 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 波括弧の中に空白を置きません。
 1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
+`}` が次の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 
@@ -666,7 +687,10 @@ flowchart と同じです。
 遷移の中や単独の行にある状態参照の `:::` は、
 前の状態にも後ろのクラスにも接します。
 `A :::c` と `A ::: c` は `A:::c` になります。
-mermaid.js はどの書き方も同じ状態として読みます。
+クラスは文が 1 つの状態を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -2881,6 +2905,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーのコロンの前の空白とタブを詰め、その後の空白、タブ、改行を、
 キーと同じ行の空白 1 つにするので、`direction TD` は結合します。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: multi-line-statements/next-line-direction-title]
 [fixture: multi-line-statements/next-line-direction-description]
@@ -2889,6 +2914,8 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/next-line-direction-spaced-bt]
 [fixture: multi-line-statements/next-line-direction-after-text]
 [fixture: multi-line-statements/title-next-direction-directive-in-value]
+[fixture: multi-line-statements/title-next-direction-directive-before-colon]
+[fixture: multi-line-statements/description-next-direction-directive-before-colon]
 [fixture: multi-line-statements/next-line-direction-tb]
 [fixture: multi-line-statements/next-line-direction-rl]
 [fixture: multi-line-statements/next-line-direction-td-joined]
@@ -2912,8 +2939,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/classdef-takes-next-line]
 
-コメントかディレクティブを含む文は改行を残し、
+コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 テキストの中の空白は、1 行に書いたときと同じ規則に従います。
@@ -2923,10 +2954,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 を参照してください。
 `accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
 ノートのテキストの中の連なりは、書かれたまま残します。
-コメントかディレクティブの改行の後の行にある style は、
-1 行に書いたときと同じに印字します。
+コメントの改行か、行の先頭にあるディレクティブの改行の後の行にある style は、
+そのコメントやディレクティブのない 1 行の文の style と同じに印字します。
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
 です（[トークンの間の空白](#トークンの間の空白)を参照）。
+行の終わりのディレクティブの後につなげた style は、
+そのディレクティブと 1 行に書いたときと同じに、書かれたまま残します。
 文の行に残る `;` があるときは、書かれたまま残します。
 削除する `;` は数えません。
 削除する条件は、
@@ -2941,16 +2974,16 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-kept]
 [fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
-[fixture: multi-line-statements/style-runs-after-directive-formatted]
+[fixture: multi-line-statements/style-runs-after-directive-kept]
 [fixture: multi-line-statements/style-runs-after-comment-line-formatted]
 [fixture: multi-line-statements/style-commas-after-comment-line-formatted]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
 [fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
-[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-joined]
 [fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
@@ -2962,7 +2995,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
 
 入力
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):
@@ -3078,17 +3111,30 @@ stateDiagram-v2
 
 [test: a state line starting with a directive before U+2028]
 
-`#` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-空行を挟まずに次の行にコメント行か `End` という名前のノードがあるときは、
-行を書かれたまま残します。
+`%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
+ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
+そこが文のとき、mermaid.js は `%%` コメントを改行ごと取り除くので、
+その文は `#` コメントの一部です。
+2 行に分けると、
+mermaid.js が読む文になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]

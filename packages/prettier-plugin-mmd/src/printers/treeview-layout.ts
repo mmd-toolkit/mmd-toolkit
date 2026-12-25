@@ -24,7 +24,7 @@ import {
   treeviewBoxCharacters,
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { gapKeepsLineBreak, lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCoveringRange,
@@ -462,11 +462,14 @@ export function layoutTreeviewStatement(
           rules: new Map(),
           outdented: new Set(),
           lineBreaks: "kept",
-          joinedBefore:
-            findTriviaBetween(source, keyword.range[1], brace.range[0])
-              .length === 0
-              ? new Set([brace.range[0]])
-              : new Set(),
+          joinedBefore: gapKeepsLineBreak(
+            source,
+            new Set(),
+            keyword.range[1],
+            brace.range[0],
+          )
+            ? new Set()
+            : new Set([brace.range[0]]),
         }
       } else
         layout = layoutCommonDescription(

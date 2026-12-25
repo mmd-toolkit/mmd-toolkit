@@ -85,7 +85,8 @@ includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
 changes the drawing; internal margins stay as written.
 
-[corpus fixture: state/lex-string-line-separator-then-comment-line]
+[corpus fixture: state/lex-string-line-separator-then-comment-line] [fixture:
+composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment] [fixture:
 composite-states/multiline-alias-label-kept]
@@ -96,9 +97,12 @@ the next line is moved there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
 spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
-`class A {}`. Comments or directives between the name and the brace keep the
-line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper.
+`class A {}`. Comments, or directives that start a line, between the name and
+the brace keep the line breaks (a line break after a directive that ends a line
+is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+the brace aligns with the state keyword, and the intervening trivia stands one
+level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The line that holds the `{` of a block, with its name or
 on a line of its own, stands at the level of its statement.
@@ -108,7 +112,22 @@ composite-states/brace-after-one-space] [fixture:
 composite-states/alias-brace-on-next-line] [fixture:
 composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
+
+No empty line is printed right after the line of the name, or after the last
+comment line before the `{`, also where the text has a line of only spaces and
+tabs there: mermaid.js reads an empty line there as the end of the statement,
+and rejects the `{`. A line that holds only a directive is such an empty line
+once the directive is removed, so none is printed before the first of them
+either. An empty line before a comment line stays. Where a directive ends the
+line of the name, the line breaks up to the `{` are joined also where such a
+line stands between.
+
+[fixture: composite-states/whitespace-line-before-body-removed] [fixture:
+composite-states/empty-line-before-directive-before-body-removed] [fixture:
+composite-states/empty-line-after-comment-before-body-removed] [fixture:
+composite-states/empty-line-before-comment-line-before-body-kept] [fixture:
+composite-states/whitespace-line-after-directive-before-body-joined]
 
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements
@@ -274,7 +293,8 @@ state/lex-state-keyword-alone]
 A body with nothing but a directive stays on the line of its `{` when it is
 written there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `state X { %%{init: {}}%% }` is
-printed `state X {%%{init: {}}%%}` (see
+printed `state X {%%{init: {}}%%}`, also where the `}` stands on the next line
+(see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A comment stands on a line of its own, so a body with only a comment is printed
 as a body.
@@ -628,7 +648,9 @@ whitespace-between-tokens/touching-class-kept]
 
 The `:::` of a state reference, in a transition or on a line of its own, touches
 the state before it and the class after it: `A :::c` and `A ::: c` are printed
-`A:::c`. mermaid.js reads every spelling as the same state.
+`A:::c`. The class is a part of how the statement names one state, so the `:::`
+is a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -2637,7 +2659,7 @@ diagram's direction. Thus `"accTitle:\n direction LR"` prints
 not a state direction, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no spaces or
 tabs before a key colon and one space after it for spaces, tabs, and line
-breaks, on the line of the key.
+breaks, on the line of the key. A directive before the `:` changes none of this.
 
 [fixture: multi-line-statements/next-line-direction-title] [fixture:
 multi-line-statements/next-line-direction-description] [fixture:
@@ -2646,7 +2668,9 @@ multi-line-statements/next-line-direction-mixed-keyword] [fixture:
 multi-line-statements/next-line-direction-spaced-bt] [fixture:
 multi-line-statements/next-line-direction-after-text] [fixture:
 multi-line-statements/title-next-direction-directive-in-value] [fixture:
-multi-line-statements/next-line-direction-tb] [fixture:
+multi-line-statements/title-next-direction-directive-before-colon] [fixture:
+multi-line-statements/description-next-direction-directive-before-colon]
+[fixture: multi-line-statements/next-line-direction-tb] [fixture:
 multi-line-statements/next-line-direction-rl] [fixture:
 multi-line-statements/next-line-direction-td-joined]
 
@@ -2668,8 +2692,10 @@ is a style of `a`, not a transition, and the printed text shows it.
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]
 
-A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper.
+A statement with a comment, or a directive that starts a line, keeps its line
+breaks, while a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The whitespace inside a text follows the rules of its
 text, here as on one line: a run of spaces and tabs inside the text of an
@@ -2677,11 +2703,13 @@ text, here as on one line: a run of spaces and tabs inside the text of an
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
 gives), of a transition label, and of a note stays as written. The styles on a
-line after the line break of a comment or a directive are printed as on one
-line, so `fill:red,font-family:A   B` there is `fill: red, font-family: A B`
-(see [Whitespace between tokens](#whitespace-between-tokens)). Where a line of
-the statement holds a `;` that is kept, they stay as written. A `;` that is
-dropped does not count (see
+line after the line break of a comment, or of a directive that starts a line,
+are printed as those of a statement of one line without it, so
+`fill:red,font-family:A   B` there is `fill: red, font-family: A B` (see
+[Whitespace between tokens](#whitespace-between-tokens)). Those that are joined
+after a directive that ends a line stay as written, as on one line with it.
+Where a line of the statement holds a `;` that is kept, they stay as written. A
+`;` that is dropped does not count (see
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
 `classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
 the last line. Multiline note paragraph margins follow the limited
@@ -2693,9 +2721,9 @@ multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:
 multi-line-statements/note-text-runs-kept] [fixture:
 multi-line-statements/quoted-name-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-formatted] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
 multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
-multi-line-statements/style-runs-after-directive-formatted] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
 multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
@@ -2704,7 +2732,7 @@ multi-line-statements/classdef-after-comment-line-with-semicolon-before-statemen
 [fixture:
 multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture:
-multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-joined]
 [fixture:
 multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
@@ -2717,7 +2745,7 @@ exceptions above keep the whole statement as written.
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
 
 Input
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):
@@ -2831,21 +2859,34 @@ keeps its written indentation.
 
 [test: a state line starting with a directive before U+2028]
 
-A comment line that starts with `#` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them, also
-where they were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and
-`%% c` print `# c` and `%%{x}%% %% c` on two lines. A comment line, or a node
-named `End`, on the next line with no empty line between keeps the line as
-written.
+mermaid.js reads a comment line that starts with `#` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed, with one space between them, also where they
+were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
+`# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
+the `%%` comment lines and the directives before them, the next line holds a
+statement, a `#` comment, or a directive, with no empty line between. A
+statement there is a part of the `#` comment, since mermaid.js removes the `%%`
+comment with its line break, so with the line split in two it would be read (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a comment line after it] [test: state: a hash comment line, U+2028, a
 directive, two spaces, a comment, and a node named End] [test: state: a hash
-comment line, U+2028, a directive, two spaces, and a comment] [test: state: a
-hash comment line, U+2028, a directive touching a comment] [test: state: a hash
-comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
-comment line, U+2029, a directive, two spaces, and a comment]
+comment line, U+2028, a directive, two spaces, a comment, and a statement on the
+next line] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and only a comment line after it] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
+and a directive after it] [test: state: a hash comment line, U+2028, a
+directive, two spaces, a comment, and a directive and a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
+and a statement after an empty line] [test: state: a hash comment line, U+2028,
+a directive, two spaces, and a comment] [test: state: a hash comment line,
+U+2028, a directive touching a comment] [test: state: a hash comment line,
+U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
+U+2029, a directive, two spaces, and a comment]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are

@@ -611,6 +611,10 @@ rf 02 cmd Beta
 コメントやディレクティブで宣言や note の見出しが分かれる場合、
 注釈類と見出しが完結する行をキーワードより 1 段深くします。
 コメントやディレクティブの隣の改行も残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 data 本文の規則が余白の変更を許す場合、
 本文はその開始行よりさらに 1 段深くします。
 原文の順序、値の継続行、必須の隠れた形の境界を保ちます。
@@ -845,6 +849,15 @@ Db のどの欄にもなく、mermaid.js はそのどこも描きません。
 ディレクティブの行は書かれたままだからです。
 図固有の隠れた形を含む見出しはその境界の列を保ち、本文は通常の 1 段にします。
 `useTabs` でも空白を使います。
+mermaid.js は本文を半角空白だけで区切る（後述）ので、
+余白のタブは mermaid.js が大きさを測る文字列に残り、対象にするどの版も、
+そのブロックを読むフレームの枠を別の幅で描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+note と、どのフレームも読まない `data` ブロックは何も描きません。
+これらにも空白を使い、
+フレームが読むかどうかで本文の印字が変わらないようにします。
 `tabWidth: 0` では本文を書かれたまま残します。
 余白は 0 個で、後の行の余白を除くと、対象にするどの版も別の図を描くためです。
 詳しくは
@@ -868,6 +881,8 @@ eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture: eventmodeling/declarations-and-notes/header-continuation-tabs]
 
 [fixture: eventmodeling/hidden-forms/hidden-data-tag-owners]
+
+[fixture: eventmodeling/data-blocks/body-use-tabs]
 
 [fixture: eventmodeling/data-blocks/body-common-margin]
 
@@ -2080,6 +2095,10 @@ entity Shop.Buy
 普通の空白だけの部品間改行は空白規則に従い、
 注釈類の継続行は構造上の段を保ちます。
 コメントやディレクティブの隣の改行は残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 文の後続の行と、その間のコメントやディレクティブの行は、
 文より 1 段深く置きます。
 `{` が後の行にあるブロックを閉じる `}` は、文の段に置きます。

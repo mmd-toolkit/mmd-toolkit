@@ -182,7 +182,11 @@ export function layoutIshikawaLine(
   const lineEnd = collectLineEndEdits(
     source,
     [start, end],
-    { runs: "collapsedWithoutLeadingDirectives", gapBeforePlace: "likeRuns" },
+    {
+      runs: "collapsedWithoutLeadingDirectives",
+      gapBeforePlace: "likeRuns",
+      isDroppedAtLineEnd: isWhitespace,
+    },
     textRangeEnd,
   )
   // The runs beside a directive inside the literal, but for those that the

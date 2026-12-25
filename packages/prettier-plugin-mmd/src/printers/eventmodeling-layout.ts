@@ -36,6 +36,7 @@ import {
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
@@ -304,6 +305,11 @@ function layoutComponents(
   const joinedBefore = new Set<number>()
   const writtenGapsBefore = new Set<number>()
   const canJoin = !spansLinesThatCannotJoin(source, start, end)
+  // The line feed after directives at the end of a line is joined beside
+  // other comments and directives too (see `findLineFeedAfterDirective`).
+  const canJoinAfterDirective = !spansLinesThatCannotJoin(source, start, end, {
+    ignoresTrivia: true,
+  })
   // Reuse authored title starts instead of searching all values at each edge.
   const titleStarts = new Set(
     values
@@ -343,8 +349,11 @@ function layoutComponents(
         writtenGapsBefore.add(atom.start)
       if (
         !titleBoundary &&
-        canJoin &&
-        findTriviaBetween(source, previous.end, atom.start).length === 0
+        ((canJoin &&
+          findTriviaBetween(source, previous.end, atom.start).length === 0) ||
+          (canJoinAfterDirective &&
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined))
       )
         joinedBefore.add(atom.start)
     }

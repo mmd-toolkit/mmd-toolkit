@@ -13,8 +13,12 @@ import {
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
+  findLineFeedAfterDirective,
+  findKeptBreaks,
+  gapKeepsLineBreak,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
+import { isHeldByColonForm } from "./accessibility-form.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -175,7 +179,11 @@ export function spansLinesThatCannotJoin(
   source: Source,
   start: number,
   end: number,
-  options: { readonly ignoresTrivia?: boolean } = {},
+  options: {
+    readonly ignoresTrivia?: boolean
+    // The offsets before which the printer prints a space that it adds.
+    readonly spaced?: ReadonlySet<number>
+  } = {},
 ): boolean {
   if (!spansLines(source, start, end)) return false
   if (
@@ -186,7 +194,7 @@ export function spansLinesThatCannotJoin(
   }
   return (
     findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    joiningChangesIgnoredSemicolon(source, start, end)
+    joiningChangesIgnoredSemicolon(source, start, end, options.spaced)
   )
 }
 
@@ -201,16 +209,33 @@ export function keptAsWritten(start: number, end: number): AtomLayout {
 }
 
 /**
- * The physical line that completes a block header aligns with its statement,
+ * The printed line that completes a block header aligns with its statement,
  * so the body remains one level deeper. A value spanning that line stays whole
- * (docs/state.md, Composite states; docs/requirement.md, Bodies).
+ * (docs/state.md, Composite states; docs/requirement.md, Bodies). Where the
+ * layout joins the line break before a line, the two are one printed line.
  */
 export function alignBlockOpeningLine(
   source: Source,
   layout: AtomLayout,
   opening: number,
 ): AtomLayout {
-  const start = lineStartOf(source, opening)
+  let start = lineStartOf(source, opening)
+  const kept =
+    layout.lineBreaks === "joined" && layout.atoms.length > 0
+      ? findKeptBreaks(source, layout.atoms[0].start, layout.atoms.at(-1)!.end)
+      : undefined
+  for (let index = layout.atoms.length - 1; index > 0; index--) {
+    const previous = layout.atoms[index - 1]
+    const next = layout.atoms[index]
+    // Only the first atom of the printed line may be joined to one before it.
+    if (previous.start >= start || next.start < start) continue
+    const joins =
+      kept === undefined
+        ? layout.joinedBefore?.has(next.start) === true
+        : !gapKeepsLineBreak(source, kept, previous.end, next.start)
+    if (!joins) break
+    start = lineStartOf(source, previous.start)
+  }
   if (layout.atoms.some((atom) => atom.start < start && start < atom.end))
     return layout
   const first = layout.atoms.find(
@@ -522,7 +547,8 @@ export function descriptionBraceRules(
   )
   // The tree of some diagram types holds a text between the braces, which is
   // empty or of whitespace where the braces hold no other. The braces are on one
-  // line where no line break stands outside the directives.
+  // line where no line break stands outside the directives, or only the line
+  // feed that is joined after a directive.
   let holdsDirective = false
   let previousEnd = brace.range[1]
   let holdsLineBreak = false
@@ -543,9 +569,14 @@ export function descriptionBraceRules(
   const next = tokens[index]
   if (
     holdsDirective &&
-    !holdsLineBreak &&
     next?.value === "}" &&
-    !source.text.slice(previousEnd, next.range[0]).includes("\n")
+    ((!holdsLineBreak &&
+      !source.text.slice(previousEnd, next.range[0]).includes("\n")) ||
+      (findLineFeedAfterDirective(source, brace.range[1], next.range[0]) !==
+        undefined &&
+        !spansLinesThatCannotJoin(source, start, next.range[1], {
+          ignoresTrivia: true,
+        })))
   )
     rules.set(next.range[0], "braced-directives")
   return rules
@@ -739,7 +770,7 @@ export function formatDescriptionBlock(
         indentDescriptionLines(
           source,
           block,
-          layout,
+          joinBlockOpening(source, block, layout),
           preservesBodyColumns,
           keepsFirstLineColumn,
         ),
@@ -754,7 +785,8 @@ export function formatDescriptionBlock(
  * Puts the `}` of an `accDescr` block on the line after directives that stand
  * before it with no text on their line, as where the block holds no text: they
  * are a line of the block (docs/compatibility.md, Description block
- * indentation).
+ * indentation). Not where the braces hold only directives and their line is
+ * joined to the line of the `{` (see `descriptionBraceRules`).
  */
 function breakBeforeClosingAfterDirectives(
   source: Source,
@@ -762,7 +794,8 @@ function breakBeforeClosingAfterDirectives(
   layout: AtomLayout,
 ): AtomLayout {
   const closing = findAccDescrBlockClosing(source, block)
-  if (closing === null) return layout
+  if (closing === null || layout.rules.get(closing) === "braced-directives")
+    return layout
   const directives = findDirectiveRangesBetween(source, block.range[0], closing)
   const startsByEnd = new Map(directives.map(([start, end]) => [end, start]))
   let position = closing
@@ -873,6 +906,40 @@ function endsLineWithDirectives(
     position = range[1]
     while (isSpaceOrTab(source.text[position])) position++
     if (position >= bodyEnd || source.text[position] === "\n") return true
+  }
+}
+
+/**
+ * `layout` with the line feed after directives at the end of the keyword's line
+ * joined, for a block that without the directives is written on that line: one
+ * without a text, or one whose text the form with the `:` holds (see
+ * `findLineFeedAfterDirective`). The `{` of another block stays on its line, as
+ * without them.
+ */
+function joinBlockOpening(
+  source: Source,
+  block: AccDescrBlock,
+  layout: AtomLayout,
+): AtomLayout {
+  if (block.value !== null && !isHeldByColonForm(source, block)) return layout
+  const [start] = block.range
+  const keyword = expectToken(
+    findTokenStartingAt(source, start),
+    "the description keyword",
+  )
+  const brace = findDescriptionOpening(source, keyword, block.opening)
+  if (
+    brace === undefined ||
+    findLineFeedAfterDirective(source, keyword.range[1], brace.range[0]) ===
+      undefined ||
+    spansLinesThatCannotJoin(source, start, brace.range[1], {
+      ignoresTrivia: true,
+    })
+  )
+    return layout
+  return {
+    ...layout,
+    joinedBefore: new Set([...(layout.joinedBefore ?? []), brace.range[0]]),
   }
 }
 

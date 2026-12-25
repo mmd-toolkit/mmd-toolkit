@@ -423,15 +423,12 @@ comma has no space before it and one after it. For spaces and tabs, the brackets
 and comma follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. The `:::` of a
 class touches the name before it, whatever whitespace was written there, and the
-class name touches the `:::` (`A:::c1: [0.3, 0.6]`): some of the versions that
-count read `A:::c1: [0.3, 0.6]` and reject `A::: c1: [0.3, 0.6]`, with a space
-after the `:::`, so none is written. See
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count).
-`:::` stands between two things, but the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives there,
-`A ::: c1: [0.3, 0.6]`, is rejected. The `:` touches the class name, whatever
-whitespace was written before it, as the following sentences say. The
-coordinates are printed in the shortest form (`0.30` is printed `0.3`, see
+class name touches the `:::` (`A:::c1: [0.3, 0.6]`): the class is a part of how
+the line names one point, a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The `:`
+touches the class name, whatever whitespace was written before it, as the
+following sentences say. The coordinates are printed in the shortest form
+(`0.30` is printed `0.3`, see
 [Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)),
 and the whitespace at their ends is dropped. The name before the `:` is a text
 like any other: the whitespace at its ends is dropped, and a run of spaces and
@@ -456,8 +453,9 @@ mermaid.js reads the line breaks inside a point as whitespace, around the `:`,
 after the `[`, around the comma, and before the `]`, and before the `:` when a
 whitespace character comes first. A point written over several lines is printed
 on one line, where the line break is whitespace to the lexer, so that each
-statement is on one line; a point with a comment line or a directive in it is
-printed with its line breaks and continuation indentation, as
+statement is on one line; a point with a comment line, or a directive that
+starts a line, in it is printed with its line breaks and continuation
+indentation, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -669,6 +667,14 @@ name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 
 [fixture: quotes/point-with-a-closed-directive] [fixture:
 quotes/point-with-a-directive-at-its-end]
+
+Directives that touch one another at an end of such a text of a point, an axis,
+or a quadrant have one space between them where the end has a space beside it,
+and stay touching where it has none, as the formatter prints them without the
+quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+
+[fixture: quotes/points-and-axes-with-touching-directives]
 
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,
@@ -940,22 +946,26 @@ other diagrams (see
 multi-line-statements/name-then-colon-on-the-next-line-joined] [fixture:
 multi-line-statements/point-with-styles-over-lines-joined]
 
-In points and accessibility line statements, keep trivia line breaks and align
-later structural parts and standalone trivia one continuation level inside the
-statement. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
-gives the reason for that column. Preserve each first gap-line tail and complete
-directive interiors; multiline names and other value ranges stay whole. A line
-break next to a comment or a directive stays, and so does the whitespace before
-it, as [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives: [sequence](./sequence.md#multi-line-statements) keeps the whitespace
-before the first line break of each gap, which can make mermaid.js read later
-lines as part of the same statement. In some places another rule also keeps the
-layout as written (where moving a line changes what mermaid.js draws, where it
-makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
-and only the Db holds the text with its whitespace, the layout is kept as
-written unless a kind of exception covers the change. A directive whose lines
-after the first start with `*` is the exception: the spaces at the start of
-those lines change, as [Directives](./flowchart.md#directives) says.
+In points and accessibility line statements, keep the line breaks beside
+comments and beside directives that start a line, join a line break after a
+directive that ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and align later structural parts and standalone trivia one continuation level
+inside the statement.
+[Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
+reason for that column. Preserve each first gap-line tail and complete directive
+interiors; multiline names and other value ranges stay whole. A line break next
+to a comment or a directive stays, and so does the whitespace before it, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
+[sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
+first line break of each gap, which can make mermaid.js read later lines as part
+of the same statement. In some places another rule also keeps the layout as
+written (where moving a line changes what mermaid.js draws, where it makes
+mermaid.js reject the text, and the like). Where mermaid.js draws the same and
+only the Db holds the text with its whitespace, the layout is kept as written
+unless a kind of exception covers the change. A directive whose lines after the
+first start with `*` is the exception: the spaces at the start of those lines
+change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]

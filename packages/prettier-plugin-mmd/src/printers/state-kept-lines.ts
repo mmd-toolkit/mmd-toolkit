@@ -8,6 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   directionStretchesOf,
@@ -17,7 +18,7 @@ import {
   linesHoldKeptSemicolon,
   lineStartOf,
   separatorsDecideLineRule,
-  spansLines,
+  spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
   layoutCompactEmptyDescriptionBlock,
@@ -25,7 +26,10 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { styleUnitsCanCompact } from "./statement-rules.ts"
+import {
+  printsEveryColonSpaced,
+  styleUnitsCanCompact,
+} from "./statement-rules.ts"
 import {
   holdsSeparatorsBesideColonOnly,
   readsStyleAsDescription,
@@ -295,13 +299,19 @@ export function printsStyleCommas(
 ): boolean {
   const [start, end] = statement.range
   const isStyle = statement.type === "StateStyleStatement"
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    end,
+    printsEveryColonSpaced(source, start, end, styles),
+  )
   return (
     styleUnitsCanCompact(
       source,
       start,
       end,
       styles,
-      spansLines(source, start, end) &&
+      spansKeptBreaks(source, keptBreaks, start, end) &&
         !linesHoldKeptSemicolon(source, start, end),
       isStyle,
     ) && !(isStyle && readsStyleAsDescription(source, styles))

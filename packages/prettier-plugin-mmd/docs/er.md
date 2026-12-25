@@ -338,7 +338,8 @@ a comment line]
 A block without attributes that holds only directives on the line of its braces
 keeps them there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `A { %%{init: {}}%% }` is printed
-`A {%%{init: {}}%%}` (see
+`A {%%{init: {}}%%}`, also where the `}` stands on a later line with only empty
+lines between (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A block that holds a comment line or a directive on a line of its own is printed
 as a block.
@@ -534,8 +535,11 @@ written: Prettier prints `margin: 1px`, a line break, and `2px;` in CSS as
 [fixture: attribute-spacing/over-lines-joined] [corpus fixture:
 er/gram-attribute-split-lines] [corpus fixture: er/gram-name-then-key-next-line]
 
-An attribute with a comment line or a directive between its parts keeps its line
-breaks. Later structural parts and standalone trivia stand one level inside the
+An attribute with a comment line, or a directive that starts a line, between its
+parts keeps its line breaks; a line break after a directive that ends a line is
+joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Later structural parts and standalone trivia stand one level inside the
 attribute, also in a subgraph; type, name and quoted-comment interiors stay as
 written. [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 gives the reason for the column of the later parts. An attribute that holds a
@@ -830,33 +834,38 @@ statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept] [test:
 er/statements-one-per-line/R44-er-subgraph-LS-c-before] [test:
 er/statements-one-per-line/R44-er-subgraph-PS-c-before]
 
-Some cases keep their statements on one line. The entity `1` followed right
-after by another statement or by the `end` of its subgraph, with no whitespace
-between them or with only directives, stays as it is: `1a` is the entities `1`
-and `a`, while `1` and a letter on two lines, or with whitespace between them,
-are the cardinality `only-one` and a name (diagrams/er.md, The cardinalities,
-numbers, and relationship lines, rule 11). An entity named by a number of two
-digits or more stays on its line with a character that continues a name right
-after it (a letter, `_`, `-`, `*`, or a character outside ASCII): `12a` is the
-entities `12` and `a` to the pinned version, and one name to some versions that
-count, which draw the two lines differently (see
+Some cases keep their statements on one line. The entity `1` stays as it is
+where an ASCII letter or digit, `_`, or a quote follows it right after, or the
+`end` of its subgraph does, with no whitespace between them or with only
+directives: `1a` is the entities `1` and `a`, while `1` and a letter on two
+lines, or with whitespace between them, are the cardinality `only-one` and a
+name (diagrams/er.md, The cardinalities, numbers, and relationship lines, rule
+11). An entity named by another whole number stays on its line with a character
+that continues a name right after it (a letter, `_`, `-`, `*`, or a character
+outside ASCII): `2a` is the entities `2` and `a` to the pinned version, and one
+name to some versions that count, which draw the two lines differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Directives between the number and that character change nothing, since
-mermaid.js removes the directives before it reads the text. Any other number,
-such as `2.5x`, is split from the statement after it. The line of such an entity
-is printed as written, and so is a subgraph that ends on it, from its header to
-its `end`, without the indentation of a level for its lines. The line and the
-subgraph are kept as written.
+mermaid.js removes the directives before it reads the text. Any other number
+that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
+`12"x"`, or the `1` of `1é`, is split from that statement. The line of such a
+kept entity keeps its whitespace as written, and the cardinalities and the line
+of a relationship on it are printed as symbols (see
+[Relationship spacing](#relationship-spacing)). A subgraph that ends on it keeps
+its whitespace so too, from its header to its `end`, without the indentation of
+a level for its lines.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
 statements-one-per-line/number-name-two-digits-kept] [fixture:
-statements-one-per-line/number-name-before-uppercase] [fixture:
+statements-one-per-line/number-name-other-digit-then-relationship-kept]
+[fixture: statements-one-per-line/number-name-before-uppercase] [fixture:
 statements-one-per-line/number-name-before-non-ascii] [fixture:
 statements-one-per-line/number-name-in-subgraph-kept] [fixture:
 statements-one-per-line/number-name-before-end-kept] [fixture:
 statements-one-per-line/number-name-before-directive-kept] [fixture:
-statements-one-per-line/number-name-then-name-split] [corpus fixture:
+statements-one-per-line/number-name-then-name-split] [fixture:
+statements-one-per-line/number-name-one-before-non-ascii-split] [corpus fixture:
 er/lex-name-number-then-letter] [corpus fixture:
 er/lex-name-number2-then-letter]
 
@@ -1662,7 +1671,9 @@ and tabs, whose table gives `A( text )` in a flowchart as `A(text)`):
 The first class after `:::` touches it, and the classes are separated by a `,`
 that touches the class before it and has one space after it, as Prettier prints
 a comma where mermaid.js reads the list the same: `A ::: c1 , c2` is printed
-`A:::c1, c2`. The `:::` touches the name before it.
+`A:::c1, c2`. The `:::` touches the name before it: the classes are a part of
+how the statement names one entity, so the `:::` is a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: entities/classes-tight] [fixture: entities/alias-and-classes]
 
@@ -1980,12 +1991,14 @@ A value written on a later line is printed after `direction` on one line. Rules
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
 er/lex-direction-value-next-line]
 
-A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper, as
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-a gap of a kind that Prettier does not have the form that the other diagram
-types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
-line breaks.
+A direction line with a comment, or a directive that starts a line, keeps its
+line breaks and indents structural continuations one level deeper (a line break
+after a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+as [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+gives a gap of a kind that Prettier does not have the form that the other
+diagram types print for it: [sequence](./sequence.md#multi-line-statements)
+keeps such line breaks.
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
 direction/comment-and-empty-line-kept]
@@ -2447,7 +2460,7 @@ between units), and so are empty lines. Where no direction follows, the
 statement is indented as any other. The line counts as a whole: where other
 statements follow on it (`accDescr {x}; accDescr {direction RL}`), the
 `direction` in them counts too, as the lexer reads the whole line from its
-start.
+start. A directive before the `:` changes none of this.
 
 [fixture:
 accessibility-statements/semicolon-line-with-direction-text-first-column]
@@ -2467,8 +2480,12 @@ accessibility-statements/first-column-text-brought-to-the-colon-from-indentation
 accessibility-statements/first-column-text-brought-to-the-colon-from-indentation-directive]
 [fixture:
 accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
-[fixture: accessibility-statements/first-column-directive-inside-direction]
 [fixture:
+accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
+[test: U+2028 between a directive and the colon of an accessibility title before
+a direction in an ER diagram] [test: U+2029 between a directive and the colon of
+an accessibility title before a direction in an ER diagram] [fixture:
+accessibility-statements/first-column-directive-inside-direction] [fixture:
 accessibility-statements/first-column-directive-over-lines-before-direction]
 [fixture:
 accessibility-statements/indented-when-directive-takes-the-space-before-value]
@@ -3735,13 +3752,15 @@ multi-line-statements/accessibility-text-joined] [fixture:
 multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
-A statement with a comment or directive keeps its line breaks; structural
-continuations and intervening trivia stand one level deeper. The whitespace
-before the first line break of each gap stays unchanged, and the whitespace
-inside the text of an accessibility statement follows the rules of its text,
-here as on one line: a run of spaces and tabs inside the text of an `accDescr`
-is printed as one space, and that of an `accTitle` stays as written (see
-[Accessibility statements](#accessibility-statements)). The styles of a
+A statement with a comment, or a directive that starts a line, keeps its line
+breaks, and a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level deeper. The
+whitespace before the first line break of each gap stays unchanged, and the
+whitespace inside the text of an accessibility statement follows the rules of
+its text, here as on one line: a run of spaces and tabs inside the text of an
+`accDescr` is printed as one space, and that of an `accTitle` stays as written
+(see [Accessibility statements](#accessibility-statements)). The styles of a
 `classDef` or `style` statement whose text holds no `;` are printed as on one
 line, where no comment or directive stands between them: the colon, a run
 between two words of a style, and the colors are those of

@@ -799,12 +799,16 @@ the value after it, without the spaces and tabs at the start or at the end of
 the value: mermaid.js keeps them in the Db, but draws the same figure without
 them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-`dateFormat   YYYY-MM-DD  ` is printed `dateFormat YYYY-MM-DD`.
+`dateFormat   YYYY-MM-DD  ` is printed `dateFormat YYYY-MM-DD`. Where a declared
+`white-space` reaches the labels of the axis, the spaces and tabs of an
+`axisFormat` are drawn in each label, which moves, so they stay (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
 a line, as Prettier prints `return  x;` and three spaces as `return x;`.
 
-[fixture: settings/format-padding-dropped]
+[fixture: settings/format-padding-dropped] [fixture:
+settings/axis-format-white-space-padding-kept]
 
 A run of spaces and tabs inside a date format stays as written. mermaid.js reads
 the dates of the tasks with the date format, its runs included
@@ -943,14 +947,24 @@ Where none stands, they are not printed (see
 included: every version that counts draws two sections whose names differ by it
 apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`section  A` after `section A` stays so. A title of spaces and tabs only stays
-as written. Every version that counts rejects `title` with nothing after it (see
+`section  A` after `section A` stays so. The line of a name that stands below
+`section`, after a comment line, stays as written too: whitespace before the
+name on that line is part of it, so one level of indentation would name another
+section. A comment line before the name that has the same indentation as the
+name, none included, stays there:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
+line at the level of the line after it, as Prettier prints a comment line
+between a key and its value in YAML at the level of the value. A title of spaces
+and tabs only stays as written. Every version that counts rejects `title` with
+nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-kept] [fixture:
+titles-and-sections/section-name-after-indented-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/value-on-next-line] [fixture:
@@ -1377,8 +1391,10 @@ changes the link.
 
 [fixture: click-statements/string-over-lines-kept]
 
-A comment line or directive between the parts keeps its line breaks, with
-ordinary structural continuations aligned under
+A comment line, or a directive that starts a line, between the parts keeps its
+line breaks, and a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+with ordinary structural continuations aligned under
 [Multi-line statements](#multi-line-statements).
 
 [fixture: click-statements/comment-line-between-parts-kept] [fixture:
@@ -1712,12 +1728,18 @@ multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
 A `tickInterval` whose value stands on a line after a comment line keeps the
-value at the start of that line, and not one level inside as the value of a
-`weekday` stands. `tickInterval` is read as a whole, so the whitespace that one
-level inside puts before the value turns its ticks into the default ones (see
-[Settings](#settings)).
+spaces and tabs before the value as written, and does not put the value one
+level inside as the value of a `weekday` stands. `tickInterval` is read as a
+whole, so the whitespace that one level inside puts before the value turns its
+ticks into the default ones (see [Settings](#settings)). A comment line before
+the value that has the same indentation as the value, none included, stays there
+with it: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a
+comment line at the level of the line after it, as Prettier prints a comment
+line between a key and its value in YAML at the level of the value.
 
-[fixture: multi-line-statements/tick-interval-comment-continuation-kept] [test:
+[fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[fixture:
+multi-line-statements/tick-interval-indented-comment-continuation-kept] [test:
 gantt keeps a comment region between a tickInterval and its value]
 
 A `;` alone does not prevent joining.
@@ -2156,13 +2178,15 @@ space after it draws the line of today (see
 [Titles and sections](#titles-and-sections) and [Settings](#settings)). A
 `todayMarker` line with another value keeps them too. Where a directive touches
 the value of such a `todayMarker` line with nothing after it, one space is
-printed before it. A keyword with no text on its line, and `D` of `dateFormat`,
-keep a touching directive touching (see
+printed before it. A keyword with no text on its line takes the next line after
+the directive (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+`D` of `dateFormat` keeps a touching directive touching (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-date-format-d-touching-kept] [fixture:
-directives/line-end-keyword-before-next-line-touching-kept]
+directives/keyword-before-next-line-joined]
 
 [fixture: directives/after-statement-blanks-dropped] [fixture:
 directives/line-end-section-run-kept] [fixture:
@@ -2391,11 +2415,12 @@ in an axis format, it stays because removing it changes the drawing.
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
 Gantt: a U+2028 at the end of the axis format]
 
-A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed: with one space between them, also
-where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+mermaid.js reads a comment line that starts with `%` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed: with one space between them, also where they
+were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
 prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,

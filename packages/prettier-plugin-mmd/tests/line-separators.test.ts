@@ -2213,6 +2213,16 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
+  [
     "U+2028 at the inline closing edge of a multiline ER description",
     "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
     "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
@@ -5616,6 +5626,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
+  [
     "requirement/multi-line-statements/header-and-field-comment-regions-ls",
     "requirementDiagram\nrequirement\u2028%% heading\n r {\nid\u2028%% field\n : 1\n}\n",
     "requirementDiagram\n  requirement\u2028%% heading\n r {\n    id\u2028%% field\n : 1\n  }\n",
@@ -5759,6 +5779,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls",
     'requirementDiagram\nstyle r fill:red "r"\n:::c;\u2028 %% c\n \t\nclass r c "r"\n- satisfies -> b\n',
     'requirementDiagram\n  style r fill:red "r"\n:::c;\u2028 %% c\n \t\n  class r c\n  r - satisfies -> b\n',
+  ],
+  [
+    "requirement: a name before a directive line that holds U+2028 keeps its quotes",
+    'requirementDiagram\nrequirement "a" \u2028%%{x}%%\n{\n}\n',
+    'requirementDiagram\n  requirement "a" \u2028%%{x}%%\n  {\n  }\n',
   ],
   [
     "requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line",
@@ -22755,6 +22780,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")  %% c\n\u2028\n  Person(b, "B")\n',
   ],
   [
+    "c4: ps-whitespace-line-after-comment-kept",
+    'C4Context\nPerson(a,"A")  %% c\n\t\u2029 \nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n\t\u2029 \n  Person(b, "B")\n',
+  ],
+  [
     "c4: ls-whitespace-line-after-comment-before-closer-kept",
     'C4Context\nBoundary(b1,"B") {\nPerson(b,"B")  %% c\n\u2028\n}\n',
     'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n\u2028\n  }\n',
@@ -31610,6 +31640,11 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
     "venn: ls-title-directive-comment-kept",
     "venn-beta\ntitle \u2028 %%{x}%%%% c\nset A\nset B\n",
     "venn-beta\n  title \u2028 %%{x}%%%% c\nset A\n  set B\n",
+  ],
+  [
+    "venn: ps-title-directive-comment-kept",
+    "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\nset B\n",
+    "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n  set B\n",
   ],
   [
     "venn: ls-header-comment",
@@ -41895,6 +41930,11 @@ describe("style semicolons", () => {
       "usecase-beta\n  A\n  classDef c fill:#f00%%{wrap;\u2029\n",
     ],
     [
+      "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
+      "block-beta\nA\nB\nstyle A fill:#f00;\u2028;\nstyle B fill:#f00;\u2029;\n",
+      "block-beta\n  A\n  B\n  style A fill:#f00;\u2028;\n  style B fill:#f00;\u2029;\n",
+    ],
+    [
       "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
       "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
       "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
@@ -42913,6 +42953,36 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End",
     "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\nEnd\n",
     "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\nEnd\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n\n  [*] --> A\n",
   ],
   [
     "timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it",
@@ -44398,19 +44468,34 @@ const mindmapDirectiveEndExamples: readonly (readonly [
     "mindmap\n  root\n    a %%{x}%% u %%{y}%%  \n",
   ],
   [
+    "U+3000 after the directive of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000 and spaces after the directive of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+  ],
+  [
+    "U+3000 between two directives of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+  ],
+  [
     "U+3000 after the directive of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
   ],
   [
     "U+3000 between two directives of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
   ],
 ]
 
@@ -48786,6 +48871,111 @@ describe("titles of one directive at line boundaries", () => {
 describe("title and composite-head boundaries beside hidden forms", () => {
   it.each([
     [
+      "gantt title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "gantt\ntitle \u2028 %%{init: {\u2028}}%%%% c\nsection S\nT : a1, 2024-01-01, 1d\n",
+      "gantt\n  title \u2028 %%{init: {\u2028}}%%%% c\n  section S\n    T : a1, 2024-01-01, 1d\n",
+    ],
+    [
+      "journey title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "journey\ntitle \u2028 %%{init: {\u2028}}%%%% c\nsection S\nT: 5: Me\n",
+      "journey\n  title \u2028 %%{init: {\u2028}}%%%% c\n  section S\n    T: 5: Me\n",
+    ],
+    [
+      "timeline title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "timeline\ntitle \u2028 %%{init: {\u2028}}%%%% c\n2020 : e\n",
+      "timeline\n  title \u2028 %%{init: {\u2028}}%%%% c\n  2020 : e\n",
+    ],
+    [
+      "sequence title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "sequenceDiagram\ntitle \u2028 %%{init: {\u2028}}%%%% c\nA->>B: x\n",
+      "sequenceDiagram\n  title \u2028 %%{init: {\u2028}}%%%% c\n  A ->> B: x\n",
+    ],
+    [
+      "c4 title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      'C4Context\ntitle \u2028 %%{init: {\u2028}}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{init: {\u2028}}%%%% c\n  Person(a, "A")\n',
+    ],
+    [
+      "venn title: a U+2028 before a directive that a U+2028 cuts, with a touching comment",
+      "venn-beta\ntitle \u2028 %%{init: {\u2028}}%%%% c\nset A\n",
+      "venn-beta\n  title \u2028 %%{init: {\u2028}}%%%% c\n  set A\n",
+    ],
+    [
+      "treeview: an empty accDescr, U+2028, a comment, and an indented name",
+      'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
+      'treeView-beta\naccDescr {}\u2028%% c\n   "a"\n',
+    ],
+    [
+      "gantt title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "gantt\ntitle \u2029 %%{init: {\u2029}}%%%% c\nsection S\nT : a1, 2024-01-01, 1d\n",
+      "gantt\n  title \u2029 %%{init: {\u2029}}%%%% c\n  section S\n    T : a1, 2024-01-01, 1d\n",
+    ],
+    [
+      "journey title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "journey\ntitle \u2029 %%{init: {\u2029}}%%%% c\nsection S\nT: 5: Me\n",
+      "journey\n  title \u2029 %%{init: {\u2029}}%%%% c\n  section S\n    T: 5: Me\n",
+    ],
+    [
+      "timeline title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "timeline\ntitle \u2029 %%{init: {\u2029}}%%%% c\n2020 : e\n",
+      "timeline\n  title \u2029 %%{init: {\u2029}}%%%% c\n  2020 : e\n",
+    ],
+    [
+      "sequence title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "sequenceDiagram\ntitle \u2029 %%{init: {\u2029}}%%%% c\nA->>B: x\n",
+      "sequenceDiagram\n  title \u2029 %%{init: {\u2029}}%%%% c\n  A ->> B: x\n",
+    ],
+    [
+      "c4 title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      'C4Context\ntitle \u2029 %%{init: {\u2029}}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2029 %%{init: {\u2029}}%%%% c\n  Person(a, "A")\n',
+    ],
+    [
+      "venn title: a U+2029 before a directive that a U+2029 cuts, with a touching comment",
+      "venn-beta\ntitle \u2029 %%{init: {\u2029}}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029 %%{init: {\u2029}}%%%% c\n  set A\n",
+    ],
+    [
+      "kanban: a card long enough to wrap, U+2028, a comment, and an indented line",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a column title long enough to wrap, U+2028, a comment, and an indented line",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a card long enough to wrap, U+2029, a comment, and an indented line",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "kanban\n  S\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "kanban: a column title long enough to wrap, U+2029, a comment, and an indented line",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "kanban\n  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "mindmap: a node text long enough to wrap, U+2029, a comment, and an indented line",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2029%% c\n   nu xi omicron\n",
+    ],
+    [
+      "mindmap: a short node text, U+2028, a comment, and an indented line",
+      "mindmap\n  root\n    A\u2028%% c\n   B\n",
+      "mindmap\n  root\n    A\u2028%% c\n   B\n",
+    ],
+    [
+      "treeview: an empty accDescr, U+2029, a comment, and an indented name",
+      'treeView-beta\naccDescr {}\u2029%% c\n   "a"\n',
+      'treeView-beta\naccDescr {}\u2029%% c\n   "a"\n',
+    ],
+    [
+      "mindmap: a node text long enough to wrap, U+2028, a comment, and an indented line",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+      "mindmap\n  root\n    alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\u2028%% c\n   nu xi omicron\n",
+    ],
+    [
       "pie title: a U+2028 before a directive containing LF and a touching comment",
       "pie\ntitle \u2028 %%{init: {\na: 1}}%%%% c\n",
       "pie\n  title\n  %%{init: {\na: 1}}%% %% c\n",
@@ -48839,6 +49029,86 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "Venn title: two U+2028 before a directive and a touching comment, then a set",
       "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\n",
       "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, an empty line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a comment line, an empty line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%% z\n\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%% z\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a directive line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%%{y}%%\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%%{y}%%\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, an empty line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, a comment line, an empty line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n%% z\n\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n%% z\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  set A\n",
+    ],
+    [
+      "Venn title: two U+2028 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n  set B\n",
+    ],
+    [
+      "Venn title: two U+2029 before a directive and a touching comment, then two sets",
+      "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\nset B\n",
+      "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n  set B\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%% z\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%% z\nset A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, directly before a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, the end of the text after a set",
+      "venn-beta\nset A\ntitle \u2028 %%{x}%%%% c\n",
+      "venn-beta\n  set A\n  title \u2028 %%{x}%% %% c\n",
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, directly before a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, an empty line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
+      'C4Context\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nPerson(a, "A")\n',
+      'C4Context\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, the end of the text after a person",
+      'C4Context\nPerson(a, "A")\ntitle \u2028 %%{x}%%%% c\n',
+      'C4Context\n  Person(a, "A")\n  title \u2028 %%{x}%%%% c\n',
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -50205,6 +50475,95 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
   )
 })
 
+describe("a U+2028 or U+2029 beside a line break after a directive", () => {
+  // docs/compatibility.md, Line breaks after a directive.
+  it.each([
+    [
+      "an accDescr block of one line, the separator before the directive",
+      "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
+      "architecture-beta\n  accDescr%%{x}%%: D\n",
+    ],
+    [
+      "an accDescr block over lines, the separator after the directive",
+      "architecture-beta\naccDescr %%{x}%%\u2029\n{ a\n b\n}\n",
+      "architecture-beta\n  accDescr %%{x}%% { a\n    b\n  }\n",
+    ],
+    [
+      "an empty accDescr block",
+      "erDiagram\naccDescr\u2028%%{x}%%\n{ }\n",
+      "erDiagram\n  accDescr %%{x}%% { }\n",
+    ],
+    [
+      "a flowchart accTitle, the separator before the directive",
+      "flowchart LR\naccTitle:\u2028%%{x}%%\nT\nA\n",
+      "flowchart LR\n  accTitle: %%{x}%% T\n  A\n",
+    ],
+    [
+      "an agentflow accDescr, the separator after the directive",
+      "agentflow-beta TB\naccDescr: %%{x}%%\u2029\nT\nA\n",
+      "agentflow-beta TB\n  accDescr: %%{x}%% T\n  A\n",
+    ],
+    [
+      "the brace of a C4 boundary",
+      'C4Context\nBoundary(b,"B") %%{x}%%\u2028\n{Person(a,"A")\n}\n',
+      'C4Context\n  Boundary(b, "B") %%{x}%% {\n    Person(a, "A")\n  }\n',
+    ],
+    [
+      "an eventmodeling frame",
+      "eventmodeling\ntf\u2028%%{x}%%\n01 evt A\n",
+      "eventmodeling\ntf %%{x}%% 01 evt A\n",
+    ],
+    [
+      "a requirement header keeps the separator and the line break",
+      "requirementDiagram\nrequirement\u2028%%{x}%%\nr {\nid: 1\n}\n",
+      "requirementDiagram\n  requirement\u2028%%{x}%%\n  r {\n    id: 1\n  }\n",
+    ],
+    [
+      "an er direction keeps the separator and the line break",
+      "erDiagram\ndirection\u2029%%{x}%%\nLR\n",
+      "erDiagram\n  direction\u2029%%{x}%%\n    LR\n",
+    ],
+    [
+      "an empty class body",
+      "classDiagram\nclass A {%%{x}%%\u2028\n}\n",
+      "classDiagram\n  class A { %%{x}%%}\n",
+    ],
+    [
+      "an empty attribute block of an er entity",
+      "erDiagram\nA {%%{x}%%\u2028\n}\n",
+      "erDiagram\n  A {%%{x}%%}\n",
+    ],
+    [
+      "an empty accDescr block of a sequence diagram",
+      "sequenceDiagram\naccDescr {%%{x}%%\u2028\n}\n",
+      "sequenceDiagram\n  accDescr {%%{x}%%}\n",
+    ],
+    [
+      "the brace of a composite state",
+      "stateDiagram-v2\nstate D %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    A\n  }\n",
+    ],
+    [
+      "an empty composite state, the separator before the brace",
+      "stateDiagram-v2\nstate D {%%{x}%%\n\u2028}\n",
+      "stateDiagram-v2\n  state D {%%{x}%%}\n",
+    ],
+    [
+      "a state description, the separator before the colon",
+      "stateDiagram-v2\nA %%{x}%%\n%%{y}%%\u2028: x\n",
+      "stateDiagram-v2\n  A%%{x}%%%%{y}%%: x\n",
+    ],
+    [
+      "the brace after a state name keeps the separator and the line break",
+      "stateDiagram-v2\nstate a\nstate b %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state a\n  state b %%{x}%%\u2028\n{\n    A\n  }\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    expect(await format(input)).toBe(output)
+    expect(await format(output)).toBe(output)
+  })
+})
+
 it("moves a line of a directive with the U+2029 before its closer", async () => {
   await expectKept(
     "timeline\n%%{x\n * a\n * b\u2029}%%\n",
@@ -50291,6 +50650,38 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
       "erDiagram\n  T { %%{x}%%\u2028\tint a } subgraph S accDescr {}\n  end\n",
     ],
   ])("puts one space after the `{`: %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("ishikawa whitespace after the directives of a line with a `;`", () => {
+  it.each([
+    [
+      "ishikawa: collapses the runs before a no-break space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ideographic space and a space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u3000 \n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before two touching directives",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%%%{z}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%%%{z}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before a comment line",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n%% c\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n    %% c\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ignored semicolon",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0;\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%;\n",
+    ],
+  ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })
 })

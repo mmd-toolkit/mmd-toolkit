@@ -886,15 +886,16 @@ only a function of the form that every browser reads: `rgb(` with three
 arguments and `rgba(` with four (`rgb(10%,20,30)` is no color), `hsl(` with
 three and `hsla(` with four, the first of an `hsl` a number and the second and
 the third a percentage, all in lower case. The exceptions are a number that ends
-in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a channel of an
-`rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a percentage as the
-alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for which
-browser-compat-data records no first version; the printer touches these as well.
+in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a numeric
+channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a
+percentage as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for
+which browser-compat-data records no first version. In a `rect`, which has no
+title, the printer touches these as well, and in a `box` they stay as written.
 `box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
 reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
 `box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
 and tabs before a comma, immediately after the opening `(`, and immediately
-before the closing `)` of such a function are dropped:
+before the closing `)` of a function that gets these spaces are dropped:
 `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
@@ -921,7 +922,9 @@ colors/rect-close-paren-padding-dropped] [fixture:
 colors/box-open-paren-padding-dropped] [fixture:
 colors/box-close-paren-padding-dropped] [fixture:
 colors/box-comma-padding-dropped] [fixture: colors/functions-as-written]
-[fixture: colors/functions-beside-comment-marks-and-directives]
+[fixture: colors/box-functions-that-some-or-no-browser-reads-as-written]
+[fixture: colors/box-percentages-with-a-fraction-spaced] [fixture:
+colors/functions-beside-comment-marks-and-directives]
 
 A directive within a channel is removed before the function is recognized, and
 stays as written while the commas take their ordinary spacing. Prettier puts one
@@ -1321,13 +1324,14 @@ sequenceDiagram
 `title` and `title:` are followed by one space, and the rest of the line is kept
 as written, except for the spaces and tabs at its start, which join that one
 space, and at its end, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
-`title   My diagram  ` is printed `title My diagram`, and a run of spaces and
-tabs inside the text is printed as one space too, unless the frontmatter or
-directives of the diagram declare
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none, both
+unless a `white-space` declaration reaches the title: `title   My diagram  ` is
+printed `title My diagram`, and a run of spaces and tabs inside the text is
+printed as one space too, unless the frontmatter or directives of the diagram
+declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-for the title, which draws the spaces and tabs at its start and the runs inside
-it: they stay as written then (see
+for the title, which draws the spaces and tabs at its start and at its end and
+the runs inside it: they stay as written then (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
 follows the form that a diagram with no such declaration gets, in every diagram,
@@ -1342,7 +1346,7 @@ and
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 [fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
 U+2029, and U+00A0] [fixture: title/title-white-space-start-blanks-kept]
-[fixture: title/title-white-space-end-blanks-dropped] [fixture:
+[fixture: title/title-white-space-end-blanks-kept] [fixture:
 title/title-white-space-runs-kept]
 
 A title of spaces and tabs only stays as written. At the end of the text,
@@ -1375,8 +1379,8 @@ title/title-white-space-directive-touching-text-kept]
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
 and at its end included, and draws the title without the spaces and tabs at its
-end, and at its start unless the frontmatter or directives of the diagram
-declare `white-space` for the title (see
+start and at its end unless the frontmatter or directives of the diagram declare
+`white-space` for the title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 So `title`, a line break, and `A->>B: x` is printed as `title A->>B: x`, which
 shows that the next line is the title: mermaid.js reads it so.
@@ -1385,22 +1389,28 @@ shows that the next line is the title: mermaid.js reads it so.
 [corpus fixture: sequence/db-title-next-line-indented] [fixture:
 title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
-The spaces and tabs at the end of a title are left out, also where a `;` follows
-it, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-whitespace before a `;` that ends a statement and none at the end of a line. A
-`;` that the line rule ignores, because a trigger stands in another statement of
-the line, is no text of the title either, with the whitespace after it:
+Unless a declared `white-space` reaches the title, the spaces and tabs at the
+end of a title are left out, also where a `;` follows it, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a `;` that ends a statement and none at the end of a line. A `;` that the
+line rule ignores, because a trigger stands in another statement of the line, is
+no text of the title either, with the whitespace after it:
 `accDescr {style:#x} title x;` followed by two spaces is printed
-`accDescr: style:#x` and `title x`, as it is without the whitespace. It stays
-where the line holds another `;` of its own, such as the one of an entity
-(`#35;`) or one before it: the statements stay on their line, and without this
-`;` the line rule would ignore the other one. `A->>B: style:#x;; title x;`
-followed by two spaces is printed `A ->> B: style:#x;; title x;`. Removing
-spaces and tabs after the retained `;` changes neither the title nor which `;`
-the line rule ignores. Prettier removes line-end whitespace, so
+`accDescr: style:#x` and `title x`, as it is without the whitespace. Where a
+declared `white-space` reaches the title, those spaces are drawn, so they stay,
+and only the `;` goes. The `;` stays where the line holds another `;` of its
+own, such as the one of an entity (`#35;`) or one before it: the statements stay
+on their line, and without this `;` the line rule would ignore the other one.
+`A->>B: style:#x;; title x;` followed by two spaces is printed
+`A ->> B: style:#x;; title x;`. Removing spaces and tabs after the retained `;`
+changes neither the title nor which `;` the line rule ignores. Prettier removes
+line-end whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: title/trailing-whitespace-dropped] [fixture:
+title/title-white-space-blanks-before-semicolon-kept] [fixture:
+title/title-white-space-blanks-around-ignored-semicolon-kept] [fixture:
+title/title-white-space-blanks-before-hash-kept] [fixture:
 title/semicolon-after-whitespace-dropped] [fixture:
 title/ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]
 [fixture:
@@ -1600,14 +1610,15 @@ inside the comment, and the comment is printed with it.
 [fixture: comments/semicolon-inside-comment-kept]
 
 Dropping it in one case and keeping it in the other would make a second
-formatting differ from the first. Where only whitespace follows the `;` up to
-the end of the line, the whitespace is not printed, and the line is decided as
-it is without the whitespace: the `;` is then the last `;` of the line, which
-does not keep the statements of the line together, so `accDescr {}` and a
-message `A->>B: x #style:#x;` followed by a space are printed on two lines, as
-they are without the space, and not on one line at the first formatting and on
-two at the second. A comment on a line of its own keeps the whitespace after its
-`;` with the rest of its text.
+formatting differ from the first. Where only spaces and tabs follow the `;` up
+to the end of the line, they are not printed, and the line is decided as it is
+without them: the `;` is then the last `;` of the line, which does not keep the
+statements of the line together, so `accDescr {}` and a message
+`A->>B: x #style:#x;` followed by a space are printed on two lines, as they are
+without the space, and not on one line at the first formatting and on two at the
+second. A comment on a line of its own keeps the whitespace between its `;` and
+the text after it, with the rest of its text. The spaces and tabs at the end of
+its line are not printed.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
@@ -1617,7 +1628,8 @@ statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a
-directive]
+directive] [fixture:
+statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 A `;` that the line rule does not ignore stays in the comment, and the line
 stays together.
@@ -1628,7 +1640,14 @@ statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 Where the trigger of the line rule stands in another statement of the line, as
 `style:#x` does in `accDescr {style:#x} A->>B: x #a;`, and the comment ends in
 an entity, the line stays together, with the `;`, whether or not whitespace
-follows it. The same holds for a `loop` header.
+follows it. The same holds for a `loop` header. On a line of its own, what
+follows the `accDescr {…}` block has no `style:#` on its line, so mermaid.js
+reads `#a;` as an entity and not as the end of a comment: `end` is then
+rejected, and a message, a `loop` header, a divider, a `links` line, and a
+`participant` with a data block and `as` are drawn otherwise. So are a `details`
+line, where the page holds the element that it reads, and a `properties` line
+that holds `class` or `icon`. No `details` or `properties` line is split off,
+nor any of the others.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1907,6 +1926,10 @@ statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
 [fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
+[fixture:
 statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 Input
@@ -2071,7 +2094,8 @@ characters as escapes too (see
   [test: a standalone open directive before U+2029 and a semicolon]
 
 - As the whitespace character that follows `title`: `title`, U+2028, and ` ;`
-  stays as written, with the `;`.
+  stays as written, with the `;`. Every version that counts rejects `title ;`,
+  `title`, U+2028, and `;`, and `title` that ends with U+2028.
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]
@@ -2405,11 +2429,13 @@ fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
 statements-one-per-line/unclosed-directive-semicolon-kept] [fixture:
 statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
-A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
-U+2028 or U+2029, and the text after the character is a line of its own. A
-directive and a comment on that line are printed as on a line after a line feed,
-with one space between them, also where they were written touching. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed, with one space between them, also where
+they were written touching. A line of only a `;` ends at a U+2028 or U+2029, and
+what follows the character is a line of its own, printed in the same way. For
+spaces and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:
 [Statements one per line](#statements-one-per-line) gives this removal by
@@ -2582,17 +2608,20 @@ to 3 give a line break there no form, and
 multi-line-statements/more-lines-joined]
 
 Each line break of a statement is decided on its own. A line break next to a
-comment or a directive stays, while structural continuations and intervening
-trivia stand one level deeper, and the other line breaks of the statement are
-joined: `autonumber`, a line break, `5 %%{init: {}}%%`, a line break, and `2` is
-printed as `autonumber 5 %%{init: {}}%%`, a line break, and `2`. The whitespace
-before the first line break of each gap is retained: it can make mermaid.js read
-later lines as part of the same statement. The whitespace inside a value follows
-the rules of its text, here as on one line: a run of spaces and tabs inside the
-text of a note is printed as one space (see
+comment or a directive stays, except a line break after a directive that ends a
+line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+while structural continuations and intervening trivia stand one level deeper,
+and the other line breaks of the statement are joined: `autonumber`, a line
+break, `5`, a line break, and `%%{init: {}}%% 2` is printed as `autonumber 5`, a
+line break, and `%%{init: {}}%% 2`. The whitespace before the first line break
+of each gap is retained: it can make mermaid.js read later lines as part of the
+same statement. The whitespace inside a value follows the rules of its text,
+here as on one line: a run of spaces and tabs inside the text of a note is
+printed as one space (see
 [Whitespace between tokens](#whitespace-between-tokens)), so
 `Note over A, %%{init: {}}%%`, a line break, and `B: n   m` is printed
-`Note over A, %%{init: {}}%%`, a line break, and `B: n m`.
+`Note over A, %%{init: {}}%% B: n m`.
 
 [fixture: multi-line-statements/note-text-runs-collapsed]
 
