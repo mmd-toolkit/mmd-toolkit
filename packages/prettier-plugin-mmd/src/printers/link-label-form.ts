@@ -8,10 +8,17 @@ import type {
   Node,
   Token,
 } from "@mmd-toolkit/ast"
+import {
+  isInsideStyleRuleStretch,
+  printsSeparatorGapAsSpaces,
+} from "./kept-lines.ts"
 import { childrenOf, walk } from "./layout.ts"
-import { printsSeparatorGapAsSpaces } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, isInlineWhitespace } from "./source.ts"
+import {
+  findFirstIndex,
+  isInlineWhitespace,
+  isLineSeparator,
+} from "./source.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -68,10 +75,8 @@ type Label = AgentflowLabel | FlowchartLabel
  * a swimlane diagram, the label in the form of the diagram type: the stretch from the arrow to the second `|` becomes the
  * stretch from the opening arrow to the closing arrow, or the other way round,
  * with the arrows that mermaid.js reads the same. Only whitespace lies between
- * the tokens of the stretch. A label between `|` is written only where only
- * such whitespace follows the closing arrow too: after the second `|`,
- * mermaid.js reads no line break, and 11.x reads one whitespace character,
- * which a directive among spaces would make two.
+ * the tokens of the stretch. A label between `|` is written only where what
+ * follows the closing arrow can follow a `|` (see `canFollowBar`).
  */
 export function findLinkLabelRespellings(
   source: Source,
@@ -171,8 +176,7 @@ export function findLinkLabelRespellings(
         parts[0].range[0] !== opening.range[0] ||
         parts[2].range[0] !== arrow.range[0] ||
         !isOnlyBlanksBetween(source, parts) ||
-        tokens[index + 2].type === "Directive" ||
-        !isOnlyBlanksBetween(source, tokens.slice(index + 1, index + 3))
+        !canFollowBar(source, tokens, index + 1)
       ) {
         continue
       }
@@ -183,6 +187,46 @@ export function findLinkLabelRespellings(
       })
     }
   }
+}
+
+/**
+ * Whether the node after the closing arrow at `arrow`, past the directives, can
+ * be printed after a `|`: after the second `|`, mermaid.js reads no line break,
+ * and 11.x reads one whitespace character. The printer leaves at most one where
+ * it prints the gap as spaces, a directive touching the node; with a directive,
+ * a gap that holds a U+2028 or a U+2029, or whose whitespace the line rule may
+ * read, is printed as written.
+ */
+function canFollowBar(
+  source: Source,
+  tokens: readonly Token[],
+  arrow: number,
+): boolean {
+  let node = arrow + 1
+  while (tokens[node].type === "Directive") node++
+  const stretch = tokens.slice(arrow, node + 1)
+  if (stretch.length === 2) return isOnlyBlanksBetween(source, stretch)
+  const gaps = stretch
+    .slice(1)
+    .map((token, index) =>
+      source.text.slice(stretch[index].range[1], token.range[0]),
+    )
+    .join("")
+  return (
+    [...gaps].every(
+      (character) =>
+        isInlineWhitespace(character) || isLineSeparator(character),
+    ) &&
+    (gaps.length <= 1 ||
+      !(
+        [...gaps].some(isLineSeparator) ||
+        isInsideStyleRuleStretch(
+          source,
+          tokens[arrow].range[1],
+          tokens[node].range[0],
+        )
+      ))
+  )
 }
 
 /** The text of a token, or an empty text where there is no token. */

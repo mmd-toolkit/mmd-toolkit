@@ -2674,8 +2674,11 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 改行しない空白や全角空白も落とすので、
 swimlane と agentflow の図のラベルは 1 回の整形でその形になります。
 リンクの部品の間に改行があるときは、リンクは書かれた形のままです。
-部品の間の U+2028 と U+2029 は空白と同じに落としますが、
-ラベルと後ろの閉じ矢印の間にあるときは、書かれた形のままです。
+`style`、`classDef`、`direction` のどれもない行では、
+部品の間の U+2028 と U+2029、
+および閉じ矢印の後のディレクティブがない所の U+2028 と U+2029 は、
+空白と同じに落とします。
+ただし、ラベルと後ろの閉じ矢印の間にあるときは、書かれた形のままです。
 
 [test: swimlane label between two arrows after U+00A0]
 [test: swimlane label between two arrows before U+3000]
@@ -2686,18 +2689,24 @@ swimlane と agentflow の図のラベルは 1 回の整形でその形になり
 [fixture: link-label-form/swimlane-line-break-kept]
 [fixture: link-label-form/agentflow-line-break-kept]
 
-swimlane 図のリンクは、
-閉じ矢印と次のノードの間に改行かディレクティブがあるときも、
-書かれた形のままです。
-mermaid.js は 2 つ目の `|` の後ろの改行を読まず、
-11 系はそこの空白を 1 文字しか読みません。
-そこのディレクティブは、両側に空白を置いて印字します。
-mermaid.js がディレクティブを取り除くと、空白は 2 文字になります。
-詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
+swimlane 図のリンクは、次のノードが 2 つ目の `|` の後ろに続けられるときだけ、
+ラベルを `|` の間に書きます。
+mermaid.js はそこの改行を読まず、11 系はそこの空白を 1 文字しか読みません。
+そのため、閉じ矢印とノードの間に改行があるリンクは、書かれた形のままです。
+そこのディレクティブは、1 つの空白の後ろに置き、
+ノードに接します（[ディレクティブ](#ディレクティブ) を参照）。
+`A -- a -->%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
+ディレクティブのある隙間が、U+2028 か U+2029、
+または mermaid.js の行の規則が読みうる空白（[セミコロン](#セミコロン)
+を参照）を持つときは、隙間を書かれたまま印字します。
+そのため、そのような隙間に空白が 2 文字以上あるリンクは、書かれた形のままです。
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept]
-[fixture: link-label-form/swimlane-directive-after-arrow-kept]
+[fixture: link-label-form/swimlane-directive-after-arrow-to-pipes]
+[fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-kept]
 [test: swimlane label between two arrows with U+2028 after the closing arrow]
+[test: swimlane label between two arrows with a directive after U+2028]
+[test: swimlane label between two arrows with a directive between two U+2028]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -4344,7 +4353,14 @@ mermaid.js は、`click A %%{init: {}}%% href "u"` を、
 `click A%%{init: {}}%% href "u"` は `click A %%{init: {}}%%href "u"`
 と印字します。
 
+`|` の間のリンクのラベルの後ろのノードも、そのような単位です。
+10.9.8 と 11 系は `A -->|a| %%{init: {}}%% B` を拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+そのため、`A -->|a|%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
+
 [fixture: directives/count-sensitive-click-href]
+[fixture: directives/count-sensitive-link-label]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/whitespace-on-each-side]
 [fixture: directives/touching-token]

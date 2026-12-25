@@ -2549,9 +2549,11 @@ link-label-form/swimlane-percent-labels-to-pipes]
 The change drops the whitespace between the arrows and the label, a no-break
 space or an ideographic space too, so the label of a swimlane or an agentflow
 diagram takes its form in one run. Where a line break stands between the parts
-of the link, the link stays in the written form. Between those parts, a U+2028
-or a U+2029 is dropped as a space is, except between a label and the closing
-arrow after it, where the link stays in the written form too.
+of the link, the link stays in the written form. On a line that holds none of
+`style`, `classDef`, and `direction`, a U+2028 or a U+2029 between those parts,
+or after the closing arrow where no directive stands, is dropped as a space is,
+except between a label and the closing arrow after it, where the link stays in
+the written form too.
 
 [test: swimlane label between two arrows after U+00A0] [test: swimlane label
 between two arrows before U+3000] [test: swimlane label between two arrows after
@@ -2560,16 +2562,23 @@ label between pipes after U+00A0] [test: agentflow label between pipes with
 U+00A0 after the arrow] [fixture: link-label-form/swimlane-line-break-kept]
 [fixture: link-label-form/agentflow-line-break-kept]
 
-A link of a swimlane diagram stays in the written form also where a line break
-or a directive stands between the closing arrow and the next node. After the
-second `|`, mermaid.js reads no line break, and 11.x reads one whitespace
-character there. A directive there is printed with a space on each side (see
-[Directives](#directives)), which are two once mermaid.js has removed the
-directive.
+A swimlane link takes its label between `|` only where the next node can follow
+the second `|`: mermaid.js reads no line break there, and 11.x reads one
+whitespace character. So the link stays in the written form where a line break
+stands between the closing arrow and the node. A directive there stands after
+the one space and touches the node (see [Directives](#directives)):
+`A -- a -->%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`. Where the gap
+with the directive holds a U+2028 or a U+2029, or whitespace that the line rule
+of mermaid.js may read (see [Semicolons](#semicolons)), it is printed as
+written, and the link stays in the written form where that gap holds more than
+one whitespace character.
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
-link-label-form/swimlane-directive-after-arrow-kept] [test: swimlane label
-between two arrows with U+2028 after the closing arrow]
+link-label-form/swimlane-directive-after-arrow-to-pipes] [fixture:
+link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [test:
+swimlane label between two arrows with U+2028 after the closing arrow] [test:
+swimlane label between two arrows with a directive after U+2028] [test: swimlane
+label between two arrows with a directive between two U+2028]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -4134,7 +4143,13 @@ it: `note%%{init: {}}%% for A "t"` is printed `note %%{init: {}}%%for A "t"`,
 and `click A%%{init: {}}%% href "u"` is printed
 `click A %%{init: {}}%%href "u"`.
 
+The node after a link label between `|` is such a unit too: 10.9.8 and 11.x
+reject `A -->|a| %%{init: {}}%% B` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so `A -->|a|%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`.
+
 [fixture: directives/count-sensitive-click-href] [fixture:
+directives/count-sensitive-link-label] [fixture:
 directives/whitespace-on-both-sides] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-token]
 [fixture: directives/header-keyword-touching] [fixture:

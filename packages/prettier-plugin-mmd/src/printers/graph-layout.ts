@@ -155,20 +155,20 @@ export function addLinkRules(
 }
 
 /**
- * Whether an agentflow link is printed with its label between two `|`: the
- * node after the second `|` is then read after exactly one whitespace
- * character. A label that the printer respells between two arrows (`A -- x -->
- * B`, docs/agentflow.md, Arrows) has the ordinary gap before its node.
+ * Whether a link is printed with its label between two `|`: the node after the
+ * second `|` is then read after exactly one whitespace character, by
+ * mermaid.js in an agentflow diagram and by 11.x and before in a flowchart. A
+ * label written between `|` may be respelled between two arrows, and one
+ * written between two arrows between `|` (docs/flowchart.md, Link label form).
  */
 function keepsLabelBetweenBars(source: Source, link: GraphLink): boolean {
-  if (
-    link.type !== "AgentflowLink" ||
-    link.opening !== null ||
-    link.label === null
-  )
-    return false
-  const respelling = findRespellings(source).get(link.arrow.range[0])
-  return respelling === undefined || respelling.end < link.label.range[1]
+  if (link.label === null) return false
+  if (link.opening === null) {
+    const respelling = findRespellings(source).get(link.arrow.range[0])
+    return respelling === undefined || respelling.end < link.label.range[1]
+  }
+  const respelling = findRespellings(source).get(link.opening.range[0])
+  return respelling !== undefined && respelling.end >= link.arrow.range[1]
 }
 
 /**
