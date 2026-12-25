@@ -492,11 +492,14 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-隙間の U+2028 と U+2029 は、空白とタブと同じに落とします。
+隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+そこで、`flow style:` と `[#x;]` の間の U+2028 は、
+タイトルのエンティティの `;` を残すために空白 1 つにします。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
+[test: agentflow: U+2028 before a flow title with an entity]
 
 データブロックの `@{` は、タイトルがない通常の 1 つの部分からなる名前に、
 タイトルの `[` と同じく接します。
@@ -2207,14 +2210,40 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
 [fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
-[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、文をまとめた行では、
-`style`、`classDef`、`linkStyle` のスタイルを整形する前と後で、
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
+文をまとめた行全体の空白を整える前と後で、
 行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
-書かれたままにします（色の 16 進の数字は、このときも小文字にします）。
-mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
-値の一部になったりするときも同じです。
-書かれた `accTitle:` や `accDescr:` の後の題や説明もそのような値です。
+空白を足すか取ると読み方が変わる隙間は、
+空白があるかないかを書かれたままにします。
+`A-->click;style A fill:red;B["a:b"]-->C#35;` では、
+2 つ目の矢印のどちら側に空白を入れても、
+mermaid.js は `#35;` をエンティティとして読み、行を拒否します。
+そこで `A --> click;style A fill: red;B["a:b"]-->C#35;` と印字します。
+`A-->click;style A fill:red;` の後の `B:[   #z];D` では、
+`;` が引き続き `D` の前で文を区切るよう、空白 3 つを 1 つにします。
+
+[fixture: kept-lines/edge-before-entity]
+[fixture: kept-lines/spaces-before-separator]
+
+行末の `;` の後のディレクティブやコメントには、区切りは要りません。
+ただし `connector "" ;` のように、名前 `""` に要る空白をコメントが取る所では、
+`;` を残します（[Names and headings](#names-and-headings)）。
+`%% #35;` の `;` もコメントの一部なので、
+行の規則が無視するかどうかで読み方は変わりません。
+余分な `;` は、subgraph と同じく `flow` ではメンバーに数えますが、
+`global` では数えません。
+
+[fixture: kept-lines/heading-before-directive]
+[fixture: kept-lines/label-before-comment]
+[fixture: kept-lines/empty-name-before-comment]
+[fixture: kept-lines/entity-in-comment]
+[fixture: kept-lines/empty-statement-in-flow]
+[fixture: kept-lines/empty-statement-in-global]
+
+スタイルを整えると読み方が変わり、
+ほかの隙間を書かれたままにしてもそれを防げないときは、
+スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、
+このときも小文字にします）。
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
 と印字します。
 新たに読まれる `;` が文を区切るだけのときは、

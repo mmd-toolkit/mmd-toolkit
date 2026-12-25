@@ -24,7 +24,6 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
 import {
@@ -1549,20 +1548,12 @@ export function layoutStatement(
         rules,
       )
       if (first) splitAfterDirective(source, statement, first, atoms, rules)
-      if (
-        !keepsStylesBeforeIgnoredSemicolon(
-          source,
-          findAgentflowKeptLines(source),
-          statement.range[0],
-        )
-      ) {
-        normalizeStyleList(
-          source,
-          atoms,
-          statement,
-          agentflowStyleListUse(statement),
-        )
-      }
+      normalizeStyleList(
+        source,
+        atoms,
+        statement,
+        agentflowStyleListUse(statement),
+      )
       return { ...keptAsWritten(start, end), atoms, rules }
     }
     case "AgentflowClickUrlStatement":
