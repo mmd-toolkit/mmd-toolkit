@@ -21770,12 +21770,13 @@ c4/named-attributes/named-exterior-newline-kept] [fixture:
 c4/named-attributes/named-key-newline] [fixture:
 c4/direction-rejection/acc-colon-direction]
 
-Inside multiline empty `beforeBody` blocks, standalone trivia uses one level
-inside the containing header or call, and the closer aligns with that owner.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
-level where the opening `{` stands on the statement's line, as Prettier prints
-the closing line at the level of the line that opens a block. Existing adjacency
-and brace-joining rules still apply.
+Inside multiline empty `beforeBody` blocks that do not stay as written for a `;`
+(see [Description blocks](./c4.md#description-blocks)), standalone trivia uses
+one level inside the containing header or call, and the closer aligns with that
+owner. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+closer that level where the opening `{` stands on the statement's line, as
+Prettier prints the closing line at the level of the line that opens a block.
+Existing adjacency and brace-joining rules still apply.
 
 [fixture: c4/header/empty-header-comment-columns] [fixture:
 c4/boundary-bodies/empty-beforebody-comment-columns]
@@ -21784,9 +21785,10 @@ Colon accessibility forms keep trivia line breaks while ordinary exterior tokens
 and standalone trivia use continuation indentation; they stand one level deeper
 than the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
-reason for that column. Own-line directives in description blocks align with the
-body, keeping directive contents and contact unchanged. Own-line directives
-stand one level deeper than the line that opens the description block under
+reason for that column. Own-line directives in the description blocks that do
+not stay as written for a `;` align with the body, keeping directive contents
+and contact unchanged. Own-line directives stand one level deeper than the line
+that opens the description block under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
 every line inside a block at that level. Native `title` and `accDescription`
 value prefixes, direction-text lines, semicolon protections and joining comment
@@ -21820,13 +21822,14 @@ which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
 is not repaired by moving comments. C4 keeps every semicolon and Unicode segment
 boundary. A segment that holds a kept `;` is formatted as anywhere else, except
-where formatting could change which `;` the line rule ignores. The rule reads a
-segment from the first `:` after `style` or `classDef` to the last `#` before
-its last kept `;`, with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram. Indentation
-and exterior trailing whitespace remain printer whitespace.
+where formatting could change which `;` the line rule ignores and in a
+description block (see [Description blocks](./c4.md#description-blocks)). The
+rule reads a segment from the first `:` after `style` or `classDef` to the last
+`#` before its last kept `;`, with no whitespace between the `:` and the `#`
+(see [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding
+inside that stretch keep whether they hold whitespace, a run becoming one space,
+and the rest of the segment follows the ordinary rules of this diagram.
+Indentation and exterior trailing whitespace remain printer whitespace.
 
 [fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
 c4/indentation/zero-width-directive-after-call-comment] [fixture:

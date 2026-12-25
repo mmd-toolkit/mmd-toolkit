@@ -584,6 +584,21 @@ const cases = [
       'C4Context\n  accDescr {\n    first block line\n    %% block note\n    second block line\n  }\n  Person(p, "CR closer")\n',
   },
   {
+    name: "accessibility blocks: c4 semicolon-block-with-line-separator-kept",
+    input: 'C4Context\naccDescr   {a;\u2028b} %% c\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr   {a;\u2028b} %% c\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: c4 semicolon-block-with-paragraph-separator-kept",
+    input: 'C4Context\naccDescr   {a;\u2029b} %% c\nPerson(a,"A")\n',
+    output: 'C4Context\n  accDescr   {a;\u2029b} %% c\n  Person(a, "A")\n',
+  },
+  {
+    name: "accessibility blocks: c4 semicolon-block-over-cr-lines-kept",
+    input: 'C4Context\raccDescr   {\r a;\r b\r }\rPerson(a,"A")\r',
+    output: 'C4Context\n  accDescr   {\n a;\n b\n }\n  Person(a, "A")\n',
+  },
+  {
     name: "accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\u00a0}\n"A": 1\n',
     output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
