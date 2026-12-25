@@ -5,6 +5,7 @@
  * statements.
  */
 import type { Token } from "@mmd-toolkit/ast"
+import { findNodes } from "./collections.ts"
 import { railroadRuleLines } from "./railroad-layout.ts"
 import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
@@ -65,6 +66,62 @@ export function readAttributeQuotes(
   }
 }
 
+/** The closing quote of each written attribute value, by its opening quote. */
+const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * A space after the last `=` of a mark would stop mermaid.js from reading
+ * the quotes of an HTML attribute as `'` (common.md, HTML attribute quotes).
+ * This changes a link text or target id (docs/flowchart.md, Arrow spacing;
+ * docs/block.md, Edges) or the ends of EBNF strings, unless the two quotes
+ * enclose just one string and the closing one cannot open a value
+ * (docs/railroad.md, Assignment).
+ */
+export function gapAfterMark(
+  source: Source,
+  mark: Pick<Token, "value" | "range">,
+): "space" | "none" {
+  if (!mark.value.endsWith("=")) return "space"
+  const { body } = source.root
+  const railroadStatement =
+    body.type === "RailroadDiagram"
+      ? body.body[
+          findFirstIndex(body.body, (item) => item.range[1] > mark.range[0])
+        ]
+      : undefined
+  // A rule kept as written keeps its gaps even where `::=` becomes `=`
+  // (docs/railroad.md, Semicolons).
+  if (
+    railroadStatement?.type === "RailroadRule" &&
+    railroadRuleLines(source, railroadStatement).keptAsWritten
+  )
+    return "none"
+  const end = mark.range[1]
+  if (source.text[end] !== '"') return "space"
+  let pairs = pairsBySource.get(source)
+  if (pairs === undefined) {
+    const found = new Map<number, number>()
+    const from = source.root.frontmatter?.range[1] ?? 0
+    for (const tag of findTags(source.text, from)) {
+      readAttributeQuotes(source.text, tag, (opening, closing) =>
+        found.set(opening, closing),
+      )
+    }
+    pairsBySource.set(source, found)
+    pairs = found
+  }
+  const closing = pairs.get(end)
+  if (closing === undefined) return "space"
+  if (railroadStatement === undefined || canOpenAttribute(source.text, closing))
+    return "none"
+  const strings = findNodes(
+    railroadStatement,
+    ({ type, range }) =>
+      type === "StringLiteral" && range[0] === end && range[1] === closing + 1,
+  )
+  return strings.length > 0 ? "space" : "none"
+}
+
 /** A change of the text, as the printer writes it. */
 interface Edit {
   readonly start: number
@@ -79,7 +136,8 @@ interface Edit {
  * (docs/compatibility.md, Strings between `"`): of each pair that holds an
  * added `"`, the respelling of its `="`, or, where that `"` is written, of the
  * other `"`. The text read is the one that the printer writes, as far as quotes
- * go: the respellings and the gaps after marks that end with `=`.
+ * go: the respellings and the gaps after marks that end with `=`, as given by
+ * `gapAfterMark`.
  */
 export function keepQuotesOfTags(
   source: Source,
@@ -125,31 +183,9 @@ export function keepQuotesOfTags(
 }
 
 /**
- * The space added after a mark ending in `=`. A railroad rule printed as
- * written keeps its gap even where `::=` becomes `=` (docs/railroad.md,
- * Assignment and Semicolons).
- */
-function gapAfterMark(source: Source, mark: Token): "space" | "none" {
-  const { body } = source.root
-  if (body.type === "RailroadDiagram") {
-    const index = findFirstIndex(
-      body.body,
-      (item) => item.range[1] > mark.range[0],
-    )
-    const rule = body.body[index]
-    if (
-      rule?.type === "RailroadRule" &&
-      railroadRuleLines(source, rule).keptAsWritten
-    )
-      return "none"
-  }
-  return "space"
-}
-
-/**
- * The text with the respellings and the spaces after marks that end with
- * `=`, and, for each `"` that a respelling adds, the start of that respelling
- * in the source.
+ * The text with the respellings and the spaces after marks that end with `=`
+ * (`=`, `::=`, a thick arrow), and, for each `"` that a respelling adds, the
+ * start of that respelling in the source.
  */
 function printRespellings(
   source: Source,

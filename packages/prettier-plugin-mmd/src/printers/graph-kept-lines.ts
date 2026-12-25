@@ -1,3 +1,4 @@
+import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -20,7 +21,9 @@ import type {
 import type { KeptLines } from "./kept-lines.ts"
 import {
   nodesAt,
-  styleEditsChangeSemicolons,
+  editsChangeSemicolons,
+  findDirectionValueEnd,
+  gapsInMatchingRuns,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
   joinsNextLine,
@@ -28,23 +31,35 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { normalizeStyleList } from "./statement-rules.ts"
-import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
+import type { TextEdit } from "./layout.ts"
+import { replaceInAtoms } from "./layout.ts"
+import type { AtomLayout } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
   keepsIgnoredSemicolon,
+  keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findFirstIndex,
+  isInlineWhitespace,
   isWhitespace,
   readDiagramText,
   textRead,
 } from "./source.ts"
 
 type GraphStatement = FlowchartStatement | AgentflowStatement
+
+/** The statements of a graph and the separators needed before a line break. */
+export interface GraphKeptLines<
+  Statement extends GraphStatement,
+> extends KeptLines {
+  readonly statements: readonly Statement[]
+  readonly afterWords: ReadonlySet<number>
+}
 
 type FlowchartStyles =
   | FlowchartStyleStatement
@@ -257,28 +272,32 @@ export function textUpToLastWord(source: Source, range: Range): string {
   return textRead(source, range[0], findWordEnd(source, range))
 }
 
+/** The `;` after a word that keeps its line together. */
+interface WordSeparator {
+  readonly range: Range
+  /** Whether the word is `direction`. */
+  readonly followsDirection: boolean
+}
+
 /**
- * The lines that hold a `;` separating two statements after a statement
- * or a subgraph name that ends with one of `words`, or with
- * `direction` (see `endsWithWordReadWithLineBreaks`): the `;` is kept, and the
- * next statement stays on its line: a line break in place of the `;` would be
- * read with the word. The whitespace within the statements may change, as
- * on any line. Strings, with the fragments of a string that comment lines
- * cut (ast.md, Comment), and directives between the word and the `;` are
- * passed over: mermaid.js removes directives before it reads the text, so
- * `A-->click%%{init: {}}%%;B` is read as `A-->click;B` (common.md,
- * Directives).
+ * A separator after a statement or subgraph name that ends with one of
+ * `words` or with `direction` keeps its line together.
+ *
+ * Pass over strings and their fragments (ast.md, Comment) and directives
+ * between the word and the `;`. mermaid.js removes directives before it
+ * reads the text, so `A-->click%%{init: {}}%%;B` is read as `A-->click;B`
+ * (common.md, Directives).
  */
-export function findLinesAfterWords(
+export function findSeparatorsAfterWords(
   source: Source,
   statements: readonly GraphStatement[],
   words: readonly string[],
-): ReadonlySet<number> {
+): readonly WordSeparator[] {
   const { tokens }: Root = source.root
-  const lines = new Set<number>()
+  const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    if (!endsWithWordReadWithLineBreaks(textUpToLastWord(source, range), words))
-      continue
+    const text = textUpToLastWord(source, range)
+    if (!endsWithWordReadWithLineBreaks(text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -289,11 +308,50 @@ export function findLinesAfterWords(
     )
       after++
     const separator = tokens[after]
-    if (separator?.value === ";") {
-      lines.add(lineStartOf(source, separator.range[0]))
-    }
+    if (separator?.value === ";")
+      separators.push({
+        range: separator.range,
+        followsDirection: text.endsWith(DIRECTION),
+      })
   }
-  return lines
+  return separators
+}
+
+/**
+ * The separators after words that the lexer needs before a line break. A final
+ * `direction` takes the break only when a direction value follows it
+ * (diagrams/flowchart.md, The direction line). The printer drops a `;` that
+ * stands on a later line outside a subgraph, unless it keeps that line, so the
+ * value may follow one. `lines` are the completed kept lines.
+ */
+export function findSeparatorsBeforeLineBreaks(
+  source: Source,
+  separators: readonly WordSeparator[],
+  lines: KeptLines,
+): ReadonlySet<number> {
+  return new Set(
+    separators
+      .filter(
+        ({ range, followsDirection }) =>
+          !followsDirection ||
+          findDirectionValueEnd(
+            source,
+            range[1],
+            { values: DIRECTION_VALUES, ignoresCase: false },
+            (offset) => {
+              const line = lineStartOf(source, offset)
+              return (
+                source.text[offset] === ";" &&
+                line >= range[1] &&
+                !lines.joined.has(line) &&
+                !lines.verbatim.has(line) &&
+                !isEmptyStatementInBlock(source, [offset, offset + 1])
+              )
+            },
+          ) !== undefined,
+      )
+      .map(({ range }) => range[0]),
+  )
 }
 
 /**
@@ -371,85 +429,169 @@ export function findLinesWithIgnoredSemicolonsInValues(
   return lines
 }
 
-/** The lines of each source that `findLinesWithWrittenStyles` finds. */
-const writtenStyleLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
-
 /**
- * Whether formatting the styles on the joined line of `offset` would change
- * how mermaid.js reads a `;` (docs/flowchart.md, Statements one per line;
- * docs/agentflow.md, Kept lines).
+ * Lay out the statements of a joined line together. A gap in one statement
+ * can change how the line rule reads a `;` in another (docs/flowchart.md,
+ * Statements one per line, and docs/agentflow.md, Kept lines). Use the same
+ * atoms and rules here and when printing the individual statements.
  */
-export function keepsStylesBeforeIgnoredSemicolon(
-  source: Source,
-  kept: KeptLines,
-  offset: number,
-): boolean {
-  let lines = writtenStyleLinesBySource.get(source)
-  if (lines === undefined) {
-    lines = findLinesWithWrittenStyles(source, kept)
-    writtenStyleLinesBySource.set(source, lines)
+export function graphStatementLayout<
+  Statement extends GraphStatement & { readonly body?: readonly Statement[] },
+>(
+  keptLinesOf: (source: Source) => GraphKeptLines<Statement>,
+  layoutOf: (
+    source: Source,
+    statement: Statement,
+    nested: boolean,
+  ) => AtomLayout,
+): (source: Source, statement: Statement, nested: boolean) => AtomLayout {
+  const bySource = new WeakMap<Source, Map<GraphStatement, AtomLayout>>()
+  return (source, statement, nested) => {
+    const { joined, statements, afterWords } = keptLinesOf(source)
+    if (joined.size === 0) return layoutOf(source, statement, nested)
+    const cached = bySource.get(source)
+    if (cached !== undefined)
+      return cached.get(statement) ?? layoutOf(source, statement, nested)
+
+    const layouts = new Map<GraphStatement, AtomLayout>()
+    const lines = new Map<number, GraphStatement[]>()
+
+    /**
+     * A container contributes its header. A multiline statement can end
+     * on a joined line even when it starts on a line of its own.
+     */
+    function collect(items: readonly Statement[], inside: boolean): void {
+      for (const item of items) {
+        const first = lineStartOf(source, item.range[0])
+        if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
+          const layout = layoutOf(source, item, inside)
+          layouts.set(item, layout)
+          const end = layout.atoms.at(-1)?.end ?? first
+          for (
+            let line = first;
+            line < end;
+            line = lineEndOf(source, line) + 1
+          ) {
+            if (!joined.has(line)) continue
+            const members = lines.get(line) ?? []
+            members.push(item)
+            lines.set(line, members)
+          }
+        }
+        if (item.body !== undefined) collect(item.body, true)
+      }
+    }
+
+    collect(statements, false)
+    for (const [line, members] of lines) {
+      protectJoinedLine(source, line, members, layouts, afterWords)
+    }
+    bySource.set(source, layouts)
+    return layouts.get(statement) ?? layoutOf(source, statement, nested)
   }
-  return lines.has(lineStartOf(source, offset))
 }
 
 /**
- * Compare the line as written and with all its style edits. The line rule
- * looks for a `:` after `style` (then after `classDef`) that reaches a `#`
- * without whitespace. Only a newly read `;` that just separates statements
- * is harmless. An accessibility title or description reads to the end of
- * its line, even past its written range.
+ * Compare all the changes together first. One gap can let a different colon
+ * reach a hash when another gap would break the only written match. Where the
+ * styles alone are safe, print them and keep the gaps needed for that reading.
+ * Otherwise the style lists stay as written and the gaps are judged with them.
  */
-function findLinesWithWrittenStyles(
+function protectJoinedLine(
   source: Source,
-  kept: KeptLines,
-): ReadonlySet<number> {
-  const { body } = source.root
-  const statementsByLine = new Map<number, GraphStatement[]>()
-  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
-    addStatementsByLine(source, body.body, statementsByLine)
+  line: number,
+  statements: readonly GraphStatement[],
+  layouts: Map<GraphStatement, AtomLayout>,
+  afterWords: ReadonlySet<number>,
+): void {
+  const styles: TextEdit[] = []
+  const gaps: TextEdit[] = []
+  const end = lineEndOf(source, line)
+  for (const statement of statements) {
+    const layout = layouts.get(statement)!
+    // A gap can also be inside an atom, as between two call arguments.
+    for (const atom of layout.atoms) {
+      for (const edit of atom.edits ?? []) {
+        const [from, to] = edit.range
+        if (from < line || to > end) continue
+        if (isStyleStatement(statement)) styles.push(edit)
+        else if (
+          (from === to) !== (edit.replacement === "") &&
+          [...source.text.slice(from, to)].every(isInlineWhitespace) &&
+          [...edit.replacement].every(isInlineWhitespace)
+        )
+          gaps.push(edit)
+      }
+    }
+    appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
-  const lines = new Set<number>()
-  for (const [line, statements] of statementsByLine) {
-    if (!kept.joined.has(line)) continue
-    const edits = statements.filter(isStyleStatement).flatMap((statement) => {
-      // Both layouts keep the list of styles in one atom wherever
-      // normalizeStyleList can edit it. Only the edits are needed here.
-      const [start, end] = statement.range
-      const use = isFlowchartStyleStatement(statement)
-        ? flowchartStyleListUse(source, statement)
-        : agentflowStyleListUse(statement)
-      return normalizeStyleList(source, [{ start, end }], statement, use)
-    })
-    if (edits.length === 0) continue
-    const accessibility = statements.find(isAccessibilityLineStatement)
-    const changes = styleEditsChangeSemicolons(
+  if (styles.length === 0 && gaps.length === 0) return
+  const accessibility = statements.find(isAccessibilityLineStatement)
+
+  /** Accessibility text reads to the end of the line, past its written range. */
+  function readsAsValue(offset: number): boolean {
+    return (
+      (accessibility !== undefined && accessibility.range[0] < offset) ||
+      findValueHolder(source, offset) !== undefined
+    )
+  }
+
+  /**
+   * A word can take the line break, and a comment the whitespace that an
+   * agentflow name needs. Only subgraphs and flows count empty statements as
+   * members (diagrams/flowchart.md and diagrams/agentflow.md, Rejections
+   * outside the grammar).
+   */
+  function needsTerminator(offset: number): boolean {
+    if (afterWords.has(offset) || keepsNameTerminator(source, offset))
+      return true
+    const [node, parent] = nodesAt(source, offset)
+    return (
+      (node?.type === "FlowchartEmptyStatement" ||
+        node?.type === "AgentflowEmptyStatement") &&
+      (parent?.type === "FlowchartSubgraphStatement" ||
+        parent?.type === "AgentflowFlowStatement")
+    )
+  }
+
+  /** Would the proposed spacing change the reading of the line? */
+  function changes(edits: readonly TextEdit[]): boolean {
+    return editsChangeSemicolons(
       source,
       line,
       edits,
-      (offset) =>
-        (accessibility !== undefined && accessibility.range[0] < offset) ||
-        findValueHolder(source, offset) !== undefined,
+      readsAsValue,
+      needsTerminator,
     )
-    if (changes) lines.add(line)
   }
-  return lines
-}
 
-/** Adds each statement that holds no other to the line that it starts on. */
-function addStatementsByLine(
-  source: Source,
-  statements: readonly GraphStatement[],
-  byLine: Map<number, GraphStatement[]>,
-): void {
+  if (!changes([...styles, ...gaps])) return
+  const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
+  const protectedGaps =
+    keepStyles && (gaps.length === 0 || !changes(gaps))
+      ? new Set<number>()
+      : gapsInMatchingRuns(source, line, keepStyles ? [] : styles, gaps)
+  if (keepStyles) {
+    for (const edit of styles) protectedGaps.add(edit.range[1])
+  }
   for (const statement of statements) {
-    if (holdsStatements(statement)) {
-      addStatementsByLine(source, statement.body, byLine)
-      continue
+    const layout = layouts.get(statement)!
+    const rules = new Map(layout.rules)
+    // Without a rule, the gap keeps whether whitespace was written there.
+    for (const start of rules.keys()) {
+      if (protectedGaps.has(start)) rules.delete(start)
     }
-    const line = lineStartOf(source, statement.range[0])
-    const onLine = byLine.get(line)
-    if (onLine === undefined) byLine.set(line, [statement])
-    else onLine.push(statement)
+    const remaining: TextEdit[] = []
+    const atoms = layout.atoms.map((atom) => {
+      if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
+        return atom
+      for (const edit of atom.edits) {
+        if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
+      }
+      return { ...atom, doc: undefined, edits: undefined }
+    })
+    replaceInAtoms(source, atoms, remaining)
+    layouts.set(statement, { ...layout, rules, atoms })
   }
 }
 

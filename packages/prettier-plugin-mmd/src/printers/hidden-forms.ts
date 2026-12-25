@@ -8,6 +8,7 @@ import {
   findLinesWithOwnSemicolons,
   lineStartOf,
   lineEndOf,
+  withHiddenFormLines,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import { readGap, takesSpaceAtLineEnd } from "./gap.ts"
@@ -24,13 +25,12 @@ export function findHiddenKeptLines(
   source: Source,
   hidden: readonly Node[],
 ): KeptLines {
-  const joined = new Set(findLinesWithOwnSemicolons(source))
-  for (const item of hidden) {
-    joined.add(lineStartOf(source, item.range[0]))
-    joined.add(lineStartOf(source, item.range[1] - 1))
-  }
   return {
-    joined,
+    joined: withHiddenFormLines(
+      source,
+      findLinesWithOwnSemicolons(source),
+      hidden,
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(),
   }
