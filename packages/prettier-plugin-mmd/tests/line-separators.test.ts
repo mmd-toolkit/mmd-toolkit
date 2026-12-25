@@ -23841,6 +23841,181 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr { style:#x; }\n  %% c\n  System(a, "A")\n',
   ],
   [
+    "c4: ls-comment-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ps-comment-after-description-semicolon",
+    'C4Context\naccDescr { classDef:#x };\u2029%% c\nSystem(a,"A")\n',
+    'C4Context\n  accDescr: classDef:#x;\n  %% c\n  System(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c",
+    "C4Context\n  accDescr: style:#x;\n  %% c\n",
+  ],
+  [
+    "c4: ls-comment-after-empty-block-and-description-semicolon",
+    'C4Context\naccDescr {}accDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr {}accDescr: style:#x;\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-spaces-after-description-semicolon",
+    'C4Context\naccDescr { style:#x } ; \t\u2028  %% c\n  Person(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };%%{x}%%\u2028%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;%%{x}%%\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-before-description-semicolon",
+    'C4Context\naccDescr { style:#x }%%{x}%%;\u2028%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x%%{x}%%;\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-before-comment-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%%{x}%%%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %%{x}%% %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-line-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-long-directive-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x\n  }%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x\n  }%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-and-statement-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%% Person(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n  %%{x}%%  Person(a,"A")\n',
+  ],
+  [
+    "c4: ls-directive-line-before-closed-boundary-line",
+    'C4Context\nBoundary(b,"B") {\nPerson(p,"P")\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(p, "P")\n    accDescr: style:#x;\n    %% c\n    %%{x}%%\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-no-break-space-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c\n\u00a0\n",
+    "C4Context\n  accDescr { style:#x };\u2028%% c\n\u00a0\n",
+  ],
+  [
+    "c4: ls-line-feed-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028\n%% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-blank-line-after-description-semicolon-comment",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-lines-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n%% d\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n%% d\n  Person(a,"A")\n',
+  ],
+  [
+    "c4: ls-percent-only-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x }; %%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-and-percent-only-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-inside-directive-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };%%{x\u2028}%% %% c\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };%%{x\u2028}%% %% c\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-empty-block-after-description-semicolon-comment",
+    'C4Context\naccDescr { style:#x };\u2028%% c\naccDescr {}\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\naccDescr {}\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-description-semicolon-comment-before-boundary-closer",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\n}\n',
+    'C4Context\n  Boundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\n}\n',
+  ],
+  [
+    "c4: ls-comment-in-empty-block-before-boundary-body",
+    'C4Context\nBoundary(b,"B") accDescr {\u2028%% note\n} {\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") accDescr {\n    %% note\n  } {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ps-comment-in-second-empty-block-before-nested-boundary-body",
+    'C4Context\nBoundary(o,"O") {\nBoundary(b,"B") accDescr {} accDescr {\u2029%% note\n} {\nPerson(a,"A")\n}\n}\n',
+    'C4Context\n  Boundary(o, "O") {\n    Boundary(b, "B") accDescr {} accDescr {\n      %% note\n    } {\n      Person(a, "A")\n    }\n  }\n',
+  ],
+  [
+    "c4: ls-directive-in-empty-block-before-boundary-body",
+    'C4Context\nBoundary(b,"B") accDescr {%%{x}%%\u2028%% note\n} {\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") accDescr {%%{x}%%\n    %% note\n  } {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-in-empty-block-before-brace-on-next-line",
+    'C4Context\nBoundary(b,"B") accDescr {\u2028%% note\n}\n{\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") accDescr {\n    %% note\n  } {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-semicolon-in-empty-block-before-boundary-body",
+    'C4Context\nBoundary(b,"B") accDescr {\u2028%% note;\n} {\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") accDescr {\u2028%% note;\n} {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-after-boundary-opener-following-empty-block",
+    'C4Context\nBoundary(b,"B") accDescr {}%%{x}%%\n{\u2028%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") accDescr {} %%{x}%% {\n    %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-directive-line-with-line-separator-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x\u2028}%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n  %%{x\u2028}%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-after-boundary-opener-semicolon",
+    'C4Context\nBoundary(b,"style:#x") {;\u2028%% c\n\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "style:#x") {;\n    %% c\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: directive-after-empty-block-before-brace-on-next-line",
+    'C4Context\naccDescr { d }Boundary(b,"B") accDescr {}%%{x}%%\n{\nPerson(a,"A")\n}\n',
+    'C4Context\n  accDescr: d\n  Boundary(b, "B") accDescr {} %%{x}%% {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-blank-lines-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c\n\n",
+    "C4Context\n  accDescr: style:#x;\n  %% c\n",
+  ],
+  [
+    "c4: ls-directive-line-without-line-feed-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%",
+    "C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "c4: ls-unindented-directive-line-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n%%{x}%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n%%{x}%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-line-before-boundary-closer-after-description-semicolon",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n    accDescr: style:#x;\n    %% c\n    %%{x}%%\n  }\n',
+  ],
+  [
+    "c4: ls-boundary-closer-after-next-statement-after-description-semicolon",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\nPerson(c,"C")}\n',
+    'C4Context\n  Boundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\nPerson(c,"C")}\n',
+  ],
+  [
     "c4: ls-diagram-comment-after-description-closer",
     'C4Context\naccDescr { d }\u2028%%{!\nSystem(a,"A")\n',
     'C4Context\n  accDescr { d } %%{!\n  System(a, "A")\n',
@@ -24133,6 +24308,30 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
 ]
 
 describe("C4 whitespace and line boundaries", () => {
+  it("c4: ls-comment-after-description-semicolon-zero", async () => {
+    await expectKept(
+      'C4Context\naccDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+      'C4Context\naccDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+      { tabWidth: 0 },
+    )
+  })
+
+  it("c4: ls-comment-at-end-after-description-semicolon-zero", async () => {
+    await expectKept(
+      "C4Context\naccDescr { style:#x };\u2028%% c\n",
+      "C4Context\naccDescr: style:#x;\n%% c\n",
+      { tabWidth: 0 },
+    )
+  })
+
+  it("c4: ls-directive-line-after-description-semicolon-zero", async () => {
+    await expectKept(
+      'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")\n',
+      'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a, "A")\n',
+      { tabWidth: 0 },
+    )
+  })
+
   it.each(c4Examples)("%s", async (_title, input, expected) => {
     const output = await format(input)
     expect(output).toBe(expected)
