@@ -15713,11 +15713,17 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 コロンの形への変換を妨げません。
 波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
 書かれた `;` は説明の後に残します。
+C4 では、コメントの前の U+2028 や U+2029 を改行として印字するとき、
+次の文は別の行にあるものとしてこの判断をします。
+本文の前にディレクティブがあっても、開き波かっこの後に改行があっても同じです。
+詳しくは [コメント](./c4.ja.md#コメント) を参照してください。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 [test: c4: ls-comment-after-description-semicolon]
+[test: c4: ls-comment-after-description-with-leading-directive]
+[test: c4: ls-comment-after-description-text-on-next-line]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
@@ -15884,11 +15890,13 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
   [fixture: flowchart/accessibility-lines/block-with-directive-before-the-text-on-a-kept-line]
+  [test: c4: ls-comment-after-directive-block-without-semicolon]
+  [test: c4: ps-comment-after-description-with-directive-before-brace]
 
 - agentflow、C4、Gantt、ユーザージャーニー、quadrant、requirement、sequence、
   state、timeline、XY チャートの図と、ブロックが最後の文である class の図と、
   対象にする版のうち最も古い版が読む pie と gitGraph の図で、
-  同じ行の `}` の後にコメントがある場合です。
+  印字する行で `}` の後にコメントがある場合です。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
@@ -20831,6 +20839,17 @@ mindmap では対象にする版の一部が、kanban では対象の全版が�
 を参照してください）。
 これはすべての文、ブロックの開始行、ヘッダーに共通の 1 つの規則で、
 例外は次のとおりです。
+C4 では、説明とコメントの後の文を整形するときに、
+改行として印字する U+2028 や U+2029 を行末とみなします。
+[説明の後](./c4.ja.md#コメント)でも、
+[境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも同じです。
+
+[test: c4: ls-comment-in-empty-block-before-inline-child]
+[test: c4: ps-comment-in-second-empty-block-before-inline-child]
+[test: c4: ls-comment-after-description-with-leading-directive]
+[test: c4: ls-comment-after-description-text-on-next-line]
+[test: c4: ls-comment-after-two-description-semicolons]
+
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
 詳しくは [Default size branches](./agentflow.ja.md#default-size-branches)
@@ -21929,6 +21948,10 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 ブロックの最初では行ごと除きます。
 コメントを移して `comment-takes-line-break` の差異を修復しません。
 すべてのセミコロンと Unicode の区間境界を保ちます。
+ただし、コメントの前の区間境界は、
+行の規則が無視するセミコロンが 2 つ続いた後でも、
+改行として印字することがあります。
+詳しくは [コメント](./c4.ja.md#コメント) を参照してください。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -21949,6 +21972,8 @@ mermaid.js が、字下げのないディレクティブの行を拒否するた
 [fixture: c4/line-rule-and-semicolons/semicolon-suffix-spacing]
 [fixture: c4/trailing-whitespace/semicolon-line]
 [test: c4: ls-line-rule-segments]
+[test: c4: ls-comment-after-two-description-semicolons]
+[test: c4: ps-comment-after-description-semicolons-around-directive]
 
 ## Venn の暗黙の text とテキストの行規則
 

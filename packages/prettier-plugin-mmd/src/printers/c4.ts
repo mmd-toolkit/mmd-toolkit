@@ -1,5 +1,9 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
-import type { C4Statement } from "@mmd-toolkit/ast"
+import type {
+  C4BoundaryStatement,
+  C4Diagram,
+  C4Statement,
+} from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
@@ -15,6 +19,7 @@ import {
 import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   c4KeptGapEnd,
+  c4SeparatorBeforeComment,
   findC4DirectiveEndEdits,
   findC4KeptLines,
 } from "./c4-kept-lines.ts"
@@ -31,12 +36,102 @@ import {
   layoutC4Text,
   layoutC4Header,
   groupC4Units,
+  keepsC4NullBlock,
 } from "./c4-layout.ts"
 import type { C4Unit } from "./c4-layout.ts"
 import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
+import { findFirstIndex } from "./source.ts"
+import { readGapElement } from "./gap.ts"
+
+/** Whether the `}` of the boundary stands on the line where `unit` ends. */
+function closesOnLineOf(
+  source: Source,
+  boundary: C4BoundaryStatement,
+  unit: C4Unit,
+): boolean {
+  return (
+    lineStartOf(source, unit.range[1] - 1) ===
+    lineStartOf(source, boundary.range[1] - 1)
+  )
+}
+
+/**
+ * Read a separator that starts a printed comment line as a line feed before
+ * deciding what stays on either line (docs/c4.md, Comments and Empty
+ * description blocks). Only gaps that the layout formats count: inside an
+ * empty block before a boundary body, or after a description that ends its
+ * unit. An empty block attached to the description keeps the gap inside it.
+ */
+export function breakC4DescriptionLines(
+  source: Source,
+  options?: ParserOptions<MermaidAst>,
+): string | undefined {
+  const diagram = source.root.body
+  const regions = source.joiningRegions
+  if (diagram.type !== "C4Diagram" || regions.length === 0) return undefined
+  const indents = options === undefined || indentationOf(options, 1) !== ""
+  const breaks: number[] = []
+
+  /** The separator before the first comment in a gap, if it prints a break. */
+  function printedBreakIn(start: number, end: number): number | undefined {
+    const region =
+      regions[findFirstIndex(regions, (item) => item.start > start)]
+    if (region === undefined || region.comment.range[0] >= end) return undefined
+    const offset = region.start - 1
+    const { element } = readGapElement(source, offset)
+    return element.kind === "whitespace" && element.breaksLine
+      ? offset
+      : undefined
+  }
+
+  /** Visit the same units and boundary headers that the C4 printer lays out. */
+  function visit(parent: C4Diagram | C4BoundaryStatement): void {
+    if (parent.type === "C4BoundaryStatement") {
+      for (const block of parent.beforeBody) {
+        if (keepsC4NullBlock(source, block)) continue
+        const offset = printedBreakIn(...block.range)
+        if (offset !== undefined) breaks.push(offset)
+      }
+    }
+    const units = groupC4Units(source, parent.body)
+    for (const [index, unit] of units.entries()) {
+      for (const statement of unit.statements) {
+        if (statement.type === "C4BoundaryStatement") visit(statement)
+      }
+      const last = unit.statements.at(-1)
+      if (last?.type !== "C4AccDescrBlockStatement" || last.value === null)
+        continue
+      const next = units[index + 1]
+      // A closing brace keeps the lines before it as written where it follows
+      // the comment at once, or stands on the line of the statement after the
+      // comment (docs/c4.md, Comments). Only a gap before another unit or at
+      // the end of the diagram is independent.
+      if (
+        parent.type === "C4BoundaryStatement" &&
+        (next === undefined || closesOnLineOf(source, parent, next))
+      )
+        continue
+      const offset = printedBreakIn(
+        last.range[1],
+        next?.range[0] ?? source.text.length,
+      )
+      if (
+        offset !== undefined &&
+        c4SeparatorBeforeComment(source, offset, indents) === "breaks-line"
+      )
+        breaks.push(offset)
+    }
+  }
+
+  visit(diagram)
+  if (breaks.length === 0) return undefined
+  const characters = source.text.split("")
+  for (const offset of breaks) characters[offset] = "\n"
+  return characters.join("")
+}
 
 /** Prints C4's braced statement tree with the shared block machinery. */
 export function printC4(

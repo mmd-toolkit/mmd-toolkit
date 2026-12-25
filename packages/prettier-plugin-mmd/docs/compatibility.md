@@ -15705,12 +15705,17 @@ reads the statement, so it does not prevent the colon form that
 [rule 3](./printed-form.md#3-a-spelling) gives as the spelling used at least
 twice as often as any other in the examples counted above. A `;` that the line
 rule ignores after the brace does not count as a following statement either; its
-written source is retained after the description.
+written source is retained after the description. In C4, where U+2028 or U+2029
+before the comment prints as a line break, the next statement is on a separate
+line for this decision, even with a directive before the text or a line break
+after the opening brace (see [Comments](./c4.md#comments)).
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon] [test:
-c4: ls-comment-after-description-semicolon]
+c4: ls-comment-after-description-semicolon] [test: c4:
+ls-comment-after-description-with-leading-directive] [test: c4:
+ls-comment-after-description-text-on-next-line]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
@@ -15898,9 +15903,11 @@ block holds, or would not be read as the block is:
   flowchart/accessibility-lines/block-with-directive-before-the-text-over-lines]
   [fixture:
   flowchart/accessibility-lines/block-with-directive-before-the-text-on-a-kept-line]
+  [test: c4: ls-comment-after-directive-block-without-semicolon] [test: c4:
+  ps-comment-after-description-with-directive-before-brace]
 
-- A comment follows the `}` on its line, in an agentflow, C4, Gantt, user
-  journey, quadrant, requirement, sequence, state, timeline, or XY chart
+- A comment follows the `}` on its printed line, in an agentflow, C4, Gantt,
+  user journey, quadrant, requirement, sequence, state, timeline, or XY chart
   diagram, in a class diagram where the block is the last statement, or, for the
   oldest version that counts, in a pie chart or a gitGraph (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -20705,9 +20712,20 @@ every version that counts does in a kanban board. Whether it does depends on the
 font, which the formatter does not know, so a short text keeps them too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one rule for every statement, block opening, and header, with the
-exceptions that follow. Where an agentflow diagram is printed in its ordinary
-layout (see [Default size branches](./agentflow.md#default-size-branches)), it
-is below the default size, mermaid.js keeps its comments (see
+exceptions that follow. In C4, a U+2028 or U+2029 printed as a line break ends
+the line for both the description and the statement after the comment. This
+applies [after a description](./c4.md#comments) and
+[inside an empty description before a boundary body](./c4.md#empty-description-blocks).
+
+[test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
+ps-comment-in-second-empty-block-before-inline-child] [test: c4:
+ls-comment-after-description-with-leading-directive] [test: c4:
+ls-comment-after-description-text-on-next-line] [test: c4:
+ls-comment-after-two-description-semicolons]
+
+Where an agentflow diagram is printed in its ordinary layout (see
+[Default size branches](./agentflow.md#default-size-branches)), it is below the
+default size, mermaid.js keeps its comments (see
 [Agentflow values, comments, and the default size boundary](#agentflow-values-comments-and-the-default-size-boundary)),
 and it joins no lines there: it prints the U+2028 or U+2029 before the comment
 line as one space, but in a value, where it stays, and the line after the
@@ -21852,9 +21870,11 @@ that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 which prints the line empty, as Prettier prints a whitespace-only line, and
 leaves it out at the start of a block. The `comment-takes-line-break` divergence
-is not repaired by moving comments. C4 keeps every semicolon and Unicode segment
-boundary. A segment that holds a kept `;` is formatted as anywhere else, except
-where formatting could change which `;` the line rule ignores. The rule reads a
+is not repaired by moving comments. C4 keeps every semicolon and every Unicode
+segment boundary, except a boundary before a comment that prints as a line
+break, also after two ignored semicolons (see [Comments](./c4.md#comments)). A
+segment that holds a kept `;` is formatted as anywhere else, except where
+formatting could change which `;` the line rule ignores. The rule reads a
 segment from the first `:` after `style` or `classDef` to the last `#` before
 its last kept `;`, with no whitespace between the `:` and the `#` (see
 [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
@@ -21870,7 +21890,9 @@ c4/comments/comment-header] [fixture: c4/blank-lines/comment-recovery] [fixture:
 c4/blank-lines/comment-blank-after] [fixture: c4/final-newline/comment-eof-gap]
 [fixture: c4/line-rule-and-semicolons/semicolon-inline-comment] [fixture:
 c4/line-rule-and-semicolons/semicolon-suffix-spacing] [fixture:
-c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments]
+c4/trailing-whitespace/semicolon-line] [test: c4: ls-line-rule-segments] [test:
+c4: ls-comment-after-two-description-semicolons] [test: c4:
+ps-comment-after-description-semicolons-around-directive]
 
 ## Venn implicit text and textual line rules
 
