@@ -250,8 +250,11 @@ draws a long label with them otherwise than without them (see
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
 a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. A string that holds a `"` stays between `'`,
-since every version of mermaid.js that counts rejects `B("a"b")` (see
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A string that holds
+a `"` stays between `'`, since every version of mermaid.js that counts rejects
+`B("a"b")` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: usecase/lex-actor-label-unicode-padding] [corpus fixture:
@@ -409,9 +412,11 @@ A label between parentheses of an actor or of a use case, the title of a system
 boundary that has an id, the label of a split association, and the label of a
 note are printed in quotes: `actor Bob(Display B)` is printed
 `actor Bob("Display B")`, `A -- likes --> B` is printed `A -- "likes" --> B`,
-and `note for A text` is printed `note for A "text"`. A label that starts with a
-backquote stays as it is, since every version that counts rejects it in double
-quotes or draws it differently (see
+and `note for A text` is printed `note for A "text"`. A text also stays without
+quotes where mermaid.js would read an added `"` as part of an HTML attribute
+(see [Strings between `"`](./compatibility.md#strings-between-)). A label that
+starts with a backquote stays as it is, since every version that counts rejects
+it in double quotes or draws it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A label between square brackets of a use case is printed without quotes where it
 is words of ASCII letters, digits, and `_` with one space between them:
@@ -419,7 +424,7 @@ is words of ASCII letters, digits, and `_` with one space between them:
 `Num["Costs 19.95"]` stay.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-as-written] [fixture:
-quotes/square-bracket-labels]
+quotes/square-bracket-labels] [fixture: quotes/tag-label-kept-without-quotes]
 
 In the native metadata, a key in quotes and the scalar of a property but `icon`
 are printed without quotes where they are such a word (`"type": "hollow"` is

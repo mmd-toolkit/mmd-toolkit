@@ -637,6 +637,11 @@ write them (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)): `set "A"` is
 printed `set A`, `union "A","B"` is printed `union A, B`, `style A fill:"red"`
 is printed `style A fill: red`, and `set A[Alpha]` is printed `set A["Alpha"]`.
+A text also stays without quotes where mermaid.js would read an added `"` as
+part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: quotes/tag-label-trimmed]
 
 A name is ASCII letters, digits, `_`, and `-` that starts with a letter or a
 `_`. It keeps its quotes where the lexer would read it as something else: a name

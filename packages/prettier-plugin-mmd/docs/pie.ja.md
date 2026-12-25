@@ -172,6 +172,10 @@ pie
 U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 変換後に衝突するラベルも別の出現として残します。
 解決後の `Map` は原文ではないためです。
 
@@ -188,6 +192,7 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 [fixture: pie/labels/label-html-entities]
 [fixture: pie/labels/label-converted-collisions]
 [fixture: pie/labels/label-quote-option]
+[fixture: pie/labels/label-quote-equals-after-tag-kept]
 
 入力（エスケープ表記）:
 `"pie\n' single  label ':3\n\" double  label \":4\n'':2"`

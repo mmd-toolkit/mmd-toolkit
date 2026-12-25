@@ -393,9 +393,11 @@ and a string between `'` is printed between `"`, unless its text holds a `'`, a
 `"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<`
 (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Trimming or decoding escapes can change the
-value. A run of spaces and tabs inside the label of a transition is printed as
-one space too.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Trimming or
+decoding escapes can change the value. A run of spaces and tabs inside the label
+of a transition is printed as one space too.
 
 [fixture: cynefin/strings/strings-quotes]
 

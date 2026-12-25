@@ -14730,6 +14730,56 @@ Wardley の flow のラベル（`+'moving'>`）は `'` の間に残します。
 [fixture: wardley/names-and-quotes/single-quote-sensitive-kept]
 [fixture: wardley/flows/flow-forward]
 
+mermaid.js は、タグの中の `="…"` を `='…'` に書き換えます。
+タグは `<` とそれに続く語から次の `>` までで、複数の文にまたがります。
+詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+`"` を足すとそのような対ができる場合、文字列の引用符は `'` のまま残し、
+引用符のないテキストには引用符を足しません。
+ただし、行の規則か閉じていないディレクティブのために、
+行か代入の後の隙間が書かれたままになる railroad の規則では、
+足した `"` がそのような対を作ることがあり、
+対を作らない `"` を足さないこともあります。
+詳しくは [`;` を含む行](#-を含む行) を参照してください。
+対象は、`=` の直後に `"` を足すことになる文字列かテキストです。
+その `"` がすでに書かれている場合は、閉じる `"` を足すほうが対象です。
+こうして足さなかった `"` は、それより前の `="` と対になりません。
+例えば、`title <a` の後のラベルが `'x=' : 1` と `'c>' : 2` の場合は、
+`"x="` の `="` と `c>` の前の `"` がそのような対になるので、
+1 つ目のラベルは `'` のまま残り、2 つ目は `"c>": 2` と印字します。
+2 つ目のラベルがなければ、`'x=' : 1` は `"x=": 1` と印字します。
+Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとおり、
+ほかの文字列も `'` のまま残します。
+
+[fixture: pie/labels/label-quote-equals-without-tag]
+[fixture: pie/labels/label-quote-equals-after-tag-kept]
+[fixture: pie/labels/label-quote-after-tag-attribute-kept]
+[fixture: pie/labels/label-quote-equals-tag-not-closed]
+[fixture: pie/labels/label-quote-equals-tag-closed-before]
+[fixture: pie/labels/label-quote-equals-no-tag-name]
+[fixture: pie/labels/label-quote-no-value-in-tag]
+[fixture: pie/labels/label-quote-equals-second-tag-kept]
+[fixture: pie/labels/label-quote-equals-tag-in-comment-kept]
+[fixture: pie/labels/label-quote-equals-tag-in-directive-kept]
+[fixture: agentflow/quotes/title-equals-after-tag-kept]
+[fixture: agentflow/quotes/title-after-tag-attribute-kept]
+[fixture: agentflow/quotes/title-tag-in-its-own-text-kept]
+[fixture: c4/quotes/tag-closed-before-named-attribute-quoted]
+[fixture: c4/quotes/tag-partner-in-next-tag]
+[fixture: venn/quotes/tag-label-trimmed]
+[fixture: railroad/quotes/ir-tag-spaces-collapsed]
+[fixture: railroad/quotes/ebnf-tag-spaced-equals]
+[fixture: railroad/quotes/ebnf-tag-colon-equals]
+[fixture: railroad/quotes/ebnf-tag-mixed-quotes]
+[fixture: railroad/quotes/ebnf-tag-mixed-quotes-equals]
+[fixture: railroad/quotes/ebnf-tag-open-in-comment]
+[fixture: railroad/quotes/ebnf-tag-comment-kept]
+[fixture: railroad/quotes/ebnf-tag-pair-kept-together]
+[fixture: pie/labels/label-quote-after-pair-in-tag]
+[fixture: railroad/quotes/ebnf-tag-partner-dropped]
+[fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
+[fixture: usecase/quotes/tag-label-kept-without-quotes]
+
 ### 最短の形の数
 
 印字は、数の `+`、整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.`、
@@ -16323,6 +16373,13 @@ info を含むほかの図種では、空でない 1 行の説明を、
 この節の形のうち
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 に載るものは、残す版をそこに挙げます。
+
+この節のどのテキストも、
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+引用符で囲みません。
+詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
+
+[fixture: usecase/quotes/tag-label-kept-without-quotes]
 
 mermaid.js は、一部のテキストを引用符がある形とない形で同じに読みます。
 sankey 図のリンクの`source`は、`"a b",c,1` と `a b,c,1` で同じ id です。

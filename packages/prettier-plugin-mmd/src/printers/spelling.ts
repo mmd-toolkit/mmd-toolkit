@@ -27,6 +27,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { keepQuotesOfTags } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
@@ -532,6 +533,8 @@ function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    // Last, since it looks at the text with all the other respellings.
+    keepQuotesOfTags(source, map)
     found = { byStart: map, starts: [...map.keys()].sort((a, b) => a - b) }
     respellingsOfSource.set(source, found)
   }

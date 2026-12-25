@@ -1051,6 +1051,12 @@ gives a form. An item that names no diagram type was decided for a flowchart and
 a swimlane diagram. The document of the diagram type says where each one applies
 and where it does not.
 
+A `"` that a form here adds to a text is left out where mermaid.js would read it
+as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: c4/quotes/tag-partner-in-next-tag]
+
 - Each statement stands on a line of its own: statements written on one line and
   separated by `;` are split into lines.
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at

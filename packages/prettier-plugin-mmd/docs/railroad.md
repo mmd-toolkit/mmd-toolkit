@@ -732,7 +732,9 @@ backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
-backslash is treated as an escape.
+backslash is treated as an escape. An IR, EBNF, or PEG string also stays between
+`'` in the cases that [Strings between `"`](./compatibility.md#strings-between-)
+gives for HTML attributes.
 
 [fixture: railroad/quotes/ir-single-quote-sensitive-kept] [fixture:
 railroad/quotes/ebnf-single-quote-sensitive-kept] [fixture:

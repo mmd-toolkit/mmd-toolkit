@@ -217,12 +217,14 @@ name of an accelerator, a deaccelerator, and a component of a pipeline is
 printed in quotes, as the examples in the documentation of mermaid.js write them
 (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `component "Customer"` is printed `component Customer`, and `accelerator Market`
-is printed `accelerator "Market"`. A name is plain where it is words of ASCII
-letters, digits, and `_` that start with a letter, with a space between them,
-and it does not start with a word that the lexer reads as a command or a
-strategy (`build`, `component`, `title`, and the others, in lower case). A name
-with a `-` keeps its quotes, since the first release with the diagram type
-rejects it without them (see
+is printed `accelerator "Market"`. A text also stays without quotes where
+mermaid.js would read an added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A name is plain
+where it is words of ASCII letters, digits, and `_` that start with a letter,
+with a space between them, and it does not start with a word that the lexer
+reads as a command or a strategy (`build`, `component`, `title`, and the others,
+in lower case). A name with a `-` keeps its quotes, since the first release with
+the diagram type rejects it without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The name of a link without an arrow, `"A" "B"`, and a name that touches the
 `---` of a hidden YAML block keep their quotes. Without the quotes the two names

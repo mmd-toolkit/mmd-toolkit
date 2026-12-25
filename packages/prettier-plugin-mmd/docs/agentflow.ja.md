@@ -3300,6 +3300,10 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 バッククォートで始まると、文字列は Markdown として読みます。
 `[a/b]` は `["a/b"]` に、`[<b>x</b>]` は `["<b>x</b>"]` に、
 `[日本語]` は `["日本語"]` に印字し、``[`md`]`` は書かれたままです。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 タイトルは、コメント、`;`、ディレクティブの前でも引用符で囲みます。
 文字列はそれらを取り込まないためです。
 `connector C3 [T]%%{init: {}}%%` を印字すると、
@@ -3313,6 +3317,7 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
 [fixture: quotes/name-touching-comment]
+[fixture: quotes/title-equals-after-tag-kept]
 
 flow のタイトルと形のラベルも、例と同じく引用符つきで印字します。
 例では 17 個のタイトルと 47 個のラベルを、

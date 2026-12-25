@@ -381,6 +381,10 @@ gitGraph
 バッククォート、`&`、`#`、`<` がない限り、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 それ以外の再エンコードは行いません。
 
 [fixture: gitgraph/quotes/quotes-one-form]

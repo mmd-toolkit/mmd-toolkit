@@ -280,9 +280,11 @@ from the runs of spaces and tabs that are printed as one space (see
 unless its text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a
 backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Other re-encoding would require new
-escape/preprocessing choices. Quote-looking common values remain literals, not
-strings to requote.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Other re-encoding
+would require new escape/preprocessing choices. Quote-looking common values
+remain literals, not strings to requote.
 
 [fixture: packet/quotes/quotes-one-form]
 
