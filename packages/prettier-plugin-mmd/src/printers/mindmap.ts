@@ -124,22 +124,27 @@ function lineBlockRules(
   for (const [line, run] of leadingRuns) {
     shift = Math.max(shift, run.whitespaceAfter - rootWidth - stepOf(line))
   }
-  // A root on the header line after a directive is a line that starts with a
-  // directive too: it is not joined to the header, and its line of the diagram
-  // starts after the keyword, so it takes the indentation of such a line.
+  // A root on the header line is printed on a line of its own, also where the
+  // line of the header is kept (docs/mindmap.md, Root on header line). One
+  // after a directive is a line that starts with a directive too: its line of
+  // the diagram starts after the keyword, so it takes the indentation of such a
+  // line.
   const keyword = expectToken(
     findTokenStartingAt(source, diagram.range[0]),
     "the header keyword",
   )
   const rootRun =
     diagram.root === null ? undefined : leadingRuns.get(diagram.root)
+  // A directive before the root may hold line breaks, and then the root itself
+  // starts on a later line of the source.
+  const rootStart = rootRun?.start ?? diagram.root?.range[0]
+  const isRootOnHeaderLine =
+    rootStart !== undefined &&
+    lineStartOf(source, rootStart) === lineStartOf(source, diagram.range[0])
   const rootLineStart =
-    rootRun !== undefined &&
-    lineStartOf(source, rootRun.start) === lineStartOf(source, diagram.range[0])
-      ? keyword.range[1]
-      : undefined
+    isRootOnHeaderLine && rootRun !== undefined ? keyword.range[1] : undefined
   return {
-    keepsOpeningLine: rootLineStart === undefined,
+    keepsOpeningLine: !isRootOnHeaderLine,
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
     writtenReplacements: (line) =>

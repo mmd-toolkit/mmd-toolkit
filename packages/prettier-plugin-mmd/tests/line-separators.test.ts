@@ -6005,6 +6005,11 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap %% c\n  root\n",
   ],
   [
+    "mindmap: U+2028 after an ignored semicolon of a root on the header line",
+    "mindmap style:#a;\u2028\n   a\n",
+    "mindmap\n  style:#a;\u2028\n    a\n",
+  ],
+  [
     "U+2028 after a comment after a shape",
     "mindmap\nroot\n  a[x] %% c\u2028y\n",
     "mindmap\n  root\n    a[x] %% c\n   y\n",

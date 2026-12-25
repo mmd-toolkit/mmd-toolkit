@@ -17684,6 +17684,13 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
+ヘッダーの行は例外です。
+mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノードは、
+自分の行に移ることがあります。
+キーワードには規則が読むものがないためです。
+詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
+[ヘッダー](./kanban.ja.md#ヘッダー)、
+[Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon]
 [fixture: architecture/semicolons/accdescr-text-after-ignored-semicolon]

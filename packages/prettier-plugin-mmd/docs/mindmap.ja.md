@@ -173,6 +173,18 @@ mindmap
 [fixture: root-on-header-line/text-after-spaces]
 [fixture: root-on-header-line/after-a-tab]
 
+行に `;` やディレクティブがあっても例外ではありません。
+`mindmap` というキーワードには mermaid.js の行の規則が読むものがないので、
+根は `;` と一緒に動きます (`mindmap r;` は `mindmap` と `  r;` になります)。
+閉じていないディレクティブは次の行を根につなげ、その行は書かれたままです。
+
+[fixture: root-on-header-line/semicolon]
+[fixture: root-on-header-line/semicolon-touching-the-header]
+[fixture: root-on-header-line/semicolon-ignored-by-the-line-rule]
+[fixture: root-on-header-line/semicolon-and-directive]
+[fixture: root-on-header-line/unclosed-directive-in-the-root]
+[test: mindmap: U+2028 after an ignored semicolon of a root on the header line]
+
 根のテキストの後ろの `%%` は、コメントではなくテキストの一部です。
 
 [fixture: root-on-header-line/text-with-percent]
@@ -1038,13 +1050,17 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
 
-ヘッダーの行にあってディレクティブの後ろに書かれた根も、そのような行です。
+ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
 根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
 ディレクティブから後ろは書かれたまま印字します。
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
 directives/root-on-header-line-wide-space]
+[fixture: directives/root-on-header-line-keyword-touching]
+[fixture: directives/root-on-header-line-two]
+[fixture: directives/root-on-header-line-unclosed]
+[fixture: directives/root-on-header-line-comment]
 
 入力
 ([directives/between-nodes-input.mmd](../tests/fixtures/mindmap/directives/between-nodes-input.mmd)):

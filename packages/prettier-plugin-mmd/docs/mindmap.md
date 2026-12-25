@@ -172,6 +172,18 @@ root-on-header-line/shape-glued-to-the-header] [fixture:
 root-on-header-line/text-after-spaces] [fixture:
 root-on-header-line/after-a-tab]
 
+A line that holds a `;` or a directive is no exception: the keyword `mindmap`
+holds nothing that the line rule of mermaid.js reads, so the root moves with its
+`;` (`mindmap r;` prints `mindmap` and `  r;`). A directive that is not closed
+joins the next line to the root, and that line stays as written.
+
+[fixture: root-on-header-line/semicolon] [fixture:
+root-on-header-line/semicolon-touching-the-header] [fixture:
+root-on-header-line/semicolon-ignored-by-the-line-rule] [fixture:
+root-on-header-line/semicolon-and-directive] [fixture:
+root-on-header-line/unclosed-directive-in-the-root] [test: mindmap: U+2028 after
+an ignored semicolon of a root on the header line]
+
 A `%%` after the text of the root is part of the text, not a comment.
 
 [fixture: root-on-header-line/text-with-percent]
@@ -998,13 +1010,18 @@ has as many characters of indentation as the level of its step requires.
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
 
-A root on the line of the header after a directive is such a line too: it goes
-to a line of its own (see [Root on header line](#root-on-header-line)), printed
-as written from the directive.
+A root written after a directive on the line of the header is printed the same
+way: it goes to a line of its own (see
+[Root on header line](#root-on-header-line)), printed as written from the
+directive.
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
-directives/root-on-header-line-wide-space]
+directives/root-on-header-line-wide-space] [fixture:
+directives/root-on-header-line-keyword-touching] [fixture:
+directives/root-on-header-line-two] [fixture:
+directives/root-on-header-line-unclosed] [fixture:
+directives/root-on-header-line-comment]
 
 Input
 ([directives/between-nodes-input.mmd](../tests/fixtures/mindmap/directives/between-nodes-input.mmd)):

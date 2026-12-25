@@ -17542,7 +17542,12 @@ whitespace stands between the `:` and the `#`, though not how much of it, and
 where lines break, so no text of a line with a `;` moves to another line and two
 lines are not joined. The rule reads no other whitespace, so the rest is printed
 by the ordinary rules, also where the line holds two `;`, or text after the one
-that the rule ignores.
+that the rule ignores. The line of the header is an exception: a node of a
+mindmap, kanban, or ishikawa diagram written after the keyword can go to a line
+of its own, since the keyword holds nothing that the rule reads (see
+[Root on header line](./mindmap.md#root-on-header-line),
+[Header](./kanban.md#header), and
+[Root on header line](./ishikawa.md#root-on-header-line)).
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
 architecture/semicolons/accdescr-text-after-ignored-semicolon] [fixture:

@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix the indentation of a mindmap root written after a directive on the header
-line, as in `mindmap %%{init: {}}%% r`: a second format moved it, and with nodes
-below it the output could be text that mermaid.js rejects.
+Fix a mindmap root written on the header line with a `;` or after a directive,
+as in `mindmap r;`: it is now printed on a line of its own, so that formatting
+again no longer indents the nodes below it further or leaves text that
+mermaid.js rejects.
