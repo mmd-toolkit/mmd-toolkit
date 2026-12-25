@@ -10,7 +10,10 @@ import type {
 import type { Doc } from "prettier"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom, GapRule } from "./atoms.ts"
-import { canReadClassAttribute } from "./class-attribute.ts"
+import {
+  canReadClassAttribute,
+  canReadFillAttribute,
+} from "./class-attribute.ts"
 import type { TextEdit } from "./layout.ts"
 import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
@@ -902,6 +905,21 @@ function staysAsWrittenApartFromWhiteSpace(
 }
 
 /**
+ * Whether mermaid.js writes a color function of `item`, a child of `node`, into
+ * a `fill` attribute as it is: the text of a `rect`, and the text of a `box`
+ * that starts with such a function.
+ */
+function isFillColorText(source: Source, node: Node, item: Node): boolean {
+  if (node.type === "SequenceRectStatement") {
+    return item === node.color
+  }
+  const candidate = item.type === "SequenceBoxText" ? item.colorCandidate : null
+  return (
+    candidate !== null && source.text.slice(...candidate.range).includes("(")
+  )
+}
+
+/**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
  * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
  * `classDef` closes its rule and declares it in a rule of its own, which reach
@@ -1682,6 +1700,17 @@ function collectTexts(
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,
       // since it is the value of an attribute and no text that is drawn.
+      // A color that CSS can read in the `fill` attribute stays as written, with
+      // the texts inside it.
+      if (isFillColorText(source, node, item) && canReadFillAttribute(source)) {
+        found.push({
+          range: item.range,
+          blank: false,
+          unreached: true,
+          unreachedOnly: true,
+        })
+        continue
+      }
       if (classFields.includes(key) && canReadClassAttribute(source))
         found.push({
           range: item.range,

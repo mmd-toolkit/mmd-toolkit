@@ -12,6 +12,7 @@ import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
+const readsFillBySource = new WeakMap<Source, boolean>()
 
 /**
  * Whether the CSS of the diagram can read the value of a `class` attribute as
@@ -36,6 +37,30 @@ export function canReadClassAttribute(source: Source): boolean {
         holdsClassSelector(css, { startsIn, readsStylisComments: true }),
       ) || holdsClassSelectorInClassDefs(source)
     readsClassBySource.set(source, can)
+  }
+  return can
+}
+
+/**
+ * Whether a style sheet of the settings has an attribute selector on `fill`
+ * that compares the value, so that the spaces of a color written into that
+ * attribute are drawn. Every operator counts, `~=` too: a space added after a
+ * comma splits a word that it reads. A selector that only asks for the
+ * attribute (`[fill]`) does not (docs/compatibility.md, Colors that are drawn
+ * the same).
+ */
+export function canReadFillAttribute(source: Source): boolean {
+  let can = readsFillBySource.get(source)
+  if (can === undefined) {
+    can = readStyleSheets(source).some(({ css, startsIn }) =>
+      holdsAttributeSelector(
+        css,
+        { startsIn, readsStylisComments: true },
+        "fill",
+        (index) => css.startsWith("~=", index) || readsWholeValue(css, index),
+      ),
+    )
+    readsFillBySource.set(source, can)
   }
   return can
 }
@@ -76,28 +101,43 @@ function holdsClassSelectorInClassDefs(source: Source): boolean {
 
 /**
  * Whether a rule of the text has an attribute selector on `class` that compares
- * the whole value (see `findSelectorBrackets`): `[`, the name `class` in any case (CSS reads the name of an
- * attribute of an HTML element in any case), and `=`, `|=`, `^=`, `$=`, or
- * `*=`. Blanks may stand between the parts, and the namespace prefix `*|` or
- * `|` before the name; a letter of the name may be written as an escape of CSS
- * (`[\63 lass*="a b"]`). A comment of CSS stands for a blank, as it separates
- * two tokens: between the parts it is one more blank, inside the name it splits
- * the name, which makes a selector on another attribute (drawn the same for
- * either whitespace). A named
- * prefix (`[svg|class*="a b"]`) and `~=` are left out: both were drawn the same
- * for either whitespace (docs/compatibility.md, Class texts that CSS can read).
+ * the whole value (see `holdsAttributeSelector`). `~=` is left out: it was
+ * drawn the same for either whitespace (docs/compatibility.md, Class texts that
+ * CSS can read).
  */
 function holdsClassSelector(css: string, reading: CssReading): boolean {
+  return holdsAttributeSelector(css, reading, "class", (index) =>
+    readsWholeValue(css, index),
+  )
+}
+
+/**
+ * Whether a rule of the text has an attribute selector on the attribute `name`,
+ * given in lower case, whose operator `compares` takes at its index (see
+ * `findSelectorBrackets`): `[`, the name in any case (CSS reads the name of an
+ * attribute of an HTML element in any case), and the operator. Blanks may stand
+ * between the parts, and the namespace prefix `*|` or `|` before the name; a
+ * letter of the name may be written as an escape of CSS
+ * (`[\63 lass*="a b"]`). A comment of CSS stands for a blank, as it separates
+ * two tokens: between the parts it is one more blank, inside the name it splits
+ * the name, which makes a selector on another attribute. A named prefix
+ * (`[svg|class*="a b"]`) is left out: it was drawn the same for either text
+ * (docs/compatibility.md, Class texts that CSS can read).
+ */
+function holdsAttributeSelector(
+  css: string,
+  reading: CssReading,
+  name: string,
+  compares: (operator: number) => boolean,
+): boolean {
   return findSelectorBrackets(css, reading).some((open) => {
     const nameStart = skipNamespacePrefix(
       css,
       skipSpaceAndComments(css, open + 1, false),
     )
-    const nameEnd = skipClassName(css, nameStart)
-    return (
-      nameEnd !== -1 &&
-      readsWholeValue(css, skipSpaceAndComments(css, nameEnd, false))
-    )
+    const nameEnd = skipName(css, nameStart, name)
+    if (nameEnd === -1) return false
+    return compares(skipSpaceAndComments(css, nameEnd, false))
   })
 }
 
@@ -115,13 +155,12 @@ function readsWholeValue(text: string, index: number): boolean {
 }
 
 /**
- * Where the name `class` that starts at `from` ends, or -1 where it does not
- * start there. A letter of it may be written as an escape of CSS (`\63 lass`,
+ * Where `name` that starts at `from` ends, or -1 where it does not start there. A letter of it may be written as an escape of CSS (`\63 lass`,
  * `c\lass`), which `readCssEscape` reads.
  */
-function skipClassName(text: string, from: number): number {
+function skipName(text: string, from: number, name: string): number {
   let index = from
-  for (const letter of "class") {
+  for (const letter of name) {
     const [character, end] =
       text[index] === "\\"
         ? readCssEscape(text, index)

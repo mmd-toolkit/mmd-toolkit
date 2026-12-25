@@ -14001,6 +14001,24 @@ Venn 図には色関数がありません。
 `rect` の後が関数のほかに文字を持つもの（`rgb(1,2,3) extra`）は、
 書かれたままです。
 
+mermaid.js は `rect` と `box` の色を、そのまま要素の `fill` 属性に書くので、
+設定のスタイルシートにある `fill` の属性セレクターは関数の空白を読みます。
+そのようなセレクターがある場合は、どちらの色も書かれたまま残します。
+`[fill*="0,   0"]` では、数えるすべての版が 2 つのテキストを違う形に描きます。
+セレクターは `class` のものと同じように数えます（詳しくは
+[CSS が読めるクラステキスト](#css-が読めるクラステキスト) を参照）。
+`~=` も数えます。
+カンマの後に空白を足すと、`~=` が読む語が分かれるためです。
+属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらのテキストにも一致します。
+Venn の `style` の値は、ブラウザーが書き直した形で `style` 属性に入るので、
+ほかの場所と同じように印字します。
+
+[fixture: sequence/colors/rect-kept-where-css-reads-fill]
+[fixture: sequence/colors/box-kept-where-css-reads-fill]
+[fixture: sequence/colors/rect-kept-where-css-reads-words-of-fill]
+[fixture: sequence/colors/rect-spaced-where-css-asks-for-fill]
+[fixture: venn/colors/function-spaced-where-css-reads-fill]
+
 [fixture: sequence/colors/functions-spaced]
 [fixture: sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced]
 [fixture: venn/colors/functions-that-some-or-no-browser-reads-spaced]

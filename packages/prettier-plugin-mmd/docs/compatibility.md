@@ -13949,6 +13949,23 @@ followed by a whitespace character other than a space and a tab, such as U+00A0
 and U+2028, and a text that has more than the function, such as `rect` followed
 by `rgb(1,2,3) extra`, stay as written.
 
+mermaid.js writes the color of a `rect` and of a `box` into the `fill` attribute
+of an element as it is, so an attribute selector on `fill` in a style sheet of
+the settings reads the spaces of the function, and where a sheet has one, both
+colors stay as written. Every version that counts draws the two texts
+differently under `[fill*="0,   0"]`. A selector counts as one on `class` does
+(see [Class texts that CSS can read](#class-texts-that-css-can-read)), and with
+`~=` too, which reads the words that a space added after a comma splits. A
+selector that only asks for the attribute (`[fill]`) matches both texts. The
+property of a Venn `style` reaches the `style` attribute in the form in which
+the browser writes it, so it is printed as elsewhere.
+
+[fixture: sequence/colors/rect-kept-where-css-reads-fill] [fixture:
+sequence/colors/box-kept-where-css-reads-fill] [fixture:
+sequence/colors/rect-kept-where-css-reads-words-of-fill] [fixture:
+sequence/colors/rect-spaced-where-css-asks-for-fill] [fixture:
+venn/colors/function-spaced-where-css-reads-fill]
+
 [fixture: sequence/colors/functions-spaced] [fixture:
 sequence/colors/rect-functions-that-some-or-no-browser-reads-spaced] [fixture:
 venn/colors/functions-that-some-or-no-browser-reads-spaced] [fixture:

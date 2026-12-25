@@ -936,6 +936,16 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 
+mermaid.js は `rect` と `box` の色を、そのまま要素の `fill` 属性に書くので、
+CSS がその属性を読める場合は、
+どちらも書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/rect-kept-where-css-reads-fill]
+[fixture: colors/box-kept-where-css-reads-fill]
+[fixture: colors/rect-kept-where-css-reads-words-of-fill]
+[fixture: colors/rect-spaced-where-css-asks-for-fill]
+
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
 [fixture: sequence/directives/color-function-gaps]
