@@ -496,6 +496,9 @@ sequenceDiagram
 を参照）。
 `link` の名前と URL の外にある連なりと、JSON の文字列の外にある連なりは、
 空白 1 つで印字します（`link A: Docs   @   https://x.y` の `@` の隣など）。
+`box` の色の中の連なりは、設定のセレクターが `fill` の値を比べるときは、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図のテキストも書かれたまま残します。
@@ -598,6 +601,9 @@ sequenceDiagram
 空白の連なりは、
 ほかのテキストと同じに空白 1 つで印字します（`box aqua   Team   A` は
 `box aqua Team A` になります）。
+ただし、設定のセレクターが読む色の中では、
+書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 タブだけの連なりは、折り返されるテキストで残します。
 折り返されるかどうかは、最初の語が色かどうかで変わります。
 設定が図を折り返すようにしているとき、`box Purple nowrap: x` は、
@@ -936,9 +942,26 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 
+設定のスタイルシートに `fill` 属性の値を比べるセレクターがあるときは、
+どの `rect` の色も、ブラウザーが色と読む `box` の候補も、
+すべて書かれたまま残します。
+セレクターは色の中の空白を読めます。
+CSS は図全体に当たり、整形はセレクターを書かないので、
+書かれた形と印字した形で答えは同じです。
+どのブラウザーも色と読まない候補は、題の始まりです。
+題は、
+セレクターがない場合と同じように印字します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/rect-kept-where-css-reads-fill]
+[fixture: colors/box-kept-where-css-reads-fill]
+[fixture: colors/box-title-spaced-where-css-reads-fill]
+[fixture: colors/rect-kept-where-css-reads-words-of-fill]
+[fixture: colors/rect-spaced-where-css-asks-for-fill]
+
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
-[fixture: sequence/directives/color-function-gaps]
+[fixture: directives/color-function-gaps]
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/function-single-tab-printed-as-one-space]
 [fixture: colors/function-comma-runs-printed-as-comma-space]
@@ -2272,7 +2295,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  行の規則が `;` を無視する行でも、
+  flowchart と swimlane で記号や語の前にある隙間は、
+  [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
+  ほかの図では、行の規則が `;` を無視する行でも、
   記号の前の隙間と語の前の隙間を書かれたまま残します。
   書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
   どちらかで無視する場合です。
@@ -2333,7 +2358,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
   [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
   [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: U+2028 between an id and `()`]
   [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
   [test: U+2028 before a style that starts with a colon in a flowchart style stays]

@@ -4,6 +4,7 @@ import { builders } from "prettier/doc"
 import { endsWithSpaceOrTab, printAbsentItems, readGap } from "./gap.ts"
 import {
   findKeptBreaks,
+  gapHasKeptBreak,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
   printsSeparatorGapAsSpaces,
@@ -403,7 +404,8 @@ export function printAtoms(
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
         joinedLineFeed:
-          lineFeed !== undefined && !keptBreaks.has(lineFeed)
+          lineFeed !== undefined &&
+          !gapHasKeptBreak(keptBreaks, previous.end, atom.start)
             ? lineFeed
             : undefined,
       })
@@ -414,7 +416,13 @@ export function printAtoms(
         !(
           layout.lineBreaks === "joined" &&
           layout.joinedBefore?.has(atom.start) !== true &&
-          gapKeepsLineBreak(source, keptBreaks, previous.end, atom.start)
+          gapKeepsLineBreak(
+            source,
+            keptBreaks,
+            previous.end,
+            atom.start,
+            layout.statementEndingGapsBefore,
+          )
         )
       ) {
         if (

@@ -4,7 +4,7 @@ import type { Node, Token } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
-import type { BlockRules } from "./blocks.ts"
+import type { BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   keptLinesOfBlock,
   openingLine,
@@ -44,7 +44,8 @@ export interface SectionedDiagram<Statement extends Node> {
   /**
    * The layout of a statement, up to `end`. `stays` is the kept lines of the
    * block as `printBlock` takes them (see `keptLinesOfBlock`): the lines that
-   * the block prints as written.
+   * the block prints as written. `lineOf` is the line that the block prints for
+   * a statement where no colon is moved (`layoutUnaligned`).
    */
   readonly layoutStatement: (
     source: Source,
@@ -52,6 +53,16 @@ export interface SectionedDiagram<Statement extends Node> {
     end: number,
     options: ParserOptions<MermaidAst>,
     stays: KeptLines,
+    lineOf: (statement: Statement) => Doc | undefined,
+  ) => AtomLayout
+  /**
+   * The layout of a statement where no colon is moved, for a diagram type that
+   * lines up colons: what a line holds from a colon on is measured on the lines
+   * that these print.
+   */
+  readonly layoutUnaligned?: (
+    source: Source,
+    statement: Statement,
   ) => AtomLayout
   /**
    * Whether the comments that the diagram reads by the whitespace before them
@@ -114,25 +125,53 @@ export function printSectionedDiagram<Statement extends Node>(
   const deeper = findStatementsAfterSection(statements, diagram.isSection)
   const rules = statementBlockRules(diagram, source, options, deeper)
   const stays = keptLinesOfBlock(source, rules)
-  const block = printBlock(
-    statements.map((statement) =>
-      printStatement(
-        diagram,
-        source,
-        options,
-        statement,
-        deeper.has(statement),
-        stays,
+  const bounds = {
+    statements,
+    start: findLayoutEnd(headerLayout),
+    end: source.text.length,
+    isTopLevel: true,
+  }
+
+  /** Prints the statements as a block, each laid out by `layOut`. */
+  function printStatements(
+    layOut: (statement: Statement) => AtomLayout,
+  ): PrintedBlock {
+    return printBlock(
+      bounds.statements.map((statement) =>
+        printStatement(
+          source,
+          options,
+          layOut(statement),
+          deeper.has(statement),
+        ),
       ),
+      source,
+      bounds,
+      rules,
+    )
+  }
+
+  let unalignedLines: ReadonlyMap<object, Doc> | undefined
+
+  /** The line of a statement, where the diagram type lines up colons. */
+  function lineOf(statement: Statement): Doc | undefined {
+    const { layoutUnaligned } = diagram
+    if (layoutUnaligned === undefined) return undefined
+    unalignedLines ??= findStatementLines(
+      printStatements((other) => layoutUnaligned(source, other)),
+    )
+    return unalignedLines.get(statement)
+  }
+
+  const block = printStatements((statement) =>
+    diagram.layoutStatement(
+      source,
+      statement,
+      statement.range[1],
+      options,
+      stays,
+      lineOf,
     ),
-    source,
-    {
-      statements,
-      start: findLayoutEnd(headerLayout),
-      end: source.text.length,
-      isTopLevel: true,
-    },
-    rules,
   )
   const header = openingLine(
     printLine(source, options, headerLayout, 0),
@@ -160,27 +199,22 @@ function findStatementsAfterSection<Statement extends Node>(
   return found
 }
 
+/** The line of the block that starts with each statement that has one. */
+function findStatementLines(block: PrintedBlock): ReadonlyMap<object, Doc> {
+  const found = new Map<object, Doc>()
+  for (const line of block.lines)
+    if (line.statement !== undefined) found.set(line.statement, line.doc)
+  return found
+}
+
 /** Prints a statement on its lines, at the level that the section decides. */
-function printStatement<Statement extends Node>(
-  diagram: SectionedDiagram<Statement>,
+function printStatement(
   source: Source,
   options: ParserOptions<MermaidAst>,
-  statement: Statement,
+  layout: AtomLayout,
   isDeeper: boolean,
-  stays: KeptLines,
 ): Doc {
-  const printed = printLine(
-    source,
-    options,
-    diagram.layoutStatement(
-      source,
-      statement,
-      statement.range[1],
-      options,
-      stays,
-    ),
-    isDeeper ? 2 : 1,
-  )
+  const printed = printLine(source, options, layout, isDeeper ? 2 : 1)
   // The line breaks inside the statement stand at the level of the statement,
   // which is one more than the block's under a section; its first line gets
   // that from the line break before it (see `BlockRules.extraIndentationOf`).

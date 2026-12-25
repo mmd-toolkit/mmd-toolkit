@@ -9,7 +9,11 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { keepsStyleTerminator, lineEndOf } from "./kept-lines.ts"
+import {
+  keepsStyleTerminator,
+  lineEndOf,
+  separatorsDecideLineRule,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -26,7 +30,7 @@ import {
   layoutStatement,
   layoutSubgraphHeader,
 } from "./flowchart-layout.ts"
-import { endsWithSpaceOrTab } from "./gap.ts"
+import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -243,6 +247,13 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
+    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Semicolons).
+    keptInlineGapEnd: (start, end) =>
+      includesLineSeparator(source.text.slice(start, end)) &&
+      separatorsDecideLineRule(source, start)
+        ? end
+        : start,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
   }

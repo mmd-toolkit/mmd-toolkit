@@ -1,3 +1,4 @@
+import type { Doc } from "prettier"
 import { appendItems } from "./collections.ts"
 import type {
   Node,
@@ -37,6 +38,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
   holdsKeptSemicolon,
+  staysForEarlierSemicolon,
   endsEntityName,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
@@ -292,7 +294,20 @@ function findStyleEndBeforeDroppedSemicolon(
     if (keepsStyleEndCharacter(statement.type, source.text[after]))
       return undefined
   }
-  let end = semicolon
+  return findEndBeforeBlanks(source, statement, style, semicolon)
+}
+
+/**
+ * Where the style stops before the whitespace at `offset` that CSS reads as
+ * whitespace.
+ */
+function findEndBeforeBlanks(
+  source: Source,
+  statement: TreemapClassDefStatement,
+  style: Node,
+  offset: number,
+): number {
+  let end = offset
   while (
     end > style.range[0] &&
     isWhitespace(source.text[end - 1]) &&
@@ -346,6 +361,44 @@ function findStyleEndWithoutSemicolon(
 }
 
 /**
+ * The style of a `classDef` whose `;` the line rule ignores and that stays,
+ * since an earlier `;` of the line does: the style as written, without the
+ * blanks around that `;` (docs/treemap.md, Semicolons). A `;` after the
+ * statement is printed with the gap. Undefined in any other case, and where
+ * something follows the `;` on its line other than whitespace that CSS reads as
+ * whitespace.
+ */
+function printStyleBeforeKeptSemicolon(
+  source: Source,
+  statement: TreemapClassDefStatement,
+  style: Node,
+): Doc | undefined {
+  const semicolon = endingSemicolonOf(source, statement.range, style)
+  if (
+    semicolon === undefined ||
+    !staysForEarlierSemicolon(source, semicolon, source.ignoredSemicolons)
+  )
+    return undefined
+  for (
+    let after = semicolon + 1;
+    after < lineEndOf(source, semicolon);
+    after++
+  ) {
+    const character = source.text[after]
+    if (
+      !isWhitespace(character) ||
+      keepsStyleEndCharacter(statement.type, character)
+    )
+      return undefined
+  }
+  const end = findEndBeforeBlanks(source, statement, style, semicolon)
+  return [
+    printAsWritten(source, style.range[0], end),
+    semicolon < statement.range[1] ? ";" : "",
+  ]
+}
+
+/**
  * The style of a `classDef` together with what follows it, printed without the
  * trailing whitespace or `;` that `findTreemapStyleEnd` drops, including the
  * whitespace around that `;`; none where the complete suffix stays. The `;`
@@ -361,6 +414,8 @@ function findTrimmedStyleStretches(
     return []
   const [start] = statement.style.range
   const end = statement.range[1]
+  const kept = printStyleBeforeKeptSemicolon(source, statement, statement.style)
+  if (kept !== undefined) return [{ start, end, doc: kept }]
   const styleEnd = findTreemapStyleEnd(source, statement)
   if (styleEnd === undefined) return []
   // The style is printed as in a statement without that `;` (see

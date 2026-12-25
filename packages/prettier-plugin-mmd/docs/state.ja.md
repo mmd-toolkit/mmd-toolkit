@@ -95,12 +95,12 @@ Prettier がブロックの中の行をそう印字するためです。
 
 複合状態と、本体を持つ別名の定義の `{` は、空白 1 つの後に、名前の行に置きます。
 次の行に書かれた `{` は、その行に移します。
-名前と `{` の間にコメントか、行の始めのディレクティブがあれば改行を残し、
-`{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+名前と `{` の間にコメントがあれば、改行を残します。
+行の始めのディレクティブがあるときも、
+ディレクティブで終わる行に `{` の行をつなぐ場合（詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
+を参照）を除いて、改行を残します。
+`{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
@@ -118,20 +118,52 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: multi-line-statements/brace-after-comment-line-kept]
 [fixture: multi-line-statements/brace-after-directive-joined]
 
-名前の行の直後と、`{` の前の最後のコメント行の直後には、空行を印字しません。
+名前の行と `{` の間の空行は、その空行と `{` の間にコメント行がある場合だけ、
+残します。
+最後のコメント行の後と、コメント行がないときの名前の行の後には、
+空行を印字しません。
 そこに空白とタブだけの行がある場合も同じです。
 mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
 ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
-その最初の行の前にも空行を印字しません。
-コメント行の前の空行は残します。
-ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
-その行が間にあってもつなぎます。
+コメント行に数えません。
+ここまでのことは、本体が空でも同じです。
 
 [fixture: composite-states/whitespace-line-before-body-removed]
 [fixture: composite-states/empty-line-before-directive-before-body-removed]
 [fixture: composite-states/empty-line-after-comment-before-body-removed]
 [fixture: composite-states/empty-line-before-comment-line-before-body-kept]
+[fixture: composite-states/whitespace-line-before-empty-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-empty-body-removed]
+[fixture: composite-states/empty-line-before-directive-and-empty-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-empty-body-kept]
+[fixture: composite-states/empty-line-before-directive-then-comment-kept]
+[fixture: composite-states/alias-comment-before-empty-body]
+[fixture: composite-states/comment-after-name-before-empty-body]
+[fixture: composite-states/whitespace-line-before-body-with-directive-removed]
+[fixture: composite-states/nested-alias-directive-before-empty-body]
+[test: U+2028 on a line before the empty body of a state]
+[test: rejects an empty line after the comment on a state name before its body]
+
+名前の行の末尾にディレクティブがあるときは、空白とタブだけの行や、
+U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行につなぎます。
+`{` と同じ行でその前に別のディレクティブがあるときも同じです。
+本体が空でも、ディレクティブの周りの空白は 1 行に書いたときと同じにします。
+ただし、`{` に `%%` のコメントが接するときと、
+行をつなぐと mermaid.js が無視する `;` が変わるときは、
+空行を取り除いても改行を残します（[複数行の文](#複数行の文)）。
+
 [fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+[fixture: composite-states/whitespace-line-after-directive-before-empty-body-joined]
+[fixture: composite-states/alias-tab-before-directive-joined]
+[fixture: composite-states/directive-touching-name-joined]
+[fixture: composite-states/directive-with-surrounding-blanks-joined]
+[fixture: composite-states/whitespace-line-between-directives-joined]
+[test: U+2028 on a line between a directive and an empty state body]
+[test: U+2029 on a line between a directive and an empty state body]
+[test: U+2028 on a line between a directive and a state body with a statement]
+[fixture: composite-states/brace-touching-comment-after-whitespace-line]
+[fixture: composite-states/brace-touching-comment-before-statement]
+[fixture: composite-states/semicolon-after-whitespace-line-kept]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
@@ -1426,6 +1458,7 @@ stateDiagram-v2
 [test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
+ただし、次の段落のとおり、後に空白を置かない場合があります。
 `A : waiting` は `A: waiting` になります。
 `:` の前の空白は、mermaid.js の文書の例が、
 ほかのどの形よりも 2 倍以上の頻度で書く形です。
@@ -1435,6 +1468,7 @@ stateDiagram-v2
 を参照してください。
 遷移のラベルの `:` の両側には、空白を 1 つずつ置きます。
 ラベルは遷移とそのテキストの間に立つからです。
+`:` の後の空白には、説明と同じ例外があります。
 `A-->B:submit` は `A --> B : submit` になります。
 例は、同じ数え方で、`:` の前に空白のあるラベルを 13 件、
 ないラベルを 2 件書いていて、2 倍を超える頻度なので、ラベルは空白を残します。
@@ -1445,6 +1479,34 @@ stateDiagram-v2
 
 [fixture: descriptions-and-labels/spaced]
 [fixture: descriptions-and-labels/directive-between-id-and-colon]
+
+複合状態と別名の定義の本体の外では、
+説明と遷移のラベルの先頭の `%%` が `:` に接しているとき、
+間にディレクティブがあっても、接したままにします。
+`A :%% c` は `A:%% c` に、`A --> B:%% c` は `A --> B :%% c` になります。
+mermaid.js 10.9.8 と 11.7.0 は、
+本体の外のこのような `%%` をコメントの始まりとして読み、文字を描きません。
+`:` の後ろに空白を 1 つ置くと、`%% c` を描きます。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+も参照してください。
+`:` と `%%` の間に空白を書いたときは、1 つの空白にして印字します。
+`A :  %% c` は `A: %% c` になります。
+こうした本体の中 (入れ子の本体や `--` の後も含みます) では、対象にするどの版も、
+接した形を空白 1 つの形と同じに描くので、空白を足します。
+`state C {` の本体の `A :%% c` は `A: %% c` と印字します。
+
+[fixture: descriptions-and-labels/percent-after-colon-touching]
+[fixture: descriptions-and-labels/percent-after-label-colon-touching]
+[fixture: descriptions-and-labels/percent-after-colon-and-directive]
+[fixture: descriptions-and-labels/percent-after-colon-and-space]
+[fixture: descriptions-and-labels/percent-after-label-colon-and-directive]
+[fixture: descriptions-and-labels/percent-after-label-colon-and-space]
+[fixture: descriptions-and-labels/percent-after-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-and-directive-in-composite]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
@@ -1525,9 +1587,11 @@ stateDiagram-v2
 `:` の後に空白が書かれているかどうかを保ちます（[ラベル](./class.ja.md#ラベル)
 を参照）。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
+複合状態の本体の中でも同じで、そこの `A :%% c;` は `A:%% c;` と印字します。
 
 [fixture: descriptions-and-labels/semicolon-line-kept]
 [fixture: descriptions-and-labels/semicolon-line-space-after-colon-kept]
+[fixture: descriptions-and-labels/percent-after-colon-on-semicolon-line-kept]
 
 入力
 ([descriptions-and-labels/semicolon-line-kept-input.mmd](../tests/fixtures/state/descriptions-and-labels/semicolon-line-kept-input.mmd)):
@@ -3164,6 +3228,28 @@ U+2028 とその前の空白 2 つは残します。
 [test: a second description of an alias with spaces after a U+2028]
 [test: a second description of an alias with spaces before its text on a U+2028 line]
 [test: a second description of an alias that a U+2028 starts]
+
+複合状態の `{` の前に立つ U+2028 か U+2029 も、
+`{` の行で `{` の前に空白とディレクティブしかないときは例外です。
+ただし、本体を開く行を書いたまま残すとき（[複合状態](#複合状態)）は除きます。
+整形器はその行の先頭を書き直すので、文字は出力されず、
+`{` の後ろはその文字がないものとして扱います。
+`state X` の次の行に U+2028 と `{ A` があれば、`state X {` と、
+次の行の `A` に印字します。
+コメント行の後のように `{` が自分の行に残るときも、文字は出力されません。
+`state X`、U+2028、`{ A` のように名前が `{` と同じ行にあるときは、
+文字は残ります。
+
+[test: state: U+2028 at the start of the line of a `{` that moves to the name]
+[test: state: U+2029 at the start of the line of a `{` that moves to the name]
+[test: state: U+2028 before and after a `{` that moves to the name]
+[test: state: U+2028 before a directive before a `{` that moves to the name]
+[test: state: U+2028 before a `{` after a comment line]
+[test: U+2028 at the start of the line of an empty state body after a comment]
+[test: U+2029 at the start of the line of an empty state body after a comment]
+[test: state: U+2028 before a `{` that moves to an alias definition]
+[test: state: U+2028 before a `{` after a state name stays]
+[test: state: U+2028 between a name and a `{` on one line stays]
 
 U+2028 か U+2029 の後ろに立つコメント行は、後に続くのが `%%` のコメント行、
 ディレクティブの行、空白だけの行に限るときは例外です。
