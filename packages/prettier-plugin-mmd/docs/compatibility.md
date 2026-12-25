@@ -14534,12 +14534,14 @@ wardley/flows/flow-forward]
 mermaid.js rewrites each `="…"` inside a tag to `='…'`, and a tag, from a `<`
 and a word to the next `>`, can reach over several statements
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
-Where, in the text as printed, mermaid.js would so read as `'` a `"` that the
-printer adds, the printer adds no `"` to that tag: its strings stay between `'`,
-and its texts get no quotes. Thus after `title <a`, the labels `'x=' : 1` and
-`'c>' : 2` both stay between `'`, while `'x=' : 1` without the second label is
-printed `"x=": 1`. A Wardley map keeps more strings between `'`, as
-[Names and quotes](./wardley.md#names-and-quotes) says.
+Where the text as printed would so hold a `="…"` with a `"` that the printer
+adds, the printer leaves as written the string or the text that gives the `"`
+after the `=`, or, where that `"` is written, the one that gives the other `"`.
+Thus after `title <a`, with the labels `'x=' : 1` and `'c>' : 2`, the `="` of
+`"x="` and the `"` before `c>` would be such a pair, so the first label stays
+between `'` and the second is printed `"c>": 2`; without the second label,
+`'x=' : 1` is printed `"x=": 1`. A Wardley map keeps more strings between `'`,
+as [Names and quotes](./wardley.md#names-and-quotes) says.
 
 [fixture: pie/labels/label-quote-equals-without-tag] [fixture:
 pie/labels/label-quote-equals-after-tag-kept] [fixture:
@@ -14555,7 +14557,9 @@ agentflow/quotes/title-equals-after-tag-kept] [fixture:
 agentflow/quotes/title-after-tag-attribute-kept] [fixture:
 agentflow/quotes/title-tag-in-its-own-text-kept] [fixture:
 c4/quotes/tag-closed-before-named-attribute-quoted] [fixture:
-railroad/quotes/ebnf-tag-spaced-equals]
+railroad/quotes/ebnf-tag-spaced-equals] [fixture:
+railroad/quotes/ebnf-tag-colon-equals] [fixture:
+pie/labels/label-quote-after-pair-in-tag]
 
 ### Numbers in the shortest form
 

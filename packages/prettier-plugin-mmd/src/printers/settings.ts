@@ -19,7 +19,7 @@ import {
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 import { isWordCharacter, readArgument } from "./source.ts"
-import { findTags } from "./tag-attributes.ts"
+import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
 type Mapping = Readonly<Record<string, unknown>>
@@ -41,8 +41,11 @@ function withLineFeeds(text: string): string {
  */
 function withSingleQuotedAttributes(text: string): string {
   const characters = text.split("")
-  for (const { quotes } of findTags(text, 0)) {
-    for (const offset of quotes) characters[offset] = "'"
+  for (const tag of findTags(text, 0)) {
+    readAttributeQuotes(text, tag, (opening, closing) => {
+      characters[opening] = "'"
+      characters[closing] = "'"
+    })
   }
   return characters.join("")
 }

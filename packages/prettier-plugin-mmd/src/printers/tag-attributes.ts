@@ -8,11 +8,10 @@ import { isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
-/** A tag, with the offsets of the `"` that mermaid.js reads as `'` in it. */
+/** Where a tag stands: from its `<` to after its `>`. */
 interface Tag {
   readonly start: number
   readonly end: number
-  readonly quotes: readonly number[]
 }
 
 /**
@@ -21,9 +20,8 @@ interface Tag {
  */
 export function findTags(text: string, from: number): readonly Tag[] {
   const tags: Tag[] = []
-  const lastClose = text.lastIndexOf(">")
   let start = text.indexOf("<", from)
-  while (start !== -1 && start < lastClose) {
+  while (start !== -1) {
     let index = start + 1
     while (isWordCharacter(text[index])) index++
     if (index === start + 1) {
@@ -32,28 +30,37 @@ export function findTags(text: string, from: number): readonly Tag[] {
     }
     const end = text.indexOf(">", index) + 1
     if (end === 0) break
-    tags.push({ start, end, quotes: findAttributeQuotes(text, start, end) })
+    tags.push({ start, end })
     start = text.indexOf("<", end)
   }
   return tags
 }
 
-/** The offsets of the two `"` of each `="…"` of the tag from `start` to `end`. */
-function findAttributeQuotes(
+/**
+ * Calls `read` with the offsets of each pair of `"` that mermaid.js reads as
+ * `'` in the tag: a `="` and the next `"`. `stands` tells whether a `"` is in
+ * the text. `read` may take the `"` of a pair out of it: a `="` that stays then
+ * waits for another `"`, and a `"` that stays without its `="` is read anew.
+ */
+export function readAttributeQuotes(
   text: string,
-  start: number,
-  end: number,
-): number[] {
-  const tag = text.slice(start, end)
-  const quotes: number[] = []
-  let opening = tag.indexOf('="')
-  while (opening !== -1) {
-    const closing = tag.indexOf('"', opening + 2)
-    if (closing === -1) break
-    quotes.push(start + opening + 1, start + closing)
-    opening = tag.indexOf('="', closing + 1)
+  tag: Tag,
+  read: (opening: number, closing: number) => void,
+  stands: (offset: number) => boolean = () => true,
+): void {
+  /** The offset of a `"` after a `=` that waits for the next `"`. */
+  let opening: number | undefined
+  for (let offset = tag.start; offset < tag.end; offset++) {
+    if (text[offset] !== '"' || !stands(offset)) continue
+    if (opening !== undefined) {
+      read(opening, offset)
+      if (stands(opening) && !stands(offset)) continue
+      const isPair = stands(opening)
+      opening = undefined
+      if (isPair || !stands(offset)) continue
+    }
+    if (text[offset - 1] === "=") opening = offset
   }
-  return quotes
 }
 
 /** A change of the text, as the printer writes it. */
@@ -65,19 +72,13 @@ interface Edit {
   readonly addsQuote: boolean
 }
 
-/** A `"` of the printed text that a respelling adds. */
-interface AddedQuote {
-  readonly offset: number
-  /** The start of the respelling in the source. */
-  readonly start: number
-}
-
 /**
- * Removes the respellings that add a `"` to a tag in which mermaid.js would
- * read one of the added `"` as `'` (docs/compatibility.md, Strings between
- * `"`). The tags are those of the printed text: the respellings, and the space
- * that the printer writes after a `=`, so that the printed text gets the same
- * answer.
+ * Removes the respellings that add a `"` that mermaid.js would read as `'`
+ * (docs/compatibility.md, Strings between `"`): of each pair that holds an
+ * added `"`, the respelling of its `="`, or, where that `"` is written, of the
+ * other `"`. The text read is the one that the printer writes, as far as quotes
+ * go: the respellings, and the space that the printer writes after each mark of
+ * the grammar that ends with `=`, so that the printed text gets the same answer.
  */
 export function keepQuotesOfTags(
   source: Source,
@@ -86,28 +87,36 @@ export function keepQuotesOfTags(
   if (!source.text.includes("<")) return
   const body = source.root.frontmatter?.range[1] ?? 0
   const { printed, added } = printRespellings(source, respellings, body)
-  let next = 0
+
+  /** A `"` of a removed respelling is not in the printed text. */
+  function stands(offset: number): boolean {
+    const respelling = added.get(offset)
+    return respelling === undefined || respellings.has(respelling)
+  }
+
   for (const tag of findTags(printed, body)) {
-    while (next < added.length && added[next].offset < tag.start) next++
-    const inTag: AddedQuote[] = []
-    while (next < added.length && added[next].offset < tag.end) {
-      inTag.push(added[next++])
-    }
-    if (inTag.some((quote) => tag.quotes.includes(quote.offset))) {
-      for (const quote of inTag) respellings.delete(quote.start)
-    }
+    readAttributeQuotes(
+      printed,
+      tag,
+      (opening, closing) => {
+        const respelling = added.get(opening) ?? added.get(closing)
+        if (respelling !== undefined) respellings.delete(respelling)
+      },
+      stands,
+    )
   }
 }
 
 /**
- * The text with the respellings, and with a space after each `=` from `body`,
- * and the `"` that the respellings add, in order.
+ * The text with the respellings, and with a space after each mark from `body`
+ * that ends with `=` (`=`, `::=`, the `==` of a thick link), and, for each `"`
+ * that a respelling adds, the start of that respelling in the source.
  */
 function printRespellings(
   source: Source,
   respellings: ReadonlyMap<number, Respelling>,
   body: number,
-): { printed: string; added: readonly AddedQuote[] } {
+): { printed: string; added: ReadonlyMap<number, number> } {
   const edits: Edit[] = []
   for (const [start, { end, text }] of respellings) {
     const addsQuote =
@@ -115,7 +124,7 @@ function printRespellings(
     edits.push({ start, end, text, addsQuote })
   }
   for (const token of source.root.tokens) {
-    if (token.type !== "Punctuator" || token.value !== "=") continue
+    if (token.type !== "Punctuator" || !token.value.endsWith("=")) continue
     const [, end] = token.range
     if (end > body) edits.push({ start: end, end, text: " ", addsQuote: false })
   }
@@ -124,14 +133,14 @@ function printRespellings(
 
   let printed = ""
   let copied = 0
-  const added: AddedQuote[] = []
+  const added = new Map<number, number>()
   for (const edit of edits) {
     if (edit.start < copied) continue
     printed += source.text.slice(copied, edit.start)
     if (edit.addsQuote) {
       for (let index = 0; index < edit.text.length; index++) {
         if (edit.text[index] === '"') {
-          added.push({ offset: printed.length + index, start: edit.start })
+          added.set(printed.length + index, edit.start)
         }
       }
     }
