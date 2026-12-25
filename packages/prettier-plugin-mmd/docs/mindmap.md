@@ -1261,3 +1261,16 @@ U+FEFF in the indentation] [test: U+00A0 after the header] [test: U+00A0 inside
 a node text] [test: U+00A0 inside a shape text] [test: U+00A0 and U+3000 after a
 shape] [test: U+00A0 before a comment after a shape] [test: mindmap: a no-break
 space inside the text of a node]
+
+Where only whitespace follows the shape of a node, an icon, or a class on its
+line, that whitespace is dropped, U+2028 and U+2029 among it, and the line is
+formatted as the line without it: `a (x)` followed by a U+2028 or a no-break
+space is printed `a(x)`, and `::icon( fa )` followed by one is printed
+`::icon(fa)`.
+
+[test: U+2028 after a shape with a space before it] [test: U+2029 after a shape
+with a space before it] [test: U+00A0 after a shape with a space before it]
+[test: U+2028 after a shape at the end of the text] [test: U+2028 after a shape
+of an icon node] [test: U+2028 after a padded icon] [test: U+2028 after a padded
+class] [test: U+2028 after a blank shape] [test: U+2028 after a directive after
+a shape] [test: U+2028 after an ignored semicolon after a shape]

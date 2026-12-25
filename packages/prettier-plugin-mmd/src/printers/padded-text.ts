@@ -73,7 +73,9 @@ function trimBlanksStart(text: string): string {
 /**
  * Whether the text of a line from `start` to `end` can be printed without the
  * padding of its texts: it stands on one line, holds no comment and no
- * directive, and nothing but spaces and tabs follows it on its line.
+ * directive, and nothing but whitespace follows it on its line. Every
+ * whitespace character there is dropped from the printed line, U+2028 and
+ * U+2029 too, so the next formatting reads the line without it.
  */
 export function isPlainLine(
   source: Source,
@@ -84,7 +86,7 @@ export function isPlainLine(
   const after = source.text.slice(end, lineEnd === -1 ? undefined : lineEnd)
   const written = source.text.slice(start, end)
   return (
-    trimBlanks(after) === "" &&
+    after.trim() === "" &&
     !written.includes("\n") &&
     !written.includes("\u2028") &&
     !written.includes("\u2029") &&

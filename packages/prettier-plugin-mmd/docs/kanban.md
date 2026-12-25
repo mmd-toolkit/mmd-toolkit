@@ -1433,6 +1433,15 @@ kanban/lex-nbsp-bare-value] [test: kanban: a no-break space inside the value of
 a data block] [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+Where only whitespace follows the label of a column or a card, or an icon, on
+its line, that whitespace is dropped, U+2028 and U+2029 among it, and the line
+is formatted as the line without it: a label of spaces `[   ]` followed by a
+U+2028 or a no-break space is printed `[ ]`, and `::icon( fa )` followed by one
+is printed `::icon(fa)`.
+
+[test: kanban: U+2028 after a blank label] [test: kanban: U+00A0 after a blank
+label] [test: kanban: U+2028 after a padded icon]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text] [test: kanban:
 ls-is-value] [test: kanban: ps-is-value] [test: kanban: ls-bare-value] [test:
 kanban: ls-data-value] [test: kanban: ps-icon-value] [test: kanban: leading-bom]

@@ -1326,3 +1326,17 @@ mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれた�
 [test: U+00A0 and U+3000 after a shape]
 [test: U+00A0 before a comment after a shape]
 [test: mindmap: a no-break space inside the text of a node]
+
+形、アイコン、クラスの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+`a (x)` の後ろに U+2028 か no-break space があるものは `a(x)` に、
+`::icon( fa )` の後ろにあるものは `::icon(fa)` になります。
+
+[test: U+2028 after a shape with a space before it]
+[test: U+2029 after a shape with a space before it]
+[test: U+00A0 after a shape with a space before it]
+[test: U+2028 after a shape at the end of the text]
+[test: U+2028 after a shape of an icon node] [test: U+2028 after a padded icon]
+[test: U+2028 after a padded class] [test: U+2028 after a blank shape]
+[test: U+2028 after a directive after a shape]
+[test: U+2028 after an ignored semicolon after a shape]

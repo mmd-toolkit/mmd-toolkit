@@ -1580,6 +1580,15 @@ Prettier がプラグインより前に扱うからです。
 [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+列とカードのラベル、またはアイコンの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+空白だけのラベル `[   ]` の後ろに U+2028 か no-break space があるものは `[ ]`
+に、`::icon( fa )` の後ろにあるものは `::icon(fa)` になります。
+
+[test: kanban: U+2028 after a blank label]
+[test: kanban: U+00A0 after a blank label]
+[test: kanban: U+2028 after a padded icon]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text]
 [test: kanban: ls-is-value] [test: kanban: ps-is-value]
 [test: kanban: ls-bare-value] [test: kanban: ls-data-value]

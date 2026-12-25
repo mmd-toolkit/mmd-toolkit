@@ -6273,6 +6273,71 @@ const mindmapWhitespaceExamples: readonly (readonly [
     "mindmap\n  root\n    a[x]\u00a0%% c\n",
     "mindmap\n  root\n    a[x] %% c\n",
   ],
+  [
+    "U+2028 after a shape with a space before it",
+    "mindmap\n  root\n    a  [x]\u2028\n",
+    "mindmap\n  root\n    a[x]\n",
+  ],
+  [
+    "U+2029 after a shape with a space before it",
+    "mindmap\n  root\n    a  [x]\u2029\n",
+    "mindmap\n  root\n    a[x]\n",
+  ],
+  [
+    "U+00A0 after a shape with a space before it",
+    "mindmap\n  root\n    a  [x]\u00a0\n",
+    "mindmap\n  root\n    a[x]\n",
+  ],
+  [
+    "U+2028 after a shape at the end of the text",
+    "mindmap\n  root\n    a  [x]\u2028",
+    "mindmap\n  root\n    a[x]\n",
+  ],
+  [
+    "U+2028 after a shape of an icon node",
+    "mindmap\n  root\n    ::icon  (x)\u2028\n",
+    "mindmap\n  root\n    ::icon (x)\n",
+  ],
+  [
+    "U+2028 after a padded icon",
+    "mindmap\n  root\n  ::icon( fa )\u2028\n",
+    "mindmap\n  root\n  ::icon(fa)\n",
+  ],
+  [
+    "U+2028 after a padded class",
+    "mindmap\n  root\n  ::: big \u2028\n",
+    "mindmap\n  root\n  :::big\n",
+  ],
+  [
+    "U+2028 after a blank shape",
+    "mindmap\n  root\n    a(  )\u2028\n",
+    "mindmap\n  root\n    a( )\n",
+  ],
+  [
+    "U+2028 after a directive after a shape",
+    "mindmap\n  root\n    a  [x] %%{x}%%\u2028\n",
+    "mindmap\n  root\n    a  [x] %%{x}%%\n",
+  ],
+  [
+    "U+2028 after an ignored semicolon after a shape",
+    "mindmap\n  root\n    a  (style:#x);\u2028\n",
+    "mindmap\n  root\n    a  (style:#x);\u2028\n",
+  ],
+  [
+    "kanban: U+2028 after a blank label",
+    "kanban\n  todo\n    a[   ]\u2028\n",
+    "kanban\n  todo\n    a[ ]\n",
+  ],
+  [
+    "kanban: U+00A0 after a blank label",
+    "kanban\n  todo\n    a[   ]\u00a0\n",
+    "kanban\n  todo\n    a[ ]\n",
+  ],
+  [
+    "kanban: U+2028 after a padded icon",
+    "kanban\n  todo\n    a[x]\n    ::icon( fa )\u2028\n",
+    "kanban\n  todo\n    a[x]\n    ::icon(fa)\n",
+  ],
 ]
 
 /**
