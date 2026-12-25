@@ -409,7 +409,11 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。
-mermaid.js はどの書き方も同じクラスとして読むので、形を強いるものはありません。
+CSS クラスは文が 1 つのクラスを指す仕方の一部で、
+`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 

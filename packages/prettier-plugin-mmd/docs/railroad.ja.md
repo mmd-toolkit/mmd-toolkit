@@ -1887,9 +1887,10 @@ Prettier は `a = 1; ` を `a = 1;` と印字しますが、
 [test: railroad/comments/abnf-semicolon-after-ignored-semicolon-ls]
 [test: railroad/comments/abnf-semicolon-after-ignored-semicolon-ps]
 
-`;` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字し、
+mermaid.js は `;` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 
 [test: railroad: a comment line of a semicolon, U+2028, a directive, two spaces, and a comment]

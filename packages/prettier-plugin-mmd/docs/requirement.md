@@ -589,7 +589,10 @@ The classes after `:::`, in a requirement, in an element, and in a statement of
 a name and its classes, the first class touches the `:::`, and the `,` between
 them touches the class before it and has one space after it, as the `,` between
 the classes of an ER diagram does: `requirement r ::: a , b {` is printed
-`requirement r:::a, b {`.
+`requirement r:::a, b {`. The `:::` touches the name before it: the classes are
+a part of how the statement names one requirement or element, so the `:::` is a
+colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: class-lists/in-requirement-and-element] [fixture:
 class-lists/shorthand]
@@ -2645,11 +2648,12 @@ quotes on a later line] [test: requirement: U+2028, a comment, and a line of
 whitespace inside the line of an element, with its name in quotes on a later
 line]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. For spaces and tabs,
+the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). A directive that is not closed keeps the line as written,
 but for the whitespace at its end after a word argument.
