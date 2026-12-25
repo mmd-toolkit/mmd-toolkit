@@ -14792,7 +14792,6 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 例えば swimlane 図で、`%% <a` の後に ``A -- "`x="v"`" --> B`` があるとします。
 ラベルを `>` の後ろへ動かすと、`="v"` がタグの外に出ます。
 このラベルも、後に続く `C -- "go" --> D` の `"go"` も矢印の間に残します。
-足す `"` が作る対も、この対に含めます。
 
 [fixture: architecture/quotes/tag-quote-pair-across-statements]
 [fixture: architecture/quotes/tag-quote-pair-in-next-tag]
@@ -14802,7 +14801,7 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: requirement/directives/tag-quote-pair-inside-directive]
 [fixture: agentflow/quotes/tag-quote-pair-with-added-quote]
 [fixture: agentflow/quotes/tag-quote-pair-with-added-quote-kept-line]
-[fixture: wardley/names-and-quotes/space-after-backward-arrow]
+[fixture: usecase/quotes/tag-quote-pair-with-unquoted-name]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-link]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow]
@@ -14818,7 +14817,30 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag]
-[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-one-move-alone]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+
+対は、印字した結果のもので、整形が足す空白も含みます。
+対の値が、空白と引用符を除いて同じ順に並んでいれば、対は変わっていません。
+architecture 図は `a:B >--<T:b` を `a:B >--< T:b` と印字し、
+この `<` はタグを始めません。
+書かれたまま印字する行には、この空白が入りません。
+swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
+その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
+がタグに入るので、このラベルは矢印の間に残します。
+
+[fixture: architecture/quotes/tag-quote-pair-after-backward-arrow]
+[fixture: wardley/names-and-quotes/space-after-backward-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
+
+mermaid.js は引用符を書き換えた後でコメント行を取り除き、
+ディレクティブの `'` は `"` として読みます。
+そのため、2 つの引用符がどちらもコメント行かディレクティブにある対は数えません。
+片方の引用符だけがそこにある対は数えます。
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-comment]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-directive]
 
 ### 最短の形の数
 

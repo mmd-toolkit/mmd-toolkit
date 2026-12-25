@@ -7,7 +7,7 @@
 import type { Token } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
 import { railroadRuleLines } from "./railroad-layout.ts"
-import { findFirstIndex, isWordCharacter } from "./source.ts"
+import { findFirstIndex, isWhitespace, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
@@ -133,83 +133,85 @@ export function gapAfterMark(
   return strings.length > 0 ? "space" : "none"
 }
 
-/** A change of the text, as the printer writes it. */
+/**
+ * The value of each pair of attribute quotes of a printed text, in order,
+ * without whitespace and quotes (docs/compatibility.md, Strings between `"`). A
+ * pair whose two quotes are both in comment lines or directives is left out,
+ * since mermaid.js reads nothing there otherwise: it removes comment lines
+ * after it rewrites the quotes, and reads a `'` of a directive as `"`.
+ */
+export function tagPairs(text: string): string[] {
+  /** Whether the offset is on a comment line or in a directive. */
+  function isInTrivia(offset: number): boolean {
+    const line = text
+      .slice(text.lastIndexOf("\n", offset) + 1, offset)
+      .trimStart()
+    if (line.startsWith("%%") && !line.startsWith("%%{")) return true
+    const opening = text.lastIndexOf("%%{", offset)
+    return opening !== -1 && text.indexOf("}%%", opening) >= offset
+  }
+
+  const pairs: string[] = []
+  for (const tag of findTags(text, 0)) {
+    readAttributeQuotes(text, tag, (opening, closing) => {
+      if (isInTrivia(opening) && isInTrivia(closing)) return
+      let value = ""
+      for (const character of text.slice(opening + 1, closing)) {
+        if (character !== '"' && character !== "'" && !isWhitespace(character))
+          value += character
+      }
+      pairs.push(value)
+    })
+  }
+  return pairs
+}
+
+/** A change of the text, with the offsets of any double quotes it adds. */
 interface Edit extends Span {
   readonly text: string
+  readonly addedQuotes?: readonly number[]
 }
 
 /**
- * Keep the written quotes, and the link labels that hold them, throughout the
- * diagram if removing or moving a `"` would change a pair
- * (docs/compatibility.md, Strings between `"`). Each such respelling is tried
- * alone, since a line printed as written skips some of them, on the text with
- * the added quotes, which can pair with a quote that stays in such a line. The
- * added quotes are decided after that.
+ * Report whether any respelling would move or remove a double quote and
+ * omit those respellings in the layout that keeps the written quotes. In
+ * each layout, decide separately which strings can take added double quotes
+ * (docs/compatibility.md, Strings between `"`).
  */
 export function keepQuotesOfTags(
   source: Source,
   respellings: Map<number, Respelling>,
-): void {
-  if (!source.text.includes("<") || !source.text.includes(">")) return
-  const body = source.root.frontmatter?.range[1] ?? 0
-  const spaces = spacesAfterMarks(source, body)
-  const additions: Edit[] = []
-  const movesOrRemovals: Edit[] = []
+): boolean {
+  if (!source.text.includes("<") || !source.text.includes(">")) return false
+  const edits: Edit[] = []
+  let addsQuotes = false
+  let movesOrRemovesQuotes = false
   for (const [start, { end, text }] of respellings) {
     const before = marksOf(source.text.slice(start, end))
     const after = marksOf(text)
-    if (after.quotes.length > before.quotes.length)
-      additions.push({ start, end, text })
-    else if (before.quotes.length > 0 || before.marks !== after.marks)
-      movesOrRemovals.push({ start, end, text })
-  }
-  if (
-    changesSomePair(source, body, [...spaces, ...additions], movesOrRemovals)
-  ) {
-    for (const edit of movesOrRemovals) respellings.delete(edit.start)
-  }
-  if (additions.length === 0) return
-  const edits = [...spaces]
-  for (const [start, { end, text }] of respellings)
+    if (after.quotes.length > before.quotes.length) {
+      addsQuotes = true
+      edits.push({ start, end, text, addedQuotes: after.quotes })
+      continue
+    }
+    if (before.quotes.length > 0 || before.marks !== after.marks) {
+      movesOrRemovesQuotes = true
+      if (source.keepsWrittenQuotes) {
+        respellings.delete(start)
+        continue
+      }
+    }
     edits.push({ start, end, text })
-  const { printed, added } = printRespellings(source, edits)
-  keepAddedQuotes(printed, findTags(printed, body), added, respellings)
-}
-
-/** Whether one of the edits, alone beside the base edits, changes a pair. */
-function changesSomePair(
-  source: Source,
-  body: number,
-  base: readonly Edit[],
-  edits: readonly Edit[],
-): boolean {
-  if (edits.length === 0) return false
-  const { printed, pairs } = readPairs(source, body, base)
-  // No removal or move makes the first `="`.
-  if (!printed.includes('="')) return false
-  return edits.some((edit) => {
-    const changed = readPairs(source, body, [...base, edit]).pairs
-    return (
-      changed.size !== pairs.size ||
-      [...changed].some((pair) => !pairs.has(pair))
-    )
-  })
-}
-
-/** The text with the edits and the quotes that mermaid.js pairs in it. */
-function readPairs(
-  source: Source,
-  body: number,
-  edits: readonly Edit[],
-): { printed: string; pairs: ReadonlySet<string> } {
-  const { printed, origins } = printRespellings(source, edits)
-  const pairs = new Set<string>()
-  for (const tag of findTags(printed, body)) {
-    readAttributeQuotes(printed, tag, (opening, closing) =>
-      pairs.add(`${origins.get(opening)} ${origins.get(closing)}`),
-    )
   }
-  return { printed, pairs }
+  if (addsQuotes) {
+    const body = source.root.frontmatter?.range[1] ?? 0
+    const { printed, added } = printRespellings(source, [
+      ...spacesAfterMarks(source, body),
+      ...edits,
+    ])
+    keepAddedQuotes(printed, findTags(printed, body), added, respellings)
+  }
+  return movesOrRemovesQuotes
 }
 
 /**
@@ -260,7 +262,7 @@ function keepAddedQuotes(
 }
 
 /**
- * The spaces of the printer that decide how mermaid.js reads a quote or a `<`:
+ * The spaces used to decide which strings can take added quotes:
  * after a mark that ends with `=`, as given by `gapAfterMark`, and after a
  * Wardley arrow that ends with `<`, which then starts no tag.
  */
@@ -278,57 +280,27 @@ function spacesAfterMarks(source: Source, body: number): Edit[] {
 }
 
 /**
- * `origins` names each printed `"`: by its written offset, or by a negative
- * number for an added one, the same in every text with the same additions.
- * `added` holds the start of the respelling that adds a `"`.
+ * Apply the edits and record the start of the respelling that adds each `"`.
  */
 function printRespellings(
   source: Source,
   edits: readonly Edit[],
-): {
-  printed: string
-  added: ReadonlyMap<number, number>
-  origins: ReadonlyMap<number, number>
-} {
+): { printed: string; added: ReadonlyMap<number, number> } {
   // A space stands before a respelling at the same offset.
   const ordered = edits.toSorted((a, b) => a.start - b.start || a.end - b.end)
-
   let printed = ""
   let copied = 0
   const added = new Map<number, number>()
-  const origins = new Map<number, number>()
-
-  /** Copies the text between edits, including the quotes of comments. */
-  function copyTo(end: number): void {
-    for (let at = copied; at < end; at++) {
-      if (source.text[at] === '"') origins.set(printed.length + at - copied, at)
-    }
-    printed += source.text.slice(copied, end)
-  }
-
   for (const edit of ordered) {
     if (edit.start < copied) continue
-    copyTo(edit.start)
-    const before = marksOf(source.text.slice(edit.start, edit.end))
-    const after = marksOf(edit.text)
-    const start = printed.length
-    if (after.quotes.length > before.quotes.length) {
-      for (const offset of after.quotes) {
-        added.set(start + offset, edit.start)
-        origins.set(start + offset, -added.size)
-      }
-    } else {
-      // A label moves with its quotes in order. Removing the outer quotes
-      // leaves the inner ones, for example those of a directive.
-      const first = after.quotes.length < before.quotes.length ? 1 : 0
-      for (const [index, offset] of after.quotes.entries())
-        origins.set(start + offset, edit.start + before.quotes[first + index])
-    }
+    printed += source.text.slice(copied, edit.start)
+    for (const offset of edit.addedQuotes ?? [])
+      added.set(printed.length + offset, edit.start)
     printed += edit.text
     copied = edit.end
   }
-  copyTo(source.text.length)
-  return { printed, added, origins }
+  printed += source.text.slice(copied)
+  return { printed, added }
 }
 
 /** The marks in order in one spelling and the offsets of its double quotes. */

@@ -14685,7 +14685,6 @@ the `"` and the link labels that contain them in place throughout the diagram.
 For example, in a swimlane diagram after `%% <a`, moving the label of
 ``A -- "`x="v"`" --> B`` past the `>` would take `="v"` out of the tag. The
 label stays between the arrows, and so does `"go"` in a later `C -- "go" --> D`.
-The pairs that an added `"` would form count among these pairs.
 
 [fixture: architecture/quotes/tag-quote-pair-across-statements] [fixture:
 architecture/quotes/tag-quote-pair-in-next-tag] [fixture:
@@ -14695,7 +14694,7 @@ mindmap/quotes/tag-quote-pair-inside-label] [fixture:
 requirement/directives/tag-quote-pair-inside-directive] [fixture:
 agentflow/quotes/tag-quote-pair-with-added-quote] [fixture:
 agentflow/quotes/tag-quote-pair-with-added-quote-kept-line] [fixture:
-wardley/names-and-quotes/space-after-backward-arrow] [fixture:
+usecase/quotes/tag-quote-pair-with-unquoted-name] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-in-label] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-after-link] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow] [fixture:
@@ -14711,7 +14710,28 @@ architecture/quotes/tag-quote-pair-partner-changes] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag] [fixture:
-flowchart/link-label-form/swimlane-tag-quote-pair-one-move-alone]
+flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+
+The pairs are those of the printed text, with the spaces that the formatter
+adds, and they are unchanged where their values, apart from whitespace and
+quotes, are the same in the same order. An architecture diagram prints
+`a:B >--<T:b` as `a:B >--< T:b`, where the `<` starts no tag. A line printed as
+written gets no such space: in a swimlane diagram `C =="x"==> D["style:#y"];;`
+stays as written, and moving the label of ``A -- "`<a`" --> B`` before it past
+the `>` would bring `="x"` into a tag, so that label stays between the arrows.
+
+[fixture: architecture/quotes/tag-quote-pair-after-backward-arrow] [fixture:
+wardley/names-and-quotes/space-after-backward-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
+
+mermaid.js removes comment lines after it rewrites the quotes, and reads a `'`
+of a directive as `"`, so a pair whose two quotes are both in comment lines or
+directives does not count. A pair with one quote there counts.
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-comment] [fixture:
+architecture/quotes/tag-quote-pair-closes-in-directive]
 
 ### Numbers in the shortest form
 

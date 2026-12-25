@@ -49,6 +49,8 @@ export type Trivia = TriviaComment | TriviaDirective
 export interface Source {
   readonly text: string
   readonly root: Root
+  /** Print the diagram without moving or removing its written double quotes. */
+  readonly keepsWrittenQuotes: boolean
   /**
    * `Root.comments` and the `Directive` tokens of `Root.tokens`, merged in
    * source order. The directives are taken from the tokens, not from
@@ -1303,6 +1305,7 @@ export function createSource(
   text: string,
   root: Root,
   keepsCommentLines = false,
+  keepsWrittenQuotes = false,
 ): Source {
   const directiveTokens = root.tokens.filter(
     (token) => token.type === "Directive",
@@ -1348,6 +1351,7 @@ export function createSource(
   return {
     text,
     root,
+    keepsWrittenQuotes,
     trivia,
     ignoredSemicolons,
     removed: removed.all,
