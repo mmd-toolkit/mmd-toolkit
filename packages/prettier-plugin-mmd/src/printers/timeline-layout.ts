@@ -54,6 +54,7 @@ import {
   isAtLineEnd,
   findDirectiveEndingAt,
   findStructuralToken,
+  findTriviaAt,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
@@ -368,6 +369,7 @@ function layoutEvents(
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
   const alignedColons = new Set<number>()
+  const colons = new Set<number>()
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
@@ -379,6 +381,7 @@ function layoutEvents(
         `prettier-plugin-mmd: no colon before the event at offset ${event.range[0]}`,
       )
     }
+    colons.add(colon.start)
     // The text before the `:` gets one space where it ends without whitespace
     // and nothing stands between them (docs/timeline.md, Periods and events).
     const text = atoms[eventIndex - 2]
@@ -452,16 +455,49 @@ function layoutEvents(
       Math.min(lineEndOf(source, event.range[0]), statement.range[1]),
     )
   }
+  const atFirstColumn =
+    statement.type === "TimelinePeriodStatement" &&
+    isKeywordWord(statement.period.value) &&
+    readsIndentationAfterWord(source, statement.period.range[1])
   return {
-    atoms: atoms.map((atom) =>
-      alignedColons.has(atom.start) ? { ...atom, statementPadding } : atom,
-    ),
+    atoms: atoms.map((atom) => {
+      if (atFirstColumn && colons.has(atom.start)) {
+        return { ...atom, atFirstColumn }
+      }
+      return alignedColons.has(atom.start)
+        ? { ...atom, statementPadding }
+        : atom
+    }),
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * Whether the lexer would read the indentation of a line after the word `title`
+ * or `section` that ends at `end` as the text of a title or a section: nothing
+ * but directives follows the word on its line, and the next line that is no
+ * comment line is not empty. That line holds the `:` of an event or a directive
+ * (diagrams/timeline.md, The statement context, Keywords and what follows them;
+ * Trivia between units).
+ */
+function readsIndentationAfterWord(source: Source, end: number): boolean {
+  let offset = end
+  for (const item of findTriviaBetween(source, end, lineEndOf(source, end))) {
+    if (item.type !== "Directive" || item.range[0] !== offset) break
+    offset = item.range[1]
+  }
+  if (source.text[offset] !== "\n") return false
+  let position = offset + 1
+  for (;;) {
+    while (isSpaceOrTab(source.text[position])) position++
+    if (findTriviaAt(source, position)?.type !== "Comment") break
+    position = lineEndOf(source, position) + 1
+  }
+  return source.text[position] !== "\n"
 }
 
 /**

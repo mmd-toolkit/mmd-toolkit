@@ -576,6 +576,20 @@ periods-and-events/section-word-with-directive-after-header-block-then-directive
 [fixture:
 periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
+A period of that word can have its events on later lines. Where the first line
+after the line of the word that is no comment line is not empty, it holds the
+`:` of an event or a directive, and whitespace before it would be read the same
+way, so the lines of the period that hold a `:` or a directive, and the comment
+lines between them, stand at the first column. After an empty line they are
+indented as those of any other period.
+
+[fixture: periods-and-events/section-word-then-event-lines] [fixture:
+periods-and-events/title-word-then-directive-line-then-event-line] [fixture:
+periods-and-events/section-word-then-comment-line-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-directive-on-event-line]
+[fixture: periods-and-events/section-word-with-directive-then-event-line]
+[fixture: periods-and-events/section-word-then-empty-line-then-event-line]
+
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
 
