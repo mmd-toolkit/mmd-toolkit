@@ -843,12 +843,12 @@ function addElementRules(
     if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
       rules.set(trimmed[0], "space")
     else if (!edgeDirective) rules.set(trimmed[0], "none")
-    // A final `>` would start the first `>>` once directives and ignored
-    // semicolons are gone. One space in the gap separates it from the
-    // closer (diagrams/usecase.md, Stereotype context).
-    if (source.text[previousRead(source, trimmed[1])] === ">")
-      rules.set(closing.range[0], "single")
-    else if (!edgeDirective) rules.set(closing.range[0], "none")
+    // A text that ends in `>` keeps its whitespace before the closer: without
+    // it the first `>>` would start at that `>`, since mermaid.js removes
+    // directives and ignored semicolons first (diagrams/usecase.md, Stereotype
+    // context). The gap's own layout keeps it, also beside one of those.
+    if (!edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">")
+      rules.set(closing.range[0], "none")
     stereotypes.push({ value: stereotype, range: trimmed })
     joinedBefore.add(trimmed[0])
     joinedBefore.add(closing.range[0])

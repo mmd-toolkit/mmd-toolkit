@@ -528,10 +528,10 @@ Every version that counts draws `role key='staff'` differently from
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: stereotypes/attribute-actor] [fixture: stereotypes/attribute-spaces]
-[test: usecase: stereotype attribute after a tab] [fixture:
-stereotypes/attribute-directive] [test: usecase: stereotype attribute with
-no-break space and tab padding] [test: usecase: stereotype attribute after a
-comment line]
+[fixture: stereotypes/attribute-quote-position] [test: usecase: stereotype
+attribute after a tab] [fixture: stereotypes/attribute-directive] [test:
+usecase: stereotype attribute with no-break space and tab padding] [test:
+usecase: stereotype attribute after a comment line]
 
 The first `>` of `>>` can end that tag even when a directive, an ignored `;`, or
 a comment line after LS or PS follows the value. A `"` in the comment can close
@@ -569,17 +569,28 @@ stereotypes/attribute-trailing-padding] [fixture: stereotypes/attribute-nonword]
 stereotypes/attribute-unquoted] [fixture: stereotypes/attribute-no-equals]
 [fixture: stereotypes/attribute-after-gt]
 
-At the other end, one space separates a final `>` from `>>`. Without it,
+At the other end, whitespace stays between a final `>` and `>>`. Without it,
 mermaid.js would
 [close the stereotype at the first `>>`](../../spec/docs/diagrams/usecase.md#stereotype-context)
 and every version that counts rejects the extra `>` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Thus `<< role > >>` becomes `<<role > >>`. In `<< role <b key="staff"> >>` the
-quotes are already in a tag, so only the space at the end stays. In
-`<< role key="staff" > >>` both spaces are needed.
+It is printed as one space: `<< role > >>` becomes `<<role > >>`. In
+`<< role <b key="staff"> >>` the quotes are already in a tag, so only the space
+at the end stays. In `<< role key="staff" > >>` both spaces are needed.
 
 [fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces] [fixture:
 stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
+
+A `;` that the line rule ignores is not read, so one can stand in that gap. The
+space then stays on the side of the `;` where it is written:
+`<< role style:#a > ;>>` is printed `<<role style:#a > ;>>`, and
+`<< role style:#a >;  >>` is printed `<<role style:#a >; >>`. Where it is
+written on both sides, as in `<< role style:#a > ; >>`, the one before the `;`
+stays.
+
+[fixture: stereotypes/final-gt-before-semicolon] [fixture:
+stereotypes/final-gt-after-semicolon] [fixture:
+stereotypes/final-gt-around-semicolon]
 
 Actors and use cases follow the same padding rule, including relationship
 endpoints and declarations inside system boundaries. Whitespace before `<<` is

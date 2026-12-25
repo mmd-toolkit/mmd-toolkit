@@ -590,6 +590,7 @@ mermaid.js はディレクティブやコメント行、無視する `;` を取�
 を参照してください。
 
 [fixture: stereotypes/attribute-actor] [fixture: stereotypes/attribute-spaces]
+[fixture: stereotypes/attribute-quote-position]
 [test: usecase: stereotype attribute after a tab]
 [fixture: stereotypes/attribute-directive]
 [test: usecase: stereotype attribute with no-break space and tab padding]
@@ -636,7 +637,7 @@ mermaid.js は入力を拒否します。
 [fixture: stereotypes/attribute-no-equals]
 [fixture: stereotypes/attribute-after-gt]
 
-末尾の `>` と `>>` の間には空白を 1 つ置きます。
+末尾の `>` と `>>` の間の空白は残します。
 空白がないと、
 mermaid.js は
 [最初の `>>` でステレオタイプを閉じ](../../spec/docs/diagrams/usecase.ja.md#stereotype-文脈)、
@@ -644,13 +645,23 @@ mermaid.js は
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`<< role > >>` は `<<role > >>` になります。
+その空白は 1 つにして印字し、`<< role > >>` は `<<role > >>` になります。
 `<< role <b key="staff"> >>` では、引用符がすでにタグの中にあるので、
 末尾の空白だけを残します。
 `<< role key="staff" > >>` では両端の空白が必要です。
 
 [fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces]
 [fixture: stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
+
+行の規則が無視する `;` は読まれないので、この隙間には `;` が立つことがあります。
+そのとき空白は、`;` の書かれた側に残します。
+`<< role style:#a > ;>>` は `<<role style:#a > ;>>` に、
+`<< role style:#a >;  >>` は `<<role style:#a >; >>` になります。
+`<< role style:#a > ; >>` のように両側にあるときは、`;` の前の空白が残ります。
+
+[fixture: stereotypes/final-gt-before-semicolon]
+[fixture: stereotypes/final-gt-after-semicolon]
+[fixture: stereotypes/final-gt-around-semicolon]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。

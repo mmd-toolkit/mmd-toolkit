@@ -22666,8 +22666,8 @@ The formatter prints one space after `<<` where removing it would change which
 `<< role key="staff">>` so the second `<` cannot start an HTML tag. If a tag is
 already open, as after a comment line `%% <a`, the quotes in this example belong
 to that tag either way, so the formatter removes the padding. At the other end,
-a final `>` needs one space before `>>` to keep it from starting the closer.
-Thus `<< role > >>` becomes `<<role > >>` (see
+a final `>` needs whitespace before `>>` to keep it from starting the closer,
+and it is printed as one space. Thus `<< role > >>` becomes `<<role > >>` (see
 [Stereotypes](./usecase.md#stereotypes)).
 
 [fixture: usecase/stereotypes/attribute-actor] [fixture:
