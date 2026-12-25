@@ -612,6 +612,8 @@ mermaid.js はテキストを読む前に、`%%` の後に文字があるコメ�
 そのため、区切りの `:` か指令のある行と、その間のコメント行は、
 1 列目に置きます。
 その行が空行なら、ほかの区切りと同じく字下げします。
+語の後の、行の規則が無視する `;` は、mermaid.js が読むテキストにないため、
+そこに `;` があっても同じです。
 
 [fixture: periods-and-events/section-word-then-event-lines]
 [fixture: periods-and-events/title-word-then-directive-line-then-event-line]
@@ -629,6 +631,11 @@ periods-and-events/section-word-then-comment-lines-around-whitespace-line]
 periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
 [fixture:
 periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):

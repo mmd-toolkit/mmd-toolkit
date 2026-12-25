@@ -9527,6 +9527,11 @@ describe("a sequence diagram with a line separator", () => {
 describe("an indented line of %% alone", () => {
   it.each([
     [
+      "pie with U+00A0 before %% alone below accDescr: after an unread line",
+      'pie %%{! style:#x}%% accTitle:;\naccDescr:\n\u00a0%% \n"a": 1\n',
+      'pie %%{! style:#x}%% accTitle:;\n  accDescr:\n  %% \n  "a": 1\n',
+    ],
+    [
       "sequence with U+00A0 before %% alone",
       "sequenceDiagram\nautonumber\n\u00a0%% \nA->>B: x\n",
       "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",

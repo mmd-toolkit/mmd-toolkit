@@ -1,5 +1,5 @@
 import type { Source } from "./source.ts"
-import { isLineSeparator, skipRemoved } from "./source.ts"
+import { findReadStart, isLineSeparator, skipRemoved } from "./source.ts"
 
 /**
  * The diagram types whose accessibility lines the oldest version that counts
@@ -15,6 +15,7 @@ export const diagramTypesWithJisonAccessibilityLines: ReadonlySet<string> =
 /** The statements of a body that have a `type`, as far as this module reads them. */
 interface BodyItem {
   readonly type: string
+  readonly range: readonly [number, number]
   readonly value?: unknown
 }
 
@@ -58,12 +59,29 @@ export function isReadAsAccValueByOlderVersions(
       afterEmptyAcc =
         (item.type.endsWith("AccTitleStatement") ||
           item.type.endsWith("AccDescrStatement")) &&
-        hasNoValue(item)
+        hasNoValue(item) &&
+        !isAccLineUnreadByOlderVersions(source, item)
     }
     joined = found
     joinedBySource.set(source, joined)
   }
   return joined.has(statement)
+}
+
+/**
+ * Whether the line is one of pie or gitGraph with a `;` that the line rule
+ * ignores. Only a `%%{` block that is no directive can put `style:#` on such a
+ * line, and 10.9.8 reads no accessibility line after one on its line, so such a
+ * line takes no value (docs/compatibility.md, A line of `%%` alone).
+ */
+export function isAccLineUnreadByOlderVersions(
+  source: Source,
+  statement: BodyItem,
+): boolean {
+  return (
+    diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
+    source.ignoredSemicolons.has(findReadStart(source, statement.range[1]))
+  )
 }
 
 /** Whether an `accTitle:` or `accDescr:` statement has no value, or whitespace only. */

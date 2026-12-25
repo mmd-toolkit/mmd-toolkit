@@ -21,6 +21,7 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
+  isAccLineUnreadByOlderVersions,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
@@ -51,6 +52,7 @@ import {
   findHiddenFormEndingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
+  findReadStart,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
@@ -2346,20 +2348,6 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
   }
 }
 
-/**
- * Whether the line is one of pie or gitGraph with a `;` that the line rule
- * ignores. Only a `%%{` block that is no directive can put `style:#` on such a
- * line, and 10.9.8 reads no accessibility line after one on its line
- * (docs/compatibility.md, A line of `%%` alone).
- */
-function isAccLineUnreadByOlderVersions(source: Source, node: Node): boolean {
-  const { type } = source.root.body
-  return (
-    (type === "PieDiagram" || type === "GitgraphDiagram") &&
-    source.ignoredSemicolons.has(findReadStart(source, node.range[1]))
-  )
-}
-
 /** Statements that take a value from a later line, by the end of their text. */
 const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
 
@@ -2430,18 +2418,6 @@ const findStatementEdges = readOnce((diagram) => {
   simpleStatements.sort((a, b) => a[0] - b[0])
   return { starts, simpleStatements, blockEnds, eventStarts }
 })
-
-/** Skips whitespace, comments and directives forward from `offset`. */
-function findReadStart(source: Source, offset: number): number {
-  let start = offset
-  while (start < source.text.length) {
-    const trivia = findTriviaAt(source, start)
-    if (trivia !== undefined) start = trivia.range[1]
-    else if (isWhitespace(source.text[start])) start++
-    else break
-  }
-  return start
-}
 
 /**
  * Skips whitespace, comments, directives and dropped `;` backward from `offset`.

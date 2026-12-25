@@ -1800,6 +1800,18 @@ export function findTriviaAt(
   return item !== undefined && item.range[0] <= offset ? item : undefined
 }
 
+/** Skips whitespace, comments and directives forward from `offset`. */
+export function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (isWhitespace(source.text[start])) start++
+    else break
+  }
+  return start
+}
+
 /** The first item of the requested kind ending at `offset`. */
 function findTriviaEndingAt(
   source: Source,
