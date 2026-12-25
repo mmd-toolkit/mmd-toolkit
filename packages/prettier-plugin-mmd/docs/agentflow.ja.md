@@ -561,6 +561,23 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 
+行の規則が無視する、名前の後の `;` は、名前の終わり方によらず、
+mermaid.js が行の中でその手前に読む `;` をプリンタが残すときは残します。
+落とすと行の規則が手前の `;` を無視するようになり、
+mermaid.js がテキストを拒否するためです。
+名前の後のそのような `;` はすべて残します。
+ディレクティブの中の `;` は mermaid.js が読むものではありません。
+名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
+`A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
+と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
+
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
+[fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
+[fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
+[fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
+[fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
 ソースの同じ行で、ほかの文の後でブロックを閉じる `end` も同じです。
@@ -602,6 +619,9 @@ mermaid.js は行を読む前にその `;` を取り除くため、
 この `;` とコメントの間がスペースとタブだけのときは、
 プリンタは `;` をその空白と一緒に落とします。
 `flow style:#end; %% c` は `flow style:#end%% c` と印字します。
+行の中で手前にプリンタが残す `;` があるときは、どちらも当てはまりません。
+上に述べたとおり `;` を残します。
+その後ろの空白とタブは空白 1 つにし、ないところには足しません。
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
