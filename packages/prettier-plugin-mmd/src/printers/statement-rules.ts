@@ -262,7 +262,8 @@ export function addWordGapEdits(
  * when deciding how the styles are printed. One that the line rule ignores
  * after the statement does not count on a line that holds a `;` that the
  * printer keeps: where the line ends right after it, it stays, as every `;` of
- * that line does (see `printInlineGap`), and where spaces follow it, it is
+ * that line does (see `printInlineGap`). Where only spaces, tabs, and form
+ * feeds follow it to the end of the line, and no other `;` is beside it, it is
  * dropped with them, but the styles stay as written all the same.
  */
 function endsWithDroppedSemicolon(

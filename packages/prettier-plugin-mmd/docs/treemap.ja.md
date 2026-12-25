@@ -990,8 +990,8 @@ mermaid.js の行の規則は `:` と後の `#` の間の空白を読むため�
 `classDef zz a:1 ; classDef yy color:#00f;` は書かれたままに印字します。
 `color` の `:` の後に空白を足すと、
 mermaid.js が `#00f;` を実体参照として読むためです。
-その `;` の後に空白、タブ、form feed が続き、
-前にそれらだけを挟んだ別の `;` がないときは、`;` をそれらと一緒に除き、
+その `;` の後ろが行の終わりまで空白、タブ、form feed だけで (1 つ以上)、
+隣に別の `;` がないときは、`;` をそれらと一緒に除き、
 スタイルは書かれたままにします。
 後に空白が 2 つある `classDef zz a:1 ; classDef yy color:#00f;` は
 `classDef zz a:1 ; classDef yy color:#00f` と印字します。
@@ -1004,6 +1004,13 @@ mermaid.js が `#00f;` を実体参照として読むためです。
 [fixture: treemap/styles/class-def-semicolon-hash-before-comment-kept]
 [fixture: treemap/styles/class-def-semicolon-hash-before-empty-line-kept]
 [fixture: treemap/styles/class-def-spaced-end-semicolon-hash-dropped]
+[fixture: treemap/styles/class-def-semicolon-hash-tab-after-dropped]
+[fixture: treemap/styles/class-def-semicolon-hash-spaced-end-of-text-dropped]
+[fixture: treemap/styles/class-def-semicolon-hash-space-before-comment-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-space-before-directive-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-two-semicolons-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-directive-between-semicolons-kept]
+[test: treemap style terminator dropped with a form feed after it on a line with a hash and a kept semicolon]
 
 ほかの行では、ディレクティブや残る `;` があっても、
 スタイルの印字は変わりません。

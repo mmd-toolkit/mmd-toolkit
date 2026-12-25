@@ -40840,6 +40840,11 @@ describe("style semicolons", () => {
       'treemap\n  classDef aa fill: coral\u00a0\n  %% c\n  "x": 1\n  classDef bb fill: coral\u3000\n  %% d\n  "y": 2\n  classDef cc fill: coral\u000b\n  %% e\n  "z": 3\n',
     ],
     [
+      "treemap style terminator dropped with a form feed after it on a line with a hash and a kept semicolon",
+      'treemap\nclassDef zz a:1 ; classDef yy color:#00f;\u000c\n"x": 1\n',
+      'treemap\n  classDef zz a:1 ; classDef yy color:#00f\n  "x": 1\n',
+    ],
+    [
       "treemap style terminators dropped with a form feed, a space, and a tab",
       'treemap\nclassDef aa fill:coral\u000c;\n%% c\n"x": 1\nclassDef bb fill:coral \t;\n%% d\n"y": 2\n',
       'treemap\n  classDef aa fill: coral\n  %% c\n  "x": 1\n  classDef bb fill: coral\n  %% d\n  "y": 2\n',
