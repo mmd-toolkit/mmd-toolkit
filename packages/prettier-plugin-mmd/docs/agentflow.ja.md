@@ -2139,7 +2139,8 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
-そのため `linkStyle 0 interpolate basis accDescr {} ;` は 1 行のまま残します。
+`linkStyle 0 interpolate basis accDescr {} ;` のような、
+`interpolate` を持つ `linkStyle` 文は、描画のために 1 行のまま残します。
 mermaid.js はブロックの後の空白を空白だけの style と読み、
 リンクに `fill:none` を加えます。
 ブロックを別の行にすると、
