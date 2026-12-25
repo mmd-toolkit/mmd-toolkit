@@ -48,6 +48,11 @@ import {
 export interface Respelling {
   readonly end: number
   readonly text: string
+  /**
+   * Whether it applies only where the text is formatted, not where it is
+   * printed as written, which keeps the whitespace around it.
+   */
+  readonly formattedOnly?: boolean
 }
 
 /**
@@ -972,6 +977,7 @@ export function writtenWithRespellings(
   let at = start
   for (let index = low; index < starts.length && starts[index] < end; index++) {
     const respelling = byStart.get(starts[index])!
+    if (respelling.formattedOnly === true) continue
     if (respelling.end > end) break
     text += source.text.slice(at, starts[index]) + respelling.text
     at = respelling.end

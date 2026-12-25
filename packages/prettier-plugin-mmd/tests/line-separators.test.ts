@@ -10912,6 +10912,11 @@ describe("a link label beside whitespace", () => {
       "swimlane-beta TB\n  A -- a -->\u2028%%{init: {}}%%\u2028B\n",
     ],
     [
+      "swimlane label between two arrows before a U+2028 that stays",
+      'swimlane-beta TB\nA -- a -->\u2028B["style:#x;y"]\n',
+      'swimlane-beta TB\n  A -->|a|\u2028B["style:#x;y"]\n',
+    ],
+    [
       "agentflow label between pipes after U+00A0",
       "agentflow-beta TB\nA -->|\u00a0a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",

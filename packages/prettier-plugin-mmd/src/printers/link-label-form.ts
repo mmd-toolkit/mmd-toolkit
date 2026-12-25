@@ -18,8 +18,10 @@ import {
   findFirstIndex,
   isInlineWhitespace,
   isLineSeparator,
+  isSeparatorGapCharacter,
   isStructural,
 } from "./source.ts"
+import type { Respelling } from "./spelling.ts"
 
 /**
  * The opening and the closing arrow of a link whose label is written between
@@ -81,7 +83,7 @@ type Label = AgentflowLabel | FlowchartLabel
  */
 export function findLinkLabelRespellings(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
 ): void {
   const form = labelForms[source.root.diagramType]
   if (form === undefined) return
@@ -176,56 +178,84 @@ export function findLinkLabelRespellings(
         parts.length !== 3 ||
         parts[0].range[0] !== opening.range[0] ||
         parts[2].range[0] !== arrow.range[0] ||
-        !isOnlyBlanksBetween(source, parts) ||
-        !canFollowBar(source, tokens, index + 1)
+        !isOnlyBlanksBetween(source, parts)
       ) {
         continue
       }
-      found.delete(label.range[0])
+      const stretch = findStretchToNode(source, tokens, index + 1)
+      const gaps = findGapsBetween(source, stretch)
+      if (!canFollowBar(source, stretch, gaps)) continue
+      // Text printed as written keeps this whitespace, and only one character
+      // of it can follow a `|`: with more, the link stays as written there,
+      // and its label is still printed in its own form.
+      const formattedOnly = gaps.join("").length > 1
+      if (!formattedOnly) found.delete(label.range[0])
       found.set(parts[0].range[0], {
         end: parts[2].range[1],
         text: `${pipeArrow}|${text}|`,
+        formattedOnly,
       })
     }
   }
 }
 
 /**
- * Whether the node after the closing arrow at `arrow`, past the directives and
- * the `;` that the line rule ignores, can be printed after a `|`: after the
- * second `|`, mermaid.js reads no line break, and 11.x reads one whitespace
- * character. The printer leaves at most one where it prints the gap as spaces,
- * a directive touching the node; with a directive, a gap that holds a U+2028 or
- * a U+2029, or lies where the line rule may read its whitespace, is printed as
- * written.
+ * The tokens from the closing arrow at `arrow` to the node after it, past the
+ * directives and the `;` that the line rule ignores.
  */
-function canFollowBar(
+function findStretchToNode(
   source: Source,
   tokens: readonly Token[],
   arrow: number,
-): boolean {
+): readonly Token[] {
   let node = arrow + 1
   while (!isStructural(source, tokens[node])) node++
-  const stretch = tokens.slice(arrow, node + 1)
-  if (stretch.length === 2) return isOnlyBlanksBetween(source, stretch)
-  const gaps = stretch
+  return tokens.slice(arrow, node + 1)
+}
+
+/** The written text between each token and the next. */
+function findGapsBetween(
+  source: Source,
+  tokens: readonly Token[],
+): readonly string[] {
+  return tokens
     .slice(1)
     .map((token, index) =>
-      source.text.slice(stretch[index].range[1], token.range[0]),
+      source.text.slice(tokens[index].range[1], token.range[0]),
     )
-    .join("")
+}
+
+/**
+ * Whether the node can follow the second `|` where the stretch from the closing
+ * arrow to it is formatted: mermaid.js reads no line break there, and 11.x
+ * reads one whitespace character. A run of spaces is printed as one. More than
+ * one character is left only where a gap holds a U+2028 or a U+2029, or where
+ * the line rule may read the whitespace beside a directive or a `;`
+ * (docs/flowchart.md, Link label form).
+ */
+function canFollowBar(
+  source: Source,
+  stretch: readonly Token[],
+  gaps: readonly string[],
+): boolean {
+  // Without directives and `;`, a gap that is printed as spaces takes one.
+  if (stretch.length === 2 && isOnlyBlanksBetween(source, stretch)) return true
+  const printed = [
+    ...gaps
+      .map((gap) =>
+        [...gap].every(isInlineWhitespace) ? gap.slice(0, 1) : gap,
+      )
+      .join(""),
+  ]
   return (
-    [...gaps].every(
-      (character) =>
-        isInlineWhitespace(character) || isLineSeparator(character),
-    ) &&
-    (gaps.length <= 1 ||
+    printed.every(isSeparatorGapCharacter) &&
+    (printed.length <= 1 ||
       !(
-        [...gaps].some(isLineSeparator) ||
+        printed.some(isLineSeparator) ||
         isInsideStyleRuleStretch(
           source,
-          tokens[arrow].range[1],
-          tokens[node].range[0],
+          stretch[0].range[1],
+          stretch[stretch.length - 1].range[0],
         )
       ))
   )

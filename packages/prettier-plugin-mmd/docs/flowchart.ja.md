@@ -2693,13 +2693,25 @@ swimlane 図のリンクは、次のノードが 2 つ目の `|` の後ろに続
 ラベルを `|` の間に書きます。
 mermaid.js はそこの改行を読まず、11 系はそこの空白を 1 文字しか読みません。
 そのため、閉じ矢印とノードの間に改行があるリンクは、書かれた形のままです。
+そこで書かれたまま印字する U+2028 や U+2029 は空白 1 文字なので、
+その前のラベルは `|` の形にします。
 そこのディレクティブは、1 つの空白の後ろに置き、
 ノードに接します（[ディレクティブ](#ディレクティブ) を参照）。
 `A -- a -->%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
-ディレクティブのある隙間が、U+2028 か U+2029 を持つか、
-mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#セミコロン)
-を参照）にあるときは、隙間を書かれたまま印字します。
-そのため、そのような隙間に空白が 2 文字以上あるリンクは、書かれた形のままです。
+ディレクティブのある隙間が U+2028 か U+2029 を持つときは、
+隙間を書かれたまま印字します。
+隙間が mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#セミコロン)
+を参照）にあるときは、ディレクティブの両側それぞれで空白の有無を保ち、
+空白の連なりは 1 つの空白にします。
+どちらの位置でも、そうして印字した隙間に空白が 2 文字以上あるリンクは、
+書かれた形のままです。
+
+書かれたまま印字する行では、空白の連なりは 1 つになりません。
+そのため、そこでは、
+閉じ矢印とノードの間に書かれた空白が 2 文字以上ある（ディレクティブと、
+行の規則が無視する `;` は数えません）リンクは、書かれた形のままです。
+`A["style:#x"] -- a --> B;;` は、`B` の前の空白が 2 つならそのままで、
+1 つなら `A["style:#x"] -->|a| B;;` と印字します。
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept]
 [fixture: link-label-form/swimlane-directive-after-arrow-to-pipes]
@@ -2709,6 +2721,11 @@ mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#�
 [test: swimlane label between two arrows with U+2028 after the closing arrow]
 [test: swimlane label between two arrows with a directive after U+2028]
 [test: swimlane label between two arrows with a directive between two U+2028]
+[test: swimlane label between two arrows before a U+2028 that stays]
+[fixture: link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
+[fixture: link-label-form/swimlane-two-spaces-on-line-as-written-kept]
+[fixture: link-label-form/swimlane-one-space-on-line-as-written-to-pipes]
+[fixture: link-label-form/swimlane-directive-on-line-as-written-kept]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
