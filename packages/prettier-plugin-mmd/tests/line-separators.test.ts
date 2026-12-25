@@ -22985,6 +22985,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B") {\n    %% c\n\n    System(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-empty-lines-after-boundary-opener",
+    'C4Context\nBoundary(b,"B")\n{\u2028%% c\n\n\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    %% c\n\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-empty-lines-after-description-closer",
+    'C4Context\naccDescr { d }\u2028%% c\n\n\nSystem(a,"A")\n',
+    'C4Context\n  accDescr: d\n  %% c\n\n  System(a, "A")\n',
+  ],
+  [
     "c4: ls-directive-line-after-boundary-opener",
     'C4Context\nBoundary(b,"B")\n{\u2028%% c\n%%{x}%%\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B") {\n    %% c\n    %%{x}%%\n    System(a, "A")\n  }\n',
@@ -23142,6 +23152,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-and-percent-only-line-after-boundary-opener",
     'C4Context\nBoundary(b,"B")\n{\u2028%% c\n%%\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  {\u2028%% c\n%%\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-end-spaces-and-percent-only-line-after-boundary-opener",
+    'C4Context\nBoundary(b,"B")\n{\u2028%% c  \n%%\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n  {\u2028%% c\n%%\n    System(a, "A")\n  }\n',
   ],
   [

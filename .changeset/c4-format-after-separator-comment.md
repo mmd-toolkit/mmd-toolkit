@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Format a `C4` diagram in one pass where a U+2028 or U+2029 separates a comment
-from a boundary's `{` or from an `accDescr { }` block with a text, such as `{`,
-U+2028, and `%% c`, unless the line holds `;;` or a `;` right after that `}`.
+Format in one pass the `C4` line after a comment that a U+2028 or U+2029
+separates from a boundary's `{` or from an `accDescr { }` block with a text,
+unless the comment's line holds `;;` or a `;` right after that `}`: after `{`,
+U+2028, and `%% c`, `System(a,"A")` becomes `System(a, "A")` at once.
