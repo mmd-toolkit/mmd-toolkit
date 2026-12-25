@@ -137,7 +137,7 @@ export function printSectionedDiagram<Statement extends Node>(
     layOut: (statement: Statement) => AtomLayout,
   ): PrintedBlock {
     return printBlock(
-      statements.map((statement) =>
+      bounds.statements.map((statement) =>
         printStatement(
           source,
           options,

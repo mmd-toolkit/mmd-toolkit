@@ -619,8 +619,8 @@ task-data/colon-column-directive-touching-data-counted-kept] [fixture:
 task-data/colon-column-space-before-directive-not-counted-aligned] [fixture:
 task-data/colon-column-statement-on-the-line-counted-kept] [fixture:
 task-data/colon-column-directive-over-lines-after-data-aligned] [fixture:
-task-data/colon-column-name-over-lines-at-print-width-aligned] [test: keeps
-U+2028 that ends a task line of a column as wide as the print width]
+task-data/colon-column-name-over-lines-at-print-width-aligned] [test: U+2028
+that ends a task line of a column as wide as the print width]
 [fixture: task-data/colon-column-style-rule-line]
 [fixture: task-data/colon-column-directive-inside-name]
 [fixture: task-data/colon-column-comment-mark-after-data]
