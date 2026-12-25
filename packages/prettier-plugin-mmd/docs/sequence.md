@@ -1306,7 +1306,8 @@ rule 14).
 
 [fixture: colons/title-id-message] [fixture: colons/title-id-note] [fixture:
 colons/title-id-link] [fixture: colons/title-id-links] [fixture:
-colons/title-id-properties] [fixture: colons/title-id-details]
+colons/title-id-properties] [fixture: colons/title-id-details] [fixture:
+colons/title-id-mixed-case-note]
 
 No space is added either before a text that starts with an
 [entity](../../spec/docs/common.md#entities) such as `#35;`: mermaid.js replaces

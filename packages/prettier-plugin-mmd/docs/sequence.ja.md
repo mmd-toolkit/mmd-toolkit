@@ -1367,6 +1367,8 @@ mermaid.js の文書の sequence 図の書き方と同じです。
 [fixture: colons/title-id-message] [fixture: colons/title-id-note]
 [fixture: colons/title-id-link] [fixture: colons/title-id-links]
 [fixture: colons/title-id-properties] [fixture: colons/title-id-details]
+[fixture:
+colons/title-id-mixed-case-note]
 
 本文が `#35;` のような
 [文字参照](../../spec/docs/common.ja.md#エンティティ)で始まるときも、
