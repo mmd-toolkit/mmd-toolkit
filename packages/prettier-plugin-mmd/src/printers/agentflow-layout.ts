@@ -164,11 +164,15 @@ export function layoutContainerHeader(
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
       // U+2029 are characters of the text there.
-      // A `;` that the line rule ignores is removed like the whitespace
-      // around it, unless it is one that stays (see `keepsIgnoredSemicolon`).
+      // An ignored `;` goes with the spaces and tabs around it. Only on a
+      // kept line can removing it make the line rule ignore an earlier `;`
+      // instead (see `keepsIgnoredSemicolon`).
       while (nameEnd > nameStart) {
         if (source.ignoredSemicolons.has(nameEnd - 1)) {
-          if (keepsIgnoredSemicolon(source, nameEnd - 1))
+          if (
+            isOnKeptLine(source, nameEnd - 1) &&
+            keepsIgnoredSemicolon(source, nameEnd - 1)
+          )
             keptSemicolons.unshift({ start: nameEnd - 1, end: nameEnd })
         } else if (!isSpaceOrTab(source.text[nameEnd - 1])) break
         nameEnd--
@@ -287,10 +291,10 @@ export function layoutContainerHeader(
 }
 
 /**
- * Whether a `;` that the line rule ignores stays: a `;` that mermaid.js reads
- * and that the printer keeps comes before it on its line, and without this one
- * the line rule would ignore that one (docs/agentflow.md, Names and headings).
- * A `;` of a directive is none that mermaid.js reads.
+ * Whether the same line holds an earlier `;` that mermaid.js reads and the
+ * printer would keep if the statements stayed together. Dropping the ignored
+ * `;` at `offset` could then make the line rule ignore the earlier one instead
+ * (docs/agentflow.md, Names and headings). A `;` in a directive does not count.
  */
 export function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
   for (let before = lineStartOf(source, offset); before < offset; before++) {
