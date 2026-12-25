@@ -564,10 +564,11 @@ as that of the name. A comment stays against such a `;`, also past directives:
 only spaces and tabs stand between such a `;` and the comment, the printer
 leaves out the `;` with them: `flow style:#end; %% c` is printed
 `flow style:#end%% c`. Neither holds where the printer keeps a `;` before it on
-the line: the `;` stays there, as said above, and a comment that is not written
-against it has one space before it. A `;` at the end of the text is dropped with
-the whitespace before it. A keyword is a keyword where a unit of the name
-starts, by the lexical rules that agentflow reuses from flowchart
+the line: the `;` stays there, as said above, the spaces and tabs after it are
+printed as one space, and none is added where there are none. A `;` at the end
+of the text is dropped with the whitespace before it. A keyword is a keyword
+where a unit of the name starts, by the lexical rules that agentflow reuses from
+flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
 flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
 whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
