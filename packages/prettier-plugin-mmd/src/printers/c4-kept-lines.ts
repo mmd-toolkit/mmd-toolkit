@@ -373,16 +373,19 @@ function holdsOnlyDirectiveLines(
     at = item.range[1]
   }
   const lines = (text + source.text.slice(at, end)).split("\n")
-  return (
-    lines
-      .slice(1, -1)
-      .every(
-        (line) =>
-          !line.startsWith(directive) &&
-          line.includes(directive) &&
-          line.replaceAll(directive, "").trim() === "",
-      ) && lines.at(-1)?.trim() === ""
-  )
+  // Before a statement or a closing brace the last line is only its
+  // indentation. At the end of the text it can be a line of directives, which
+  // is printed with a line break after it.
+  const endsBlank = lines.at(-1)?.trim() === ""
+  if (!endsBlank && end !== source.text.length) return false
+  return lines
+    .slice(1, endsBlank ? -1 : lines.length)
+    .every(
+      (line) =>
+        !line.startsWith(directive) &&
+        line.includes(directive) &&
+        line.replaceAll(directive, "").trim() === "",
+    )
 }
 
 /** Whether a description block with a text of the diagram ends at `end`. */

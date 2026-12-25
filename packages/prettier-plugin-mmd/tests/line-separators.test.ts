@@ -23070,6 +23070,31 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: d\n  Boundary(b, "B") accDescr {} %%{x}%% {\n    Person(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-blank-lines-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c\n\n",
+    "C4Context\n  accDescr: style:#x;\n  %% c\n",
+  ],
+  [
+    "c4: ls-directive-line-without-line-feed-at-end-after-description-semicolon",
+    "C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%",
+    "C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n",
+  ],
+  [
+    "c4: ls-unindented-directive-line-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n%%{x}%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n%%{x}%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-directive-line-before-boundary-closer-after-description-semicolon",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n    accDescr: style:#x;\n    %% c\n    %%{x}%%\n  }\n',
+  ],
+  [
+    "c4: ls-boundary-closer-after-next-statement-after-description-semicolon",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\nPerson(c,"C")}\n',
+    'C4Context\n  Boundary(b,"B") {\nPerson(a,"A")\naccDescr { style:#x };\u2028%% c\nPerson(c,"C")}\n',
+  ],
+  [
     "c4: ls-diagram-comment-after-description-closer",
     'C4Context\naccDescr { d }\u2028%%{!\nSystem(a,"A")\n',
     'C4Context\n  accDescr { d } %%{!\n  System(a, "A")\n',
