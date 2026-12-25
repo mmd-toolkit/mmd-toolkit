@@ -33,7 +33,7 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-行頭の空白は mermaid.js にとって無だからです。
+文の行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
 
@@ -50,8 +50,11 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/description-block-lines-kept]
 
-例外は、方向を含む `accTitle` と `accDescr` の文で、
+例外は 2 つあります。
+方向を含む `accTitle` と `accDescr` の文は、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
+名前 `title` の後のディレクティブの行も、
+1 桁目に置きます（[ディレクティブ](#ディレクティブ)を参照）。
 
 入力
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -2376,6 +2379,7 @@ requirementDiagram
 
 単独の行のディレクティブは、周りの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
+ただし、名前 `title` の後は除きます (下を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2388,6 +2392,33 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
+
+ディレクティブだけの行の前の行が、
+引用符のない名前か値の `title` (大文字小文字は問いません) と、
+それに接するディレクティブだけで終わる場合は、
+そのディレクティブの行を 1 桁目に置きます。
+関係の後の名前、`:::` の後のクラス、`id`、`text`、`type`、
+`docRef` の値が当たります。
+mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
+`title` と改行とディレクティブの行の字下げが題として読まれ、
+拒否されます
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: directives/after-relationship-to-title]
+[fixture: directives/after-class-shorthand-to-title]
+[fixture: directives/after-field-value-title]
+[fixture: directives/comment-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-at-end]
+
+`title` の行のディレクティブの前に空白がある場合と、
+mermaid.js が次に読む行が空の場合は、字下げは `title` と一緒には読まれないので、
+ほかのディレクティブの行と同じく字下げします。
+`class`、`classDef`、`style` 文の名前の後も字下げします。
+mermaid.js がそれを別の読み方で読むためです。
+
+[fixture: directives/after-spaced-directive-after-title]
+[fixture: directives/empty-line-after-relationship-to-title]
+[fixture: directives/after-class-statement-with-title]
 
 文の 2 つの単位の間のディレクティブは、その場に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
