@@ -7,6 +7,7 @@ import {
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
   printsSeparatorGapAsSpaces,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -160,6 +161,15 @@ export interface AtomLayout {
    * one empty line is the limit of the stretches between.
    */
   readonly blankLineLimits?: ReadonlyMap<number, BlankLineLimit>
+  /**
+   * The starts of the atoms in whose gap an empty line can end the statement.
+   * None is printed right after the last line of the gap that holds more than
+   * directives, or, where the gap has no such line, right after the line before
+   * the gap: the lines that follow are empty once mermaid.js removes their
+   * directives, and the atom comes after them (docs/state.md, Composite
+   * states).
+   */
+  readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
   readonly writtenGapsBefore?: ReadonlySet<number>
   /**
@@ -307,6 +317,7 @@ export function printAtoms(
           layout.atoms[0].start,
           layout.atoms.at(-1)!.end,
           layout.printsColonsSpaced,
+          layout.statementEndingGapsBefore,
         )
       : new Set()
 
@@ -373,8 +384,28 @@ export function printAtoms(
         previous = atom
         continue
       }
+      // The line feed after directives at the end of a line is joined where the
+      // layout joins the line break without them, as it does before the `}` of
+      // braces that hold only directives.
+      const joins =
+        layout.lineBreaks === "joined" ||
+        layout.joinedBefore?.has(atom.start) === true ||
+        layout.rules.get(atom.start) === "braced-directives"
+      const lineFeed = joins
+        ? findLineFeedAfterDirective(
+            source,
+            previous.end,
+            atom.start,
+            undefined,
+            layout.statementEndingGapsBefore,
+          )
+        : undefined
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
+        joinedLineFeed:
+          lineFeed !== undefined && !keptBreaks.has(lineFeed)
+            ? lineFeed
+            : undefined,
       })
       if (
         gap.breaksLine &&
@@ -448,13 +479,20 @@ export function printAtoms(
         const followsDirective =
           atom.start === braces?.closing && gap.leading !== null
         const stretches = gap.lines.length + (followsDirective ? 2 : 1)
+        const closedStretch =
+          layout.statementEndingGapsBefore?.has(atom.start) === true
+            ? gap.lines.findLastIndex((line) => !line.directivesOnly) + 1
+            : undefined
         if (gap.trailing !== null) {
           current = [withTrailing(current, gap.trailing)]
           currentEndsWithWhitespace = gap.trailing.endsWithWhitespace
           gapOffset = gap.trailing.range[1]
         }
         for (const [index, line] of gap.lines.entries()) {
-          const limit = stretchLimit(blankLimit, index, stretches)
+          const limit =
+            index === closedStretch
+              ? 0
+              : stretchLimit(blankLimit, index, stretches)
           // A line that a comment region joins to the line before it, by the
           // line feed that it removes, has no indentation of its own: the
           // whitespace before it is part of the text that the line before it
@@ -480,7 +518,10 @@ export function printAtoms(
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }
-        const limit = stretchLimit(blankLimit, gap.lines.length, stretches)
+        const limit =
+          gap.lines.length === closedStretch
+            ? 0
+            : stretchLimit(blankLimit, gap.lines.length, stretches)
         // The `{` on a line of its own after a comment or a directive stands
         // where that comment or directive stands, and the `}` stands under it.
         let lineIndentation = atom.writtenIndentation ?? alignedIndentation
@@ -533,6 +574,15 @@ export function printAtoms(
         // from the text, so the gap follows its ordinary rule as if they were
         // absent (see `printAbsentItems`). The other items keep the whitespace
         // written on each side of them.
+        // The blanks that the atom leaves out at its start are no whitespace
+        // of its own after the directives of the gap: a text that the next line
+        // holds, such as the title of a timeline after `title`, starts with the
+        // indentation of that line.
+        const firstEdit = atom.edits?.at(0)
+        const textStart =
+          firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
+            ? firstEdit.range[1]
+            : atom.start
         const absent =
           gap.trailing === null && gap.leading !== null
             ? printAbsentItems(
@@ -541,6 +591,7 @@ export function printAtoms(
                 atom.start,
                 gap.leading,
                 layout.rules.get(atom.start),
+                { atLineStart: false, atLineEnd: false, textStart },
               )
             : null
         if (absent !== null) current.push(absent)

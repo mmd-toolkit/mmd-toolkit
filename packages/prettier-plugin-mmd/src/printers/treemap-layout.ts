@@ -1,3 +1,4 @@
+import type { Doc } from "prettier"
 import { appendItems } from "./collections.ts"
 import type {
   Node,
@@ -20,10 +21,13 @@ import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import { findLeadingDirectives } from "./indentation-lines.ts"
 import {
+  type TextEdit,
   collectAtoms,
   collectValueNodes,
   findLayoutEnd,
+  keptAsWritten,
   protectSemicolonPrefixes,
+  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -32,6 +36,10 @@ import {
   keepsStyleEndCharacter,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
+  holdsKeptSemicolon,
+  staysForEarlierSemicolon,
+  endsEntityName,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -41,6 +49,7 @@ import {
   findTriviaBetween,
   isLineSeparator,
   isWhitespace,
+  skipBlanks,
   textRead,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
@@ -285,7 +294,20 @@ function findStyleEndBeforeDroppedSemicolon(
     if (keepsStyleEndCharacter(statement.type, source.text[after]))
       return undefined
   }
-  let end = semicolon
+  return findEndBeforeBlanks(source, statement, style, semicolon)
+}
+
+/**
+ * Where the style stops before the whitespace at `offset` that CSS reads as
+ * whitespace.
+ */
+function findEndBeforeBlanks(
+  source: Source,
+  statement: TreemapClassDefStatement,
+  style: Node,
+  offset: number,
+): number {
+  let end = offset
   while (
     end > style.range[0] &&
     isWhitespace(source.text[end - 1]) &&
@@ -339,6 +361,44 @@ function findStyleEndWithoutSemicolon(
 }
 
 /**
+ * The style of a `classDef` whose `;` the line rule ignores and that stays,
+ * since an earlier `;` of the line does: the style as written, without the
+ * blanks around that `;` (docs/treemap.md, Semicolons). A `;` after the
+ * statement is printed with the gap. Undefined in any other case, and where
+ * something follows the `;` on its line other than whitespace that CSS reads as
+ * whitespace.
+ */
+function printStyleBeforeKeptSemicolon(
+  source: Source,
+  statement: TreemapClassDefStatement,
+  style: Node,
+): Doc | undefined {
+  const semicolon = endingSemicolonOf(source, statement.range, style)
+  if (
+    semicolon === undefined ||
+    !staysForEarlierSemicolon(source, semicolon, source.ignoredSemicolons)
+  )
+    return undefined
+  for (
+    let after = semicolon + 1;
+    after < lineEndOf(source, semicolon);
+    after++
+  ) {
+    const character = source.text[after]
+    if (
+      !isWhitespace(character) ||
+      keepsStyleEndCharacter(statement.type, character)
+    )
+      return undefined
+  }
+  const end = findEndBeforeBlanks(source, statement, style, semicolon)
+  return [
+    printAsWritten(source, style.range[0], end),
+    semicolon < statement.range[1] ? ";" : "",
+  ]
+}
+
+/**
  * The style of a `classDef` together with what follows it, printed without the
  * trailing whitespace or `;` that `findTreemapStyleEnd` drops, including the
  * whitespace around that `;`; none where the complete suffix stays. The `;`
@@ -354,6 +414,8 @@ function findTrimmedStyleStretches(
     return []
   const [start] = statement.style.range
   const end = statement.range[1]
+  const kept = printStyleBeforeKeptSemicolon(source, statement, statement.style)
+  if (kept !== undefined) return [{ start, end, doc: kept }]
   const styleEnd = findTreemapStyleEnd(source, statement)
   if (styleEnd === undefined) return []
   // The style is printed as in a statement without that `;` (see
@@ -477,8 +539,19 @@ export function layoutTreemapStatement(
           statement.type === "TreemapClassDefStatement"
             ? token?.value !== ";"
             : before?.value === ":" || before?.value === ","
-        rules.set(atom.start, space ? "space" : "none")
-        if (findTriviaBetween(source, previous.end, atom.start).length === 0)
+        if (
+          token?.value !== ";" ||
+          !keepsSpaceBeforeSemicolon(source, atom.start)
+        )
+          rules.set(atom.start, space ? "space" : "none")
+        // In a `classDef`, a gap with directives joins only the line feed
+        // after them (docs/treemap.md, Style gaps).
+        if (
+          findTriviaBetween(source, previous.end, atom.start).length === 0 ||
+          (statement.type === "TreemapClassDefStatement" &&
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined)
+        )
           joinedBefore.add(atom.start)
       }
       layout = {
@@ -543,9 +616,39 @@ export function layoutTreemapStatement(
   // `StyleListUse.keepsStringGaps`), so the styles are printed as in the other
   // diagram types (docs/treemap.md, Styles; docs/compatibility.md, Styles that
   // are drawn the same).
-  if (statement.type === "TreemapClassDefStatement")
-    normalizeTreemapStyle(source, atoms, statement)
+  if (statement.type === "TreemapClassDefStatement") {
+    const edits = normalizeTreemapStyle(source, atoms, statement)
+    // A `classDef` stays as written where the line that would be printed, with
+    // the spaces that are added, makes mermaid.js ignore a `;` that the printer
+    // keeps otherwise than its lines do (docs/treemap.md, Style gaps).
+    const spaced = new Set(
+      edits
+        .filter((edit) => edit.replacement.endsWith(" "))
+        .map((edit) => edit.range[1]),
+    )
+    if (
+      holdsKeptSemicolon(source, start, end) &&
+      spansLinesThatCannotJoin(source, start, end, {
+        ignoresTrivia: true,
+        spaced,
+      })
+    )
+      return keptAsWritten(start, end)
+  }
   return { ...layout, atoms }
+}
+
+/**
+ * Whether the whitespace before the `;` at `semicolon` stays: the printer keeps
+ * the `;`, and without the whitespace it would end an entity name
+ * (docs/treemap.md, Style gaps).
+ */
+function keepsSpaceBeforeSemicolon(source: Source, semicolon: number): boolean {
+  if (source.text[semicolon] !== ";" || isDroppedSemicolon(source, semicolon))
+    return false
+  let textEnd = semicolon
+  while (isWhitespace(source.text[textEnd - 1])) textEnd--
+  return textEnd < semicolon && endsEntityName(source, textEnd)
 }
 
 /**
@@ -590,9 +693,9 @@ function normalizeTreemapStyle(
   atoms: Atom[],
   statement: TreemapClassDefStatement,
   styleEnd = statement.style?.range[1],
-): void {
+): readonly TextEdit[] {
   const { style } = statement
-  if (style === null || styleEnd === undefined) return
+  if (style === null || styleEnd === undefined) return []
   // A directive at the end of the style is no part of the styles. The tree
   // holds one in the style where something follows it, as a `;` does.
   const stylesEnd = findStylesEnd(source, style.range)
@@ -601,8 +704,8 @@ function normalizeTreemapStyle(
     source.text.slice(...range).includes(";") ||
     findTriviaBetween(source, ...range).length > 0
   )
-    return
-  normalizeStyleList(
+    return []
+  return normalizeStyleList(
     source,
     atoms,
     { range: [statement.range[0], styleEnd], styles: [{ ...style, range }] },
@@ -610,7 +713,10 @@ function normalizeTreemapStyle(
       escapesComma: true,
       collapsesWordGaps: true,
       joinsFormFeeds: true,
-      trimsEnd: true,
+      trimsEnd: !keepsSpaceBeforeSemicolon(
+        source,
+        skipBlanks(source, range[1], statement.range[1] + 1),
+      ),
       readsRules: true,
       keepsStringGaps: true,
       formatsBesideDirectiveOrSemicolon: true,

@@ -311,6 +311,7 @@ mermaid.js が拒否します。
 ディレクティブをその行に残し、波括弧の中に空白を置きません。
 1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `A { %%{init: {}}%% }` は `A {%%{init: {}}%%}` と印字します。
+間に空行だけを挟んで `}` が後の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメント行や、行に単独で置かれたディレクティブがあるブロックは、
 ブロックとして印字します。
@@ -502,6 +503,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]
+[fixture: attribute-spacing/backquoted-name-runs-kept]
 
 複数行に書かれた属性は 1 行に印字します。
 属性ブロックは改行に関係なく読まれるからです。
@@ -515,7 +517,11 @@ Prettier は CSS の `margin: 1px`、改行、
 [corpus fixture: er/gram-attribute-split-lines]
 [corpus fixture: er/gram-name-then-key-next-line]
 
-部分の間にコメント行かディレクティブがある属性は、改行を保ちます。
+部分の間に、コメント行か、行の始めのディレクティブがある属性は、改行を保ちます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 後続の構造部分と独立した注釈類行は、subgraph の中でも、
 属性の内側に 1 段字下げします。
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
@@ -570,6 +576,12 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 
 [test: er/attribute-spacing/comment-region-continuation-kept]
 [test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
+[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
+[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
+[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
+[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a comma in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comma in a class definition on a line that a comment line after U+2029 joins with the next line]
 [test: the last color of a style that the line after a comment line after U+2028 goes on with]
@@ -585,12 +597,6 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it]
 [test: a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written]
-[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
-[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
-[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
-[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]
@@ -1645,6 +1651,10 @@ Prettier が `x [ 0 ]` を `x[0]` と印字し、
 Prettier のコンマの印字と同じ形で、mermaid.js が一覧を同じに読むからです。
 `A ::: c1 , c2` は `A:::c1, c2` にします。
 `:::` は前の名前に接します。
+クラスは文が 1 つの実体を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: entities/classes-tight] [fixture: entities/alias-and-classes]
 
@@ -1988,8 +1998,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
 
-ディレクティブやコメント行がある方向の行は改行を残し、
+コメント行か、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
@@ -3706,8 +3720,12 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/direction-value-joined]
 [fixture: multi-line-statements/style-over-lines-joined]
 
-コメント行やディレクティブがある文は改行を残し、
+コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 各隙間の最初の改行の前の空白は保ちます。
 アクセシビリティの文のテキストの中の空白は、
 1 行に書いたときと同じ規則に従います。

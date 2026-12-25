@@ -449,15 +449,10 @@ quadrantChart
 Prettier は JavaScript の `x = [ 1 ,2 ];` を `x = [1, 2];` と印字します。
 クラスの `:::` は、前にどんな空白が書かれていても名前に接し、
 クラス名は `:::` に接します（`A:::c1: [0.3, 0.6]`）。
-対象にする版の一部は、`A:::c1: [0.3, 0.6]` を読み、
-`A::: c1: [0.3, 0.6]` のように `:::` の後に空白があると拒否するので、
-書きません。
+クラスは行が 1 つの点を指す仕方の一部で、`:::` は名前の中のコロンだからです。
 詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 を参照してください。
-`:::` は 2 つのものの間の印ですが、
-そこに[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形の
-`A ::: c1: [0.3, 0.6]` は拒否されます。
 `:` は、前にどんな空白が書かれていても、クラス名に接します。
 理由は、次の文が述べるとおりです。
 座標は最短の形で印字し（`0.30` は `0.3` と印字します。
@@ -489,7 +484,7 @@ mermaid.js は、点の中の改行を空白として読みます。
 `:` の周り、`[` の後、コンマの周り、`]` の前、
 そして空白の文字が先にあるときの `:` の前です。
 複数行に書かれた点は、改行が字句解析器にとって空白である所で 1 行に印字します。
-コメント行か指令を含む点は、その改行を保ち、
+コメント行か、行の始めの指令を含む点は、その改行を保ち、
 続きの列をそろえます（[複数行の文](#複数行の文)を参照）。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
@@ -718,6 +713,14 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [fixture: quotes/point-with-a-closed-directive]
 [fixture: quotes/point-with-a-directive-at-its-end]
 
+点、軸、象限のそのようなテキストの端で接するディレクティブは、
+端の隣に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
+引用符のないテキストを整形した形と同じです。
+`x-axis "%%{x}%%%%{y}%%A"` は `x-axis %%{x}%% %%{y}%% A` と印字し、
+`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A%%{x}%%%%{y}%%` と印字します。
+
+[fixture: quotes/points-and-axes-with-touching-directives]
+
 それ以外の文字列と markdown 文字列は、引用符とテキストを残し、
 中の空白とタブの連なりは空白 1 つにして、書かれたまま印字します。
 ただし、改行を含む文字列は、
@@ -839,6 +842,11 @@ Db はどちらの連なりも保持します。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
@@ -848,6 +856,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: titles-and-accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture: titles-and-accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: titles-and-accessibility-statements/directive-around-colon-and-braces]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([titles-and-accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/quadrant/titles-and-accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -989,11 +999,19 @@ mermaid.js が複数行にわたって読む文は、
 
 点とアクセシビリティの行の文では、注釈類の改行を保ち、
 後続の構造部分と独立した注釈類行を文より 1 段深くそろえます。
+ただし、行の終わりの指令の後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
 複数行の名前などの値の範囲は、ひとまとまりのままです。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 [sequence](./sequence.ja.md#複数行の文) は、
@@ -1070,11 +1088,6 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-テキストの行の間の空行の形を与えます。
-ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
-ブロックの頭にも終わりにも空行を置きません。
-Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
@@ -1090,8 +1103,6 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/markdown-string-with-line-break-runs-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
-[fixture: multi-line-values/blank-line-run-collapsed]
-[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/quadrant/multi-line-values/string-with-line-breaks-kept-input.mmd)):

@@ -339,11 +339,31 @@ take the space before the shape with it: `a (x)` is printed `a(x)`.
 for spaces and tabs before the `(` of a call or the `[` of an index, as Prettier
 prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
 id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
-of the id, but the node is drawn the same: the id is not drawn where a shape
-stands (see
+of the id, but the node is drawn the same, except in the two cases below: the id
+is not drawn where a shape stands (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/space-before-a-shape-dropped]
+
+A node keeps one space before its shape where the id and the shape written
+together start another unit. A node whose id is `::icon`, in any case, keeps it
+before a shape that opens with `(`: `::icon(` starts an icon line, so
+`::icon (x)` is a node, and `::icon(x)` the icon `x` of the node above it. A
+node whose id is `-` keeps it before a shape that opens with `)`: `-)` is an
+opener, so `- )x(` is the node `-` with the shape `)x(`, and `-)x(` is another
+shape with no id. A run of spaces and tabs there is printed as that one space.
+On a line that holds a comment, a directive, or a line break, the spaces and
+tabs between the id and the shape stay as written.
+
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-on-header-line-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept] [fixture:
+node-text/space-before-a-shape-of-a-dash-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-dash-node-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-comment-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-directive-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of
@@ -577,10 +597,11 @@ mindmap
 
 ### Multi-line texts
 
-A shape text, a string, a markdown string, and an icon may go over lines. The
-whitespace at the start of the later lines is part of the text, not an
-indentation, so the lines are printed as written, and the nodes below keep their
-steps as the rules above say.
+A shape text, a string, a markdown string, and an icon may go over lines. Every
+version that counts draws a shape text otherwise with a space in place of its
+line break, and the whitespace at the start of the later lines is part of the
+text, not an indentation, so the lines are printed as written, and the nodes
+below keep their steps as the rules above say.
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
@@ -912,22 +933,25 @@ node] [test: a comment and spaces after the directive that follows a shape of a
 mindmap node] [test: U+3000 after the directive that follows a shape of a
 mindmap node] [test: U+3000 between two directives of a bare mindmap node]
 [test: text between two directives of a bare mindmap node, with spaces at the
-end] [test: U+3000 after the directive of a mindmap node with a class] [test:
-U+3000 and spaces after the directive of a mindmap node with a class] [test:
-U+3000 between two directives of a mindmap node with a class] [test: a
-whitespace character that is no space or tab after the directive that follows a
-shape of a mindmap node] [test: a whitespace character that is no space or tab
-after the directive that follows an icon of a mindmap node] [test: a whitespace
-character that is no space or tab after the directive of a bare mindmap node, a
-class, and the root text] [test: a comment that touches the directive that
+end] [test: U+3000 after the directive of a bare mindmap node with ::: in its
+text] [test: U+3000 and spaces after the directive of a bare mindmap node with
+::: in its text] [test: U+3000 between two directives of a bare mindmap node
+with ::: in its text] [test: U+3000 after the directive of a mindmap node with a
+class] [test: U+3000 and spaces after the directive of a mindmap node with a
+class] [test: U+3000 between two directives of a mindmap node with a class]
+[test: a whitespace character that is no space or tab after the directive that
 follows a shape of a mindmap node] [test: a whitespace character that is no
-space or tab before the directive that follows a shape or an icon of a mindmap
-node] [test: a whitespace character that is no space or tab before the directive
-of a bare mindmap node and of the root text] [test: a directive that holds a
-U+2028 on a class line of a mindmap node] [test: a directive that holds a U+2029
-on a class line of a mindmap node] [test: a directive that holds a U+2028 in the
-text of a shape of a mindmap node] [test: a directive that holds a U+2029 in the
-text of a shape of a mindmap node]
+space or tab after the directive that follows an icon of a mindmap node] [test:
+a whitespace character that is no space or tab after the directive of a bare
+mindmap node, a class, and the root text] [test: a comment that touches the
+directive that follows a shape of a mindmap node] [test: a whitespace character
+that is no space or tab before the directive that follows a shape or an icon of
+a mindmap node] [test: a whitespace character that is no space or tab before the
+directive of a bare mindmap node and of the root text] [test: a directive that
+holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
+a U+2029 on a class line of a mindmap node] [test: a directive that holds a
+U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
+U+2029 in the text of a shape of a mindmap node]
 
 A directive between two units stays where it is, and a directive inside a text
 is part of the text.

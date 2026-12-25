@@ -22,7 +22,13 @@ import { lineStartOf } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, isWhitespace } from "./source.ts"
+import {
+  findDirectiveEndingAt,
+  findFirstIndex,
+  isHiddenForm,
+  isWhitespace,
+} from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 
 /** A statement with its own authored body and opening/closing layouts. */
 export interface HiddenBlockLayout<Statement extends Node> {
@@ -60,6 +66,8 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
     statement: Statement,
     options: ParserOptions<MermaidAst>,
   ) => AtomLayout | HiddenBodyLayout<Statement>
+  /** Whether the statement written on the line of the header stays on it. */
+  readonly keepsHeaderLine?: (source: Source, diagram: Diagram) => boolean
   /** Keep the complete source gap attached to this unit, including its LF. */
   readonly writtenGapBefore?: (source: Source, statement: Statement) => boolean
   /**
@@ -136,7 +144,16 @@ export function createFlatHiddenDiagramPrinter<
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
       byStart: new Map(everyForm.map((item) => [item.range[0], item])),
     }
-    const kept = findHiddenKeptLines(source, allHidden)
+    const hiddenKept = findHiddenKeptLines(source, allHidden)
+    const kept =
+      layouts.keepsHeaderLine?.(source, diagram) === true
+        ? {
+            ...hiddenKept,
+            joined: new Set(hiddenKept.joined).add(
+              lineStartOf(source, first.start),
+            ),
+          }
+        : hiddenKept
     // Only leading forms attached to the header belong to its edge. A
     // statement's textAfter remains a body boundary even when a kept segment
     // leaves that statement on the header's line (docs/packet.md, Blank lines).
@@ -153,6 +170,11 @@ export function createFlatHiddenDiagramPrinter<
       headerEnd = item.range[1]
     }
     const bodyDepth = layouts.bodyDepth ?? 1
+    const firstItem = diagram.body.at(0)
+    const colon =
+      firstItem === undefined
+        ? undefined
+        : findLeftOutColonBefore(source, firstItem)
     const block = printBody(
       diagram.body,
       findLayoutEnd(headerLayout),
@@ -161,15 +183,61 @@ export function createFlatHiddenDiagramPrinter<
       true,
       headerHiddenEnds,
     )
-    const header = openingLine(
-      printAtoms(source, headerLayout, { statement: "", continuation: "" }).doc,
+    // Where the first statement stays on the line of the header, the directives
+    // before a `:` that is left out are spaced as the directives before that
+    // statement are, as the next format prints them.
+    const spacesBeforeColon =
+      block.continuesOpeningLine &&
+      firstItem !== undefined &&
+      colon?.followsDirective === true &&
+      inlineGapBefore(firstItem) === "space"
+    const opening = openingLine(
+      printAtoms(
+        source,
+        spacesBeforeColon
+          ? {
+              ...headerLayout,
+              rules: new Map(headerLayout.rules).set(colon.offset, "space"),
+            }
+          : headerLayout,
+        { statement: "", continuation: "" },
+      ).doc,
       block,
       false,
     )
+    // Where a hidden form keeps the first statement on the line of the header
+    // and nothing but directives stood between it and a `:` that is left out,
+    // a space takes the place of the `:`, so that the statement does not join
+    // the keyword. A directive before the `:` already has that space before it
+    // (docs/compatibility.md, The colon after a header).
+    const header =
+      block.continuesOpeningLine &&
+      firstItem !== undefined &&
+      colon !== undefined &&
+      !colon.followsDirective &&
+      colon.touches &&
+      inlineGapBefore(firstItem) !== "space" &&
+      !isHiddenForm(firstItem)
+        ? { ...opening, doc: [opening.doc, " "] }
+        : opening
     return [
       printAsWritten(source, diagram.range[0], first.start),
       printDiagramBlock(source, header, block, options, bodyDepth),
     ]
+
+    /**
+     * The rule of the gap before an item that stays on the line of another.
+     * The first statement touches what follows a header directive and its
+     * left-out `:`, as it does where the header never had the `:`.
+     */
+    function inlineGapBefore(item: Node): GapRule | undefined {
+      if (needsSpaceBefore(source, item)) return "space"
+      const rule = layouts.inlineGapBefore?.(item)
+      if (rule !== undefined) return rule
+      return item === firstItem && colon?.followsDirective === true
+        ? "none"
+        : undefined
+    }
 
     /** The forms whose preceding statement needs no line feed after them. */
     function findFreeEnds(
@@ -404,10 +472,7 @@ export function createFlatHiddenDiagramPrinter<
                   (layouts.prefixes?.(statement).length ?? 0) > 0))
             )
           },
-          inlineGapBefore: (item) =>
-            needsSpaceBefore(source, item)
-              ? "space"
-              : layouts.inlineGapBefore?.(item),
+          inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
         },
       )
@@ -415,6 +480,51 @@ export function createFlatHiddenDiagramPrinter<
   }
 
   return { print, keepsPrefix }
+}
+
+/**
+ * The header `:` that is left out before the statement, with nothing but
+ * whitespace and directives between them: whether it touches the statement,
+ * with directives alone between them, and whether a directive stands before
+ * it, with whitespace alone between them.
+ */
+function findLeftOutColonBefore(
+  source: Source,
+  statement: Node,
+):
+  | {
+      readonly offset: number
+      readonly touches: boolean
+      readonly followsDirective: boolean
+    }
+  | undefined {
+  const colon = findRunStart(source, statement.range[0], true) - 1
+  if (findRespellings(source).get(colon)?.text !== "") return undefined
+  let before = colon
+  while (isWhitespace(source.text.charAt(before - 1))) before--
+  return {
+    offset: colon,
+    touches: findRunStart(source, statement.range[0], false) - 1 === colon,
+    followsDirective: findDirectiveEndingAt(source, before) !== undefined,
+  }
+}
+
+/**
+ * Where the run of directives, and with `whitespace` of whitespace, that ends
+ * at `end` starts.
+ */
+function findRunStart(
+  source: Source,
+  end: number,
+  whitespace: boolean,
+): number {
+  let start = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, start)
+    if (directive !== undefined) start = directive.range[0]
+    else if (whitespace && isWhitespace(source.text.charAt(start - 1))) start--
+    else return start
+  }
 }
 
 /** Whether an ordered atom list contains exactly this authored range. */

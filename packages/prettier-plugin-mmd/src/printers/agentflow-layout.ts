@@ -19,6 +19,7 @@ import {
   addShapeRules,
   breaksBetweenParts,
   addBlankCallbackRule,
+  findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
@@ -1588,7 +1589,7 @@ export function layoutStatement(
   // aligning opaque data closers (diagrams/agentflow.md, Preserved comments and
   // Label and closing-brace differences; docs/agentflow.md, Labels and
   // Multiline statements and values).
-  const layout = layoutRange(
+  const ranged = layoutRange(
     source,
     start,
     end,
@@ -1596,6 +1597,16 @@ export function layoutStatement(
     kept,
     rules,
   )
+  const layout: AtomLayout = {
+    ...ranged,
+    joinedBefore: findGraphAccessibilityJoins(
+      source,
+      statement,
+      end,
+      findAgentflowKeptLines(source),
+      ranged.atoms,
+    ),
+  }
   if (statement.type === "AgentflowAccDescrBlockStatement") {
     const closing = findAccDescrBlockClosing(source, statement)
     const descriptionLayout: AtomLayout = {

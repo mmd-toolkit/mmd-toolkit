@@ -555,7 +555,9 @@ Prettier は、JavaScript の文の間の連続する空行を 1 つにするの
 period の後ろのコメントは行に残し、
 前に書かれた空白は period の一部なので書かれたままです。
 period に接するコメントは、ほかの接するコメントと同じく、
-前に空白を 1 つ置きます（[コメント](#コメント)を参照）。
+前に空白を 1 つ置きます。
+ただし、`title` か `section` の語だけの period に接するコメントは、
+接したままです（[コメント](#コメント)を参照）。
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1442,6 +1444,10 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 そのときは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 コメントやディレクティブの隣の改行は残し、その前の空白も残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 その空白は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 [sequence](./sequence.ja.md#複数行の文) は、
@@ -1835,6 +1841,24 @@ period の後ろでは、`#` の前に書かれた空白は period の一部な�
 [fixture: comments/after-direction-and-directive-kept]
 [fixture: comments/after-direction-and-open-directive-kept]
 
+`title` か `section` の語だけの period (大文字小文字は問いません)
+に接するコメントは、間にディレクティブがあっても、接したままにします。
+そこに空白を置くと、語がキーワードになり、
+コメントが題かセクションのテキストになるためです。
+`title%%{x}%%#c` の `title` は period で `#c` はコメントですが、
+`title%%{x}%% #c` は `#c` という題です（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: comments/after-title-word-period-kept]
+[fixture: comments/after-title-word-period-directive-kept]
+[fixture: comments/after-section-word-period-kept]
+[fixture: comments/after-section-word-period-two-directives-kept]
+[fixture: comments/header-title-word-period-kept]
+[fixture: comments/title-word-period-before-event-kept]
+[fixture: comments/title-word-period-at-end-kept]
+[fixture: comments/after-description-block-title-word-period-kept]
+
 同じ行で `%%` のコメントが続く説明ブロックは、ブロックのまま残します。
 
 [fixture: comments/block-then-percent-comment-kept]
@@ -2179,9 +2203,10 @@ period の前でも同じです（詳しくは、
 [test: timeline: an event that a comment after U+2028 joins to a directive line at the end of the text]
 [test: timeline: an event that a comment after U+2028 joins to an empty line and a directive line, with an event after it]
 
-`#` か `%` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` か `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、

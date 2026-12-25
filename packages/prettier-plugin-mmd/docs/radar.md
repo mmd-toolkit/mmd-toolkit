@@ -65,8 +65,12 @@ before the directive, which does not end the line, and one before the comment
 `radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
 or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
-right after the colon stands against the directive before it:
-`radar-beta %%{x}%% :%%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`.
+after the colon, right after it or after whitespace, stands against the
+directive before it: `radar-beta %%{x}%% :%%{!x}%%` and
+`radar-beta %%{x}%% : %%{!x}%%` are printed `radar-beta %%{x}%%%%{!x}%%`. So do
+directives between the colon and such a form:
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
+`radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
 
 [fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -74,7 +78,12 @@ radar/header/colon-between-touching-directives-dropped] [fixture:
 radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive] [fixture:
-radar/header/colon-dropped-before-hidden-form-touching]
+radar/header/colon-dropped-before-hidden-form-touching] [fixture:
+radar/header/colon-before-spaced-hidden-form-after-directive-dropped] [fixture:
+radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:
@@ -344,27 +353,34 @@ Positional and named lists then fit on one line, as in
 [xychart](./xychart.md#multi-line-statements) and
 [quadrant](./quadrant.md#multi-line-statements). Never add a newline before a
 comma or inside a named entry, where mermaid.js rejects one. Keep newlines
-holding comments or Root directives; ordinary continuation lines and comments
-use two indentation steps, while a separate `}` aligns with the line that holds
-the `{`. A comment takes the rest of its line, so joining the next entry onto it
-would put the entry into the comment.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the entries
-inside the braced list one level deeper than the statement that opens it and the
-separate `}` at the level of that statement, as Prettier prints the lines inside
-a block, with the closing line at the level of the opening line. A comment or
-Root directive line between entries of the same depth stands at their level, as
-Prettier prints a comment line at the level of the lines around it. The line
-breaks that hold a directive, or the other authored entry newlines of a
-commented list, stay as written. Hidden boundaries, value lines and protected
-semicolon segments remain written, including their continuation columns. No
-continuation indentation is added inside a protected segment; ordinary spacing
-still applies after it. Shared joining checks also keep a terminal line
-containing another statement's semicolon: joining a preceding style-like label
-could change that statement's Db, and every version of mermaid.js that counts
-draws different title text (see
+holding comments, and those around a Root directive on a line of its own;
+ordinary continuation lines and comments use two indentation steps, while a
+separate `}` aligns with the line that holds the `{`. A comment takes the rest
+of its line, so joining the next entry onto it would put the entry into the
+comment. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+entries inside the braced list one level deeper than the statement that opens it
+and the separate `}` at the level of that statement, as Prettier prints the
+lines inside a block, with the closing line at the level of the opening line. A
+comment or Root directive line between entries of the same depth stands at their
+level, as Prettier prints a comment line at the level of the lines around it.
+The line break after a Root directive that ends a line is joined, also beside
+comments and other directives (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`curve t{%%{x}%%` with `4}` on the next line is printed `curve t{%%{x}%%4}`. The
+other authored entry newlines of a list with comments or directives stay as
+written. Hidden boundaries, value lines and protected semicolon segments remain
+written, including their continuation columns. No continuation indentation is
+added inside a protected segment; ordinary spacing still applies after it.
+Shared joining checks also keep a terminal line containing another statement's
+semicolon: joining a preceding style-like label could change that statement's
+Db, and every version of mermaid.js that counts draws different title text (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
+
+[fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
+
+[fixture: radar/multi-line-statements/other-newlines-beside-a-directive]
 
 [fixture: radar/multi-line-statements/positional-after-comma]
 

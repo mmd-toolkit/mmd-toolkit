@@ -72,13 +72,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-u2028-before-directive",
     input: "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr %%{x}%%\n    { D }\n",
+    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-u2029-before-directive",
     input: "architecture-beta\naccDescr\u2029%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr %%{x}%%\n    { D }\n",
+    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
     options: {},
   },
   {
@@ -96,13 +96,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-space-u2028-before-directive",
     input: "architecture-beta\naccDescr \u2028%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr %%{x}%%\n    { D }\n",
+    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-space-u2029-before-directive",
     input: "architecture-beta\naccDescr \u2029%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr %%{x}%%\n    { D }\n",
+    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
     options: {},
   },
   {

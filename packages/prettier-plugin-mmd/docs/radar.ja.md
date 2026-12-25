@@ -76,8 +76,13 @@ mermaid.js はディレクティブを読む前に取り除くので、
 `radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
-コロンの直後の隠れた形は、前のディレクティブに接します。
-`radar-beta %%{x}%% :%%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と印字します。
+コロンの後の隠れた形は、コロンの直後でも空白の後でも、
+前のディレクティブに接します。
+`radar-beta %%{x}%% :%%{!x}%%` と `radar-beta %%{x}%% : %%{!x}%%` は
+`radar-beta %%{x}%%%%{!x}%%` と印字します。
+コロンとこの形の間のディレクティブも同じで、
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
+と印字します。
 
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -86,6 +91,10 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [fixture: radar/header/colon-spaced-both-sides-before-comment]
 [fixture: radar/header/colon-spaced-both-sides-before-directive]
 [fixture: radar/header/colon-dropped-before-hidden-form-touching]
+[fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture: radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
@@ -376,7 +385,8 @@ radar-beta
 と同様に 1 行にします。
 カンマの前や名前つき項目の途中へは、改行を追加しません。
 mermaid.js がそこの改行を拒否するためです。
-コメントや `Root` ディレクティブのある改行は残します。
+コメントのある改行と、
+それだけで 1 行に立つ `Root` ディレクティブの周りの改行は残します。
 普通の継続行とコメントは 2 段、別行の `}` は文の位置にそろえます。
 コメントは行の残りを取るので、次の項目をそこへ結合すると、
 項目がコメントの中に入ります。
@@ -387,7 +397,13 @@ Prettier がブロックの中の行を印字する形です。
 同じ深さの項目の間のコメント行と `Root` ディレクティブ行は、
 Prettier がコメント行を周りの行と同じ段に置くように、
 それらの項目と同じ段に置きます。
-ディレクティブのある改行と、コメント付きのリストのほかの項目の改行は、
+行の終わりに立つ `Root` ディレクティブの後の改行は、
+コメントやほかのディレクティブがある文でもつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+次の行に `4}` がある `curve t{%%{x}%%` は `curve t{%%{x}%%4}` と印字します。
+コメントやディレクティブのあるリストの、ほかの項目の改行は、
 書かれたまま残します。
 隠れた形の境界、値の行、セミコロンの保護区間は継続列を含め保ちます。
 保護区間内に継続の字下げを足しません。
@@ -400,6 +416,10 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 を参照してください。
 
 [fixture: radar/multi-line-statements/leading-trailing-entry-lines]
+
+[fixture: radar/multi-line-statements/entry-after-a-directive-at-line-end]
+
+[fixture: radar/multi-line-statements/other-newlines-beside-a-directive]
 
 [fixture: radar/multi-line-statements/positional-after-comma]
 

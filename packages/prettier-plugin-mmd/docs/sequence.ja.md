@@ -938,7 +938,7 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
-[fixture: sequence/directives/color-function-gaps]
+[fixture: directives/color-function-gaps]
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/function-single-tab-printed-as-one-space]
 [fixture: colors/function-comma-runs-printed-as-comma-space]
@@ -1699,19 +1699,22 @@ sequenceDiagram
 [fixture: comments/semicolon-inside-comment-kept]
 
 片方で落とし、片方で残すと、2 回目の整形が 1 回目と違う結果になります。
-`;` の後に、行の終わりまで空白だけがあるときは、その空白は印字せず、
-行は空白がないときと同じに決めます。
+`;` の後に、行の終わりまでスペースとタブだけがあるときは、それを印字せず、
+行はそれがないときと同じに決めます。
 `;` はその行の最後の `;` になり、行の文を一緒に残さないので、`accDescr {}` と、
 `A->>B: x #style:#x;` に空白が続くメッセージは、
 空白がないときと同じく 2 行に印字します。
 1 回目に 1 行、2 回目に 2 行にはしません。
-コメントだけの行は、`;` の後の空白も、コメントのほかのテキストと一緒に残します。
+コメントだけの行は、`;` とその後のテキストの間の空白を、
+コメントのほかのテキストと一緒に残します。
+行末のスペースとタブは印字しません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a directive]
+[fixture: statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 行の規則が無視しない `;` は、コメントの中に残り、行も一緒に残ります。
 
@@ -1722,6 +1725,14 @@ sequenceDiagram
 コメントが文字参照で終わるときは、`;` の後に空白があってもなくても、
 行は `;` ごと 1 行に残します。
 `loop` の見出しも同じです。
+`accDescr {…}` ブロックの後ろを別の行にすると、その行には `style:#` がないので、
+mermaid.js は `#a;` をコメントの終わりではなく文字参照として読みます。
+すると `end` は拒否されます。
+メッセージ、`loop` の見出し、区切り、`links` の行、
+データブロックと `as` のある `participant` は描画が変わります。
+`details` の行は読む要素がページにあるとき、
+`properties` の行は `class` か `icon` を持つときに、描画が変わります。
+`details` と `properties` の行はどれも、ほかと同じく別の行に分けません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1940,6 +1951,10 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
 [fixture: statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
 [fixture: statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 入力
@@ -2136,6 +2151,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
 - `title` の後の 1 つの空白文字としての U+2028 か U+2029。
   `title`、U+2028、` ;` は、`;` ごと書かれたまま残します。
+  `title ;`、`title`、U+2028、`;` の形、U+2028 で終わって `;` のない形は、
+  対象の全版が拒否します。
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]
@@ -2316,7 +2333,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
   [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
   [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: U+2028 between an id and `()`]
   [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
   [test: U+2028 before a style that starts with a colon in a flowchart style stays]
@@ -2496,10 +2512,13 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 [fixture: statements-one-per-line/unclosed-directive-semicolon-kept]
 [fixture: statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
-`#` か `%` で始まるコメント行と、`;` だけの行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字し、
+mermaid.js は `#` か `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字し、
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
+`;` だけの行は U+2028 か U+2029 で終わります。
+その文字の後ろは独立した行になり、同じに印字します。
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
 `;` は、単独の行と同じに削除します。
@@ -2682,17 +2701,21 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 [fixture: multi-line-statements/more-lines-joined]
 
 文の各改行は、それぞれ別に判断します。
-コメントかディレクティブの隣の改行は残し、
+コメントかディレクティブの隣の改行は残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 構造の続きの行と間の注釈を 1 段深く置き、ほかの改行はつなぎます。
-`autonumber`、改行、`5 %%{init: {}}%%`、改行、`2` は、
-`autonumber 5 %%{init: {}}%%`、改行、`2` と印字します。
+`autonumber`、改行、`5`、改行、`%%{init: {}}%% 2` は、`autonumber 5`、改行、
+`%%{init: {}}%% 2` と印字します。
 各隙間の最初の改行の前の空白は保ちます。
 その空白によって、mermaid.js が後の行も同じ文の一部として読むためです。
 値の中の空白は、1 行に書いたときと同じ規則に従います。
 ノートのテキストの中の空白とタブの連なりは、
 空白 1 つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 `Note over A, %%{init: {}}%%`、改行、`B: n   m` は、
-`Note over A, %%{init: {}}%%`、改行、`B: n m` と印字します。
+`Note over A, %%{init: {}}%% B: n m` と印字します。
 
 [fixture: multi-line-statements/note-text-runs-collapsed]
 

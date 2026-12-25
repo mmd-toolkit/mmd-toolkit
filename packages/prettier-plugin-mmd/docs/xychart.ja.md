@@ -254,7 +254,7 @@ mermaid.js はどちらも同じ図種として読みますが、
 2 つ目以降のヘッダーは自分の行に置き、取り除きません。
 向きを持つ後のヘッダーは向きを変えるからです。
 向きのない後のヘッダーは何も変えませんが、これも残します。
-隙間にコメント行か指令があるヘッダーは、その改行を保ち、
+隙間にコメント行か、行の始めの指令があるヘッダーは、その改行を保ち、
 続きの列をヘッダーより 1 段深くそろえます（[複数行の文](#複数行の文)を参照）。
 コメントは行の終わりまでを取るので、
 コメント行の後の `horizontal` は自分の行に置きます。
@@ -675,6 +675,7 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/keywords-and-markup-in-strings]
 [fixture: quotes/comment-mark-in-a-string]
 [fixture: quotes/empty-strings-where-the-grammar-takes-them]
+[fixture: quotes/quoted-title-with-a-directive-before-range]
 
 入力
 ([quotes/titles-in-quotes-input.mmd](../tests/fixtures/xychart/quotes/titles-in-quotes-input.mmd)):
@@ -799,6 +800,11 @@ Prettier は行末の空白とタブを取り除きます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
@@ -809,6 +815,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture: accessibility-statements/block-then-statement-on-the-closing-line]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 ブロックに続く文の後のコメントは、その文のものです。
 その文は別の行に移るので、このコメントは、
@@ -1034,7 +1042,11 @@ mermaid.js が複数行にわたって読む文は、
 [fixture: multi-line-statements/next-statement-after-trailing-whitespace]
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
-構造部分の隙間にコメントや指令がある場合、その改行を保ちます。
+構造部分の隙間にコメントか、行の始めの指令がある場合、その改行を保ちます。
+行の終わりの指令の後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 たとえばmermaid.js は、
 `xychart %% orientation` と次の行の `horizontal` を拒否するので、
 コメントをヘッダーの行へ移せません。
@@ -1099,11 +1111,6 @@ U+2028 の代わりに空白か改行を置くと、固定した版の mermaid.j
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-テキストの行の間の空行の形を与えます。
-ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
-ブロックの頭にも終わりにも空行を置きません。
-Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
@@ -1114,8 +1121,6 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/category-string-with-line-breaks-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
-[fixture: multi-line-values/blank-line-run-collapsed]
-[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/xychart/multi-line-values/string-with-line-breaks-kept-input.mmd)):

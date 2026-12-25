@@ -1,5 +1,16 @@
 # @mmd-toolkit/parser
 
+## 0.4.2
+
+### Patch Changes
+
+- [#548](https://github.com/mmd-toolkit/mmd-toolkit/pull/548) [`10aae39`](https://github.com/mmd-toolkit/mmd-toolkit/commit/10aae396d6df7f0d0e0fd7efba5e7cd3b6afb4f6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Accept an `agentflow-beta` click whose empty description block, empty string,
+  empty markdown string, or empty call touches the URL or the `)` before the one
+  space of its tooltip, as in `click A href "/u"accDescr {} "tip"`, which the
+  parser rejected with an error.
+- Updated dependencies:
+  - [@mmd-toolkit/ast@0.4.2](https://github.com/mmd-toolkit/mmd-toolkit/releases/tag/%40mmd-toolkit%2Fast%400.4.2)
+
 ## 0.4.1
 
 ### Patch Changes

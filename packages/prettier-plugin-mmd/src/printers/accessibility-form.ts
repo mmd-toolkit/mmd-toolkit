@@ -5,6 +5,7 @@ import {
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
@@ -162,10 +163,26 @@ function readDescriptionBlock(
 ): DescriptionBlockParts | undefined {
   if (
     !isDescriptionBlock(statement) ||
+    isReadAsAccValueByOlderVersions(source, statement)
+  ) {
+    return undefined
+  }
+  return readBlockText(source, statement, omitted)
+}
+
+/**
+ * Reads the parts of a description block whose text the form with the `:` can
+ * hold, as `readDescriptionBlock` states, from its range and its text.
+ */
+function readBlockText(
+  source: Source,
+  statement: Omit<DescriptionBlock, "type">,
+  omitted: readonly Range[],
+): DescriptionBlockParts | undefined {
+  if (
     statement.value === null ||
     statement.closed === false ||
-    diagramTypesStoringTheToken.has(source.root.diagramType) ||
-    isReadAsAccValueByOlderVersions(source, statement)
+    diagramTypesStoringTheToken.has(source.root.diagramType)
   ) {
     return undefined
   }
@@ -297,6 +314,17 @@ function readDescriptionBlock(
     value: textRange,
     text,
   }
+}
+
+/**
+ * Whether the form with the `:` can hold a description block, so that without
+ * the directives beside its braces it is written on the line of its keyword.
+ */
+export function isHeldByColonForm(
+  source: Source,
+  statement: Omit<DescriptionBlock, "type">,
+): boolean {
+  return readBlockText(source, statement, []) !== undefined
 }
 
 /**
@@ -508,7 +536,7 @@ export function rewriteDirectiveBlocks(source: Source): string | undefined {
     if (
       block === undefined ||
       (block.beforeBrace.length === 0 && block.beforeText.length === 0) ||
-      holdsLineBreak(textRead(source, ...node.range)) ||
+      holdsLineBreak(readOnOneLine(source, block, node.range)) ||
       staysOnTimelineHeaderLine(source, node)
     ) {
       return
@@ -534,8 +562,38 @@ export function rewriteDirectiveBlocks(source: Source): string | undefined {
   return text
 }
 
+/**
+ * The line feed after directives at the end of the keyword's line of a
+ * description block, which the printer joins (see `findLineFeedAfterDirective`).
+ */
+function findJoinedLineFeed(
+  source: Source,
+  block: DescriptionBlockParts,
+): number | undefined {
+  return findLineFeedAfterDirective(
+    source,
+    block.keyword.range[1],
+    block.open.range[0],
+  )
+}
+
+/**
+ * The text of a description block at `range` as mermaid.js reads it, without
+ * the line feed that the printer joins (see `findJoinedLineFeed`).
+ */
+function readOnOneLine(
+  source: Source,
+  block: DescriptionBlockParts,
+  [start, end]: Range,
+): string {
+  const lineFeed = findJoinedLineFeed(source, block)
+  return lineFeed === undefined
+    ? textRead(source, start, end)
+    : textRead(source, start, lineFeed) + textRead(source, lineFeed + 1, end)
+}
+
 /** Calls `visit` for every node below `node`, in order. */
-function forEachNode(node: Node, visit: (node: Node) => void): void {
+export function forEachNode(node: Node, visit: (node: Node) => void): void {
   visit(node)
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]

@@ -77,6 +77,10 @@ gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
 gitgraph/header-hidden-before-colon]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
+Where such a form keeps a first statement on the line of the header and the
+colon that is left out touched that statement, one space stands after
+`gitGraph`, as
+[The colon after a header](./compatibility.md#the-colon-after-a-header) says.
 
 A hidden form between `gitGraph` and the direction keeps a line feed after it,
 because mermaid.js rejects the form with the space after the line feed moved to
@@ -600,11 +604,14 @@ Description blocks on one line follow
 For blocks that keep their braces, put one ordinary space between `accDescr` and
 `{`, even when written touching. A directive between the two on one line is
 placed as under [Directives](./flowchart.md#directives); line breaks beside
-comments and directives there stay, as do semicolon layouts. Prettier prints one
-space before the `{` that opens a block (`class A{}` is printed `class A {}`),
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space
-for spaces and tabs, also where the block holds text. A separate `}` aligns with
-the line that holds the `{`.
+comments and directives there stay, except a line break after a directive that
+ends a line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+as do semicolon layouts. Prettier prints one space before the `{` that opens a
+block (`class A{}` is printed `class A {}`), so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space for
+spaces and tabs, also where the block holds text. A separate `}` aligns with the
+line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
