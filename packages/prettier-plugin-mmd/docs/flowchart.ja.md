@@ -694,7 +694,6 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 そのため、文が同じ行に残る行に `style` か `classDef`、`:`、`#`、
 `;` がこの順にあれば、間に何があっても、文と文の間、`;` の前後、
 記号や語の前にある U+2028 と U+2029 を残します。
-独立した行に移る `end` の後ろは、そこから始まる行として読みます。
 
 [test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
 [test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
@@ -728,6 +727,28 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 [test: U+2028 after an empty description under a name with classDef]
 [test: U+2029 after end on its own line and U+2028 on the preceding line]
 [test: U+2029 before a label containing classDef in flowchart-elk]
+
+`end` が独立した行に移るときは、その直前で前の行が終わります。
+移った `end` から改めて 4 つを探します。
+その `end` の後の `;` が外側の subgraph の 1 つの文になるときも、
+`;` の後の隙間にはこの行を使います。
+`end` が同じ行に残るときは、`end` の先まで続けて探します。
+
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end]
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved swimlane end]
+[test: the line rule at U+2029 after a semicolon between two moved flowchart ends]
+[test: the line rule at U+2028 after a semicolon between two moved swimlane ends]
+[test: the line rule at U+2028 before classDef with end and a directive on one swimlane line]
+
+文が 1 つだけの行は、この行ではありません。
+`accTitle`、U+2028、`: style: #abc;z` は、
+本文が `style: #abc;z` の[アクセシビリティの行](#アクセシビリティの行)で、
+ほかに文がないので、`accTitle: style: #abc;z` と印字します。
+`B["style"];accTitle`、U+2028、`: :#x;` は 2 つの文が同じ行に残るので、
+U+2028 も残します。
+
+[test: the line rule at U+2028 before the colon of accTitle alone on its line]
+[test: the line rule at U+2028 before the colon of accTitle after a vertex]
 
 4 つは順序だけを見ます。
 間にあるものは、整形で変わるからです。

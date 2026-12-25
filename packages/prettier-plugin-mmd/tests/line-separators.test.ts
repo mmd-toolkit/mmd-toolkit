@@ -2023,6 +2023,41 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
   ],
   [
+    "the line rule at U+2028 before classDef with end and a directive on one swimlane line",
+    'swimlane-beta LR\nsubgraph S;A["style;"];\u2028B["classDef:#x"];end;%%{x}%%\n',
+    'swimlane-beta LR\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
+  ],
+  [
+    "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
+    'flowchart TD\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
+    'flowchart TD\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 before accDescr with a semicolon after a moved swimlane end",
+    'swimlane-beta LR\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
+    'swimlane-beta LR\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
+  ],
+  [
+    "the line rule at U+2029 after a semicolon between two moved flowchart ends",
+    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\n',
+    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 after a semicolon between two moved swimlane ends",
+    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\n',
+    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+  ],
+  [
+    "the line rule at U+2028 before the colon of accTitle alone on its line",
+    "flowchart TD\naccTitle\u2028: style: #abc;z\n",
+    "flowchart TD\n  accTitle: style: #abc;z\n",
+  ],
+  [
+    "the line rule at U+2028 before the colon of accTitle after a vertex",
+    'flowchart TD\nB["style"];accTitle\u2028: :#x;\n',
+    'flowchart TD\n  B["style"];accTitle\u2028: :#x;\n',
+  ],
+  [
     "U+2029 after end on its own line and U+2028 on the preceding line",
     'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"] ;end\u2029\nD\n',
     'flowchart TD\n  subgraph S;B["style"];\u2028C[":#x;"] ;\n  end\n  D\n',

@@ -685,8 +685,7 @@ A space in its place lets the line rule read both sides as one text: in
 line whose statements stay together, a U+2028 or U+2029 between two statements,
 around a `;`, or before a mark or a word stays where the line holds `style` or
 `classDef`, then `:`, then `#`, then `;`, in that order, whatever stands between
-them. The text after an `end` that moves to a line of its own is read as that
-new line.
+them.
 
 [test: U+2028 after a `;` between two statements where a space would make the
 line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
@@ -728,6 +727,27 @@ block] [test: U+2028 before a label and an empty description in a subgraph]
 [test: U+2028 after an empty description under a name with classDef] [test:
 U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
 before a label containing classDef in flowchart-elk]
+
+When an `end` moves to a line of its own, the preceding line stops just before
+it. The search for the four starts again at the `end`. This also applies to the
+gap after a `;` that follows the `end` and is a statement of the enclosing
+subgraph. When the `end` stays, the same line continues past it.
+
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved
+flowchart end] [test: the line rule at U+2028 before accDescr with a semicolon
+after a moved swimlane end] [test: the line rule at U+2029 after a semicolon
+between two moved flowchart ends] [test: the line rule at U+2028 after a
+semicolon between two moved swimlane ends] [test: the line rule at U+2028 before
+classDef with end and a directive on one swimlane line]
+
+A line with one statement is not such a line. `accTitle`, U+2028, and
+`: style: #abc;z` are one statement, an
+[accessibility line](#accessibility-lines) whose text is `style: #abc;z`, so
+they print as `accTitle: style: #abc;z`. In `B["style"];accTitle`, U+2028, and
+`: :#x;`, two statements stay together, and so does the U+2028.
+
+[test: the line rule at U+2028 before the colon of accTitle alone on its line]
+[test: the line rule at U+2028 before the colon of accTitle after a vertex]
 
 Only the order of the four is read, since formatting changes what stands between
 them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space

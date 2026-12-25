@@ -249,9 +249,9 @@ function flowchartBlockRules(
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
-    keptInlineGapEnd: (start, end, printedLineStart) =>
+    keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      separatorsDecideLineRule(source, start, printedLineStart)
+      separatorsDecideLineRule(source, start)
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,

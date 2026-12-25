@@ -83,6 +83,11 @@ export interface KeptLines {
    * a diagram that has none.
    */
   readonly unjoined?: ReadonlySet<number>
+  /**
+   * The starts of subgraph closings printed on lines of their own, in
+   * source order. Gaps inside statements need these before the block prints.
+   */
+  readonly splitClosings?: readonly number[]
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
@@ -2559,6 +2564,39 @@ export function closesEnclosingBlock(
 }
 
 /**
+ * Whether the block printer puts the closing at `closingStart` on its own
+ * line (see `PrintedBlock.closingJoin`). Before the body is printed, look
+ * back over the whitespace before the closing to find its last line.
+ */
+export function splitsClosing(
+  source: Source,
+  kept: KeptLines,
+  closingStart: number,
+  keptClosingJoin?: string,
+  printedEnd?: number,
+): boolean {
+  if (kept.splitClosings !== undefined) {
+    const [first] = printedLineOf(source, closingStart, kept.splitClosings)
+    return first === closingStart
+  }
+  const line = lineStartOf(source, closingStart)
+  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
+  let end = printedEnd ?? closingStart
+  if (printedEnd === undefined) {
+    while (
+      end > line &&
+      isWhitespace(source.text[end - 1]) &&
+      source.text[end - 1] !== "\n"
+    )
+      end--
+  }
+  if (lineStartOf(source, end - 1) !== line) return true
+  if (kept.verbatim.has(line) || keptClosingJoin !== undefined) return false
+  const closing = findTokenStartingAt(source, closingStart)
+  return closing === undefined || !keepsClosingOnItsLine(source, closing)
+}
+
+/**
  * Whether the closing keeps the line before it, which the block of the closing
  * ends on, as the line of the closing: something follows the closing on its
  * line, or the text before it needs the closing on its line. A `;` that the
@@ -2582,7 +2620,7 @@ export function closesEnclosingBlock(
  * the printer prints, which the decisions of all closings make (see
  * `printedIgnoredSemicolonsOf`).
  */
-export function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
+function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
   const closingStart = closing.range[0]
   const closingLine = lineStartOf(source, closingStart)
   const lineEnd = lineEndOf(source, closingStart)
@@ -3793,6 +3831,27 @@ function findDirectionValueEnd(
   return holds ? second + 1 : undefined
 }
 
+/**
+ * The line of `offset` for the separator rule. Each subgraph closing that
+ * the block printer moves ends the preceding line and starts the next,
+ * including a `;` that is a statement of the enclosing subgraph
+ * (docs/flowchart.md, Semicolons).
+ */
+function printedLineOf(
+  source: Source,
+  offset: number,
+  splitClosings?: readonly number[],
+): Range {
+  const first = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  if (splitClosings === undefined) return [first, end]
+  const next = findFirstIndex(splitClosings, (start) => start > offset)
+  return [
+    Math.max(first, splitClosings[next - 1] ?? first),
+    Math.min(end, splitClosings[next] ?? end),
+  ]
+}
+
 /** What `separatorsDecideLineRule` found for each line, of each source. */
 const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
 
@@ -3802,15 +3861,19 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
  * lines kept together can keep a `;` across statements. Look for the parts
  * of the rule in order, since printing spaces around an arrow can change
  * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
- * A closing moved to its own line starts a new line for the gap after it.
+ * Read only as far as the next split closing (see `printedLineOf`).
  * Other diagrams keep the gap if the rule ignores a `;` with or without
  * the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
   offset: number,
-  first: number = lineStartOf(source, offset),
 ): boolean {
+  const kept =
+    source.root.body.type === "FlowchartDiagram"
+      ? findFlowchartKeptLines(source)
+      : undefined
+  const [first, end] = printedLineOf(source, offset, kept?.splitClosings)
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
     found = new Map()
@@ -3818,11 +3881,10 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) => withoutDroppedSemicolons(source, segment),
+    const segments = readSegments(source, first, end).map((segment) =>
+      withoutDroppedSemicolons(source, segment),
     )
-    if (source.root.body.type === "FlowchartDiagram") {
-      const kept = findFlowchartKeptLines(source)
+    if (kept !== undefined) {
       const text = segments.map((segment) => segment.text).join(" ")
       decides =
         segments.length > 1 &&
