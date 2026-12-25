@@ -190,7 +190,7 @@ function blockRules(
   return {
     kept: {
       ...findC4KeptLines(source),
-      unjoined: findC4LinesEndedAfterBraces(source, indents),
+      unjoined: findC4LinesEndedAfterBraces(source),
     },
     printedEnd: (unit) => unit.range[1],
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
