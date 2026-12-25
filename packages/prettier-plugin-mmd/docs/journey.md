@@ -400,6 +400,7 @@ task-data/column-over-lines-kept] [test: the description of a task of a user
 journey with a directive that holds a line break or a semicolon] [fixture:
 task-data/column-tab-in-name-kept] [fixture: task-data/column-white-space-kept]
 [fixture: task-data/column-too-wide-kept] [fixture:
+task-data/colon-column-too-wide-once-printed-kept] [fixture:
 task-data/column-left-out-task-padding] [fixture:
 task-data/colon-white-space-one-space-kept]
 

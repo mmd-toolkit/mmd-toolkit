@@ -595,9 +595,10 @@ mermaid.js が読むとおり除いて比べます（`ti%%{init: {}}%%tle:T` は
 規則が読むのは、その後ろの空白だけだからです。
 名前の幅は印字した幅です。
 コロンをテキスト上でそろえるので、名前の中のディレクティブも幅に数えます。
-同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅は、
-書かれたままの幅です。
-データの後の `%%` のテキストやディレクティブも `printWidth` に数えます。
+同じ行の次の文（別の行に印字します）の前までのタスクの残りの幅も、
+印字した幅なので、`:` や `,` の後に足す空白も数えます。
+データの後の `%%` のテキストやディレクティブも、
+書かれたままの幅を `printWidth` に数えます。
 プラグインが数えるのは、図の行だけです。
 リストや引用の中の Markdown のコードブロックでは、
 Prettier は行の前にあるものの幅を引かずに `printWidth` をそのまま渡すので、
@@ -610,7 +611,9 @@ Prettier は行の前にあるものの幅を引かずに `printWidth` をその
 [test: Gantt in a list item: the width is that of the diagram alone]
 [fixture: task-data/colon-column-name-with-semicolon]
 [fixture: task-data/colon-column-statement-after-task-moves]
-[fixture: task-data/colon-column-width-of-following-statement-ignored]
+[fixture: task-data/colon-column-width-of-following-statement-ignored] [fixture:
+task-data/colon-column-too-wide-once-printed-kept] [fixture:
+task-data/colon-column-narrower-once-printed-aligned]
 [fixture: task-data/colon-column-style-rule-line]
 [fixture: task-data/colon-column-directive-inside-name]
 [fixture: task-data/colon-column-comment-mark-after-data]

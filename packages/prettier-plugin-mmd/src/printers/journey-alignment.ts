@@ -8,6 +8,7 @@ import {
   longestName,
   readColonRow,
 } from "./colon-columns.ts"
+import { layoutJourneyStatement } from "./journey-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -129,6 +130,11 @@ function findSections(
           keywordsThatTakeText.has(
             toAsciiLowerCase(source.text.slice(from, to)),
           ),
+        (spaces) =>
+          layoutJourneyStatement(source, statement, statement.range[1], {
+            spaces,
+            asWritten: new Set(),
+          }),
       )
       if (row !== null) sections.at(-1)!.push(row)
     }

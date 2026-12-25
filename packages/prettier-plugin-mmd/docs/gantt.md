@@ -574,9 +574,10 @@ first `:` of the line, and the rule reads only the whitespace after it. The
 width of a name is the width as printed, so a directive inside the name counts,
 as the colons are lined up in the text. The width of the rest of the task, up to
 the next statement on its line (printed on a line of its own), is the width as
-written, and `%%` text or a directive after the data counts toward `printWidth`.
-The plugin counts the lines of the diagram alone: in a Markdown code block in a
-list or a block quote, Prettier passes it the `printWidth` as it is, without the
+printed too, so the space that is added after a `:` or a `,` counts, and `%%`
+text or a directive after the data counts toward `printWidth`, as written. The
+plugin counts the lines of the diagram alone: in a Markdown code block in a list
+or a block quote, Prettier passes it the `printWidth` as it is, without the
 width of what stands before the lines, so there the lines can be wider than
 `printWidth` on the screen, while `mmdfmt` passes the width less what it writes
 before the lines (see
@@ -589,7 +590,9 @@ task-data/colon-column-directive-inside-name] [fixture:
 task-data/colon-column-comment-mark-after-data] [fixture:
 task-data/colon-column-percent-text-in-name] [fixture:
 task-data/colon-column-statement-after-task-moves] [fixture:
-task-data/colon-column-width-of-following-statement-ignored]
+task-data/colon-column-width-of-following-statement-ignored] [fixture:
+task-data/colon-column-too-wide-once-printed-kept] [fixture:
+task-data/colon-column-narrower-once-printed-aligned]
 
 What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the
