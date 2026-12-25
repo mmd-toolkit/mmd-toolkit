@@ -1666,7 +1666,15 @@ function addDescriptionRules(
   ) {
     return
   }
-  rules.set(text.range[0], "space")
+  // mermaid.js 10.9.8 and 11.7.0 read a `%%` that touches the `:` as the start
+  // of a comment, so no space is added between them (docs/state.md,
+  // Descriptions and labels).
+  const touchesPercents = textRead(
+    source,
+    colon.range[1],
+    text.range[1],
+  ).startsWith("%%")
+  rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 
 /**

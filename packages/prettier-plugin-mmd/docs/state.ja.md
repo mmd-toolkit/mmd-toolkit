@@ -1431,6 +1431,22 @@ stateDiagram-v2
 [fixture: descriptions-and-labels/spaced]
 [fixture: descriptions-and-labels/directive-between-id-and-colon]
 
+説明と遷移のラベルの先頭の `%%` が `:` に接しているときは、
+間にディレクティブがあっても、接したままにします。
+`A :%% c` は `A:%% c` に、`A --> B:%% c` は `A --> B :%% c` になります。
+mermaid.js 10.9.8 と 11.7.0 は、このような `%%` をコメントの始まりとして読み、
+文字を描きません。
+`:` の後ろに空白を 1 つ置くと、`%% c` を描きます。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+も参照してください。
+`:` と `%%` の間に空白を書いたときは、1 つの空白にして印字します。
+`A :  %% c` は `A: %% c` になります。
+
+[fixture: descriptions-and-labels/percent-after-colon-touching]
+[fixture: descriptions-and-labels/percent-after-label-colon-touching]
+[fixture: descriptions-and-labels/percent-after-colon-and-directive]
+[fixture: descriptions-and-labels/percent-after-colon-and-space]
+
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
 `:` の前に空白がある形は、対象にする版の一部が拒否するからです。

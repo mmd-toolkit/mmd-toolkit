@@ -1287,6 +1287,20 @@ directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
 [fixture: descriptions-and-labels/spaced] [fixture:
 descriptions-and-labels/directive-between-id-and-colon]
 
+A `%%` at the start of a description or of a transition label that touches the
+`:`, also with directives between the two, stays touching it: `A :%% c` becomes
+`A:%% c`, and `A --> B:%% c` becomes `A --> B :%% c`. mermaid.js 10.9.8 and
+11.7.0 read such a `%%` as the start of a comment and draw no text, while with
+one space after the `:` they draw `%% c` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where whitespace is written between the two, it is printed as one space:
+`A :  %% c` becomes `A: %% c`.
+
+[fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
+descriptions-and-labels/percent-after-label-colon-touching] [fixture:
+descriptions-and-labels/percent-after-colon-and-directive] [fixture:
+descriptions-and-labels/percent-after-colon-and-space]
+
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count
 reject the form with a space before the `:` (see
