@@ -900,8 +900,8 @@ start or the end of a line, and on a line of its own, the text reads better
 printed as the same text is with that space or that line break in place of the
 character: `title`, a no-break space, a space, and `T` in a Venn diagram are
 printed `title T`, and a U+2028 after the `end` of a subgraph of a flowchart is
-left out. Where a version that counts draws another figure with either of them,
-the character stays (see
+left out. Where, for each of the two, a version that counts draws another figure
+with it, the character stays (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The formatter does not print this form at every such place yet; the document of
 the diagram type says where it still keeps the character.
