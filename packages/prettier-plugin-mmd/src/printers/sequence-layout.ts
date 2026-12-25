@@ -18,6 +18,7 @@ import {
   formatDescriptionBlock,
   keepFirstGapLineTails,
   layoutCompactEmptyDescriptionBlockWithFallback,
+  readsTitleAfterWhitespace,
   toAsciiLowerCase,
   walk,
   replaceInAtoms,
@@ -155,7 +156,8 @@ export function layoutBlockHeader(
  * - A message has one space before and after its arrow (docs/sequence.md,
  *   Arrow spacing).
  * - A `:` before a text touches what comes before it and has one space
- *   after it when a text follows (docs/sequence.md, Colons).
+ *   after it when a text follows, unless that space would make a title
+ *   (docs/sequence.md, Colons).
  * - Later lines of an `accDescr { ... }` block align one level inside the
  *   statement without joining their text. Its `}` stands at the level of
  *   the statement (docs/sequence.md, Multi-line values).
@@ -568,13 +570,13 @@ function statementRules(
   switch (statement.type) {
     case "SequenceMessageStatement":
       addArrowRules(source, statement, rules)
-      addColonRules(source, statement.to.range[1], statement.text, rules)
+      addColonRules(source, statement.to, statement.text, rules)
       break
     case "SequenceNoteStatement":
       addCommaRules(source, statement.ids, rules)
       addColonRules(
         source,
-        (statement.ids.at(-1) ?? statement).range[1],
+        statement.ids.at(-1) ?? statement,
         statement.text,
         rules,
       )
@@ -583,7 +585,7 @@ function statementRules(
     case "SequenceLinkStatement":
     case "SequencePropertiesStatement":
     case "SequenceDetailsStatement":
-      addColonRules(source, statement.id.range[1], statement.text, rules)
+      addColonRules(source, statement.id, statement.text, rules)
       break
     case "SequenceParticipantStatement":
       if (statement.data !== null) rules.set(statement.data.range[0], "none")
@@ -595,7 +597,7 @@ function statementRules(
         expectToken(
           findStructuralToken(source, statement.range[0]),
           "`accTitle` or `accDescr`",
-        ).range[1],
+        ),
         statement.value,
         rules,
       )
@@ -743,22 +745,27 @@ function isDigits(text: string): boolean {
 }
 
 /**
- * Adds the rules of the `:` that comes after `offset`: no space before it,
- * and one space after it before the text, when there is one.
+ * The text touches the colon where the usual space would turn the id and
+ * text into a title (docs/sequence.md, Colons).
  */
 function addColonRules(
   source: Source,
-  offset: number,
+  before: Node | Token,
   text: Node | null,
   rules: Map<number, GapRule>,
 ): void {
   const colon: Token = expectToken(
-    findStructuralToken(source, offset),
+    findStructuralToken(source, before.range[1]),
     "the `:` before a text",
   )
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
-  if (text !== null) rules.set(text.range[0], "space")
+  if (text === null) return
+  const start = text.range[0]
+  const readsTitle =
+    before.type === "SequenceIdentifier" &&
+    readsTitleAfterWhitespace(before.name, source.text[start])
+  rules.set(start, readsTitle ? "none" : "space")
 }
 
 /** The value nodes of a node and below it. */

@@ -36,6 +36,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
+  skipIgnoredSemicolons,
   skipRemoved,
 } from "./source.ts"
 
@@ -1394,11 +1395,31 @@ export function toAsciiLowerCase(text: string): string {
 }
 
 /**
+ * Whether one whitespace character after the name (and, in a sequence,
+ * its colon) would start a title with the character that follows it
+ * (diagrams/requirement.md, The statement context, rule 1, and
+ * diagrams/sequence.md, The statement context, rule 14).
+ */
+export function readsTitleAfterWhitespace(
+  name: string,
+  first: string | undefined,
+): boolean {
+  return (
+    toAsciiLowerCase(name) === "title" &&
+    first !== undefined &&
+    first !== "\n" &&
+    first !== "#" &&
+    first !== ";"
+  )
+}
+
+/**
  * The start of the next line mermaid.js reads if the printed name is followed
  * immediately by a line feed (diagrams/requirement.md, The statement context,
  * rule 1, and diagrams/sequence.md, The statement context, rule 14). After
- * `title`, touching directives disappear and trailing spaces and tabs are
- * dropped. After `title:`, whitespace stays and a directive gets a space.
+ * `title`, touching directives and ignored semicolons disappear and the
+ * printer can drop trailing whitespace. After `title:`, whitespace stays
+ * and a directive gets a space.
  * Skip comment regions, including the directive lines they take with them,
  * but keep the position before a directive whose indentation would be read
  * (common.md, Comment lines).
@@ -1409,15 +1430,19 @@ export function lineStartAfterTitle(
   end: number,
   form: "title" | "title:" = "title",
 ): number | undefined {
-  if (toAsciiLowerCase(name) !== "title") return undefined
+  // An indentation would supply the first character of the title.
+  if (!readsTitleAfterWhitespace(name, " ")) return undefined
   let offset = end
   if (form === "title") {
+    const requirement = source.root.body.type === "RequirementDiagram"
     for (;;) {
+      if (requirement) offset = skipIgnoredSemicolons(source, offset)
       const directive = findClosedDirectiveRangeStartingAt(source, offset)
       if (directive === undefined) break
       offset = directive[1]
     }
-    while (isSpaceOrTab(source.text[offset] ?? "")) offset++
+    const isTrailingSpace = requirement ? isBracketPadding : isSpaceOrTab
+    while (isTrailingSpace(source.text[offset] ?? "")) offset++
   }
   if (source.text[offset] !== "\n") return undefined
   let position = offset + 1

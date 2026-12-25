@@ -6290,6 +6290,11 @@ const requirementWhitespaceExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
   ],
   [
+    "U+00A0 after the field value title before the closing brace",
+    "requirementDiagram\nelement e {\ntype: title\u00a0\n}\n",
+    "requirementDiagram\n  element e {\n    type: title\u00a0\n  }\n",
+  ],
+  [
     "U+00A0 around the colon of a field",
     "requirementDiagram\nrequirement r {\nid\u00a0:\u00a01\n}\n",
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",

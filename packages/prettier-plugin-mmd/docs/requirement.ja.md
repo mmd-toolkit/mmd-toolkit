@@ -263,8 +263,17 @@ requirementDiagram
 [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
+`type: title` の次の行が本体を閉じる `}` なら、
+引用符のない値の後の空白か改行しない空白 (U+00A0) を落とすと、
+mermaid.js が `}` の行を題の本文として読み、フィールドを拒否するので、
+その文字を残します
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: fields/title-space-before-brace]
+[test: U+00A0 after the field value title before the closing brace]
+
 Prettier の行末の空白とタブの扱いと、キーのコロンの間隔に従って、
-引用符のない値の両端の空白とタブを落とす形を、
+題として読まれる場合を除き、引用符のない値の両端の空白とタブを落とす形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 フィールドの値は、引用符の有無によらず、空白とタブの連なりを保ちます。
 引用符で囲んだ値の端の連なりも保ちます。
@@ -450,8 +459,8 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 keeps its quotes]
 
 引用符のない名前は、語の間に空白を持てます。
-それは名前の一部なので書かれたまま残し、
-両端の空白は名前に入らないので落とします。
+それは名前の一部なので書かれたまま残し、両端の空白は、
+[関係文](#関係文の空白)の最後の名前が題として読まれる場合を除いて落とします。
 連なりだけが違う 2 つの名前は 2 つの requirement で、
 対象にするどの版でも 2 つに描かれます。
 詳しくは
@@ -539,6 +548,13 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
 
 [fixture: relationship-spacing/title-as-left-name]
+
+右の名前が引用符のない `title` で、次の行が別の関係文なら、
+最初の行の末尾に書かれた空白を残します。
+落とすと、mermaid.js が次の関係文を題の本文として読み、
+最初の関係文を拒否するためです。
+
+[fixture: relationship-spacing/title-space-before-relationship]
 
 矢印の向きは書かれたまま残します。
 `b <- copies - a` は `a - copies -> b` と印字しません。
@@ -2294,6 +2310,8 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 印字した行が引用符のない `title` の直後で終わり、
 mermaid.js が次に読む行が `#` のコメントで始まる場合は、
 そのコメントを 1 桁目に置きます。
+[`class` 文](#スタイルとクラス)の続きの行で最後のクラスが `title`
+の場合も同じです。
 `#` は題の本文の先頭にはなりませんが、その前に字下げがあると、
 mermaid.js は `title` と改行に続く字下げを題の本文として読み、
 拒否します
@@ -2301,6 +2319,15 @@ mermaid.js は `title` と改行に続く字下げを題の本文として読み
 
 [fixture: comments/title-as-target-before-hash]
 [fixture: comments/title-and-space-as-target-before-hash]
+[fixture: comments/title-in-continued-class-before-hash]
+
+その `#` にディレクティブが接していれば、`%%{y}%%# c` のように、
+ディレクティブを 1 桁目に置き、`#` の前に空白を足しません。
+空白を足すと、
+mermaid.js がディレクティブを除いた後でその空白を題の本文として読み、
+文を拒否するためです。
+
+[fixture: comments/title-directive-touching-hash]
 
 `title` とその後のディレクティブの間に空白があると、
 改行を題の一部として読まないので、
@@ -2324,7 +2351,8 @@ mermaid.js は `title` と改行に続く字下げを題の本文として読み
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-直前の部分に接するコメントも、前に空白を 1 つ置きます。
+直前の部分に接するコメントも、上で述べたディレクティブに接する `#` を除き、
+前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
 Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
@@ -2453,9 +2481,11 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
-それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
+それに接するディレクティブや
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する `;`、
+その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
-関係の後の名前、`:::` の後のクラス、`id`、`text`、`type`、
+関係の後の名前、`:::` の後や `class` の続きの行のクラス、`id`、`text`、`type`、
 `docRef` の値が当たります。
 mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
 `title` と改行とディレクティブの行の字下げが題として読まれ、
@@ -2472,6 +2502,7 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 [fixture: directives/after-relationship-to-title-at-end]
 [fixture: directives/after-title-with-trailing-space]
 [fixture: directives/after-title-directive-and-trailing-space]
+[fixture: directives/title-before-ignored-semicolon]
 
 `title` の行のディレクティブの前に空白がある場合と、
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、

@@ -254,12 +254,21 @@ field.
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
-The field colon is a key colon, and Prettier removes trailing spaces and tabs;
+When the line after `type: title` closes the body, the space or no-break space
+written after the unquoted value stays because without it mermaid.js would read
+the line of the `}` as title text and reject the field (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: fields/title-space-before-brace] [test: U+00A0 after the field value
+title before the closing brace]
+
+The field colon is a key colon, and Prettier removes trailing spaces and tabs.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-spaces and tabs outside an unquoted value. Quoted and unquoted field values keep
-their runs of spaces and tabs, those at the ends of a value in quotes too: some
-of the versions of mermaid.js that count draw them when a long text wraps, and
-the formatter does not know the width at which it wraps (see
+spaces and tabs outside an unquoted value except where that would make a title.
+Quoted and unquoted field values keep their runs of spaces and tabs, those at
+the ends of a value in quotes too: some of the versions of mermaid.js that count
+draw them when a long text wraps, and the formatter does not know the width at
+which it wraps (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
@@ -423,9 +432,10 @@ line break that then follows.
 name before a directive line that holds U+2028 keeps its quotes]
 
 An unquoted name may hold whitespace between its words, which is part of the
-name and stays as written; the whitespace at its ends is not, and is dropped.
-Two names that differ by a run are two requirements, and are drawn as two in
-every version that counts (see
+name and stays as written. The whitespace at its ends is dropped unless that
+would make a [relationship](#relationship-spacing) end in a title. Two names
+that differ by a run are two requirements, and are drawn as two in every version
+that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
@@ -508,6 +518,13 @@ as a title and rejects it (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: relationship-spacing/title-as-left-name]
+
+When the right name is an unquoted `title` and the next line holds another
+relationship, a space written at the end of the first line stays. Without it
+mermaid.js would read the second relationship as title text and reject the
+first.
+
+[fixture: relationship-spacing/title-space-before-relationship]
 
 The direction of the arrow is kept: `b <- copies - a` is not printed as
 `a - copies -> b`, the same relationship with the two names in the other order.
@@ -2197,13 +2214,21 @@ comments/single-mark-lines-kept]
 
 When the printed line ends immediately after an unquoted `title`, as in
 `a - satisfies -> title`, a `#` comment that starts the next line mermaid.js
-reads stands at the first column. The `#` cannot start the text of a title. With
-indentation, mermaid.js would read `title`, the line feed and the indentation as
-a title and reject the line (see
+reads stands at the first column. This also holds when `title` is the last class
+on a continuation line of a [`class` statement](#styles-and-classes). The `#`
+cannot start the text of a title. With indentation, mermaid.js would read
+`title`, the line feed and the indentation as a title and reject the line (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: comments/title-as-target-before-hash] [fixture:
-comments/title-and-space-as-target-before-hash]
+comments/title-and-space-as-target-before-hash] [fixture:
+comments/title-in-continued-class-before-hash]
+
+A directive touching that `#` stands at the first column with no space before
+the `#`, as in `%%{y}%%# c`, because mermaid.js would read the space as title
+text after removing the directive and reject the statement.
+
+[fixture: comments/title-directive-touching-hash]
 
 With a space between `title` and a directive on the same line, mermaid.js does
 not read across the line feed, so the `#` comment takes the usual indentation
@@ -2225,8 +2250,9 @@ string stays on the line. Where whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
-precedes it has one space before it too:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+precedes it has one space before it too, except where the `#` must touch a
+directive as described above.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -2350,11 +2376,13 @@ directives/after-statement-at-end-of-line]
 
 A line of only directives stands at the first column where a line before it ends
 with the unquoted name or value `title`, in any letter case, with nothing after
-it but directives that touch it and then spaces and tabs: the name after a
-relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
-value. mermaid.js removes the directives and the comment lines before it reads
-the text, and reads `title`, the line feed, and the indentation of the directive
-line as a title, which it rejects (see
+it but touching directives, a `;` that the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) ignores and then
+spaces or tabs. This applies to the name after a relationship, a class after
+`:::` or on a continuation line of `class`, and an `id`, `text`, `type`, or
+`docRef` value. mermaid.js removes the directives and the comment lines before
+it reads the text, and reads `title`, the line feed, and the indentation of the
+directive line as a title, which it rejects (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: directives/after-relationship-to-title] [fixture:
@@ -2365,7 +2393,8 @@ directives/after-docref-value-title] [fixture:
 directives/comment-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-at-end] [fixture:
 directives/after-title-with-trailing-space] [fixture:
-directives/after-title-directive-and-trailing-space]
+directives/after-title-directive-and-trailing-space] [fixture:
+directives/title-before-ignored-semicolon]
 
 Such a line is indented as any other directive line where a directive on the
 line of `title` has whitespace before it, or where the line that mermaid.js then

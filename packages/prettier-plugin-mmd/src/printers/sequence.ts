@@ -310,6 +310,30 @@ function holdsStatements(node: MermaidAst): boolean {
   return statementListsOf(node).length > 0
 }
 
+/** The line read after an id and an empty text (docs/sequence.md, Directives). */
+function lineAfterEmptyText(
+  source: Source,
+  statement: SequenceStatement,
+  end: number,
+): number | undefined {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement" &&
+      statement.type !== "SequenceLinkStatement") ||
+    statement.text !== null
+  )
+    return undefined
+  const id =
+    statement.type === "SequenceMessageStatement"
+      ? statement.to
+      : statement.type === "SequenceNoteStatement"
+        ? statement.ids.at(-1)
+        : statement.id
+  return id === undefined
+    ? undefined
+    : lineStartAfterTitle(source, id.name, end, "title:")
+}
+
 /**
  * The block rules of a sequence diagram (see `BlockRules`): the blocks and
  * boxes hold statements, and no statement is dropped.
@@ -318,23 +342,11 @@ function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
 ): BlockRules<SequenceStatement> {
-  /** A message or note needs an id where the lexer would read a title (docs/sequence.md, Directives). */
+  /** A separator that stays on the line keeps the next line out of the title. */
   function lineStartReadAfter(
     statement: SequenceStatement,
   ): number | undefined {
-    if (
-      (statement.type !== "SequenceMessageStatement" &&
-        statement.type !== "SequenceNoteStatement") ||
-      statement.text !== null
-    )
-      return undefined
-    const id =
-      statement.type === "SequenceMessageStatement"
-        ? statement.to
-        : statement.ids.at(-1)
-    return id === undefined
-      ? undefined
-      : lineStartAfterTitle(source, id.name, statement.range[1], "title:")
+    return lineAfterEmptyText(source, statement, statement.range[1])
   }
 
   return {
@@ -364,7 +376,8 @@ function sequenceBlockRules(
  * a participant whose data block a version that counts reads as a part of its
  * name, which reaches the `%%` comment after it, and a title, whose text in the Db keeps the whitespace at its end (see
  * `findTitleText`), and for a statement with an empty text, which keeps one
- * whitespace character after its `:` (see `findColonWhitespaceEnd`).
+ * whitespace character after its `:` (see `findColonWhitespaceEnd`) or a
+ * `;` that keeps the next line out of a title.
  */
 function findSequencePrintedEnd(
   source: Source,
@@ -374,6 +387,17 @@ function findSequencePrintedEnd(
   if (afterSemicolons !== undefined) return afterSemicolons
   const afterComment = findEndOfCommentAfterNameBlock(source, statement)
   if (afterComment !== undefined) return afterComment
+  // Keep a separator against the colon if dropping it would expose the
+  // next line as title text (docs/sequence.md, Statements one per line).
+  const end = statement.range[1]
+  if (
+    source.text[end] === ";" &&
+    readsIndentationAfterTitle(
+      source,
+      lineAfterEmptyText(source, statement, end + 1),
+    )
+  )
+    return end + 1
   if (statement.type !== "SequenceTitleStatement")
     return findColonWhitespaceEnd(source, statement) ?? statement.range[1]
   return findTitleText(source, statement).end

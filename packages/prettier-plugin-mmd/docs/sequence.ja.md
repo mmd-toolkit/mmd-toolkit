@@ -131,10 +131,16 @@ mermaid.js は `;` を改行と同じに読むからです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
 がこの削除を与えます。
 [flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とすためです。
-参加者の id `title` とコロンの後に残す `;` だけの行は、
-[ディレクティブ](#ディレクティブ)を参照してください。
+参加者の id `title` とコロンの後の例外は、
+以下と [ディレクティブ](#ディレクティブ)を参照してください。
 
 [fixture: statements-one-per-line/semicolons-dropped]
+
+`A ->> title:;` の次の行がメッセージなら、`;` をコロンに接したまま残します。
+取り除くと、mermaid.js が次のメッセージを題の本文として読み、
+最初のメッセージを拒否するためです。
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message]
 
 ヘッダーの行や、`end` の後に同じ行で書かれた文は、それぞれの行に移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -1312,8 +1318,17 @@ mermaid.js の文書の sequence 図の書き方と同じです。
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced]
 [fixture: colons/directive-around-colon]
 
+`A ->> title:hello` や `Note over title:hello` では、コロンの後に空白を足すと、
+mermaid.js が参加者の id が必要な所で `title: hello`
+を題として読んで文を拒否するので、
+空白を足しません ([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)
+の規則 14 を参照)。
+
+[fixture: colons/title-id-message] [fixture: colons/title-id-note]
+
 mermaid.js はテキストを両端の空白を除いて読みます。
-テキストが空のときは、`:` の後に何も置きません。
+テキストが空のときは、[区切りの `;` を残す場合](#1-行に-1-文)を除いて、
+`:` の後に何も置きません。
 ただし、`:` の後に、行末か整形ツールが落とす `;` まで、
 空白とタブだけがあるときは、空白を 1 文字（書かれた最初の文字）残します。
 `A->>B: ` はテキストが空のメッセージですが、
@@ -1615,6 +1630,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
 mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
+参加者の id `title` とコロンの次の行で、
+ディレクティブや `;` に接する `#` も同じです
+([ディレクティブ](#ディレクティブ)を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2589,19 +2607,26 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
-印字したメッセージやノートが `A ->> title:` や `Note over title:` のように、
-参加者の id `title` とコロンの直後で改行する場合は、
+印字したメッセージ、ノート、`link` の文で、`A ->> title:`、`Note over title:`、
+`link title:` のように参加者の id `title` とコロンの直後で改行する場合は、
 mermaid.js が次に読む行に単独で立つディレクティブを 1 桁目に置きます。
 `#` のコメントも同じです。
 mermaid.js はディレクティブを除き、`#` は題の本文の先頭にはなりません。
 字下げがあると、id が必要な所で `title:` と改行と字下げを題として読み、
-メッセージやノートを拒否します
-([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈) の規則 14
-を参照)。
+文を拒否します ([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)
+の規則 14 を参照)。
 
 [fixture: directives/title-as-message-destination]
 [fixture: directives/title-as-note-participant]
+[fixture: directives/title-id-link]
 [fixture: comments/title-as-message-destination-before-hash]
+
+その行の `%%{y}%%# c` と `;# c` は、`#` の前を変えずに 1 桁目に置きます。
+mermaid.js がディレクティブを除いた後も、行が `#` か `;` で始まれば、
+空白が題の本文にならないためです。
+
+[fixture: comments/title-id-directive-touching-hash]
+[fixture: statements-one-per-line/title-id-semicolon-before-hash]
 
 `%% c` の行の後でも、ディレクティブは 1 桁目に置きます。
 ディレクティブの後に `%% c` の行が来て入力が終わる場合は、

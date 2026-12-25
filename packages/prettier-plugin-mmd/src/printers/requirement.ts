@@ -29,6 +29,7 @@ import type {
 import {
   classifyRequirementStatement,
   findBlockBraces,
+  joinsClassStatement,
   layoutBlockOpening,
   layoutBodyItem,
   layoutRequirementStatement,
@@ -203,9 +204,7 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    readsDirectiveLineWhitespaceAfter: (statement) =>
-      readsIndentationAfterTitle(source, lineAfterTitleName(source, statement)),
-    lineStartReadAfter: (statement) => lineAfterTitleName(source, statement),
+    ...titleRules(source),
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
     writtenIndentationOf: (statement) =>
@@ -222,30 +221,43 @@ function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    readsDirectiveLineWhitespaceAfter: (item) =>
-      readsIndentationAfterTitle(source, lineAfterTitleName(source, item)),
-    lineStartReadAfter: (item) => lineAfterTitleName(source, item),
+    ...titleRules(source),
   }
 }
 
 /**
- * The line read after an unquoted name or value at the end of a statement
- * or field (docs/requirement.md, Directives, Comments and Blank lines).
- * A quoted name and the names of a `class`, `classDef`, or `style` statement
- * are read in another context.
+ * After an unquoted `title`, a directive or a comment can stand at the
+ * first column, and an empty line can stay before the closing brace.
+ * Before a statement or the brace itself the written whitespace must
+ * instead end the name on its line (docs/requirement.md, Fields,
+ * Relationship spacing, Directives, Comments and Blank lines).
  */
-function lineAfterTitleName(
-  source: Source,
-  statement: RequirementStatement | RequirementBodyItem,
-): number | undefined {
-  const last = findClosingName(statement)
-  if (last === undefined || last.type === "StringLiteral") return undefined
-  const name = last.type === "RequirementIdentifier" ? last.name : last.value
-  return lineStartAfterTitle(source, name, last.range[1])
+function titleRules(source: Source) {
+  type Statement = RequirementStatement | RequirementBodyItem
+
+  /** Quoted names and the names on a style keyword's line are read in another context. */
+  function lineStartReadAfter(statement: Statement): number | undefined {
+    const last = findClosingName(source, statement)
+    if (last === undefined || last.type === "StringLiteral") return undefined
+    const name = last.type === "RequirementIdentifier" ? last.name : last.value
+    return lineStartAfterTitle(source, name, last.range[1])
+  }
+
+  /** An empty line can keep the closing brace out of the title by itself. */
+  function readsIndentation(statement: Statement): boolean {
+    return readsIndentationAfterTitle(source, lineStartReadAfter(statement))
+  }
+
+  return {
+    lineStartReadAfter,
+    readsDirectiveLineWhitespaceAfter: readsIndentation,
+    rejectsLineRightAfter: readsIndentation,
+  }
 }
 
 /** The name or value that the statement context reads at the end of the statement or field. */
 function findClosingName(
+  source: Source,
   statement: RequirementStatement | RequirementBodyItem,
 ) {
   switch (statement.type) {
@@ -253,6 +265,10 @@ function findClosingName(
       return statement.right
     case "RequirementClassShorthandStatement":
       return statement.cssClasses.at(-1)
+    case "RequirementClassStatement":
+      return joinsClassStatement(source, statement)
+        ? undefined
+        : statement.cssClasses.at(-1)
     case "RequirementValueField":
     case "RequirementElementField":
       return statement.value

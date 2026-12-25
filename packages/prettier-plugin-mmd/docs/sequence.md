@@ -127,10 +127,16 @@ Each statement stands on a line of its own. The `;` that separate statements are
 dropped: mermaid.js reads a `;` as it reads a line break.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this removal, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
-`;`. For the line of just `;` kept after a participant id `title` and a colon,
-see [Directives](#directives).
+`;`. For the exceptions after a participant id `title` and a colon, see below
+and [Directives](#directives).
 
 [fixture: statements-one-per-line/semicolons-dropped]
+
+In `A ->> title:;` followed by a message on the next line, the `;` stays against
+the colon. Without it, mermaid.js would read the next message as the text of a
+title and reject the first message.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message]
 
 A statement written on the line of the header, or after `end` on its line, moves
 to a line of its own.
@@ -1251,14 +1257,24 @@ also next to a directive, which is placed as under [Directives](#directives).
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced] [fixture:
 colons/directive-around-colon]
 
+After the participant id `title`, no space is added between the colon and the
+text in `A ->> title:hello` or `Note over title:hello` because mermaid.js would
+read `title: hello` as a title where it needs an id and reject the statement
+(see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14).
+
+[fixture: colons/title-id-message] [fixture: colons/title-id-note]
+
 mermaid.js reads the text without the whitespace at its ends. When the text is
-empty, nothing follows the `:`, except that one whitespace character stays, the
-first one as written, where spaces and tabs only followed the `:` up to the end
-of the line or to a `;` that the printer drops: `A->>B: ` is a message with an
-empty text, while some versions that count reject `A->>B:` (their text rule
-needs a character at least, and that of the later versions does not), and so
-they reject a note and a `links`, `link`, `properties`, or `details` statement
-the same way (see
+empty, nothing follows the `:` unless a [separator](#statements-one-per-line) or
+a whitespace character must stay. The first whitespace character stays as
+written where spaces and tabs only followed the `:` up to the end of the line or
+to a `;` that the printer drops: `A->>B: ` is a message with an empty text,
+while some versions that count reject `A->>B:` (their text rule needs a
+character at least, and that of the later versions does not), and so they reject
+a note and a `links`, `link`, `properties`, or `details` statement the same way
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Parsed in Chromium, the text without that character was rejected by some of the
 versions that count and read by the others (see
@@ -1526,9 +1542,11 @@ sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 A comment after a statement stays on its line. A comment that touches what
 precedes it has one space before it too, except after the numbers of
 `autonumber` and a `#` after a `title`, where mermaid.js reads it together with
-what precedes it, and after a line of one character that mermaid.js does not
-read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-for spaces and tabs before a comment that stands after something on its line, as
+what precedes it, after a line of one character that mermaid.js does not read,
+and before a `#` that must touch a directive or `;` after a participant id
+`title` and a colon (see [Directives](#directives)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
 line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
 space there. The whitespace before a `%%` matters after the numbers of
@@ -2493,19 +2511,26 @@ directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
-When the participant id `title` and the colon of a message or note are
-immediately followed by a line feed in the printed text, as in `A ->> title:` or
-`Note over title:`, a directive alone or a `#` comment on the next line
-mermaid.js reads stands at the first column. mermaid.js removes the directive,
-and `#` cannot start the text of a title. With indentation, mermaid.js would
-read `title:`, the line feed and the indentation as a title where it needs an id
-and reject the message or note (see
+When the participant id `title` and the colon of a message, note or `link`
+statement are immediately followed by a line feed in the printed text, as in
+`A ->> title:`, `Note over title:` or `link title:`, a directive alone or a `#`
+comment on the next line mermaid.js reads stands at the first column. mermaid.js
+removes the directive, and `#` cannot start the text of a title. With
+indentation, mermaid.js would read `title:`, the line feed and the indentation
+as a title where it needs an id and reject the statement (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 rule 14).
 
 [fixture: directives/title-as-message-destination] [fixture:
-directives/title-as-note-participant] [fixture:
-comments/title-as-message-destination-before-hash]
+directives/title-as-note-participant] [fixture: directives/title-id-link]
+[fixture: comments/title-as-message-destination-before-hash]
+
+On that line, `%%{y}%%# c` and `;# c` stay at the first column with nothing
+added or removed before the `#`. After mermaid.js removes the directive, the
+line must still begin with `#` or `;` so that no space becomes title text.
+
+[fixture: comments/title-id-directive-touching-hash] [fixture:
+statements-one-per-line/title-id-semicolon-before-hash]
 
 A directive after a `%% c` line still stands at the first column. When the
 directive comes first and the text ends with the `%% c` line, the directive is

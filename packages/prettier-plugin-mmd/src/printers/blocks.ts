@@ -743,12 +743,12 @@ export function printBlock<Statement extends Positioned>(
     return statements[before]
   }
 
-  /** The line read with the last printed statement before a gap, if any. */
+  /** Keep the start before any directives so the whole line can stay unindented. */
   function lineStartReadBefore(index: number): number | undefined {
     const previous = printedBefore(index)
-    if (previous === undefined) return undefined
-    const start = rules.lineStartReadAfter?.(previous)
-    return start === undefined ? undefined : skipRemoved(source, start)
+    return previous === undefined
+      ? undefined
+      : rules.lineStartReadAfter?.(previous)
   }
 
   /**
@@ -1841,8 +1841,10 @@ export function printBlock<Statement extends Positioned>(
           ? {}
           : { writtenBreakBefore: triviaBreak }
         : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
+    const readStart = lineStartReadBefore(index)
     const gap = directivesAsLineAfterRejecting(
       readGap(source, keptEnd === undefined ? offset : start, start, false, {
+        readStart,
         keepsInlineDirectivesWithPrevious:
           rules.keepsInlineDirectivesWithPrevious,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
@@ -1857,7 +1859,7 @@ export function printBlock<Statement extends Positioned>(
       start,
       startsStretch,
     )
-    addItemLines(gap, index, atFirstColumn, lineStartReadBefore(index))
+    addItemLines(gap, index, atFirstColumn, readStart)
     if (!startsStretch) {
       const writtenIndentation = atFirstColumn
         ? ""
@@ -1935,15 +1937,17 @@ export function printBlock<Statement extends Positioned>(
   const keptEnd = rules.keptGapEnd?.(offset, bounds.end, !bounds.isTopLevel)
   const keepsEnd = keptEnd !== undefined
   const readStart = lineStartReadBefore(statements.length)
+  const firstRead =
+    readStart === undefined ? undefined : skipRemoved(source, readStart)
   // A lone `;` can be the only thing the lexer reads before the closing,
   // with comment lines on either side. Keep it in its place in the gap
   // (docs/sequence.md, Directives).
   const keepsSeparator =
     !bounds.isTopLevel &&
-    readStart !== undefined &&
+    firstRead !== undefined &&
     rejectsLineRightAfter(lastStatement) &&
-    source.text.startsWith(";\n", readStart) &&
-    skipBlanks(source, skipRemoved(source, readStart + 2), bounds.end) ===
+    source.text.startsWith(";\n", firstRead) &&
+    skipBlanks(source, skipRemoved(source, firstRead + 2), bounds.end) ===
       bounds.end
   const gap = directivesAsLineAfterRejecting(
     readGap(
@@ -1953,6 +1957,7 @@ export function printBlock<Statement extends Positioned>(
       keepsSeparator,
       {
         endsText: bounds.isTopLevel,
+        readStart,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
         relocatedWhitespace: rules.relocatedWhitespace,
         omitted: rules.omittedRanges,
@@ -1971,8 +1976,8 @@ export function printBlock<Statement extends Positioned>(
     !bounds.isTopLevel &&
     gap.blankAfter &&
     gap.leading === null &&
-    readStart !== undefined &&
-    readStart > (gap.lines.at(-1)?.run.range[1] ?? offset)
+    firstRead !== undefined &&
+    firstRead > (gap.lines.at(-1)?.run.range[1] ?? offset)
   )
     keepsBlankBeforeClosing = true
   const closingJoin = findClosingJoin(offset, lines.length > 0)
