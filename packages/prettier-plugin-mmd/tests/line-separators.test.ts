@@ -1893,6 +1893,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
   ],
   [
+    "U+2028 after the `;` of an empty description block after a flow title, before `end`",
+    'agentflow-beta TB\nflow T["t"]accDescr {};\u2028end\n',
+    'agentflow-beta TB\n  flow T["t"]\n    accDescr {}\n  end\n',
+  ],
+  [
+    "U+2029 after the `;` of an empty description block after a global keyword, before a statement",
+    "agentflow-beta TB\nglobal accDescr {};\u2029A\nend\n",
+    "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
+  ],
+  [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "agentflow-beta TB\nA --> B\u2028%% c\n\n;\n",
     "agentflow-beta TB\n  A --> B %% c\n",
@@ -5356,6 +5366,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\nsection A\nTask A                    :a1, 1d \u2028 %% c;\n\nTask B long               :a2, 2d\nsection B\nOther                     :a3, 1d\n",
     "gantt\n  section A\n    Task A                    :a1, 1d \u2028 %% c;\n\n    Task B long : a2, 2d\n  section B\n    Other : a3, 1d\n",
   ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `gantt\na      :a1, 1d\u2028\n${"b".repeat(69)} :x\n`,
+    `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
+  ],
 ]
 
 /**
@@ -5412,6 +5427,11 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
       "U+00A0 between the items of a list",
       "gantt\nincludes \u0391\u0392\u00a0\u03a3\n",
       "gantt\n  includes \u0391\u0392 \u03a3\n",
+    ],
+    [
+      "U+00A0 that ends a task line of a column as wide as the print width",
+      `gantt\na      :a1, 1d\u00a0\u00a0\u00a0\n${"b".repeat(69)} :x\n`,
+      `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
     ],
   ]
 
@@ -5516,6 +5536,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
     "a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last",
     "journey\ntitle a   b style:#x ; %%{x A\u2029; %%{y}%%\nsection S\n",
     "journey\n  title a   b style:#x ; %%{x A\u2029; %%{y}%%\n  section S\n",
+  ],
+  [
+    "U+2028 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u2028\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -5650,6 +5675,11 @@ const journeyWhitespaceExamples: readonly (readonly [
     "U+FEFF before a task",
     "journey\ntitle T\n\ufeffA: 5\n",
     "journey\n  title T\n  A: 5\n",
+  ],
+  [
+    "U+00A0 that ends a task line of a column as wide as the print width",
+    `journey\na      : 3: me\u00a0\n${"b".repeat(70)} : 1\n`,
+    `journey\n  a${" ".repeat(70)}: 3: me\n  ${"b".repeat(70)} : 1\n`,
   ],
 ]
 
@@ -6048,6 +6078,116 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "U+2028 after a comment on the header line",
     "mindmap %% c\u2028root\n",
     "mindmap %% c\n  root\n",
+  ],
+  [
+    "mindmap: U+2028 after an ignored semicolon of a root on the header line",
+    "mindmap style:#a;\u2028\n   a\n",
+    "mindmap\n  style:#a;\u2028\n    a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with no node below it",
+    "mindmap\u2028%% c\n   root\n",
+    "mindmap\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it",
+    "mindmap\u2028%% c\n root\n      a\n",
+    "mindmap\u2028%% c\n root\n      a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it",
+    "mindmap\u2028%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a `;`",
+    "mindmap\u2029%% c\n   root;\n",
+    "mindmap\u2029%% c\n   root;\n",
+  ],
+  [
+    "mindmap: a directive on the header line before U+2028, a comment line, and the root",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line",
+    "mindmap r\u2028%% c\n   x\n",
+    "mindmap r\u2028%% c\n   x\n",
+  ],
+  [
+    "mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it",
+    "mindmap r\u2028%% c\n   x\n      a\n",
+    "mindmap\n  r\u2028%% c\n   x\n       a\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, with an icon",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+    "mindmap\u2028%% c\n   root\n  ::icon(x)\n",
+  ],
+  [
+    "mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+  ],
+  [
+    "mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it",
+    "mindmap%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%% %%{init: {}}%%\u2028%% c\n   root\n          a\n",
+    "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n      a\n",
+  ],
+  [
+    "mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap\u00a0%%{init: {}}%%\u2028%% c\n   root\n      a\n",
+    "mindmap%%{init: {}}%%\n  %% c\n  root\n   a\n",
+  ],
+  [
+    "mindmap: a joined root with no indentation and a node below it",
+    "mindmap\u2028%% c\nroot\n      a\n",
+    "mindmap\n  %% c\n  root\n       a\n",
+  ],
+  [
+    "mindmap: U+2029 and a comment line before a root with a node below it",
+    "mindmap\u2029%% c\n   root\n      a\n",
+    "mindmap\n  %% c\n  root\n    a\n",
+  ],
+  [
+    "mindmap: two comment lines before a joined root with a node below it",
+    "mindmap\u2028%% c\n%% d\n   root\n      a\n",
+    "mindmap\n  %% c\n  %% d\n  root\n    a\n",
+  ],
+  [
+    "mindmap: a joined root with a `;` and a node below it",
+    "mindmap\u2028%% c\n   root;\n      a\n",
+    "mindmap\n  %% c\n  root;\n    a\n",
+  ],
+  [
+    "mindmap: a comment line after a joined root with a node below it",
+    "mindmap\u2028%% c\n   root\n%% d\n      a\n",
+    "mindmap\n  %% c\n  root\n    %% d\n    a\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with a node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n      b\n",
+    "mindmap\n  %% c\n  x%%{y r\n   a\n    b\n",
+  ],
+  [
+    "mindmap: an unclosed directive in a joined root with no node below it",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+    "mindmap\u2028%% c\n   x%%{y r\n   a\n",
+  ],
+  [
+    "mindmap: a joined root that starts with a `;`, with no node below it",
+    "mindmap\u2028%% c\n   ;root\n",
+    "mindmap\u2028%% c\n   ;root\n",
   ],
   [
     "U+2028 after a comment after a shape",
@@ -11817,6 +11957,16 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban: whitespace-values",
       "kanban\n S\n   A\u00a0B[x\ufeff\t\u3000y]\n",
       "kanban\n  S\n    A\u00a0B[x\ufeff\t\u3000y]\n",
+    ],
+    [
+      "kanban: spaces and a tab as a card id",
+      "kanban\n S\n   [ \t ]\n",
+      "kanban\n  S\n    [ \t ]\n",
+    ],
+    [
+      "kanban: a blank column id before a trailing U+2028",
+      "kanban\n  [   ]\u2028\n",
+      "kanban\n  [   ]\n",
     ],
     [
       "kanban: closed-whitespace-trim",

@@ -83,6 +83,7 @@ export function printState(
       findStatePrintedEnd(source, classified.statement),
       followsStateName,
       " ".repeat(options.tabWidth * (depth + 1)),
+      depth > 1,
     ),
     depth,
   )

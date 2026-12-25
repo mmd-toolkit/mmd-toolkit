@@ -335,19 +335,24 @@ whether it does depends on the font, which the formatter does not know (see
 A long label with three spaces between two of its words is drawn otherwise than
 with one space in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A label of nothing but spaces and tabs is printed as one space (`S[   ]` is
-printed `S[ ]`), since removing its space is rejected in every version that
-counts (see
+After an id, a label of nothing but spaces and tabs is printed as one space
+(`S[   ]` is printed `S[ ]`), since removing its space is rejected in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count))
 and any number of them is drawn the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
-`A[" "]` stays. A quote is the start of a string only right after the opener, so
-`D[ "x" ]` has the bare text `"x"` with its quotes and the spaces around it, and
-the printer does not move them. Entities (`a#35;b`) and HTML attributes
-(`<a href="x">`) are text and stay, and so does a node written `""` or `"``"`
-outside a shape. For bare nodes that look like empty strings, the quotes and
-backticks in both ids and labels stay because removing them changes the drawing
-in every version that counts (see
+`A[" "]` stays. In a shape without an id, the label is also the id of the column
+or the card, so a label of spaces and tabs stays as written: printed with one
+space each, the columns `[   ]` and `[ ]` would have one id, and every version
+that counts draws a board with a card in each of them differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A quote is the start of a string only right after the opener, so `D[ "x" ]` has
+the bare text `"x"` with its quotes and the spaces around it, and the printer
+does not move them. Entities (`a#35;b`) and HTML attributes (`<a href="x">`) are
+text and stay, and so does a node written `""` or `"``"` outside a shape. For
+bare nodes that look like empty strings, the quotes and backticks in both ids
+and labels stay because removing them changes the drawing in every version that
+counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: kanban/db-grid-entity-item-label-quoted] [corpus fixture:
@@ -359,14 +364,19 @@ labels/long-label-run-kept] [fixture: labels/whitespace-only-run-one-space]
 [fixture: labels/bare-empty-spellings] [fixture:
 labels/lex-style-entity-two-semicolons] [fixture:
 labels/db-grid-html-attribute-item-label-quoted] [fixture:
-labels/db-grid-entity-item-label-quoted]
+labels/db-grid-entity-item-label-quoted] [fixture: labels/blank-column-ids]
+[test: kanban: spaces and a tab as a card id] [fixture: labels/blank-id-comment]
+[fixture: labels/blank-id-directive] [fixture:
+labels/blank-id-ignored-semicolon] [test: kanban: a blank column id before a
+trailing U+2028] [fixture: labels/blank-id-empty-line] [fixture:
+labels/blank-id-end-of-text]
 
 The printer does not quote, pad, encode, or decode a label, and trims none apart
-from a label of nothing but spaces and tabs: the spaces and tabs at its ends
-stay, as the first paragraph of this section says. `A[x y]` and `A["x y"]` have
-the same Db, and the form is the one of [Quotes](#quotes). A space after the
-closing quote of a string (`S["x" ]`) is rejected, so it is never a form to
-print (see
+from a label of nothing but spaces and tabs after an id: the spaces and tabs at
+its ends stay, as the first paragraph of this section says. `A[x y]` and
+`A["x y"]` have the same Db, and the form is the one of [Quotes](#quotes). A
+space after the closing quote of a string (`S["x" ]`) is rejected, so it is
+never a form to print (see
 [When a diagram is not formatted](../README.md#when-a-diagram-is-not-formatted)).
 
 [fixture: labels/bare-to-quoted] [fixture: labels/space-after-string-invalid]

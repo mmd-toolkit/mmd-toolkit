@@ -44,6 +44,51 @@ type StyleStatement =
   | FlowchartDefaultLinkStyleStatement
   | AgentflowDefaultLinkStyleStatement
 
+/**
+ * The `;` after an empty description block and any directives on the line
+ * where the block ends, where mermaid.js reads it as no member of the container
+ * that holds the block, and only `end`, directives, comments, and `;` that the
+ * line rule ignores follow it on the line; otherwise undefined. A block that
+ * moves to a line of its own leaves such a `;` behind: after the block it would
+ * be a statement of the container, and a `;` that the line rule ignores before
+ * an `end` would keep the line only until the `end` has moved to a line of its
+ * own. Comments are not tokens.
+ */
+export function findSemicolonLeftByBlock(
+  source: Source,
+  block: { readonly range: Range },
+  members: readonly GraphStatement[],
+): number | undefined {
+  const { tokens } = source.root
+  let at = findFirstIndex(tokens, (token) => token.range[0] >= block.range[1])
+  while (tokens[at]?.type === "Directive") at++
+  const lineEnd = lineEndOf(source, block.range[1] - 1)
+  const semicolon = tokens[at]
+  if (semicolon?.value !== ";" || semicolon.range[0] >= lineEnd)
+    return undefined
+  const offset = semicolon.range[0]
+  if (
+    !source.ignoredSemicolons.has(offset) &&
+    members.some(
+      (member) =>
+        (member.type === "FlowchartEmptyStatement" ||
+          member.type === "AgentflowEmptyStatement") &&
+        member.range[0] === offset,
+    )
+  )
+    return undefined
+  for (at++; at < tokens.length && tokens[at].range[0] < lineEnd; at++) {
+    const { type, value, range } = tokens[at]
+    if (
+      type !== "Directive" &&
+      value !== "end" &&
+      !source.ignoredSemicolons.has(range[0])
+    )
+      return undefined
+  }
+  return offset
+}
+
 /** The style-bearing family shared by both graph line rules. */
 function isStyleStatement(
   statement: GraphStatement,
