@@ -6,7 +6,6 @@ import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import {
   expectToken,
   layoutKeywordHeader,
-  lineStartAfterTitle,
   readsIndentationAfterTitle,
 } from "./layout.ts"
 import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
@@ -155,10 +154,7 @@ function blockRules(
       const last = findTokenEndingBefore(source, unit.range[1])
       return (
         last?.type === "Identifier" &&
-        readsIndentationAfterTitle(
-          source,
-          lineStartAfterTitle(source, last.value, last.range[1]),
-        )
+        readsIndentationAfterTitle(source, last.value, last.range[1])
       )
     },
     keepsInlineDirectivesWithPrevious: true,

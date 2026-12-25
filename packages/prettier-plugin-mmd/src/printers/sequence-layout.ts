@@ -18,7 +18,6 @@ import {
   formatDescriptionBlock,
   keepFirstGapLineTails,
   layoutCompactEmptyDescriptionBlockWithFallback,
-  readsTitleAfterWhitespace,
   toAsciiLowerCase,
   walk,
   replaceInAtoms,
@@ -763,7 +762,7 @@ function addColonRules(
   if (text === null) return
   const readsTitle =
     before.type === "SequenceIdentifier" &&
-    readsTitleAfterWhitespace(before.name)
+    toAsciiLowerCase(before.name) === "title"
   rules.set(text.range[0], readsTitle ? "none" : "space")
 }
 

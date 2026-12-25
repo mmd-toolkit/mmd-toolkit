@@ -87,6 +87,8 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
+  /** The items that actually print, with the spaces printed between them. */
+  readonly printedParts: readonly Part[]
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -334,8 +336,6 @@ export function readGap(
     readonly endsText?: boolean
     readonly keepsInlineDirectivesWithPrevious?: boolean
     readonly dropsSeparatorsBeforeComments?: boolean
-    /** The line read with a preceding name (see `BlockRules.lineStartReadAfter`). */
-    readonly readStart?: number
     /** Disjoint source-ordered ranges supplied by the planned indentation. */
     readonly relocatedWhitespace?: readonly Range[]
     /** Disjoint source-ordered ranges replaced by the statement docs. */
@@ -372,22 +372,6 @@ export function readGap(
   }
   const [first, ...rest] = lines
   const last = rest.pop() as ScannedLine
-
-  /**
-   * A leading `#` or `;#` after touching directives must stay at the first
-   * column once mermaid.js removes them (docs/sequence.md, Directives, and
-   * docs/requirement.md, Comments).
-   */
-  function ownRun(line: ScannedLine): ItemRun | null {
-    const { readStart } = options
-    if (readStart !== undefined && line.parts[0]?.item.range[0] === readStart) {
-      const read = skipRemoved(source, readStart)
-      if (source.text[read] === "#" || source.text.startsWith(";#", read))
-        return toRun(source, line.parts, line.spaceAfter, "before-hash")
-    }
-    return toRun(source, line.parts, line.spaceAfter)
-  }
-
   const lineRightAfter =
     lines.find((line, index) => index > 0 && !isLineOfOnlySeparators(line)) ??
     last
@@ -396,7 +380,7 @@ export function readGap(
   let emptyLineSeen = false
   let whitespaceLineSeen = false
   for (const line of rest) {
-    const run = ownRun(line)
+    const run = toRun(source, line.parts, line.spaceAfter, false)
     if (run === null) {
       if (line.canBeEmpty) emptyLineSeen = true
       if (line.canBeEmpty && line.spaceAfter) whitespaceLineSeen = true
@@ -414,11 +398,11 @@ export function readGap(
       source,
       first.parts,
       first.spaceAfter,
-      "trailing",
+      true,
       dropsSeparatorsBeforeComments,
     ),
     lines: ownLines,
-    leading: ownRun(last),
+    leading: toRun(source, last.parts, last.spaceAfter, false),
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
@@ -437,7 +421,7 @@ export function readGap(
   if (afterDirectives <= 0 || !lineRightAfter.parts[afterDirectives].separates)
     return gap
   const directiveParts = lineRightAfter.parts.slice(0, afterDirectives)
-  const directivesRun = toRun(source, directiveParts, false)
+  const directivesRun = toRun(source, directiveParts, false, false)
   if (directivesRun === null) return gap
   const afterSemicolon = lineRightAfter.parts.slice(afterDirectives + 1)
   const directiveLine = toItemLine(
@@ -453,7 +437,7 @@ export function readGap(
       withDirectivesAsLine: {
         ...gap,
         lines: [...ownLines, directiveLine],
-        leading: toRun(source, afterSemicolon, last.spaceAfter),
+        leading: toRun(source, afterSemicolon, last.spaceAfter, false),
         leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
         leadingIndentation: "",
         leadingStartsWithCommentLine: startsWithCommentLine(
@@ -477,7 +461,7 @@ export function readGap(
     directivesRun.spaceWithin
   )
     return gap
-  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter)
+  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter, false)
   if (run === null) return gap
   return {
     ...gap,
@@ -497,6 +481,80 @@ export function readGap(
       semicolonLineRightAfter: false,
     },
   }
+}
+
+/**
+ * Read the ordinary printed gap after `title` or `title:` (diagrams/requirement.md,
+ * The statement context, rule 1, and diagrams/sequence.md, The statement
+ * context, rule 14). Only the first two characters matter. A directive and an
+ * ignored semicolon leave the spaces beside them. A comment line takes the
+ * preceding whitespace-only lines with it (common.md, Comment lines).
+ */
+export function readsTitleInGap(
+  source: Source,
+  gap: Gap,
+  before: string,
+  indentation: string,
+  next: { terminal: boolean; indentation: string; first: string },
+): boolean {
+  /** The spaces and first visible mark, or null for a removed comment line. */
+  function readRun(run: ItemRun, startsLine: boolean): string | null {
+    let text = !startsLine && run.spaceBefore ? " " : ""
+    for (const [index, part] of run.printedParts.entries()) {
+      if (index > 0 && part.spaceBefore) text += " "
+      if (isAbsentItem(part)) continue
+      const { item } = part
+      if (
+        startsLine &&
+        item.type === "Comment" &&
+        isPrintedAsCommentLine(source, item)
+      )
+        return null
+      return text + source.text[item.range[0]]
+    }
+    return text
+  }
+
+  /** A comment also removes the blank and directive lines pending before it. */
+  function afterBreak(): string {
+    let pending = ""
+    for (const line of gap.lines) {
+      const text = readRun(line.run, true)
+      if (text === null) {
+        pending = ""
+        continue
+      }
+      if (line.blankBefore) pending += "\n"
+      pending += `${indentation + text}\n`
+      if (!line.run.printsOnlyAbsentItems) return pending
+    }
+    // A blank before the closing or the end of the text drops out unless
+    // the last run of items takes a line of its own there.
+    if (gap.blankAfter && (!next.terminal || gap.leading !== null))
+      pending += "\n"
+    const following = next.first === "" ? "" : next.indentation + next.first
+    if (gap.leading === null) return pending + following
+    const text = readRun(gap.leading, true)
+    if (text === null) return following
+    if (next.terminal) return `${pending + indentation + text}\n`
+    return (
+      pending +
+      next.indentation +
+      text +
+      (gap.leading.spaceAfter ? " " : "") +
+      next.first
+    )
+  }
+
+  const trailing = gap.trailing === null ? "" : readRun(gap.trailing, false)
+  const text = `${before + (trailing ?? "")}\n${afterBreak()}`
+  return (
+    isWhitespace(text[0]) &&
+    text[1] !== undefined &&
+    text[1] !== "#" &&
+    text[1] !== ";" &&
+    text[1] !== "\n"
+  )
 }
 
 /**
@@ -658,11 +716,11 @@ function readSingleLine(
       source,
       before,
       after.length > 0 || line.spaceAfter,
-      "trailing",
+      true,
       dropsSeparatorsBeforeComments,
     ),
     lines: [],
-    leading: toRun(source, after, line.spaceAfter),
+    leading: toRun(source, after, line.spaceAfter, false),
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
     leadingPercentBraceGaps: null,
@@ -989,9 +1047,8 @@ function isAbsentItem(part: Part): boolean {
  * null when no item is printed.
  *
  * A `;` that separates statements is dropped and counts as whitespace
- * (docs/flowchart.md, Semicolons), except in a run that stands after a
- * statement on its line or before a `#` that must stay touching (see
- * `ownRun`), where a `;` with an item after it is kept.
+ * (docs/flowchart.md, Semicolons), except in a run that stands after a statement on its line
+ * (`keepsSeparatorsBeforeItems`), where a `;` with an item after it is kept.
  * Without it, the whitespace before that item would be read with the
  * statement: `class A c; %%{init: {}}%%` is accepted, and
  * `class A c %%{init: {}}%%` is rejected.
@@ -1000,7 +1057,7 @@ function toRun(
   source: Source,
   parts: readonly Part[],
   spaceAfter: boolean,
-  place: "ordinary" | "trailing" | "before-hash" = "ordinary",
+  keepsSeparatorsBeforeItems: boolean,
   dropsSeparatorsBeforeComments = false,
 ): ItemRun | null {
   let lastItem = -1
@@ -1019,7 +1076,7 @@ function toRun(
     const space: boolean =
       spacePending ||
       part.spaceBefore ||
-      (place !== "before-hash" && isTouchingComment(source, part.item)) ||
+      isTouchingComment(source, part.item) ||
       isTouchingDirective(source, part.item)
     const beforeComment =
       dropsSeparatorsBeforeComments &&
@@ -1030,7 +1087,7 @@ function toRun(
     if (
       part.separates &&
       !(
-        place !== "ordinary" &&
+        keepsSeparatorsBeforeItems &&
         index < lastItem &&
         !beforeComment &&
         // mermaid.js reads the text without a `;` that the line rule ignores.
@@ -1055,7 +1112,9 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printedParts.push(part)
+    printedParts.push(
+      space === part.spaceBefore ? part : { ...part, spaceBefore: space },
+    )
     spacePending = false
   }
   if (printed === undefined) return null
@@ -1081,6 +1140,7 @@ function toRun(
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
+    printedParts,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:

@@ -17,6 +17,7 @@ import {
   printAbsentItems,
   readGap,
   readGapElement,
+  readsTitleInGap,
 } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -43,6 +44,7 @@ import {
   printAsWritten,
   printRunAsWritten,
   printTextGap,
+  printVerbatim,
   withLeading,
   withTrailing,
 } from "./lines.ts"
@@ -56,8 +58,7 @@ import {
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
-  skipBlanks,
-  skipRemoved,
+  textRead,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import { isTextLine } from "./text-runs.ts"
@@ -116,6 +117,12 @@ export interface BlockRules<Statement extends Positioned> {
    * has them.
    */
   readonly lineEndStatementOf?: (statement: Statement) => Node
+  /** A final name that the lexer can read as a title with the gap after it. */
+  readonly titleGap?: {
+    readonly after: (statement: Statement) => boolean
+    /** One level suffices to tell whether the next line starts with whitespace. */
+    readonly indentation: string
+  }
   /** The statement whose line opens the block, where it is one. */
   readonly openingStatement?: Node
   /**
@@ -435,15 +442,6 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly readsDirectiveLineWhitespaceAfter?: (statement: Statement) => boolean
   /**
-   * The start of the line that the last unit of the statement reads across
-   * a line feed, if any. After an unquoted `title` in a requirement
-   * diagram, indenting a comment there or dropping an empty line before the
-   * closing brace would supply the text of a title (docs/requirement.md,
-   * Comments and Blank lines). In a sequence diagram this line can also
-   * hold a directive or a lone `;` (docs/sequence.md, Directives).
-   */
-  readonly lineStartReadAfter?: (statement: Statement) => number | undefined
-  /**
    * Whether mermaid.js rejects the line right after the statement where that
    * line holds a statement, the closing of a block, or whitespace only, unless
    * whitespace or a `;` after the statement ends it on its line. In an
@@ -562,18 +560,20 @@ export interface PrintedBlock {
    * Whether an empty line stays before what closes the block, where the block
    * drops one (see `printClosedBlock`): the statement before it needs the line
    * right after it not to be the closing (see
-   * `BlockRules.rejectsLineRightAfter` and `BlockRules.lineStartReadAfter`).
+   * `BlockRules.rejectsLineRightAfter`), which an empty line gives, and the
+   * source has nothing there but empty lines and lines of only a `;`.
    */
   readonly keepsBlankBeforeClosing: boolean
   /**
-   * What stands between the last line of the block and what closes it, when
+   * The written gap after a name that would become a title, or what stands
+   * between the last line of the block and what closes it when
    * the closing `}` or `end` stays on that line: a line of the block that is
    * kept together with a statement after the block, or printed as written
    * (see `KeptLines`), cannot be broken before the closing, or the line would
    * not be the line that the source has, and formatting again would move the
-   * statement that follows. Null when the closing stands on a line of its own.
+   * statement that follows. Null for an ordinary break before the closing.
    */
-  readonly closingJoin: string | null
+  readonly closingJoin: Doc | null
   /**
    * The indentation beyond the block's of its last statement (see
    * `BlockRules.extraIndentationOf`), for `endLeading`, which stands on the
@@ -741,14 +741,6 @@ export function printBlock<Statement extends Positioned>(
     let before = index - 1
     while (before >= 0 && isDropped(statements[before])) before--
     return statements[before]
-  }
-
-  /** Keep the start before any directives so the whole line can stay unindented. */
-  function lineStartReadBefore(index: number): number | undefined {
-    const previous = printedBefore(index)
-    return previous === undefined
-      ? undefined
-      : rules.lineStartReadAfter?.(previous)
   }
 
   /**
@@ -1068,6 +1060,87 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * What is printed after the last token of a statement, up to `end`: the
+   * spaces and tabs that follow its printed end are not printed, also where
+   * an ignored `;` stands before them (docs/requirement.md, Directives).
+   */
+  function printedSuffix(statement: Statement, end: number): string {
+    const printedEnd = rules.printedEnd(statement)
+    const rest = textRead(source, printedEnd, end)
+    let length = rest.length
+    while (length > 0 && isSpaceOrTab(rest[length - 1] ?? "")) length--
+    return (
+      textRead(source, statement.range[1], printedEnd) + rest.slice(0, length)
+    )
+  }
+
+  /**
+   * Where the gap starts as written: before the spaces and tabs that end a
+   * line that is kept up to `offset`, which the line does not print.
+   */
+  function printedGapStart(previous: Statement): number {
+    let start = offset
+    while (
+      start > rules.printedEnd(previous) &&
+      isSpaceOrTab(source.text[start - 1] ?? "")
+    )
+      start--
+    return start
+  }
+
+  /**
+   * Plan the gap once, including the space before a trailing directive.
+   * If the ordinary layout would supply the text of a title, keep the gap
+   * through the start of the next statement or closing instead
+   * (docs/sequence.md and docs/requirement.md, Directives).
+   */
+  function gapBefore(
+    index: number,
+    end: number,
+    keptEnd: number | undefined,
+  ): { gap: Gap; written?: Doc } {
+    const terminal = index === statements.length
+    const ordinary = directivesAsLineAfterRejecting(
+      readGap(source, keptEnd === undefined ? offset : end, end, false, {
+        endsText: terminal && bounds.isTopLevel,
+        keepsInlineDirectivesWithPrevious:
+          !terminal && rules.keepsInlineDirectivesWithPrevious,
+        dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
+        relocatedWhitespace: rules.relocatedWhitespace,
+        omitted: rules.omittedRanges,
+      }),
+      index,
+    )
+    const previous = statements[index - 1]
+    if (previous === undefined || lines.length === 0) return { gap: ordinary }
+    const trailing = spaced(ordinary.trailing, rules.printedEnd(previous), {
+      statement: rules.lineEndStatementOf?.(previous),
+      opensBlock: false,
+    })
+    const gap =
+      trailing === ordinary.trailing ? ordinary : { ...ordinary, trailing }
+    if (rules.titleGap?.after(previous) !== true) return { gap }
+
+    const { indentation } = rules.titleGap
+    const following = {
+      terminal,
+      indentation: terminal
+        ? indentation
+        : (rules.writtenIndentationOf?.(statements[index]) ?? indentation),
+      first: source.text[end] ?? "",
+    }
+    // A statement may already print a character after its colon, or a
+    // kept line may include an ignored semicolon.
+    const suffix = printedSuffix(previous, offset)
+    if (!readsTitleInGap(source, gap, suffix, indentation, following))
+      return { gap }
+    return {
+      gap: readGap(source, end, end, false),
+      written: printVerbatim(source, printedGapStart(previous), end),
+    }
+  }
+
+  /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
    * statement after the gap, or the number of statements for the last gap, and
@@ -1078,7 +1151,6 @@ export function printBlock<Statement extends Positioned>(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
-    readStart: number | undefined,
   ): void {
     const previous = statements[nextIndex - 1]
     blankLinePending =
@@ -1090,15 +1162,7 @@ export function printBlock<Statement extends Positioned>(
         statement: rules.openingStatement,
         opensBlock: true,
       })
-    else if (previous === undefined) appendTrailing(lines, gap.trailing)
-    else
-      appendTrailing(
-        lines,
-        spaced(gap.trailing, rules.printedEnd(previous), {
-          statement: rules.lineEndStatementOf?.(previous),
-          opensBlock: false,
-        }),
-      )
+    else appendTrailing(lines, gap.trailing)
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
@@ -1106,7 +1170,7 @@ export function printBlock<Statement extends Positioned>(
     ) {
       const whitespace = writtenWhitespaceAfter(gap.trailing)
       if (whitespace !== "") appendWhitespace(lines, whitespace)
-      else if (gap.blankAfter && gap.lines.length === 0 && gap.leading === null)
+      else if (gap.blankAfter && gap.lines.length === 0)
         keepsBlankBeforeClosing = true
       else if (gap.semicolonLineRightAfter) {
         pushLine({
@@ -1135,7 +1199,6 @@ export function printBlock<Statement extends Positioned>(
         keptIndentation(
           unindented ||
             (readsWhitespace && line.directivesOnly) ||
-            line.run.range[0] === readStart ||
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
@@ -1834,32 +1897,23 @@ export function printBlock<Statement extends Positioned>(
         ? Math.max(offset, contentStart)
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)
+    const { gap, written } = gapBefore(index, start, keptEnd)
     const triviaBreak = triviaBreakBefore(start)
     const writtenBreak =
-      keptEnd === undefined
-        ? triviaBreak === undefined
-          ? {}
-          : { writtenBreakBefore: triviaBreak }
-        : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
-    const readStart = lineStartReadBefore(index)
-    const gap = directivesAsLineAfterRejecting(
-      readGap(source, keptEnd === undefined ? offset : start, start, false, {
-        readStart,
-        keepsInlineDirectivesWithPrevious:
-          rules.keepsInlineDirectivesWithPrevious,
-        dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
-        relocatedWhitespace: rules.relocatedWhitespace,
-        omitted: rules.omittedRanges,
-      }),
-      index,
-    )
+      written !== undefined
+        ? { writtenBreakBefore: written, writtenIndentation: "" }
+        : keptEnd === undefined
+          ? triviaBreak === undefined
+            ? {}
+            : { writtenBreakBefore: triviaBreak }
+          : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
     const atFirstColumn = startsAtFirstColumnRightAfter(
       gap,
       index,
       start,
       startsStretch,
     )
-    addItemLines(gap, index, atFirstColumn, readStart)
+    addItemLines(gap, index, atFirstColumn)
     if (!startsStretch) {
       const writtenIndentation = atFirstColumn
         ? ""
@@ -1936,52 +1990,18 @@ export function printBlock<Statement extends Positioned>(
       : (rules.extraIndentationOf?.(lastStatement) ?? "")
   const keptEnd = rules.keptGapEnd?.(offset, bounds.end, !bounds.isTopLevel)
   const keepsEnd = keptEnd !== undefined
-  const readStart = lineStartReadBefore(statements.length)
-  const firstRead =
-    readStart === undefined ? undefined : skipRemoved(source, readStart)
-  // A lone `;` can be the only thing the lexer reads before the closing,
-  // with comment lines on either side. Keep it in its place in the gap
-  // (docs/sequence.md, Directives).
-  const keepsSeparator =
-    !bounds.isTopLevel &&
-    firstRead !== undefined &&
-    rejectsLineRightAfter(lastStatement) &&
-    source.text.startsWith(";\n", firstRead) &&
-    skipBlanks(source, skipRemoved(source, firstRead + 2), bounds.end) ===
-      bounds.end
-  const gap = directivesAsLineAfterRejecting(
-    readGap(
-      source,
-      keepsEnd ? bounds.end : offset,
-      bounds.end,
-      keepsSeparator,
-      {
-        endsText: bounds.isTopLevel,
-        readStart,
-        dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
-        relocatedWhitespace: rules.relocatedWhitespace,
-        omitted: rules.omittedRanges,
-      },
-    ),
-    statements.length,
-  )
+  const { gap, written } = gapBefore(statements.length, bounds.end, keptEnd)
   const openBlockFrom =
     lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
       ? lines.length
       : undefined
-  addItemLines(gap, statements.length, false, readStart)
-  // Only an empty line after the last item would be dropped at the closing.
-  // A directive on the closing line already keeps the blank before it.
-  if (
-    !bounds.isTopLevel &&
-    gap.blankAfter &&
-    gap.leading === null &&
-    firstRead !== undefined &&
-    firstRead > (gap.lines.at(-1)?.run.range[1] ?? offset)
-  )
-    keepsBlankBeforeClosing = true
-  const closingJoin = findClosingJoin(offset, lines.length > 0)
-  const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
+  addItemLines(gap, statements.length, false)
+  const closingJoin = bounds.isTopLevel
+    ? null
+    : (written ?? findClosingJoin(offset, lines.length > 0))
+  const triviaEnd =
+    (bounds.isTopLevel ? written : undefined) ??
+    triviaBreakBefore(bounds.end, bounds.isTopLevel)
   return {
     headerTrailing,
     ...(keepsEnd
@@ -2023,10 +2043,9 @@ export function printBlock<Statement extends Positioned>(
             gap.leadingPercentBraceGaps,
             rules.oneCharacterIndentation,
           )
-        : gap.leading !== null &&
-            (gap.leading.range[0] === readStart ||
-              (rules.indentsOnlyCommentLines === true &&
-                !gap.leadingStartsWithCommentLine))
+        : rules.indentsOnlyCommentLines === true &&
+            gap.leading !== null &&
+            !gap.leadingStartsWithCommentLine
           ? ""
           : keptIndentation(
               gap.leadingDirectivesOnly &&

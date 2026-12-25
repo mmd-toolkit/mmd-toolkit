@@ -17,11 +17,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import {
-  expectToken,
-  lineStartAfterTitle,
-  readsIndentationAfterTitle,
-} from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
@@ -43,12 +39,7 @@ import {
   layoutSequenceStatement,
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokenEndingBefore,
-  findTokenStartingAt,
-  isSeparatorGapCharacter,
-  skipBlanks,
-} from "./source.ts"
+import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
 
 /**
  * The statements of a sequence diagram (see `DiagramStatements`): no
@@ -315,28 +306,25 @@ function holdsStatements(node: MermaidAst): boolean {
   return statementListsOf(node).length > 0
 }
 
-/** The line read after an id and an empty text (docs/sequence.md, Directives). */
-function lineAfterEmptyText(
-  source: Source,
-  statement: SequenceStatement,
-  end: number,
-): number | undefined {
+/** Whether an empty text follows the participant id `title` and its colon. */
+function endsWithTitleColon(statement: SequenceStatement): boolean {
   if (
     (statement.type !== "SequenceMessageStatement" &&
       statement.type !== "SequenceNoteStatement" &&
-      statement.type !== "SequenceLinkStatement") ||
+      statement.type !== "SequenceLinkStatement" &&
+      statement.type !== "SequenceLinksStatement" &&
+      statement.type !== "SequencePropertiesStatement" &&
+      statement.type !== "SequenceDetailsStatement") ||
     statement.text !== null
   )
-    return undefined
+    return false
   const id =
     statement.type === "SequenceMessageStatement"
       ? statement.to
       : statement.type === "SequenceNoteStatement"
         ? statement.ids.at(-1)
         : statement.id
-  return id === undefined
-    ? undefined
-    : lineStartAfterTitle(source, id.name, end, "title:")
+  return id !== undefined && toAsciiLowerCase(id.name) === "title"
 }
 
 /**
@@ -347,14 +335,11 @@ function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
 ): BlockRules<SequenceStatement> {
-  /** A separator that stays on the line keeps the next line out of the title. */
-  function lineStartReadAfter(
-    statement: SequenceStatement,
-  ): number | undefined {
-    return lineAfterEmptyText(source, statement, statement.range[1])
-  }
-
   return {
+    titleGap: {
+      after: endsWithTitleColon,
+      indentation: indentationOf(options, 1),
+    },
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
@@ -368,11 +353,6 @@ function sequenceBlockRules(
     dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    rejectsLineRightAfter: (statement) =>
-      lineStartReadAfter(statement) !== undefined,
-    readsDirectiveLineWhitespaceAfter: (statement) =>
-      readsIndentationAfterTitle(source, lineStartReadAfter(statement)),
-    lineStartReadAfter,
   }
 }
 
@@ -381,8 +361,7 @@ function sequenceBlockRules(
  * a participant whose data block a version that counts reads as a part of its
  * name, which reaches the `%%` comment after it, and a title, whose text in the Db keeps the whitespace at its end (see
  * `findTitleText`), and for a statement with an empty text, which keeps one
- * whitespace character after its `:` (see `findColonWhitespaceEnd`) or a
- * `;` that keeps the next line out of a title.
+ * whitespace character after its `:` (see `findColonWhitespaceEnd`).
  */
 function findSequencePrintedEnd(
   source: Source,
@@ -392,20 +371,6 @@ function findSequencePrintedEnd(
   if (afterSemicolons !== undefined) return afterSemicolons
   const afterComment = findEndOfCommentAfterNameBlock(source, statement)
   if (afterComment !== undefined) return afterComment
-  // The gap drops all trailing separators and the whitespace between and
-  // after them. Keep just the first separator if that would expose the next
-  // line as title text (docs/sequence.md, Statements one per line).
-  const end = statement.range[1]
-  if (source.text[end] === ";") {
-    const afterSeparators = skipBlanks(
-      source,
-      end + 1,
-      source.text.length,
-      (character) => character === ";" || isSeparatorGapCharacter(character),
-    )
-    const nextLine = lineAfterEmptyText(source, statement, afterSeparators)
-    if (readsIndentationAfterTitle(source, nextLine)) return end + 1
-  }
   if (statement.type !== "SequenceTitleStatement")
     return findColonWhitespaceEnd(source, statement) ?? statement.range[1]
   return findTitleText(source, statement).end
