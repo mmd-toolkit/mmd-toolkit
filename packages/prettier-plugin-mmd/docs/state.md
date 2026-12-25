@@ -85,7 +85,8 @@ includes its internal line breaks and margins in the Db. Internal line breaks
 stay as written when a header continues across trivia because changing them
 changes the drawing; internal margins stay as written.
 
-[corpus fixture: state/lex-string-line-separator-then-comment-line]
+[corpus fixture: state/lex-string-line-separator-then-comment-line] [fixture:
+composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment] [fixture:
 composite-states/multiline-alias-label-kept]
@@ -96,9 +97,12 @@ the next line is moved there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space for
 spaces, tabs, and line breaks, and so the move of a `{` from the next line, as
 Prettier prints `class A{}`, and `class A`, a line break, and `{}`, as
-`class A {}`. Comments or directives between the name and the brace keep the
-line breaks; the brace aligns with the state keyword, and the intervening trivia
-stands one level deeper.
+`class A {}`. Comments, or directives that start a line, between the name and
+the brace keep the line breaks (a line break after a directive that ends a line
+is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+the brace aligns with the state keyword, and the intervening trivia stands one
+level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The line that holds the `{` of a block, with its name or
 on a line of its own, stands at the level of its statement.
@@ -108,7 +112,7 @@ composite-states/brace-after-one-space] [fixture:
 composite-states/alias-brace-on-next-line] [fixture:
 composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
 
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements
@@ -274,7 +278,8 @@ state/lex-state-keyword-alone]
 A body with nothing but a directive stays on the line of its `{` when it is
 written there, with no space inside the braces, as a description block on one
 line that holds only directives has none: `state X { %%{init: {}}%% }` is
-printed `state X {%%{init: {}}%%}` (see
+printed `state X {%%{init: {}}%%}`, also where the `}` stands on the next line
+(see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 A comment stands on a line of its own, so a body with only a comment is printed
 as a body.
@@ -2670,8 +2675,10 @@ is a style of `a`, not a transition, and the printed text shows it.
 [fixture: multi-line-statements/joined] [fixture:
 multi-line-statements/classdef-takes-next-line]
 
-A statement with a comment or directive keeps its line breaks, while structural
-continuations and intervening trivia stand one level deeper.
+A statement with a comment, or a directive that starts a line, keeps its line
+breaks, while a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. The whitespace inside a text follows the rules of its
 text, here as on one line: a run of spaces and tabs inside the text of an
@@ -2679,11 +2686,13 @@ text, here as on one line: a run of spaces and tabs inside the text of an
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and that of an `accTitle`, of a description (also one that `state "…" as`
 gives), of a transition label, and of a note stays as written. The styles on a
-line after the line break of a comment or a directive are printed as on one
-line, so `fill:red,font-family:A   B` there is `fill: red, font-family: A B`
-(see [Whitespace between tokens](#whitespace-between-tokens)). Where a line of
-the statement holds a `;` that is kept, they stay as written. A `;` that is
-dropped does not count (see
+line after the line break of a comment, or of a directive that starts a line,
+are printed as those of a statement of one line without it, so
+`fill:red,font-family:A   B` there is `fill: red, font-family: A B` (see
+[Whitespace between tokens](#whitespace-between-tokens)). Those that are joined
+after a directive that ends a line stay as written, as on one line with it.
+Where a line of the statement holds a `;` that is kept, they stay as written. A
+`;` that is dropped does not count (see
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
 `classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
 the last line. Multiline note paragraph margins follow the limited
@@ -2695,9 +2704,9 @@ multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:
 multi-line-statements/note-text-runs-kept] [fixture:
 multi-line-statements/quoted-name-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-formatted] [fixture:
+multi-line-statements/classdef-runs-after-directive-kept] [fixture:
 multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
-multi-line-statements/style-runs-after-directive-formatted] [fixture:
+multi-line-statements/style-runs-after-directive-kept] [fixture:
 multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:
@@ -2706,7 +2715,7 @@ multi-line-statements/classdef-after-comment-line-with-semicolon-before-statemen
 [fixture:
 multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
 [fixture:
-multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+multi-line-statements/classdef-after-directive-with-dropped-semicolon-joined]
 [fixture:
 multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
@@ -2719,7 +2728,7 @@ exceptions above keep the whole statement as written.
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
-multi-line-statements/brace-after-directive-kept]
+multi-line-statements/brace-after-directive-joined]
 
 Input
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):

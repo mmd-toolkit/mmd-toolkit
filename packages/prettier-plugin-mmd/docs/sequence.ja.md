@@ -1699,19 +1699,22 @@ sequenceDiagram
 [fixture: comments/semicolon-inside-comment-kept]
 
 片方で落とし、片方で残すと、2 回目の整形が 1 回目と違う結果になります。
-`;` の後に、行の終わりまで空白だけがあるときは、その空白は印字せず、
-行は空白がないときと同じに決めます。
+`;` の後に、行の終わりまでスペースとタブだけがあるときは、それを印字せず、
+行はそれがないときと同じに決めます。
 `;` はその行の最後の `;` になり、行の文を一緒に残さないので、`accDescr {}` と、
 `A->>B: x #style:#x;` に空白が続くメッセージは、
 空白がないときと同じく 2 行に印字します。
 1 回目に 1 行、2 回目に 2 行にはしません。
-コメントだけの行は、`;` の後の空白も、コメントのほかのテキストと一緒に残します。
+コメントだけの行は、`;` とその後のテキストの間の空白を、
+コメントのほかのテキストと一緒に残します。
+行末のスペースとタブは印字しません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 [fixture: statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a directive]
+[fixture: statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 行の規則が無視しない `;` は、コメントの中に残り、行も一緒に残ります。
 
@@ -2696,17 +2699,21 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 [fixture: multi-line-statements/more-lines-joined]
 
 文の各改行は、それぞれ別に判断します。
-コメントかディレクティブの隣の改行は残し、
+コメントかディレクティブの隣の改行は残します。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 構造の続きの行と間の注釈を 1 段深く置き、ほかの改行はつなぎます。
-`autonumber`、改行、`5 %%{init: {}}%%`、改行、`2` は、
-`autonumber 5 %%{init: {}}%%`、改行、`2` と印字します。
+`autonumber`、改行、`5`、改行、`%%{init: {}}%% 2` は、`autonumber 5`、改行、
+`%%{init: {}}%% 2` と印字します。
 各隙間の最初の改行の前の空白は保ちます。
 その空白によって、mermaid.js が後の行も同じ文の一部として読むためです。
 値の中の空白は、1 行に書いたときと同じ規則に従います。
 ノートのテキストの中の空白とタブの連なりは、
 空白 1 つで印字します（[トークンの間の空白](#トークンの間の空白)を参照）。
 `Note over A, %%{init: {}}%%`、改行、`B: n   m` は、
-`Note over A, %%{init: {}}%%`、改行、`B: n m` と印字します。
+`Note over A, %%{init: {}}%% B: n m` と印字します。
 
 [fixture: multi-line-statements/note-text-runs-collapsed]
 

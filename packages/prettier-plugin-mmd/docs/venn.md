@@ -1101,11 +1101,16 @@ venn/title/title-next-line] [fixture:
 venn/title/title-white-space-next-line-tab-indent-kept] [fixture:
 venn/title/title-white-space-frontmatter-next-line-tab-indent-kept]
 
-A directive that touches `title` before the line break, or that starts the next
-line, keeps the two lines apart: `title%%{wrap}%%`, LF, and `  T` stay as they
-are, and so do `title`, LF, and `  %%{wrap}%% T`.
+A directive that starts the next line keeps the two lines apart: `title`, LF,
+and `  %%{wrap}%% T` stay as they are. A line break after a directive that
+touches `title` is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`title%%{wrap}%%`, LF, and `  T` is printed `title%%{wrap}%% T`. Where
+`white-space` is declared for the title, the spaces and tabs that start the next
+line are part of the title, so they are kept after the directive.
 
-[fixture: venn/title/title-directive-before-newline-kept] [fixture:
+[fixture: venn/title/title-directive-before-newline-joined] [fixture:
+venn/title/title-directive-before-newline-white-space] [fixture:
 venn/title/title-directive-after-newline-kept]
 
 A title of spaces and tabs only stays as written. The title with two spaces, a

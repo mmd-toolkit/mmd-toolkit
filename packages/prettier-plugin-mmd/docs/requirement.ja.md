@@ -127,8 +127,12 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 `a {\n  color: red;\n}` と印字するので、空白とタブについては、
 開始波括弧の前の空白 1 つは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-コメントかディレクティブを含むヘッダーは改行を残し、
+コメントか、行の始めのディレクティブを含むヘッダーは改行を残し、
 構造の続きの行をキーワードより 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: multi-line-statements/header-directive-continuation]
 
@@ -232,8 +236,12 @@ requirementDiagram
 詳しくは
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 2 を参照してください。
-コメントかディレクティブがあれば改行を残し、
+コメントか、行の始めのディレクティブがあれば改行を残し、
 構造の続きの行と間の注釈をフィールドより 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: fields/comment-and-directive-continuations]
 [fixture: fields/colon-touches-keyword]
@@ -410,6 +418,7 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [fixture: names/names-that-need-quotes]
 [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept]
+[fixture: names/quoted-name-with-directive-before-next-line]
 [fixture: names/names-read-the-same-without-quotes]
 [test: a requirement name with a C0 control character loses its quotes]
 [test: a requirement name with DEL loses its quotes]
@@ -1096,8 +1105,12 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-ディレクティブやコメント行を含む方向の行は改行を残し、
+コメント行か、行の始めのディレクティブを含む方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 二つの単位の間のディレクティブは、通常の隙間に空白があるとき、
 その両側に空白 1 つずつを置きます。
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
@@ -1187,15 +1200,22 @@ mermaid.js は同じ行に続く文を読みます。
 
 [fixture: statements-one-per-line/string-continued-after-styles]
 
-このような文がコメント行やディレクティブを含むときは、1 行にできないので、
-前の文の行に残します。
+このような文がコメント行か、行の始めに立つディレクティブを含むときは、
+1 行にできないので、前の文の行に残します。
 `;` を含む行にあるときも同じで、その行は文を一緒に残すからです（下を参照）。
 その行を、最初の文から 2 つ目の文の終わりまで、書かれたまま印字します。
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept]
-[fixture: statements-one-per-line/continued-with-directive-kept]
+[fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
 [fixture: statements-one-per-line/continued-on-semicolon-line-kept]
 [fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+そのような文の行の終わりに立つディレクティブは、その改行を残しません。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+
+[fixture: statements-one-per-line/continued-with-directive-joined]
 
 このような文が、保持する `;` を含む行で終わるとき、
 たとえば `:::c;` のクラス `c;` の `;` や、コメントの最後の文字があるときは、
@@ -1946,8 +1966,12 @@ style の文脈の改行の後で続きます。
 [fixture: multi-line-statements/accessibility-joined]
 [fixture: multi-line-statements/string-continued-joined]
 
-コメントやディレクティブがあれば改行を保ち、
+コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 ブロックのヘッダー、フィールド、関係文、ほかの文も同じです。
 名前と `{` を持つブロックの行は、文と同じ段に置きます。
 値の中の空白は、1 行に書いたときと同じ規則に従います。

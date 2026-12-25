@@ -514,12 +514,61 @@ treemap
 [ER](./er.ja.md#スタイルとクラス) の図と同じく、
 style の前に空白 1 つの隙間を与えるためです。
 AST が既に style として所有しているためです。
-コメントやディレクティブを含む区切りは改行を保ち、
+コメントを含む区切りと、それだけで 1 行に立つディレクティブの周りは改行を保ち、
 独立した注釈と style の継続行を `classDef` より 1 段深くそろえます。
 style がその定義に属することを見分けやすくするためです。
 最大区切りはこの字下げを取り除き、style 値そのものは変えません。
 すでに字下げの連なりを供給する、図種固有の行内コメントと、
 複数行にわたる文のセミコロンで保護する区間は、従来の列を保ちます。
+
+行の終わりに立つディレクティブの後の改行は、つなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+次の行に `zz fill:#f00` がある `classDef %%{x}%%` は
+`classDef %%{x}%% zz fill: #f00` と印字します。
+
+[fixture: treemap/style-gaps/directive-at-line-end-joined]
+
+行をつなぐと、印字で残す `;` を mermaid.js が無視するようになる所では、
+ディレクティブで終わる行の後でも、`classDef` の改行を保ちます。
+`classDef`、改行、`zz fill:#f00;` では、
+mermaid.js は `#f00;` を実体参照として読み、クラスに色は付きません。
+`classDef zz fill:#f00;` では行の規則が `;` を無視し、
+対象のすべての版がクラスを赤く描くので、2 行は書かれたままにします。
+`zz fill:#f00 ;` の `;` は印字では落とすので、この行はつなぎます。
+
+[fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-comment-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-directive-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-blank-line-kept]
+[fixture: treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
+[fixture: treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
+印字する行で判定します。
+`classDef`、改行、
+`zz fill:#f00,color:blue ; classDef yy color:red` は
+`classDef zz fill: #f00, color: blue; classDef yy color:red` と印字します。
+`zz a:b:#f00 ; classDef yy color:red` では、
+印字が `#` の前に空白を足さないので、2 行は書かれたままにします。
+
+[fixture: treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
+
+残す `;` の前の空白は、それがないと `;` が実体参照を終える所では、
+取り除きません。
+`classDef`、改行、`zz fill:#f00 ; classDef yy color:red` の空白を取り除くと、
+`#f00;` が実体参照になり、クラス `yy` がなくなります。
+
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-value-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-comment-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-directive-joined]
 
 [fixture: treemap/style-gaps/spaces]
 
