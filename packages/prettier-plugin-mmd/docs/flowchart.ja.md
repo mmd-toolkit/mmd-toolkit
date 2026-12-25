@@ -2696,14 +2696,16 @@ mermaid.js はそこの改行を読まず、11 系はそこの空白を 1 文字
 そこのディレクティブは、1 つの空白の後ろに置き、
 ノードに接します（[ディレクティブ](#ディレクティブ) を参照）。
 `A -- a -->%%{init: {}}%%B` は `A -->|a| %%{init: {}}%%B` と印字します。
-ディレクティブのある隙間が、U+2028 か U+2029、
-または mermaid.js の行の規則が読みうる空白（[セミコロン](#セミコロン)
-を参照）を持つときは、隙間を書かれたまま印字します。
+ディレクティブのある隙間が、U+2028 か U+2029 を持つか、
+mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#セミコロン)
+を参照）にあるときは、隙間を書かれたまま印字します。
 そのため、そのような隙間に空白が 2 文字以上あるリンクは、書かれた形のままです。
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept]
 [fixture: link-label-form/swimlane-directive-after-arrow-to-pipes]
 [fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-kept]
+[fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes]
+[fixture: link-label-form/swimlane-line-break-after-ignored-semicolon-kept]
 [test: swimlane label between two arrows with U+2028 after the closing arrow]
 [test: swimlane label between two arrows with a directive after U+2028]
 [test: swimlane label between two arrows with a directive between two U+2028]

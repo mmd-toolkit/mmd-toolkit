@@ -2568,14 +2568,16 @@ whitespace character. So the link stays in the written form where a line break
 stands between the closing arrow and the node. A directive there stands after
 the one space and touches the node (see [Directives](#directives)):
 `A -- a -->%%{init: {}}%%B` is printed `A -->|a| %%{init: {}}%%B`. Where the gap
-with the directive holds a U+2028 or a U+2029, or whitespace that the line rule
-of mermaid.js may read (see [Semicolons](#semicolons)), it is printed as
-written, and the link stays in the written form where that gap holds more than
-one whitespace character.
+with the directive holds a U+2028 or a U+2029, or lies where the line rule of
+mermaid.js may read its whitespace (see [Semicolons](#semicolons)), it is
+printed as written, and the link stays in the written form where that gap holds
+more than one whitespace character.
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
 link-label-form/swimlane-directive-after-arrow-to-pipes] [fixture:
-link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [test:
+link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [fixture:
+link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes] [fixture:
+link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
 swimlane label between two arrows with U+2028 after the closing arrow] [test:
 swimlane label between two arrows with a directive after U+2028] [test: swimlane
 label between two arrows with a directive between two U+2028]

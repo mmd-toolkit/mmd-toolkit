@@ -18,6 +18,7 @@ import {
   findFirstIndex,
   isInlineWhitespace,
   isLineSeparator,
+  isStructural,
 } from "./source.ts"
 
 /**
@@ -190,12 +191,13 @@ export function findLinkLabelRespellings(
 }
 
 /**
- * Whether the node after the closing arrow at `arrow`, past the directives, can
- * be printed after a `|`: after the second `|`, mermaid.js reads no line break,
- * and 11.x reads one whitespace character. The printer leaves at most one where
- * it prints the gap as spaces, a directive touching the node; with a directive,
- * a gap that holds a U+2028 or a U+2029, or whose whitespace the line rule may
- * read, is printed as written.
+ * Whether the node after the closing arrow at `arrow`, past the directives and
+ * the `;` that the line rule ignores, can be printed after a `|`: after the
+ * second `|`, mermaid.js reads no line break, and 11.x reads one whitespace
+ * character. The printer leaves at most one where it prints the gap as spaces,
+ * a directive touching the node; with a directive, a gap that holds a U+2028 or
+ * a U+2029, or lies where the line rule may read its whitespace, is printed as
+ * written.
  */
 function canFollowBar(
   source: Source,
@@ -203,7 +205,7 @@ function canFollowBar(
   arrow: number,
 ): boolean {
   let node = arrow + 1
-  while (tokens[node].type === "Directive") node++
+  while (!isStructural(source, tokens[node])) node++
   const stretch = tokens.slice(arrow, node + 1)
   if (stretch.length === 2) return isOnlyBlanksBetween(source, stretch)
   const gaps = stretch
