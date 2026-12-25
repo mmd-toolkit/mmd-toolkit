@@ -2963,10 +2963,17 @@ before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
 holds a U+2028 or a U+2029 stays as written. So do the lines of a description
-that keeps its columns, in a `subgraph`. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space. At the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+that keeps its columns, in a `subgraph`. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space. At the end of
+another line of text, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [fixture: accessibility-lines/block-trailing-whitespace] [fixture:
 accessibility-lines/block-trailing-tab] [fixture:
@@ -2985,7 +2992,9 @@ accessibility-lines/swimlane-block-trailing-text-on-brace-line] [test:
 accessibility blocks: flowchart no-break-space-at-line-ends] [test:
 accessibility blocks: flowchart whitespace-before-line-separators-kept] [test:
 accessibility blocks: swimlane no-break-space-at-line-ends] [test: accessibility
-blocks: swimlane whitespace-before-line-separators-kept]
+blocks: swimlane whitespace-before-line-separators-kept] [test: accessibility
+blocks: flowchart whitespace-at-the-end-of-the-text] [test: accessibility
+blocks: swimlane whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

@@ -742,6 +742,19 @@ Prettier が関数本体の文を印字する形です。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -780,6 +793,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: cynefin no-break-space-at-line-ends]
 [test: accessibility blocks: cynefin whitespace-before-line-separators-kept]
+[test: accessibility blocks: cynefin whitespace-at-the-end-of-the-text]
 
 [fixture: cynefin/description-blocks/description-touching]
 

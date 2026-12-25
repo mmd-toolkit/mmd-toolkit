@@ -3035,6 +3035,19 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器はテキストの行末にあるほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
@@ -3093,6 +3106,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: accessibility blocks: wardley no-break-space-at-line-ends]
 [test: accessibility blocks: wardley whitespace-before-line-separators-kept]
 [fixture: wardley/accessibility/description-directive-line]
+[test: accessibility blocks: wardley whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`

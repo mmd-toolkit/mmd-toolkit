@@ -1751,10 +1751,23 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it. The whitespace
+before a `;` that the line rule ignores is printed as one space there, unless a
+line of the block before that of the `;` holds text, a comment, or a directive,
+where it stays as written. Directives written right after the `{`, with no
+whitespace between them, are not counted there. With no such line before it, it
+is one space too where only whitespace and `;` follow the `;` on its line, only
+comment lines, directive lines, and empty lines follow that line, the last of
+them holds a comment, and the `}` stands at the start of the line right after
+it. A directive line or an empty line between the last comment line and the `}`
+keeps it as written. Where only whitespace and directives follow such a `;` up
+to a `}` on its line, the whitespace before the `;` is not printed. One space
+stands before the `}` where whitespace stood before it, and none where none did.
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [fixture: direction-and-accessibility/block-trailing-tab] [fixture:
@@ -1764,7 +1777,8 @@ direction-and-accessibility/block-trailing-before-closed-directive] [fixture:
 direction-and-accessibility/block-trailing-semicolon] [fixture:
 direction-and-accessibility/block-trailing-text-on-brace-line] [test:
 accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
-blocks: usecase whitespace-before-line-separators-kept]
+blocks: usecase whitespace-before-line-separators-kept] [test: accessibility
+blocks: usecase whitespace-at-the-end-of-the-text]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
