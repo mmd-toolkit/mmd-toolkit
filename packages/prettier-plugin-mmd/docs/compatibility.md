@@ -14469,7 +14469,8 @@ The rule reads the line after the directives and the comments are removed, so a
 directive that spans lines joins its two sides into one line, and whether
 another case reads a line the same cannot be told from the line of the keyword
 alone. The quadrant chart rejects some texts that the two cases would read
-differently and reads the others the same, and stays as written too (see
+differently and reads the others the same, so its `classDef` is printed in one
+case (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: er/styles-and-classes/keyword-case-one-form] [fixture:

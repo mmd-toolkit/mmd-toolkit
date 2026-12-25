@@ -193,10 +193,10 @@ The wrong forms of this section are listed in
   that they print where the character is read as a space and, for U+2028 and
   U+2029, also the one that they print where it is read as a line break. Each
   character is compared alone, at one place. The character stays for a reason
-  only where a version that counts rejects each of these forms or draws it
-  differently: it is then a part of what is drawn, and the document says how the
-  drawing changes. Where every version that counts draws one of them the same,
-  the document states the printed form alone, and the list holds the form.
+  only where, for each of these forms, a version that counts rejects it or draws
+  it differently: it is then a part of what is drawn, and the document says how
+  the drawing changes. Where every version that counts draws one of them the
+  same, the document states the printed form alone, and the list holds the form.
   Wrong: `state a b`, U+2028, and `{` kept because mermaid.js rejects a space
   there, where a line break is drawn the same.
 - "A text that the tree holds whole", "as written", "the written text", and "the
@@ -226,7 +226,9 @@ The wrong forms of this section are listed in
 - A rules document states the printed form and its reason, and says nothing of a
   form that has no reason: no sentence that no rule gives the form, no sentence
   that a rule gives another form that the formatter does not print, and no word
-  of how long a form is printed so.
+  of how long a form is printed so. The one exception is `docs/printed-form.md`,
+  which says beside a form that it decides that the formatter does not print it
+  yet (the skill `conventions`).
   - A form that no rule gives, and that no reason of readability backs as
     section 4 of the printed-form document says, is written as the form that is
     printed. How such a form is decided is said once, in that section 4. Wrong:
