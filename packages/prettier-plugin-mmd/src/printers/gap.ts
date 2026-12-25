@@ -564,15 +564,20 @@ function countGapsBeforePercentBrace(
 /**
  * Whether the printed comment is a comment line that mermaid.js removes (see
  * `isCommentLine`): not where the printer leaves out the whitespace after a
- * `%%` with nothing else, which makes it a line of `%%` alone.
+ * `%%` with nothing else, which makes it a line of `%%` alone. For the comment
+ * that ends a printed run, `toRun` has decided that with the `;` it drops.
  */
 function isPrintedAsCommentLine(
   source: Source,
   comment: Pick<Comment, "type" | "mark" | "range">,
+  run?: ItemRun,
 ): boolean {
   if (!isCommentLine(source.text, source.root, comment)) return false
   return (
-    !trimsToBarePercents(source, comment) || keepsEndWhitespace(source, comment)
+    !trimsToBarePercents(source, comment) ||
+    (run?.range[1] === comment.range[1]
+      ? run.endsWithWhitespace
+      : keepsEndWhitespace(source, comment))
   )
 }
 
@@ -594,7 +599,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part.item),
+        !isPrintedAsCommentLine(source, part.item, run),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -607,7 +612,7 @@ function toItemLine(
         (part) =>
           part.item.type === "Directive" ||
           (part.item.type === "Comment" &&
-            isPrintedAsCommentLine(source, part.item)),
+            isPrintedAsCommentLine(source, part.item, run)),
       ),
   }
 }
@@ -1052,6 +1057,15 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  // Where nothing is printed before the item on its line, the `;` that are
+  // dropped before it are no text that stands before it.
+  const endsWithWhitespace =
+    tail !== "" ||
+    keepsEndWhitespace(
+      source,
+      printed.item,
+      firstPrinted === printed ? parts[0].item.range[0] : undefined,
+    )
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
@@ -1062,10 +1076,7 @@ function toRun(
       printed.item.range[0],
       printed.item.range[1],
     )
-    if (
-      endsWithSpaceOrTab(written) &&
-      !keepsEndWhitespace(source, printed.item)
-    ) {
+    if (endsWithSpaceOrTab(written) && !endsWithWhitespace) {
       doc.push(trim)
       docWithSemicolonsAgainstItems.push(trim)
     }
@@ -1093,7 +1104,7 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
+    endsWithWhitespace,
   }
 }
 
@@ -2162,6 +2173,7 @@ const findTreemapClassDefs = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
+  runStart = item.range[0],
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
@@ -2169,7 +2181,7 @@ export function keepsEndWhitespace(
     item.type !== "Comment" ||
     written.trimEnd() === ";" ||
     (trimsToBarePercents(source, item) &&
-      keepsWhitespaceAfterPercent(source, item.range[0]))
+      keepsWhitespaceAfterPercent(source, item.range[0], runStart))
   )
 }
 
@@ -2193,15 +2205,20 @@ function trimsToBarePercents(
 
 /**
  * Whether the `%%` at the offset keeps the whitespace that ends its line.
- * The whitespace stays when other text precedes the `%%` on its line.
+ * The whitespace stays when other text precedes the `%%` on its printed
+ * line. `runStart` is the start of the `%%`, or of the `;` dropped before it.
  * mermaid.js removes a comment line only where something follows the `%%`.
  * A bare `%%` can cause an error or become part of a statement
  * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
  * make it read, one question is asked: does a statement before the line read
  * it, because it goes on past the line or takes a value from it?
  */
-function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
-  let before = offset
+function keepsWhitespaceAfterPercent(
+  source: Source,
+  offset: number,
+  runStart: number,
+): boolean {
+  let before = runStart
   while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
   if (before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
@@ -2234,7 +2251,7 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
       }
       return (
         statementContinuesAcrossLine(source, offset) ||
-        statementTakingValueAt(source, offset) !== undefined
+        statementTakingValueAt(source, before) !== undefined
       )
   }
 }
@@ -2330,9 +2347,10 @@ const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
 
 /**
  * The statement that would take the `%%` itself as a value. Skip whitespace,
- * comments and directives on both sides of the comparison: a whitespace-only
- * value can be part of the statement's range (docs/compatibility.md, A line
- * of `%%` alone).
+ * comments, directives and dropped `;` on both sides of the comparison: a
+ * whitespace-only value can be part of the statement's range, and a `;` that
+ * the line rule ignores can follow an empty value (docs/compatibility.md,
+ * A line of `%%` alone).
  */
 function statementTakingValueAt(
   source: Source,
@@ -2408,13 +2426,17 @@ function findReadStart(source: Source, offset: number): number {
   return start
 }
 
-/** Skips whitespace, comments and directives backward from `offset`. */
+/** Skips whitespace, comments, directives and dropped `;` backward from `offset`. */
 function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
     const trivia = findTriviaAt(source, end - 1)
     if (trivia !== undefined) end = trivia.range[0]
-    else if (isWhitespace(source.text[end - 1])) end--
+    else if (
+      isWhitespace(source.text[end - 1]) ||
+      isDroppedSemicolon(source, end - 1)
+    )
+      end--
     else break
   }
   return end
