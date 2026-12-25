@@ -2409,11 +2409,13 @@ fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
 statements-one-per-line/unclosed-directive-semicolon-kept] [fixture:
 statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
-A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
-U+2028 or U+2029, and the text after the character is a line of its own. A
-directive and a comment on that line are printed as on a line after a line feed,
-with one space between them, also where they were written touching. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed, with one space between them, also where
+they were written touching. A line of only a `;` ends at a U+2028 or U+2029, and
+what follows the character is a line of its own, printed in the same way. For
+spaces and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:
 [Statements one per line](#statements-one-per-line) gives this removal by
