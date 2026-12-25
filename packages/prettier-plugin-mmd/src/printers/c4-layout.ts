@@ -11,7 +11,6 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { maxOf } from "./collections.ts"
 import {
   alignBlockOpeningLine,
   collectAtoms,
@@ -36,6 +35,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
+import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -44,8 +44,8 @@ import {
   findTokensBetween,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
+  findClosedDirectiveRangeStartingAt,
   isLineSeparator,
-  isStructural,
   isWhitespace,
   textRead,
 } from "./source.ts"
@@ -189,7 +189,15 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
           outdented: new Set(),
           lineBreaks: "joined",
         }
-  return indentC4BeforeBody(source, diagram.beforeBody, layout)
+  // A header with a comment is kept whole. In a boundary the same comment
+  // is a gap and the closing brace has its own indentation.
+  return indentC4BeforeBody(
+    source,
+    diagram.beforeBody.filter(
+      (block) => !holdsJoiningRegion(source, ...block.range),
+    ),
+    layout,
+  )
 }
 
 /**
@@ -206,8 +214,7 @@ function indentC4BeforeBody(
   let aligned = layout
   for (const block of blocks) {
     const text = source.text.slice(...block.range)
-    if (text.includes(";") || holdsJoiningRegion(source, ...block.range))
-      continue
+    if (text.includes(";")) continue
     aligned = spaceDescriptionOpening(source, block.range[0], aligned)
     const compacted = compactEmptyInterior(source, block, aligned)
     if (compacted !== null) {
@@ -251,19 +258,7 @@ export function c4BoundaryBraces(
   source: Source,
   statement: C4BoundaryStatement,
 ): { readonly opening: Token; readonly closing: Token } {
-  const lastBeforeBody = statement.beforeBody.at(-1)
-  const afterArguments = Math.max(
-    statement.range[0],
-    maxOf(statement.arguments.map((argument) => argument?.range[1] ?? 0)),
-  )
-  const opening = expectToken(
-    findTokensBetween(
-      source,
-      lastBeforeBody?.range[1] ?? afterArguments,
-      statement.body[0].range[0],
-    ).find((token) => isStructural(source, token) && token.value === "{"),
-    "the opening brace of a C4 boundary",
-  )
+  const opening = c4BoundaryOpening(source, statement)
   const closing = expectToken(
     findTokenEndingBefore(source, statement.range[1]),
     "the closing brace of a C4 boundary",
@@ -275,19 +270,37 @@ export function c4BoundaryBraces(
  * Whether a comment follows `offset`, the end of the `{` of a boundary, on its
  * line. mermaid.js reads the comment with the line break after it, which the
  * grammar requires after a `{` on the line of its call and not after one on a
- * line of its own (docs/c4.md, Boundary bodies). A comment after a U+2028 or
- * U+2029 is printed on the next line, where that line break is printed.
+ * line of its own (docs/c4.md, Boundary bodies). The line is the one that
+ * mermaid.js reads (see `lineEndOf`): no U+2028 or U+2029 ends it.
  */
 function isFollowedByCommentOnItsLine(source: Source, offset: number): boolean {
   const comment = findTriviaBetween(
     source,
     offset,
-    lineEndOf(source, offset, true),
+    lineEndOf(source, offset),
   ).find((item) => item.type === "Comment")
   return (
     comment !== undefined &&
     textRead(source, offset, comment.range[0]).trim() === ""
   )
+}
+
+/**
+ * Where the text starts that stays on its written lines with the `{` at
+ * `offset`: the start of the line of the `{`, or of the line where a
+ * description block starts that reaches that line.
+ */
+function findKeptBraceLineStart(
+  source: Source,
+  blocks: readonly C4AccDescrBlockStatement[],
+  offset: number,
+): number {
+  let start = lineStartOf(source, offset)
+  for (const block of blocks.toReversed()) {
+    if (block.range[0] < start && start < block.range[1])
+      start = lineStartOf(source, block.range[0])
+  }
+  return start
 }
 
 /**
@@ -304,11 +317,19 @@ export function layoutC4Call(
 ): AtomLayout {
   const start = statement.range[0]
   const opening = findTokenEndingBefore(source, end)
-  const keepsBraceLine =
-    statement.type === "C4BoundaryStatement" &&
-    opening?.value === "{" &&
-    isFollowedByCommentOnItsLine(source, opening.range[1])
+  let keptFrom: number | undefined
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
+    // Joining even the first empty block on this line would take the brace
+    // and its comment up to the call's line (docs/c4.md, Comments).
+    if (
+      isFollowedByCommentOnItsLine(source, opening.range[1]) &&
+      separatorAfterBrace(source, opening) !== "breaks-line"
+    )
+      keptFrom = findKeptBraceLineStart(
+        source,
+        statement.beforeBody,
+        opening.range[0],
+      )
     const previous = expectToken(
       findTokensBetween(source, start, opening.range[0]).findLast(
         (token) => token.type !== "Directive",
@@ -322,7 +343,7 @@ export function layoutC4Call(
       !gap.includes("\u2028") &&
       !gap.includes("\u2029")
     if (
-      !keepsBraceLine &&
+      keptFrom === undefined &&
       (onLaterLine ||
         findLineFeedAfterDirective(
           source,
@@ -437,7 +458,7 @@ export function layoutC4Call(
     }
     if (
       afterCall &&
-      !(text === "{" && keepsBraceLine) &&
+      (keptFrom === undefined || atom.start < keptFrom) &&
       findTriviaBetween(source, previous.end, atom.start).length === 0
     )
       joinedBefore.add(atom.start)
@@ -644,6 +665,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     }
     return { ...keptAsWritten(start, end), atoms }
   }
+  // A directive against the keyword, with only directives and whitespace after
+  // it, leaves no separator to split at.
+  if (findClosedDirectiveRangeStartingAt(source, separator) !== undefined)
+    return keptAsWritten(start, end)
   if (
     source.text[separator] === "\u2028" ||
     source.text[separator] === "\u2029"

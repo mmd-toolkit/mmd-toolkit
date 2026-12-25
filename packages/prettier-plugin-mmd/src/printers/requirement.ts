@@ -10,7 +10,11 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import {
+  expectToken,
+  layoutKeywordHeader,
+  readsIndentationAfterTitle,
+} from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import { indentationOf } from "./lines.ts"
 import {
@@ -198,6 +202,8 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    readsDirectiveLineWhitespaceAfter: (statement) =>
+      readsWhitespaceAfterTitleName(source, statement),
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
     writtenIndentationOf: (statement) =>
@@ -214,5 +220,48 @@ function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    readsDirectiveLineWhitespaceAfter: (item) =>
+      readsWhitespaceAfterTitleName(source, item),
+  }
+}
+
+/**
+ * Whether the statement or field ends with the unquoted name or value `title`,
+ * and the whitespace before a directive on a later line would follow it. The
+ * lexer reads `title`, one whitespace character, a line feed included, and
+ * more characters on the next line as a title, which the grammar rejects, so
+ * the directive lines after it stand at the first column
+ * (docs/requirement.md, Directives). The names of a `class`, `classDef`, or
+ * `style` statement are read in another context.
+ */
+function readsWhitespaceAfterTitleName(
+  source: Source,
+  statement: RequirementStatement | RequirementBodyItem,
+): boolean {
+  const last = findClosingName(statement)
+  if (last === undefined) return false
+  const text =
+    last.type === "RequirementIdentifier"
+      ? last.name
+      : last.type === "RequirementLiteral"
+        ? last.value
+        : ""
+  return readsIndentationAfterTitle(source, text, last.range[1])
+}
+
+/** The name or value that the statement context reads at the end of the statement or field. */
+function findClosingName(
+  statement: RequirementStatement | RequirementBodyItem,
+) {
+  switch (statement.type) {
+    case "RequirementRelationshipStatement":
+      return statement.right
+    case "RequirementClassShorthandStatement":
+      return statement.cssClasses.at(-1)
+    case "RequirementValueField":
+    case "RequirementElementField":
+      return statement.value
+    default:
+      return undefined
   }
 }

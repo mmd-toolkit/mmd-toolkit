@@ -281,14 +281,20 @@
   `state` diagram with a single `:` still keeps it.
   
   > **NOTE:**\
-  > Overturned in the next release: the colors of a `rect`, a `box`, and a Venn
-  > `style` keep these spaces where CSS compares their attribute by value.
+  > Overturned in the next release: where CSS compares an attribute of the
+  > drawing by value, the text in parentheses that the attribute holds keeps
+  > these spaces.
 
 - [#689](https://github.com/mmd-toolkit/mmd-toolkit/pull/689) [`efaebd2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/efaebd22e15374bbe7d5f5731159f290af2a1ecf) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print an empty `accDescr {}` that touches a subgraph name on its own line
   (`flowchart`, `swimlane`): `subgraph "T"accDescr {}` becomes `subgraph T` and
   `accDescr {}` below it. It had stayed on the header line because moving it can
   change the subgraph's id, which happens only where a space or tab follows the
   name or a block. There the blocks still stay, as in `subgraph "T" accDescr {}`.
+
+  > **NOTE:**\
+  > Overturned in the next release: such a line stays as written where another
+  > statement names such a subgraph, or the diagram writes a name such as
+  > `subGraph0`.
 
 - [#660](https://github.com/mmd-toolkit/mmd-toolkit/pull/660) [`b260604`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b260604e6c417edebe4f18ff8cc1c60ebadb2b58) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the labels of swimlane links that hold `%%` or markdown between `|`:
   `A -- a%%b --> B` becomes `A -->|a%%b| B`. Version 0.6.0 began to print swimlane
@@ -923,8 +929,8 @@
   text.
   
   > **NOTE:**\
-  > Overturned in the next release: where CSS compares `stroke` by value in
-  > `venn-beta`, the colors of `stroke` and `fill` in every `style` keep their case.
+  > Overturned in the next release: where CSS compares an attribute of the
+  > drawing by value, a color of a style that the attribute holds keeps its case.
 
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
   `flowchart`, `swimlane-beta`, `agentflow-beta`, and `quadrantChart`:

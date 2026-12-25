@@ -1,18 +1,26 @@
-import type { C4Statement, Range } from "@mmd-toolkit/ast"
+import type {
+  C4BoundaryStatement,
+  C4Statement,
+  Range,
+  Token,
+} from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
-import type { TextEdit } from "./layout.ts"
 import {
   findIndentationStart,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
+  semicolonSegmentEnd,
 } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
+import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
+  findStructuralTokenEndingBefore,
   findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
@@ -22,8 +30,20 @@ import {
   isStructural,
 } from "./source.ts"
 
-/** The kept lines of each source, found once per source. */
-const keptLinesBySource = new WeakMap<Source, KeptLines>()
+/**
+ * The last structural token before the first child follows every empty
+ * description block between the call and the body (ast/c4.md,
+ * C4BoundaryStatement).
+ */
+export function c4BoundaryOpening(
+  source: Source,
+  statement: C4BoundaryStatement,
+): Token {
+  return expectToken(
+    findStructuralTokenEndingBefore(source, statement.body[0].range[0]),
+    "the opening brace of a C4 boundary",
+  )
+}
 
 /**
  * Semicolons never separate C4 statements. Empty description blocks supply
@@ -31,9 +51,7 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
  * their written line (diagrams/c4.md, Empty description blocks;
  * docs/c4.md, Empty description blocks and Line rule and semicolons).
  */
-export function findC4KeptLines(source: Source): KeptLines {
-  const cached = keptLinesBySource.get(source)
-  if (cached !== undefined) return cached
+export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
   const diagram = source.root.body
   if (diagram.type !== "C4Diagram") {
     throw new Error("prettier-plugin-mmd: kept lines of a non-C4 diagram")
@@ -57,13 +75,13 @@ export function findC4KeptLines(source: Source): KeptLines {
         textLines.add(lineStartOf(source, statement.range[0]))
       if (statement.type !== "C4BoundaryStatement") units.push(statement.range)
       else {
-        const opening = findTokensBetween(source, ...statement.range).find(
+        // Up to the first structural `{`, which can open an empty description
+        // block before the body: a directive after that brace stands between
+        // statements, not inside one.
+        const brace = findTokensBetween(source, ...statement.range).find(
           (token) => token.value === "{" && isStructural(source, token),
         )
-        units.push([
-          statement.range[0],
-          opening?.range[1] ?? statement.range[1],
-        ])
+        units.push([statement.range[0], brace?.range[1] ?? statement.range[1]])
         visit(statement.body)
         const last = statement.body.at(-1)
         if (
@@ -78,7 +96,8 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
 
   visit(diagram.body)
-  const verbatim = new Set(findLinesEndedBySemicolon(source, textLines))
+  const unjoined = findC4LinesEndedAfterBraces(source, indents)
+  const verbatim = findLinesEndedBySemicolon(source, textLines, unjoined)
   const nonDirectiveTokens = source.root.tokens.filter(
     (token) => token.type !== "Directive",
   )
@@ -114,13 +133,116 @@ export function findC4KeptLines(source: Source): KeptLines {
     )
       joined.add(line)
   }
-  const kept: KeptLines = {
+  return {
     joined,
+    unjoined,
     verbatim,
     ownIndentation: new Set(),
   }
-  keptLinesBySource.set(source, kept)
-  return kept
+}
+
+/**
+ * The lines where the printer ends the segment before the comment or keeps
+ * the gap after a boundary opener. The statement after the gap is then
+ * formatted on its own line (docs/c4.md, Comments).
+ */
+function findC4LinesEndedAfterBraces(
+  source: Source,
+  indents: boolean,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  for (const { comment, start } of source.joiningRegions) {
+    const brace = findStructuralTokenEndingBefore(source, comment.range[0])
+    if (brace === undefined) continue
+    const after = separatorAfterBrace(source, brace)
+    if (after === undefined) continue
+    // An ignored `;` belongs to the printed line. The gap after that
+    // segment can itself stay as written (docs/c4.md, Comments).
+    const gapStart = semicolonSegmentEnd(source, brace.range[1])
+    if (after === "breaks-line" && gapStart > brace.range[1]) {
+      const next = findStructuralToken(source, brace.range[1])
+      if (
+        c4KeptGapEnd(
+          source,
+          gapStart,
+          next?.range[0] ?? source.text.length,
+          next !== undefined,
+          indents,
+        ) !== undefined
+      )
+        continue
+    }
+    lines.add(lineStartOf(source, start))
+  }
+  return lines
+}
+
+/**
+ * What the printer does where a U+2028 or U+2029 follows `brace`, the `{` of a
+ * boundary or the `}` of a description block with a text, before the first
+ * comment after it (docs/c4.md, Comments).
+ *
+ * - "breaks-line": every comment up to the next statement can stand on a line
+ *   of its own (see `isCommentLine`), so the character is printed as a line
+ *   break.
+ * - "keeps-gap": after a `{`, one of them cannot, so the gap stays as written.
+ * - undefined: no such character, or after a `}` one of them cannot, so the
+ *   ordinary comment rules apply.
+ */
+export function separatorAfterBrace(
+  source: Source,
+  brace: Token,
+): "breaks-line" | "keeps-gap" | undefined {
+  const diagram = source.root.body
+  if (diagram.type !== "C4Diagram" || !isStructural(source, brace))
+    return undefined
+  const opens =
+    brace.value === "{" && opensBoundary(source, diagram.body, brace)
+  if (!opens && !(brace.value === "}" && endsTextBlock(source, brace.range[1])))
+    return undefined
+  const end =
+    findStructuralToken(source, brace.range[1])?.range[0] ?? source.text.length
+  const { comments } = source.root
+  const first = findFirstIndex(
+    comments,
+    (comment) => comment.range[0] >= brace.range[1],
+  )
+  const last = findFirstIndex(comments, (comment) => comment.range[0] >= end)
+  if (last === first) return undefined
+  for (
+    let position = brace.range[1];
+    position < comments[first].range[0];
+    position++
+  ) {
+    // A character inside a directive is text of the directive.
+    if (
+      isLineSeparator(source.text[position]) &&
+      findTriviaAt(source, position) === undefined
+    ) {
+      const standAlone = comments
+        .slice(first, last)
+        .every((comment) => isCommentLine(source.text, source.root, comment))
+      if (standAlone) return "breaks-line"
+      return opens ? "keeps-gap" : undefined
+    }
+  }
+  return undefined
+}
+
+/** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */
+function opensBoundary(
+  source: Source,
+  statements: readonly C4Statement[],
+  brace: { readonly range: Range },
+): boolean {
+  return statements.some(
+    (statement) =>
+      statement.type === "C4BoundaryStatement" &&
+      statement.range[0] < brace.range[0] &&
+      brace.range[1] <= statement.range[1] &&
+      (brace.range[0] === c4BoundaryOpening(source, statement).range[0] ||
+        opensBoundary(source, statement.body, brace)),
+  )
 }
 
 /** Where the last of `tokens` before `item` ends, or 0 where none does. */
@@ -180,6 +302,13 @@ export function c4KeptGapEnd(
           source.text[offset] !== "\n" && isWhitespace(source.text[offset]),
       )
     : end
+  const all = source.root.tokens
+  let beforeGap = findFirstIndex(all, (token) => token.range[0] >= start) - 1
+  while (all[beforeGap]?.type === "Directive") beforeGap--
+  const afterBrace =
+    beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
+  if (afterBrace === "breaks-line") return undefined
+  if (afterBrace === "keeps-gap") return keptEnd
   const takesBreak = source.root.comments.some((comment) => {
     if (comment.range[1] > end) return false
     if (
@@ -203,9 +332,13 @@ export function c4KeptGapEnd(
     const line = lineStartOf(source, comment.range[0])
     const tokens = findTokensBetween(source, line, comment.range[0])
     const previous = tokens.findLast((token) => token.type !== "Directive")
+    // The printer can ask up to a directive before the statement, so the text
+    // is read up to the next unit of the statement itself.
+    const statementStart =
+      findStructuralToken(source, end)?.range[0] ?? source.text.length
     if (
-      [...source.text.slice(comment.range[1], end)].every((character) =>
-        " \t\r\n".includes(character),
+      [...source.text.slice(comment.range[1], statementStart)].every(
+        (character) => " \t\r\n".includes(character),
       ) &&
       (!beforeStatement ||
         (previous !== undefined && endsTextBlock(source, previous.range[1])))
@@ -240,16 +373,19 @@ function holdsOnlyDirectiveLines(
     at = item.range[1]
   }
   const lines = (text + source.text.slice(at, end)).split("\n")
-  return (
-    lines
-      .slice(1, -1)
-      .every(
-        (line) =>
-          !line.startsWith(directive) &&
-          line.includes(directive) &&
-          line.replaceAll(directive, "").trim() === "",
-      ) && lines.at(-1)?.trim() === ""
-  )
+  // Before a statement or a closing brace the last line is only its
+  // indentation. At the end of the text it can be a line of directives, which
+  // is printed with a line break after it.
+  const endsBlank = lines.at(-1)?.trim() === ""
+  if (!endsBlank && end !== source.text.length) return false
+  return lines
+    .slice(1, endsBlank ? -1 : lines.length)
+    .every(
+      (line) =>
+        !line.startsWith(directive) &&
+        line.includes(directive) &&
+        line.replaceAll(directive, "").trim() === "",
+    )
 }
 
 /** Whether a description block with a text of the diagram ends at `end`. */

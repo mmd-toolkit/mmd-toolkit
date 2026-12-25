@@ -306,6 +306,8 @@ Prettier は、コメントの周りでも、連続する空行を 1 つにし�
 Gantt 図のコメント行の周りにも、同じ空行の上限を与えます。
 
 [fixture: blank-lines/around-comment-lines]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
 
 `section` の周りの空行は、1 つにして残し、空白は入れません。
 Prettier は YAML の `root:\n a: 1\n\n\n b: 2` を空の行 1 つで印字するように、
@@ -1138,16 +1140,17 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/empty-items-kept]
 
-リストの末尾の空白は落とします。
+リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
 includes と excludes のリストの末尾にも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [fixture: lists/trailing-whitespace-dropped]
 
-空白だけのリストは項目を持たず、mermaid.js はキーワードの後の空白の後ろに、
-リストのテキストの 1 文字を要求するので、キーワードの後に空白 2 文字を、
-書かれたまま残します。
+空白だけのリストは項目を持ちません。
+mermaid.js はキーワードの後に空白 1 文字、
+リストのテキストにさらに 1 文字以上を必要とします。
+リストがキーワードと同じ行にあるときは、空白 2 文字を書かれたまま残します。
 ディレクティブが空白の後に続く場合も同じです。
 `includes`、空白 2 個、`%%{init: {}}%%` を残すのは、
 mermaid.js がリストを読む前にディレクティブを取り除き、
@@ -1161,6 +1164,66 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
+空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。
+
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
+[fixture: lists/blank-next-line-at-end]
+[fixture: lists/blank-next-line-then-empty-lines]
+[fixture: lists/blank-next-line-after-empty-description]
+[fixture: lists/blank-next-line-before-hash]
+[fixture: lists/blank-next-line-before-semicolon]
+[test: a tab as the list on the next line]
+[test: U+00A0 as the list on the next line]
+[test: U+2028 as the list on the next line]
+[test: U+2029 as the list on the next line]
+
+キーワードの行やリストの行にあるディレクティブと、
+キーワードの後で行の規則が無視する `;` は、元の位置に残します。
+mermaid.js は区切りとリストのテキストを読む前にこれらを取り除きます。
+
+[fixture: lists/blank-next-line-after-directive]
+[fixture: lists/blank-next-line-between-directives]
+[fixture: lists/blank-next-line-before-directive]
+[fixture: lists/blank-next-line-after-ignored-semicolon]
+
+改行とリストの最初の 1 文字の間にある[コメント行](#コメント)と、
+[ディレクティブ](#ディレクティブ)だけの行は、次の文と同じ段に置きます。
+連続する[空行](#空行)は 1 つにします。
+mermaid.js はコメント行を、
+その直前の空行やディレクティブだけの行と一緒に取り除きます。
+
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
+[fixture: lists/blank-next-line-before-section]
+[fixture: lists/blank-next-line-comment-at-end]
+
+mermaid.js は、U+2028 か U+2029 の後のコメント行を、
+行の改行も含めて取り除きます
+([U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行))。
+その U+2028 か U+2029 が、キーワードと、
+テキストの終わりにある空白だけのリストを区切るときは、
+末尾に改行があってもなくても、区切りとリストの最初の空白 1 文字を残します。
+
+[test: a blank Gantt list at EOF after U+2029 and a comment]
+[test: a blank Gantt list of a tab and a space at EOF after U+2028 and a comment]
+[test: a blank Gantt list before the final LF after U+2028 and a comment]
+[test: a blank Gantt list after a comment on a line of its own]
+[test: a blank Gantt list after a directive line between comments]
+
+後ろに文があるときは、キーワードからリストまでの行は書かれたまま残ります。
+
+[test: a blank Gantt list between a comment and the next statement]
+
+U+2028 か U+2029 自体がリストの最初の文字なら、
+コメントの後にあるテキスト末尾の空白は落とします。
+
+[test: a blank Gantt list starting with U+2029 before the comment]
 
 mermaid.js はリストのテキスト全体の大文字小文字を、分ける前に小文字にします。
 大文字のシグマは、その前の、変換が無視しない文字が文字で終わり、
@@ -1768,9 +1831,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 取るものの前のキーワードの後の改行と、
 `accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+ただし、[空白だけのリスト](#リスト)の前の改行は残します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
 [fixture: multi-line-statements/blank-lines-between-keyword-and-day]
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
 
 click、weekday/weekend、includes/excludes、アクセシビリティの行の文では、
 注釈類の改行を保ちます。
@@ -1778,8 +1844,10 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-後続の構造部分と独立したコメント行や指令行は、section の下でも、
+後続の構造部分と、その前の独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
+空白だけのリストの前にあるコメント行と指令行は、
+[リスト](#リスト)で述べる段に置きます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
@@ -2132,6 +2200,8 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 [fixture: comments/levels-around-sections]
 [fixture: directives/levels-around-sections]
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
@@ -2195,6 +2265,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/after-directive-kept]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/then-statement-on-next-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
 
 そのような文の次の文は、次の行に置きます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
@@ -2322,6 +2393,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]
 [fixture: directives/statement-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-line]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
