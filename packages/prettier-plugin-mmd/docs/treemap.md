@@ -926,10 +926,11 @@ directive at the end of the classDef of a treemap] [test: keeps the whitespace
 after a directive at the end of the classDef of a treemap where a character that
 CSS does not read as whitespace is among it or before the directive]
 
-The styles of a `classDef` with an empty style between two commas, or after the
-last one, are printed as written.
+The styles of a `classDef` with an empty style before the first comma, between
+two commas, or after the last one are printed as written.
 
-[fixture: treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
+[fixture: treemap/styles/leading-empty-entry-kept] [fixture:
+treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
 
 Input (escaped):
 `"treemap\nclassDef zz color:red , fill:blue,stroke:rgb(1\\,2\\,3),;"`.

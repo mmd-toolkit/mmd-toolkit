@@ -1012,9 +1012,11 @@ treemap/styles/directive-trailing-whitespace]
 [test: leaves out the whitespace after a directive at the end of the classDef of a treemap]
 [test: keeps the whitespace after a directive at the end of the classDef of a treemap where a character that CSS does not read as whitespace is among it or before the directive]
 
-2 つのコンマの間や最後のコンマの後に空のスタイルがある `classDef` のスタイルは、
+最初のコンマの前、2 つのコンマの間、
+最後のコンマの後のどれかに空のスタイルがある `classDef` のスタイルは、
 書かれたまま印字します。
 
+[fixture: treemap/styles/leading-empty-entry-kept]
 [fixture: treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
 
 入力（エスケープ表記）:
