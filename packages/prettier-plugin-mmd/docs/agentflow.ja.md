@@ -647,11 +647,13 @@ mermaid.js がテキストを拒否するためです。
 `;` とコメントの間のスペースとタブはスペース 1 つにします。
 `A[style:#x]; flow I %%{x}%% fin  ;   %% c` は
 `A[style:#x]; flow I %%{x}%% fin ; %% c` と印字します。
-コメントが `;` に接しているときは、
-`flow I ;%% c` のように `;` の前に空白があるか、
-`flow I "";%% c` のように名前が文字列か `[ ]` のテキストで終わっていれば、
+コメントが 1 つの `;` に接しているときは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) により、
+Prettier が `x = 1;// c` を `x = 1; // c` と印字するように、
 間にスペースを 1 つ置きます。
-それ以外では、`flow I;%% c` のように、スペースを足しません。
+`flow I 9;%% c` は `flow I 9; %% c` と印字します。
+`flow I x;%% c` の `%% c` はコメントではないので、何も足しません。
+mermaid.js は `;` を無視し、名前を `I x%% c` と読みます。
 `end` か `global` で終わる名前は、`;` の前の空白を取り込みます。
 そのような名前の語と語の間か後ろにディレクティブがあるときは、
 `A[style:#x]; flow I %%{x}%% end ;  %% c` のように、
@@ -676,7 +678,9 @@ mermaid.js がテキストを拒否するためです。
 [test: agentflow: an ignored semicolon after a directive name that ends with another word]
 [test: agentflow: a comment touching the semicolon after a space]
 [test: agentflow: a comment touching the semicolon after a string]
-[test: agentflow: a comment touching the semicolon after a word]
+[test: agentflow: a comment touching the semicolon after a number]
+[test: agentflow: a comment touching the semicolon after a directive]
+[test: agentflow: a name that takes the marks after an ignored semicolon]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。

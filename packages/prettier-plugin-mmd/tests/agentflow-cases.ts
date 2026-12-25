@@ -379,7 +379,18 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta\n  A[style:#x]; flow I ""; %% c\n    A\n  end\n',
   },
   {
-    name: "agentflow: a comment touching the semicolon after a word",
+    name: "agentflow: a comment touching the semicolon after a number",
+    input: "agentflow-beta\nA[style:#x]; flow I 9;%% c\n  A\nend\n",
+    output: "agentflow-beta\n  A[style:#x]; flow I 9; %% c\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: a comment touching the semicolon after a directive",
+    input: "agentflow-beta\nA[style:#x]; flow I %%{x}%%;%% c\n  A\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow I %%{x}%%; %% c\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: a name that takes the marks after an ignored semicolon",
     input: "agentflow-beta\nA[style:#x]; flow I %%{x}%% fin;%% c\n  A\nend\n",
     output:
       "agentflow-beta\n  A[style:#x]; flow I %%{x}%% fin;%% c\n    A\n  end\n",
