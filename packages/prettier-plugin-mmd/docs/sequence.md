@@ -2233,16 +2233,17 @@ characters as escapes too (see
   `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
   ` direction TB]` in a flowchart, are drawn differently with a space in every
   version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
-  is rejected with a space by every version that counts. A gap before a mark or
-  a word stays as written on a line where the line rule ignores a `;` too, as
-  the line is written or with a space in place of each U+2028 and U+2029:
-  `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with a
-  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. The
-  `classDef` statement of a state diagram stays as written, like the `classDef`
-  and `style` statements of a class diagram and the `style` statement of a block
-  diagram: a space in place of the character draws another figure in every
-  version that counts that accepts both forms, and for the block diagram in
-  10.9.8 and 11.7.0 (see
+  is rejected with a space by every version that counts. In flowcharts and
+  swimlane diagrams, the [rule for semicolons](./flowchart.md#semicolons) also
+  applies to gaps before marks and words. In other diagrams, such a gap stays as
+  written on a line where the line rule ignores a `;`, as the line is written or
+  with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
+  `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
+  `: style x:#f00;` stays as well. The `classDef` statement of a state diagram
+  stays as written, like the `classDef` and `style` statements of a class
+  diagram and the `style` statement of a block diagram: a space in place of the
+  character draws another figure in every version that counts that accepts both
+  forms, and for the block diagram in 10.9.8 and 11.7.0 (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The `classDef` statement of a block diagram stays as written too. So do the
   gaps of a statement, a member, a padding, or a line that the section of its

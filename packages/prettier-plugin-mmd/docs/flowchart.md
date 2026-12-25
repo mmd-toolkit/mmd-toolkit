@@ -677,6 +677,96 @@ statement and the last `end`, in a flowchart] [test: U+2029 after the `;` after
 the inner `end` of nested subgraphs, before a statement and the last `end`, in a
 flowchart]
 
+A U+2028 or U+2029 ends a segment that mermaid.js reads on its own (see the
+specification's
+[`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)).
+A space in its place lets the line rule read both sides as one text: in
+`B["style"];`, U+2028, and `C[":#x;"]`, the label would lose its `;`. So on a
+line whose statements stay together, a U+2028 or U+2029 between two statements,
+around a `;`, or before a mark or a word stays where the line holds `style` or
+`classDef`, then `:`, then `#`, then `;`, in that order, whatever stands between
+them.
+
+[test: U+2028 after a `;` between two statements where a space would make the
+line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
+subgraph where a space would make the line rule ignore another `;`, in a
+swimlane diagram] [test: U+2028 after a `;` on a line where the line rule
+ignores the same `;` also with a space, in a flowchart] [test: U+2028 before a
+`;` on a line where the line rule ignores the same `;` also with a space, in a
+flowchart] [test: U+2028 before the `;` after an empty description block on a
+line where the line rule ignores the same `;` also with a space, in a flowchart]
+[test: U+2028 before the `;` after an empty description block that touches a
+subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
+[test: U+2029 on a line where only the `;` before `end` would be ignored with a
+space, in a swimlane diagram] [test: U+2028 on a line where only the `;` at its
+end would be ignored with a space, in a flowchart] [test: U+2028 on a line where
+only the `;` before a directive at its end would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where only the `;` before two `end`s would be
+ignored with a space, in a flowchart] [test: U+2028 on a line where only the `;`
+of a subgraph header before `end` would be ignored with a space, in a flowchart]
+[test: U+2028 on a line where a `;` that a statement follows after `end` would
+be ignored with a space, in a flowchart] [test: U+2028 between a statement and a
+`;` that would be ignored with a space, in a flowchart] [test: U+2028 on a line
+where a `;` with a space before it would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where the `;` that ends an `accTitle` text
+would be ignored with a space, in a flowchart] [test: U+2028 on a line where a
+`;` that is a member of a subgraph would be ignored with a space, in a
+flowchart] [test: U+2028 on a line where the `;` after a description block that
+is a member of a subgraph would be ignored with a space, in a flowchart] [test:
+U+2028 before the `;` after an empty description block and a directive in a
+subgraph header holding `style:#`, in a flowchart] [test: U+2028 before a label
+and an accTitle of one semicolon] [test: U+2028 before a label and an accDescr
+of one semicolon] [test: U+2028 before an accTitle of one semicolon in a
+subgraph] [test: U+2028 before a subgraph name ending in end] [test: U+2028
+before a quoted subgraph name followed by a directive] [test: U+2028 before a
+subgraph title with U+2029 between two semicolons] [test: U+2028 before classDef
+with end and a directive on the same line] [test: U+2028 before a title with
+U+2029 after style] [test: U+2028 on a flowchart line ending in two spaced
+semicolons] [test: U+2028 before a titled subgraph with an empty description
+block] [test: U+2028 before a label and an empty description in a subgraph]
+[test: U+2028 after an empty description under a name with classDef] [test:
+U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
+before a label containing classDef in flowchart-elk]
+
+When an `end` moves to a line of its own, the preceding line stops just before
+it. The search for the four starts again at the `end`. This also applies to the
+gap after a `;` that follows the `end` and is a statement of the enclosing
+subgraph. When the `end` stays, the same line continues past it.
+
+[test: the line rule at U+2028 before accDescr with a semicolon after a moved
+flowchart end] [test: the line rule at U+2028 before accDescr with a semicolon
+after a moved swimlane end] [test: the line rule at U+2029 after a semicolon
+between two moved flowchart ends] [test: the line rule at U+2028 after a
+semicolon between two moved swimlane ends] [test: the line rule at U+2028 before
+classDef with end and a directive on one swimlane line]
+
+A line with one statement is not such a line. `accTitle`, U+2028, and
+`: style: #abc;z` are one statement, an
+[accessibility line](#accessibility-lines) whose text is `style: #abc;z`, so
+they print as `accTitle: style: #abc;z`. In `B["style"];accTitle`, U+2028, and
+`: :#x;`, two statements stay together, and so does the U+2028.
+
+[test: the line rule at U+2028 before the colon of accTitle alone on its line]
+[test: the line rule at U+2028 before the colon of accTitle after a vertex]
+
+Only the order of the four is read, since formatting changes what stands between
+them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space
+on each side, and in `A["style"];`, U+2028, and `subgraph a: [#x;]`, the `[`
+moves next to the colon: the U+2028 stays in both. It also stays in `A;`,
+U+2028, and `B["style:#x;"]`, where the rule ignores the same `;` with a space.
+
+[test: U+2028 before a link with a colon and a hash on opposite sides] [test:
+U+2028 before a subgraph whose title moves next to a colon]
+
+In `A --`, U+2028, and `a --> B;style A fill:#f00;`, the statements do not stay
+together: the `style` goes to the next line and keeps no U+2028 before `a`, so
+the link is printed `A -- a --> B` in a flowchart and `A -->|a| B` in a swimlane
+diagram (see [Link label form](#link-label-form)).
+
+[test: U+2028 before a flowchart label when style moves to another line] [test:
+U+2028 before a swimlane label when style moves to another line] [test: U+2028
+before a style statement that moves to another line]
+
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
@@ -4789,6 +4879,17 @@ blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
+A U+2028 or U+2029 in that whitespace stays where [Semicolons](#semicolons)
+keeps it: `subgraph "style:#x"accDescr {}`, U+2028, and `;end` keeps the U+2028,
+with `end` on a line of its own, and with a space in its place the subgraph
+would get another id.
+
+[test: U+2028 before the `;` after an empty description block that touches a
+subgraph name holding `style:#`, in a flowchart] [test: U+2029 before the `;`
+and a directive after an empty description block that touches a subgraph name
+holding `style:#`, in a swimlane diagram] [test: U+2028 between two empty
+description blocks that touch a subgraph name holding `style:#`, in a flowchart]
+
 Whitespace after the last block that a line break follows is read as the line
 break, and does not count.
 
@@ -4804,16 +4905,21 @@ not count here either.
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
 
-A `;` that follows such a block is not printed where only directives and `end`
-follow it on the line, also before a directive. Where mermaid.js reads that `;`,
-it ends the header, and after the block, on a line of its own, it would be a
-statement of the subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed
-`subgraph S` with `accDescr {} %%{x}%%` on the next line. Where the line rule
-ignores that `;`, it ends its line once the `end` is on a line of its own, so it
-does not keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end`
-is printed on four lines.
+A `;` that follows such a block, or a block that follows a title on the line of
+the title, is not printed where only directives and `end` follow it on the line,
+also before a directive. Where mermaid.js reads that `;`, it ends the header,
+and after the block, on a line of its own, it would be a statement of the
+subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed `subgraph S` with
+`accDescr {} %%{x}%%` on the next line, and `subgraph S[t]accDescr {};%%{x}%%`
+is printed `subgraph S[t]` with the same line. Where the line rule ignores that
+`;`, it ends its line once the `end` is on a line of its own, so it does not
+keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end` and
+`subgraph S["style:#x"]accDescr {};accDescr {};end` are each printed on four
+lines.
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped] [fixture:
+subgraph-header/title-block-semicolon-dropped] [fixture:
+subgraph-header/title-blocks-semicolon-ignored-dropped] [fixture:
 subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
 a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty

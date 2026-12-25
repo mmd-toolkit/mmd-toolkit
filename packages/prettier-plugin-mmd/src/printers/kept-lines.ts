@@ -1,6 +1,9 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
-import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
+import {
+  findFlowchartKeptLines,
+  isLeftByMovedBlocks,
+} from "./flowchart-kept-lines.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -80,6 +83,11 @@ export interface KeptLines {
    * a diagram that has none.
    */
   readonly unjoined?: ReadonlySet<number>
+  /**
+   * The starts of subgraph closings printed on lines of their own, in
+   * source order. Gaps inside statements need these before the block prints.
+   */
+  readonly splitClosings?: readonly number[]
 }
 
 /** Grammatical punctuation and whether statement semicolons are optional. */
@@ -2556,6 +2564,39 @@ export function closesEnclosingBlock(
 }
 
 /**
+ * Whether the block printer puts the closing at `closingStart` on its own
+ * line (see `PrintedBlock.closingJoin`). Before the body is printed, look
+ * back over the whitespace before the closing to find its last line.
+ */
+export function splitsClosing(
+  source: Source,
+  kept: KeptLines,
+  closingStart: number,
+  keptClosingJoin?: string,
+  printedEnd?: number,
+): boolean {
+  if (kept.splitClosings !== undefined) {
+    const [first] = printedLineOf(source, closingStart, kept.splitClosings)
+    return first === closingStart
+  }
+  const line = lineStartOf(source, closingStart)
+  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
+  let end = printedEnd ?? closingStart
+  if (printedEnd === undefined) {
+    while (
+      end > line &&
+      isWhitespace(source.text[end - 1]) &&
+      source.text[end - 1] !== "\n"
+    )
+      end--
+  }
+  if (lineStartOf(source, end - 1) !== line) return true
+  if (kept.verbatim.has(line) || keptClosingJoin !== undefined) return false
+  const closing = findTokenStartingAt(source, closingStart)
+  return closing === undefined || !keepsClosingOnItsLine(source, closing)
+}
+
+/**
  * Whether the closing keeps the line before it, which the block of the closing
  * ends on, as the line of the closing: something follows the closing on its
  * line, or the text before it needs the closing on its line. A `;` that the
@@ -2579,7 +2620,7 @@ export function closesEnclosingBlock(
  * the printer prints, which the decisions of all closings make (see
  * `printedIgnoredSemicolonsOf`).
  */
-export function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
+function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
   const closingStart = closing.range[0]
   const closingLine = lineStartOf(source, closingStart)
   const lineEnd = lineEndOf(source, closingStart)
@@ -2630,6 +2671,19 @@ function findStyleWord(text: string): number {
 }
 
 /**
+ * The first colon after `style` or `classDef` and the last hash before
+ * `semicolon`, in that order, regardless of the whitespace between them.
+ */
+function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+  if (semicolon < 0) return undefined
+  const word = findStyleWord(text)
+  if (word === -1) return undefined
+  const colon = text.indexOf(":", word)
+  const hash = text.lastIndexOf("#", semicolon)
+  return colon !== -1 && colon < hash ? [colon, hash] : undefined
+}
+
+/**
  * The colon/hash stretches of the line from `start` to `end`, one for each
  * line-rule segment that has one, used for ordinary gaps. The rule reads a
  * segment without its directives and without the comment regions that
@@ -2653,12 +2707,9 @@ export function findPotentialStyleRuleStretches(
     cuts,
   )) {
     const semicolon = findLastKeptSemicolon(source, first, segment, ignored)
-    if (semicolon < 0) continue
-    const firstWord = findStyleWord(segment.text)
-    if (firstWord === -1) continue
-    const colon = segment.text.indexOf(":", firstWord)
-    const hash = segment.text.lastIndexOf("#", semicolon)
-    if (colon !== -1 && colon < hash) {
+    const stretch = styleRuleStretch(segment.text, semicolon)
+    if (stretch !== undefined) {
+      const [colon, hash] = stretch
       stretches.push([segment.offsets[colon], segment.offsets[hash]])
     }
   }
@@ -3800,26 +3851,49 @@ function findDirectionValueEnd(
   return holds ? second + 1 : undefined
 }
 
+/**
+ * The line of `offset` for the separator rule. Each subgraph closing that
+ * the block printer moves ends the preceding line and starts the next,
+ * including a `;` that is a statement of the enclosing subgraph
+ * (docs/flowchart.md, Semicolons).
+ */
+function printedLineOf(
+  source: Source,
+  offset: number,
+  splitClosings?: readonly number[],
+): Range {
+  const first = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  if (splitClosings === undefined) return [first, end]
+  const next = findFirstIndex(splitClosings, (start) => start > offset)
+  return [
+    Math.max(first, splitClosings[next - 1] ?? first),
+    Math.min(end, splitClosings[next] ?? end),
+  ]
+}
+
 /** What `separatorsDecideLineRule` found for each line, of each source. */
 const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
 
 /**
- * Whether the line of `offset` is read by the line rule segment by segment, so
- * that reading its U+2028 and U+2029 as spaces could change which `;` the rule
- * ignores (common.md, The `style` and `classDef` lines). The rule reads a
- * segment at a time and a separator that no directive or comment holds ends a
- * segment, so `style`, U+2028, and `A fill:#f00;` hold no `;` that the rule
- * ignores, and the same line with a space does. A line with several segments
- * where the rule ignores a `;`, read as segments or with every separator read
- * as a space, is such a line. The line is read as it is printed, without the
- * `;` that is left out before a U+2028 or U+2029 (see
- * `isDroppedBeforeSeparator`).
+ * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
+ * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
+ * lines kept together can keep a `;` across statements. Look for the parts
+ * of the rule in order, since printing spaces around an arrow can change
+ * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
+ * Read only as far as the next split closing (see `printedLineOf`).
+ * Other diagrams keep the gap if the rule ignores a `;` with or without
+ * the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
   offset: number,
 ): boolean {
-  const first = lineStartOf(source, offset)
+  const kept =
+    source.root.body.type === "FlowchartDiagram"
+      ? findFlowchartKeptLines(source)
+      : undefined
+  const [first, end] = printedLineOf(source, offset, kept?.splitClosings)
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
     found = new Map()
@@ -3827,13 +3901,21 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
-    const segments = readSegments(source, first, lineEndOf(source, first)).map(
-      (segment) => withoutDroppedSemicolons(source, segment),
+    const segments = readSegments(source, first, end).map((segment) =>
+      withoutDroppedSemicolons(source, segment),
     )
-    decides =
-      segments.length > 1 &&
-      (ignoredSemicolonsIn(segments).length > 0 ||
-        ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
+    if (kept !== undefined) {
+      const text = segments.map((segment) => segment.text).join(" ")
+      decides =
+        segments.length > 1 &&
+        (kept.joined.has(first) || kept.verbatim.has(first)) &&
+        styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
+    } else {
+      decides =
+        segments.length > 1 &&
+        (ignoredSemicolonsIn(segments).length > 0 ||
+          ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
+    }
     found.set(first, decides)
   }
   return decides
