@@ -1707,9 +1707,9 @@ function collectTexts(
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,
       // since it is the value of an attribute and no text that is drawn.
-      // A color that goes into an attribute that CSS can read stays as written,
-      // with the texts inside it. The color of a `box` is the start of its
-      // title, whose other runs are drawn as one space (see `keptHead`).
+      // Keep the whole color that `findAttributeColor` identifies. In a `box`
+      // it is only the start of the text, so the title after it still follows
+      // its own whitespace rules (see `keptHead`).
       if (
         node.type !== "SequenceBoxText" &&
         item === findAttributeColor(source, node)

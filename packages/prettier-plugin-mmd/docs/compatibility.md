@@ -13762,7 +13762,8 @@ before the exception stays.
 
 The colors in the styles of flowchart, swimlane, agentflow, class, state, ER,
 requirement, block, usecase, quadrant, and Venn diagrams are printed in lower
-case: `style A fill:#F9F,stroke:#ABCDEF` is printed
+case, with the exceptions below for class, state, and Venn diagrams. For
+example, `style A fill:#F9F,stroke:#ABCDEF` is printed
 `style A fill: #f9f, stroke: #abcdef`. The colors are in these places:
 
 | Diagram type | Where the colors are                                             | Colors of the examples, lower case / otherwise |
@@ -13819,6 +13820,14 @@ usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
 
+In a Venn `style`, the colors of `stroke` and `fill` keep their case where a
+selector in the settings compares the `stroke` attribute by value (see below).
+The same rule applies when a value loses its quotes. Without such a selector,
+`style A fill: "#ABC"` is printed `style A fill: #abc` on the first pass.
+
+[fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
+venn/colors/quoted-color-in-lower-case]
+
 A text is a color only where it cannot be anything else, and the formatter
 prints it as the CSS formatter of Prettier does (3.9.9, run on `fill: <value>`
 for each value below; the formatter gave the same text, apart from the case of
@@ -13833,13 +13842,13 @@ printed in lower case, and a color is never shortened, as that formatter prints
 `#FFFFFF` as `#ffffff`, six digits. These stay as written: a run of 2, 5, 7, or
 9 digits (`#AB`, `#ABCDE`, `#ABCDEF1`, `#ABCDEF123`), a `#` followed by other
 letters (`#GGG`), a word that more characters touch (`#ABC-x`, `x#ABC`,
-`#ABC.5`, `#ABC#DEF`, `#ABC/#DEF`), and a `#` inside a string (`'#ABC'`), a
-comment, the parentheses of `url(` (`url(#ABC)` is a reference to an element,
-also where a directive or a `;` that the line rule ignores splits the name, as
-in `u;rl(#ABC)`), or after a backslash (`\#ABC`). A `;` inside the text of a
-style makes the color the placeholder of an entity, or joins it to the word
-after the `;` (`classDef c fill:#F9F;stroke:red` has the style
-`fill:#F9Fstroke:red`,
+`#ABC.5`, `#ABC#DEF`, `#ABC/#DEF`), and a `#` inside a string that keeps its
+quotes (`'#ABC'`), a comment, the parentheses of `url(` (`url(#ABC)` is a
+reference to an element, also where a directive or a `;` that the line rule
+ignores splits the name, as in `u;rl(#ABC)`), or after a backslash (`\#ABC`). A
+`;` inside the text of a style makes the color the placeholder of an entity, or
+joins it to the word after the `;` (`classDef c fill:#F9F;stroke:red` has the
+style `fill:#F9Fstroke:red`,
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so it stays; the `;` that ends the statement is dropped by the formatter, and
 the color before it is printed in lower case. A directive that touches the color
@@ -13929,10 +13938,10 @@ as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), which the
 current browsers read and for which browser-compat-data records no first version
 (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A Venn `style` takes no `%` (mermaid.js rejects it), so the third form stands in
-a `rect` and a `box` only. A function in any other form stays as written, and so
-do these three in a `box`: mermaid.js asks the browser, and takes the whole text
-of a `box` for its title when it is not a color
+An unquoted value of a Venn `style` cannot contain `%`. A function in any other
+form stays as written, and so do these three in a `box`: mermaid.js asks the
+browser, and takes the whole text of a `box` for its title when it is not a
+color
 ([`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)),
 so the spaces would change the title where no browser reads the function, and
 where some browsers read it and others do not (see
@@ -13953,49 +13962,23 @@ followed by a whitespace character other than a space and a tab, such as U+00A0
 and U+2028, and a text that has more than the function, such as `rect` followed
 by `rgb(1,2,3) extra`, stay as written.
 
-For each `rect` and `box` it draws, mermaid.js copies the color it reads into
-the `fill` attribute. It draws no `box` without a `participant` or `actor`
-statement. Where the text of a `box` contains U+2028 or U+2029, the fill is
-`transparent`, so the color function does not go into the attribute. A U+2028
-before the text is no part of it, and the color is read.
+An attribute selector can distinguish `#ABC` from `#abc` and read the spaces in
+a color function. Every version that counts draws the two spacings differently
+with `[fill*="0,   0"]` in a sequence diagram and with `[stroke*="0,  0"]` in a
+hand-drawn Venn diagram (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+CSS applies to the whole figure, so the formatter looks for such selectors in
+the style sheets of the settings for the whole diagram. Formatting writes no
+selectors, so it finds the same ones before and after formatting. Selectors
+count as they do for `class` (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
+since a space after a comma can split a word. A selector that only asks for the
+attribute (`[fill]`) matches both forms.
 
-[fixture: sequence/colors/box-respelled-where-no-participant-draws-it] [test:
-the title of a box after its color and a U+2028 where CSS reads fill] [test: the
-title of a box after its color and a U+2029 where CSS reads fill] [test: the
-title of a box after a U+2028 and its color where CSS reads fill]
-
-In a Venn diagram, mermaid.js sorts the target names of a `style` and joins them
-with `|`. The style applies to a circle if the result is the name of its `set`.
-For example, `style A,B` applies to the circle of `set "A|B"`. Among the styles
-that match the same name, a later value of the same key replaces the earlier
-one, even if the later value is empty. The hand-drawn look writes the last
-`stroke` into the circle's `stroke` attribute as written. If `stroke` is absent
-or empty, it uses the last `fill` if that value is nonempty. Only the lower-case
-keys count. No other color function in a Venn `style` goes into an attribute as
-written. For example, a function does not reach the circle if no `set` has the
-joined name or a later value of the same key replaces the function.
-
-[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set] [fixture:
-venn/colors/function-kept-in-fill-with-empty-stroke] [fixture:
-venn/colors/function-kept-where-joined-targets-name-a-set] [fixture:
-venn/colors/function-respelled-where-a-later-stroke-replaces-it] [fixture:
-venn/colors/function-respelled-where-no-circle-holds-it]
-
-An attribute selector that compares the value of such a `fill` or `stroke` can
-read the spaces of the function, so where a style sheet of the settings has one,
-the color stays as written. Of a `box`, only the color stays. The title after it
-is printed as it is without the selector. The formatter keeps the color even
-when `hideUnusedParticipants` hides a `box` with a `participant` or `actor`
-statement or when a `set` of size zero has no circle. The look is not read,
-since the host of mermaid.js can set it too. Where the color goes into the
-attribute, every version that counts draws the two texts differently, under
-`[fill*="0,   0"]` in a sequence diagram and under `[stroke*="0,  0"]` in a
-hand-drawn Venn diagram. A selector counts as one on `class` does (see
-[Class texts that CSS can read](#class-texts-that-css-can-read)), and with `~=`
-too, which reads the words that a space added after a comma splits. A selector
-that only asks for the attribute (`[fill]`) matches both texts. No value of a
-Venn `style` goes into a `fill` attribute, so a selector on `fill` keeps none of
-them.
+Where a selector compares `fill` by value, the formatter keeps every `rect`
+color and every `box` candidate that a browser can read as a color. A candidate
+that no browser reads as a color starts the title. The title is printed as it is
+without the selector.
 
 [fixture: sequence/colors/rect-kept-where-css-reads-fill] [fixture:
 sequence/colors/box-kept-where-css-reads-fill] [fixture:
@@ -14004,8 +13987,17 @@ sequence/colors/box-title-kept-where-white-space-reaches] [fixture:
 sequence/colors/rect-kept-where-css-reads-words-of-fill] [fixture:
 sequence/colors/rect-spaced-where-css-asks-for-fill] [fixture:
 sequence/colors/rect-kept-where-the-font-family-reads-fill] [fixture:
-sequence/colors/box-title-runs-kept-beside-directive-in-color] [fixture:
-venn/colors/function-kept-where-css-reads-stroke] [fixture:
+sequence/colors/box-title-runs-kept-beside-directive-in-color]
+
+Where a selector compares `stroke` by value, every Venn `style` keeps the values
+of `stroke` and `fill` as written. Either can supply the outline in the
+hand-drawn look, which the host can set. The `color` property supplies neither
+attribute, and a selector on `fill` keeps no Venn color, since no value of a
+Venn `style` goes into that attribute.
+
+[fixture: venn/colors/function-kept-where-css-reads-stroke] [fixture:
+venn/colors/function-kept-with-an-entity-in-the-name] [fixture:
+venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/function-spaced-where-css-reads-fill]
 
 [fixture: sequence/colors/functions-spaced] [fixture:
@@ -14041,8 +14033,8 @@ venn/colors/function-close-paren-padding-dropped] [fixture:
 venn/colors/function-comma-padding-dropped] [fixture:
 venn/colors/functions-as-written]
 
-mermaid.js keeps the colors in the case in which they are written, in its Db and
-in the figure, and draws the same figure (see
+Where the formatter changes the case of a color, mermaid.js keeps the written
+case in its Db and in the figure but draws the same figure (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 It puts the style of a node into the CSS `style` attribute of its shape as it
 is, with `!important`, where CSS reads the digits of a color in any case
@@ -14087,8 +14079,9 @@ and
 [`drawBackgroundRect`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/common/svgDrawCommon.ts#L54-L66)),
 and a `box` does the same with the color that `parseBoxData` finds
 ([`drawBox`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/svgDraw.js#L1445-L1462)),
-where CSS reads the whitespace after a comma in any form. The Db keeps the text
-as it is written, so it differs, and the figure is the same (see
+where CSS reads the whitespace after a comma in any form. Where the formatter
+changes the spacing, the Db keeps the written text, so it differs, and the
+figure is the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Both texts of 7 `rect` and 4 `box` colors of the forms above were drawn in
 Chromium with the 14 versions: the pixels were the same in the 98 drawings of

@@ -13778,6 +13778,7 @@ SVG と画素を比べてから、例外を残します。
 
 flowchart、swimlane、agentflow、class、state、ER、requirement、block、usecase、
 quadrant、Venn の図のスタイルの色は、小文字で印字します。
+class、state、Venn の図には、後述の例外があります。
 `style A fill:#F9F,stroke:#ABCDEF` は `style A fill: #f9f, stroke: #abcdef`
 と印字します。
 色があるのは次の場所です。
@@ -13846,6 +13847,16 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: venn/colors/colors-in-lower-case]
 [fixture: treemap/colors/colors-in-lower-case]
 
+設定のスタイルシートに `stroke` 属性の値を比べるセレクターがあるとき、
+Venn 図の `style` では、
+`stroke` と `fill` の色の大文字小文字を保ちます（後述）。
+値の引用符を外すときも、その場で同じ色の決まりを適用します。
+そのようなセレクターがなければ、
+`style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
+
+[fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
+[fixture: venn/colors/quoted-color-in-lower-case]
+
 テキストは、色以外に読めない場所でだけ色として扱い、
 Prettier の CSS 整形と同じに印字します。
 Prettier 3.9.9 で、以下の各値を `fill: <値>` として整形し、
@@ -13864,7 +13875,7 @@ Prettier 3.9.9 で、以下の各値を `fill: <値>` として整形し、
 次のものは書かれたまま残します。
 2、5、7、9 桁の連なり（`#AB`、`#ABCDE`、`#ABCDEF1`、`#ABCDEF123`）、
 `#` の後がほかの文字のもの（`#GGG`）、ほかの文字が接する語（`#ABC-x`、`x#ABC`、
-`#ABC.5`、`#ABC#DEF`、`#ABC/#DEF`）、文字列（`'#ABC'`）、コメント、
+`#ABC.5`、`#ABC#DEF`、`#ABC/#DEF`）、引用符を残す文字列（`'#ABC'`）、コメント、
 `url(` の括弧の中（`url(#ABC)` は要素への参照です。ディレクティブや、
 行の規則が無視する `;` が名前を分割する `u;rl(#ABC)` も同じです）、
 バックスラッシュの後（`\#ABC`）にある `#` です。
@@ -13977,8 +13988,7 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rgba` と `hsla` の透明度の百分率（`rgba(1,2,3,50%)`）は、
 今のブラウザーは読みますが、
 browser-compat-data はその最初の版を記録していません。
-Venn 図の `style` は `%` を持てない（mermaid.js が拒否する）ので、
-3 つ目の形が書けるのは `rect` と `box` だけです。
+Venn 図の `style` の引用符のない値には、`%` を書けません。
 ほかの形の関数と、`box` にあるこの 3 つの形は、書かれたまま残します。
 mermaid.js はブラウザーに尋ね、色でなければ `box` のテキスト全体を題にします。
 （[`parseBoxData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/sequenceDb.ts#L394-L419)）。
@@ -14005,55 +14015,22 @@ Venn 図には色関数がありません。
 `rect` の後が関数のほかに文字を持つもの（`rgb(1,2,3) extra`）は、
 書かれたままです。
 
-mermaid.js は、`rect` や `box` を描くとき、
-読み取った色をそのまま `fill` 属性に書きます。
-`participant` と `actor` の文がどちらもない `box` は描きません。
-`box` のテキストに U+2028 か U+2029 があると、塗りは `transparent` になり、
-色の関数は属性に入りません。
-テキストの前の U+2028 はテキストに含まれず、色は読まれます。
-
-[fixture: sequence/colors/box-respelled-where-no-participant-draws-it]
-[test: the title of a box after its color and a U+2028 where CSS reads fill]
-[test: the title of a box after its color and a U+2029 where CSS reads fill]
-[test: the title of a box after a U+2028 and its color where CSS reads fill]
-
-Venn 図では、mermaid.js は `style` の対象の名前をソートし、`|` でつなぎます。
-つないだ名前が `set` の名前と同じなら、その円に `style` を適用します。
-たとえば、`style A,B` は `set "A|B"` の円に適用します。
-同じ名前に当たる `style` では、同じキーの後の値が、空でも前の値を置き換えます。
-手描きでは、円の `stroke` 属性に、最後の `stroke` の値をそのまま書きます。
-`stroke` がないか空なら、最後の `fill` の値が空でないときに、その値を書きます。
-キーは小文字のものだけを読みます。
-Venn の `style` のほかの色の関数は、書かれたままではどの属性にも入りません。
-たとえば、つないだ名前の `set` がなければ、色の関数は円に使われません。
-後で同じキーの値が置き換わる場合も同じです。
-
-[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set]
-[fixture: venn/colors/function-kept-in-fill-with-empty-stroke]
-[fixture: venn/colors/function-kept-where-joined-targets-name-a-set]
-[fixture: venn/colors/function-respelled-where-a-later-stroke-replaces-it]
-[fixture: venn/colors/function-respelled-where-no-circle-holds-it]
-
-この `fill` や `stroke` の値を比べる属性セレクターは、関数の空白を読めます。
-そのようなセレクターが設定のスタイルシートにある場合は、
-色を書かれたまま残します。
-`box` で残すのは色だけで、色の後の題名は、
-セレクターがない場合と同じように印字します。
-`participant` か `actor` の文がある `box` なら、
-`hideUnusedParticipants` で隠れても色は残します。
-大きさが 0 の `set` の円が描かれない場合も、色は残します。
-見た目は読みません。
-mermaid.js を組み込む側が指定することもできるためです。
-色が属性に入るときは、数えるすべての版が、2 つのテキストを違う形に描きます。
-シーケンス図では `[fill*="0,   0"]`、
-手描きの Venn 図では `[stroke*="0,  0"]` のときです。
+属性セレクターは、`#ABC` と `#abc` を区別でき、色関数の空白も読めます。
+シーケンス図に `[fill*="0,   0"]` があるときと、
+手描きの Venn 図に `[stroke*="0,  0"]` があるときは、対象にするどの版でも、
+色関数の空白を変えると図が変わります（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+CSS は図全体に当たるので、設定のスタイルシートは図を単位に調べます。
+整形はセレクターを書かないので、書かれた形と印字した形で答えは同じです。
 セレクターは `class` のものと同じように数えます（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
-`~=` も数えます。
-カンマの後に空白を足すと、`~=` が読む語が分かれるためです。
-属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらのテキストにも一致します。
-Venn の `style` の値は `fill` 属性に入らないので、
-`fill` のセレクターがあっても、その値は残しません。
+コンマの後に空白を足すと語が分かれることがあるので、`~=` も数えます。
+属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらの形にも一致します。
+
+`fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
+ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
+どのブラウザーも色と読まない候補は、題の始まりです。
+題は、セレクターがない場合と同じように印字します。
 
 [fixture: sequence/colors/rect-kept-where-css-reads-fill]
 [fixture: sequence/colors/box-kept-where-css-reads-fill]
@@ -14063,7 +14040,17 @@ Venn の `style` の値は `fill` 属性に入らないので、
 [fixture: sequence/colors/rect-spaced-where-css-asks-for-fill]
 [fixture: sequence/colors/rect-kept-where-the-font-family-reads-fill]
 [fixture: sequence/colors/box-title-runs-kept-beside-directive-in-color]
+
+`stroke` の値を比べるセレクターがあるときは、Venn 図のどの `style` でも、
+`stroke` と `fill` の値を書かれたまま残します。
+手描きではどちらも輪郭の色になり得て、手描きは組み込む側でも指定できます。
+`color` の値はどちらの属性にも入りません。
+Venn 図の `style` の値は `fill` 属性に入らないので、
+`fill` のセレクターがあっても、その値は残しません。
+
 [fixture: venn/colors/function-kept-where-css-reads-stroke]
+[fixture: venn/colors/function-kept-with-an-entity-in-the-name]
+[fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: venn/colors/function-spaced-where-css-reads-fill]
 
 [fixture: sequence/colors/functions-spaced]
@@ -14100,7 +14087,8 @@ Venn の `style` の値は `fill` 属性に入らないので、
 [fixture: venn/colors/function-comma-padding-dropped]
 [fixture: venn/colors/functions-as-written]
 
-mermaid.js は、色を書かれたままの大文字小文字で Db と図に残し、
+整形で色の大文字小文字を変える場合、
+mermaid.js は書かれた大文字小文字を Db と図に残しますが、
 同じ図を描きます（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照）。
 ノードのスタイルは、そのまま `!important` を付けて、
@@ -14144,7 +14132,7 @@ Venn 図は 11.13.0 から 12.3.0 です。
 `box` も、`parseBoxData` が見つけた色を同じに入れ、
 CSS はコンマの後ろの空白をどの形でも読みます。
 （[`drawBox`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/sequence/svgDraw.js#L1445-L1462)）。
-Db は書かれたテキストをそのまま持つので異なり、
+整形で空白を変える場合、Db は書かれたテキストをそのまま持つので異なり、
 図は同じです（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照）。
 上の形の `rect` の色 7 個と `box` の色 4 個の両方のテキストを、

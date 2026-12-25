@@ -1501,7 +1501,7 @@ Db を変えても描くものを変えない整形は、例外とする。
 - flowchart、swimlane、agentflow の各図のラベルの `labelType`。
   引用符で囲んだラベルと、囲まないラベルで違う。
   [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル) が定める。
-- スタイルの中の色の 16 進数の大文字小文字（整形は小文字で印字する）と、
-  sequence 図の `rect` と `box`、Venn 図の `style` の、
-  色の関数の各コンマの後の空白。
+- スタイルの中の 16 進色の大文字小文字と、sequence 図の `rect` と `box`、
+  Venn 図の `style` の色関数の空白。
+  属性セレクターのために残す色は除く。
   [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) が定める。

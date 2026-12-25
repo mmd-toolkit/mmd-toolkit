@@ -905,20 +905,20 @@ units, and after a comma it stands between two spaces (see
 and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 `rect rgb(1, %%{init: {}}%% 2, 3)`.
 
-For each `rect` and `box` it draws, mermaid.js copies the color it reads into
-the `fill` attribute, so the color stays as written where CSS can read that
-attribute. A `box` whose text contains U+2028 or U+2029 has the fill
-`transparent`, so a selector on `fill` has no effect on how the color function
-is printed (see
+If a style sheet in the settings has an attribute selector that compares `fill`
+by value, the formatter keeps every `rect` color and every `box` candidate that
+a browser can read as a color. The selector can read the spaces in the color.
+CSS applies to the whole figure. Formatting writes no selectors, so the test for
+such a selector gives the same answer before and after formatting. A candidate
+that no browser reads as a color starts the title, which is printed as it is
+without the selector (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/rect-kept-where-css-reads-fill] [fixture:
 colors/box-kept-where-css-reads-fill] [fixture:
 colors/box-title-spaced-where-css-reads-fill] [fixture:
 colors/rect-kept-where-css-reads-words-of-fill] [fixture:
-colors/rect-spaced-where-css-asks-for-fill] [test: the title of a box after its
-color and a U+2028 where CSS reads fill] [test: the title of a box after its
-color and a U+2029 where CSS reads fill]
+colors/rect-spaced-where-css-asks-for-fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped] [fixture:
