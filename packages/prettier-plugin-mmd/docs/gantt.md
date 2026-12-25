@@ -799,12 +799,16 @@ the value after it, without the spaces and tabs at the start or at the end of
 the value: mermaid.js keeps them in the Db, but draws the same figure without
 them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-`dateFormat   YYYY-MM-DD  ` is printed `dateFormat YYYY-MM-DD`.
+`dateFormat   YYYY-MM-DD  ` is printed `dateFormat YYYY-MM-DD`. Where a declared
+`white-space` reaches the labels of the axis, the spaces and tabs of an
+`axisFormat` are drawn in each label, which moves, so they stay (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, the one space after a keyword before what it takes and none at the end of
 a line, as Prettier prints `return  x;` and three spaces as `return x;`.
 
-[fixture: settings/format-padding-dropped]
+[fixture: settings/format-padding-dropped] [fixture:
+settings/axis-format-white-space-padding-kept]
 
 A run of spaces and tabs inside a date format stays as written. mermaid.js reads
 the dates of the tasks with the date format, its runs included

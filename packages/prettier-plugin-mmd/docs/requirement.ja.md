@@ -1700,8 +1700,12 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`:` の前にディレクティブがあっても同じです。
 
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]
+[fixture: accessibility-statements/first-column-text-brought-to-the-colon-after-directive]
+[test: U+2028 between a directive and the colon of an accessibility title before a direction in a requirement diagram]
+[test: U+2029 between a directive and the colon of an accessibility title before a direction in a requirement diagram]
 [fixture: accessibility-statements/first-column-text-brought-to-the-colon-with-semicolon]
 
 そのような方向を含まない行は、ほかの文と同じに字下げします。

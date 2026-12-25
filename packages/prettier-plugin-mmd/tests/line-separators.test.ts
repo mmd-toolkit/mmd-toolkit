@@ -2213,6 +2213,16 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in an ER diagram",
+    "erDiagram\nA\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "erDiagram\n  A\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
+  [
     "U+2028 at the inline closing edge of a multiline ER description",
     "erDiagram\naccDescr {\none\ntwo\u2028  }\n",
     "erDiagram\n  accDescr {\n    one\n    two\u2028  }\n",
@@ -5615,6 +5625,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "U+2028 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2028:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2028: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
+    "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2029:\ndirection LR\n",
+    "requirementDiagram\n  element a {\n  }\naccTitle%%{x}%%\u2029: direction LR\n",
+  ],
   [
     "requirement/multi-line-statements/header-and-field-comment-regions-ls",
     "requirementDiagram\nrequirement\u2028%% heading\n r {\nid\u2028%% field\n : 1\n}\n",

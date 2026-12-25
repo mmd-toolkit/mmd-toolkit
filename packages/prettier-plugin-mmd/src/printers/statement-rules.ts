@@ -1308,24 +1308,17 @@ function findGapBeforeFirstDirective(
 }
 
 /**
- * Which blanks of the text after a keyword a declared `white-space` makes the
- * drawing show: `"start"` the ones before the text, `"both"` the ones before it
- * and at its end. A text that no declared `white-space` reaches, and a text of
- * a statement that passes none, is drawn the same without them
- * (docs/compatibility.md, Texts after a keyword that are drawn the same).
- */
-export type WhiteSpaceBlanks = "start" | "both"
-
-/**
- * Puts one space before the directives that end a text in `[from, end)` and
- * the printed line with it, where they touch the text (docs/compatibility.md,
- * Directives at the end of a line). The spaces and tabs after them are left
- * out by the caller or are outside the printed text. A text of directives
- * only gets none, since the line then holds a keyword with no text.
+ * Puts one space before the directives that end a text of `statement` in
+ * `[from, end)` and the printed line with it, where they touch the text
+ * (docs/compatibility.md, Directives at the end of a line). The spaces and tabs
+ * after them are left out by the caller or are outside the printed text. A text
+ * of directives only gets none, since the line then holds a keyword with no
+ * text.
  */
 export function spaceDirectivesEndingText(
   source: Source,
   atoms: Atom[],
+  statement: Node,
   from: number,
   end: number,
 ): void {
@@ -1349,7 +1342,7 @@ export function spaceDirectivesEndingText(
     !takesSpaceAtLineEnd(
       source,
       { range: [position, endOfDirectives] },
-      { statement: undefined, opensBlock: false },
+      { statement, opensBlock: false },
     ) ||
     source.text.slice(from, position).trim() === ""
   )
@@ -1396,6 +1389,11 @@ export function spaceDirectivesEndingText(
  * (docs/compatibility.md, Texts after a keyword that are drawn the same).
  * `runs` tells which of the runs of spaces and tabs inside the text are printed
  * as one space (see `TextRuns`). `isBlank` is the one of `collectTextEndEdits`.
+ * `drawnByWhiteSpace` says that a declared `white-space` that reaches the text
+ * makes the drawing show the blanks at its start and at its end: nothing of it
+ * is changed there. A text of a statement that does not pass it is drawn the
+ * same without them (docs/compatibility.md, Texts after a keyword that are
+ * drawn the same).
  */
 export function trimTextAfterKeyword(
   source: Source,
@@ -1403,7 +1401,7 @@ export function trimTextAfterKeyword(
   text: Range | null,
   runs: TextRuns,
   isBlank: (character: string) => boolean = isSpaceOrTab,
-  drawnBlanks?: WhiteSpaceBlanks,
+  drawnByWhiteSpace = false,
   besides: readonly TextEdit[] = [],
 ): void {
   if (text === null) return
@@ -1412,16 +1410,13 @@ export function trimTextAfterKeyword(
   if (textStart.start >= to) return
   const { start, skipsDirective } = textStart
   // Where a declared `white-space` keeps the blanks of the text in the drawing,
-  // the ones that it draws stay as written (see `WhiteSpaceBlanks`).
-  const reached =
-    drawnBlanks !== undefined && isReachedByWhiteSpace(source, from, to)
-  const edits: TextEdit[] = reached ? [] : leadingBlankEdits(source, textStart)
-  if (!(reached && drawnBlanks === "both")) {
-    appendItems(
-      edits,
-      collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
-    )
-  }
+  // the text stays as written.
+  if (drawnByWhiteSpace && isReachedByWhiteSpace(source, from, to)) return
+  const edits = leadingBlankEdits(source, textStart)
+  appendItems(
+    edits,
+    collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
+  )
   appendItems(edits, besides)
   replaceInAtoms(source, atoms, edits)
 }
