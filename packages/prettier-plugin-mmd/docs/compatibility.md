@@ -14652,18 +14652,19 @@ The colon stays where a `;` or the `---` of a hidden YAML block touches it, and
 where a directive that is not closed touches it and a line with a statement or a
 comment follows, or one with a directive. Without the colon, every version that
 counts rejects a cynefin header before a `;` that the line rule removes, and
-either header where the first line after the directive that is not blank holds a
-statement. The colon stays too where only whitespace separates it from a
-directive that is not closed before it on its line, in three cases. In the
-first, a statement is the first thing after the colon, on its line or a later
-one, with the directives that are not closed left out, as in `radar-beta%%{x y:`
-before an `axis` line: without the colon the directive would take the whitespace
-or the line break, and the statement would join the header. In the second, the
-whitespace before the colon holds a character other than a space or a tab, such
-as U+2028 or a no-break space, which a second formatting would drop without the
-colon. In the third, the first thing after the colon of a cynefin header is a
-comment that holds a U+2028 or a U+2029, with the directives that are not closed
-left out: 11.16.1 and 11.17.2 reject that header without the colon (see
+either header where, after the directive that is not closed, the first line that
+is not blank holds a statement. The colon stays too where only whitespace
+separates it from a directive that is not closed before it on its line, in three
+cases. In the first, a statement is the first thing after the colon, on its line
+or a later one, with the directives that are not closed left out, as in
+`radar-beta%%{x y:` before an `axis` line: without the colon the directive would
+take the whitespace or the line break, and the statement would join the header.
+In the second, the whitespace before the colon holds a character other than a
+space or a tab, such as U+2028 or a no-break space, which a second formatting
+would drop without the colon. In the third, the first thing after the colon of a
+cynefin header is a comment that holds a U+2028 or a U+2029, with the directives
+that are not closed left out: 11.16.1 and 11.17.2 reject that header without the
+colon (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So before another comment or a closed directive it is removed, as after a header
 without a directive. In a cynefin diagram a comment that touches that closed
@@ -14839,8 +14840,8 @@ gitgraph/header/header-bt]
 Where `---` follows the directive after the colon, the colon stays. It stays too
 where that directive is not closed and a line with a statement, a comment, or a
 directive follows. Every version that counts that reads the text with the colon
-rejects it without the colon before `---`, and where the first line after the
-directive that is not blank holds a statement.
+rejects it without the colon before `---`, and where, after the directive that
+is not closed, the first line that is not blank holds a statement.
 
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept] [fixture:
