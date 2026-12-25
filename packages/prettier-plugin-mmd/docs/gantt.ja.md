@@ -1138,7 +1138,7 @@ Db はどの区切りでも同じで、区切りの種類は書かれたまま�
 
 [fixture: lists/empty-items-kept]
 
-リストの末尾の空白は落とします。
+リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
 includes と excludes のリストの末尾にも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -1161,6 +1161,34 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 空白 1 個の形が拒否されるので、この 2 個の空白は残ります。
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+`includes` や `excludes` の次の行に空白だけのリストがあるときは、
+改行とリストの最初の空白 1 文字を残します。
+mermaid.js は改行をキーワードの後の区切りとして読み、
+リストのテキストにはさらに 1 文字以上を必要とします。
+
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
+[fixture: lists/blank-next-line-at-end]
+[fixture: lists/blank-next-line-then-empty-lines]
+[fixture: lists/blank-next-line-after-empty-description]
+[fixture: lists/blank-next-line-before-hash]
+[fixture: lists/blank-next-line-before-semicolon]
+[test: a tab as the list on the next line]
+[test: U+00A0 as the list on the next line]
+[test: U+2028 as the list on the next line]
+[test: U+2029 as the list on the next line]
+
+ここにあるディレクティブ、コメント行、行の規則が無視する `;` は、
+元の位置に残します。
+mermaid.js はリストを読む前にこれらを取り除くので、この 2 文字には数えません。
+
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-directive]
+[fixture: lists/blank-next-line-between-directives]
+[fixture: lists/blank-next-line-before-directive]
+[fixture: lists/blank-next-line-after-directive-and-comment]
+[fixture: lists/blank-next-line-after-ignored-semicolon]
 
 mermaid.js はリストのテキスト全体の大文字小文字を、分ける前に小文字にします。
 大文字のシグマは、その前の、変換が無視しない文字が文字で終わり、
@@ -1768,9 +1796,12 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 取るものの前のキーワードの後の改行と、
 `accTitle` や `accDescr` のコロンの前の改行には、規則 1 から 3 が形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+ただし、[空白だけのリスト](#リスト)の前の改行は残します。
 
 [fixture: multi-line-statements/value-on-next-line-joined]
 [fixture: multi-line-statements/blank-lines-between-keyword-and-day]
+[fixture: lists/blank-next-line-includes]
+[fixture: lists/blank-next-line-excludes]
 
 click、weekday/weekend、includes/excludes、アクセシビリティの行の文では、
 注釈類の改行を保ちます。

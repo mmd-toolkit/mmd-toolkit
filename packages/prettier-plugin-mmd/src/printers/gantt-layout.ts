@@ -44,6 +44,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
+  skipRemoved,
   textRead,
 } from "./source.ts"
 
@@ -97,8 +98,7 @@ export function isGanttStatement(node: MermaidAst): node is GanttStatement {
 /**
  * Where the printed text of a statement ends: at its last token, or, for a
  * statement whose keyword or colon needs whitespace after it that its range
- * leaves out, after the first character of that whitespace (see
- * `findBlankRemainder`).
+ * leaves out, after the required whitespace (see `findBlankRemainder`).
  */
 export function findGanttPrintedEnd(
   source: Source,
@@ -118,9 +118,8 @@ export function findGanttPrintedEnd(
  * text another one at least). The whitespace is outside the range of the
  * statement, and its first character, or its first two for a list, are
  * printed as written (docs/gantt.md, Task data and Lists). Null when the
- * statement is not of that kind, or when the line goes on after the
- * whitespace with anything but spaces and tabs, which is read by the line
- * (see `findGanttKeptLines`).
+ * statement is not of that kind, or when the whitespace is on the same
+ * line and the line must stay whole (see `findGanttKeptLines`).
  */
 export function findBlankRemainder(
   source: Source,
@@ -128,6 +127,16 @@ export function findBlankRemainder(
 ): Atom | null {
   if (!endsWithNeededWhitespace(source, statement)) return null
   const start = statement.range[1]
+  if (statement.type !== "GanttTaskStatement") {
+    // A line feed can separate the keyword from the list text. Keep it and
+    // the first character of the list together, through anything the lexer
+    // skips (diagrams/gantt.md, The statement context, rules 16 and 17).
+    const separator = skipRemoved(source, start)
+    if (source.text[separator] === "\n") {
+      const listStart = skipRemoved(source, separator + 1)
+      return { start, end: listStart + 1 }
+    }
+  }
   const first = source.text[start]
   if (first !== " " && first !== "\t") return null
   let end = start
@@ -446,8 +455,8 @@ function taskRules(
 /**
  * The rules of a list of `includes` or `excludes`: the first item stands
  * after one space, a `,` touches what is before it, and an item stands after
- * one space, also after a `,` (docs/gantt.md, Lists). Whitespace only is one
- * character after the keyword (see `findBlankRemainder`).
+ * one space, also after a `,` (docs/gantt.md, Lists). A list of whitespace
+ * only keeps its separator and one character (see `findBlankRemainder`).
  */
 function listRules(
   source: Source,

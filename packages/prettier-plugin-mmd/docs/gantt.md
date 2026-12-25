@@ -1095,10 +1095,10 @@ Commas with no item between them stay as written.
 
 [fixture: lists/empty-items-kept]
 
-The whitespace at the end of a list is dropped. Prettier removes the spaces and
-tabs at the end of a line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
-removal at the end of an includes or excludes list.
+The whitespace at the end of a list is dropped unless it is the whole list text.
+Prettier removes the spaces and tabs at the end of a line.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
+removal at the end of an `includes` or `excludes` list.
 
 [fixture: lists/trailing-whitespace-dropped]
 
@@ -1114,6 +1114,31 @@ spaces and tabs between a keyword and its text, as Prettier prints `return  x`
 as `return x;`; the rejected one-space form is why these two spaces stay.
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
+
+If the list text on the line after `includes` or `excludes` is all whitespace,
+the line break and the first character of the list stay. mermaid.js reads the
+line break as the separator after the keyword and needs at least one more
+character for the list text.
+
+[fixture: lists/blank-next-line-includes] [fixture:
+lists/blank-next-line-excludes] [fixture: lists/blank-next-line-at-end]
+[fixture: lists/blank-next-line-then-empty-lines] [fixture:
+lists/blank-next-line-after-empty-description] [fixture:
+lists/blank-next-line-before-hash] [fixture:
+lists/blank-next-line-before-semicolon] [test: a tab as the list on the next
+line] [test: U+00A0 as the list on the next line] [test: U+2028 as the list on
+the next line] [test: U+2029 as the list on the next line]
+
+Directives, comment lines and ignored `;` here stay in place. They do not count
+toward those two characters because mermaid.js removes them before reading the
+list.
+
+[fixture: lists/blank-next-line-after-comment] [fixture:
+lists/blank-next-line-after-directive] [fixture:
+lists/blank-next-line-between-directives] [fixture:
+lists/blank-next-line-before-directive] [fixture:
+lists/blank-next-line-after-directive-and-comment] [fixture:
+lists/blank-next-line-after-ignored-semicolon]
 
 mermaid.js lowers the case of the whole list text before it splits it. A capital
 sigma becomes the final `ς` when the characters before it that the conversion
@@ -1698,10 +1723,12 @@ the keyword with one space. At a line break after a keyword before what it
 takes, or before the colon of `accTitle` or `accDescr`, rules 1 to 3 give no
 form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-Empty lines there are dropped too.
+Empty lines there are dropped too. A [list of whitespace only](#lists) keeps its
+line break.
 
 [fixture: multi-line-statements/value-on-next-line-joined] [fixture:
-multi-line-statements/blank-lines-between-keyword-and-day]
+multi-line-statements/blank-lines-between-keyword-and-day] [fixture:
+lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
 accessibility line statements. Place later structural parts and standalone
