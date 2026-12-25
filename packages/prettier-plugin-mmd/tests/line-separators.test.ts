@@ -44433,19 +44433,34 @@ const mindmapDirectiveEndExamples: readonly (readonly [
     "mindmap\n  root\n    a %%{x}%% u %%{y}%%  \n",
   ],
   [
+    "U+3000 after the directive of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000 and spaces after the directive of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+  ],
+  [
+    "U+3000 between two directives of a bare mindmap node with ::: in its text",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+  ],
+  [
     "U+3000 after the directive of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
   ],
   [
     "U+3000 between two directives of a mindmap node with a class",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
-    "mindmap\n  root\n    a:::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
   ],
 ]
 
