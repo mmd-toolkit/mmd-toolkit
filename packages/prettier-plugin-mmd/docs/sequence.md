@@ -477,8 +477,10 @@ text of a `details` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A run outside the name and the URL of a `link`, such as a run beside the `@` of
 `link A: Docs   @   https://x.y`, and a run outside the strings of the JSON, is
-printed as one space. A text stays as written in a diagram whose frontmatter or
-directives declare
+printed as one space. A run in the color of a `box` stays where a selector of
+the settings compares `fill` (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A text stays as written in a diagram whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 but for the text of a block and the color of a `rect`, which are printed there
 as in a diagram without the declaration (see
@@ -584,11 +586,13 @@ whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 mermaid.js reads the text of a `box` as a whole: when its first word is no
 color, it takes the whole text as the name of the box, and reads the prefix
 `wrap:` or `nowrap:` from it. The runs of spaces in it are printed as one space,
-as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), and a
-run of tabs alone stays where the text wraps, which depends on whether the first
-word is a color: `box Purple nowrap: x` does not wrap where the settings make
-the diagram wrap, since `Purple` is a color, and `box Group nowrap: x` does,
-since `Group` is none, as defined under
+as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), but
+not in a color that a selector of the settings reads (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
+and a run of tabs alone stays where the text wraps, which depends on whether the
+first word is a color: `box Purple nowrap: x` does not wrap where the settings
+make the diagram wrap, since `Purple` is a color, and `box Group nowrap: x`
+does, since `Group` is none, as defined under
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:
@@ -904,6 +908,21 @@ units, and after a comma it stands between two spaces (see
 `rect rgb( 1 %%{init: {}}%% ,2,3)` is printed `rect rgb(1%%{init: {}}%%, 2, 3)`,
 and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 `rect rgb(1, %%{init: {}}%% 2, 3)`.
+
+If a style sheet in the settings has an attribute selector that compares `fill`
+by value, the formatter keeps every `rect` color and every `box` candidate that
+a browser can read as a color. The selector can read the spaces in the color.
+CSS applies to the whole figure. Formatting writes no selectors, so the test for
+such a selector gives the same answer before and after formatting. A candidate
+that no browser reads as a color starts the title, which is printed as it is
+without the selector (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/rect-kept-where-css-reads-fill] [fixture:
+colors/box-kept-where-css-reads-fill] [fixture:
+colors/box-title-spaced-where-css-reads-fill] [fixture:
+colors/rect-kept-where-css-reads-words-of-fill] [fixture:
+colors/rect-spaced-where-css-asks-for-fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped] [fixture:
@@ -2214,16 +2233,20 @@ characters as escapes too (see
   `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
   ` direction TB]` in a flowchart, are drawn differently with a space in every
   version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
-  is rejected with a space by every version that counts. A gap before a mark or
-  a word stays as written on a line where the line rule ignores a `;` too, as
-  the line is written or with a space in place of each U+2028 and U+2029:
-  `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with a
-  space, and `A->>B`, U+2028, and `: style x:#f00;` stays as well. The
-  `classDef` statement of a state diagram stays as written, like the `classDef`
-  and `style` statements of a class diagram and the `style` statement of a block
-  diagram: a space in place of the character draws another figure in every
-  version that counts that accepts both forms, and for the block diagram in
-  10.9.8 and 11.7.0 (see
+  is rejected with a space by every version that counts. In flowcharts and
+  swimlane diagrams, the [rule for semicolons](./flowchart.md#semicolons) also
+  applies to gaps before marks and words. In other diagrams, such a gap stays as
+  written on a line where the line rule ignores a `;`, as the line is written or
+  with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
+  `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
+  `: style x:#f00;` stays as well. A `;` that the formatter drops at the end of
+  a line that starts with a title, an `accTitle:`, or an `accDescr:` and holds
+  no other `;` is not read: in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`. The `classDef` statement of a state
+  diagram stays as written, like the `classDef` and `style` statements of a
+  class diagram and the `style` statement of a block diagram: a space in place
+  of the character draws another figure in every version that counts that
+  accepts both forms, and for the block diagram in 10.9.8 and 11.7.0 (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The `classDef` statement of a block diagram stays as written too. So do the
   gaps of a statement, a member, a padding, or a line that the section of its
@@ -2392,6 +2415,23 @@ characters as escapes too (see
   that ends a participant] [test: sequence: U+2028 before an as that ends an
   actor] [test: timeline: U+2028 before the word of a style line, where the line
   rule cuts the rule]
+
+  [test: quadrant drops U+2028 at the start of a title before a point] [test:
+  quadrant drops U+2029 at the start of a title before a point] [test: quadrant
+  drops U+2029 at the start of a title] [test: quadrant drops U+2029 at the
+  start of a title after a directive] [test: quadrant drops U+2029 after the
+  colon of accTitle] [test: quadrant drops U+2029 after the colon of accDescr]
+  [test: sequence drops U+2029 after the colon of accTitle] [test: xychart drops
+  U+2029 after the colon of accDescr] [test: quadrant keeps U+2029 with two
+  semicolons] [test: xychart drops U+2029 at the start of a title before a plot]
+  [test: quadrant drops U+2029 at the start of a title after a form feed] [test:
+  quadrant keeps U+2029 with a semicolon in the title] [test: quadrant keeps
+  U+2029 with a statement after the semicolon] [test: quadrant keeps U+2029 with
+  a comment after the semicolon] [test: quadrant keeps U+2029 before a
+  separating semicolon that stays] [test: xychart keeps U+2029 before a title
+  that ends on a later line] [test: agentflow keeps U+2029 in a link before a
+  semicolon of a string] [test: agentflow keeps U+2029 in a link after a click
+  word] [test: class keeps U+2029 and the semicolon of accTitle]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so
@@ -2875,10 +2915,17 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops other whitespace at the
+end of the last line of text, such as a no-break space; at the end of another
+line of text, a no-break space and a U+3000 change the accessible text, so they
+stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2888,7 +2935,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: sequence no-break-space-at-line-ends] [test: accessibility blocks:
-sequence whitespace-before-line-separators-kept]
+sequence whitespace-before-line-separators-kept] [test: accessibility blocks:
+sequence whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

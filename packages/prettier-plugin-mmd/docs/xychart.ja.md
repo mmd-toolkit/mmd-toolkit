@@ -611,6 +611,10 @@ mermaid.js の文書の例が使う形です（詳しくは、
 [テキストの引用符](./compatibility.ja.md#テキストの引用符)を参照）。
 `title Sales` は `title "Sales"` と印字し、
 `x-axis ["a", "b"]` は `x-axis [a, b]` と印字します。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは、
+テキストを引用符で囲みません。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 1 語とは、ASCII の英字、数字、`_`、`-` だけが、空白なしで続くものです。
 mermaid.js は引用符なしのテキストの空白を落とすので（`a b` はテキスト `ab`）、
 `"a b"` と `a b` は同じテキストではありません。
@@ -800,6 +804,11 @@ Prettier は行末の空白とタブを取り除きます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 mermaid.js が説明から LF 後の字下げを除くためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+テキストの行の間の空行の形を与えます。
+ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
+ブロックの頭にも終わりにも空行を置きません。
+Prettier が関数本体の文を印字する形です。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
@@ -810,6 +819,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-closing-brace-at-the-level-of-the-statement]
 [fixture: accessibility-statements/block-then-statement-on-the-closing-line]
+[fixture: multi-line-values/blank-line-run-collapsed]
+[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 ブロックに続く文の後のコメントは、その文のものです。
 その文は別の行に移るので、このコメントは、
@@ -915,6 +926,14 @@ xychart
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -929,6 +948,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: xychart no-break-space-at-line-ends]
 [test: accessibility blocks: xychart whitespace-before-line-separators-kept]
+[test: accessibility blocks: xychart whitespace-at-the-end-of-the-text]
 
 ### 空の説明ブロック
 
@@ -1104,11 +1124,6 @@ U+2028 の代わりに空白か改行を置くと、固定した版の mermaid.j
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-テキストの行の間の空行の形を与えます。
-ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
-ブロックの頭にも終わりにも空行を置きません。
-Prettier が関数本体の文を印字する形です。
 Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
@@ -1119,8 +1134,6 @@ Mermaid が LF 後の字下げを除くためです。
 [fixture: multi-line-values/category-string-with-line-breaks-kept]
 [fixture: multi-line-values/description-block-lines-kept]
 [fixture: multi-line-values/comment-line-inside-a-block-kept]
-[fixture: multi-line-values/blank-line-run-collapsed]
-[fixture: multi-line-values/blank-lines-at-the-end-dropped]
 
 入力
 ([multi-line-values/string-with-line-breaks-kept-input.mmd](../tests/fixtures/xychart/multi-line-values/string-with-line-breaks-kept-input.mmd)):

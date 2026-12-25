@@ -24,10 +24,10 @@ import {
   findJoiningRegionEndInLine,
   holdsKeptSemicolon,
   holdsOwnSemicolonIn,
-  keepsClosingOnItsLine,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
+  splitsClosing,
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
@@ -52,7 +52,6 @@ import {
   findCoveringRange,
   findFirstIndex,
   findTokenEndingBefore,
-  findTokenStartingAt,
   findTriviaBetween,
   findTriviaAt,
   isSpaceOrTab,
@@ -253,11 +252,12 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * The end of text kept as written within a joined line, with a U+2028 or
    * U+2029 in it. Unlike `keptGapEnd`, this keeps the spacing of a gap within a
-   * line, and no line break. Where it keeps nothing, `printBlock` keeps the gap
-   * that holds a joining region of a layout that sets
-   * `joiningRegionsPrintedAsWritten`.
+   * line, and no line break. The gap runs from `start` to `end`, and is kept
+   * where the returned offset is after `start` and not before `end`. Where it
+   * keeps nothing, `printBlock` keeps the gap that holds a joining region of a
+   * layout that sets `joiningRegionsPrintedAsWritten`.
    */
-  readonly keptInlineGapEnd?: (start: number) => number
+  readonly keptInlineGapEnd?: (start: number, end: number) => number
   /**
    * What precedes a closing delimiter on a joined line even without a
    * following statement. Empty description blocks can require attachment;
@@ -267,8 +267,9 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
-   * grammar then requires a newline before the first child, and when nothing
-   * but whitespace is left on the opening line to keep.
+   * grammar then requires a newline before the first child, when nothing but
+   * whitespace is left on the opening line to keep, and when the root of a
+   * mindmap stands on it, which is printed on a line of its own.
    */
   readonly keepsOpeningLine?: boolean
   /**
@@ -288,7 +289,9 @@ export interface BlockRules<Statement extends Positioned> {
    * - kanban and mindmap: the first U+2028 or U+2029 that ends a diagram
    *   comment, from `offset` to the line feed, and otherwise undefined
    *   (`findCommentEndInLine`; docs/kanban.md, Whitespace characters;
-   *   docs/mindmap.md, Line separators).
+   *   docs/mindmap.md, Line separators). A mindmap also returns `offset`
+   *   itself at the end of its header keyword where the root follows a
+   *   directive on that line (docs/mindmap.md, Directives).
    * - Ishikawa: that separator, and otherwise the line feed, never undefined
    *   (`findNodeLineEnd`; docs/ishikawa.md, Line separators).
    * - C4 and use case: the first U+2028 or U+2029 outside comments and
@@ -659,7 +662,7 @@ export function printBlock<Statement extends Positioned>(
    * comment line after U+2028 or U+2029).
    */
   function keptInlineGapEnd(start: number, end: number): number {
-    const own = rules.keptInlineGapEnd?.(start)
+    const own = rules.keptInlineGapEnd?.(start, end)
     if (own !== undefined && own > start) return own
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
@@ -1419,7 +1422,7 @@ export function printBlock<Statement extends Positioned>(
   /**
    * Where the closing of the block that `last` is stands, which ends at
    * `position`, where the printer puts it on a line of its own (see
-   * `findClosingJoinAt`), or undefined. What follows the closing on its line
+   * `splitsClosing`), or undefined. What follows the closing on its line
    * goes to that line, and the `;` that the line rule ignores there is dropped
    * as it is on a line of its own, whatever the lines before it hold.
    */
@@ -1430,14 +1433,7 @@ export function printBlock<Statement extends Positioned>(
     if (last === undefined || !rules.holdsStatements(last)) return undefined
     const closing = findTokenEndingBefore(source, position)
     if (closing === undefined || closing.range[1] !== position) return undefined
-    let printedEnd = closing.range[0]
-    while (
-      printedEnd > 0 &&
-      isWhitespace(source.text[printedEnd - 1]) &&
-      source.text[printedEnd - 1] !== "\n"
-    )
-      printedEnd--
-    return findClosingJoinAt(closing.range[0], printedEnd) === null
+    return splitsClosing(source, kept, closing.range[0], rules.keptClosingJoin)
       ? closing.range[0]
       : undefined
   }
@@ -1741,31 +1737,15 @@ export function printBlock<Statement extends Positioned>(
     printedEnd: number,
     hasLines: boolean,
   ): string | null {
-    return bounds.isTopLevel || !hasLines
-      ? null
-      : findClosingJoinAt(bounds.end, printedEnd)
-  }
-
-  /**
-   * What stands before the closing that starts at `closingStart` on its line,
-   * or null, where the last line of the block before it ends at `printedEnd`.
-   */
-  function findClosingJoinAt(
-    closingStart: number,
-    printedEnd: number,
-  ): string | null {
-    const closingLine = lineStartOf(source, closingStart)
     if (
-      !isKept(closingStart) ||
-      lineStartOf(source, printedEnd - 1) !== closingLine
-    ) {
+      bounds.isTopLevel ||
+      !hasLines ||
+      splitsClosing(source, kept, bounds.end, rules.keptClosingJoin, printedEnd)
+    )
       return null
-    }
-    if (kept.verbatim.has(closingLine)) return ""
-    if (rules.keptClosingJoin !== undefined) return rules.keptClosingJoin
-    const closing = findTokenStartingAt(source, closingStart)
-    if (closing === undefined) return null
-    return keepsClosingOnItsLine(source, closing) ? " " : null
+    return kept.verbatim.has(lineStartOf(source, bounds.end))
+      ? ""
+      : (rules.keptClosingJoin ?? " ")
   }
 
   if (rules.keepsOpeningLine !== false && isKept(bounds.start - 1)) {
@@ -1883,6 +1863,7 @@ export function printBlock<Statement extends Positioned>(
         ),
         ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
+        statement,
         blankBefore: directiveLine === null && blankBefore,
         endsWithWhitespace:
           rules.endsWithPrintedSpace?.(statement) === true ||
@@ -1906,6 +1887,7 @@ export function printBlock<Statement extends Positioned>(
     pushLine({
       ...line,
       ...writtenBreak,
+      statement,
       doc: withLeading(gap.leading, line.doc),
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
@@ -2210,11 +2192,8 @@ export function printInlineGap(
   omittedRanges: readonly Range[] = [],
   relocatedWhitespace: readonly Range[] = [],
 ): Doc {
-  if (
-    keptEnd !== undefined &&
-    keptEnd(start, end) > start &&
-    end <= keptEnd(start, end)
-  )
+  const keptTo = keptEnd?.(start, end)
+  if (keptTo !== undefined && keptTo > start && end <= keptTo)
     return printAsWritten(source, start, end)
   if (start >= end)
     return (ordinaryRule === "space" || ordinaryRule === "single") &&

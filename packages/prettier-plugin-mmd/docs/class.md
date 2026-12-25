@@ -810,8 +810,10 @@ the whitespace around it: `style A fill:url(a ,  b)` is printed
 parenthesis is printed as around any other `,`:
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` is printed
 `style A fill: url(a ,  b:  c), stroke: blue`. The spaces and tabs at the ends
-of the parentheses of `url(` are dropped: `style A fill:url( a,b )` is printed
-`style A fill: url(a,b)` (see
+of the parentheses of `url(` are dropped, except where a selector in the
+settings compares by value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
+`style A fill:url( a,b )` is printed `style A fill: url(a,b)` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 A `%%` after the style is part of the last style, outside the parentheses:
 `style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
@@ -1006,11 +1008,13 @@ A `,` that a comment or the parentheses of `url(` holds stays as written in a
 `classDef k fill:url(a ,  b)` is printed `classDef k fill: url(a ,  b)`,
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `classDef k fill:red /* a ,  b */` is printed
-`classDef k fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef k fill:url( a,b )` is printed
-`classDef k fill: url(a,b)`), and a `%%` after the style, which is part of the
-last style, or a directive inside the parentheses is read as in a `style`.
+`classDef k fill: red /* a ,  b */`. A `,` after the comment or the closing
+parenthesis is printed like any other `,`. As in a `style`, the formatter drops
+the spaces and tabs just inside the parentheses of `url(` unless a selector in
+the settings compares by value an attribute that holds them (see
+[Colors](#colors)). Without such a selector, `classDef k fill:url( a,b )` is
+printed `classDef k fill: url(a,b)`. A `%%` after the style, which is part of
+the last style, or a directive inside the parentheses is read as in a `style`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`, as for a `style`. The form with one space after
 the `,` is no other way of writing `url(a,b)`: `classDef k fill:url(a,b)` draws
@@ -1949,6 +1953,16 @@ written: lowercasing its fragment changes the `fill` that the browser computes.
 
 [corpus fixture: class/db-style-spaces]
 
+In a `style`, a color keeps its case where a selector in the settings compares
+by value an attribute that can hold it. In both a `style` and a `classDef`, the
+whitespace inside parentheses stays as written where a selector compares the
+value of an attribute that can hold that whitespace (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/function-padding-kept-where-css-reads-fill] [fixture:
+colors/class-def-function-padding-kept-where-css-reads-style]
+
 [fixture: colors/colors-in-lower-case] [fixture:
 class/colors/class-def-capitals-kept] [fixture:
 class/colors/color-directive-after-digits-kept] [fixture:
@@ -2248,10 +2262,17 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter drops the other
-whitespace at the end of the last line of text, such as a no-break space; at the
-end of another line of text, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace follows such a `;` up to a `}` on its line, the whitespace before the
+`;` is not printed, and one space stands before the `}` where whitespace stood
+on either side of the `;`; after another `;` with only whitespace and directives
+between them, it stays as written. The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space; at the end of
+another line of text, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [fixture: multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
@@ -2261,7 +2282,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: class no-break-space-at-line-ends] [test: accessibility blocks: class
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: class
+whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

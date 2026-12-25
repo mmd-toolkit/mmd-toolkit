@@ -3,22 +3,35 @@ import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import { findLineFeedAfterDirective, lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findTokensBetween, isSpaceOrTab } from "./source.ts"
+import {
+  findDirectiveEndingAt,
+  findTokensBetween,
+  isLineSeparator,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
-import { findKeptBodyOpenings } from "./state-layout.ts"
+import { findRewrittenBodyOpenings } from "./state-layout.ts"
 
 /**
  * The text with each U+2028 and U+2029 written as a space where it stands in a
  * gap whose line feed is joined after a directive (docs/compatibility.md, Line
  * breaks after a directive). In the statements named by
  * `readsSeparatorAsSpace` the printer prints such a separator as a space, so
- * the line feed has to be joined already in the first formatting. Undefined
- * where there is no such character.
+ * the line feed has to be joined already in the first formatting. Also each one
+ * before a `{` whose line the printer writes anew from its start (see
+ * `findRewrittenBodyOpenings`). Undefined where there is no such
+ * character.
  */
 export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
   const offsets: number[] = []
-  forEachNode(source.root.body, (node) => {
-    const readsAt = readsSeparatorAsSpace(source, node)
+  const diagram = source.root.body
+  const openings =
+    diagram.type === "StateDiagram"
+      ? findRewrittenBodyOpenings(source, diagram.body)
+      : new Set<number>()
+  forEachNode(diagram, (node) => {
+    const readsAt = readsSeparatorAsSpace(source, node, openings)
     if (readsAt === undefined) return
     const tokens = findTokensBetween(source, ...node.range).filter(
       (token) => token.type !== "Directive",
@@ -31,14 +44,44 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
           source,
           tokens[index - 1].range[1],
           tokens[index].range[0],
+          openings,
         ),
       )
     }
   })
+  // The printer writes the start of the line of the `{` anew even where the
+  // line break stays, as after a comment (docs/state.md, Line separators).
+  for (const opening of openings)
+    appendItems(offsets, findSeparatorsOnLineBefore(source, opening))
   if (offsets.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of offsets) characters[offset] = " "
   return characters.join("")
+}
+
+/**
+ * The offsets of the separators between the line feed before `end` and `end`,
+ * where only whitespace and directives stand between them. Empty where
+ * anything else stands on the line before `end`.
+ */
+function findSeparatorsOnLineBefore(
+  source: Source,
+  end: number,
+): readonly number[] {
+  const separators: number[] = []
+  let offset = end
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, offset)
+    if (directive !== undefined) {
+      offset = directive.range[0]
+      continue
+    }
+    const character = source.text.charAt(offset - 1)
+    if (character === "\n") return separators
+    if (character === "" || !isWhitespace(character)) return []
+    if (isLineSeparator(character)) separators.push(offset - 1)
+    offset--
+  }
 }
 
 /**
@@ -55,17 +98,16 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
 function readsSeparatorAsSpace(
   source: Source,
   node: Node,
+  openings: ReadonlySet<number>,
 ): ((previous: Token, next: Token) => boolean) | undefined {
   switch (node.type) {
     case "C4BoundaryStatement":
       return opensBlock
-    case "StateDiagram": {
-      const keptOpenings = findKeptBodyOpenings(source, node.body)
+    case "StateDiagram":
       return (previous, next) =>
         opensBlock(previous, next)
-          ? !keptOpenings.has(next.range[0])
+          ? openings.has(next.range[0])
           : !holdsKeptLine(source, previous.range[1], next)
-    }
     case "ClassDeclaration":
     case "ErEntityStatement":
       return standsInEmptyBlock
@@ -126,6 +168,7 @@ function findJoinedSeparators(
   source: Source,
   from: number,
   to: number,
+  dropsEmptyLinesBefore: ReadonlySet<number>,
 ): readonly number[] {
   const separators: number[] = []
   for (let offset = from; offset < to; offset++) {
@@ -142,6 +185,7 @@ function findJoinedSeparators(
       to,
       (character) =>
         isSpaceOrTab(character) || "\r\u2028\u2029".includes(character),
+      dropsEmptyLinesBefore,
     ) !== undefined
   return isJoined ? separators : []
 }

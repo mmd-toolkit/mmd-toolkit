@@ -52,6 +52,7 @@ import {
   addWordGapEdits,
   classStatementRules,
   collectLineEndEdits,
+  readStyleList,
   trimmedTextEnd,
   styleUnitsCanCompact,
   trimmedTextDirectiveEdits,
@@ -440,7 +441,14 @@ function styleColonEdits(
   const edits: TextEdit[] = []
   for (const style of styles) {
     addColonEdit(source, style.range, edits, { keepsGapAfterStroke: true })
-    addWordGapEdits(source, style.range, edits)
+    // A quoted comma can split the reading, but the declaration is one atom.
+    const readings = readStyleList(source, statement.type, [style], true)
+    addWordGapEdits(
+      source,
+      style.range,
+      edits,
+      readings.flatMap((read) => read.keptParentheses),
+    )
   }
   return edits
 }

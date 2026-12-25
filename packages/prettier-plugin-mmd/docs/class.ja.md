@@ -926,6 +926,9 @@ mermaid.js はその前後の空白を、
 `style A fill:url(a ,  b:  c) ,  stroke :  blue` は、
 `style A fill: url(a ,  b:  c), stroke: blue` と印字します。
 `url(` の括弧の両端の空白とタブは取り除きます。
+ただし、
+設定の中の値を比べるセレクターがその空白の入る属性を指すときは残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
 `style A fill:url( a,b )` は、
 `style A fill: url(a,b)` と印字します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
@@ -1159,8 +1162,11 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k fill:url(a,b)` は、`classDef k fill: url(a,b)` と、
 `classDef k fill:red /* a ,  b */` は、
 `classDef k fill: red /* a ,  b */` と印字します。
-コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字し、
-括弧の両端の空白とタブは取り除きます。
+コメントの後ろや閉じ括弧の後ろにある `,` は、ほかの `,` と同じ形で印字します。
+`style` と同じく、`url(` の括弧の両端の空白とタブは取り除きます。
+ただし、設定のセレクターがその空白の入る属性の値を比べるときは、
+空白とタブを残します（[色](#色)を参照）。
+そのようなセレクターがなければ、
 `classDef k fill:url( a,b )` は `classDef k fill: url(a,b)` と印字します。
 スタイルの後ろの `%%`（最後のスタイルの一部です）と括弧の中のディレクティブは、
 `style` と同じに読みます。
@@ -2176,6 +2182,16 @@ class 図の `style` 文のスタイルの色が対象で、
 
 [corpus fixture: class/db-style-spaces]
 
+設定のセレクターが属性の値を比べるとき、
+`style` ではその属性に入りうる色の大文字小文字を保ちます。
+`style` と `classDef` のどちらでも、
+その属性に入りうる括弧の中の空白を書かれたまま残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/function-padding-kept-where-css-reads-fill]
+[fixture: colors/class-def-function-padding-kept-where-css-reads-style]
+
 [fixture: colors/colors-in-lower-case]
 [fixture: class/colors/class-def-capitals-kept]
 [fixture: class/colors/color-directive-after-digits-kept]
@@ -2494,6 +2510,14 @@ classDiagram
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2508,6 +2532,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: class no-break-space-at-line-ends]
 [test: accessibility blocks: class whitespace-before-line-separators-kept]
+[test: accessibility blocks: class whitespace-at-the-end-of-the-text]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
