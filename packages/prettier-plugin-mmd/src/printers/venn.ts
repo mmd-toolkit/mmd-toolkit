@@ -3,7 +3,11 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import {
+  expectToken,
+  layoutKeywordHeader,
+  readsIndentationAfterTitle,
+} from "./layout.ts"
 import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
 import {
   indentationOf,
@@ -11,7 +15,11 @@ import {
   printAsWritten,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
+import {
+  findTokenEndingBefore,
+  findTokenStartingAt,
+  findTriviaBetween,
+} from "./source.ts"
 import {
   findVennKeptLines,
   vennDiagramLineEnd,
@@ -137,6 +145,18 @@ function blockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    // The lexer reads `title`, one whitespace character, a line feed included,
+    // and more characters on the next line as a title, which the grammar
+    // rejects after `set` or in a list of names, so the directive lines after
+    // a unit that ends with the name `title` stand at the first column
+    // (docs/venn.md, Indentation).
+    readsDirectiveLineWhitespaceAfter: (unit) => {
+      const last = findTokenEndingBefore(source, unit.range[1])
+      return (
+        last?.type === "Identifier" &&
+        readsIndentationAfterTitle(source, last.value, last.range[1])
+      )
+    },
     keepsInlineDirectivesWithPrevious: true,
     keepsTrailingWhitespaceInKeptTrivia: true,
     indentationAfterTitle: "",

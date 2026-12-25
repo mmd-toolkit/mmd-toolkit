@@ -617,6 +617,14 @@ shortened, and a text that is no color stays as written (see
 
 [fixture: colors/colors-in-lower-case]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill] [fixture:
+colors/colors-kept-where-css-reads-stroke] [fixture:
+colors/colors-in-lower-case-where-css-reads-style]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/quadrant/colors/colors-in-lower-case-input.mmd)):
 
