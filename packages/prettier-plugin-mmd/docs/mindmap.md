@@ -998,6 +998,14 @@ has as many characters of indentation as the level of its step requires.
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
 
+A root on the line of the header after a directive is such a line too: it goes
+to a line of its own (see [Root on header line](#root-on-header-line)), printed
+as written from the directive.
+
+[fixture: directives/root-on-header-line-spaced] [fixture:
+directives/root-on-header-line-touching] [fixture:
+directives/root-on-header-line-wide-space]
+
 Input
 ([directives/between-nodes-input.mmd](../tests/fixtures/mindmap/directives/between-nodes-input.mmd)):
 

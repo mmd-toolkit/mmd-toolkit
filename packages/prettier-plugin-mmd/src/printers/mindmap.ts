@@ -16,6 +16,7 @@ import {
   flattenMindmap,
   layoutMindmapLine,
 } from "./mindmap-layout.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import { isPathOfType } from "./paths.ts"
 import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -123,7 +124,22 @@ function lineBlockRules(
   for (const [line, run] of leadingRuns) {
     shift = Math.max(shift, run.whitespaceAfter - rootWidth - stepOf(line))
   }
+  // A root on the header line after a directive is a line that starts with a
+  // directive too: it is not joined to the header, and its line of the diagram
+  // starts after the keyword, so it takes the indentation of such a line.
+  const keyword = expectToken(
+    findTokenStartingAt(source, diagram.range[0]),
+    "the header keyword",
+  )
+  const rootRun =
+    diagram.root === null ? undefined : leadingRuns.get(diagram.root)
+  const rootLineStart =
+    rootRun !== undefined &&
+    lineStartOf(source, rootRun.start) === lineStartOf(source, diagram.range[0])
+      ? keyword.range[1]
+      : undefined
   return {
+    keepsOpeningLine: rootLineStart === undefined,
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
     writtenReplacements: (line) =>
@@ -146,6 +162,7 @@ function lineBlockRules(
     printedStart: (line) => leadingRuns.get(line)?.start ?? line.range[0],
     // Comment-ending separators start node lines even inside a kept LF line
     // (docs/mindmap.md, Line separators).
-    diagramLineEnd: (offset) => findCommentEndInLine(source, offset),
+    diagramLineEnd: (offset) =>
+      offset === rootLineStart ? offset : findCommentEndInLine(source, offset),
   }
 }

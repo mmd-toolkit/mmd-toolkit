@@ -1038,6 +1038,14 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
 
+ヘッダーの行にあってディレクティブの後ろに書かれた根も、そのような行です。
+根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
+ディレクティブから後ろは書かれたまま印字します。
+
+[fixture: directives/root-on-header-line-spaced] [fixture:
+directives/root-on-header-line-touching] [fixture:
+directives/root-on-header-line-wide-space]
+
 入力
 ([directives/between-nodes-input.mmd](../tests/fixtures/mindmap/directives/between-nodes-input.mmd)):
 
