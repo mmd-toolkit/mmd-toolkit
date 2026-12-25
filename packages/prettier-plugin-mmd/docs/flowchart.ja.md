@@ -2732,7 +2732,7 @@ swimlane 図で、
 属性値が始まるときは、ラベルを 2 つの矢印の間に残します。
 `B == wide ==="C"` の `wide` を移すと `=` と `"` が離れ、
 mermaid.js はノードの id の位置にある `"C"` を文字列と読みます。
-対象にするどの版も `B ===|wide|"C"` を拒否します（詳しくは
+対象にするどの版も `B ===|wide| "C"` を拒否します（詳しくは
 [表](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形) を参照）。
 
 [fixture: link-label-form/swimlane-thick-link-tag-id]

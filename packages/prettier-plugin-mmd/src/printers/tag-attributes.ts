@@ -77,7 +77,8 @@ const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
  * the quotes of an HTML attribute as `'` (common.md, HTML attribute quotes).
  * This changes a link text or target id (docs/flowchart.md, Arrow spacing;
  * docs/block.md, Edges) or the ends of EBNF strings, unless the two quotes
- * enclose just one string (docs/railroad.md, Assignment).
+ * enclose just one string and the closing one cannot open a value
+ * (docs/railroad.md, Assignment).
  */
 export function gapAfterMark(
   source: Source,
@@ -117,7 +118,11 @@ export function gapAfterMark(
   if (closing === undefined) return "space"
   if (body.type === "RailroadDiagram") {
     const token = findTokenStartingAt(source, end)
-    if (token?.type === "String" && token.range[1] === closing + 1)
+    if (
+      token?.type === "String" &&
+      token.range[1] === closing + 1 &&
+      !canOpenAttribute(source.text, closing)
+    )
       return "space"
   }
   return "none"

@@ -2599,7 +2599,7 @@ In a swimlane diagram, the label stays between the arrows where the last `=` of
 the closing arrow and the `"` immediately after it start a quoted HTML attribute
 value. Moving `wide` in `B == wide ==="C"` would separate the `=` and the `"`,
 so mermaid.js would read `"C"` as a string where it expects a node id. Every
-version that counts rejects `B ===|wide|"C"` (see
+version that counts rejects `B ===|wide| "C"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:

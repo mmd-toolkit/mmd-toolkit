@@ -312,13 +312,24 @@ mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないため
 
 EBNF では、
 `=` または `::=` に接して書かれた `"` が
-[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符) の始まりで、
-その 2 つの `"` が 1 つの文字列の両端でなければ、`=` の後に空白を置きません。
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符) の始まりなら、
+`=` の後に空白を置きません。
+ただし、その 2 つの `"` が、`=` で終わらない 1 つの文字列の両端である場合は、
+空白を置きます。
 `title <a` の後の `s ="x', 'b;', "z>';` で `=` の後に空白を置くと、
 mermaid.js は 2 つの `"` を `'` と読まなくなり、
 [railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 もその形を拒否します。
+`=` で終わる文字列は、閉じる `"` が `=` の直後にあります。
+そのため、先の `=` の後に空白を置くと、その `"` が次の値を開くことがあります。
+`title <a` の後、`t="c>";` の前の `s="b=";` でその空白を置くと、
+mermaid.js は 2 つの規則を 1 つに読み、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+も別の図を描きます。
+そのため `s ="b=";` と印字します。
 
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals]
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals-colons]
 [fixture: railroad/assignment/ebnf-tag-across-strings]
 [fixture: railroad/assignment/ebnf-tag-across-strings-equals]
 [fixture: railroad/assignment/ebnf-tag-one-string]
