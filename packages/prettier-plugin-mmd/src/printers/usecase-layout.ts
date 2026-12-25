@@ -44,6 +44,7 @@ import {
   isLineSeparator,
   isStructural,
   isWhitespace,
+  skipRemoved,
 } from "./source.ts"
 import {
   addClassListRules,
@@ -56,6 +57,7 @@ import {
   styleUnitsCanCompact,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
+import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 import {
   collapseRunEdits,
   editsBesides,
@@ -739,6 +741,50 @@ function startsCommentLine(source: Source, offset: number): boolean {
   })
 }
 
+/**
+ * Whether removing the padding after `<<` changes which quotes of the
+ * stereotype mermaid.js reads as single quotes (common.md, HTML attribute
+ * quotes; docs/usecase.md, Stereotypes). A tag can already be open at `<<`,
+ * so include the text since the preceding `>` and the first `>` of the closer.
+ */
+function trimmingChangesStereotypeQuotes(
+  source: Source,
+  [start, end]: Range,
+  trimmedStart: number,
+): boolean {
+  if (start === trimmedStart) return false
+  const from = Math.max(
+    source.root.frontmatter?.range[1] ?? 0,
+    source.text.lastIndexOf(">", start - 1) + 1,
+  )
+  const prefix = source.text.slice(from, start)
+
+  /**
+   * Find pairs before removing directives and comments, then keep only
+   * the quotes that remain in the stereotype, at their written offsets.
+   */
+  function attributeQuotes(first: number): number[] {
+    const text = prefix + source.text.slice(first, end + 1)
+    const quotes: number[] = []
+    for (const tag of findTags(text, 0))
+      readAttributeQuotes(text, tag, (opening, closing) => {
+        for (const index of [opening, closing]) {
+          const offset = first + index - prefix.length
+          if (index >= prefix.length && skipRemoved(source, offset) === offset)
+            quotes.push(offset)
+        }
+      })
+    return quotes
+  }
+
+  const written = attributeQuotes(start)
+  const compact = attributeQuotes(trimmedStart)
+  return (
+    written.length !== compact.length ||
+    written.some((offset, index) => offset !== compact[index])
+  )
+}
+
 /** ER's compact shapes/suffixes and class's statement-annotation spacing. */
 function addElementRules(
   source: Source,
@@ -760,37 +806,39 @@ function addElementRules(
     rules.set(element.label.range[0], "none")
     rules.set(closing.range[0], "none")
   }
-  if (element.stereotype !== null) {
-    const range = trimmedLiteralRange(source, element.stereotype)
-    if (range === null)
+  const { stereotype } = element
+  if (stereotype !== null) {
+    const trimmed = trimmedLiteralRange(source, stereotype)
+    if (trimmed === null)
       throw new Error("prettier-plugin-mmd: an empty usecase stereotype")
     const closing = expectToken(
-      findStructuralToken(source, element.stereotype.range[1]),
+      findStructuralToken(source, stereotype.range[1]),
       "the stereotype closer",
     )
     const opening = expectToken(
-      findStructuralTokenEndingBefore(source, element.stereotype.range[0]),
+      findStructuralTokenEndingBefore(source, stereotype.range[0]),
       "the stereotype opener",
     )
-    stereotypes.push({ value: element.stereotype, range })
-    joinedBefore.add(range[0])
-    joinedBefore.add(closing.range[0])
-    // One space stands before the `<<` and nothing inside the delimiters, as
-    // in the annotation of a class (docs/usecase.md, Stereotypes).
+    // One space stands before the `<<` (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
     // A directive at an end of the text is part of the text, and the
-    // whitespace beside it keeps its written side. The padding beside a comment
-    // line at an end of the text is removed, as without the comment line
-    // (docs/usecase.md, Stereotypes).
-    const edgeDirective = findTriviaBetween(source, range[0], range[1]).some(
+    // whitespace beside it keeps its written side. A comment line follows
+    // the ordinary padding rule (docs/usecase.md, Stereotypes).
+    const edgeDirective = findTriviaBetween(source, ...trimmed).some(
       (item) =>
         item.type === "Directive" &&
-        (item.range[0] === range[0] || item.range[1] === range[1]),
+        (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
     )
+    let range = trimmed
     if (!edgeDirective) {
+      if (trimmingChangesStereotypeQuotes(source, stereotype.range, trimmed[0]))
+        range = stereotype.range
       rules.set(range[0], "none")
       rules.set(closing.range[0], "none")
     }
+    stereotypes.push({ value: stereotype, range })
+    joinedBefore.add(range[0])
+    joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
 }

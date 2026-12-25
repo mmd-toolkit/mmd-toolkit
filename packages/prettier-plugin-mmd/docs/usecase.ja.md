@@ -534,9 +534,13 @@ usecase-beta
 
 ### Stereotypes
 
-`<<` の前に空白を 1 つ置き、区切りの内側には何も置きません。
+`<<` の前に空白を 1 つ置きます。
+通常は `<<` と `>>` の内側の余白を取り除きます。
+空白とタブについては、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+[クラスの注釈](./class.ja.md#トークンの間の空白)と同じ形になります。
+Prettier が型引数を囲む山括弧の内側に空白を置かないためです。
 `A[a]<<R>>` と `A[a] <<  R  >>` は `A[a] <<R>>` になります。
-mermaid.js はテキストの両端の空白を除くので、どの書き方も同じ Db になります。
+mermaid.js はテキストの両端の空白を除くので、これらの形は同じ Db になります。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
 この空白のほうが読みやすくなります。
 図形や名前がどこで終わりステレオタイプがどこで始まるかを示し、
@@ -562,16 +566,53 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
 
-actor と use case の両方に適用し、
+余白を取るとステレオタイプの引用符の読み方が変わる場合は、
+両端の余白を書かれたまま残します。
+`<< role key="staff" >>` で `<<` の後の空白を取ると、
+2 つ目の `<` に語の文字 `r` が続くため、そこから HTML タグが始まります。
+mermaid.js はディレクティブやコメント行を取り除く前に、
+タグの最初の `>` までにある各 `="…"` を `='…'` に書き換えます。
+詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+対象にするどの版も、`role key='staff'` と `role key="staff"` を違って描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: stereotypes/attribute-actor]
+[fixture: stereotypes/attribute-directive]
+[test: usecase: stereotype attribute with no-break space and tab padding]
+[test: usecase: stereotype attribute after a comment line]
+
+引用符のない `<< role >>` や、
+2 つ目の `<` がすでにタグの始まりである `<<role key="staff"  >>` では、
+余白を取り除きます。
+`<< -role key="staff" >>` と `<< role > key="staff" >>` では、
+余白を取っても引用符はタグの外にあります。
+閉じる引用符のない `="staff`、引用符のない `=staff`、`=` のない `"staff"` には、
+書き換える引用符の組がありません。
+
+[fixture: stereotypes/attribute-plain]
+[fixture: stereotypes/attribute-no-padding]
+[fixture: stereotypes/attribute-trailing-padding]
+[fixture: stereotypes/attribute-nonword]
+[fixture: stereotypes/attribute-unclosed]
+[fixture: stereotypes/attribute-unquoted]
+[fixture: stereotypes/attribute-no-equals]
+[fixture: stereotypes/attribute-after-gt]
+
+余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
-Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白です。
-どちらの整え方も Db を保ちます。
+`<<` の前の空白は構造上の空白です。
 
 [fixture: stereotypes/stereotype-inner-kept]
 [fixture: stereotypes/stereotype-padding]
 [fixture: stereotypes/declaration-suffixes] [fixture: stereotypes/side-padding]
 [fixture: stereotypes/endpoint-suffixes]
-[fixture: stereotypes/boundary-suffixes]
+[fixture: stereotypes/boundary-suffixes] [fixture: stereotypes/attribute-actor]
+[fixture: stereotypes/attribute-use-case]
+[fixture: stereotypes/attribute-boundary]
+[fixture: stereotypes/attribute-endpoint]
 
 内部のテキストは、下に書くコメント行の前の空白 1 つを除き、書かれたままです。
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
@@ -591,13 +632,14 @@ LS、PS、NBSP は内部の内容になれます。
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
-ステレオタイプの中の共通コメント領域は、テキストと一緒に残し、
-`<<` と `>>` の内側の余白は、領域のないステレオタイプと同じに取り除きます。
-`<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、U+2028、
-` %% c`、改行、`after>>` と印字します。
+ステレオタイプの中の共通コメント領域は、テキストと一緒に残します。
+領域の有無にかかわらず、余白には同じ規則を適用します。
+たとえば `<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、
+U+2028、` %% c`、改行、`after>>` と印字します。
 U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字します（下を参照）。
 
 [test: usecase: stereotype-comment-region-padding-removed]
+[test: usecase: stereotype attribute after a comment line]
 
 領域が結合する行が `>>` だけのときは、その行の先頭の空白が残ります。
 `actor A <<x`、U+2028、`%% c`、改行、空白 3 つと `>>` は、空白 3 つを保ちます。
@@ -2001,7 +2043,7 @@ Agentflow のサイズによる分岐は適用しません。
 結合する行の先頭の空白は、書かれたまま残します。
 ただし、ステレオタイプのコメント行の前には、空白 1 つを置きます。
 詳しくは [Stereotypes](#stereotypes) を参照してください。
-それらの値の両端の余白は、領域がないときと同じに取り除きます。
+それらの値の両端の余白には、領域がないときと同じ規則を適用します。
 たとえば `actor  A  <<x`、U+2028、`%% c`、改行、`y  >>` は、`actor A <<x`、
 U+2028、` %% c`、改行、`y>>` と印字します。
 

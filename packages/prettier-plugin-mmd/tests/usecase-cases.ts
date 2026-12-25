@@ -618,6 +618,20 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype attribute with no-break space and tab padding",
+    id: "usecase/stereotypes/attribute-unicode-padding",
+    input: 'usecase-beta\nactor A <<\u00a0role key="staff"\t>>\n',
+    output: 'usecase-beta\n  actor A <<\u00a0role key="staff"\t>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype attribute after a comment line",
+    id: "usecase/stereotypes/attribute-after-comment",
+    input: 'usecase-beta\nactor A << role\u2028%% c\n key="staff" >>\n',
+    output: 'usecase-beta\n  actor A << role\u2028 %% c\n key="staff" >>\n',
+    options: {},
+  },
+  {
     name: "usecase: stereotype-unicode-exterior-padding",
     id: "usecase/stereotypes/unicode-exterior-padding",
     input:

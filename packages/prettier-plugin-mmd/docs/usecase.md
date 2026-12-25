@@ -482,9 +482,13 @@ usecase-beta
 
 ### Stereotypes
 
-One space stands before the `<<`, and nothing stands inside the delimiters. Thus
+One space stands before the `<<`. Normally the formatter removes the padding
+inside `<<` and `>>`. For spaces and tabs,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+as for a [class annotation](./class.md#whitespace-between-tokens), since
+Prettier leaves no space inside the angle brackets around a type argument. Thus
 `A[a]<<R>>` and `A[a] <<  R  >>` are printed `A[a] <<R>>`. mermaid.js trims the
-text, so every spelling gives the same Db. The space reads better, as
+text, so these spellings give the same Db. The space reads better, as
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) allows: it
 shows where the shape or the name ends and where the stereotype begins, and
 keeps a `]` and the `<<` from piling up as one run of marks. Every version that
@@ -504,14 +508,44 @@ stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab] [test:
 usecase: a directive beside the text of a stereotype] [test: usecase:
 stereotype-comment-region-padding-removed]
 
-Actors and use cases follow the same rule, including relationship endpoints and
-declarations inside system boundaries. Mermaid trims the interior ends;
-whitespace before `<<` is structural. Both spacing choices keep the Db.
+The padding at both ends stays as written if removing it would change how
+mermaid.js reads the quotes in the stereotype. In `<< role key="staff" >>`,
+removing the space after `<<` would start an HTML tag at the second `<` because
+`r` is a word character. Before removing directives and comment lines,
+mermaid.js rewrites each `="…"` up to the first `>` of the tag as `='…'`
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+Every version that counts draws `role key='staff'` differently from
+`role key="staff"` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: stereotypes/attribute-actor] [fixture:
+stereotypes/attribute-directive] [test: usecase: stereotype attribute with
+no-break space and tab padding] [test: usecase: stereotype attribute after a
+comment line]
+
+The formatter removes the padding in `<< role >>`, which has no quotes, and in
+`<<role key="staff"  >>`, where the second `<` already starts a tag. In
+`<< -role key="staff" >>` and `<< role > key="staff" >>`, removing the padding
+leaves the quotes outside a tag. An unclosed `="staff`, an unquoted `=staff`,
+and `"staff"` without an `=` give no pair to rewrite.
+
+[fixture: stereotypes/attribute-plain] [fixture:
+stereotypes/attribute-no-padding] [fixture:
+stereotypes/attribute-trailing-padding] [fixture: stereotypes/attribute-nonword]
+[fixture: stereotypes/attribute-unclosed] [fixture:
+stereotypes/attribute-unquoted] [fixture: stereotypes/attribute-no-equals]
+[fixture: stereotypes/attribute-after-gt]
+
+Actors and use cases follow the same padding rule, including relationship
+endpoints and declarations inside system boundaries. Whitespace before `<<` is
+structural.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 [fixture: stereotypes/side-padding] [fixture: stereotypes/endpoint-suffixes]
-[fixture: stereotypes/boundary-suffixes]
+[fixture: stereotypes/boundary-suffixes] [fixture: stereotypes/attribute-actor]
+[fixture: stereotypes/attribute-use-case] [fixture:
+stereotypes/attribute-boundary] [fixture: stereotypes/attribute-endpoint]
 
 Keep the interior text as written, except for the one space before a comment
 line that is described below: word gaps, nested openers, quotes, backslashes,
@@ -528,13 +562,14 @@ stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
 stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
-A common comment region inside a stereotype stays with its text, and the padding
-inside `<<` and `>>` is removed as in a stereotype without a region:
-`<<  before`, U+2028, `%% c`, a line break, and `after  >>` is printed
-`<<before`, U+2028, ` %% c`, a line break, and `after>>`. The whitespace between
-the U+2028 or U+2029 and the comment line is printed as one space (see below).
+A common comment region inside a stereotype stays with its text. The same
+padding rule applies with or without the region. For example, `<<  before`,
+U+2028, `%% c`, a line break, and `after  >>` is printed `<<before`, U+2028,
+` %% c`, a line break, and `after>>`. The whitespace between the U+2028 or
+U+2029 and the comment line is printed as one space (see below).
 
-[test: usecase: stereotype-comment-region-padding-removed]
+[test: usecase: stereotype-comment-region-padding-removed] [test: usecase:
+stereotype attribute after a comment line]
 
 Where the line that the region joins holds nothing but the `>>`, the whitespace
 at its start stays: `actor A <<x`, U+2028, `%% c`, a line break, and three
@@ -1861,9 +1896,9 @@ region. The region, a U+2028 or U+2029 that its comment line starts after, the
 text of the values that hold the region, and the whitespace at the start of the
 line that it joins stay as written, but for the one space before the comment
 line in a stereotype (see [Stereotypes](#stereotypes)). The padding at the ends
-of those values is removed as without a region. So `actor  A  <<x`, U+2028,
-`%% c`, a line break, and `y  >>` is printed `actor A <<x`, U+2028, ` %% c`, a
-line break, and `y>>`.
+of those values follows the same rules as without a region. So `actor  A  <<x`,
+U+2028, `%% c`, a line break, and `y  >>` is printed `actor A <<x`, U+2028,
+` %% c`, a line break, and `y>>`.
 
 In an `accDescr` block, where the line that the region joins holds only the `}`,
 the whitespace before the `}` does not stay: the `}` stands at the indentation
