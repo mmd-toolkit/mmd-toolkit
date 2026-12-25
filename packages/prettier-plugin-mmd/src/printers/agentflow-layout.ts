@@ -127,6 +127,13 @@ export function layoutContainerHeader(
   // Where this is false, the heading is printed without the rules for the
   // whitespace after its name (see `keepsNameEndOnItsLine`).
   const endsOnItsLine = keepsNameEndOnItsLine(source, name)
+  // The heading can run up to a comment past a dropped separator (see
+  // `findNameEndBeforeComment`). The name itself stops before the separator.
+  const headingTextEnd =
+    end > nameEnd &&
+    readGapElement(source, nameEnd).element.kind === "separator"
+      ? nameEnd
+      : end
   // Only an ordinary single-fragment heading shares flowchart's heading
   // rules. Erased click/empty forms and their context-exit gaps are Name text
   // (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
@@ -162,17 +169,24 @@ export function layoutContainerHeader(
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there.
+      // U+2029 are characters of the text there. An unclosed directive can
+      // take text from a later line, so where one follows the text of the
+      // name, the blanks beside it stay.
       // A `;` that the line rule ignores is removed like the whitespace
       // around it, unless it is one that stays (see `keepsIgnoredSemicolon`).
-      while (nameEnd > nameStart) {
-        if (source.ignoredSemicolons.has(nameEnd - 1)) {
-          if (keepsIgnoredSemicolon(source, nameEnd - 1))
-            keptSemicolons.unshift({ start: nameEnd - 1, end: nameEnd })
-        } else if (!isSpaceOrTab(source.text[nameEnd - 1])) break
-        nameEnd--
+      const textEnd = findNameTextEnd(source, ...name.range)
+      const tailEnd = findNameTailEnd(source, textEnd)
+      if (!hasUnclosedDirective(source, textEnd, tailEnd)) {
+        while (nameEnd > nameStart) {
+          if (source.ignoredSemicolons.has(nameEnd - 1)) {
+            if (keepsIgnoredSemicolon(source, nameEnd - 1))
+              keptSemicolons.unshift({ start: nameEnd - 1, end: nameEnd })
+          } else if (!isSpaceOrTab(source.text[nameEnd - 1])) break
+          nameEnd--
+        }
+        for (const semicolon of keptSemicolons)
+          rules.set(semicolon.start, "none")
       }
-      for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -202,7 +216,7 @@ export function layoutContainerHeader(
         if (!endsOnItsLine && first !== undefined)
           rules.set(first.start, "none")
       } else if (endsOnItsLine) {
-        const split = splitHeadingName(source, name, nameStart)
+        const split = splitHeadingName(source, name, nameStart, headingTextEnd)
         nameEnd = split.end
         endingDirectives = split.endingDirectives
       }
@@ -234,12 +248,12 @@ export function layoutContainerHeader(
       // (diagrams/agentflow.md, Names, strings, and click text).
       nameEnd =
         node.title === null && node.data.length === 0
-          ? findNamePrintedEnd(source, name)
+          ? headingTextEnd
           : findSuffixStart(source, node, name)
     } else if (node.title === null && node.data.length === 0) {
       // The directives that end a name of several parts stand as they do
       // after a name of one part (docs/agentflow.md, Names and headings).
-      const split = splitHeadingName(source, name, nameStart)
+      const split = splitHeadingName(source, name, nameStart, headingTextEnd)
       nameEnd = split.end
       endingDirectives = split.endingDirectives
     } else {
@@ -357,6 +371,17 @@ function touchUnlessTrivia(
     rules.set(suffixStart, "none")
 }
 
+/** Whether an unclosed directive starts in the range from `start` to `end`. */
+function hasUnclosedDirective(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return findTriviaBetween(source, start, end).some(
+    (item) => item.type === "Directive" && !item.closed,
+  )
+}
+
 /**
  * Whether the rules for the whitespace after a heading name apply: what ends
  * the name stands on the line of the text of the name, no directive up to there
@@ -368,9 +393,7 @@ function touchUnlessTrivia(
 function keepsNameEndOnItsLine(source: Source, name: AgentflowName): boolean {
   const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
   const tailEnd = findNameTailEnd(source, textEnd)
-  const isUnclosed = findTriviaBetween(source, name.range[0], tailEnd).some(
-    (item) => item.type === "Directive" && !item.closed,
-  )
+  const isUnclosed = hasUnclosedDirective(source, name.range[0], tailEnd)
   const rest = source.text.slice(tailEnd, name.range[1])
   if (isUnclosed || rest.includes("\n") || rest.includes("\r")) return false
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
@@ -389,8 +412,8 @@ function splitHeadingName(
   source: Source,
   name: AgentflowName,
   nameStart: number,
+  headingEnd: number,
 ): { readonly end: number; readonly endingDirectives: readonly Atom[] } {
-  const headingEnd = findHeadingNameEnd(source, name)
   const ending = findEndingDirectives(source, nameStart, headingEnd)
   const requiredEnd = findRequiredNameEnd(source, name, headingEnd, ending)
   const endingDirectives = ending.filter(
@@ -1160,25 +1183,39 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let textEnd = written
-  if (findTriviaBetween(source, start, end).length > 0) {
-    // The heading layout handles a name of one part. In a name of several
-    // parts the comment takes the spaces and tabs after the last directive,
-    // unless the word before the directives takes them.
-    if (name.parts.length === 1 || source.text[end] !== ";") return undefined
-    const ending = findEndingDirectives(source, start, written)
-    if (ending.length === 0) return undefined
-    textEnd = findTextEndBefore(source, start, written, ending)
-  }
+  const trivia = findTriviaBetween(source, start, end)
+  if (trivia.length > 0 && source.text[end] !== ";") return undefined
+  const ending =
+    trivia.length > 0 ? findEndingDirectives(source, start, written) : []
+  // The heading layout handles a final directive in a name of one part.
+  if (ending.length > 0 && name.parts.length === 1) return undefined
+  const textEnd = findTextEndBefore(source, start, written, ending)
   const takesSpace = endsWithSpaceTakingKeyword(
     source.text.slice(start, textEnd),
   )
-  if (takesSpace !== (name.parts.length === 1)) return undefined
+  const hasOnlyInternalTrivia = trivia.length > 0 && ending.length === 0
+  if (hasOnlyInternalTrivia) {
+    // Removing a directive can join the keyword to an id. A comment that
+    // touches that id would then become part of it.
+    if (
+      !takesSpace ||
+      !trivia.some((item) => item.type === "Directive") ||
+      !endsWithSpaceTakingKeyword(textRead(source, start, textEnd))
+    )
+      return undefined
+  } else if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end)
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
+  if (hasOnlyInternalTrivia) {
+    // The keyword already holds the blanks before the first dropped `;`.
+    // Leave any whitespace after it to the gap before the comment.
+    for (let position = end; position < first.range[0]; position++) {
+      if (source.text[position] !== ";") return undefined
+    }
+  }
   return takesSpace ? first.range[0] : written
 }
 
