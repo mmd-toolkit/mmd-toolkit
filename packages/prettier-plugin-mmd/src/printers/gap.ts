@@ -4,6 +4,7 @@ import type {
   Range,
   StateTransitionStatement,
   Token,
+  TreemapClassDefStatement,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
@@ -27,7 +28,12 @@ import {
 import { readOnce } from "./collections.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
-import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
+import {
+  childrenOf,
+  collectValueNodes,
+  toAsciiLowerCase,
+  walk,
+} from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -2126,6 +2132,19 @@ const findReadingBraces = readOnce((diagram) => {
 })
 
 /**
+ * The class definitions in source order, including those in `statementsBefore`
+ * of a section or leaf. A name or style can start on a later line, so a bare
+ * `%%` there can take its place (diagrams/treemap.md, Class definitions).
+ */
+const findTreemapClassDefs = readOnce((diagram) => {
+  const definitions: TreemapClassDefStatement[] = []
+  walk(diagram, (node) => {
+    if (node.type === "TreemapClassDefStatement") definitions.push(node)
+  })
+  return definitions
+})
+
+/**
  * Whether the spaces and tabs at the end of an item stay at the end of its line.
  * The hardline that ends the line removes the whitespace after a comment
  * (docs/printed-form.md, rule 1). A `;` with nothing but whitespace after it
@@ -2147,12 +2166,12 @@ export function keepsEndWhitespace(
 }
 
 /**
- * Whether the whitespace after a `%%` with nothing else after it, which starts
- * at the offset, is read, or is kept for a `%%` that stands after something on
- * its line. mermaid.js removes a comment line only where something follows the
- * `%%`, so a line of `%%` alone goes to the grammar of the diagram, which in the
- * cases below rejects it or draws something else, in a version that counts or in
- * the parser (docs/compatibility.md, A line of `%%` alone).
+ * Whether the `%%` at the offset keeps the whitespace that ends its line.
+ * The whitespace stays when other text precedes the `%%` on its line.
+ * mermaid.js removes a comment line only where something follows the `%%`.
+ * A bare `%%` can cause an error or become part of a statement
+ * (docs/compatibility.md, A line of `%%` alone). Between two `?` marks in
+ * EBNF it makes a special sequence (diagrams/railroad.md, EBNF units).
  */
 function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   let before = offset
@@ -2171,6 +2190,7 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "GanttDiagram":
     case "JourneyDiagram":
     case "RequirementDiagram":
+    case "UsecaseDiagram":
       return offset < body.range[0] || isInsideStatement(source, offset)
     case "TimelineDiagram":
       return (
@@ -2178,8 +2198,27 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
         isInsideStatement(source, offset) ||
         followsKeywordPeriod(source, offset)
       )
-    case "UsecaseDiagram":
-      return offset < body.range[0]
+    case "GitgraphDiagram":
+    case "PieDiagram":
+      // 10.9.8 reads a value that an accessibility line omits from here.
+      return followsOmittedValue(source, offset)
+    case "TreemapDiagram": {
+      const classes = findTreemapClassDefs(body)
+      const after = findFirstIndex(classes, (item) => item.range[0] >= offset)
+      const definition = classes[after - 1]
+      if (definition === undefined) return false
+      const end = definition.range[1]
+      return (
+        offset < end ||
+        (definition.style === null &&
+          findTokenEndingBefore(source, offset)?.range[1] === end)
+      )
+    }
+    case "RailroadDiagram":
+      return (
+        source.text[findReadEnd(source, offset) - 1] === "?" &&
+        source.text[findReadStart(source, offset + "%%".length)] === "?"
+      )
     case "ClassDiagram":
     case "QuadrantDiagram":
     case "SequenceDiagram":
@@ -2199,30 +2238,39 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   }
 }
 
+/** The statement list of a diagram, block, or section, even when empty. */
+function statementListOf(node: Node): readonly Node[] | null {
+  if ("body" in node && Array.isArray(node.body)) return node.body
+  if ("sections" in node) return node.sections
+  return null
+}
+
 /**
- * Where the statements of the lists of a diagram start, where the nodes that
- * hold such a list end, where the events of a timeline start, and where its
- * periods that are the word `title` or `section` and the accessibility lines
- * without a value end.
+ * The starts of statements, the ranges of those that hold no statements or
+ * events, and the ends of blocks and statements that omit a value read from
+ * a later line. For a timeline, also the starts of events and the ends of
+ * periods that are the word `title` or `section`.
  */
 const findStatementEdges = readOnce((diagram) => {
   const starts = new Set<number>()
+  const simpleStatements: Range[] = []
   const blockEnds = new Set<number>()
   const eventStarts = new Set<number>()
   const keywordPeriodEnds = new Set<number>()
-  const emptyAccessibilityEnds = new Set<number>()
+  const omittedValueEnds = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
-      const statements = [
-        ...("body" in node && Array.isArray(node.body) ? node.body : []),
-        ...("sections" in node ? node.sections : []),
-        ...("children" in node ? node.children : []),
-        ...("decorations" in node ? node.decorations : []),
-        // Elsewhere `items` are parts of one statement.
-        ...(node.type === "CynefinDomainStatement" ? node.items : []),
-      ]
-      for (const statement of statements) starts.add(statement.range[0])
-      if (statements.length > 0) blockEnds.add(node.range[1])
+      const statements = statementListOf(node)
+      for (const statement of statements ?? []) {
+        starts.add(statement.range[0])
+        if (statementListOf(statement) === null && !("events" in statement))
+          simpleStatements.push(statement.range)
+      }
+      // The diagram is no block that a `}` or an `end` closes.
+      if (statements !== null && node !== diagram) blockEnds.add(node.range[1])
+      if ("headers" in node) {
+        for (const header of node.headers) starts.add(header.range[0])
+      }
       if ("events" in node) {
         for (const event of node.events) eventStarts.add(event.range[0])
       }
@@ -2233,77 +2281,101 @@ const findStatementEdges = readOnce((diagram) => {
         keywordPeriodEnds.add(node.period.range[1])
       }
       if (
-        (node.type.endsWith("AccTitleStatement") ||
+        ((node.type.endsWith("AccTitleStatement") ||
           node.type.endsWith("AccDescrStatement")) &&
-        "value" in node &&
-        node.value === null
+          "value" in node &&
+          node.value === null) ||
+        (node.type === "StateClassDefStatement" && node.styles.length === 0) ||
+        (node.type === "StateStyleStatement" &&
+          node.styles.length === 1 &&
+          node.styles[0] === null) ||
+        (node.type === "StateFloatingNoteStatement" && node.id === null)
       ) {
-        emptyAccessibilityEnds.add(node.range[1])
+        omittedValueEnds.add(node.range[1])
       }
     },
     leaveNode() {
       // Only the way down is read.
     },
   })
+  // A list is visited before the lists of the blocks it holds.
+  simpleStatements.sort((a, b) => a[0] - b[0])
   return {
     starts,
+    simpleStatements,
     blockEnds,
     eventStarts,
     keywordPeriodEnds,
-    emptyAccessibilityEnds,
+    omittedValueEnds,
   }
 })
 
-/** Where the first character at or after the offset that is read stands. */
+/** Skips whitespace, comments and directives forward from `offset`. */
 function findReadStart(source: Source, offset: number): number {
   let start = offset
   while (start < source.text.length) {
     const trivia = findTriviaAt(source, start)
     if (trivia !== undefined) start = trivia.range[1]
-    else if (source.text[start].trim() === "") start++
+    else if (isWhitespace(source.text[start])) start++
     else break
   }
   return start
 }
 
-/** Where the last character before the offset that is read ends. */
+/** Skips whitespace, comments and directives backward from `offset`. */
 function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
     const trivia = findTriviaAt(source, end - 1)
     if (trivia !== undefined) end = trivia.range[0]
-    else if (source.text[end - 1].trim() === "") end--
+    else if (isWhitespace(source.text[end - 1])) end--
     else break
   }
   return end
 }
 
 /**
- * Whether mermaid.js reads the line of the `%%` at the offset as a part of a
- * statement after the header. It does after an accessibility line without a
- * value, whose value is read from a later line, and where what is read next
- * neither starts a statement or an event of a timeline nor closes a block, so
- * that the line lies between two parts of one statement. A `;` after the line
- * is passed over, since no statement goes on with it (docs/compatibility.md,
- * A line of `%%` alone).
+ * Whether mermaid.js reads the line of the `%%` at the offset as part of a
+ * statement. Inside a statement that holds no statements or events, even
+ * `end`, `}`, or `;` can be a value. A statement that omits a value can take
+ * the `%%` itself as that value. Elsewhere, pass over each `;` that starts no
+ * statement, and check whether what follows starts a statement or an event of
+ * a timeline or closes a block (docs/compatibility.md, A line of `%%` alone).
  */
 function isInsideStatement(source: Source, offset: number): boolean {
   const { text, root } = source
   if (offset < root.body.range[0]) return false
-  const { starts, blockEnds, eventStarts, emptyAccessibilityEnds } =
+  const { starts, simpleStatements, blockEnds, eventStarts } =
     findStatementEdges(root.body)
-  if (emptyAccessibilityEnds.has(findReadEnd(source, offset))) return true
+  if (findCoveringRange(simpleStatements, offset) !== undefined) return true
+  if (followsOmittedValue(source, offset)) return true
   let next = findReadStart(source, offset + "%%".length)
-  while (text[next] === ";") next = findReadStart(source, next + 1)
+  while (text[next] === ";" && !starts.has(next))
+    next = findReadStart(source, next + 1)
   if (next === text.length || starts.has(next)) return false
   if (text[next] === ":") {
-    // An event starts with its `:`; its node starts with its text.
-    if (eventStarts.has(findReadStart(source, next + 1))) return false
+    // An event starts with its `:`; its node starts with its text, which can
+    // start with whitespace.
+    const textStart = findReadStart(source, next + 1)
+    for (let start = next + 1; start <= textStart; start++) {
+      if (eventStarts.has(start)) return false
+    }
   }
   return !["}", "end"].some(
     (closing) =>
       blockEnds.has(next + closing.length) &&
       text.slice(next, next + closing.length).toLowerCase() === closing,
+  )
+}
+
+/**
+ * Whether a statement that omits a value, which mermaid.js then reads from a
+ * later line, stands before the comment at the offset with nothing that is read
+ * between them.
+ */
+function followsOmittedValue(source: Source, offset: number): boolean {
+  return findStatementEdges(source.root.body).omittedValueEnds.has(
+    findReadEnd(source, offset),
   )
 }
 

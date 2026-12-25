@@ -2,7 +2,9 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix a line of `%%` and a space inside a statement, as between `accTitle:` and
-its text on the next line, or after a timeline line that is `title` or
-`section`, which lost its space, so that mermaid.js read the `%%` as text. The
-space stays there again, as before 0.11.0.
+Fix a line of `%%` and a space that lost its space where mermaid.js then reads
+the `%%` as a part of the diagram, in `timeline`, `journey`, `gantt`,
+`sequence`, `class`, `state`, `requirement`, `quadrant`, `xychart`, `usecase`,
+`pie`, `gitGraph`, `treemap`, and `railroad` diagrams. For the lines
+`accTitle:`, `%% `, and `Sales` of a sequence diagram, 0.11.0 printed `%%`
+without the space, which mermaid.js rejects, and the space now stays.
