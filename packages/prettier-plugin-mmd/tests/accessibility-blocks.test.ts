@@ -819,6 +819,26 @@ const cases = [
     output:
       'treeView-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "a"\n',
   },
+  {
+    name: "pie one-line block padded at once after a U+2028",
+    input: "pie\naccDescr { \u2028  a b} %% c\n",
+    output: "pie\n  accDescr { a b } %% c\n",
+  },
+  {
+    name: "class one-line block padded at once after a U+2029",
+    input: "classDiagram\naccDescr {\u2029a b} %% c\n",
+    output: "classDiagram\n  accDescr { a b } %% c\n",
+  },
+  {
+    name: "C4 one-line block padded at once after a U+2028",
+    input: "C4Context\naccDescr {\u2028a b} %% c\n",
+    output: "C4Context\n  accDescr { a b } %% c\n",
+  },
+  {
+    name: "quadrant one-line block padded at once after a U+2028",
+    input: "quadrantChart\naccDescr {\u2028a b}; %% c\n",
+    output: "quadrantChart\n  accDescr { a b }; %% c\n",
+  },
 ]
 
 /** Formats the input to the output, again to the same, with the Db kept. */
