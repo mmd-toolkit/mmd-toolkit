@@ -723,16 +723,20 @@ agentflow: U+2029 after the keyword at the end of a flow name before a semicolon
 and a comment]
 
 The rules above for a name that ends with `end` or `global` do not apply to one
-that holds a directive inside it before that keyword, has a space or a tab in
-front of the keyword, and has no directive after it, as `I %%{x}%% end`:
-`connector I %%{x}%% end  %% c`, `connector I %%{x}%% end ; %% style:#x;`, and
-`connector style:#%%{x}%% end; %% c` are printed as written. Where the `;` after
-such a name is dropped, the spaces and tabs before it stay, and one space for it
-stands before a comment that follows: `connector I %%{x}%% end  ;%% c` is
-printed `connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at
-the end of a line keeps its two spaces. Where the directive touches the keyword,
-a dropped `;` leaves one space before a comment:
-`connector I %%{x}%%end ;  %% c` is printed `connector I %%{x}%%end %% c`.
+that holds a directive before that keyword and none after the keyword, as
+`I %%{x}%% end`. The whitespace after such a name, and a `;` that stays, are
+printed as written: `connector I %%{x}%% end  %% c`,
+`connector I %%{x}%%end  %% c`, `connector I %%{x}%% end ; %%{y}%%`,
+`connector I %%{x}%% end ; %% style:#x;`, and
+`connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
+dropped, the spaces and tabs before it stay, and one space for it stands before
+a comment that follows: `connector I %%{x}%% end  ;%% c` is printed
+`connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at the end of
+a line keeps its two spaces. Where the directive touches the keyword, a comment
+after a dropped `;`, or one that touches the keyword, has one space before it:
+`connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are printed
+`connector I %%{x}%%end %% c`. At the end of a line, the spaces before that `;`
+go with it.
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name] [test:
@@ -742,7 +746,10 @@ semicolon at line end after a directive and end] [test: agentflow: spaces after
 a directive and end without a semicolon] [test: agentflow: a directive before
 end and a semicolon that stays] [test: agentflow: a directive before end and a
 semicolon that the line rule ignores] [test: agentflow: a directive touching end
-and a semicolon]
+and a semicolon] [test: agentflow: spaces after end that a directive touches]
+[test: agentflow: a comment touching end that a directive touches] [test:
+agentflow: a semicolon at line end after end that a directive touches] [test:
+agentflow: a directive before end and a semicolon before a directive]
 
 Where the name is just `end` or `global`, directives before it stand in the gap
 after `flow` or `connector`. Since mermaid.js removes them before it reads the

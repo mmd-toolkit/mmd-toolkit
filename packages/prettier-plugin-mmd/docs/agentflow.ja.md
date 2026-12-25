@@ -767,20 +767,22 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: U+2029 after the keyword at the end of a flow name before a semicolon and a comment]
 
 `end` か `global` で終わる名前についての上の決まりは、
-次の 3 つをすべて満たす名前には当てません。
-名前の中の、そのキーワードより前にディレクティブがあること、
-キーワードの直前にスペースかタブがあること、
-キーワードの後にディレクティブがないことです。
+そのキーワードより前にディレクティブを持ち、
+キーワードの後には持たない名前には当てません。
 `I %%{x}%% end` がその例です。
-`connector I %%{x}%% end  %% c`、`connector I %%{x}%% end ; %% style:#x;`、
-`connector style:#%%{x}%% end; %% c` は書かれたまま印字します。
+このような名前の後の空白と、残る `;` は書かれたまま印字します。
+`connector I %%{x}%% end  %% c`、`connector I %%{x}%%end  %% c`、
+`connector I %%{x}%% end ; %%{y}%%`、`connector I %%{x}%% end ; %% style:#x;`、
+`connector style:#%%{x}%% end; %% c` がその例です。
 このような名前の後の `;` を落とすときは、その前のスペースとタブを残し、
 後にコメントがあれば `;` の分のスペースを 1 つ置きます。
 `connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
-ディレクティブがキーワードに接する名前では、`;` を落とすと、
-コメントの前のスペースは 1 つになります。
-`connector I %%{x}%%end ;  %% c` は `connector I %%{x}%%end %% c` と印字します。
+ディレクティブがキーワードに接する名前では、落とす `;` の後のコメントと、
+キーワードに接するコメントの前に、スペースを 1 つ置きます。
+`connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
+`connector I %%{x}%%end %% c` と印字します。
+行末では、その `;` の前のスペースも `;` と一緒に落とします。
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name]
@@ -791,6 +793,10 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: a directive before end and a semicolon that stays]
 [test: agentflow: a directive before end and a semicolon that the line rule ignores]
 [test: agentflow: a directive touching end and a semicolon]
+[test: agentflow: spaces after end that a directive touches]
+[test: agentflow: a comment touching end that a directive touches]
+[test: agentflow: a semicolon at line end after end that a directive touches]
+[test: agentflow: a directive before end and a semicolon before a directive]
 
 名前が `end` か `global` だけのとき、
 その前のディレクティブは `flow` や `connector` の後の隙間にあります。
