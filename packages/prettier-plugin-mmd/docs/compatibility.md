@@ -14233,8 +14233,10 @@ form. For the whitespace between tokens, the form is the one that
 [How the printed form is decided](./printed-form.md) gives. For a spelling, the
 form is the one that the examples in the documentation of the pinned mermaid.js
 use at least twice as often as any other form. Where no form is used that often,
-or the examples use none, the spelling is printed as written. A line that the
-printer prints as written has these spellings in one form too:
+or the examples use none, the spelling is printed as written, unless a form for
+it is decided under rule 4 (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+line that the printer prints as written has these spellings in one form too:
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` is printed
 `Note over A:%%{init: {}}%%  ;actor B`, the whitespace, the `;`, and the
 directive staying as they are, except that the quotes of a text stay as written
@@ -14442,24 +14444,24 @@ count, those without subgraphs, and the same by the others (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The `style` of a Venn diagram, the `classDef` of a state diagram and a quadrant
-chart, and the `style` and the `classDef` of a requirement diagram stay as
-written too, and so do those of an ER diagram where the text holds a `#`. So do
-the `class`, `classDef`, and `style` of an ER diagram in a text with no `:::`
-and no `:` in a style: some of the versions that count read their words as
-entities, whose names keep their case. Before it reads a text, mermaid.js
-removes the last `;` of a line that has a `style` or a `classDef` in exactly
-this case, then a `:`, then a `#` after non-blank characters only, then a `;`.
-It reads a line with the keyword in another case with that `;`, so changing the
-case changes the drawing in every version that counts for
-`CLASSDEF c fill:#f00;` in a state diagram and for `STYLE A color:"#f00;"` in a
-Venn diagram, and in some of the versions that count for `STYLE A fill:#f00;` in
-an ER diagram and for `STYLE A fill:#f00 ;` and `CLASSDEF c fill:#f00 ;` in a
-requirement diagram. In the requirement diagram those versions draw the same
-pixels, but the `style` of the node in the SVG has `fill:#f00; !important` where
-the lower case has `fill:#f00 !important`, and the other versions that count
-reject the text in both cases. Every version that counts rejects
-`STYLE A fill:#f00;` and `STYLE A fill:#f00 ;` in a Venn diagram (see
+The `style` of a Venn diagram, the `classDef` of a state diagram, and the
+`style` and the `classDef` of a requirement diagram stay as written too, and so
+do those of an ER diagram where the text holds a `#`. So do the `class`,
+`classDef`, and `style` of an ER diagram in a text with no `:::` and no `:` in a
+style: some of the versions that count read their words as entities, whose names
+keep their case. Before it reads a text, mermaid.js removes the last `;` of a
+line that has a `style` or a `classDef` in exactly this case, then a `:`, then a
+`#` after non-blank characters only, then a `;`. It reads a line with the
+keyword in another case with that `;`, so changing the case changes the drawing
+in every version that counts for `CLASSDEF c fill:#f00;` in a state diagram and
+for `STYLE A color:"#f00;"` in a Venn diagram, and in some of the versions that
+count for `STYLE A fill:#f00;` in an ER diagram and for `STYLE A fill:#f00 ;`
+and `CLASSDEF c fill:#f00 ;` in a requirement diagram. In the requirement
+diagram those versions draw the same pixels, but the `style` of the node in the
+SVG has `fill:#f00; !important` where the lower case has `fill:#f00 !important`,
+and the other versions that count reject the text in both cases. Every version
+that counts rejects `STYLE A fill:#f00;` and `STYLE A fill:#f00 ;` in a Venn
+diagram (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).

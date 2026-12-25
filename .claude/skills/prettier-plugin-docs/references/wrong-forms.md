@@ -208,7 +208,7 @@ Contents:
   `Still --> Moving:::movement` as a label colon (state).
 - A precedent of rule 2 that said "the whitespace before it" and "one level
   deeper", which is not so for architecture, eventmodeling, and the `accDescr`
-  of gantt; a precedent that is itself a form without a reason
+  of gantt; a precedent that was itself a form without a reason
   (`state f1 <<fork>>` for the space before a class annotation).
 - `rgb( 1 ,2,3 )` compared with `rgb(1,2,3 )` instead of `rgb(1, 2, 3)`; a
   comment line joined onto the line before it as the other form. The other form

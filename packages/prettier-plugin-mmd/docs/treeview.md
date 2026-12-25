@@ -2107,9 +2107,9 @@ the other `\u` forms are the characters of that number.
 | `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%  `               | as written          | as written            | as written          |
-| `%%{x}%%\t`               | as written          | as written            | as written          |
-| `%%{x}%%  %%{y}%%  `      | as written          | as written            | as written          |
+| `%%{x}%%  `               | `%%{x}%%`           | `%%{x}%%`             | `%%{x}%%`           |
+| `%%{x}%%\t`               | `%%{x}%%`           | `%%{x}%%`             | `%%{x}%%`           |
+| `%%{x}%%  %%{y}%%  `      | `%%{x}%%  %%{y}%%`  | `%%{x}%%  %%{y}%%`    | `%%{x}%%  %%{y}%%`  |
 
 After the text, a tab after the last directive is left out like spaces, and a
 no-break space, U+3000, U+2003, U+0085, U+2028, U+2029, a `;`, and text after it
@@ -2130,7 +2130,9 @@ is printed `title %%{x}%% %%{y}%% T  `); where they touch, a title loses it
 between the keyword and the text, and Prettier prints one space on each side of
 a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A title of directives and spaces or a tab only stays as written.
+A title of directives only loses the spaces and tabs after the last directive;
+where whitespace stands between two directives, the whitespace before the last
+one stays as written.
 
 [fixture: title/title-directives-end-blanks-dropped] [test:
 treeview/title/directive-end-two-spaces] [test:
@@ -2143,8 +2145,8 @@ treeview/title/directive-end-u2028] [test: treeview/title/directive-end-u2029]
 treeview/title/directive-end-semicolon] [test:
 treeview/title/directive-end-text-touching] [test:
 treeview/title/directive-end-text-after-space] [test:
-treeview/title/directive-only-two-spaces-kept] [test:
-treeview/title/directive-only-tab-kept] [test:
+treeview/title/directive-only-two-spaces-dropped] [test:
+treeview/title/directive-only-tab-dropped] [test:
 treeview/title/directives-u3000-between-kept] [test:
 treeview/title/directive-u3000-trailing-spaces-kept] [test:
 treeview/title/directive-then-text-gap-kept] [test:
@@ -2439,12 +2441,12 @@ treeview/accessibility-lines/acctitle-directive-end-two-spaces] [test:
 treeview/accessibility-lines/acctitle-directive-end-comment] [test:
 treeview/accessibility-lines/acctitle-directive-end-u00a0] [test:
 treeview/accessibility-lines/acctitle-directive-end-text-after-space] [test:
-treeview/accessibility-lines/acctitle-directive-only-two-spaces-kept] [test:
+treeview/accessibility-lines/acctitle-directive-only-two-spaces-dropped] [test:
 treeview/accessibility-lines/accdescr-directive-end-two-spaces] [test:
 treeview/accessibility-lines/accdescr-directive-end-comment] [test:
 treeview/accessibility-lines/accdescr-directive-end-u00a0] [test:
 treeview/accessibility-lines/accdescr-directive-end-text-after-space] [test:
-treeview/accessibility-lines/accdescr-directive-only-two-spaces-kept] [test:
+treeview/accessibility-lines/accdescr-directive-only-two-spaces-dropped] [test:
 treeview/accessibility-lines/acctitle-directive-u3000-kept] [test:
 treeview/accessibility-lines/accdescr-directive-then-text-kept] [test:
 treeview/accessibility-lines/acctitle-directive-end-tab] [test:

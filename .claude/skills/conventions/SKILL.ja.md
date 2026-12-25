@@ -167,11 +167,12 @@ AGENTS.md は、それぞれを 1 行で述べ、守らせる検査の名前を�
   ほかの人やエージェントにそのような文を書かせる指示も出さない。
   changeset と `CHANGELOG.md` の項目は、リリースの記録で、
   スキル `changesets` に従う。
-  例外は、
+  例外は、整形ツールの次の 2 つの文書（英日）である。
   一覧 `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md`
-  だけである。
-  これは作業の一覧で、
-  整形ツールがまだ決まりの与えるとおりに印字していない形を持つ。
+  は作業の一覧で、整形ツールがまだ決まりの与えるとおりに印字していない形を持つ。
+  `packages/prettier-plugin-mmd/docs/printed-form.md` は、そのような形のそばに、
+  まだ印字していないと書く。
+  書かないと、整形ツールが今印字する形だと読まれるからである。
 
 ## テストの実行
 

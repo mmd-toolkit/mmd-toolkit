@@ -726,8 +726,9 @@ number, the direction of a header) takes the form that the examples in the
 documentation of the pinned mermaid.js use at least twice as often as any other:
 `"CUSTOMER" ||--o{ "ORDER" : places` in an ER diagram is printed
 `CUSTOMER ||--o{ ORDER : places`. Where no form is used that often, or the
-examples use none, rule 3 gives no form, and the spelling is kept as written
-(see [rule 4](#4-where-none-of-these-rules-gives-a-form)).
+examples use none, rule 3 gives no form: the spelling is printed as written,
+unless a form for it is decided under
+[rule 4](#4-where-none-of-these-rules-gives-a-form).
 
 The characters of a text and of a name are no spelling in this sense. The case
 of the letters, the HTML tags in a text, a character that draws a line (`└─`),
@@ -1224,19 +1225,19 @@ Every such case has a row in
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and the row names the versions that the form is kept for: of the versions that
 counted when the form was drawn, those that need it, the pinned version among
-them where it needs it too. A form that the pinned version itself rejects,
-reads, or draws differently stays whatever the other versions are. A sentence
-that gives the reason names no version and points to the row, so that the
-versions are written in one place; it says in its own words whether the form is
-needed by every version that counts or by some of them. The row names the
-versions also where every version that counts needs the form, and says "every
-version that counts" before them. A sentence that says that the versions that
-count read and draw two forms the same, which is why a form is printed alike,
-names no version either and points in the same way to a record of the drawing,
-and the record names each version that the text was drawn in. Without the names,
-a version that begins to count when the pinned version is raised would join such
-a claim without having drawn the text, and nothing would show which claims to
-check again.
+them where it needs it too. A form that the pinned version itself rejects or
+draws differently stays whatever the other versions are. A sentence that gives
+the reason names no version and points to the row, so that the versions are
+written in one place; it says in its own words whether the form is needed by
+every version that counts or by some of them. The row names the versions also
+where every version that counts needs the form, and says "every version that
+counts" before them. A sentence that says that the versions that count read and
+draw two forms the same, which is why a form is printed alike, names no version
+either and points in the same way to a record of the drawing, and the record
+names each version that the text was drawn in. Without the names, a version that
+begins to count when the pinned version is raised would join such a claim
+without having drawn the text, and nothing would show which claims to check
+again.
 
 Where the formatter would print no other form, since no rule of this document
 and no section of [the compatibility document](./compatibility.md) gives one, as

@@ -180,7 +180,7 @@ The wrong forms of this section are listed in
   [section 2 of the printed-form document](../../../packages/prettier-plugin-mmd/docs/printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
   counts. Each precedent is opened and run, and the sentence cites it only for
   what its section prints. Wrong: a precedent that is itself a row of the list
-  of section 6 (`state f1 <<fork>>` for the space before a class annotation).
+  of section 6.
 - Where the formatter would print another form, the form that a reason compares
   with is exactly that form, as the rules and the sections of the compatibility
   document print it from the kept form, and a run shows that a version that
@@ -573,8 +573,9 @@ says. The wrong forms of this section are listed in
   Japanese heading is `ディレクティブ`.
 - The English and the Japanese rows are compared pair by pair: the same diagram
   cell, the same input, the same kind of quote.
-- A row is added only after both forms were drawn and every version that counts
-  draws them the same.
+- A row is added only after the forms were drawn, and one of the other forms
+  that the rules give is accepted and drawn the same by every version that
+  accepts the written form.
 - Before a row is added, the whole list is searched for its input and for rows
   that quote the same sentence. Wrong: a second row with the quote and the input
   of another.

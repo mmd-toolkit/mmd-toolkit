@@ -88,13 +88,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/title/directive-only-two-spaces-kept",
+    name: "treeview/title/directive-only-two-spaces-dropped",
     input: "treeView-beta\ntitle %%{x}%%  \nR\n",
     output: "treeView-beta\n  title %%{x}%%\n  R\n",
     options: {},
   },
   {
-    name: "treeview/title/directive-only-tab-kept",
+    name: "treeview/title/directive-only-tab-dropped",
     input: "treeView-beta\ntitle %%{x}%%\u0009\nR\n",
     output: "treeView-beta\n  title %%{x}%%\n  R\n",
     options: {},
@@ -124,7 +124,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/acctitle-directive-only-two-spaces-kept",
+    name: "treeview/accessibility-lines/acctitle-directive-only-two-spaces-dropped",
     input: "treeView-beta\naccTitle: %%{x}%%  \nR\n",
     output: "treeView-beta\n  accTitle: %%{x}%%\n  R\n",
     options: {},
@@ -154,7 +154,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/accdescr-directive-only-two-spaces-kept",
+    name: "treeview/accessibility-lines/accdescr-directive-only-two-spaces-dropped",
     input: "treeView-beta\naccDescr: %%{x}%%  \nR\n",
     output: "treeView-beta\n  accDescr: %%{x}%%\n  R\n",
     options: {},

@@ -9,21 +9,25 @@ the rule gives yet.
 
 A row leaves the list when the formatter prints the form that the rule gives.
 Before the printer is changed, both forms are run in the versions of mermaid.js
-that count. Where the other form changes the drawing or is rejected, the printed
-form has a reason: the reason is written into the rules of the diagram type, and
+that count. Where a version that accepts the written form rejects the other form
+or draws it differently, the printed form has a reason. Where there are two
+other forms, as a space and a line break in place of a U+2028, that has to hold
+for each of them. The reason is written into the rules of the diagram type, and
 the row leaves the list too. A difference of the Db alone gives no reason. This
 file is deleted when the list is empty.
 
 Each link of the Rules document cell leads to the heading of a rule, and the
 quoted words after it are taken from the sentence of the row under that heading,
-from its beginning or from the beginning of the clause that states the form: a
-search of the document for them finds the sentence. The links give no line
-numbers, which change with every edit of a document. A form that the code of the
-printers shows and no sentence of a rules document states has "(no sentence)" in
-place of the quote. A row whose cell holds several links stands for the
-sentences under all those headings: they have the same written form and the same
-form to compare it with, so one run gives the same result for each. The change
-that takes the row out corrects each of those sentences.
+from its beginning or from the beginning of the clause that states the form.
+They are the visible text of the sentence, without backticks and link syntax and
+with a space for a line break. The links give no line numbers, which change with
+every edit of a document. A form that the code of the printers shows and no
+sentence of a rules document states has "(no sentence)" in place of the quote. A
+row whose cell holds several links stands for the sentences under all those
+headings: in each diagram type that the row names, they have the same written
+form and the same form to compare it with, so one run for each diagram type
+answers for all of them. The change that takes the row out corrects each of
+those sentences.
 
 ## To fix by the rule
 
