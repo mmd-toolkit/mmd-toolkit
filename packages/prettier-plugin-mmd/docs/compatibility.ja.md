@@ -7582,6 +7582,9 @@ mermaid.js はディレクティブを取り除くので、
 ディレクティブの後に空白かタブが 1 つあるときは、
 Db のテキストの先頭に空白が増えます（`T` が ` T` になります）。
 `white-space` を宣言しない図では、この Db の違いは描画に現れません。
+宣言した `white-space` が題か軸の書式に届く図では、
+描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
+`title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
 sequence、Venn、C4 の図では、`title` に接するディレクティブは接したままで、
 C4 図の `accDescription` に接するディレクティブも同じです。
 
@@ -7591,6 +7594,12 @@ C4 図の `accDescription` に接するディレクティブも同じです。
 timeline/titles-and-sections/title-directive-touching-keyword-space-added]
 [fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
 [fixture: gantt/settings/directive-between-keyword-and-value]
+[fixture: gantt/directives/title-white-space-touching-keyword-space-moved]
+[fixture: gantt/directives/axis-format-white-space-touching-keyword-space-moved]
+[fixture:
+journey/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture:
+timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [fixture: sequence/title/directive-after-keyword-kept]
 [fixture: venn/title/title-directive-touching-keyword-kept]
 [fixture: c4/title-and-accdescription/keyword-directive-touching-kept]

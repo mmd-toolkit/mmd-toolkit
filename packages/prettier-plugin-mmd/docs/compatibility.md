@@ -7442,8 +7442,11 @@ In a Gantt chart, a user journey, and a timeline, a directive that touches
 in a Gantt chart. mermaid.js removes the directive, so where one space or tab
 follows the directive, the text in the Db gains a space at its start (` T` for
 `T`), a difference of the Db that the drawing does not show where the diagram
-declares no `white-space`. In a sequence, Venn, or C4 diagram, the directive
-stays touching `title`, and in a C4 diagram `accDescription` too.
+declares no `white-space`. Where a declared `white-space` reaches a title or an
+axis format, the one space stands before the directive instead of after it, so
+that no blank is added to what is drawn: `title%%{init: {}}%% T` is printed
+`title %%{init: {}}%%T`. In a sequence, Venn, or C4 diagram, the directive stays
+touching `title`, and in a C4 diagram `accDescription` too.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -7451,7 +7454,12 @@ journey/titles-and-sections/title-directive-touching-keyword-space-added]
 timeline/titles-and-sections/title-directive-touching-keyword-space-added]
 [fixture: gantt/settings/date-format-directive-touching-keyword-space-added]
 [fixture: gantt/settings/directive-between-keyword-and-value] [fixture:
-sequence/title/directive-after-keyword-kept] [fixture:
+gantt/directives/title-white-space-touching-keyword-space-moved] [fixture:
+gantt/directives/axis-format-white-space-touching-keyword-space-moved] [fixture:
+journey/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture:
+timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
+[fixture: sequence/title/directive-after-keyword-kept] [fixture:
 venn/title/title-directive-touching-keyword-kept] [fixture:
 c4/title-and-accdescription/keyword-directive-touching-kept]
 
