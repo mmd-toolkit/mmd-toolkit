@@ -618,6 +618,57 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype attribute after a tab",
+    id: "usecase/stereotypes/attribute-tab",
+    input: 'usecase-beta\nactor A <<\trole key="staff">>\n',
+    output: 'usecase-beta\n  actor A << role key="staff">>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype attribute with no-break space and tab padding",
+    id: "usecase/stereotypes/attribute-unicode-padding",
+    input: 'usecase-beta\nactor A <<\u00a0role key="staff"\t>>\n',
+    output: 'usecase-beta\n  actor A << role key="staff">>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype attribute after a comment line",
+    id: "usecase/stereotypes/attribute-after-comment",
+    input: 'usecase-beta\nactor A << role\u2028%% c\n key="staff" >>\n',
+    output: 'usecase-beta\n  actor A << role\u2028 %% c\n key="staff">>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype attribute before U+2028 and a final comment line",
+    id: "usecase/stereotypes/attribute-before-comment",
+    input: 'usecase-beta\nactor A << role key="staff"\u2028%% c\n>>\n',
+    output: 'usecase-beta\n  actor A << role key="staff"\u2028%% c\n>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype attribute closed in a comment after U+2029",
+    id: "usecase/stereotypes/attribute-closed-in-comment",
+    input: 'usecase-beta\nactor A << role key="staff\u2029%% "\n>>\n',
+    output: 'usecase-beta\n  actor A << role key="staff\u2029%% "\n>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: repeated actor with a comment before the stereotype closer",
+    id: "usecase/stereotypes/attribute-repeated-comment",
+    input:
+      'usecase-beta\nactor A << role key="staff" >>\nactor A << role key="staff"\u2028%% c\n>>\n',
+    output:
+      'usecase-beta\n  actor A << role key="staff">>\n  actor A << role key="staff"\u2028%% c\n>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype closer at the start of the line after a comment",
+    id: "usecase/stereotypes/comment-before-closer",
+    input: "usecase-beta\nactor A << x\u2028%% c\n>>\n",
+    output: "usecase-beta\n  actor A <<x\u2028%% c\n>>\n",
+    options: {},
+  },
+  {
     name: "usecase: stereotype-unicode-exterior-padding",
     id: "usecase/stereotypes/unicode-exterior-padding",
     input:

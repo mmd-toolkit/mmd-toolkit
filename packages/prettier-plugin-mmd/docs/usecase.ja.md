@@ -541,9 +541,13 @@ usecase-beta
 
 ### Stereotypes
 
-`<<` の前に空白を 1 つ置き、区切りの内側には何も置きません。
+`<<` の前に空白を 1 つ置きます。
+通常は `<<` と `>>` の内側の余白を取り除きます。
+空白とタブについては、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
+[クラスの注釈](./class.ja.md#トークンの間の空白)と同じ形になります。
+Prettier が型引数を囲む山括弧の内側に空白を置かないためです。
 `A[a]<<R>>` と `A[a] <<  R  >>` は `A[a] <<R>>` になります。
-mermaid.js はテキストの両端の空白を除くので、どの書き方も同じ Db になります。
+mermaid.js はテキストの両端の空白を除くので、これらの形は同じ Db になります。
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)が許すとおり、
 この空白のほうが読みやすくなります。
 図形や名前がどこで終わりステレオタイプがどこで始まるかを示し、
@@ -569,16 +573,108 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
 
-actor と use case の両方に適用し、
+`<<` の後の余白を取ると、
+mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わる場合は、
+そこに空白を 1 つ置きます。
+`<< role key="staff" >>` と `<<  role key="staff"  >>` は、
+どちらも `<< role key="staff">>` になります。
+この空白を取ると、2 つ目の `<` に語の文字 `r` が続くため、
+そこから HTML タグが始まります。
+mermaid.js はディレクティブやコメント行、無視する `;` を取り除く前に、
+タグの最初の `>` までにある各 `="…"` を `='…'` に書き換えます。
+詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+対象にするどの版も、`role key='staff'` と `role key="staff"` を違って描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: stereotypes/attribute-actor] [fixture: stereotypes/attribute-spaces]
+[fixture: stereotypes/attribute-quote-position]
+[test: usecase: stereotype attribute after a tab]
+[fixture: stereotypes/attribute-directive]
+[test: usecase: stereotype attribute with no-break space and tab padding]
+[test: usecase: stereotype attribute after a comment line]
+
+値の後にディレクティブや無視される `;`、LS か PS に続くコメント行があっても、
+`>>` の最初の `>` がタグを閉じることがあります。
+コメントの中の `"` が、値に残る `"` と組になることもあります。
+同じ actor を 2 回宣言するときも、両方の宣言に同じ規則を適用します。
+片方だけが単一引用符に変わると、ステレオタイプが食い違うため、
+mermaid.js は入力を拒否します。
+詳しくは [文法の外の拒否](../../spec/docs/diagrams/usecase.ja.md#文法の外の拒否)
+を参照してください。
+
+[fixture: stereotypes/attribute-before-directive]
+[fixture: stereotypes/attribute-before-semicolon]
+[test: usecase: stereotype attribute before U+2028 and a final comment line]
+[test: usecase: stereotype attribute closed in a comment after U+2029]
+[fixture: stereotypes/attribute-repeated-directive]
+[fixture: stereotypes/attribute-repeated-semicolon]
+[test: usecase: repeated actor with a comment before the stereotype closer]
+
+`<<` の前ですでにタグが開いていると、2 つ目の `<` から別のタグは始まりません。
+`A["<b"] << role key="staff" >>` や、コメント行 `%% <a` の後では、
+空白の有無にかかわらず引用符は先に開いたタグの中にあるので、余白を取り除きます。
+
+[fixture: stereotypes/attribute-tag-in-label]
+[fixture: stereotypes/attribute-tag-in-comment]
+
+引用符のない `<< role >>` や、
+2 つ目の `<` がすでにタグの始まりである `<<role key="staff"  >>` では、
+余白を取り除きます。
+`<< -role key="staff" >>` と `<< role > key="staff" >>` では、
+余白を取っても引用符はタグの外にあります。
+閉じる引用符のない `="staff`、引用符のない `=staff`、`=` のない `"staff"` には、
+書き換える引用符の組がありません。
+
+[fixture: stereotypes/attribute-plain]
+[fixture: stereotypes/attribute-no-padding]
+[fixture: stereotypes/attribute-trailing-padding]
+[fixture: stereotypes/attribute-nonword]
+[fixture: stereotypes/attribute-unclosed]
+[fixture: stereotypes/attribute-unquoted]
+[fixture: stereotypes/attribute-no-equals]
+[fixture: stereotypes/attribute-after-gt]
+
+末尾の `>` と `>>` の間の空白は残します。
+空白がないと、
+mermaid.js は
+[最初の `>>` でステレオタイプを閉じ](../../spec/docs/diagrams/usecase.ja.md#stereotype-文脈)、
+余った `>` を対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その空白は 1 つにして印字し、`<< role > >>` は `<<role > >>` になります。
+`<< role <b key="staff"> >>` では、引用符がすでにタグの中にあるので、
+末尾の空白だけを残します。
+`<< role key="staff" > >>` では両端の空白が必要です。
+
+[fixture: stereotypes/final-gt] [fixture: stereotypes/final-gt-spaces]
+[fixture: stereotypes/final-tag] [fixture: stereotypes/attribute-final-gt]
+
+行の規則が無視する `;` は読まれないので、この隙間には `;` が立つことがあります。
+そのとき空白は、`;` の書かれた側に残します。
+`<< role style:#a > ;>>` は `<<role style:#a > ;>>` に、
+`<< role style:#a >;  >>` は `<<role style:#a >; >>` になります。
+`<< role style:#a > ; >>` のように両側にあるときは、`;` の前の空白が残ります。
+
+[fixture: stereotypes/final-gt-before-semicolon]
+[fixture: stereotypes/final-gt-after-semicolon]
+[fixture: stereotypes/final-gt-around-semicolon]
+
+余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
-Mermaid は内部の両端を除き、`<<` の前の空白は構造上の空白です。
-どちらの整え方も Db を保ちます。
+`<<` の前の空白は構造上の空白です。
 
 [fixture: stereotypes/stereotype-inner-kept]
 [fixture: stereotypes/stereotype-padding]
 [fixture: stereotypes/declaration-suffixes] [fixture: stereotypes/side-padding]
 [fixture: stereotypes/endpoint-suffixes]
-[fixture: stereotypes/boundary-suffixes]
+[fixture: stereotypes/boundary-suffixes] [fixture: stereotypes/attribute-actor]
+[fixture: stereotypes/attribute-use-case]
+[fixture: stereotypes/attribute-boundary]
+[fixture: stereotypes/attribute-endpoint]
 
 内部のテキストは、下に書くコメント行の前の空白 1 つを除き、書かれたままです。
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
@@ -598,17 +694,22 @@ LS、PS、NBSP は内部の内容になれます。
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
-ステレオタイプの中の共通コメント領域は、テキストと一緒に残し、
-`<<` と `>>` の内側の余白は、領域のないステレオタイプと同じに取り除きます。
-`<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、U+2028、
-` %% c`、改行、`after>>` と印字します。
+ステレオタイプの中の共通コメント領域は、テキストと一緒に残します。
+領域の有無にかかわらず、余白には同じ規則を適用します。
+たとえば `<<  before`、U+2028、`%% c`、改行、`after  >>` は、`<<before`、
+U+2028、` %% c`、改行、`after>>` と印字します。
 U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字します（下を参照）。
 
 [test: usecase: stereotype-comment-region-padding-removed]
+[test: usecase: stereotype attribute after a comment line]
 
-領域が結合する行が `>>` だけのときは、その行の先頭の空白が残ります。
+コメントの次の行が `>>` で始まるときは、コメントが値の外にあるので、
+LS か PS と `%%` の間に空白を加えません。
+その行が空白で始まり、その後に `>>` が続くときは、行頭の空白が残ります。
 `actor A <<x`、U+2028、`%% c`、改行、空白 3 つと `>>` は、空白 3 つを保ちます。
 
+[test: usecase: stereotype closer at the start of the line after a comment]
+[test: usecase: stereotype attribute closed in a comment after U+2029]
 [test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
@@ -630,7 +731,7 @@ mermaid.js はコメント行を取り除いて、
 を参照してください。
 文字の前の空白 2 つやタブは、空白 1 つに印字しません。
 対象にする 2 つの版とも、空白 1 つにした形は違って描くためです。
-その文字と、コメント行の `%%` の間には、空白 1 つを置きます。
+値の中では、その文字とコメント行の `%%` の間に空白を 1 つ置きます。
 そこに何もないときも、空白、タブ、
 U+2028 と U+2029 以外の空白文字があるときも同じです。
 空白文字は、no-break space、フォームフィード、垂直タブ、U+3000、U+FEFF、U+1680、
@@ -2011,7 +2112,7 @@ Agentflow のサイズによる分岐は適用しません。
 結合する行の先頭の空白は、書かれたまま残します。
 ただし、ステレオタイプのコメント行の前には、空白 1 つを置きます。
 詳しくは [Stereotypes](#stereotypes) を参照してください。
-それらの値の両端の余白は、領域がないときと同じに取り除きます。
+それらの値の両端の余白には、領域がないときと同じ規則を適用します。
 たとえば `actor  A  <<x`、U+2028、`%% c`、改行、`y  >>` は、`actor A <<x`、
 U+2028、` %% c`、改行、`y>>` と印字します。
 

@@ -2,6 +2,7 @@ import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { C4Statement } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
+import { findStatementAfter } from "./accessibility-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import type { AtomLayout } from "./atoms.ts"
 import {
@@ -22,6 +23,7 @@ import {
   semicolonSegmentEnd,
   styleRuleStretchEnd,
 } from "./kept-lines.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   c4BoundaryBraces,
   classifyC4Statement,
@@ -47,7 +49,8 @@ export function printC4(
   if (diagram.type !== "C4Diagram")
     throw new Error(`prettier-plugin-mmd: ${diagram.type} is no C4 diagram`)
   const headerLayout = layoutC4Header(source, diagram)
-  const block = printStatements(source, options, diagram.body, 1, {
+  const rules = blockRules(source, indentationOf(options, 1) !== "")
+  const block = printStatements(source, options, rules, diagram.body, 1, {
     start: findLayoutEnd(headerLayout),
     end: source.text.length,
     isTopLevel: true,
@@ -77,10 +80,10 @@ function printLine(
 function printStatements(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  rules: BlockRules<C4Unit>,
   statements: readonly C4Statement[],
   depth: number,
   bounds: Omit<BlockBounds<C4Unit>, "statements">,
-  keepsOpeningLine = true,
 ): PrintedBlock {
   const units = groupC4Units(source, statements)
   return printBlock(
@@ -110,7 +113,7 @@ function printStatements(
                 source,
                 statement,
                 unit.range[0],
-                keepsFollowingOnC4Line(source, statement),
+                keepsFollowingOnC4Line(source, rules.kept, statement),
               )
             : undefined
         if (line !== undefined) return [before, line]
@@ -138,6 +141,11 @@ function printStatements(
         const block = printStatements(
           source,
           options,
+          {
+            ...rules,
+            keepsOpeningLine:
+              headerLayout.joinedBefore?.has(opening.range[0]) !== true,
+          },
           classified.statement.body,
           depth + 1,
           {
@@ -145,7 +153,6 @@ function printStatements(
             end: closing.range[0],
             isTopLevel: false,
           },
-          headerLayout.joinedBefore?.has(opening.range[0]) !== true,
         )
         const header = openingLine(
           printLine(source, options, headerLayout, depth),
@@ -160,34 +167,34 @@ function printStatements(
     ),
     source,
     { statements: units, ...bounds },
-    blockRules(source, keepsOpeningLine, indentationOf(options, 1) !== ""),
+    rules,
   )
 }
 
 /**
  * Whether what follows the last statement of a C4 unit stays on its printed
  * line: the shared block printer extends the stretch through the rest of the
- * line that the unit ends on when that line is kept. Otherwise, following
+ * segment that the unit ends on when that line is kept. Otherwise, following
  * units go to lines of their own; C4 has no rule that attaches them by their
  * gaps (docs/compatibility.md, A description block on one line).
  */
 function keepsFollowingOnC4Line(
   source: Source,
+  kept: KeptLines,
   statement: C4Statement,
 ): boolean {
-  const kept = findC4KeptLines(source)
-  const line = lineStartOf(source, statement.range[1] - 1)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  const end = statement.range[1]
+  const line = lineStartOf(source, end - 1)
+  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return false
+  if (!kept.unjoined?.has(line)) return true
+  const after = findStatementAfter(source, end)
+  return after !== undefined && after < semicolonSegmentEnd(source, end)
 }
 
 /** C4 drops no statements or semicolons; protected gaps keep recovery lines. */
-function blockRules(
-  source: Source,
-  keepsOpeningLine: boolean,
-  indents: boolean,
-): BlockRules<C4Unit> {
+function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
   return {
-    kept: findC4KeptLines(source),
+    kept: findC4KeptLines(source, indents),
     printedEnd: (unit) => unit.range[1],
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
@@ -214,7 +221,6 @@ function blockRules(
       ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
     keptClosingJoin: "",
-    keepsOpeningLine,
     diagramLineEnd: (offset) => semicolonSegmentEnd(source, offset),
   }
 }

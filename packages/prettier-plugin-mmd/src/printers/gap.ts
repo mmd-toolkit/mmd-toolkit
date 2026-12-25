@@ -1,5 +1,4 @@
 import type {
-  Comment,
   Node,
   Range,
   StateTransitionStatement,
@@ -24,6 +23,7 @@ import {
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
+  findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
   endsWithSpaceTakingKeyword,
@@ -287,6 +287,8 @@ export interface Gap {
 interface Part {
   readonly item: GapItem
   readonly spaceBefore: boolean
+  /** The first item after a break in the gap or at the start of the text. */
+  readonly startsLine: boolean
   /** Whether the part is a `;` that separates statements (see `toRun`). */
   readonly separates: boolean
 }
@@ -569,15 +571,17 @@ function countGapsBeforePercentBrace(
  */
 function isPrintedAsCommentLine(
   source: Source,
-  comment: Pick<Comment, "type" | "mark" | "range">,
+  part: Part,
   run?: ItemRun,
 ): boolean {
-  if (!isCommentLine(source.text, source.root, comment)) return false
+  const { item } = part
+  if (item.type !== "Comment" || !isCommentLine(source.text, source.root, item))
+    return false
   return (
-    !trimsToBarePercents(source, comment) ||
-    (run?.range[1] === comment.range[1]
+    !trimsToBarePercents(source, item) ||
+    (run?.range[1] === item.range[1]
       ? run.endsWithWhitespace
-      : keepsEndWhitespace(source, comment))
+      : keepsEndWhitespace(source, item, item.range[0], part.startsLine))
   )
 }
 
@@ -599,7 +603,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part.item, run),
+        !isPrintedAsCommentLine(source, part, run),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -611,8 +615,7 @@ function toItemLine(
       line.parts.every(
         (part) =>
           part.item.type === "Directive" ||
-          (part.item.type === "Comment" &&
-            isPrintedAsCommentLine(source, part.item, run)),
+          isPrintedAsCommentLine(source, part, run),
       ),
   }
 }
@@ -813,7 +816,13 @@ function scanLines(
 
   /** Adds a part to the current line. */
   function addPart(item: GapItem, separates: boolean): void {
-    current.parts.push({ item, spaceBefore: spacePending, separates })
+    current.parts.push({
+      item,
+      spaceBefore: spacePending,
+      startsLine:
+        current.parts.length === 0 && (start === 0 || lines.length > 1),
+      separates,
+    })
     current.canBeEmpty = false
     spacePending = false
   }
@@ -957,8 +966,7 @@ function startsWithCommentLine(
   source: Source,
   parts: readonly Part[],
 ): boolean {
-  const first = parts.at(0)?.item
-  return first?.type === "Comment" && isPrintedAsCommentLine(source, first)
+  return parts.length > 0 && isPrintedAsCommentLine(source, parts[0])
 }
 
 /** Makes an empty scanned line. */
@@ -1059,12 +1067,14 @@ function toRun(
   const tail = bareSemicolonTail(source, printed.item)
   // Where nothing is printed before the item on its line, the `;` that are
   // dropped before it are no text that stands before it.
+  const first = firstPrinted === printed ? parts[0] : printed
   const endsWithWhitespace =
     tail !== "" ||
     keepsEndWhitespace(
       source,
       printed.item,
-      firstPrinted === printed ? parts[0].item.range[0] : undefined,
+      first.item.range[0],
+      first.startsLine,
     )
   if (tail !== "") {
     doc.push(tail)
@@ -1801,7 +1811,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // whatever else their source line holds before the printer splits it.
   const last = findTokenEndingBefore(source, end)
   if (last?.type === "Keyword" && last.range[1] === end) return false
-  const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
+  // A directive in the gap before the name can touch its first word. Its
+  // closing percent signs belong to no id run of the name.
+  const statement = findStatementBefore(source.root.body, end)
+  const start =
+    (statement?.type === "AgentflowFlowStatement" ||
+      statement?.type === "AgentflowConnectorStatement") &&
+    statement.name !== null &&
+    end <= statement.name.range[1]
+      ? findHeadingNameStart(source, statement.name)
+      : lineStartOf(source, offset)
+  const text = source.text.slice(start, end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 
@@ -1975,6 +1995,13 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
   return end > item.range[1] ? source.text.slice(item.range[1], end) : " "
 }
 
+/** A gap on one line, as printed and as read by the line rule. */
+export interface InlineGap {
+  readonly doc: Doc
+  /** Whether ordinary spacing leaves any whitespace outside the directives. */
+  readonly spaced?: boolean
+}
+
 /**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
@@ -2022,14 +2049,14 @@ export function printAbsentItems(
     atLineStart: false,
     atLineEnd: false,
   },
-): Doc | null {
+): InlineGap | null {
   const { absentItems: items } = run
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
-    return printBracedDirectives(source, start, end, items)
+    return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
   // mermaid.js removes a closed directive before it reads the text, so only a
   // separator outside those counts.
@@ -2049,7 +2076,7 @@ export function printAbsentItems(
     )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return replaceEndOfLine(written)
+  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2105,9 +2132,11 @@ export function printAbsentItems(
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
         : apart && !spaced)
-  )
+  ) {
     doc.push(" ")
-  return doc
+    spaced = true
+  }
+  return { doc, spaced }
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */
@@ -2174,6 +2203,7 @@ export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
   runStart: number = item.range[0],
+  startsLine = false,
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
@@ -2181,7 +2211,7 @@ export function keepsEndWhitespace(
     item.type !== "Comment" ||
     written.trimEnd() === ";" ||
     (trimsToBarePercents(source, item) &&
-      keepsWhitespaceAfterPercent(source, item.range[0], runStart))
+      keepsWhitespaceAfterPercent(source, item.range[0], runStart, startsLine))
   )
 }
 
@@ -2217,10 +2247,13 @@ function keepsWhitespaceAfterPercent(
   source: Source,
   offset: number,
   runStart: number,
+  startsLine: boolean,
 ): boolean {
   let before = runStart
   while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-  if (before > 0 && source.text[before - 1] !== "\n") return true
+  // Only the gap scan knows which U+2028 and U+2029 become breaks
+  // (`startsLine`). In text kept as written, only a line feed starts a line.
+  if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
