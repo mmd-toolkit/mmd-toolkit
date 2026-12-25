@@ -2244,13 +2244,14 @@ characters as escapes too (see
   packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
   `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
   exception: the gap after it is printed as any other, so `title`, a space,
-  U+2029, and `style:#x;` is printed `title style:#x;`. A `;` that the formatter
-  drops at the end of a line that starts with a title, an `accTitle:`, or an
-  `accDescr:` and holds no other `;` is not read: in a quadrant chart, `title`,
-  U+2029, and `style:#x;` is printed `title style:#x`.
+  U+2029, and `style:#x;` is printed `title style:#x;`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
+
+  A `;` that the formatter drops at the end of a line that starts with a title,
+  an `accTitle:`, or an `accDescr:` and holds no other `;` is not read: in a
+  quadrant chart, `title`, U+2029, and `style:#x;` is printed `title style:#x`.
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a

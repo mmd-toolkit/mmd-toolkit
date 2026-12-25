@@ -2309,12 +2309,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
   `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+
+  [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
+
   題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
   整形が落とす `;` は読みません。
   quadrant chart の `title`、U+2029、`style:#x;` は、
   `title style:#x` と印字します。
-
-  [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。

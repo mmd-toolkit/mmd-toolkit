@@ -5851,7 +5851,9 @@ state diagram keeps it in further places, such as where `a {b` or `a %%{x}%%`
 follows it (see [Line separators](./state.md#line-separators)). Where the block
 is printed with the colon, one before or after the text is dropped, since
 mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
-spaces, a U+2028, and `}` are printed `accDescr: x y`. The lines of a
+spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
+directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
+and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`. The lines of a
 description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
 body, stay as written before a directive too.
 
@@ -5874,7 +5876,8 @@ accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace] [test:
 accessibility blocks: pie
 directive-touching-the-end-of-a-text-printed-with-the-colon] [test:
-accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
+accessibility blocks: pie directive-touching-a-line-of-a-block-kept] [test:
+accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
 
 At the end of the text there are exceptions. Where only whitespace follows up to
 a `}` on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace

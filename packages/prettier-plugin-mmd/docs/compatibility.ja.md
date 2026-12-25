@@ -5911,6 +5911,9 @@ state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
 mermaid.js は本文の両端の空白を取り除くので、
 ブロックをコロンの形で印字するときは、本文の前と後ろにあるものを落とします。
 `accDescr {x y`、空白 2 つ、U+2028、`}` は、`accDescr: x y` と印字します。
+ディレクティブとその後ろの本文の間にあるものだけは、書かれたまま残します。
+`accDescr {%%{x}%%`、U+2028、`a}` は、`accDescr: %%{x}%%`、U+2028、
+`a` と印字します。
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
 
@@ -5928,6 +5931,7 @@ mermaid.js は本文の両端の空白を取り除くので、
 [test: accessibility blocks: state line-separators-before-and-inside-the-text-kept]
 [test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace]
+[test: accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept]
 [test: accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon]
 [test: accessibility blocks: pie directive-touching-a-line-of-a-block-kept]
 
