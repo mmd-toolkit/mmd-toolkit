@@ -24,7 +24,9 @@ import {
 } from "./blocks.ts"
 import {
   findFlowchartKeptLines,
+  findHeaderBlocks,
   findSemicolonOnLaterLine,
+  keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
 import {
   findSeveralWordsHeaderEnd,
@@ -189,6 +191,10 @@ function printSubgraph(
     {
       ...flowchartBlockRules(source, options),
       openingStatement: subgraph,
+      keepsOpeningLine:
+        keptHeaderSpace(source, subgraph) === "after-blocks"
+          ? "verbatim"
+          : true,
     },
   )
   const headerDoc = printAtoms(
@@ -260,6 +266,9 @@ function flowchartBlockRules(
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    keepsOnlyItsLine: (statement) =>
+      statement.type === "FlowchartSubgraphStatement" &&
+      findHeaderBlocks(source, statement).length > 0,
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).

@@ -6907,6 +6907,15 @@ async function expectKept(
   ).toEqual(dbBefore)
 }
 
+it("blanks after the blocks of a subgraph line that a click names", async () => {
+  for (const blank of ["\u00a0", "\u2028", "\u2029"]) {
+    await expectKept(
+      `flowchart LR\nsubgraph "S"accDescr {}${blank}\nA\nend\nclick S href "u"\n`,
+      `flowchart LR\n  subgraph "S"accDescr {}${blank}\n    A\n  end\n  click S href "u"\n`,
+    )
+  }
+})
+
 it("flowchart description block before a removed comment after U+2029", async () => {
   await expectKept(
     "flowchart TD\naccDescr {a}\u2029%% c\n",
