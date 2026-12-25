@@ -909,14 +909,10 @@ formatted as usual, see
 So does a style of a statement that starts on a line that holds a `#` and a `;`
 that the formatter keeps: the line rule of mermaid.js reads the whitespace
 between a `:` and a later `#`, and a second formatting must find the same text.
-Where the line ends right after the `;` that the line rule ignores at its end,
-that `;` stays as well: `classDef zz a:1 ; classDef yy color:#00f;` is printed
-as written, where a space after the `:` of `color` would make mermaid.js read
-`#00f;` as an entity. Where only spaces, tabs, and form feeds, at least one of
-them, follow it to the end of its line, and no other `;` is beside it, it is
-dropped with them, and the styles stay as written:
-`classDef zz a:1 ; classDef yy color:#00f;` with two spaces after it is printed
-`classDef zz a:1 ; classDef yy color:#00f`.
+The `;` that the line rule ignores at the end of such a line stays too (see
+[Semicolons](#semicolons)): `classDef zz a:1 ; classDef yy color:#00f;` is
+printed as written, where a space after the `:` of `color` would make mermaid.js
+read `#00f;` as an entity.
 
 [fixture: treemap/styles/class-def-line-end-semicolon-hash-kept] [fixture:
 treemap/styles/class-def-line-end-spaced-semicolon-hash-kept] [fixture:
@@ -925,15 +921,15 @@ treemap/styles/class-def-end-of-text-semicolon-hash-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-before-row-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-before-comment-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-before-empty-line-kept] [fixture:
-treemap/styles/class-def-spaced-end-semicolon-hash-dropped] [fixture:
-treemap/styles/class-def-semicolon-hash-tab-after-dropped] [fixture:
-treemap/styles/class-def-semicolon-hash-spaced-end-of-text-dropped] [fixture:
+treemap/styles/class-def-spaced-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-tab-after-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-spaced-end-of-text-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-space-before-comment-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-space-before-directive-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-two-semicolons-kept] [fixture:
 treemap/styles/class-def-semicolon-hash-directive-between-semicolons-kept]
-[test: treemap style terminator dropped with a form feed after it on a line with
-a hash and a kept semicolon]
+[test: treemap style terminator kept and a form feed after it dropped on a line
+with a hash and a kept semicolon]
 
 Elsewhere a directive or a kept `;` does not change how the style is printed:
 `classDef zz fill : #f00` with a directive after it is printed
@@ -1017,9 +1013,8 @@ it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. This
 holds for the `;` that is a unit of the statement, as in
 `classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores, as in `classDef zz color:#f00;`. The ignored one stays where another
-`;` of the line stays, as the paragraphs below describe, and the line ends right
-after it.
+ignores, as in `classDef zz color:#f00;`. Where another `;` of the line stays,
+as the paragraphs below describe, this one stays with it.
 
 [fixture: semicolons/class-terminator-dropped] [fixture:
 semicolons/class-terminator-hash-dropped]
@@ -1070,6 +1065,17 @@ another `;` of it stays.
 [fixture: semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
 [test: leaves out the whitespace after the last `;` of a treemap line that holds
 another `;` that stays]
+
+Where such a `;` stays because an earlier `;` of the line does, and nothing but
+such whitespace follows it on the line, those before it are dropped too, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them before a
+`;`: `classDef zz a:1 ; classDef yy color:#00f ;` is printed
+`classDef zz a:1 ; classDef yy color:#00f;`.
+
+[fixture: semicolons/class-terminator-after-earlier-hash-kept] [fixture:
+semicolons/class-terminator-two-declarations-kept] [fixture:
+semicolons/class-terminator-after-semicolon-in-style-kept] [fixture:
+styles/class-def-line-end-spaced-semicolon-hash-kept]
 
 The statement can end the text.
 

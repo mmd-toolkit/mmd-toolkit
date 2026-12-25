@@ -38,7 +38,6 @@ import {
   lineEndOf,
   lineStartOf,
   endingSemicolonOf,
-  holdsKeptSemicolon,
   isDroppedSemicolon,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -257,15 +256,7 @@ export function addWordGapEdits(
   }
 }
 
-/**
- * Whether the `;` that ends the statement after its styles counts as dropped
- * when deciding how the styles are printed. One that the line rule ignores
- * after the statement does not count on a line that holds a `;` that the
- * printer keeps: where the line ends right after it, it stays, as every `;` of
- * that line does (see `printInlineGap`). Where only spaces, tabs, and form
- * feeds follow it to the end of the line, and no other `;` is beside it, it is
- * dropped with them, but the styles stay as written all the same.
- */
+/** Whether the printer drops the `;` that ends the statement after its styles. */
 function endsWithDroppedSemicolon(
   source: Source,
   range: Range,
@@ -274,18 +265,7 @@ function endsWithDroppedSemicolon(
   const last = styles.at(-1)
   if (last === undefined) return false
   const semicolon = endingSemicolonOf(source, range, last)
-  return (
-    semicolon !== undefined &&
-    isDroppedSemicolon(source, semicolon) &&
-    !(
-      semicolon >= range[1] &&
-      holdsKeptSemicolon(
-        source,
-        lineStartOf(source, semicolon),
-        lineEndOf(source, semicolon),
-      )
-    )
-  )
+  return semicolon !== undefined && isDroppedSemicolon(source, semicolon)
 }
 
 /**
