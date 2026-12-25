@@ -9,6 +9,7 @@ import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
+  findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
   findFirstIndex,
@@ -2207,39 +2208,65 @@ export function touchesStyleRuleStretch(
 /**
  * Whether the edits change which `;` the line rule ignores (common.md,
  * The `style` and `classDef` lines). A newly read separator is harmless unless
- * it completes an entity or becomes part of a value. The edits change no
- * segment boundary or `;`, so both readings refer to the same source offsets.
+ * it completes an entity or becomes part of a value. A gap can lose a U+2028
+ * or U+2029 and join two segments, so compare the source offsets of the `;`.
  */
 export function editsChangeSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
   readsAsValue: (offset: number) => boolean,
-  isRequired: (offset: number) => boolean,
+  needsTerminator: (offset: number) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
-  const written = readSegments(source, start, end)
+  const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
   const printed = readSegments(source, start, end, edits.toSorted(compareEdits))
-  for (const [index, segment] of printed.entries()) {
-    const before = ignoredSemicolonsIn([written[index]])
+
+  /**
+   * The line rule sees an inline comment, but its `;` contributes nothing to
+   * the diagram. An ignored `;` at the end has a token just outside the
+   * comment's range (ast.md, Comment).
+   */
+  function inComment(offset: number): boolean {
+    return (
+      findTriviaAt(source, offset)?.type === "Comment" ||
+      findCommentEndingAt(source, offset + 1) !== undefined
+    )
+  }
+
+  /**
+   * Does losing this `;` change the reading? Only tokens that the lexer
+   * reads need separating. Comments and directives need no separator.
+   */
+  function changesIfLost(offset: number): boolean {
+    if (inComment(offset)) return false
+    return (
+      readsAsValue(offset) ||
+      endsEntityName(source, offset) ||
+      needsTerminator(offset) ||
+      findTokensBetween(source, offset + 1, end).some(
+        (token) =>
+          token.type !== "Directive" &&
+          token.type !== "IgnoredSemicolon" &&
+          token.value.trim() !== "",
+      ) ||
+      statementContinuesAfter(source, offset)
+    )
+  }
+
+  for (const segment of printed) {
     const after = ignoredSemicolonsIn([segment])
-    // An optional separator at the end of the line can also go unread.
     for (const offset of after) {
-      if (
-        !before.includes(offset) &&
-        (!isLastOnItsLine(source, offset) ||
-          isRequired(offset) ||
-          readsAsValue(offset) ||
-          endsEntityName(source, offset))
-      )
-        return true
+      if (!before.has(offset) && changesIfLost(offset)) return true
     }
-    for (const offset of before) {
-      if (after.includes(offset)) continue
+    if (before.size === 0) continue
+    for (const [index, offset] of segment.offsets.entries()) {
+      if (!before.has(offset) || after.includes(offset) || inComment(offset))
+        continue
       if (readsAsValue(offset)) return true
       // Whitespace alone before a kept `;` can disappear, leaving `#word;`
       // (common.md, Entities). Whitespace beside a directive there stays.
-      const text = segment.text.slice(0, segment.offsets.indexOf(offset))
+      const text = segment.text.slice(0, index)
       const value = text.trimEnd()
       const gap = source.text.slice(
         segment.offsets[value.length - 1] + 1,
@@ -3940,10 +3967,10 @@ function findDirectionStretches(
  * stand in it) and then one of the direction values of the rule, not necessarily
  * ending at a word boundary.
  */
-function findDirectionValueEnd(
+export function findDirectionValueEnd(
   source: Source,
   offset: number,
-  rule: DirectionLineRule,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
 ): number | undefined {
   let position = skipRemoved(source, offset)
   let separated = false

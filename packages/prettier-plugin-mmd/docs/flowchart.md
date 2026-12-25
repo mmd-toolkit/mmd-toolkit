@@ -309,13 +309,30 @@ A space stays for the same reason where removing it would make the `:` reach the
 `A-->click;style A fill:red;`, the rule would then ignore the `;` before `D`. It
 would ignore the `;` that `click` needs after it in `B:[ #z]-->click;`, and the
 `;` that counts as a member of a subgraph in `B:[ #z];;`. A line that ends in
-`B:[ #z];` is printed `B:[#z];`, since the line break ends the statement.
+`B:[ #z];` is printed `B:[#z];`, since the line break ends the statement. A
+directive after that `;` makes no difference. The line break also ends the
+statement after the vertex `direction` in `N:[ #z]-->direction;` unless the next
+line starts with a
+[direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context).
+With `TB` on the next line, losing the `;` would turn the two lines into a
+direction statement.
 
 [fixture: statements-one-per-line/label-gap-before-separator] [fixture:
 statements-one-per-line/heading-gap] [fixture:
 statements-one-per-line/required-terminator] [fixture:
 statements-one-per-line/empty-statement] [fixture:
-statements-one-per-line/label-gap-before-end]
+statements-one-per-line/label-gap-before-end] [fixture:
+statements-one-per-line/label-before-directive] [fixture:
+statements-one-per-line/call-before-directive] [fixture:
+statements-one-per-line/direction-at-end] [fixture:
+statements-one-per-line/direction-before-value]
+
+In `B:[%%{init: {}}%% %%#z];D` after `A-->click;style A fill:red;`, the label
+starts with `%%`, which touches the directive when printed. The space goes
+before the directive so that the `:` still cannot reach the `#` and the `;`
+still separates `D`.
+
+[fixture: statements-one-per-line/directive-before-percent-label]
 
 The gaps are spaced as usual where the rule still ignores the same `;`, as with
 `X["q:#"]` before `B["a:b"]-->C#35;`, where a blank elsewhere already keeps the

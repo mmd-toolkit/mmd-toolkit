@@ -73,7 +73,7 @@ export function findFlowchartKeptLines(
   }
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
-  const afterWords = findSeparatorsAfterWords(
+  const { wordLines, afterWords } = findSeparatorsAfterWords(
     source,
     statements,
     wordsReadWithLineBreaks,
@@ -81,7 +81,7 @@ export function findFlowchartKeptLines(
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...Array.from(afterWords, (offset) => lineStartOf(source, offset)),
+    ...wordLines,
     ...findLinesAfterEmptyStyle(source, statements),
     ...findLinesOfSubgraphBlocks(source, statements),
   ])

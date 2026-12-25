@@ -328,12 +328,28 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 `B:[ #z]-->click;` では `click` の後に要る `;` を、
 `B:[ #z];;` では subgraph のメンバーに数える `;` を無視します。
 `B:[ #z];` で終わる行は、改行が文を終えるので `B:[#z];` と印字します。
+その `;` の後にディレクティブがあっても同じです。
+`N:[ #z]-->direction;` の頂点 `direction` の後も、
+次の行が [方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈)
+で始まらなければ、改行で文が終わります。
+次の行が `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
 
 [fixture: statements-one-per-line/label-gap-before-separator]
 [fixture: statements-one-per-line/heading-gap]
 [fixture: statements-one-per-line/required-terminator]
 [fixture: statements-one-per-line/empty-statement]
 [fixture: statements-one-per-line/label-gap-before-end]
+[fixture: statements-one-per-line/label-before-directive]
+[fixture: statements-one-per-line/call-before-directive]
+[fixture: statements-one-per-line/direction-at-end]
+[fixture: statements-one-per-line/direction-before-value]
+
+`A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
+ラベルの先頭の `%%` をディレクティブに付けて印字します。
+`:` が `#` に届かず、`;` が引き続き `D` の前で文を区切るよう、
+空白はディレクティブの前に置きます。
+
+[fixture: statements-one-per-line/directive-before-percent-label]
 
 次の場合は、隙間を通常どおり整えます。
 `B["a:b"]-->C#35;` の前に `X["q:#"]` があるときのように、

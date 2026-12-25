@@ -21,6 +21,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   nodesAt,
   editsChangeSemicolons,
+  findDirectionValueEnd,
   gapsInMatchingRuns,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
@@ -270,27 +271,28 @@ export function textUpToLastWord(source: Source, range: Range): string {
 }
 
 /**
- * The offsets of the `;` that separate statements after a statement
- * or a subgraph name that ends with one of `words`, or with
- * `direction` (see `endsWithWordReadWithLineBreaks`): the `;` is kept, and the
- * next statement stays on its line: a line break in place of the `;` would be
- * read with the word. The whitespace within the statements may change, as
- * on any line. Strings, with the fragments of a string that comment lines
- * cut (ast.md, Comment), and directives between the word and the `;` are
- * passed over: mermaid.js removes directives before it reads the text, so
- * `A-->click%%{init: {}}%%;B` is read as `A-->click;B` (common.md,
- * Directives).
+ * A separator after a statement or subgraph name that ends with one of
+ * `words` or with `direction` keeps its line together. Record separately
+ * which separators the lexer needs before a line break. A final `direction`
+ * takes the break only when a direction value follows it
+ * (diagrams/flowchart.md, The direction line).
+ *
+ * Pass over strings and their fragments (ast.md, Comment) and directives
+ * between the word and the `;`. mermaid.js removes directives before it
+ * reads the text, so `A-->click%%{init: {}}%%;B` is read as `A-->click;B`
+ * (common.md, Directives).
  */
 export function findSeparatorsAfterWords(
   source: Source,
   statements: readonly GraphStatement[],
   words: readonly string[],
-): ReadonlySet<number> {
+): { wordLines: ReadonlySet<number>; afterWords: ReadonlySet<number> } {
   const { tokens }: Root = source.root
-  const offsets = new Set<number>()
+  const wordLines = new Set<number>()
+  const afterWords = new Set<number>()
   for (const range of collectLineRanges(statements)) {
-    if (!endsWithWordReadWithLineBreaks(textUpToLastWord(source, range), words))
-      continue
+    const text = textUpToLastWord(source, range)
+    if (!endsWithWordReadWithLineBreaks(text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -302,10 +304,18 @@ export function findSeparatorsAfterWords(
       after++
     const separator = tokens[after]
     if (separator?.value === ";") {
-      offsets.add(separator.range[0])
+      wordLines.add(lineStartOf(source, separator.range[0]))
+      if (
+        !text.endsWith(DIRECTION) ||
+        findDirectionValueEnd(source, separator.range[1], {
+          values: DIRECTION_VALUES,
+          ignoresCase: false,
+        }) !== undefined
+      )
+        afterWords.add(separator.range[0])
     }
   }
-  return offsets
+  return { wordLines, afterWords }
 }
 
 /**
@@ -490,22 +500,31 @@ function protectJoinedLine(
     )
   }
 
-  /** A word can take the line break, and a container counts empty statements. */
-  function isRequired(offset: number): boolean {
+  /**
+   * A word can take the line break. Only subgraphs and flows count empty
+   * statements as members (diagrams/flowchart.md and diagrams/agentflow.md,
+   * Rejections outside the grammar).
+   */
+  function needsTerminator(offset: number): boolean {
     if (afterWords.has(offset)) return true
     const [node, parent] = nodesAt(source, offset)
     return (
       (node?.type === "FlowchartEmptyStatement" ||
         node?.type === "AgentflowEmptyStatement") &&
       (parent?.type === "FlowchartSubgraphStatement" ||
-        parent?.type === "AgentflowFlowStatement" ||
-        parent?.type === "AgentflowGlobalStatement")
+        parent?.type === "AgentflowFlowStatement")
     )
   }
 
   /** Would the proposed spacing change the reading of the line? */
   function changes(edits: readonly TextEdit[]): boolean {
-    return editsChangeSemicolons(source, line, edits, readsAsValue, isRequired)
+    return editsChangeSemicolons(
+      source,
+      line,
+      edits,
+      readsAsValue,
+      needsTerminator,
+    )
   }
 
   if (!changes([...styles, ...gaps])) return
