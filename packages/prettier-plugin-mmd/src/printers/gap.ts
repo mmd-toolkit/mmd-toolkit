@@ -1390,6 +1390,22 @@ function isFollowedByComment(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a hidden form follows `offset` on its line, after whitespace and
+ * directives only.
+ */
+function isFollowedByHiddenForm(source: Source, offset: number): boolean {
+  const lineEnd = lineEndOf(source, offset)
+  let position = offset
+  for (;;) {
+    while (position < lineEnd && isWhitespace(source.text[position])) position++
+    if (findHiddenFormStartingAt(source, position) !== undefined) return true
+    const range = findDirectiveRangeStartingAt(source, position)
+    if (range === undefined) return false
+    position = range[1]
+  }
+}
+
+/**
  * Whether a comment that opens like a directive, with `%%{`, starts at
  * `offset`. It runs to the end of the line, and the tree does not say how it
  * opens.
@@ -1984,7 +2000,9 @@ export function printAbsentItems(
   // printed line, and take one space before them, except before a directive that
   // is not closed (see `staysTouching`). After them they take none before a
   // statement: one that a hidden form keeps on the line touches them (see
-  // `flat-hidden-diagram.ts`), as the next format prints it.
+  // `flat-hidden-diagram.ts`), as the next format prints it. Where the rule of
+  // the gap before that statement is `space`, the caller gives it to this gap
+  // too, so that the directives are spaced as without the colon.
   const beforeLeftOutColon = isLeftOutColon(source, end)
   const apart = beforeLeftOutColon
     ? run.spaceBefore ||
@@ -2021,8 +2039,9 @@ export function printAbsentItems(
       ? run.spaceAfter &&
         !isWhitespace(source.text.charAt(end + 1)) &&
         // A hidden form stands against the directive before it once the colon
-        // is gone, as the next format prints it.
-        findHiddenFormStartingAt(source, end + 1) === undefined &&
+        // is gone, and so do the directives before one that stands after the
+        // colon, as the next format prints them.
+        !isFollowedByHiddenForm(source, end + 1) &&
         (isFollowedByDirectivesOnly(source, end + 1) ||
           isFollowedByComment(source, end + 1))
       : spacesEach || rule === "after"

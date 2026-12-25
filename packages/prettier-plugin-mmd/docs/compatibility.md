@@ -14754,11 +14754,19 @@ end the line, and `radar-beta%%{x}%%:%%{y}%%` is printed
 `cynefin-beta %%{x}%%%%{y}%%`. A hidden form after the colon, right after it or
 after whitespace, stands against the directive before it in either diagram type:
 `radar-beta %%{x}%% : %%{!x}%%` is printed `radar-beta %%{x}%%%%{!x}%%`, and
-`cynefin-beta%%{x}%%: %%{!x}%%` is printed `cynefin-beta %%{x}%%%%{!x}%%`.
+`cynefin-beta%%{x}%%: %%{!x}%%` is printed `cynefin-beta %%{x}%%%%{!x}%%`. In a
+radar diagram, directives that stand between the colon and a hidden form stand
+against the directive before the colon too:
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
+`radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
 
 [fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
 [fixture:
 cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture:
+radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -14854,7 +14862,10 @@ Where a directive stands before the removed colon, the space between the header
 word and that directive already keeps the statement apart, so no other space is
 added. The statement then follows the directive as where the header never had
 the colon, whatever whitespace stood beside the colon: it touches the directive
-in a radar diagram and stands after one space in a cynefin diagram.
+in a radar diagram and stands after one space in a cynefin diagram. In a cynefin
+diagram the directives before the colon are then spaced as without the colon
+too: `cynefin-beta%%{x}%%%%{y}%%:title x%%{!x}%%` is printed
+`cynefin-beta %%{x}%% %%{y}%% title x %%{!x}%%`.
 `radar-beta%%{x}%% : title x%%{!x}%%` is printed
 `radar-beta %%{x}%%title x %%{!x}%%`, and `cynefin-beta%%{x}%%:title x%%{!x}%%`
 is printed `cynefin-beta %%{x}%% title x %%{!x}%%`.
@@ -14867,6 +14878,8 @@ radar/header/colon-after-directive-and-space-before-hidden-line-removed]
 radar/header/colon-and-space-after-directive-before-hidden-line-removed]
 [fixture: radar/header/colon-between-directives-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
+[fixture: cynefin/header/colon-after-two-directives-before-hidden-line-removed]
+[fixture: cynefin/header/colon-between-directives-before-hidden-line-removed]
 
 ### The label of a link
 

@@ -80,6 +80,9 @@ mermaid.js はディレクティブを読む前に取り除くので、
 前のディレクティブに接します。
 `radar-beta %%{x}%% :%%{!x}%%` と `radar-beta %%{x}%% : %%{!x}%%` は
 `radar-beta %%{x}%%%%{!x}%%` と印字します。
+コロンとこの形の間のディレクティブも同じで、
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
+と印字します。
 
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -89,6 +92,8 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [fixture: radar/header/colon-spaced-both-sides-before-directive]
 [fixture: radar/header/colon-dropped-before-hidden-form-touching]
 [fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture: radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]

@@ -67,7 +67,10 @@ or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
 after the colon, right after it or after whitespace, stands against the
 directive before it: `radar-beta %%{x}%% :%%{!x}%%` and
-`radar-beta %%{x}%% : %%{!x}%%` are printed `radar-beta %%{x}%%%%{!x}%%`.
+`radar-beta %%{x}%% : %%{!x}%%` are printed `radar-beta %%{x}%%%%{!x}%%`. So do
+directives between the colon and such a form:
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
+`radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
 
 [fixture: radar/header/colon-after-directive-space-before-comment] [fixture:
 radar/header/colon-after-two-directives-space-before-comment] [fixture:
@@ -76,7 +79,10 @@ radar/header/colon-before-comment-dropped] [fixture:
 radar/header/colon-spaced-both-sides-before-comment] [fixture:
 radar/header/colon-spaced-both-sides-before-directive] [fixture:
 radar/header/colon-dropped-before-hidden-form-touching] [fixture:
-radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+radar/header/colon-before-spaced-hidden-form-after-directive-dropped] [fixture:
+radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:
