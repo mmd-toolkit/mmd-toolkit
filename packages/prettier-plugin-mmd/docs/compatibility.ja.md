@@ -15717,6 +15717,10 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 次の文は別の行にあるものとしてこの判断をします。
 本文の前にディレクティブがあっても、開き波かっこの後に改行があっても同じです。
 詳しくは [コメント](./c4.ja.md#コメント) を参照してください。
+説明ブロックだけを `accDescr:` の行にするときは、
+`;` の前後どちらにディレクティブがあっても、
+[行の規則が無視する `;` の周りの空白](#-を含む行)を、
+コロンで書いた行と同じに扱います。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
@@ -15724,6 +15728,9 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [test: c4: ls-comment-after-description-semicolon]
 [test: c4: ls-comment-after-description-with-leading-directive]
 [test: c4: ls-comment-after-description-text-on-next-line]
+[test: c4: ls-directive-before-spaced-description-semicolon]
+[test: c4: ls-directive-after-spaced-description-semicolon]
+[test: c4: lf-spaced-semicolon-after-colon-description]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
@@ -20839,16 +20846,26 @@ mindmap では対象にする版の一部が、kanban では対象の全版が�
 を参照してください）。
 これはすべての文、ブロックの開始行、ヘッダーに共通の 1 つの規則で、
 例外は次のとおりです。
-C4 では、説明とコメントの後の文を整形するときに、
-改行として印字する U+2028 や U+2029 を行末とみなします。
-[説明の後](./c4.ja.md#コメント)でも、
-[境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも同じです。
+C4 では、
+[説明の後](./c4.ja.md#コメント)で改行として印字する U+2028 や U+2029 を、
+説明と、コメントの後の文やそのディレクティブを整形するときに、行末とみなします。
+[境界の本文の前にある空の説明の中](./c4.ja.md#空の説明ブロック)でも、
+区切りを改行として印字するときは、呼び出しの続きの行と `} {` の行を分けて、
+それぞれの字下げを決めます。
 
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]
 [test: c4: ls-comment-after-description-with-leading-directive]
 [test: c4: ls-comment-after-description-text-on-next-line]
 [test: c4: ls-comment-after-two-description-semicolons]
+[test: c4: ls-directive-line-then-prefixed-call]
+[test: c4: ls-description-before-call-with-end-directive]
+[test: c4: ls-empty-block-after-split-named-argument]
+[test: c4: ls-empty-block-after-comment-line]
+[test: c4: ls-empty-block-after-directive-line]
+[test: c4: ls-empty-block-after-call-end-directive]
+[test: c4: ls-empty-block-after-call-end-comment]
+[test: c4: ls-empty-block-before-body-opener-comment]
 
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。

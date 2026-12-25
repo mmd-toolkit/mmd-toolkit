@@ -15708,14 +15708,20 @@ rule ignores after the brace does not count as a following statement either; its
 written source is retained after the description. In C4, where U+2028 or U+2029
 before the comment prints as a line break, the next statement is on a separate
 line for this decision, even with a directive before the text or a line break
-after the opening brace (see [Comments](./c4.md#comments)).
+after the opening brace (see [Comments](./c4.md#comments)). When the block alone
+becomes an `accDescr:` line, the
+[spacing of the ignored `;`](#lines-that-hold-a-) is the same as on a line
+written with the colon, even with a directive before or after the `;`.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon] [test:
 c4: ls-comment-after-description-semicolon] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
-ls-comment-after-description-text-on-next-line]
+ls-comment-after-description-text-on-next-line] [test: c4:
+ls-directive-before-spaced-description-semicolon] [test: c4:
+ls-directive-after-spaced-description-semicolon] [test: c4:
+lf-spaced-semicolon-after-colon-description]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
@@ -20712,16 +20718,27 @@ every version that counts does in a kanban board. Whether it does depends on the
 font, which the formatter does not know, so a short text keeps them too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one rule for every statement, block opening, and header, with the
-exceptions that follow. In C4, a U+2028 or U+2029 printed as a line break ends
-the line for both the description and the statement after the comment. This
-applies [after a description](./c4.md#comments) and
-[inside an empty description before a boundary body](./c4.md#empty-description-blocks).
+exceptions that follow. In C4, a U+2028 or U+2029 printed as a line break
+[after a description](./c4.md#comments) ends the line for both the description
+and the statement after the comment, including its directives. A line break
+printed
+[inside an empty description before a boundary body](./c4.md#empty-description-blocks)
+also separates the continuation of the call from the line of `} {` when deciding
+their indentation.
 
 [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
 ls-comment-after-description-text-on-next-line] [test: c4:
-ls-comment-after-two-description-semicolons]
+ls-comment-after-two-description-semicolons] [test: c4:
+ls-directive-line-then-prefixed-call] [test: c4:
+ls-description-before-call-with-end-directive] [test: c4:
+ls-empty-block-after-split-named-argument] [test: c4:
+ls-empty-block-after-comment-line] [test: c4:
+ls-empty-block-after-directive-line] [test: c4:
+ls-empty-block-after-call-end-directive] [test: c4:
+ls-empty-block-after-call-end-comment] [test: c4:
+ls-empty-block-before-body-opener-comment]
 
 Where an agentflow diagram is printed in its ordinary layout (see
 [Default size branches](./agentflow.md#default-size-branches)), it is below the

@@ -10,9 +10,12 @@ import { findStatementAfter } from "./accessibility-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import type { AtomLayout } from "./atoms.ts"
 import {
+  findContentStart,
+  keptLinesOfBlock,
   openingLine,
   printBlock,
   printInlineGap,
+  startsKeptStretch,
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
@@ -74,6 +77,26 @@ export function breakC4DescriptionLines(
   if (diagram.type !== "C4Diagram" || regions.length === 0) return undefined
   const indents = options === undefined || indentationOf(options, 1) !== ""
   const breaks: number[] = []
+  const rules = blockRules(source, indents)
+  const kept = keptLinesOfBlock(source, rules)
+
+  /**
+   * The directives that start the line of the next statement go with it where
+   * that statement starts a kept stretch (see `startsKeptStretch`). Only its
+   * indentation can lie beyond the first segment: a separator between
+   * directives stays in the gap.
+   */
+  function gapEndBefore(next: C4Unit, offset: number): number {
+    const [start] = next.range
+    if (
+      lineStartOf(source, start) <= offset ||
+      !startsKeptStretch(source, kept, rules, next)
+    )
+      return start
+    const content = findContentStart(source, start)
+    const segmentEnd = semicolonSegmentEnd(source, content)
+    return source.text.slice(segmentEnd, start).trim() === "" ? content : start
+  }
 
   /** The separator before the first comment in a gap, if it prints a break. */
   function printedBreakIn(start: number, end: number): number | undefined {
@@ -118,9 +141,11 @@ export function breakC4DescriptionLines(
         last.range[1],
         next?.range[0] ?? source.text.length,
       )
+      if (offset === undefined) continue
+      const gapEnd = next === undefined ? undefined : gapEndBefore(next, offset)
       if (
-        offset !== undefined &&
-        c4SeparatorBeforeComment(source, offset, indents) === "breaks-line"
+        c4SeparatorBeforeComment(source, offset, indents, gapEnd) ===
+        "breaks-line"
       )
         breaks.push(offset)
     }

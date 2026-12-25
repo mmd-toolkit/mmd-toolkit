@@ -164,11 +164,14 @@ function findC4LinesEndedAfterBraces(
  * The decision of `separatorAfterBrace` for the gap before a comment. An
  * ignored `;` belongs to the printed line. Where the gap after that segment
  * stays as written, the ordinary comment rules apply (docs/c4.md, Comments).
+ * Where the next statement takes the directives at the start of its line,
+ * `gapEnd` is the start of those directives.
  */
 export function c4SeparatorBeforeComment(
   source: Source,
   offset: number,
   indents: boolean,
+  gapEnd?: number,
 ): "breaks-line" | "keeps-gap" | undefined {
   const brace = findStructuralTokenEndingBefore(source, offset)
   if (brace === undefined) return undefined
@@ -180,7 +183,7 @@ export function c4SeparatorBeforeComment(
   return c4KeptGapEnd(
     source,
     gapStart,
-    next?.range[0] ?? source.text.length,
+    gapEnd ?? next?.range[0] ?? source.text.length,
     next !== undefined,
     indents,
   ) === undefined

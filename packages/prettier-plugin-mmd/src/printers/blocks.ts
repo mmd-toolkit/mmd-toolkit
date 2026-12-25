@@ -1216,21 +1216,9 @@ export function printBlock<Statement extends Positioned>(
     return kept.joined.has(line) || kept.verbatim.has(line)
   }
 
-  /**
-   * Whether a statement starts a stretch where it stands on its own: it ends
-   * on a kept line, or it holds no statements and starts on one. A statement
-   * that holds statements and starts on a kept line without ending on one
-   * prints that line as the opening line of its block. This is the one
-   * decision of which statements a kept line holds together: the stretch of a
-   * statement that is attached to the line before it by its gap, the stretch
-   * of one that starts a line, and where a stretch ends before a statement
-   * (`endsStretchBefore`) all ask it.
-   */
+  /** `startsKeptStretch` of a statement of this block. */
   function startsStretchAt(statement: Statement): boolean {
-    return (
-      isKept(rules.printedEnd(statement) - 1) ||
-      (!rules.holdsStatements(statement) && isKept(printedStartOf(statement)))
-    )
+    return startsKeptStretch(source, kept, rules, statement)
   }
 
   /**
@@ -1595,19 +1583,27 @@ export function printBlock<Statement extends Positioned>(
     let position = stretch.start
     // Where the statements before the block of the stretch stay as written,
     // they are one part, which ends where the block starts.
-    const block = covered.at(-1)
+    const last = covered.at(-1)
     const isWrittenBeforeBlock =
       covered.length > 1 &&
-      block !== undefined &&
-      rules.holdsStatements(block) &&
-      rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true
+      last !== undefined &&
+      rules.holdsStatements(last) &&
+      rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true
     if (isWrittenBeforeBlock) {
       parts.push(
-        printAsWritten(source, position, printedStartOf(block)),
+        printAsWritten(source, position, printedStartOf(last)),
         docs[stretch.after - 1],
       )
-      position = rules.printedEnd(block)
+      position = rules.printedEnd(last)
     }
+    const descriptionLine =
+      last === undefined || isWrittenBeforeBlock
+        ? undefined
+        : accessibilityLineOf(
+            last,
+            Math.max(stretch.start, lineStartOf(source, last.range[0])),
+            staysAfterStretch(stretch, last),
+          )
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1634,17 +1630,11 @@ export function printBlock<Statement extends Positioned>(
                 rules.inlineGapBefore?.(statement),
                 rules.omittedRanges,
               )),
-        (index === covered.length - 1
-          ? accessibilityLineOf(
-              statement,
-              Math.max(stretch.start, lineStartOf(source, statement.range[0])),
-              staysAfterStretch(stretch, statement),
-            )
-          : undefined) ?? docs[stretch.first + index],
+        (index === covered.length - 1 ? descriptionLine : undefined) ??
+          docs[stretch.first + index],
       )
       position = rules.printedEnd(statement)
     }
-    const last = covered.at(-1)
     // A line separator is no whitespace to every rule of mermaid.js: the
     // whitespace after the last statement stays as written where it holds
     // one (docs/state.md, Line separators).
@@ -1680,9 +1670,13 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           printedLineStart: splitStart,
+          // A C4 block printed as `accDescr: text` already ends in a text
+          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
           followsTextLine:
-            last !== undefined &&
-            isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last),
+            (source.root.body.type === "C4Diagram" &&
+              descriptionLine !== undefined) ||
+            (last !== undefined &&
+              isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },
         keptInlineGapEnd,
         undefined,
@@ -2359,8 +2353,40 @@ function isCloserLine(source: Source, line: number): boolean {
   return text === "}" || toAsciiLowerCase(text) === "end"
 }
 
+/**
+ * Whether a statement starts a stretch where it stands on its own: it ends
+ * on a kept line, or it holds no statements and starts on one. A statement
+ * that holds statements and starts on a kept line without ending on one
+ * prints that line as the opening line of its block. This is the one
+ * decision of which statements a kept line holds together: the stretch of a
+ * statement that is attached to the line before it by its gap, the stretch
+ * of one that starts a line, and where a stretch ends before a statement
+ * (`endsStretchBefore`) all ask it.
+ */
+export function startsKeptStretch<Statement extends Positioned>(
+  source: Source,
+  kept: KeptLines,
+  rules: Pick<
+    BlockRules<Statement>,
+    "printedEnd" | "printedStart" | "holdsStatements"
+  >,
+  statement: Statement,
+): boolean {
+  /** Whether the line of `position` is kept. */
+  function isKeptAt(position: number): boolean {
+    const line = lineStartOf(source, position)
+    return kept.joined.has(line) || kept.verbatim.has(line)
+  }
+
+  return (
+    isKeptAt(rules.printedEnd(statement) - 1) ||
+    (!rules.holdsStatements(statement) &&
+      isKeptAt(rules.printedStart?.(statement) ?? statement.range[0]))
+  )
+}
+
 /** The offset of the first character that is not whitespace on the line of `offset`. */
-function findContentStart(source: Source, offset: number): number {
+export function findContentStart(source: Source, offset: number): number {
   let start = lineStartOf(source, offset)
   while (start < offset && isWhitespace(source.text[start])) start++
   return start
