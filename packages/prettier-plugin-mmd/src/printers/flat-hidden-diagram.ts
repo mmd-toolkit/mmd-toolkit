@@ -183,8 +183,25 @@ export function createFlatHiddenDiagramPrinter<
       true,
       headerHiddenEnds,
     )
+    // Where the first statement stays on the line of the header, the directives
+    // before a `:` that is left out are spaced as the directives before that
+    // statement are, as the next format prints them.
+    const spacesBeforeColon =
+      block.continuesOpeningLine &&
+      firstItem !== undefined &&
+      colon?.followsDirective === true &&
+      inlineGapBefore(firstItem) === "space"
     const opening = openingLine(
-      printAtoms(source, headerLayout, { statement: "", continuation: "" }).doc,
+      printAtoms(
+        source,
+        spacesBeforeColon
+          ? {
+              ...headerLayout,
+              rules: new Map(headerLayout.rules).set(colon.offset, "space"),
+            }
+          : headerLayout,
+        { statement: "", continuation: "" },
+      ).doc,
       block,
       false,
     )
@@ -475,13 +492,18 @@ function findLeftOutColonBefore(
   source: Source,
   statement: Node,
 ):
-  | { readonly touches: boolean; readonly followsDirective: boolean }
+  | {
+      readonly offset: number
+      readonly touches: boolean
+      readonly followsDirective: boolean
+    }
   | undefined {
   const colon = findRunStart(source, statement.range[0], true) - 1
   if (findRespellings(source).get(colon)?.text !== "") return undefined
   let before = colon
   while (isWhitespace(source.text.charAt(before - 1))) before--
   return {
+    offset: colon,
     touches: findRunStart(source, statement.range[0], false) - 1 === colon,
     followsDirective: findDirectiveEndingAt(source, before) !== undefined,
   }

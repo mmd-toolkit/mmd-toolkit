@@ -15005,10 +15005,21 @@ cynefin のコロンも同じです。
 どちらの図でも前のディレクティブに接します。
 `radar-beta %%{x}%% : %%{!x}%%` は `radar-beta %%{x}%%%%{!x}%%` と、
 `cynefin-beta%%{x}%%: %%{!x}%%` は `cynefin-beta %%{x}%%%%{!x}%%` と印字します。
+コロンと隠れた形の間のディレクティブも、
+どちらの図でもコロンの前のディレクティブに接します。
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
+と印字します。
 
 [fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
 [fixture:
 cynefin/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture: radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture:
+cynefin/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-comment-dropped]
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -15123,6 +15134,10 @@ cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に
 文は、コロンの横の空白がどうであっても、
 コロンのないヘッダーと同じようにディレクティブに続きます。
 radar 図ではディレクティブに接し、cynefin 図では空白 1 つの後に置きます。
+cynefin 図では、このとき、コロンの前のディレクティブも、
+コロンのないときと同じように空けます。
+`cynefin-beta%%{x}%%%%{y}%%:title x%%{!x}%%` は
+`cynefin-beta %%{x}%% %%{y}%% title x %%{!x}%%` と印字します。
 `radar-beta%%{x}%% : title x%%{!x}%%` は `radar-beta %%{x}%%title x %%{!x}%%`
 と、
 `cynefin-beta%%{x}%%:title x%%{!x}%%` は `cynefin-beta %%{x}%% title x %%{!x}%%`
@@ -15136,6 +15151,10 @@ radar/header/colon-after-directive-and-space-before-hidden-line-removed]
 radar/header/colon-and-space-after-directive-before-hidden-line-removed]
 [fixture: radar/header/colon-between-directives-before-hidden-line-removed]
 [fixture: cynefin/header/colon-after-directive-before-hidden-line-removed]
+[fixture: cynefin/header/colon-after-two-directives-before-hidden-line-removed]
+[fixture: cynefin/header/colon-between-directives-before-hidden-line-removed]
+[fixture:
+cynefin/header/colon-after-multiline-directive-before-hidden-line-removed]
 
 ### リンクのラベル
 
