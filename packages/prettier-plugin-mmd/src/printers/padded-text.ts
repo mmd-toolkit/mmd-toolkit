@@ -73,20 +73,24 @@ function trimBlanksStart(text: string): string {
 /**
  * Whether the text of a line from `start` to `end` can be printed without the
  * padding of its texts: it stands on one line, holds no comment and no
- * directive, and nothing but whitespace follows it on its line. Every
- * whitespace character there is dropped from the printed line, U+2028 and
- * U+2029 too, so the next formatting reads the line without it.
+ * directive, and nothing but whitespace follows it on its line, up to its end
+ * or to a comment line that starts after a U+2028 or a U+2029, which is printed
+ * on a line of its own. Every whitespace character there is dropped from the
+ * printed line, U+2028 and U+2029 too, so the next formatting reads the line
+ * without it.
  */
 export function isPlainLine(
   source: Source,
   start: number,
   end: number,
 ): boolean {
-  const lineEnd = source.text.indexOf("\n", end)
-  const after = source.text.slice(end, lineEnd === -1 ? undefined : lineEnd)
+  const lineFeed = source.text.indexOf("\n", end)
+  const lineEnd = lineFeed === -1 ? source.text.length : lineFeed
+  const next = skipBlanks(source, end, lineEnd, isWhitespace)
   const written = source.text.slice(start, end)
   return (
-    after.trim() === "" &&
+    (next === lineEnd ||
+      source.commentRegions.some(([from]) => from >= end && from <= next)) &&
     !written.includes("\n") &&
     !written.includes("\u2028") &&
     !written.includes("\u2029") &&

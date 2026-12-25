@@ -6338,6 +6338,71 @@ const mindmapWhitespaceExamples: readonly (readonly [
     "kanban\n  todo\n    a[x]\n    ::icon( fa )\u2028\n",
     "kanban\n  todo\n    a[x]\n    ::icon(fa)\n",
   ],
+  [
+    "U+2028 between a shape and a comment",
+    "mindmap\n  root\n    a  [x]\u2028%% c\n",
+    "mindmap\n  root\n    a[x]\n    %% c\n",
+  ],
+  [
+    "U+2029 between a shape and a comment",
+    "mindmap\n  root\n    a  [x]\u2029%% c\n",
+    "mindmap\n  root\n    a[x]\n    %% c\n",
+  ],
+  [
+    "U+2028 and spaces between a shape and a comment",
+    "mindmap\n  root\n    a  [x]\u2028  %% c\n",
+    "mindmap\n  root\n    a[x]\n    %% c\n",
+  ],
+  [
+    "U+2028 between a blank shape and a comment",
+    "mindmap\n  root\n    a(  )\u2028%% c\n",
+    "mindmap\n  root\n    a( )\n    %% c\n",
+  ],
+  [
+    "U+2028 between an icon and a comment",
+    "mindmap\n  root\n  ::icon( fa )\u2028%% c\n",
+    "mindmap\n  root\n  ::icon(fa)\n  %% c\n",
+  ],
+  [
+    "U+2028 between a class and a comment",
+    "mindmap\n  root\n  :::  big\u2028%% c\n",
+    "mindmap\n  root\n  :::big\n  %% c\n",
+  ],
+  [
+    "U+2028 between a shape and a comment that starts with a directive",
+    "mindmap\n  root\n    a  [x]\u2028%%{x}%% %% c\n",
+    "mindmap\n  root\n    a[x]\n    %%{x}%% %% c\n",
+  ],
+  [
+    "U+2028 between a shape and a directive",
+    "mindmap\n  root\n    a  [x]\u2028%%{x}%%\n",
+    "mindmap\n  root\n    a  [x] %%{x}%%\n",
+  ],
+  [
+    "a shape and a comment without a separator",
+    "mindmap\n  root\n    a  [x] %% c\n",
+    "mindmap\n  root\n    a  [x] %% c\n",
+  ],
+  [
+    "kanban: U+2028 between a blank label and a comment",
+    "kanban\n  todo\n    a[   ]\u2028%% c\n",
+    "kanban\n  todo\n    a[ ]\n    %% c\n",
+  ],
+  [
+    "kanban: U+2028 between an icon and a comment",
+    "kanban\n  todo\n    a[x]\n    ::icon( fa )\u2028%% c\n",
+    "kanban\n  todo\n    a[x]\n    ::icon(fa)\n    %% c\n",
+  ],
+  [
+    "U+00A0 at the end of a mindmap class name",
+    "mindmap\n  root\n  :::hot\u00a0\n",
+    "mindmap\n  root\n  :::hot\u00a0\n",
+  ],
+  [
+    "U+3000 at the end of a mindmap class name",
+    "mindmap\n  root\n  :::hot\u3000\n",
+    "mindmap\n  root\n  :::hot\u3000\n",
+  ],
 ]
 
 /**

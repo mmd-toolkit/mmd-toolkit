@@ -341,8 +341,9 @@ function holdsBareId(node: KanbanLine["node"]): boolean {
  * label of a shape stays as written except for a label of nothing but
  * whitespace (see `printShapeText`), since the padding of a label is drawn once
  * the label reaches its maximum width. Undefined where the line stays as
- * written: a line that starts with a directive, one over lines or with a
- * comment or a directive in it or after it, a node with a data block or a bare
+ * written: a line that starts with a directive, one over lines, one with a
+ * comment or a directive on the same printed line, a node with a data block or a
+ * bare
  * id, and the texts that `printDecoration` leaves. The id of a card and of a
  * column stays as written, with the whitespace before its shape and at its end:
  * mermaid.js tells two columns apart by it, so `todo [A]` and `todo[B]` are two

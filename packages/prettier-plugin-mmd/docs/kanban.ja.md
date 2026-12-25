@@ -1584,10 +1584,14 @@ Prettier がプラグインより前に扱うからです。
 U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
 空白だけのラベル `[   ]` の後ろに U+2028 か no-break space があるものは `[ ]`
 に、`::icon( fa )` の後ろにあるものは `::icon(fa)` になります。
+U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
+コメント行がないときと同じように整形します。
 
 [test: kanban: U+2028 after a blank label]
 [test: kanban: U+00A0 after a blank label]
 [test: kanban: U+2028 after a padded icon]
+[test: kanban: U+2028 between a blank label and a comment]
+[test: kanban: U+2028 between an icon and a comment]
 
 [test: kanban: whitespace-values] [test: kanban: nel-is-text]
 [test: kanban: ls-is-value] [test: kanban: ps-is-value]
