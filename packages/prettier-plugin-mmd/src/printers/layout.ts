@@ -1573,6 +1573,8 @@ function findUncoveredText(
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
  * (docs/architecture.md, Label content). A text of only whitespace, one that
  * holds a comment or a directive, and one with no such space stay as written.
+ * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
+ * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1580,6 +1582,7 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
+  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
@@ -1587,10 +1590,12 @@ export function trimBracketedText(
   while (to > from && isBracketPadding(source.text[to - 1])) to--
   if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
     return
-  dropPaddings(source, atoms, [
-    [range[0] + 1, from],
-    [to, range[1] - 1],
-  ])
+  const trailing: Range = [to, range[1] - 1]
+  dropPaddings(
+    source,
+    atoms,
+    keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+  )
 }
 
 /**

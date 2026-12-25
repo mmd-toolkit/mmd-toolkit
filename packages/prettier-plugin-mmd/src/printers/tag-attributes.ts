@@ -11,8 +11,8 @@ import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
-/** Where a tag stands: from its `<` to after its `>`. */
-interface Tag {
+/** The part of the written or printed text from `start` up to `end`. */
+interface Span {
   readonly start: number
   readonly end: number
 }
@@ -21,8 +21,8 @@ interface Tag {
  * The tags of the text from `from`: a `<`, a word, and the characters up to the
  * first `>`, found from left to right without overlapping.
  */
-export function findTags(text: string, from: number): readonly Tag[] {
-  const tags: Tag[] = []
+export function findTags(text: string, from: number): readonly Span[] {
+  const tags: Span[] = []
   let start = text.indexOf("<", from)
   while (start !== -1) {
     let index = start + 1
@@ -51,7 +51,7 @@ function canOpenAttribute(text: string, quote: number): boolean {
  */
 export function readAttributeQuotes(
   text: string,
-  tag: Tag,
+  tag: Span,
   read: (opening: number, closing: number) => void,
   stands: (offset: number) => boolean = () => true,
 ): void {
@@ -66,8 +66,36 @@ export function readAttributeQuotes(
   }
 }
 
-/** The closing quote of each written attribute value, by its opening quote. */
-const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
+/** A pair of written quotes, indexed by the offset of its opening quote. */
+interface Attribute {
+  readonly closing: number
+  readonly tag: Span
+}
+
+const pairsBySource = new WeakMap<Source, ReadonlyMap<number, Attribute>>()
+
+/** The same pairs decide the gaps after marks and which respellings stay. */
+function writtenPairs(source: Source): ReadonlyMap<number, Attribute> {
+  const pairs = pairsBySource.get(source)
+  if (pairs !== undefined) return pairs
+  const found = new Map<number, Attribute>()
+  const from = source.root.frontmatter?.range[1] ?? 0
+  for (const tag of findTags(source.text, from)) {
+    readAttributeQuotes(source.text, tag, (opening, closing) =>
+      found.set(opening, { closing, tag }),
+    )
+  }
+  pairsBySource.set(source, found)
+  return found
+}
+
+/** The offsets of the written `"` that mermaid.js reads as `'`. */
+export function findQuotesReadAsSingle(source: Source): ReadonlySet<number> {
+  const quotes = new Set<number>()
+  for (const [opening, { closing }] of writtenPairs(source))
+    quotes.add(opening).add(closing)
+  return quotes
+}
 
 /**
  * A space after the last `=` of a mark would stop mermaid.js from reading
@@ -98,19 +126,7 @@ export function gapAfterMark(
     return "none"
   const end = mark.range[1]
   if (source.text[end] !== '"') return "space"
-  let pairs = pairsBySource.get(source)
-  if (pairs === undefined) {
-    const found = new Map<number, number>()
-    const from = source.root.frontmatter?.range[1] ?? 0
-    for (const tag of findTags(source.text, from)) {
-      readAttributeQuotes(source.text, tag, (opening, closing) =>
-        found.set(opening, closing),
-      )
-    }
-    pairsBySource.set(source, found)
-    pairs = found
-  }
-  const closing = pairs.get(end)
+  const closing = writtenPairs(source).get(end)?.closing
   if (closing === undefined) return "space"
   if (railroadStatement === undefined || canOpenAttribute(source.text, closing))
     return "none"
@@ -123,29 +139,90 @@ export function gapAfterMark(
 }
 
 /** A change of the text, as the printer writes it. */
-interface Edit {
-  readonly start: number
-  readonly end: number
+interface Edit extends Span {
   readonly text: string
-  /** Whether it is a respelling that adds a `"`. */
-  readonly addsQuote: boolean
+}
+
+/** Where a respelling changes the order or number of `"`, `<`, and `>`. */
+interface Change {
+  readonly written: Span
+  readonly printed: Span
 }
 
 /**
- * Removes the respellings that add a `"` that mermaid.js would read as `'`
- * (docs/compatibility.md, Strings between `"`): of each pair that holds an
- * added `"`, the respelling of its `="`, or, where that `"` is written, of the
- * other `"`. The text read is the one that the printer writes, as far as quotes
- * go: the respellings and the gaps after marks that end with `=`, as given by
- * `gapAfterMark`.
+ * Removes the respellings that would change which `"` mermaid.js reads as `'`
+ * (docs/compatibility.md, Strings between `"`): those that take a written pair
+ * apart or out, also by moving the end of a tag, and those that add a `"` to a
+ * pair. The text read is the one that the printer writes, as far as `"`, `<`,
+ * and `>` go: the respellings and the gaps after marks that end with `=`, as
+ * given by `gapAfterMark`. A spelling that crosses two tags can change the
+ * pairs of the other one, so the text is read again after one is removed.
  */
 export function keepQuotesOfTags(
   source: Source,
   respellings: Map<number, Respelling>,
 ): void {
-  if (!source.text.includes("<")) return
+  if (!source.text.includes("<") || !source.text.includes(">")) return
   const body = source.root.frontmatter?.range[1] ?? 0
-  const { printed, added } = printRespellings(source, respellings, body)
+  for (;;) {
+    const { printed, added, origins, changes } = printRespellings(
+      source,
+      respellings,
+      body,
+    )
+
+    /** Restore just the respellings that overlap this tag in this text. */
+    function restore(tag: Span, side: keyof Change): void {
+      let index = findFirstIndex(changes, (edit) => edit[side].end > tag.start)
+      while (index < changes.length && changes[index][side].start < tag.end) {
+        respellings.delete(changes[index].written.start)
+        index++
+      }
+    }
+
+    const tags = findTags(printed, body)
+    const size = respellings.size
+    if (changes.length > 0) {
+      const unmatched = new Map(writtenPairs(source))
+      for (const tag of tags) {
+        let changed = false
+        // Added quotes are decided separately below. None may form a pair.
+        readAttributeQuotes(
+          printed,
+          tag,
+          (opening, closing) => {
+            const start = origins.get(opening)!
+            if (unmatched.get(start)?.closing === origins.get(closing))
+              unmatched.delete(start)
+            else changed = true
+          },
+          (offset) => origins.has(offset),
+        )
+        if (changed) restore(tag, "printed")
+      }
+      // A pair that is no longer there was read as `'`, also where both its
+      // quotes are removed: without them, the `'` go too.
+      const lost = new Set([...unmatched.values()].map(({ tag }) => tag))
+      for (const tag of lost) restore(tag, "written")
+    }
+    if (respellings.size === size) {
+      keepAddedQuotes(printed, tags, added, respellings)
+      return
+    }
+  }
+}
+
+/**
+ * Of each pair that holds an added `"`, remove the respelling of its `="`,
+ * or, where that `"` is written, of the other `"`.
+ */
+function keepAddedQuotes(
+  printed: string,
+  tags: readonly Span[],
+  added: ReadonlyMap<number, number>,
+  respellings: Map<number, Respelling>,
+): void {
+  if (added.size === 0) return
 
   /** A `"` of a removed respelling is not in the printed text. */
   function stands(offset: number): boolean {
@@ -157,7 +234,7 @@ export function keepQuotesOfTags(
   // right, so a later one that loses its quotes supplies no partner to an
   // earlier one. Any surviving quote to the right suffices. If both quotes
   // belong to the same respelling and it goes, neither survives.
-  for (const tag of findTags(printed, body).toReversed()) {
+  for (const tag of tags.toReversed()) {
     let lastQuote: number | undefined
     for (let offset = tag.end - 1; offset >= tag.start; offset--) {
       if (printed[offset] !== '"' || !stands(offset)) continue
@@ -184,25 +261,27 @@ export function keepQuotesOfTags(
 
 /**
  * The text with the respellings and the spaces after marks that end with `=`
- * (`=`, `::=`, a thick arrow), and, for each `"` that a respelling adds, the
- * start of that respelling in the source.
+ * (`=`, `::=`, a thick arrow). Each printed `"` has either its written offset
+ * or the start of the respelling that adds it.
  */
 function printRespellings(
   source: Source,
   respellings: ReadonlyMap<number, Respelling>,
   body: number,
-): { printed: string; added: ReadonlyMap<number, number> } {
+): {
+  printed: string
+  added: ReadonlyMap<number, number>
+  origins: ReadonlyMap<number, number>
+  changes: readonly Change[]
+} {
   const edits: Edit[] = []
-  for (const [start, { end, text }] of respellings) {
-    const addsQuote =
-      countQuotes(text) > countQuotes(source.text.slice(start, end))
-    edits.push({ start, end, text, addsQuote })
-  }
+  for (const [start, { end, text }] of respellings)
+    edits.push({ start, end, text })
   for (const token of source.root.tokens) {
     if (token.type !== "Punctuator" || !token.value.endsWith("=")) continue
     const [, end] = token.range
     if (end > body && gapAfterMark(source, token) === "space")
-      edits.push({ start: end, end, text: " ", addsQuote: false })
+      edits.push({ start: end, end, text: " " })
   }
   // A space stands before a respelling at the same offset.
   edits.sort((a, b) => a.start - b.start || a.end - b.end)
@@ -210,23 +289,53 @@ function printRespellings(
   let printed = ""
   let copied = 0
   const added = new Map<number, number>()
+  const origins = new Map<number, number>()
+  const changes: Change[] = []
+
+  /** Copies the text between edits, including the quotes of comments. */
+  function copyTo(end: number): void {
+    for (let at = copied; at < end; at++) {
+      if (source.text[at] === '"') origins.set(printed.length + at - copied, at)
+    }
+    printed += source.text.slice(copied, end)
+  }
+
   for (const edit of edits) {
     if (edit.start < copied) continue
-    printed += source.text.slice(copied, edit.start)
-    if (edit.addsQuote) {
-      for (let index = 0; index < edit.text.length; index++) {
-        if (edit.text[index] === '"') {
-          added.set(printed.length + index, edit.start)
-        }
+    copyTo(edit.start)
+    const before = marksOf(source.text.slice(edit.start, edit.end))
+    const after = marksOf(edit.text)
+    const start = printed.length
+    if (after.quotes.length > before.quotes.length) {
+      for (const offset of after.quotes) added.set(start + offset, edit.start)
+    } else {
+      if (before.marks !== after.marks) {
+        changes.push({
+          written: edit,
+          printed: { start, end: start + edit.text.length },
+        })
       }
+      // A label moves with its quotes in order. Removing the outer quotes
+      // leaves the inner ones, for example those of a directive.
+      const first = after.quotes.length < before.quotes.length ? 1 : 0
+      for (const [index, offset] of after.quotes.entries())
+        origins.set(start + offset, edit.start + before.quotes[first + index])
     }
     printed += edit.text
     copied = edit.end
   }
-  return { printed: printed + source.text.slice(copied), added }
+  copyTo(source.text.length)
+  return { printed, added, origins, changes }
 }
 
-/** The number of `"` in the text. */
-function countQuotes(text: string): number {
-  return text.split('"').length - 1
+/** The marks in order in one spelling and the offsets of its double quotes. */
+function marksOf(text: string): { marks: string; quotes: number[] } {
+  let marks = ""
+  const quotes: number[] = []
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index]
+    if (character === '"') quotes.push(index)
+    if ('"<>'.includes(character)) marks += character
+  }
+  return { marks, quotes }
 }

@@ -2770,6 +2770,12 @@ version that counts rejects `B ===|wide| "C"` (see
 link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
 link-label-form/swimlane-thick-link-tag-id-markdown]
 
+A label of a swimlane diagram also stays between the arrows where moving it
+would change which `"` mermaid.js reads as `'`, as ``A -- "`x="v"`" --> B`` does
+after `%% <a` (see [Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: link-label-form/swimlane-tag-quote-pair-in-label]
+
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 

@@ -481,6 +481,20 @@ Prettier は、括弧の内側に空白を置かないからです。
 
 [fixture: label-content/title-edge-whitespace-dropped]
 
+`[` の後の空白は、テキストが、
+角括弧の中に相手のない `"` か `'` で始まる場合は残します。
+取ると、その引用符が引用符付きのラベルを開き、
+後ろの `"]` か `']` まで続くことがあるからです。
+そのため `service s[ "open ]` は `service s[ "open]` と印字します。
+mermaid.js が `'` と読む `"` は `'` として数えます。
+詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
+を参照してください。
+`title <g` と `%% >` の間の `service s[ "x=" ]` は `service s[ "x="]`
+と印字します。
+
+[fixture: label-content/open-quote-padding]
+[fixture: quotes/tag-quote-pair-both-removed]
+
 保つ `;` のある行でも同じです。
 ただし、行の規則が読む範囲は除きます（[Semicolons](#semicolons)を参照）。
 その範囲の外の空白を落としても `;` は動かず、増えも減りもしないので、

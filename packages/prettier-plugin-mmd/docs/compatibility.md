@@ -14680,6 +14680,30 @@ railroad/quotes/ebnf-tag-partner-dropped] [fixture:
 railroad/quotes/ebnf-tag-quote-left-out-in-kept-line] [fixture:
 usecase/quotes/tag-label-kept-without-quotes]
 
+A `"` that is written also stays, and a link label stays where it is written,
+where taking a `"` out or moving it would change which `"` mermaid.js reads as
+`'`, in the same statement or in another one. Taking out both `"` of such a pair
+is a change too, since the `'` that they are read as would go with them. There
+the printer leaves out each removal of quotes and each move of a label that
+changes the order of the `"`, `<`, and `>` in a tag that holds such a pair. For
+example, in an architecture diagram between `title <a` and `accTitle: z">`,
+`service s["abc="]` keeps its quotes: without them, the accessible title, read
+as `z'>`, would be read as `z">`. In a swimlane diagram after `%% <a`,
+``A -- "`x="v"`" --> B`` stays between the arrows: behind the `>` of the arrow,
+the `="v"` would stand outside the tag.
+
+[fixture: architecture/quotes/tag-quote-pair-across-statements] [fixture:
+architecture/quotes/tag-quote-pair-in-next-tag] [fixture:
+architecture/quotes/tag-quote-pair-both-removed] [fixture:
+architecture/quotes/tag-quote-pair-no-end] [fixture:
+mindmap/quotes/tag-quote-pair-inside-label] [fixture:
+requirement/directives/tag-quote-pair-inside-directive] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-in-label] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-after-link] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-thick-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-in-closed-tag]
+
 ### Numbers in the shortest form
 
 A number is printed with no `+`, no zero at the start of the integer part or at
@@ -15177,14 +15201,16 @@ label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
 the label stays between the arrows, and the directive has a space on each side,
 as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B` is
-printed as it is.
+printed as it is. A label also stays in place where moving it would change which
+`"` mermaid.js reads as `'` (see [Strings between `"`](#strings-between-)).
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
 flowchart/link-label-form/swimlane-arrows-to-pipes] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept] [fixture:
 flowchart/link-label-form/kept] [fixture:
-flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+flowchart/link-label-form/swimlane-label-directive-touches-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
 
 ### A description block on one line
 
@@ -16381,7 +16407,8 @@ info/comments/comments-inline]
 names the versions for each form of this section that it lists.
 
 Every text of this section also stays without quotes where mermaid.js would read
-an added `"` as part of an HTML attribute (see
+an added `"` as part of an HTML attribute, and keeps its quotes where removing
+them would change which `"` it reads as `'` (see
 [Strings between `"`](#strings-between-)).
 
 [fixture: usecase/quotes/tag-label-kept-without-quotes]

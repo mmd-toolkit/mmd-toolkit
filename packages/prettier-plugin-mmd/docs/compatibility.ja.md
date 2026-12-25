@@ -14787,6 +14787,31 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
 
+書かれている `"` を取るか動かすと、mermaid.js が `'` と読む `"` が変わる場合は、
+同じ文でもほかの文でも、`"` を残し、リンクのラベルは書かれた位置に残します。
+そのような対の `"` を両方取るのも同じ変化です。
+`"` を読み替えた `'` が一緒に消えるからです。
+このとき印字は、そのような対を含むタグの中の `"`、`<`、
+`>` の順を変える引用符の除去とラベルの移動を行いません。
+例えば architecture の図の `title <a` と `accTitle: z">` の間では、
+`service s["abc="]` は引用符を残します。
+取ると、`z'>` と読まれていたアクセシビリティのタイトルが `z">` と読まれます。
+swimlane の図の `%% <a` の後では、
+``A -- "`x="v"`" --> B`` は矢印の間に残します。
+矢印の `>` の後ろへ動かすと、`="v"` がタグの外に出るからです。
+
+[fixture: architecture/quotes/tag-quote-pair-across-statements]
+[fixture: architecture/quotes/tag-quote-pair-in-next-tag]
+[fixture: architecture/quotes/tag-quote-pair-both-removed]
+[fixture: architecture/quotes/tag-quote-pair-no-end]
+[fixture: mindmap/quotes/tag-quote-pair-inside-label]
+[fixture: requirement/directives/tag-quote-pair-inside-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-link]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-thick-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-closed-tag]
+
 ### 最短の形の数
 
 印字は、数の `+`、整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.`、
@@ -15334,6 +15359,9 @@ flowchart のラベルは書かれたまま残します。
 ディレクティブは両側に空白 1 つずつを置きます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
 `A -- text %%{x}%% --> B` は、そのまま印字します。
+ラベルを動かすと mermaid.js が `'` と読む `"` が変わる場合も、
+ラベルは書かれた位置に残します。
+詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]
@@ -15341,6 +15369,7 @@ flowchart のラベルは書かれたまま残します。
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 [fixture: flowchart/link-label-form/kept]
 [fixture: flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
 
 ### 1 行の説明ブロック
 
@@ -16382,8 +16411,8 @@ info を含むほかの図種では、空でない 1 行の説明を、
 に載るものは、残す版をそこに挙げます。
 
 この節のどのテキストも、
-足す `"` を mermaid.js が HTML の属性の一部として読むときは、
-引用符で囲みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは引用符で囲まず、
+引用符を取ると `'` と読まれる `"` が変わるときは引用符を残します。
 詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
