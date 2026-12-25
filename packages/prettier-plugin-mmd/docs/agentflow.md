@@ -724,11 +724,11 @@ and a comment]
 
 The rules above for a name that ends with `end` or `global` do not apply to one
 that holds a directive before that keyword and none after the keyword, as
-`I %%{x}%% end`. The whitespace after such a name, and a `;` that stays, are
-printed as written: `connector I %%{x}%% end  %% c`,
-`connector I %%{x}%%end  %% c`, `connector I %%{x}%% end ; %%{y}%%`,
-`connector I %%{x}%% end ; %% style:#x;`, and
-`connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
+`I %%{x}%% end`. Before a comment, before a `;` that stays, and at the end of a
+line, the whitespace after such a name is printed as written:
+`connector I %%{x}%% end  %% c`, `connector I %%{x}%%end  %% c`,
+`connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
+and `connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
 dropped, the spaces and tabs before it stay, and one space for it stands before
 a comment that follows: `connector I %%{x}%% end  ;%% c` is printed
 `connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at the end of

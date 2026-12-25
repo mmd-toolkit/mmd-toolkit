@@ -770,7 +770,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 そのキーワードより前にディレクティブを持ち、
 キーワードの後には持たない名前には当てません。
 `I %%{x}%% end` がその例です。
-このような名前の後の空白と、残る `;` は書かれたまま印字します。
+コメントの前、残る `;` の前、行末では、
+このような名前の後の空白を書かれたまま印字します。
 `connector I %%{x}%% end  %% c`、`connector I %%{x}%%end  %% c`、
 `connector I %%{x}%% end ; %%{y}%%`、`connector I %%{x}%% end ; %% style:#x;`、
 `connector style:#%%{x}%% end; %% c` がその例です。
