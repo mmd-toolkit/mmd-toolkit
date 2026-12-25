@@ -299,22 +299,21 @@ keeps that whitespace, as under [Directives](#directives). In the other names,
 what mermaid.js needs to read the name stays of it: the character that ends a
 click id, and one character where the name has no other text, since a name needs
 one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
-`connector ""  [T]` is printed `connector "" ["T"]`. In a name with no title or
-data block that directives end, or that a `;` that is dropped follows, and that
-no comment follows on its line, these characters are counted on the printed
-line: the one space that is printed before a directive is one of them, and the
-whitespace that goes with the `;` or ends the line is none. Only as many written
-characters as are then missing stay with the name, before its first directive,
-and after a directive where those are not enough. So
-`connector ""  %%{init: {}}%% ;` is printed `connector "" %%{init: {}}%%`, and
-`connector click "" %%{init: {}}%% ;`, which needs two, is printed
-`connector click "" %%{init: {}}%%` followed by one space: without it mermaid.js
-rejects the text. The end of the input ends a click id by itself, so
-`connector click F ;` is printed `connector click F` there, and keeps one space
-where a statement follows. A no-break space before the first directive stays, as
-a character of the name. Between the texts of a name, an empty string stays as
-written: without the string, or, in a flow heading, with another run of spaces
-before or after it, 12.0.0 and 12.3.0 draw another figure (see
+`connector ""  [T]` is printed `connector "" ["T"]`. Where a name ends the
+heading, a directive or a `;` follows its text, and no comment follows on its
+line, these characters are counted on the printed line: a space printed before a
+directive or a `;` is one of them, and the whitespace that goes with a dropped
+`;` or ends the line is none. The name keeps only as many more characters as it
+needs, first before the first directive and then, if necessary, after a
+directive. So `connector ""  %%{init: {}}%% ;` is printed
+`connector "" %%{init: {}}%%`, and `connector click "" %%{init: {}}%% ;`, which
+needs two, is printed `connector click "" %%{init: {}}%%` followed by one space:
+without it mermaid.js rejects the text. The end of the input ends a click id by
+itself, so `connector click F ;` is printed `connector click F` there, and keeps
+one space where a statement follows. A no-break space before the first directive
+stays, as a character of the name. Between the texts of a name, an empty string
+stays as written: without the string, or, in a flow heading, with another run of
+spaces before or after it, 12.0.0 and 12.3.0 draw another figure (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
@@ -343,6 +342,33 @@ names-and-headings/name-heading-click-id-directive-before-semicolon] [fixture:
 names-and-headings/name-heading-click-id-unclosed-directive-kept] [fixture:
 names-and-headings/name-heading-multi-part-directive-end] [fixture:
 names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
+
+On a line whose statements stay together, what is printed before the `;` after
+such a name decides what the name keeps. A `;` that separates statements has a
+space before it where whitespace is written there, and that space is the text of
+the name: a tab between `connector ""` and `;B` becomes that one space. A `;`
+that the line rule ignores at the end of such a line is printed against the
+name, so the name keeps its space itself, as in `connector "" ;`, since
+mermaid.js rejects `connector "";`. Where a directive follows that `;`, the `;`
+has a space before it again.
+
+[fixture: names-and-headings/name-heading-blank-joined-separator-tab] [fixture:
+names-and-headings/name-heading-blank-joined-ignored-semicolon] [fixture:
+names-and-headings/name-heading-blank-joined-ignored-semicolon-directive]
+
+Where the statements of a line move to lines of their own, the line rule may no
+longer ignore a `;` that stands inside the name. The printer drops that `;` and
+keeps the whitespace that the name needs, also where it stands after the `;`:
+after `A[style:#x];`, `connector ""%%{x}%%;` and two spaces are printed
+`connector ""%%{x}%%` and one space, since mermaid.js would read a kept `;` as
+the end of the statement before any text of the name. A space before the
+directive is that text, so none then follows the directive.
+
+[fixture: names-and-headings/name-heading-blank-split-ignored-semicolon]
+[fixture:
+names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
+[fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-in-flow]
+[fixture: names-and-headings/name-heading-blank-split-space-before-directive]
 
 A `;` after a name that has no text but whitespace, such as `""` and a space,
 stays where too little of that whitespace would remain without it, since
@@ -586,8 +612,9 @@ The `;` that the line rule ignores after a name stays, whatever the name ends
 with, where mermaid.js reads before it on its line a `;` that the printer keeps:
 without it the line rule would ignore that one, and mermaid.js would reject the
 text. Every such `;` after the name stays, and a `;` of a directive is none that
-mermaid.js reads. It is printed against the name, and the whitespace after it as
-after any `;`: `A[style:#x]; flow Front end ; %% c` is printed
+mermaid.js reads. It is printed against the name, after the space where that
+space is the only text of the name, and the whitespace after it as after any
+`;`. So `A[style:#x]; flow Front end ; %% c` is printed
 `A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
 printed as written.
 
@@ -599,6 +626,7 @@ names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+[fixture: names-and-headings/name-heading-blank-joined-ignored-semicolon]
 
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after

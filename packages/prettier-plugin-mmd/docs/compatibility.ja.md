@@ -22174,13 +22174,21 @@ tooltipの前の必須の1単位は、その後の空白が値なので 1 文字
 ラベルが続くときのラベルコメントの前の空白は文字です。
 名前の消されるclickと空の断片を保ちます。
 clickのIDとして名前を読むのを終える空白1文字も保ちます。
-区切りをLFへ変えると名前でなくなる、末尾の空白だけの断片は落とします。
-区切りが改行になると、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は末尾の空白とタブを除きます。
+区切りが改行になると、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+名前の外に出た末尾の空白とタブを除きます。
 Prettier は JavaScript の `a = 1; \t\n` を `a = 1;\n` と印字します。
+空白が名前の唯一の本文なら、落とす `;` の後ろにあっても、
+mermaid.js が名前を受け付けるのに要るだけ残します。
+文を同じ行に残すときは、
+残す `;` の前に印字する空白も本文に数えます（詳しくは
+[Names and headings](./agentflow.ja.md#names-and-headings) を参照）。
 
 [fixture: agentflow/single-space-gaps/style-first-spaces]
 [fixture: agentflow/names-and-headings/empty-description-space-flow]
+[fixture: agentflow/names-and-headings/name-heading-needed-space-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-blank-split-ignored-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-blank-joined-separator-tab]
+[fixture: agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
 
 clickのtextBeforeUrl/textBeforeTooltipも各前置部分と元の隙間を保ちます。
 click予約語の例外は使いません。
