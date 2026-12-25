@@ -36,6 +36,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
+import { separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -327,7 +328,10 @@ export function layoutC4Call(
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     // Joining even the first empty block on this line would take the brace
     // and its comment up to the call's line (docs/c4.md, Comments).
-    if (isFollowedByCommentOnItsLine(source, opening.range[1]))
+    if (
+      isFollowedByCommentOnItsLine(source, opening.range[1]) &&
+      separatorAfterBrace(source, opening) !== "breaks-line"
+    )
       keptFrom = findKeptBraceLineStart(
         source,
         statement.beforeBody,

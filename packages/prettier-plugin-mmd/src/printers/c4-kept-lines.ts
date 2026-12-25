@@ -10,7 +10,6 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
-  commentWithoutDirectives,
   findFirstIndex,
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
@@ -158,15 +157,14 @@ function findC4LinesEndedAfterBraces(source: Source): ReadonlySet<number> {
  * boundary or the `}` of a description block with a text, before the first
  * comment after it (docs/c4.md, Comments).
  *
- * - "keeps-gap": the comment follows the `{` on its line, so the gap stays as
- *   written (mermaid.js ends no line at the character).
- * - "breaks-line": the character is printed as a line break: after a `{` whose
- *   comment stands on a later line, and after a `}`.
- * - undefined: no such character, or a comment after a `}` holds only `%%`
- *   after directives are removed. The parser rejects such a line, so the
+ * - "breaks-line": every comment up to the next statement can stand on a line
+ *   of its own (see `isCommentLine`), so the character is printed as a line
+ *   break.
+ * - "keeps-gap": after a `{`, one of them cannot, so the gap stays as written.
+ * - undefined: no such character, or after a `}` one of them cannot, so the
  *   ordinary comment rules apply.
  */
-function separatorAfterBrace(
+export function separatorAfterBrace(
   source: Source,
   brace: Token,
 ): "breaks-line" | "keeps-gap" | undefined {
@@ -196,19 +194,11 @@ function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
-      if (opens)
-        return comments[first].range[0] < lineEndOf(source, brace.range[1])
-          ? "keeps-gap"
-          : "breaks-line"
-      const holdsBarePercents = comments
+      const standAlone = comments
         .slice(first, last)
-        .some(
-          (comment) =>
-            comment.mark === "%%" &&
-            commentWithoutDirectives(source.text, source.root, comment) ===
-              "%%",
-        )
-      return holdsBarePercents ? undefined : "breaks-line"
+        .every((comment) => isCommentLine(source.text, source.root, comment))
+      if (standAlone) return "breaks-line"
+      return opens ? "keeps-gap" : undefined
     }
   }
   return undefined

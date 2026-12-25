@@ -846,16 +846,6 @@ export function isCommentLine(
   comment: Pick<Comment, "mark" | "range">,
 ): boolean {
   if (comment.mark !== "%%") return false
-  const next = commentWithoutDirectives(text, root, comment)[2]
-  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
-}
-
-/** The comment, including its mark, after directive removal (common.md, Comment lines). */
-export function commentWithoutDirectives(
-  text: string,
-  root: Root,
-  comment: Pick<Comment, "range">,
-): string {
   const [start, end] = comment.range
   let withoutDirectives = ""
   let position = start
@@ -878,7 +868,9 @@ export function commentWithoutDirectives(
       findTakenWhitespace(text, directive)?.end ?? directive.range[1],
     )
   }
-  return withoutDirectives + text.slice(position, end)
+  withoutDirectives += text.slice(position, end)
+  const next = withoutDirectives[2]
+  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
 }
 
 /** The comment regions of a text: all of them, and those that join lines. */
