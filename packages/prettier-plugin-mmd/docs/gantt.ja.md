@@ -306,6 +306,8 @@ Prettier は、コメントの周りでも、連続する空行を 1 つにし�
 Gantt 図のコメント行の周りにも、同じ空行の上限を与えます。
 
 [fixture: blank-lines/around-comment-lines]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
 
 `section` の周りの空行は、1 つにして残し、空白は入れません。
 Prettier は YAML の `root:\n a: 1\n\n\n b: 2` を空の行 1 つで印字するように、
@@ -1145,9 +1147,10 @@ includes と excludes のリストの末尾にも、
 
 [fixture: lists/trailing-whitespace-dropped]
 
-空白だけのリストは項目を持たず、mermaid.js はキーワードの後の空白の後ろに、
-リストのテキストの 1 文字を要求するので、キーワードの後に空白 2 文字を、
-書かれたまま残します。
+空白だけのリストは項目を持ちません。
+mermaid.js はキーワードの後に空白 1 文字、
+リストのテキストにさらに 1 文字以上を必要とします。
+リストがキーワードと同じ行にあるときは、空白 2 文字を書かれたまま残します。
 ディレクティブが空白の後に続く場合も同じです。
 `includes`、空白 2 個、`%%{init: {}}%%` を残すのは、
 mermaid.js がリストを読む前にディレクティブを取り除き、
@@ -1162,10 +1165,8 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 
 [fixture: lists/whitespace-only] [fixture: lists/whitespace-only-then-directive]
 
-`includes` や `excludes` の次の行に空白だけのリストがあるときは、
-改行とリストの最初の空白 1 文字を残します。
-mermaid.js は改行をキーワードの後の区切りとして読み、
-リストのテキストにはさらに 1 文字以上を必要とします。
+mermaid.js が `includes` や `excludes` の後の改行を区切りとして読むときは、
+空白だけのリストでは、その改行とリストの最初の空白 1 文字を残します。
 
 [fixture: lists/blank-next-line-includes]
 [fixture: lists/blank-next-line-excludes]
@@ -1179,16 +1180,28 @@ mermaid.js は改行をキーワードの後の区切りとして読み、
 [test: U+2028 as the list on the next line]
 [test: U+2029 as the list on the next line]
 
-ここにあるディレクティブ、コメント行、行の規則が無視する `;` は、
-元の位置に残します。
-mermaid.js はリストを読む前にこれらを取り除くので、この 2 文字には数えません。
+キーワードの行やリストの行にあるディレクティブと、
+キーワードの後で行の規則が無視する `;` は、元の位置に残します。
+mermaid.js は区切りとリストのテキストを読む前にこれらを取り除きます。
 
-[fixture: lists/blank-next-line-after-comment]
 [fixture: lists/blank-next-line-after-directive]
 [fixture: lists/blank-next-line-between-directives]
 [fixture: lists/blank-next-line-before-directive]
-[fixture: lists/blank-next-line-after-directive-and-comment]
 [fixture: lists/blank-next-line-after-ignored-semicolon]
+
+改行とリストの最初の 1 文字の間にある[コメント行](#コメント)と、
+[ディレクティブ](#ディレクティブ)だけの行は、次の文と同じ段に置きます。
+連続する[空行](#空行)は 1 つにします。
+mermaid.js はコメント行を、
+その直前の空行やディレクティブだけの行と一緒に取り除きます。
+
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
+[fixture: lists/blank-next-line-after-separated-comments]
+[fixture: lists/blank-next-line-before-section]
+[fixture: lists/blank-next-line-comment-at-end]
 
 mermaid.js はリストのテキスト全体の大文字小文字を、分ける前に小文字にします。
 大文字のシグマは、その前の、変換が無視しない文字が文字で終わり、
@@ -1809,7 +1822,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-後続の構造部分と独立したコメント行や指令行は、section の下でも、
+後続の構造部分と、その前の独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
@@ -2154,6 +2167,8 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 [fixture: comments/levels-around-sections]
 [fixture: directives/levels-around-sections]
+[fixture: lists/blank-next-line-after-comment]
+[fixture: lists/blank-next-line-after-empty-lines-and-comment]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
@@ -2217,6 +2232,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: comments/after-directive-kept]
 [fixture: comments/after-statement-under-a-section]
 [fixture: comments/then-statement-on-next-line]
+[fixture: lists/blank-next-line-after-directive-and-comment]
 
 そのような文の次の文は、次の行に置きます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
@@ -2344,6 +2360,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line]
 [fixture: directives/statement-after-directive-line]
+[fixture: lists/blank-next-line-after-directive-line]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
