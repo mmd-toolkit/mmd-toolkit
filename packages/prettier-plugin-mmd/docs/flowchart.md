@@ -5028,10 +5028,10 @@ The blocks read no token, so that whitespace follows the name: the subgraph has
 the id `subGraph0`, and the id `S` without it. The id shows where a statement
 names it. After `click S href "u"`, the cluster of the form without the
 whitespace before the first block, between two blocks, or between the last block
-and a `;` is the target of the link, its class holding `clickable`, and the
-cluster of the form with the whitespace is not. This holds in every version that
-counts, with the layout that each version uses by default, and with `dagre` too
-in the versions whose default layout is ELK (see
+and a `;` has the class `clickable`, and the cluster of the form with the
+whitespace does not. This holds in every version that counts, with the layout
+that each version uses by default, and with `dagre` too in the versions whose
+default layout is ELK (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)
 and
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with)).
@@ -5139,17 +5139,22 @@ subgraph has a generated id, and the blocks stay on the line of the header, as
 written, with the `;` and the directives that follow them. Putting the blocks,
 with the directives that follow them and without the `;`, on a line of their own
 gives it the id that the title names, so that a `click U` after the subgraph
-links it, and draws a different SVG in every version that counts (see
+gives its cluster the class `clickable`, and draws a different SVG in every
+version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 Where a statement stands before `subgraph` on such a line, as in
-`end;subgraph "S" accDescr {}`, the line stays one, and the bodies before and
-after it are formatted.
+`end;subgraph "S" accDescr {}`, the line stays one. Where nothing else keeps
+that line as written, the bodies before and after it are formatted, and a line
+of theirs that stays as written does not keep the other lines.
 
 [fixture: subgraph-header/whitespace-before-block-following-end-kept] [fixture:
-subgraph-header/blanks-after-block-following-end-kept]
+subgraph-header/blanks-after-block-following-end-kept] [fixture:
+subgraph-header/kept-line-in-body-before-following-end] [fixture:
+subgraph-header/kept-line-in-body-after-following-end] [fixture:
+subgraph-header/kept-line-after-following-end]
 
 The whitespace before a name of one word, written without a title, can change
 the id too, where more than one whitespace character stands between `subgraph`
@@ -5158,8 +5163,8 @@ first of those characters as the separator after the keyword and the others as
 the start of the name text, so the subgraph has a generated id there, while the
 form with one space has the name as its id. In `subgraph  S`, a later `S --> Z`
 is an edge between two vertices there, and in `subgraph S` it is an edge from
-the subgraph, and a later `click S href "u"` sets its link on the subgraph in
-the form with one space and on nothing in the other. A later
+the subgraph, and a later `click S href "u"` gives the class `clickable` to the
+cluster of the form with one space and to nothing in the other. A later
 `click subGraph0 href "u"` does the reverse. Some of the versions that count
 that draw a swimlane diagram read it so there too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

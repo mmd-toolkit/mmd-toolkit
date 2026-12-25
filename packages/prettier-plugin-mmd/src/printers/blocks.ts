@@ -275,6 +275,14 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
   /**
+   * Whether the statement keeps its own line and not the lines around it: a
+   * subgraph whose empty description blocks stay on the line of its header. In
+   * a stretch that holds one, the lines of the bodies of the blocks do not
+   * make the stretch printed as written, since each block prints its own body
+   * (docs/flowchart.md, Subgraph header).
+   */
+  readonly keepsOnlyItsLine?: (statement: Statement) => boolean
+  /**
    * Whether trailing spaces inside trivia at the end of a kept stretch are
    * value text. The default keeps the existing line-ending policy; Venn's
    * diagram comments retain their complete text through LF, including after
@@ -642,9 +650,10 @@ export function keptLinesOfBlock(
  * one, the rest of it stays on that line. A verbatim line is printed as
  * written; on a joined line, the statements are formatted and the `;` and
  * the directives between them keep the whitespace written beside them. A
- * statement that holds statements is part of such a stretch, and then
- * printed as written as a whole, only when its last line is kept; its other
- * lines are its own.
+ * statement that holds statements is part of such a stretch only when its last
+ * line is kept, and its other lines are its own. A stretch that is printed as
+ * written holds it as a whole, apart from the bodies beside a statement that
+ * keeps only its line (see `BlockRules.keepsOnlyItsLine`).
  */
 export function printBlock<Statement extends Positioned>(
   docs: readonly Doc[],
@@ -1342,20 +1351,53 @@ export function printBlock<Statement extends Positioned>(
     stretch: Stretch,
     covered: readonly Statement[],
   ): boolean {
+    const ranges = rangesOutsideBodies(stretch, covered)
     return (
       (stretch.start === bounds.start &&
         rules.keepsOpeningLine === "verbatim") ||
-      (holdsVerbatimLine(source, kept, stretch.start, stretch.end) &&
+      (ranges.some(([start, end]) =>
+        holdsVerbatimLine(source, kept, start, end),
+      ) &&
         !isEdgeLinesOfBlock(stretch, covered)) ||
-      holdsJoiningRegion(
-        source,
-        stretch.start,
-        stretch.end,
-        (region) =>
-          rules.joiningRegionsPrintedAsWritten !== true ||
-          rules.joiningRegionPrintedByLayout?.(region) === false,
+      ranges.some(([start, end]) =>
+        holdsJoiningRegion(
+          source,
+          start,
+          end,
+          (region) =>
+            rules.joiningRegionsPrintedAsWritten !== true ||
+            rules.joiningRegionPrintedByLayout?.(region) === false,
+        ),
       )
     )
+  }
+
+  /**
+   * The ranges of a stretch whose lines decide whether it is printed as
+   * written: all of it, or, where it holds a statement that keeps its own line
+   * alone (`BlockRules.keepsOnlyItsLine`), what lies outside the bodies of its
+   * blocks.
+   */
+  function rangesOutsideBodies(
+    stretch: Stretch,
+    covered: readonly Statement[],
+  ): Range[] {
+    const ranges: Range[] = []
+    let from = stretch.start
+    if (covered.some((statement) => rules.keepsOnlyItsLine?.(statement))) {
+      for (const statement of covered) {
+        if (!rules.holdsStatements(statement)) continue
+        const closer = findTokenEndingBefore(source, statement.range[1])
+        if (closer === undefined) continue
+        const bodyStart = lineEndOf(source, printedStartOf(statement)) + 1
+        const bodyEnd = lineStartOf(source, closer.range[0])
+        if (bodyStart >= bodyEnd) continue
+        ranges.push([from, bodyStart])
+        from = bodyEnd
+      }
+    }
+    ranges.push([from, stretch.end])
+    return ranges
   }
 
   /**

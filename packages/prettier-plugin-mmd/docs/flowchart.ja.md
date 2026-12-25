@@ -5302,9 +5302,9 @@ markdown 文字列や swimlane 図でも同じで、
 subgraph の id は `subGraph0` になり、空白がなければ `S` になります。
 id が見えるのは、文がそれを挙げるときです。
 `click S href "u"` が後にあるとき、最初のブロックの前、ブロックの間、
-最後のブロックと `;` の間に空白がない形は、クラスタがリンクの対象になり、
-クラスに `clickable` が付きます。
-空白がある形は、そうなりません。
+最後のブロックと `;` の間に空白がない形は、
+クラスタに `clickable` の class が付きます。
+空白がある形には付きません。
 これは対象にするどの版でも、各版が既定で使うレイアウトで起こり、
 既定が ELK の版では `dagre` でも起こります。
 詳しくは
@@ -5420,8 +5420,8 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 subgraph の id は生成されたものになり、ブロックは、
 その後の `;` とディレクティブとともに、ヘッダーの行に書かれたまま残します。
 ブロックを、その後のディレクティブとともに、`;` なしで独立した行に置くと、
-その id はタイトルが挙げる id になり、
-後ろの `click U` がそれにリンクを付けます。
+その id はタイトルが挙げる id になり、後ろの `click U` が、
+そのクラスタに `clickable` の class を付けます。
 そのため、対象にするどの版でも SVG が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -5431,10 +5431,15 @@ subgraph の id は生成されたものになり、ブロックは、
 にあります。
 
 そのような行で `subgraph` の前に文があるとき (`end;subgraph "S" accDescr {}`
-など) は、行を 1 つのまま残し、その前後の本文は整形します。
+など) は、行を 1 つのまま残します。
+ほかにその行を書かれたまま残す理由がなければ、前後の本文は整形し、
+本文に書かれたまま残る行があっても、ほかの行は残しません。
 
 [fixture: subgraph-header/whitespace-before-block-following-end-kept]
 [fixture: subgraph-header/blanks-after-block-following-end-kept]
+[fixture: subgraph-header/kept-line-in-body-before-following-end]
+[fixture: subgraph-header/kept-line-in-body-after-following-end]
+[fixture: subgraph-header/kept-line-after-following-end]
 
 タイトルのない 1 語の名前の前の空白も、`subgraph` と名前の間に、
 ディレクティブを除いて空白文字が 2 つ以上あるときは、id が変わることがあります。
@@ -5443,8 +5448,9 @@ subgraph の id は生成されたものになり、ブロックは、
 その版では subgraph の id が生成され、空白 1 つの形では名前が id になります。
 `subgraph  S` の後の `S --> Z` は、その版では 2 つの頂点の間の辺で、
 `subgraph S` では subgraph からの辺です。
-後ろの `click S href "u"` は、空白 1 つの形では subgraph にリンクを付け、
-もう一方では何にも付きません。
+後ろの `click S href "u"` は、
+空白 1 つの形ではクラスタに `clickable` の class を付け、
+もう一方では何にも付けません。
 後ろの `click subGraph0 href "u"` は、その逆です。
 swimlane 図を描く、対象にする版の一部も、そう読みます。
 詳しくは
