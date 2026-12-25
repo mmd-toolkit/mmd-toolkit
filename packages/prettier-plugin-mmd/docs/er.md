@@ -2312,9 +2312,9 @@ breaks between the lines of text.
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, except where the node of a subgraph holds them, as said
 below, and none stands at the start or at the end of the block, as Prettier
-prints the statements of a function body. The whitespace at the end of the last
-line of text is dropped where the closer stands on a line of its own, and is
-printed as one space where the closer follows it on that line, since extra
+prints the statements of a function body. The spaces and tabs at the end of the
+last line of text are dropped where the closer stands on a line of its own and
+printed as one space where the closer follows on that same line, since extra
 spaces before the closer add no information and look accidental. Inside a
 subgraph, mermaid.js also reads the text of such a block, without the whitespace
 at its ends, as a node of the subgraph, with the columns of its later lines.
@@ -2328,10 +2328,11 @@ a block does ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
 this level, as above), and the empty lines and the lines of whitespace only at
 the start and at the end of the block are dropped. A comment line among the
 lines of text stands there too, since mermaid.js removes it with its
-indentation. The whitespace at the end of the last line of text is dropped, or
-printed as one space before a closer on that line, as above. A directive whose
-lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+indentation. The spaces and tabs at the end of the last line of text are
+dropped, or printed as one space before a closer on that line, as above. A
+directive whose lines after the first start with `*` is the exception: the
+spaces at the start of those lines change, as
+[Directives](./flowchart.md#directives) says.
 
 The spaces and tabs at the end of a comment line of the block are dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them after a
@@ -2626,22 +2627,26 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written, except those
-before the `;` in a text on one line with no directive, U+2028, or U+2029 in it,
-which are one space, as the other runs of the text are. A line that holds a
-U+2028 or a U+2029 between parts of the text stays as written. One between the
-`{` and the text on the line of the `{` is dropped with the whitespace beside
-it, and so is one at the end of the text where the `}` is on its line and the
-block is printed with the colon. At the end of the text there are exceptions.
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
-that the line rule ignores is printed as one space. Where only whitespace
-follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
-printed, and one space stands before the `}` where whitespace stood on either
-side of the `;`; after another `;` with only whitespace and directives between
-them, it stays as written. The formatter drops the other whitespace at the end
-of the last line of text, such as a no-break space; at the end of another line
-of text, a no-break space and a U+3000 change the accessible text, so they stay
-as written.
+before the `;` in a description whose text is one line with no U+2028 or U+2029
+in it and no directive between its parts: they are one space, as the other runs
+of the text are. In a block, however, they stay as written where the `{` is on
+an earlier line than the text and a directive follows the text on its line. A
+line that holds a U+2028 or a U+2029 between parts of the text stays as written.
+One between the `{` and the text on the line of the `{` is dropped with the
+whitespace beside it, and so is one at the end of the text where the `}` is on
+its line and the block is printed with the colon. At the end of the text there
+are exceptions. Where only whitespace follows up to a `}` on a line of its own,
+a U+2028 or a U+2029 is dropped with the whitespace beside it, and the
+whitespace before a `;` that the line rule ignores is printed as one space.
+Where only whitespace follows such a `;` up to a `}` on its line, the whitespace
+before the `;` is not printed, and one space stands before the `}` where
+whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written unless only whitespace follows up to the `}`. In that case the formatter
+prints it as it prints spaces and tabs there. At the end of a line of text other
+than the last, a no-break space and a U+3000 change the accessible text, so they
+stay as written.
 
 [fixture: accessibility-statements/block-run-before-ignored-semicolon] [fixture:
 accessibility-statements/block-trailing-whitespace] [fixture:
