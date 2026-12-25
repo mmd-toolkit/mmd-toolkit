@@ -41376,6 +41376,19 @@ describe("the accDescr line of a railroad diagram, after a U+2029", () => {
   })
 })
 
+/**
+ * A U+2028 ends what the line rule reads, so the lines of a railroad rule that
+ * holds one can join (docs/railroad.md, Semicolons).
+ */
+describe("the lines of a railroad rule that holds a U+2028", () => {
+  it("railroad/semicolons/ebnf-line-separator-parts-style", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\nstyle="\u2028:#"\n;\n',
+      'railroad-ebnf-beta\n  style = "\u2028:#";\n',
+    )
+  })
+})
+
 /** Style terminators retain Unicode line-rule and directive boundaries. */
 describe("style semicolons", () => {
   it.each([

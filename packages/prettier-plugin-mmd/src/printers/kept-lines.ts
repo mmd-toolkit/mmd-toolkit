@@ -2400,7 +2400,7 @@ const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
  * rule, so the cut follows the last token before the rule that is no
  * directive.
  */
-export function findPrintedLineCuts(source: Source): readonly number[] {
+function findPrintedLineCuts(source: Source): readonly number[] {
   const cached = printedLineCutsBySource.get(source)
   if (cached !== undefined) return cached
   const cuts = readPrintedLineCuts(source)
@@ -2872,6 +2872,103 @@ function findSemicolonIgnoredByWord(text: string, word: string): number {
   return -1
 }
 
+/**
+ * The source offsets of non-whitespace characters in the printed rules.
+ * Quotes can change and the two colons of `::=` can go. Count from the end
+ * because a description block before the rules can become an `accDescr:` line
+ * (ast/railroad.md, RailroadDiagram; docs/railroad.md, Assignment).
+ */
+function printedRuleOffsets(
+  source: Source,
+  start: number,
+  printed: string,
+): number[] {
+  const omitted = omittedEbnfColonsOf(source)
+  const offsets = new Array<number>(printed.length).fill(-1)
+  let offset = source.text.length
+  for (let index = printed.length - 1; index >= 0; index--) {
+    if (isWhitespace(printed[index])) continue
+    do {
+      offset--
+    } while (
+      offset >= start &&
+      (isWhitespace(source.text[offset]) || omitted.has(offset))
+    )
+    if (offset < start) break
+    offsets[index] = offset
+  }
+  return offsets
+}
+
+/**
+ * The printed lines where the line rule takes a different `;`. Directives and
+ * removed comment regions are known from their source ranges (common.md,
+ * The `style` and `classDef` lines; docs/railroad.md, Semicolons).
+ */
+export function changedSemicolonLines(
+  source: Source,
+  start: number,
+  printed: string,
+): Range[] {
+  const written = printedRuleOffsets(source, start, printed)
+  const changed: Range[] = []
+  let text = ""
+  let offsets: number[] = []
+  const ranges = source.removedBeforeLineRule
+  let removed = 0
+  let skipWhitespace = false
+
+  /** Compare the semicolons by source offset, including those inside values. */
+  function endLine(): void {
+    const ignored = ignoredSemicolonsIn([{ text, offsets }])
+    for (
+      let at = text.indexOf(";");
+      at !== -1;
+      at = text.indexOf(";", at + 1)
+    ) {
+      const offset = offsets[at]
+      if (ignored.includes(offset) === source.ignoredSemicolons.has(offset))
+        continue
+      // A split can leave the word on the previous line. A join can
+      // bring the last semicolon from a later rule onto this one.
+      if (source.ignoredSemicolons.has(offset))
+        changed.push([lineStartOf(source, offset), lineEndOf(source, offset)])
+      else
+        changed.push([
+          offsets[findStyleWord(text)],
+          offsets[text.lastIndexOf(";")] + 1,
+        ])
+    }
+    text = ""
+    offsets = []
+  }
+
+  const first = written.findIndex((offset) => offset >= 0)
+  if (first === -1) return changed
+  for (let index = first; index < printed.length; index++) {
+    const offset = written[index]
+    if (offset >= 0) {
+      while (removed < ranges.length && ranges[removed][1] <= offset) removed++
+      const range = ranges[removed]
+      if (range !== undefined && range[0] <= offset) {
+        // Where a rule spaces touching directives, printAbsentItems also
+        // puts a space before the first, so one boundary remains.
+        skipWhitespace = offset + 1 < range[1]
+        continue
+      }
+      skipWhitespace = false
+    } else if (skipWhitespace) continue
+    const character = printed[index]
+    if (character === "\n" || isLineSeparator(character)) endLine()
+    else {
+      text += character
+      offsets.push(offset)
+    }
+  }
+  endLine()
+  return changed
+}
+
 /** A physical line of a statement, and what the line rule reads in it. */
 interface StatementLine {
   /** The line feed that ends the line before it; null for the first line. */
@@ -2927,15 +3024,14 @@ function readStatementLines(
  * them, and the `;` that the rule ignores in the joined line must be those
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
- * go. Only the joined reading adds a space before each offset in `spaced`
- * and drops the whitespace at `removed` (docs/railroad.md, Semicolons).
+ * go where the printer joins the whole statement. `spaced` holds the offsets
+ * before which the printer adds a space.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
-  removed: ReadonlySet<number> = new Set(),
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
@@ -2945,13 +3041,12 @@ export function joiningChangesIgnoredSemicolon(
   const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
   // tabs at the end of the one line and the start of the next, as the joint.
-  const printed = segments.map((segment, index) => {
-    const trimmed = trimSegment(segment, index > 0, index < segments.length - 1)
-    return addSpaces(
-      removed.size === 0 ? trimmed : withoutOffsets(trimmed, removed),
+  const printed = segments.map((segment, index) =>
+    addSpaces(
+      trimSegment(segment, index > 0, index < segments.length - 1),
       spaced,
-    )
-  })
+    ),
+  )
   return (["", " "] as const).some((joint) => {
     const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
     return (

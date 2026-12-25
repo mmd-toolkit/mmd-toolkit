@@ -4,9 +4,9 @@
  * `="…"` of a tag becomes `='…'`, also where the tag reaches over several
  * statements.
  */
-import type { RailroadBodyItem, Token } from "@mmd-toolkit/ast"
+import type { Token } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
-import { railroadRuleLines } from "./railroad-layout.ts"
+import { keepsUnwrappedRule } from "./railroad-layout.ts"
 import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
@@ -70,10 +70,12 @@ export function readAttributeQuotes(
 const pairsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
 
 /**
- * The gap after a mark that ends with `=`, or a space after any other mark: as
- * `gapAfterMarkForQuotes` gives it, and none in a railroad rule kept as written,
- * which keeps its gaps even where `::=` becomes `=` (docs/railroad.md,
- * Semicolons).
+ * A space after the last `=` of a mark would stop mermaid.js from reading
+ * the quotes of an HTML attribute as `'` (common.md, HTML attribute quotes).
+ * This changes a link text or target id (docs/flowchart.md, Arrow spacing;
+ * docs/block.md, Edges) or the ends of EBNF strings, unless the two quotes
+ * enclose just one string and the closing one cannot open a value
+ * (docs/railroad.md, Assignment).
  */
 export function gapAfterMark(
   source: Source,
@@ -87,27 +89,15 @@ export function gapAfterMark(
           findFirstIndex(body.body, (item) => item.range[1] > mark.range[0])
         ]
       : undefined
+  // A kept rule leaves the gap as written. In IR a call, never a quoted
+  // string, follows the assignment (ast/railroad.md, RailroadRule).
   if (
+    source.root.diagramType !== "railroad" &&
     railroadStatement?.type === "RailroadRule" &&
-    railroadRuleLines(source, railroadStatement).keptAsWritten
+    keepsUnwrappedRule(source, railroadStatement)
   )
     return "none"
-  return gapAfterMarkForQuotes(source, mark.range[1], railroadStatement)
-}
-
-/**
- * A space after the last `=` of a mark would stop mermaid.js from reading
- * the quotes of an HTML attribute as `'` (common.md, HTML attribute quotes).
- * This changes a link text or target id (docs/flowchart.md, Arrow spacing;
- * docs/block.md, Edges) or the ends of EBNF strings, unless the two quotes
- * enclose just one string and the closing one cannot open a value
- * (docs/railroad.md, Assignment).
- */
-export function gapAfterMarkForQuotes(
-  source: Source,
-  end: number,
-  railroadStatement: RailroadBodyItem | undefined,
-): "space" | "none" {
+  const end = mark.range[1]
   if (source.text[end] !== '"') return "space"
   let pairs = pairsBySource.get(source)
   if (pairs === undefined) {

@@ -2336,15 +2336,14 @@ railroad/semicolons/peg-split-rules] [fixture:
 railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
 railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
-Whether joining lines changes which `;` is ignored is judged on the joined line
-as printed, with the spaces that the printer adds within it and without the
-whitespace that it removes there: beside a mark, beside a directive, in another
-rule on the line, and beside a comment in the argument lines of an IR call. So
+Whether joining lines changes which `;` is ignored is judged on the lines as the
+printer prints them: the line breaks that stay count, and so do the spaces that
+it adds within a line and the whitespace that it removes there. So
 `(*style*)b=(":""#"` and `);` are printed as the one line
 `(*style*)b = (":" "#");`. The line break between `(*style*)b=((':' )` and
 `)%%{!#}%% ;` stays, since without the space before the first `)` the joined
-line would ignore that `;`, and `terminal("x"/*:*/ )%%{!#}%% ;` keeps the space
-before its `)`.
+line would ignore that `;`, and `style=terminal("x"/*:*/ )%%{!#}%% ;` keeps the
+space before its `)`.
 
 [fixture: railroad/semicolons/ebnf-added-gap-joins] [fixture:
 railroad/semicolons/ebnf-removed-gap-keeps-break] [fixture:
@@ -2354,7 +2353,45 @@ railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break] [fixture:
 railroad/semicolons/ir-call-comment-gap-kept] [fixture:
 railroad/semicolons/ir-added-gap-lays-out-calls] [fixture:
 railroad/semicolons/peg-removed-gap-keeps-break] [fixture:
-railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ebnf-sequence-joins-with-space] [fixture:
+railroad/semicolons/ir-comment-after-call-name] [fixture:
+railroad/semicolons/ebnf-space-inside-removed-directive] [fixture:
+railroad/semicolons/ebnf-directive-before-shortened-assignment] [fixture:
+railroad/semicolons/ir-choice-keeps-trailing-semicolon-ignored] [fixture:
+railroad/semicolons/ir-comment-before-argument] [fixture:
+railroad/semicolons/ir-comment-after-argument] [fixture:
+railroad/semicolons/ir-comment-before-comma] [fixture:
+railroad/semicolons/ir-comment-after-comma] [fixture:
+railroad/semicolons/ir-gap-kept-before-value-comment] [fixture:
+railroad/semicolons/ir-space-added-after-value-comment] [fixture:
+railroad/semicolons/ir-nested-call-opening-break] [fixture:
+railroad/semicolons/ir-nested-call-closing-break] [fixture:
+railroad/semicolons/ir-nested-call-semicolon-in-value] [fixture:
+railroad/semicolons/ir-hidden-before-value] [fixture:
+railroad/semicolons/ir-directive-after-value]
+
+A line break that stays parts the `:` and the `#` on its two sides, so
+`style=(":"`, `(*#*) "x"`, and `);` are printed as `style = (":"` and
+`(*#*) "x");`. A U+2028 inside a string parts them too.
+
+[fixture: railroad/semicolons/ebnf-kept-break-parts-mark-and-hash] [fixture:
+railroad/semicolons/ir-kept-break-parts-mark-and-hash] [fixture:
+railroad/semicolons/ebnf-comment-on-next-line] [fixture:
+railroad/semicolons/ebnf-hidden-on-next-line] [fixture:
+railroad/semicolons/ebnf-outer-choice-on-next-line] [fixture:
+railroad/semicolons/ebnf-line-break-in-string] [fixture:
+railroad/semicolons/ir-line-end-comment-before-call] [fixture:
+railroad/semicolons/ir-directive-line-before-call] [test:
+railroad/semicolons/ebnf-line-separator-parts-style]
+
+Where two rules are printed on one line and keeping the line breaks of the first
+is enough, the second is joined: `style=`, `":#";%%{!}%% b=`, and `a;` are
+printed as `style =` and `":#";%%{!}%% b = a;`.
+
+[fixture: railroad/semicolons/ebnf-join-reaches-next-rule-terminator] [fixture:
+railroad/semicolons/ebnf-later-rule-keeps-break] [fixture:
+railroad/semicolons/ir-later-rule-keeps-break]
 
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
 the rule after it are read as one line.

@@ -2451,15 +2451,14 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ebnf-comment-before-split-rule]
 [fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
-行をつなぐと無視される `;` が変わるかどうかは、つないだ行の印字で判断します。
-行の中に足す空白は入れ、行の中から消す空白は除きます。
-記号の横、ディレクティブの横、行にあるほかの規則、
-IR の呼び出しの引数の行のコメントの横が、これに当たります。
+行をつなぐと無視される `;` が変わるかどうかは、
+印字器が実際に印字する行で判断します。
+残る改行は数え、行の中に足す空白は入れ、行の中から消す空白は除きます。
 そのため、`(*style*)b=(":""#"` と `);` は、
 1 行の `(*style*)b = (":" "#");` に印字します。
 `(*style*)b=((':' )` と `)%%{!#}%% ;` の間の改行は残ります。
 1 つ目の `)` の前の空白を消すと、結合した行でその `;` が無視されるためです。
-`terminal("x"/*:*/ )%%{!#}%% ;` も、`)` の前の空白を残します。
+`style=terminal("x"/*:*/ )%%{!#}%% ;` も、`)` の前の空白を残します。
 
 [fixture: railroad/semicolons/ebnf-added-gap-joins]
 [fixture: railroad/semicolons/ebnf-removed-gap-keeps-break]
@@ -2470,6 +2469,45 @@ IR の呼び出しの引数の行のコメントの横が、これに当たり�
 [fixture: railroad/semicolons/ir-added-gap-lays-out-calls]
 [fixture: railroad/semicolons/peg-removed-gap-keeps-break]
 [fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+[fixture: railroad/semicolons/ebnf-sequence-joins-with-space]
+[fixture: railroad/semicolons/ir-comment-after-call-name]
+[fixture: railroad/semicolons/ebnf-space-inside-removed-directive]
+[fixture: railroad/semicolons/ebnf-directive-before-shortened-assignment]
+[fixture: railroad/semicolons/ir-choice-keeps-trailing-semicolon-ignored]
+[fixture: railroad/semicolons/ir-comment-before-argument]
+[fixture: railroad/semicolons/ir-comment-after-argument]
+[fixture: railroad/semicolons/ir-comment-before-comma]
+[fixture: railroad/semicolons/ir-comment-after-comma]
+[fixture: railroad/semicolons/ir-gap-kept-before-value-comment]
+[fixture: railroad/semicolons/ir-space-added-after-value-comment]
+[fixture: railroad/semicolons/ir-nested-call-opening-break]
+[fixture: railroad/semicolons/ir-nested-call-closing-break]
+[fixture: railroad/semicolons/ir-nested-call-semicolon-in-value]
+[fixture: railroad/semicolons/ir-hidden-before-value]
+[fixture: railroad/semicolons/ir-directive-after-value]
+
+残る改行は、その両側の `:` と `#` を分けるので、`style=(":"`、`(*#*) "x"`、
+`);` は、`style = (":"` と `(*#*) "x");` に印字します。
+文字列の中の U+2028 も、同じように 2 つを分けます。
+
+[fixture: railroad/semicolons/ebnf-kept-break-parts-mark-and-hash]
+[fixture: railroad/semicolons/ir-kept-break-parts-mark-and-hash]
+[fixture: railroad/semicolons/ebnf-comment-on-next-line]
+[fixture: railroad/semicolons/ebnf-hidden-on-next-line]
+[fixture: railroad/semicolons/ebnf-outer-choice-on-next-line]
+[fixture: railroad/semicolons/ebnf-line-break-in-string]
+[fixture: railroad/semicolons/ir-line-end-comment-before-call]
+[fixture: railroad/semicolons/ir-directive-line-before-call]
+[test: railroad/semicolons/ebnf-line-separator-parts-style]
+
+2 つの規則を 1 行に印字する場合は、1 つ目の規則の改行を残せば足りるなら、
+2 つ目は結合します。
+`style=`、`":#";%%{!}%% b=`、`a;` は、
+`style =` と `":#";%%{!}%% b = a;` に印字します。
+
+[fixture: railroad/semicolons/ebnf-join-reaches-next-rule-terminator]
+[fixture: railroad/semicolons/ebnf-later-rule-keeps-break]
+[fixture: railroad/semicolons/ir-later-rule-keeps-break]
 
 [hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
 その形と後続の規則は 1 行として読まれます。
