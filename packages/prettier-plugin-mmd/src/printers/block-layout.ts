@@ -509,6 +509,7 @@ function addStyledStatementRules(
       atoms,
       dropsSemicolon && lastStyle !== undefined && lastStyle !== null
         ? {
+            type: statement.type,
             range: [statement.range[0], stylesEnd],
             styles: statement.styles.map((style) =>
               style === lastStyle
