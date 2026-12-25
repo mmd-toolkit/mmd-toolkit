@@ -901,16 +901,26 @@ too (a `%%` that starts no directive, after the last style and before any U+2028
 or U+2029, does not keep it: it is part of that style, and the statement is
 formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-So does a style on a line that holds a `#` and a `;` that the formatter keeps:
-the line rule of mermaid.js reads the whitespace between a `:` and a later `#`,
-and a second formatting must find the same text. The `;` that the line rule
-ignores at the end of such a line stays as well:
-`classDef zz a:1 ; classDef yy color:#00f;` is printed as written, where a space
-after the `:` of `color` would make mermaid.js read `#00f;` as an entity.
+So does a style of a statement that starts on a line that holds a `#` and a `;`
+that the formatter keeps: the line rule of mermaid.js reads the whitespace
+between a `:` and a later `#`, and a second formatting must find the same text.
+Where the line ends right after the `;` that the line rule ignores at its end,
+that `;` stays as well: `classDef zz a:1 ; classDef yy color:#00f;` is printed
+as written, where a space after the `:` of `color` would make mermaid.js read
+`#00f;` as an entity. Where spaces, tabs, or form feeds follow it, and no other
+`;` stands before it with only such characters between them, it is dropped with
+them, and the styles stay as written:
+`classDef zz a:1 ; classDef yy color:#00f;` with two spaces after it is printed
+`classDef zz a:1 ; classDef yy color:#00f`.
 
 [fixture: treemap/styles/class-def-line-end-semicolon-hash-kept] [fixture:
 treemap/styles/class-def-line-end-spaced-semicolon-hash-kept] [fixture:
-treemap/styles/class-def-second-line-end-semicolon-hash-kept]
+treemap/styles/class-def-second-line-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-end-of-text-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-row-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-comment-kept] [fixture:
+treemap/styles/class-def-semicolon-hash-before-empty-line-kept] [fixture:
+treemap/styles/class-def-spaced-end-semicolon-hash-dropped]
 
 Elsewhere a directive or a kept `;` does not change how the style is printed:
 `classDef zz fill : #f00` with a directive after it is printed
@@ -994,8 +1004,9 @@ it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. This
 holds for the `;` that is a unit of the statement, as in
 `classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores, as in `classDef zz color:#f00;`. Where another `;` of the line stays,
-as the paragraphs below describe, this one stays with it.
+ignores, as in `classDef zz color:#f00;`. The ignored one stays where another
+`;` of the line stays, as the paragraphs below describe, and the line ends right
+after it.
 
 [fixture: semicolons/class-terminator-dropped] [fixture:
 semicolons/class-terminator-hash-dropped]

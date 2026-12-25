@@ -983,17 +983,27 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-`#` があり、整形が残す `;` もある行のスタイルも保ちます。
+`#` があり、整形が残す `;` もある行で始まる文のスタイルも保ちます。
 mermaid.js の行の規則は `:` と後の `#` の間の空白を読むため、
 2 回目の整形でも同じテキストである必要があります。
-そのような行の終わりにある、行の規則が無視する `;` も残ります。
+行の規則が行の終わりで無視する `;` は、その直後で行が終わるなら残ります。
 `classDef zz a:1 ; classDef yy color:#00f;` は書かれたままに印字します。
 `color` の `:` の後に空白を足すと、
 mermaid.js が `#00f;` を実体参照として読むためです。
+その `;` の後に空白、タブ、form feed が続き、
+前にそれらだけを挟んだ別の `;` がないときは、`;` をそれらと一緒に除き、
+スタイルは書かれたままにします。
+後に空白が 2 つある `classDef zz a:1 ; classDef yy color:#00f;` は
+`classDef zz a:1 ; classDef yy color:#00f` と印字します。
 
 [fixture: treemap/styles/class-def-line-end-semicolon-hash-kept]
 [fixture: treemap/styles/class-def-line-end-spaced-semicolon-hash-kept]
 [fixture: treemap/styles/class-def-second-line-end-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-end-of-text-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-row-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-comment-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-empty-line-kept]
+[fixture: treemap/styles/class-def-spaced-end-semicolon-hash-dropped]
 
 ほかの行では、ディレクティブや残る `;` があっても、
 スタイルの印字は変わりません。
@@ -1086,7 +1096,8 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 `classDef zz color:#f00;` のように
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が無視する最後の `;` も、同じく消します。
-同じ行にある別の `;` が下の規則で残るときは、この `;` も残ります。
+行の規則が無視する `;` は、同じ行にある別の `;` が下の規則で残り、
+その直後で行が終わるときは残ります。
 
 [fixture: semicolons/class-terminator-dropped]
 [fixture: semicolons/class-terminator-hash-dropped]
