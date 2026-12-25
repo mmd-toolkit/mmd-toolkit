@@ -1203,6 +1203,28 @@ mermaid.js はコメント行を、
 [fixture: lists/blank-next-line-before-section]
 [fixture: lists/blank-next-line-comment-at-end]
 
+mermaid.js は、U+2028 か U+2029 の後のコメント行を、
+行の改行も含めて取り除きます
+([U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行))。
+その U+2028 か U+2029 が、キーワードと、
+テキストの終わりにある空白だけのリストを区切るときは、
+末尾に改行があってもなくても、区切りとリストの最初の空白 1 文字を残します。
+
+[test: a blank Gantt list at EOF after U+2029 and a comment]
+[test: a blank Gantt list of a tab and a space at EOF after U+2028 and a comment]
+[test: a blank Gantt list before the final LF after U+2028 and a comment]
+[test: a blank Gantt list after a comment on a line of its own]
+[test: a blank Gantt list after a directive line between comments]
+
+後ろに文があるときは、キーワードからリストまでの行は書かれたまま残ります。
+
+[test: a blank Gantt list between a comment and the next statement]
+
+U+2028 か U+2029 自体がリストの最初の文字なら、
+コメントの後にあるテキスト末尾の空白は落とします。
+
+[test: a blank Gantt list starting with U+2029 before the comment]
+
 mermaid.js はリストのテキスト全体の大文字小文字を、分ける前に小文字にします。
 大文字のシグマは、その前の、変換が無視しない文字が文字で終わり、
 後ろに文字が続かないとき、語末の `ς` になり、U+FEFF は無視されます。
@@ -1824,6 +1846,8 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 を参照してください。
 後続の構造部分と、その前の独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
+空白だけのリストの前にあるコメント行と指令行は、
+[リスト](#リスト)で述べる段に置きます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
 引数はひとまとまりのままです。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、

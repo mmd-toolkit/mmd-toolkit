@@ -1,19 +1,28 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
-import type { C4Statement } from "@mmd-toolkit/ast"
+import type {
+  C4BoundaryStatement,
+  C4Diagram,
+  C4Statement,
+} from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
+import { findStatementAfter } from "./accessibility-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import type { AtomLayout } from "./atoms.ts"
 import {
+  findContentStart,
+  keptLinesOfBlock,
   openingLine,
   printBlock,
   printInlineGap,
+  startsKeptStretch,
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
 import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   c4KeptGapEnd,
+  c4SeparatorBeforeComment,
   findC4DirectiveEndEdits,
   findC4KeptLines,
 } from "./c4-kept-lines.ts"
@@ -22,6 +31,7 @@ import {
   semicolonSegmentEnd,
   styleRuleStretchEnd,
 } from "./kept-lines.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   c4BoundaryBraces,
   classifyC4Statement,
@@ -29,12 +39,124 @@ import {
   layoutC4Text,
   layoutC4Header,
   groupC4Units,
+  keepsC4NullBlock,
 } from "./c4-layout.ts"
 import type { C4Unit } from "./c4-layout.ts"
 import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
+import { findFirstIndex } from "./source.ts"
+import { readGapElement } from "./gap.ts"
+
+/** Whether the `}` of the boundary stands on the line where `unit` ends. */
+function closesOnLineOf(
+  source: Source,
+  boundary: C4BoundaryStatement,
+  unit: C4Unit,
+): boolean {
+  return (
+    lineStartOf(source, unit.range[1] - 1) ===
+    lineStartOf(source, boundary.range[1] - 1)
+  )
+}
+
+/**
+ * Read a separator that starts a printed comment line as a line feed before
+ * deciding what stays on either line (docs/c4.md, Comments and Empty
+ * description blocks). Only gaps that the layout formats count: inside an
+ * empty block before a boundary body, or after a description that ends its
+ * unit. An empty block attached to the description keeps the gap inside it.
+ */
+export function breakC4DescriptionLines(
+  source: Source,
+  options?: ParserOptions<MermaidAst>,
+): string | undefined {
+  const diagram = source.root.body
+  const regions = source.joiningRegions
+  if (diagram.type !== "C4Diagram" || regions.length === 0) return undefined
+  const indents = options === undefined || indentationOf(options, 1) !== ""
+  const breaks: number[] = []
+  const rules = blockRules(source, indents)
+  const kept = keptLinesOfBlock(source, rules)
+
+  /**
+   * The directives that start the line of the next statement go with it where
+   * that statement starts a kept stretch (see `startsKeptStretch`). Only its
+   * indentation can lie beyond the first segment: a separator between
+   * directives stays in the gap.
+   */
+  function gapEndBefore(next: C4Unit, offset: number): number {
+    const [start] = next.range
+    if (
+      lineStartOf(source, start) <= offset ||
+      !startsKeptStretch(source, kept, rules, next)
+    )
+      return start
+    const content = findContentStart(source, start)
+    const segmentEnd = semicolonSegmentEnd(source, content)
+    return source.text.slice(segmentEnd, start).trim() === "" ? content : start
+  }
+
+  /** The separator before the first comment in a gap, if it prints a break. */
+  function printedBreakIn(start: number, end: number): number | undefined {
+    const region =
+      regions[findFirstIndex(regions, (item) => item.start > start)]
+    if (region === undefined || region.comment.range[0] >= end) return undefined
+    const offset = region.start - 1
+    const { element } = readGapElement(source, offset)
+    return element.kind === "whitespace" && element.breaksLine
+      ? offset
+      : undefined
+  }
+
+  /** Visit the same units and boundary headers that the C4 printer lays out. */
+  function visit(parent: C4Diagram | C4BoundaryStatement): void {
+    if (parent.type === "C4BoundaryStatement") {
+      for (const block of parent.beforeBody) {
+        if (keepsC4NullBlock(source, block)) continue
+        const offset = printedBreakIn(...block.range)
+        if (offset !== undefined) breaks.push(offset)
+      }
+    }
+    const units = groupC4Units(source, parent.body)
+    for (const [index, unit] of units.entries()) {
+      for (const statement of unit.statements) {
+        if (statement.type === "C4BoundaryStatement") visit(statement)
+      }
+      const last = unit.statements.at(-1)
+      if (last?.type !== "C4AccDescrBlockStatement" || last.value === null)
+        continue
+      const next = units[index + 1]
+      // A closing brace keeps the lines before it as written where it follows
+      // the comment at once, or stands on the line of the statement after the
+      // comment (docs/c4.md, Comments). Only a gap before another unit or at
+      // the end of the diagram is independent.
+      if (
+        parent.type === "C4BoundaryStatement" &&
+        (next === undefined || closesOnLineOf(source, parent, next))
+      )
+        continue
+      const offset = printedBreakIn(
+        last.range[1],
+        next?.range[0] ?? source.text.length,
+      )
+      if (offset === undefined) continue
+      const gapEnd = next === undefined ? undefined : gapEndBefore(next, offset)
+      if (
+        c4SeparatorBeforeComment(source, offset, indents, gapEnd) ===
+        "breaks-line"
+      )
+        breaks.push(offset)
+    }
+  }
+
+  visit(diagram)
+  if (breaks.length === 0) return undefined
+  const characters = source.text.split("")
+  for (const offset of breaks) characters[offset] = "\n"
+  return characters.join("")
+}
 
 /** Prints C4's braced statement tree with the shared block machinery. */
 export function printC4(
@@ -47,7 +169,8 @@ export function printC4(
   if (diagram.type !== "C4Diagram")
     throw new Error(`prettier-plugin-mmd: ${diagram.type} is no C4 diagram`)
   const headerLayout = layoutC4Header(source, diagram)
-  const block = printStatements(source, options, diagram.body, 1, {
+  const rules = blockRules(source, indentationOf(options, 1) !== "")
+  const block = printStatements(source, options, rules, diagram.body, 1, {
     start: findLayoutEnd(headerLayout),
     end: source.text.length,
     isTopLevel: true,
@@ -77,10 +200,10 @@ function printLine(
 function printStatements(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  rules: BlockRules<C4Unit>,
   statements: readonly C4Statement[],
   depth: number,
   bounds: Omit<BlockBounds<C4Unit>, "statements">,
-  keepsOpeningLine = true,
 ): PrintedBlock {
   const units = groupC4Units(source, statements)
   return printBlock(
@@ -110,7 +233,7 @@ function printStatements(
                 source,
                 statement,
                 unit.range[0],
-                keepsFollowingOnC4Line(source, statement),
+                keepsFollowingOnC4Line(source, rules.kept, statement),
               )
             : undefined
         if (line !== undefined) return [before, line]
@@ -138,6 +261,11 @@ function printStatements(
         const block = printStatements(
           source,
           options,
+          {
+            ...rules,
+            keepsOpeningLine:
+              headerLayout.joinedBefore?.has(opening.range[0]) !== true,
+          },
           classified.statement.body,
           depth + 1,
           {
@@ -145,7 +273,6 @@ function printStatements(
             end: closing.range[0],
             isTopLevel: false,
           },
-          headerLayout.joinedBefore?.has(opening.range[0]) !== true,
         )
         const header = openingLine(
           printLine(source, options, headerLayout, depth),
@@ -160,34 +287,34 @@ function printStatements(
     ),
     source,
     { statements: units, ...bounds },
-    blockRules(source, keepsOpeningLine, indentationOf(options, 1) !== ""),
+    rules,
   )
 }
 
 /**
  * Whether what follows the last statement of a C4 unit stays on its printed
  * line: the shared block printer extends the stretch through the rest of the
- * line that the unit ends on when that line is kept. Otherwise, following
+ * segment that the unit ends on when that line is kept. Otherwise, following
  * units go to lines of their own; C4 has no rule that attaches them by their
  * gaps (docs/compatibility.md, A description block on one line).
  */
 function keepsFollowingOnC4Line(
   source: Source,
+  kept: KeptLines,
   statement: C4Statement,
 ): boolean {
-  const kept = findC4KeptLines(source)
-  const line = lineStartOf(source, statement.range[1] - 1)
-  return kept.joined.has(line) || kept.verbatim.has(line)
+  const end = statement.range[1]
+  const line = lineStartOf(source, end - 1)
+  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return false
+  if (!kept.unjoined?.has(line)) return true
+  const after = findStatementAfter(source, end)
+  return after !== undefined && after < semicolonSegmentEnd(source, end)
 }
 
 /** C4 drops no statements or semicolons; protected gaps keep recovery lines. */
-function blockRules(
-  source: Source,
-  keepsOpeningLine: boolean,
-  indents: boolean,
-): BlockRules<C4Unit> {
+function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
   return {
-    kept: findC4KeptLines(source),
+    kept: findC4KeptLines(source, indents),
     printedEnd: (unit) => unit.range[1],
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
@@ -214,7 +341,6 @@ function blockRules(
       ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
     keptClosingJoin: "",
-    keepsOpeningLine,
     diagramLineEnd: (offset) => semicolonSegmentEnd(source, offset),
   }
 }

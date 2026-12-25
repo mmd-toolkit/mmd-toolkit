@@ -1,5 +1,4 @@
 import type {
-  Comment,
   Node,
   Range,
   StateTransitionStatement,
@@ -11,12 +10,14 @@ import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import {
   isBraceReadWithComment,
+  findKeptBreaks,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
   isInsideStyleRuleStretch,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
+  spansKeptBreaks,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -30,6 +31,7 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
+import { joinsClassStatement } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
@@ -52,6 +54,7 @@ import {
   findHiddenFormEndingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
+  findStructuralTokenEndingBefore,
   findTriviaAt,
   isCommentLine,
   isDiagramKeywordEnd,
@@ -62,6 +65,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   previousRead,
+  skipBlanks,
   skipRemoved,
   standsAgainst,
   textRead,
@@ -287,6 +291,8 @@ export interface Gap {
 interface Part {
   readonly item: GapItem
   readonly spaceBefore: boolean
+  /** The first item after a break in the gap or at the start of the text. */
+  readonly startsLine: boolean
   /** Whether the part is a `;` that separates statements (see `toRun`). */
   readonly separates: boolean
 }
@@ -350,6 +356,10 @@ export function readGap(
     readonly omitted?: readonly Range[]
     /** Complete, disjoint opaque nodes sorted by source range start. */
     readonly opaqueNodes?: readonly Node[]
+    /** The indentation of directive lines if a title word ends the printed line. */
+    readonly indentationAfterTitle?: (
+      trailing: ItemRun | null,
+    ) => string | undefined
     /** A line feed that is read as a space of its line. */
     readonly joinedLineFeed?: number
   } = {},
@@ -383,34 +393,73 @@ export function readGap(
   const lineRightAfter =
     lines.find((line, index) => index > 0 && !isLineOfOnlySeparators(line)) ??
     last
+  const trailing = toRun(source, first.parts, first.spaceAfter, {
+    keepsSeparatorsBeforeItems: true,
+    dropsSeparatorsBeforeComments,
+  })
   const ownLines: ItemLine[] = []
-  let ownLineRightAfter: ItemLine | undefined
+  let ownLineRightAfter: ItemLine | undefined,
+    firstDirectiveLine: ItemLine | undefined
   let emptyLineSeen = false
   let whitespaceLineSeen = false
+  // A removed comment line takes all preceding blank and directive lines
+  // with it. Otherwise only the first line left after the title word matters
+  // (common.md, Comment lines; docs/compatibility.md, A line of `%%` alone).
+  let canFollowTitle = true
+
+  /** Whether dropping the spaces and tabs would expose a line of title text. */
+  function readsPercentAsTitle(line: ScannedLine): boolean {
+    const item = line.parts[0]?.item
+    if (
+      !canFollowTitle ||
+      item?.type !== "Comment" ||
+      item.mark !== "%%" ||
+      item.range[1] === item.range[0] + 2 ||
+      !hasOnlyBlanksAfterMark(source, item.range)
+    )
+      return false
+    const indentation = options.indentationAfterTitle?.(trailing)
+    if (indentation === undefined) return false
+    if (firstDirectiveLine === undefined) return !emptyLineSeen
+    return (
+      !firstDirectiveLine.blankBefore &&
+      (indentation !== "" || firstDirectiveLine.run.spaceWithin)
+    )
+  }
+
+  /** The items of a line after the first, including a final line without LF. */
+  function readLine(line: ScannedLine): ItemRun | null {
+    return toRun(source, line.parts, line.spaceAfter, {
+      keepEndWhitespace: readsPercentAsTitle(line),
+    })
+  }
+
   for (const line of rest) {
-    const run = toRun(source, line.parts, line.spaceAfter, false)
+    const run = readLine(line)
     if (run === null) {
       if (line.canBeEmpty) emptyLineSeen = true
       if (line.canBeEmpty && line.spaceAfter) whitespaceLineSeen = true
       continue
     }
-    ownLines.push(
-      toItemLine(source, line, run, emptyLineSeen, whitespaceLineSeen),
+    const printed = toItemLine(
+      source,
+      line,
+      run,
+      emptyLineSeen,
+      whitespaceLineSeen,
     )
-    if (line === lineRightAfter) ownLineRightAfter = ownLines.at(-1)
+    ownLines.push(printed)
+    if (line === lineRightAfter) ownLineRightAfter = printed
+    if (printed.commentLinesOnly) firstDirectiveLine = undefined
+    else if (printed.directivesOnly) firstDirectiveLine ??= printed
+    else canFollowTitle = false
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
   const gap: Gap = {
-    trailing: toRun(
-      source,
-      first.parts,
-      first.spaceAfter,
-      true,
-      dropsSeparatorsBeforeComments,
-    ),
+    trailing,
     lines: ownLines,
-    leading: toRun(source, last.parts, last.spaceAfter, false),
+    leading: readLine(last),
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
@@ -429,7 +478,7 @@ export function readGap(
   if (afterDirectives <= 0 || !lineRightAfter.parts[afterDirectives].separates)
     return gap
   const directiveParts = lineRightAfter.parts.slice(0, afterDirectives)
-  const directivesRun = toRun(source, directiveParts, false, false)
+  const directivesRun = toRun(source, directiveParts, false)
   if (directivesRun === null) return gap
   const afterSemicolon = lineRightAfter.parts.slice(afterDirectives + 1)
   const directiveLine = toItemLine(
@@ -445,7 +494,7 @@ export function readGap(
       withDirectivesAsLine: {
         ...gap,
         lines: [...ownLines, directiveLine],
-        leading: toRun(source, afterSemicolon, last.spaceAfter, false),
+        leading: toRun(source, afterSemicolon, last.spaceAfter),
         leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
         leadingIndentation: "",
         leadingStartsWithCommentLine: startsWithCommentLine(
@@ -469,7 +518,7 @@ export function readGap(
     directivesRun.spaceWithin
   )
     return gap
-  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter, false)
+  const run = toRun(source, afterSemicolon, lineRightAfter.spaceAfter)
   if (run === null) return gap
   return {
     ...gap,
@@ -568,11 +617,21 @@ function countGapsBeforePercentBrace(
  */
 function isPrintedAsCommentLine(
   source: Source,
-  comment: Pick<Comment, "type" | "mark" | "range">,
+  part: Part,
+  run?: ItemRun,
 ): boolean {
-  if (!isCommentLine(source.text, source.root, comment)) return false
-  const written = source.text.slice(comment.range[0], comment.range[1])
-  return written.trimEnd() !== "%%" || keepsEndWhitespace(source, comment)
+  const { item } = part
+  if (item.type !== "Comment" || !isCommentLine(source.text, source.root, item))
+    return false
+  // When following a title through removed comment lines, use the actual
+  // end of the printed run. Only spaces and tabs can be trimmed from it.
+  if (run?.range[1] === item.range[1])
+    return run.endsWithWhitespace || !hasOnlyBlanksAfterMark(source, item.range)
+  const written = source.text.slice(...item.range)
+  return (
+    written.trimEnd() !== "%%" ||
+    keepsEndWhitespace(source, item, part.startsLine)
+  )
 }
 
 /** The line of the gap that holds the parts of `line`, printed as `run`. */
@@ -593,7 +652,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part.item),
+        !isPrintedAsCommentLine(source, part),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -605,8 +664,7 @@ function toItemLine(
       line.parts.every(
         (part) =>
           part.item.type === "Directive" ||
-          (part.item.type === "Comment" &&
-            isPrintedAsCommentLine(source, part.item)),
+          isPrintedAsCommentLine(source, part, run),
       ),
   }
 }
@@ -646,15 +704,12 @@ function readSingleLine(
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
   return {
-    trailing: toRun(
-      source,
-      before,
-      after.length > 0 || line.spaceAfter,
-      true,
+    trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
+      keepsSeparatorsBeforeItems: true,
       dropsSeparatorsBeforeComments,
-    ),
+    }),
     lines: [],
-    leading: toRun(source, after, line.spaceAfter, false),
+    leading: toRun(source, after, line.spaceAfter),
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
     leadingPercentBraceGaps: null,
@@ -807,7 +862,13 @@ function scanLines(
 
   /** Adds a part to the current line. */
   function addPart(item: GapItem, separates: boolean): void {
-    current.parts.push({ item, spaceBefore: spacePending, separates })
+    current.parts.push({
+      item,
+      spaceBefore: spacePending,
+      startsLine:
+        current.parts.length === 0 && (start === 0 || lines.length > 1),
+      separates,
+    })
     current.canBeEmpty = false
     spacePending = false
   }
@@ -951,8 +1012,7 @@ function startsWithCommentLine(
   source: Source,
   parts: readonly Part[],
 ): boolean {
-  const first = parts.at(0)?.item
-  return first?.type === "Comment" && isPrintedAsCommentLine(source, first)
+  return parts.length > 0 && isPrintedAsCommentLine(source, parts[0])
 }
 
 /** Makes an empty scanned line. */
@@ -991,9 +1051,16 @@ function toRun(
   source: Source,
   parts: readonly Part[],
   spaceAfter: boolean,
-  keepsSeparatorsBeforeItems: boolean,
-  dropsSeparatorsBeforeComments = false,
+  options: {
+    readonly keepsSeparatorsBeforeItems?: boolean
+    readonly dropsSeparatorsBeforeComments?: boolean
+    readonly keepEndWhitespace?: boolean
+  } = {},
 ): ItemRun | null {
+  const {
+    keepsSeparatorsBeforeItems = false,
+    dropsSeparatorsBeforeComments = false,
+  } = options
   let lastItem = -1
   for (const [index, part] of parts.entries()) {
     if (!part.separates) lastItem = index
@@ -1051,6 +1118,10 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  const endsWithWhitespace =
+    tail !== "" ||
+    options.keepEndWhitespace === true ||
+    keepsEndWhitespace(source, printed.item, printed.startsLine)
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
@@ -1061,10 +1132,7 @@ function toRun(
       printed.item.range[0],
       printed.item.range[1],
     )
-    if (
-      endsWithSpaceOrTab(written) &&
-      !keepsEndWhitespace(source, printed.item)
-    ) {
+    if (endsWithSpaceOrTab(written) && !endsWithWhitespace) {
       doc.push(trim)
       docWithSemicolonsAgainstItems.push(trim)
     }
@@ -1092,7 +1160,7 @@ function toRun(
       : null,
     printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
-    endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
+    endsWithWhitespace,
   }
 }
 
@@ -2180,6 +2248,7 @@ const findTreemapClassDefs = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
+  startsLine = false,
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
@@ -2187,8 +2256,14 @@ export function keepsEndWhitespace(
   return (
     item.type !== "Comment" ||
     text === ";" ||
-    (text === "%%" && keepsWhitespaceAfterPercent(source, item.range[0]))
+    (text === "%%" &&
+      keepsWhitespaceAfterPercent(source, item.range[0], startsLine))
   )
+}
+
+/** Whether trimming spaces and tabs would leave just the `%%` mark. */
+function hasOnlyBlanksAfterMark(source: Source, [start, end]: Range): boolean {
+  return skipBlanks(source, start + 2, end) === end
 }
 
 /**
@@ -2198,12 +2273,21 @@ export function keepsEndWhitespace(
  * A bare `%%` can cause an error or become part of a statement
  * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
  * make it read, one question is asked: does a statement before the line read
- * it, because it goes on past the line or takes a value from it?
+ * it, because it goes on past the line or takes a value from it? The block
+ * decides separately whether the printed line before it ends in `title`.
  */
-function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
-  let before = offset
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-  if (before > 0 && source.text[before - 1] !== "\n") return true
+function keepsWhitespaceAfterPercent(
+  source: Source,
+  offset: number,
+  startsLine: boolean,
+): boolean {
+  // Only the gap scan knows which U+2028 and U+2029 become breaks. In
+  // text kept as written, only a line feed starts a new line.
+  if (!startsLine) {
+    let before = offset
+    while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+    if (before > 0 && source.text[before - 1] !== "\n") return true
+  }
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
@@ -2237,6 +2321,62 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
         statementTakingValueAt(source, offset) !== undefined
       )
   }
+}
+
+/**
+ * Whether the printed statement ends with `title` or `title:` where the
+ * lexer tries the title rule (diagrams/sequence.md and diagrams/requirement.md,
+ * The statement context, and diagrams/venn.md, Units and contexts).
+ */
+export function endsWithTitleWord(source: Source, end: number): boolean {
+  const word = titleCandidateBefore(source, end)
+  return word !== undefined && toAsciiLowerCase(word) === "title"
+}
+
+/** The last word, if it stands where a title can start. */
+function titleCandidateBefore(
+  source: Source,
+  printedEnd: number,
+): string | undefined {
+  const { body } = source.root
+  const last = findStructuralTokenEndingBefore(source, printedEnd)
+  if (last === undefined || last.range[1] !== printedEnd) return undefined
+
+  // A participant declaration reads its id in the id context. Only the
+  // id before the colon of an empty text can end the line with `title:`.
+  // A space that stays after the colon belongs to the printed statement
+  // (docs/sequence.md, Colons).
+  if (body.type === "SequenceDiagram") {
+    if (last.type !== "Punctuator" || last.value !== ":") return undefined
+    const id = findTextNodeAt(source, findReadEnd(source, last.range[0]) - 1)
+    return id?.type === "SequenceIdentifier" ? id.name : undefined
+  }
+
+  // Each identifier of a bare style value is a token of its own, even
+  // after another atom as in `1title` (tokens/venn.md, Tokens).
+  if (body.type === "VennDiagram")
+    return last.type === "Identifier" ? last.value : undefined
+
+  if (body.type !== "RequirementDiagram") return undefined
+  const statement = findStatementBefore(body, printedEnd)
+  const word = findTextNodeAt(source, last.range[0])
+  if (
+    statement?.type === "RequirementValueField" ||
+    statement?.type === "RequirementElementField"
+  )
+    return word?.type === "RequirementLiteral" ? word.value : undefined
+  if (word?.type !== "RequirementIdentifier") return undefined
+  // A name joined to the line of `class` is read as a style word
+  // (diagrams/requirement.md, The style context).
+  if (statement?.type === "RequirementClassStatement") {
+    const [start, end] = statement.range
+    if (
+      joinsClassStatement(source, statement) &&
+      !spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end)
+    )
+      return undefined
+  }
+  return word.name
 }
 
 /** Whether a statement that starts before the `%%` reads across its line. */
@@ -2306,6 +2446,14 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
       return node.styles.length === 0
     case "StateStyleStatement":
       return node.styles.length === 1 && node.styles[0] === null
+    case "StateAliasDefinitionStatement":
+      // An alias can also have an empty id before a body or a second
+      // description. Only a final `as` takes the line break with it
+      // (diagrams/state.md, The state context).
+      return (
+        node.id === null &&
+        findTokenEndingBefore(source, node.range[1])?.type === "Keyword"
+      )
     case "StateFloatingNoteStatement":
       return node.id === null
     default:
@@ -2347,7 +2495,15 @@ function statementTakingValueAt(
     statements = found
     statementsTakingValues.set(source, found)
   }
-  return statements.get(findReadEnd(source, offset))
+  const statement = statements.get(findReadEnd(source, offset))
+  // A diagram comment, unlike a removed comment line, ends an alias id
+  // even when the id is empty (diagrams/state.md, The alias id context).
+  if (
+    statement?.type === "StateAliasDefinitionStatement" &&
+    textRead(source, statement.range[1], offset).trim() !== ""
+  )
+    return undefined
+  return statement
 }
 
 /** The statement list of a diagram, block, or section, even when empty. */

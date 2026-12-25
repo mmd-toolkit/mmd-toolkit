@@ -1055,12 +1055,12 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
  * The text is cut into units from its start, by the lexical rules of the
  * statement context that agentflow reuses from flowchart, in the order of that
  * context and restarting at every position (the same section; flowchart.md,
- * rules 10 to 12, 16, 17, 20, and 21): a keyword that no word character
- * follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*` (`:::` is
- * three of them for the boundaries that this finds), an id run as long as it
- * goes, and any other single character: a `-`, a letter, a `^`, or one
- * whitespace character (agentflow reads one space unit for each). The text ends
- * with the keyword as a unit when the units before it end where it starts.
+ * rules 6, 10 to 12, 16, 17, 20, and 21): a string, a keyword that no word
+ * character follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*`
+ * (`:::` is three of them for the boundaries that this finds), an id run as
+ * long as it goes, and any other single character: a `-`, a letter, a `^`, or
+ * one whitespace character (agentflow reads one space unit for each). The text
+ * ends with the keyword as a unit when the units before it end where it starts.
  */
 export function endsWithSpaceTakingKeyword(text: string): boolean {
   const spaceTakingKeyword = ["end", "global"].find((word) =>
@@ -1108,7 +1108,8 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
         break
       }
     }
-    if (keyword !== undefined) end = offset + keyword.length
+    if (character === '"') end = text.indexOf('"', end) + 1 || text.length
+    else if (keyword !== undefined) end = offset + keyword.length
     else if (character >= "0" && character <= "9") {
       while (text[end] >= "0" && text[end] <= "9") end++
     } else if (!"#:&,*".includes(character) && isIdRunCharacter(offset)) {
@@ -1135,19 +1136,23 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let textEnd = written
+  let text = source.text.slice(start, written)
   if (findTriviaBetween(source, start, end).length > 0) {
-    // The heading layout handles a name of one part. In a name of several
-    // parts the comment takes the spaces and tabs after the last directive,
-    // unless the word before the directives takes them.
+    // The heading layout handles a name of one part.
     if (name.parts.length === 1 || source.text[end] !== ";") return undefined
     const ending = findEndingDirectives(source, start, written)
-    if (ending.length === 0) return undefined
-    textEnd = findTextEndBefore(source, start, written, ending)
+    if (ending.length === 0) {
+      // A directive can touch or split the final keyword. Read the last
+      // part without it (diagrams/agentflow.md, Directives and ignored
+      // semicolons inside units).
+      const last = name.parts[name.parts.length - 1]
+      text = textRead(source, last.range[0], written)
+    } else {
+      const textEnd = findTextEndBefore(source, start, written, ending)
+      text = source.text.slice(start, textEnd)
+    }
   }
-  const takesSpace = endsWithSpaceTakingKeyword(
-    source.text.slice(start, textEnd),
-  )
+  const takesSpace = endsWithSpaceTakingKeyword(text)
   if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end, agentflowStatements(source))

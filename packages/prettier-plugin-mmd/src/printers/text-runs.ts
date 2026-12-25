@@ -14,6 +14,7 @@ import {
   canReadClassAttribute,
   findAttributeColor,
 } from "./attribute-selectors.ts"
+import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import type { TextEdit } from "./layout.ts"
 import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
@@ -1536,16 +1537,6 @@ function findFlowFacts(source: Source): FlowFacts {
     flowFactsOfSource.set(source, facts)
   }
   return facts
-}
-
-/** Whether the id is one that mermaid.js generates for a subgraph: `subGraph0`. */
-function isGeneratedSubgraphId(id: string): boolean {
-  const digits = id.slice("subGraph".length)
-  return (
-    id.startsWith("subGraph") &&
-    digits.length > 0 &&
-    [...digits].every((character) => character >= "0" && character <= "9")
-  )
 }
 
 /** Records the ids of the vertices of an agentflow diagram that carry a data block. */
