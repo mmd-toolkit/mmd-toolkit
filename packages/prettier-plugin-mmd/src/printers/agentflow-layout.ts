@@ -1,5 +1,5 @@
 import { isEmptyStatementInBlock } from "./accessibility-form.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnce } from "./collections.ts"
 import type {
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
@@ -9,6 +9,7 @@ import type {
   Node,
   Range,
 } from "@mmd-toolkit/ast"
+import { traverseNodes } from "@mmd-toolkit/parser"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -45,6 +46,7 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import {
+  findDirectiveEndingAt,
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
@@ -556,6 +558,81 @@ function findRequiredNameEnd(
 }
 
 /**
+ * The ends of the names of the flows and connectors of a diagram that hold no
+ * text but whitespace.
+ */
+const findBlankNames = readOnce((diagram) => {
+  const names = new Map<number, AgentflowName>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (node.type === "AgentflowName") names.set(node.range[1], node)
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return names
+})
+
+/**
+ * Whether the `;` at `offset` stays because the name that it follows would be
+ * left without a text: the name has no text but whitespace, and that whitespace
+ * would go without the `;`, since a comment takes the spaces and tabs before it
+ * and the printer removes those at the end of a line (docs/agentflow.md, Names
+ * and headings).
+ */
+export function keepsNameTerminator(source: Source, offset: number): boolean {
+  if (
+    source.root.body.type !== "AgentflowDiagram" ||
+    source.text[offset] !== ";" ||
+    source.ignoredSemicolons.has(offset)
+  )
+    return false
+  const names = findBlankNames(source.root.body)
+  let end = offset
+  let name = names.get(end)
+  while (name === undefined) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive === undefined) return false
+    end = directive.range[0]
+    name = names.get(end)
+  }
+  const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
+  if (!readNameNeeds(source, name, textEnd).needsText) return false
+  for (let position = textEnd; position < offset; position++) {
+    position = skipRemoved(source, position)
+    const character = source.text[position]
+    if (position < offset && (character === "\n" || character === "\r"))
+      return true
+  }
+  return isCommentNext(source, offset + 1)
+}
+
+/**
+ * Whether a comment is the next thing on the line after `offset`, past
+ * whitespace, directives, and the `;` that are printed as no statement of their
+ * own. The whitespace holds the U+2028, U+2029, and no-break spaces that the
+ * comment takes, as it takes spaces and tabs.
+ */
+function isCommentNext(source: Source, offset: number): boolean {
+  let position = offset
+  for (;;) {
+    const item = findTriviaBetween(source, position, position + 1).at(0)
+    if (item?.type === "Comment") return true
+    const character = source.text[position] ?? "\n"
+    if (item !== undefined) position = item.range[1]
+    else if (character === "\n" || character === "\r") return false
+    else if (
+      isWhitespace(character) ||
+      (character === ";" &&
+        !isEmptyStatementInBlock(source, [position, position + 1]))
+    )
+      position++
+    else return false
+  }
+}
+
+/**
  * The number of `items` from `offset` on that have whitespace before them, for
  * which the printer prints one space each.
  */
@@ -665,13 +742,15 @@ function trimSpacesAndTabsBefore(
 
 /**
  * Whether the printer drops the `;` at `offset`, which separates statements:
- * its line is not kept (see `isOnKeptLine`), and no item but a comment follows
- * the `;` on its line (see `keepsSemicolon`).
+ * its line is not kept (see `isOnKeptLine`), the name before it does not need
+ * it (see `keepsNameTerminator`), and no item but a comment follows the `;` on
+ * its line (see `keepsSemicolon`).
  */
 function dropsSeparatorAt(source: Source, offset: number): boolean {
   return (
     source.text[offset] === ";" &&
     !isOnKeptLine(source, offset) &&
+    !keepsNameTerminator(source, offset) &&
     !keepsSemicolon(source, offset, offset)
   )
 }
@@ -699,6 +778,7 @@ export function isUnreadBeforeComment(
   if (source.ignoredSemicolons.has(offset)) return true
   if (
     directiveFollows ||
+    keepsNameTerminator(source, offset) ||
     isOnKeptLine(source, offset) ||
     isEmptyStatementInBlock(source, [offset, offset + 1])
   ) {
@@ -878,7 +958,11 @@ function findNamePrintedEnd(source: Source, name: AgentflowName): number {
     // exterior line whitespace. Print the name as that output is read, so
     // the next format cannot remove another fragment (docs/agentflow.md,
     // Names and headings; diagrams/agentflow.md, Names, strings, and click text).
-    if (next.kind === "separator" && !isOnKeptLine(source, name.range[1]))
+    if (
+      next.kind === "separator" &&
+      !isOnKeptLine(source, name.range[1]) &&
+      !keepsNameTerminator(source, name.range[1])
+    )
       return last.range[0]
     return name.range[1]
   }

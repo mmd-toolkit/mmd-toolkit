@@ -1,4 +1,5 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import { keepsNameTerminator } from "./agentflow-layout.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
@@ -1387,7 +1388,8 @@ export function isDroppedSemicolon(
     ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
-    keepsStyleTerminatorBeforeComment(source, offset)
+    keepsStyleTerminatorBeforeComment(source, offset) ||
+    keepsNameTerminator(source, offset)
   ) {
     return false
   }

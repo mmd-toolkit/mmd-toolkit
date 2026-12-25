@@ -21,8 +21,10 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   isUnreadBeforeComment,
+  keepsNameTerminator,
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
+import { readOnce } from "./collections.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { childrenOf, collectValueNodes } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
@@ -832,7 +834,8 @@ function scanLines(
         const staysWithPrevious =
           !keepsSeparators &&
           (isAfterKeptLineSeparator(source, start, offset) ||
-            keepsStyleTerminator(source, offset))
+            keepsStyleTerminator(source, offset) ||
+            keepsNameTerminator(source, offset))
         addPart(element.token, !(keepsSeparators || staysWithPrevious))
         // A `;` that stays after a U+2028 or U+2029 ends what stands with
         // the thing before the gap, as a `;` that is dropped does.
@@ -2037,22 +2040,6 @@ export function printAbsentItems(
   )
     doc.push(" ")
   return doc
-}
-
-/**
- * A value of a diagram that is read off its tree once, however many comments
- * ask for it.
- */
-function readOnce<T>(read: (diagram: Node) => T): (diagram: Node) => T {
-  const values = new WeakMap<Node, T>()
-  return (diagram) => {
-    let value = values.get(diagram)
-    if (value === undefined) {
-      value = read(diagram)
-      values.set(diagram, value)
-    }
-    return value
-  }
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */

@@ -344,6 +344,31 @@ names-and-headings/name-heading-click-id-unclosed-directive-kept] [fixture:
 names-and-headings/name-heading-multi-part-directive-end] [fixture:
 names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
+A `;` after a name that has no text but whitespace, such as `""` and a space,
+stays where that whitespace would go without it, since mermaid.js rejects the
+name without a text: where a comment follows on the line, which takes the
+whitespace before it, and where a line break stands between the name's last
+other character and the `;`, since the whitespace at the end of a printed line
+goes. So `connector "" ;%% c` is printed `connector "" ; %% c`, and a line `  ;`
+after a line `flow click ""` is printed as written. The comment follows past
+whitespace, directives, and more `;`, but not past a `;` that is printed as a
+statement of its own, as the second one of `connector "" ;;%% c` is in a `flow`:
+there the first `;` is dropped, and the whitespace before it stays.
+
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment-in-flow]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-directive-comment]
+[fixture: names-and-headings/name-heading-blank-kept-two-semicolons-comment]
+[fixture:
+names-and-headings/name-heading-blank-semicolon-empty-statement-comment]
+[fixture: names-and-headings/name-heading-blank-semicolon-comment-line]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+
 The rules above and below for a name of several parts, for a name that holds a
 directive, and for the characters that a name needs apply where the text of the
 name and what ends it stand on one line, also where the name started on an

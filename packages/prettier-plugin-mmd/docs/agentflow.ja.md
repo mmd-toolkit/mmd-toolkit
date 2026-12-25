@@ -375,6 +375,30 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-multi-part-directive-end]
 [fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
+`""` と空白 1 つのように、空白のほかに本文がない名前があります。
+その後ろの `;` は、落とすとその空白がなくなる所では残します。
+本文がない名前を mermaid.js が拒否するためです。
+1 つは、同じ行にコメントが続く所です。
+コメントは直前の空白を取ります。
+もう 1 つは、名前の最後のほかの文字と `;` の間に改行がある所です。
+印字する行の末尾の空白は落ちます。
+そのため `connector "" ;%% c` は `connector "" ; %% c` になり、
+`flow click ""` の行の後ろの `  ;` の行は書かれたままになります。
+コメントは、空白、ディレクティブ、ほかの `;` を飛び越して数えます。
+ただし、独立した文として印字する `;` は飛び越しません。
+`flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例で、
+そこでは 1 つ目の `;` を落とし、その前の空白を残します。
+
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment-in-flow]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-directive-comment]
+[fixture: names-and-headings/name-heading-blank-kept-two-semicolons-comment]
+[fixture: names-and-headings/name-heading-blank-semicolon-empty-statement-comment]
+[fixture: names-and-headings/name-heading-blank-semicolon-comment-line]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+
 複数の部分からなる名前、ディレクティブを持つ名前、
 名前に要る文字についての上と下の決まりは、
 名前の本文とそれを終わらせるものが 1 行に収まる所に当てます。
