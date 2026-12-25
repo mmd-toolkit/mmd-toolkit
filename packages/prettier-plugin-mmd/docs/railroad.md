@@ -282,9 +282,9 @@ touching `=`, giving the same construct uneven spacing.
 For spaces and tabs, rule 1 gives the spaces: Prettier prints the `=` that gives
 a name its value with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
-PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
-keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
-and `::=` never (see
+PEG, in the same way. IR and ABNF keep `=`, and PEG keeps `<-`. EBNF normally
+prints `::=` as `=`. The examples in the documentation of mermaid.js write `=`
+35 times and `::=` never (see
 [Other spellings of a keyword or of a punctuation mark](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Compound delimiters remain whole tokens.
 
@@ -296,6 +296,22 @@ railroad/assignment/abnf-spaces]
 [fixture: railroad/assignment/ir-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
+
+If replacing all the `::=` on a line with `=` would stop the
+[line rule](#semicolons) from ignoring a `;` outside a comment, keep every `::=`
+on that line. In `style::='z#';;` both colons belong to `::=`. Without them
+mermaid.js reads the second `;` and rejects the diagram. In `style::=':z#';;`
+the `:` in the string still makes mermaid.js ignore the second `;`, so the rule
+is printed `style=':z#';;`.
+
+[fixture: railroad/assignment/ebnf-colons-needed] [fixture:
+railroad/assignment/ebnf-colon-in-string] [fixture:
+railroad/assignment/ebnf-colons-needed-two-rules]
+
+In `style::='x#'; (* ; *)` the last `;` stays inside the comment even when
+mermaid.js no longer ignores it, so the rule is printed `style = 'x#'; (* ; *)`.
+
+[fixture: railroad/assignment/ebnf-semicolon-in-comment]
 
 In EBNF, where a `"` written against `=` or `::=` opens an
 [HTML attribute value](../../spec/docs/common.md#html-attribute-quotes), no
@@ -2276,15 +2292,15 @@ A line that holds a `;` is printed as
 can ignore the last `;` of a line that holds `style` or `classDef` where a `:`
 is followed by a `#` with no whitespace between them. In railroad that `;` can
 be a required rule terminator or an ABNF comment mark, so formatting does not
-change which `;` is ignored: a gap between such a `:` and `#` keeps whether it
-holds whitespace, and lines are not joined where joining would change it. The
-space before a comment (see [Comments](#comments)) is such whitespace:
-`/*style*/ r = (":"`, a line break, and `)/*#*/;` are printed as the one line
-`/*style*/ r = (":") /*#*/;`. ABNF keeps the line break between `style=(":"` and
-`)%%{!#}%% ;`, and PEG keeps the line break between `r<-("sty%%{wrap}%%le:"` and
-`)%%{!#}%% ;`, since every version of mermaid.js that counts rejects the joined
-forms `style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`,
-respectively (see
+change which `;` outside a comment's text is ignored: a gap between such a `:`
+and `#` keeps whether it holds whitespace, and lines are not joined where
+joining would change it. The space before a comment (see [Comments](#comments))
+is such whitespace: `/*style*/ r = (":"`, a line break, and `)/*#*/;` are
+printed as the one line `/*style*/ r = (":") /*#*/;`. ABNF keeps the line break
+between `style=(":"` and `)%%{!#}%% ;`, and PEG keeps the line break between
+`r<-("sty%%{wrap}%%le:"` and `)%%{!#}%% ;`, since every version of mermaid.js
+that counts rejects the joined forms `style=(":")%%{!#}%% ;` and
+`r<-("sty%%{wrap}%%le:")%%{!#}%% ;`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A call of a statement in which such a `:` and `#` stand is not broken into
@@ -2293,6 +2309,34 @@ argument lines.
 [fixture: railroad/semicolons/ir-style-call-not-broken] [fixture:
 railroad/semicolons/ebnf-leading-c] [fixture:
 railroad/semicolons/ebnf-style-group-close]
+
+The gaps and the joins are decided on the lines as they are printed. Where EBNF
+prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
+count. So `style::='x', 'z> #';` is printed `style = "x", 'z> #';`, and the two
+lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
+
+[fixture: railroad/semicolons/ebnf-assignment-gap] [fixture:
+railroad/semicolons/ebnf-comma-gap] [fixture:
+railroad/semicolons/ebnf-style-in-comment] [fixture:
+railroad/semicolons/ebnf-join-after-assignment]
+
+A rule that is printed on a [line of its own](#statements-one-per-line) is read
+apart from the rule before it. In `r='style:';s='z #';` the `:` and the `#` then
+stand on different lines, so the second rule is printed with ordinary spaces as
+`s = 'z #';`. The comments before a rule move to its line with it and are read
+there: in `a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`,
+and a `#`, so the gap before its comma stays.
+
+[fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
+railroad/semicolons/ebnf-split-rules] [fixture:
+railroad/semicolons/ir-split-rules] [fixture:
+railroad/semicolons/peg-split-rules] [fixture:
+railroad/semicolons/ebnf-comment-before-split-rule]
+
+Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
+the rule after it are read as one line.
+
+[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/native-terminal-value] [fixture:
 railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
@@ -2390,8 +2434,6 @@ railroad/semicolons/abnf-comment-marker-spaced]
 [fixture: railroad/semicolons/abnf-word-middle-line]
 
 [fixture: railroad/semicolons/peg-word-middle-line]
-
-[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/abnf-comment-marker-value]
 
