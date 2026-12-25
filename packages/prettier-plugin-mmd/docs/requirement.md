@@ -35,9 +35,9 @@ default.
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+line of a statement is nothing to mermaid.js, so the printer chooses the
+indentation from the structure alone, and one rule per level prints the same
+text whatever the input was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
@@ -52,9 +52,10 @@ states.
 
 [fixture: indentation/description-block-lines-kept]
 
-The one exception is an `accTitle` or `accDescr` statement that holds a
-direction, which keeps the first column (see
-[Accessibility statements](#accessibility-statements)).
+The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
+which keeps the first column (see
+[Accessibility statements](#accessibility-statements)), and a directive line
+after a name or value `title` (see [Directives](#directives)).
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -2303,17 +2304,51 @@ requirementDiagram
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, in a body at the level of the fields.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. A directive on the line of a statement
-is placed as in a flowchart: the gap is printed as without the directive, and
-the directive has a space on each side where the gap has a space.
+it, in a body at the level of the fields, except after a name or value `title`
+(below). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line inside a block one level deeper than the line that
+opens it, as Prettier prints the lines inside a block. A directive on the line
+of a statement is placed as in a flowchart: the gap is printed as without the
+directive, and the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
+
+A line of only directives stands at the first column where a line before it ends
+with the unquoted name or value `title`, in any letter case, with nothing after
+it but directives that touch it and then spaces and tabs: the name after a
+relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
+value. mermaid.js removes the directives and the comment lines before it reads
+the text, and reads `title`, the line feed, and the indentation of the directive
+line as a title, which it rejects (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: directives/after-relationship-to-title] [fixture:
+directives/after-class-shorthand-to-title] [fixture:
+directives/after-field-value-title] [fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title] [fixture:
+directives/after-docref-value-title] [fixture:
+directives/comment-line-after-relationship-to-title] [fixture:
+directives/after-relationship-to-title-at-end] [fixture:
+directives/after-title-with-trailing-space] [fixture:
+directives/after-title-directive-and-trailing-space]
+
+Such a line is indented as any other directive line where a directive on the
+line of `title` has whitespace before it, or where the line that mermaid.js then
+reads is empty, also after a comment at the end of the text, since the
+indentation is not read with `title` there. It is also indented after `title` in
+quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
+keyword: mermaid.js does not read the next line with either.
+
+[fixture: directives/after-spaced-directive-after-title] [fixture:
+directives/empty-line-after-relationship-to-title] [fixture:
+directives/after-relationship-to-title-before-end-comment] [fixture:
+directives/after-quoted-title] [fixture:
+directives/after-class-statement-with-title] [fixture:
+directives/after-class-definition-value-title] [fixture:
+directives/after-style-value-title]
 
 A directive between two units of a statement stays where it is and is placed as
 under [Directives](#directives), and a directive inside a text is part of the
@@ -2476,6 +2511,12 @@ word such as `#ABCDE`, which is no color, keeps its case.
 
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 A color that characters follow after a space stays as written:
 `style r fill:#F9F ab` is printed `style r fill: #F9F ab`. mermaid.js reads the

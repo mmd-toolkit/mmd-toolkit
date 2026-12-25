@@ -297,6 +297,28 @@ railroad/assignment/abnf-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
 
+In EBNF, where a `"` written against `=` or `::=` opens an
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes), no
+space follows the `=`, except where its two quotes are the two ends of one
+string that does not end with `=`. After `title <a`, a space after the `=` in
+`s ="x', 'b;', "z>';` stops mermaid.js from reading the two `"` as `'`, and
+[every version that counts for railroad diagrams](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+rejects the result. A string that ends with `=` has its closing `"` after a `=`:
+with a space after the first `=`, that quote can open the next value. After
+`title <a`, such a space in `s="b=";` before `t="c>";` makes mermaid.js read the
+two rules as one, and
+[every version that counts for railroad diagrams](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+draws another diagram, so the statement is printed `s ="b=";`.
+
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals] [fixture:
+railroad/assignment/ebnf-tag-string-ending-equals-colons] [fixture:
+railroad/assignment/ebnf-tag-across-strings] [fixture:
+railroad/assignment/ebnf-tag-across-strings-equals] [fixture:
+railroad/assignment/ebnf-tag-one-string] [fixture:
+railroad/assignment/ebnf-tag-string-with-directive] [fixture:
+railroad/assignment/ebnf-tag-string-with-comment-line] [fixture:
+railroad/assignment/ebnf-tag-space]
+
 Input (escaped):
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`.
 

@@ -201,6 +201,34 @@ venn-beta
     text two
 ```
 
+ただし、ディレクティブだけの行の前の行が、
+名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
+それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
+そのディレクティブの行を 1 桁目に置きます。
+mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
+`title` と改行とディレクティブの行の字下げが題として読まれます
+([規則 12](../../spec/docs/diagrams/venn.ja.md#単位と文脈))。
+mermaid.js はその題を拒否します。
+ただし、`title` の前にテキストのある `style` の値の後では、
+値から `title` を外し、字下げを図の題として読みます。
+
+[fixture: indentation/directive-after-set-named-title]
+[fixture: indentation/directive-after-union-ending-with-title]
+[fixture: indentation/comment-line-after-set-named-title]
+[fixture: indentation/directive-after-set-named-title-with-trailing-space]
+[fixture: indentation/directive-after-set-named-uppercase-title]
+[fixture: indentation/directive-after-text-named-title]
+[fixture: indentation/directive-after-style-value-title]
+[fixture: indentation/directive-after-style-value-of-title-alone]
+
+`title` の行のディレクティブの前に空白がある場合と、
+mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
+ほかの行と同じく字下げします。
+
+[fixture: indentation/directive-after-spaced-directive-after-title]
+[fixture: indentation/empty-line-after-set-named-title]
+[fixture: indentation/directive-after-set-named-title-before-end-comment]
+
 ヘッダーより前のコメント行と指令の行は、1 列目に置きます。
 書かれた字下げより読みやすい形で、
 その理由は
@@ -1397,8 +1425,9 @@ venn-beta
 
 ### Directives
 
-単独のディレクティブは近くの文にそろえます（[Indentation](#indentation)
-を参照）。
+単独のディレクティブは近くの文にそろえます。
+ただし、名前の `title` と、`title` で終わる `style` の値の後では、
+字下げの節が述べる位置に置きます（[Indentation](#indentation)を参照）。
 行内のディレクティブは行、順序、内容を保ち、隙間の中では、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 色関数の隙間も同じです。

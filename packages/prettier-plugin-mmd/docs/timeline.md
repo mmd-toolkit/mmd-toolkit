@@ -579,6 +579,33 @@ periods-and-events/section-word-with-directive-after-header-block-then-directive
 [fixture:
 periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
+A period of that word can have its events on later lines. Before mermaid.js
+reads the text, it removes each comment line that has a text after its `%%`,
+together with the empty lines, the lines of whitespace, and the lines of
+directives before it. Where the line that it then reads after the line of the
+word is not empty, that line holds the `:` of an event or a directive, and
+whitespace before it would be read the same way, so the lines of the period that
+hold a `:` or a directive, and the comment lines between them, stand at the
+first column. Where that line is empty, they are indented as those of any other
+period.
+
+[fixture: periods-and-events/section-word-then-event-lines] [fixture:
+periods-and-events/title-word-then-directive-line-then-event-line] [fixture:
+periods-and-events/section-word-then-comment-line-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-directive-on-event-line]
+[fixture: periods-and-events/section-word-with-directive-then-event-line]
+[fixture: periods-and-events/section-word-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-comment-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-directive-and-comment-lines-after-empty-line]
+[fixture:
+periods-and-events/section-word-then-comment-lines-around-whitespace-line]
+[fixture:
+periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
 

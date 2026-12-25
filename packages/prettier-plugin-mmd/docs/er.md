@@ -3110,6 +3110,12 @@ prints the same).
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 A color that characters follow after whitespace stays as written:
 `style A fill:#F9F ab` is printed `style A fill: #F9F ab`, and
 `style A fill:#F9F ;`, a line break, and `ab` (the unit goes on over the `;`

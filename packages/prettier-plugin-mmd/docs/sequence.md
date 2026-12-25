@@ -2239,10 +2239,13 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
-  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
-  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
-  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  `: style x:#f00;` stays as well. A `;` that the formatter drops at the end of
+  a line that starts with a title, an `accTitle:`, or an `accDescr:` and holds
+  no other `;` is not read: in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`. The keyword of `title`, `accTitle:`,
+  or `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an
+  info, packet, architecture, Cynefin, Wardley, railroad, or treeView diagram,
+  and of `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
   exception: the gap after it is printed as any other, so `title`, a space,
   U+2029, and `style:#x;` is printed `title style:#x;`.
 
@@ -2420,6 +2423,23 @@ characters as escapes too (see
   that ends a participant] [test: sequence: U+2028 before an as that ends an
   actor] [test: timeline: U+2028 before the word of a style line, where the line
   rule cuts the rule]
+
+  [test: quadrant drops U+2028 at the start of a title before a point] [test:
+  quadrant drops U+2029 at the start of a title before a point] [test: quadrant
+  drops U+2029 at the start of a title] [test: quadrant drops U+2029 at the
+  start of a title after a directive] [test: quadrant drops U+2029 after the
+  colon of accTitle] [test: quadrant drops U+2029 after the colon of accDescr]
+  [test: sequence drops U+2029 after the colon of accTitle] [test: xychart drops
+  U+2029 after the colon of accDescr] [test: quadrant keeps U+2029 with two
+  semicolons] [test: xychart drops U+2029 at the start of a title before a plot]
+  [test: quadrant drops U+2029 at the start of a title after a form feed] [test:
+  quadrant keeps U+2029 with a semicolon in the title] [test: quadrant keeps
+  U+2029 with a statement after the semicolon] [test: quadrant keeps U+2029 with
+  a comment after the semicolon] [test: quadrant keeps U+2029 before a
+  separating semicolon that stays] [test: xychart keeps U+2029 before a title
+  that ends on a later line] [test: agentflow keeps U+2029 in a link before a
+  semicolon of a string] [test: agentflow keeps U+2029 in a link after a click
+  word] [test: class keeps U+2029 and the semicolon of accTitle]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so

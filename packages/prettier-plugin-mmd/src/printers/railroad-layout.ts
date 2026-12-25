@@ -34,6 +34,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { printAsWritten } from "./lines.ts"
+import { gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findStructuralToken,
@@ -303,14 +304,21 @@ function layoutRule(
     if (previous === undefined) continue
     const token = findTokenStartingAt(source, atom.start)
     const before = findTokenStartingAt(source, previous.start)
-    rules.set(
-      atom.start,
-      (token?.type === "Punctuator" && binary.has(token.value)) ||
-        (before?.type === "Punctuator" &&
-          (binary.has(before.value) || before.value === ","))
-        ? "space"
-        : "none",
-    )
+    if (
+      before?.type === "Punctuator" &&
+      (before.value === "=" || before.value === "::=")
+    ) {
+      rules.set(atom.start, gapAfterMark(source, before))
+    } else {
+      rules.set(
+        atom.start,
+        (token?.type === "Punctuator" && binary.has(token.value)) ||
+          (before?.type === "Punctuator" &&
+            (binary.has(before.value) || before.value === ","))
+          ? "space"
+          : "none",
+      )
+    }
     if (
       token?.type === "Punctuator" &&
       (token.value === ")" || token.value === "]" || token.value === "}")
