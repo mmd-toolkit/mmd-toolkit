@@ -17768,6 +17768,13 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
+ヘッダーの行は例外です。
+mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノードは、
+自分の行に移ることがあります。
+キーワードには規則が読むものがないためです。
+詳しくは、[ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)、
+[ヘッダー](./kanban.ja.md#ヘッダー)、
+[Root on header line](./ishikawa.ja.md#root-on-header-line)を参照してください。
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon]
 [fixture: architecture/semicolons/accdescr-text-after-ignored-semicolon]
@@ -20848,6 +20855,12 @@ mindmap では対象にする版の一部が、kanban では対象の全版が�
 を参照してください）。
 これはすべての文、ブロックの開始行、ヘッダーに共通の 1 つの規則で、
 例外は次のとおりです。
+mindmap でヘッダーの行にある根は、例外になることがあります。
+そこに残すと下のノードの段の幅が変わるときは、自分の行に移します。
+残すと、もう一度整形して字下げが変わるか、
+mermaid.js が拒否する文章になるためです。
+詳しくは [ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)
+を参照してください。
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
 詳しくは [Default size branches](./agentflow.ja.md#default-size-branches)

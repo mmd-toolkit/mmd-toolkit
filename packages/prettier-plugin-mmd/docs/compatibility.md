@@ -17622,7 +17622,12 @@ whitespace stands between the `:` and the `#`, though not how much of it, and
 where lines break, so no text of a line with a `;` moves to another line and two
 lines are not joined. The rule reads no other whitespace, so the rest is printed
 by the ordinary rules, also where the line holds two `;`, or text after the one
-that the rule ignores.
+that the rule ignores. The line of the header is an exception: a node of a
+mindmap, kanban, or ishikawa diagram written after the keyword can go to a line
+of its own, since the keyword holds nothing that the rule reads (see
+[Root on header line](./mindmap.md#root-on-header-line),
+[Header](./kanban.md#header), and
+[Root on header line](./ishikawa.md#root-on-header-line)).
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
 architecture/semicolons/accdescr-text-after-ignored-semicolon] [fixture:
@@ -20725,9 +20730,14 @@ every version that counts does in a kanban board. Whether it does depends on the
 font, which the formatter does not know, so a short text keeps them too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one rule for every statement, block opening, and header, with the
-exceptions that follow. Where an agentflow diagram is printed in its ordinary
-layout (see [Default size branches](./agentflow.md#default-size-branches)), it
-is below the default size, mermaid.js keeps its comments (see
+exceptions that follow. A mindmap root on the line of the header moves to a line
+of its own where keeping it there would change the steps of the nodes below it:
+the text would then be one that formatting again indents differently or that
+mermaid.js rejects (see
+[Root on header line](./mindmap.md#root-on-header-line)). Where an agentflow
+diagram is printed in its ordinary layout (see
+[Default size branches](./agentflow.md#default-size-branches)), it is below the
+default size, mermaid.js keeps its comments (see
 [Agentflow values, comments, and the default size boundary](#agentflow-values-comments-and-the-default-size-boundary)),
 and it joins no lines there: it prints the U+2028 or U+2029 before the comment
 line as one space, but in a value, where it stays, and the line after the
