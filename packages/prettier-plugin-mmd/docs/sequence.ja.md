@@ -2304,6 +2304,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
+  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
+  整形が落とす `;` は読みません。
+  quadrant chart の `title`、U+2029、`style:#x;` は、
+  `title style:#x` と印字します。
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
@@ -2497,6 +2501,26 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: sequence: U+2028 before an as that ends a participant]
   [test: sequence: U+2028 before an as that ends an actor]
   [test: timeline: U+2028 before the word of a style line, where the line rule cuts the rule]
+
+  [test: quadrant drops U+2028 at the start of a title before a point]
+  [test: quadrant drops U+2029 at the start of a title before a point]
+  [test: quadrant drops U+2029 at the start of a title]
+  [test: quadrant drops U+2029 at the start of a title after a directive]
+  [test: quadrant drops U+2029 after the colon of accTitle]
+  [test: quadrant drops U+2029 after the colon of accDescr]
+  [test: sequence drops U+2029 after the colon of accTitle]
+  [test: xychart drops U+2029 after the colon of accDescr]
+  [test: xychart drops U+2029 at the start of a title before a plot]
+  [test: quadrant drops U+2029 at the start of a title after a form feed]
+  [test: quadrant keeps U+2029 with two semicolons]
+  [test: quadrant keeps U+2029 with a semicolon in the title]
+  [test: quadrant keeps U+2029 with a statement after the semicolon]
+  [test: quadrant keeps U+2029 with a comment after the semicolon]
+  [test: quadrant keeps U+2029 before a separating semicolon that stays]
+  [test: xychart keeps U+2029 before a title that ends on a later line]
+  [test: agentflow keeps U+2029 in a link before a semicolon of a string]
+  [test: agentflow keeps U+2029 in a link after a click word]
+  [test: class keeps U+2029 and the semicolon of accTitle]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

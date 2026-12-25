@@ -293,14 +293,98 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 文をまとめたまま残す行は、行末の `;` も残します。
 `A-->click;` のように改行を読む語がある行や、
 説明ブロックのある subgraph の見出しの行も同じです。
-その行の `style`、`classDef`、`linkStyle` の文のスタイルを整形する前と後で、
-行の規則がどの `;` を無視するかを比べます。
-新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
-書かれたままにします。
+行全体の空白を整える前と後で、行の規則がどの `;` を無視するかを比べます。
+読み方が変わるのは、文の後に要る `;` を mermaid.js が新たに無視するときと、
+新たに読む `;` がエンティティ（`#word;`）を閉じたり、
+値の一部になったりするときです。
+書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明もそのような値です。
+新たに読まれる `;` が文を区切るだけのときと、
+新たに無視される `;` が行末にあってどの文にも要らないときは、何も変わりません。
+
+読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
+空白があるかないかを書かれたままにします。
+`A-->click;style A fill:red;B["a:b"]-->C#35;` では、
+ラベルの `:` が矢印を越えて `#` に届きます。
+その矢印のどちら側に空白を入れても、
+mermaid.js は `#35;` をエンティティとして読み、行を拒否します。
+そこで、スイムレーンでも同じく、
+`A --> click;style A fill: red;B["a:b"]-->C#35;` と印字します。
+規則はディレクティブを除いた行を読むので、
+矢印の横にディレクティブがあっても同じです。
+次の場合も同じです。
+矢印の先が `C["#x;` と続きの `y"]` で、空白を入れるとラベルが変わる場合。
+`;C#35;` の前の呼び出し `f(style:x,#y)` で、コンマの後の隙間の場合。
+`style` や `classDef` がラベルの続きの行にある場合。
+
+[fixture: statements-one-per-line/edge-before-entity]
+[fixture: statements-one-per-line/swimlane-edge-before-entity]
+[fixture: statements-one-per-line/directive-before-edge]
+[fixture: statements-one-per-line/edge-before-value]
+[fixture: statements-one-per-line/argument-gap]
+[fixture: statements-one-per-line/continued-label]
+
+空白を取ると `:` が `#` に届くようになる所でも、同じ理由で空白を残します。
+`A-->click;style A fill:red;` の後の `B:[ #z];D` や `subgraph a: [#x];D` では、
+取ると規則が `D` の前の `;` を無視します。
+`B:[ #z]-->click;` では `click` の後に要る `;` を、
+`B:[ #z];;` では subgraph のメンバーに数える `;` を無視します。
+subgraph の外では、ほかの `;` の後の `;` と、
+説明ブロックの `}` の後の `;` は何も区切らないので、
+`B:[ #z];;D` は `B:[#z];;D` と印字します。
+subgraph の `end` の後の `;` は次の語を離しているので、
+`B:[ #z];end;D` の空白は残します。
+`B:[ #z];` で終わる行は、改行が文を終えるので `B:[#z];` と印字します。
+その `;` の後にディレクティブがあっても同じです。
+`N:[ #z]-->direction;` の頂点 `direction` の後も、
+下の行で次に来るテキストが
+[方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈) でなければ、
+改行で文が終わります。
+それが `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
+値の前に空行、コメント行、印字で落とす `;` があっても同じです。
+`;` は、その行に単独で書いた形でも、`;TB` の形でもかまいません。
+印字に残る `;` があれば、値と `direction` はつながりません。
+subgraph の中の `;` と、
+`;TB-->click;` のように文をまとめたまま残す行の先頭の `;` がそうです。
+
+[fixture: statements-one-per-line/label-gap-before-separator]
+[fixture: statements-one-per-line/label-gap-before-second-separator]
+[fixture: statements-one-per-line/label-gap-before-block-separator]
+[fixture: statements-one-per-line/label-gap-before-separator-after-end]
+[fixture: statements-one-per-line/heading-gap]
+[fixture: statements-one-per-line/required-terminator]
+[fixture: statements-one-per-line/empty-statement]
+[fixture: statements-one-per-line/label-gap-before-end]
+[fixture: statements-one-per-line/label-before-directive]
+[fixture: statements-one-per-line/call-before-directive]
+[fixture: statements-one-per-line/direction-at-end]
+[fixture: statements-one-per-line/direction-before-value]
+[fixture: statements-one-per-line/direction-before-value-after-empty-line]
+[fixture: statements-one-per-line/direction-before-value-after-semicolon]
+[fixture: statements-one-per-line/direction-before-semicolon-in-subgraph]
+[fixture: statements-one-per-line/direction-before-semicolon-of-joined-line]
+[fixture: statements-one-per-line/direction-before-semicolon-of-verbatim-line]
+
+`A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
+ラベルの先頭の `%%` をディレクティブに付けて印字します。
+`:` が `#` に届かず、`;` が引き続き `D` の前で文を区切るよう、
+空白はディレクティブの前に置きます。
+
+[fixture: statements-one-per-line/directive-before-percent-label]
+
+次の場合は、隙間を通常どおり整えます。
+`B["a:b"]-->C#35;` の前に `X["q:#"]` があるときのように、
+規則が同じ `;` を無視し続ける場合。
+`B["a: b" ]-->C[#z];D` のように、ほかの空白が `:` を `#` に届かせない場合。
+`B["a:b"]-->C[#z];` のように、新たに読まれる `;` が行を終えるだけの場合。
+
+[fixture: statements-one-per-line/edge-after-another-match]
+[fixture: statements-one-per-line/blank-in-label]
+[fixture: statements-one-per-line/edge-before-separator]
+
+その行の `style`、`classDef`、`linkStyle` の文のスタイルは、
+整えると読み方が変わり、ほかの隙間を書かれたままにしてもそれを防げないときに、
+並びの中の空白を書かれたままにします。
 色の 16 進の数字は、このときも小文字にします。
-mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
-値の一部になったりするときも同じです。
-書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明も、そのような値です。
 例えば、`#f00;` がエンティティになると mermaid.js が行を拒否するので、
 `A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` と印字し、
 `A-->click;style A fill:#F00;` も同じに印字します。
@@ -352,6 +436,19 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 その行のスタイルは書かれたままにします。
 
 [fixture: statements-one-per-line/link-style-comma-would-hide-semicolon]
+
+スタイルとほかの隙間は、まとめて判断します。
+`B["a:b"]-->C#35;` の前の `A-->click;style A fill:#f00,stroke:red;`
+のスタイルは、通常どおり整えます。
+矢印に空白がなければ、ラベルの `:` で規則が `;` を無視し続けるからです。
+`B["a: b"]` のときは、`#` に届く `:` が `fill:#f00` のものだけなので、
+スタイルを書かれたままにして矢印に空白を入れます。
+`B:[ #z];C#35;` の前では両方を整えます。
+`B:[#z]` で規則が同じ `;` を無視するからです。
+
+[fixture: statements-one-per-line/style-and-edge]
+[fixture: statements-one-per-line/style-with-blank-in-label]
+[fixture: statements-one-per-line/style-and-label-gap]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
@@ -5604,6 +5701,15 @@ flowchart と swimlane 図の `style`、`classDef`、
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-stroke]
+[fixture: colors/colors-kept-where-css-reads-stroke-in-the-classic-look]
+[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/swimlane-colors-kept-where-css-reads-fill]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/flowchart/colors/colors-in-lower-case-input.mmd)):

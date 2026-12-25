@@ -785,13 +785,16 @@ A `,` that a comment or the parentheses of `url(` holds stays as written, with
 the whitespace around it: `classDef kk fill:url(a ,  b)` is printed
 `classDef kk fill: url(a ,  b)`, `classDef kk fill:url(a,b)` is printed
 `classDef kk fill: url(a,b)`, and `classDef kk fill:red /* a ,  b */` is printed
-`classDef kk fill: red /* a ,  b */`. A `,` after the comment or after the
-closing parenthesis is printed as around any other `,`, the spaces and tabs at
-the ends of its parentheses are dropped (`classDef kk fill:url( a,b )` is
-printed `classDef kk fill: url(a,b)`; see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-and a `%%` after the style, which is part of the last style, or a directive
-inside the parentheses is read as in any other style.
+`classDef kk fill: red /* a ,  b */`. A `,` after the comment or the closing
+parenthesis is printed like any other `,`. The formatter drops the spaces and
+tabs just inside the parentheses of `url(`. For example, it prints
+`classDef kk fill:url( a,b )` as `classDef kk fill: url(a,b)` (see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+It keeps those spaces and tabs where a selector in the settings compares by
+value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A `%%` after the style, which is part of the last style, or a directive inside
+the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -980,8 +983,9 @@ A color in the style of a `classDef` is printed in lower case under
 documentation examples use at least twice as often as any other: the examples
 write 64 hexadecimal colors with letters in lower case and none otherwise (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)):
-`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. The versions
-that count draw `#ABCDEF` and `#abcdef` the same (see
+`classDef zz fill:#ABCDEF` is printed `classDef zz fill: #abcdef`. Where no
+selector of the settings compares their attribute, the versions that count draw
+`#ABCDEF` and `#abcdef` the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` that is no color, such as the `#ABC` of `url(#ABC)`, which refers to an
 element, stays as written. Lowercasing the fragment of `url(#ABC)` changes the
@@ -989,6 +993,13 @@ SVG in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: colors/colors-in-lower-case]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-style] [fixture:
+colors/colors-in-lower-case-where-css-reads-fill-and-stroke]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/treemap/colors/colors-in-lower-case-input.mmd)):

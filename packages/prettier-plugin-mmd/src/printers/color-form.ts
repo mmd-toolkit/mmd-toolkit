@@ -1,5 +1,5 @@
 import type { Node } from "@mmd-toolkit/ast"
-import { findAttributeColor } from "./attribute-selectors.ts"
+import { canReadStyleColor, findAttributeColor } from "./attribute-selectors.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { answerAboutColor, findColorFunctionCommas } from "./color-reading.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
@@ -210,8 +210,10 @@ function styleColorEnd(
  * below `node` (see `styleColorEdits`): the form of Prettier's CSS formatter,
  * which draws the same figure, and the space after each comma of a color
  * function that stands alone in its text (docs/compatibility.md, Colors that
- * are drawn the same). A selector that compares a color attribute keeps both
- * the case and the whitespace of the colors that can supply it.
+ * are drawn the same). A selector that compares an attribute by value keeps the
+ * case of the colors that can supply it, and in the colors of a sequence or a
+ * Venn diagram also the whitespace. The style layout keeps the whitespace in
+ * the parentheses of a style (see `readStyleList`).
  */
 export function findColorRespellings(
   source: Source,
@@ -263,6 +265,8 @@ export function findColorRespellings(
         item.range[0],
         end,
       )) {
+        if (canReadStyleColor(source, node.type, item.range[0], range[0]))
+          continue
         found.set(range[0], { end: range[1], text: replacement })
       }
     }

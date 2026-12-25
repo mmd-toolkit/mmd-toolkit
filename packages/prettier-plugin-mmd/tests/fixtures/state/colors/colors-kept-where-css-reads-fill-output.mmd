@@ -1,0 +1,11 @@
+---
+config:
+  themeCSS: '[fill="#ABC"] { fill: red }'
+---
+stateDiagram-v2
+  state c <<choice>>
+  [*] --> c
+  c --> B
+  style c fill: #ABC, stroke: #def, color: #fed
+  classDef k fill: #ABC, stroke: #def, color: #fed
+  class B k
