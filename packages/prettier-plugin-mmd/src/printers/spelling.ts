@@ -50,7 +50,9 @@ export interface Respelling {
   readonly text: string
   /**
    * Whether it applies only where the text is formatted, not where it is
-   * printed as written, which keeps the whitespace around it.
+   * printed as written, which keeps the whitespace around it: it is applied to
+   * a text of exactly its own range, as an atom of a formatted line is, and not
+   * inside a longer text.
    */
   readonly formattedOnly?: boolean
 }
@@ -977,7 +979,13 @@ export function writtenWithRespellings(
   let at = start
   for (let index = low; index < starts.length && starts[index] < end; index++) {
     const respelling = byStart.get(starts[index])!
-    if (respelling.formattedOnly === true) continue
+    if (respelling.formattedOnly === true) {
+      // A label printed as an atom of its own gets the spaces of the
+      // formatted link. Inside a larger stretch it keeps its written gaps.
+      if (starts[index] === start && respelling.end === end)
+        return respelling.text
+      continue
+    }
     if (respelling.end > end) break
     text += source.text.slice(at, starts[index]) + respelling.text
     at = respelling.end

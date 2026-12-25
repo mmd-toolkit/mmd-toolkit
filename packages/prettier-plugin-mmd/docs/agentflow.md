@@ -2969,6 +2969,12 @@ first and `text` for the second, but it draws the same figure (see
 quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
 
+In a statement printed as written, a link label that touches the opening or the
+closing arrow keeps its quotes, as in `-- "box"-->`. The quotes show where the
+label starts and ends when the printer adds no space beside it.
+
+[fixture: quotes/link-label-touching-closing-arrow]
+
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
 

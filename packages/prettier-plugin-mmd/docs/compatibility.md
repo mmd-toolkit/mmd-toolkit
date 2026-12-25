@@ -16617,6 +16617,19 @@ agentflow/quotes/labels-after-a-comment-line] [fixture:
 agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/labels/labels-quote-unsafe]
 
+In a flowchart, a swimlane diagram, or an agentflow diagram, a link label that
+stays between the arrows in a statement printed as written keeps its quotes if
+it touches the opening or the closing arrow. The printer adds no space there. In
+a flowchart or a swimlane diagram, mermaid.js would read `box-->` as the label
+`bo` and the arrow `x-->`.
+
+[fixture: flowchart/quotes/link-label-touching-closing-arrow] [fixture:
+flowchart/quotes/link-label-touching-both-arrows] [fixture:
+flowchart/quotes/link-label-spaced-from-both-arrows] [fixture:
+flowchart/quotes/swimlane-label-before-two-spaces] [fixture:
+flowchart/quotes/swimlane-label-before-line-break] [fixture:
+agentflow/quotes/link-label-touching-closing-arrow]
+
 In a class diagram the name of a class or of a namespace between backquotes is
 printed without them where it is a word of ASCII letters, digits, and `_` that
 is none of `_blank`, `_parent`, `_self`, `_top`, `accDescr`, `accTitle`, `call`,

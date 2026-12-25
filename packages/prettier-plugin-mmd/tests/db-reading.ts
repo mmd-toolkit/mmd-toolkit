@@ -30,6 +30,7 @@ import {
 import * as prettier from "prettier"
 import type { Options } from "prettier"
 import type {
+  AgentflowLink,
   DiagramBody,
   Root,
   EventmodelingDataBlock,
@@ -416,25 +417,35 @@ function convertedAccessibilityBlocksOf(
 }
 
 /**
- * The opening arrows of swimlane links printed with bars. A respelling that
- * needs the gap after the arrow formatted can be skipped on a kept line, so
- * pair the links by their order and check which form the output uses.
+ * The link respellings that need the gaps formatted can be skipped in a
+ * statement printed as written. Pair the links by their order to see which
+ * ones took bars and which labels lost their quotes.
  */
-function linksPrintedWithBars(before: Root, after: Root): ReadonlySet<number> {
+function printedLinkRespellings(
+  before: Root,
+  after: Root,
+): ReadonlySet<number> {
   const offsets = new Set<number>()
-  if (before.diagramType !== "swimlane") return offsets
+  if (
+    before.body.type !== "FlowchartDiagram" &&
+    before.body.type !== "AgentflowDiagram"
+  )
+    return offsets
   const [written, printed] = [before, after].map((root) => {
-    const links: FlowchartLink[] = []
+    const links: (FlowchartLink | AgentflowLink)[] = []
     walk(root.body, (node) => {
-      if (node.type === "FlowchartLink") links.push(node as FlowchartLink)
+      if (node.type === "FlowchartLink" || node.type === "AgentflowLink")
+        links.push(node as FlowchartLink | AgentflowLink)
     })
     return links
   })
   if (written.length !== printed.length) return offsets
-  for (const [index, { opening }] of written.entries()) {
+  for (const [index, { opening, label }] of written.entries()) {
     const link = printed[index]
     if (opening !== null && link.opening === null && link.label !== null)
       offsets.add(opening.range[0])
+    if (label?.kind === "string" && link.label?.kind === "text")
+      offsets.add(label.range[0])
   }
   return offsets
 }
@@ -453,7 +464,7 @@ export function writtenTextKeptUpToSeparators(
   const beforeRoot = parse(before)
   const afterRoot = parse(after)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
-  const withBars = linksPrintedWithBars(beforeRoot, afterRoot)
+  const printedLinks = printedLinkRespellings(beforeRoot, afterRoot)
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
@@ -498,7 +509,7 @@ export function writtenTextKeptUpToSeparators(
       const respelling = respellings.get(offset)
       if (
         respelling !== undefined &&
-        (respelling.formattedOnly !== true || withBars.has(offset))
+        (respelling.formattedOnly !== true || printedLinks.has(offset))
       ) {
         for (const character of respelling.text) {
           if (character.trim() !== "") {

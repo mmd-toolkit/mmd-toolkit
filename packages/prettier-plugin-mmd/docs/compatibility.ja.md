@@ -16673,6 +16673,20 @@ mermaid.js がその位置の文字列を拒否するためです。
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/labels/labels-quote-unsafe]
 
+flowchart、swimlane 図、agentflow 図で文を書かれたまま印字するとき、
+矢印の間に残るリンクのラベルが開き矢印か閉じ矢印に接していれば、
+引用符を残します。
+プリンタはそこに空白を足しません。
+flowchart と swimlane 図では、
+mermaid.js は `box-->` をラベル `bo` と矢印 `x-->` として読みます。
+
+[fixture: flowchart/quotes/link-label-touching-closing-arrow]
+[fixture: flowchart/quotes/link-label-touching-both-arrows]
+[fixture: flowchart/quotes/link-label-spaced-from-both-arrows]
+[fixture: flowchart/quotes/swimlane-label-before-two-spaces]
+[fixture: flowchart/quotes/swimlane-label-before-line-break]
+[fixture: agentflow/quotes/link-label-touching-closing-arrow]
+
 class 図では、バッククォートで囲んだ class または namespace の名前が、
 ASCII の英字、数字、`_` からなる 1 語で、`_blank`、`_parent`、`_self`、`_top`、
 `accDescr`、`accTitle`、`call`、`callback`、`class`、`classDef`、

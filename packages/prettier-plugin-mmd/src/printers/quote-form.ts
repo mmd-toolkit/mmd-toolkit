@@ -50,6 +50,7 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
+import type { Respelling } from "./spelling.ts"
 import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
@@ -1796,7 +1797,7 @@ function endsLikeStyleKeyword(text: string): boolean {
  */
 export function findQuoteFormRespellings(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node = source.root,
 ): void {
   const fields = quoteRules[node.type]
@@ -1920,7 +1921,7 @@ function textBeforeAsPrinted(
  */
 function respell(
   source: Source,
-  found: Map<number, { readonly end: number; readonly text: string }>,
+  found: Map<number, Respelling>,
   node: Node,
   item: Node,
   index: number,
@@ -2129,6 +2130,14 @@ function respell(
     found.set(item.range[0], {
       end: stringEnd,
       text: `${open}${isString ? printed : `"${printed}"`}${close}`,
+      // A statement printed as written puts no space between a label and
+      // an arrow that touches it. Without the quotes, `box-->` is `bo` and
+      // `x-->` in a flowchart (docs/flowchart.md, Quotes).
+      formattedOnly:
+        (node.type === "FlowchartLink" || node.type === "AgentflowLink") &&
+        node.opening !== null &&
+        (skipRemoved(source, node.opening.range[1]) === start ||
+          skipRemoved(source, stringEnd) === node.arrow.range[0]),
     })
   }
 }

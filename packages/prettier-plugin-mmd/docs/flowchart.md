@@ -2548,12 +2548,11 @@ link-label-form/swimlane-percent-labels-to-pipes]
 
 The change drops the whitespace between the arrows and the label, a no-break
 space or an ideographic space too, so the label of a swimlane or an agentflow
-diagram takes its form in one run. Where a line break stands between the parts
-of the link, the link stays in the written form. On a line that holds none of
-`style`, `classDef`, and `direction`, a U+2028 or a U+2029 between those parts,
-or after the closing arrow where no directive stands, is dropped as a space is,
-except between a label and the closing arrow after it, where the link stays in
-the written form too.
+diagram takes its form in one run. Where LF or CR stands between the parts of
+the link, the link stays in the written form. On a line that holds none of
+`style`, `classDef`, and `direction`, a U+2028 or a U+2029 between those parts
+is dropped as a space is, except between a label and the closing arrow after it,
+where the link stays in the written form too.
 
 [test: swimlane label between two arrows after U+00A0] [test: swimlane label
 between two arrows before U+3000] [test: swimlane label between two arrows after
@@ -2562,39 +2561,59 @@ label between pipes after U+00A0] [test: agentflow label between pipes with
 U+00A0 after the arrow] [fixture: link-label-form/swimlane-line-break-kept]
 [fixture: link-label-form/agentflow-line-break-kept]
 
-A swimlane link takes its label between `|` only where the next node can follow
-the second `|`: mermaid.js reads no line break there, and 11.x reads one
-whitespace character. So the link stays in the written form where a line break
-stands between the closing arrow and the node. A U+2028 or a U+2029 there that
-is printed as written is one whitespace character, so the label still takes the
-`|` form before it. A directive there stands after the one space and touches the
-node (see [Directives](#directives)): `A -- a -->%%{init: {}}%%B` is printed
-`A -->|a| %%{init: {}}%%B`. Where the gap with the directive holds a U+2028 or a
-U+2029, it is printed as written. Where it lies where the line rule of
-mermaid.js may read its whitespace (see [Semicolons](#semicolons)), each side of
-the directive keeps whether it holds whitespace, a run becoming one space. In
-both places the link stays in the written form where the gap then holds more
-than one whitespace character.
-
-On a line that is printed as written, no run becomes one space. So the link
-stays in the written form there where more than one whitespace character is
-written between the closing arrow and the node, not counting directives and the
-`;` that the line rule ignores: `A["style:#x"] -- a --> B;;` with two spaces
-before `B` stays, and with one space it is printed `A["style:#x"] -->|a| B;;`.
+A swimlane link stays in its written form where a line break (LF, CR, U+2028, or
+U+2029) stands between the closing arrow and the next node, even inside a
+directive. Every version of mermaid.js that counts rejects a line feed after the
+second `|` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+When the gap contains U+2028 or U+2029 and no LF or CR, the printer keeps the
+text from the opening arrow through the first token of the next node as written.
+This is the range needed for the rule to hold on the first formatting. If the
+separator became a space, the second formatting could move the label between
+`|`.
 
 [fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
-link-label-form/swimlane-directive-after-arrow-to-pipes] [fixture:
+link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
+swimlane link with CR after the closing arrow] [test: swimlane label between two
+arrows with U+2028 after the closing arrow] [test: swimlane label between two
+arrows with U+2029 after the closing arrow] [test: swimlane link before two
+U+2028] [test: swimlane link before U+2028 and a space] [test: swimlane link
+with U+2028 inside a closed directive] [test: swimlane link with U+2028 inside
+an unclosed directive] [test: swimlane label between two arrows with a directive
+after U+2028] [test: swimlane link with a directive before U+2028] [test:
+swimlane label between two arrows with a directive between two U+2028] [test:
+swimlane link before U+2028 in a chain on a style line] [test: swimlane link
+before U+2028 on a line that loses its semicolons] [test: swimlane link before
+an ignored semicolon and U+2028] [test: swimlane link before U+2028 and a
+comment line] [test: swimlane link before U+2028 in a subgraph] [test: swimlane
+link before U+2028 and LF]
+
+After the second `|`, mermaid.js 11.x reads at most one whitespace character. A
+directive there stands after the one space and touches the node (see
+[Directives](#directives)). `A -- a -->%%{init: {}}%%B` is printed
+`A -->|a| %%{init: {}}%%B`. Where the line rule of mermaid.js may read the
+whitespace (see [Semicolons](#semicolons)), each side of the directive keeps
+whether it holds whitespace, a run becoming one space. Where both sides then
+hold whitespace, the link stays in the written form.
+
+[fixture: link-label-form/swimlane-directive-after-arrow-to-pipes] [fixture:
 link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [fixture:
 link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes] [fixture:
-link-label-form/swimlane-line-break-after-ignored-semicolon-kept] [test:
-swimlane label between two arrows with U+2028 after the closing arrow] [test:
-swimlane label between two arrows with a directive after U+2028] [test: swimlane
-label between two arrows with a directive between two U+2028] [test: swimlane
-label between two arrows before a U+2028 that stays] [fixture:
 link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
+
+On a line printed as written, no run becomes one space. The link keeps its
+written form if mermaid.js reads more than one whitespace character between the
+closing arrow and the node. Directives, the whitespace an unclosed directive
+takes after it, and the `;` that the line rule ignores do not count.
+`A["style:#x"] -- a --> B;;` with two spaces before `B` stays, and with one
+space it is printed `A["style:#x"] -->|a| B;;`.
+
 [fixture: link-label-form/swimlane-two-spaces-on-line-as-written-kept] [fixture:
 link-label-form/swimlane-one-space-on-line-as-written-to-pipes] [fixture:
-link-label-form/swimlane-directive-on-line-as-written-kept]
+link-label-form/swimlane-directive-on-line-as-written-kept] [fixture:
+link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes] [test:
+swimlane link with one space before an ignored semicolon on a kept line] [test:
+swimlane link with spaces around an ignored semicolon on a kept line]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
@@ -5242,6 +5261,19 @@ quotes/labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-without-quotes] [fixture:
 quotes/link-labels-with-percent]
+
+In a statement printed as written, a link label that stays between the arrows
+keeps its quotes if it touches the opening or the closing arrow. This holds even
+when a `;` on another line keeps the statement as written. In a flowchart or a
+swimlane diagram, removing the quotes from `-- "box"-->` would change the label
+to `bo` and the closing arrow to `x-->`. With spaces on both sides of the label
+in the same flowchart, `-- "box" -->` is printed `-- box -->`.
+
+[fixture: quotes/link-label-touching-closing-arrow] [fixture:
+quotes/link-label-touching-both-arrows] [fixture:
+quotes/link-label-spaced-from-both-arrows] [fixture:
+quotes/swimlane-label-before-two-spaces] [fixture:
+quotes/swimlane-label-before-line-break]
 
 Input
 ([quotes/subgraph-names-without-quotes-input.mmd](../tests/fixtures/flowchart/quotes/subgraph-names-without-quotes-input.mmd)):

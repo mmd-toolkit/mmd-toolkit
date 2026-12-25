@@ -3205,6 +3205,12 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
 
+書かれたまま印字する文では、`-- "box"-->` のように、
+リンクのラベルが開き矢印か閉じ矢印に接していれば、引用符を残します。
+ラベルの脇に空白を足さないときも、引用符がラベルの始まりと終わりを示します。
+
+[fixture: quotes/link-label-touching-closing-arrow]
+
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/agentflow/quotes/names-without-quotes-input.mmd)):
 
