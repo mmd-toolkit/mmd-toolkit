@@ -1080,12 +1080,12 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
  * The text is cut into units from its start, by the lexical rules of the
  * statement context that agentflow reuses from flowchart, in the order of that
  * context and restarting at every position (the same section; flowchart.md,
- * rules 10 to 12, 16, 17, 20, and 21): a keyword that no word character
- * follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*` (`:::` is
- * three of them for the boundaries that this finds), an id run as long as it
- * goes, and any other single character: a `-`, a letter, a `^`, or one
- * whitespace character (agentflow reads one space unit for each). The text ends
- * with the keyword as a unit when the units before it end where it starts.
+ * rules 6, 10 to 12, 16, 17, 20, and 21): a string, a keyword that no word
+ * character follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*`
+ * (`:::` is three of them for the boundaries that this finds), an id run as
+ * long as it goes, and any other single character: a `-`, a letter, a `^`, or
+ * one whitespace character (agentflow reads one space unit for each). The text
+ * ends with the keyword as a unit when the units before it end where it starts.
  */
 export function endsWithSpaceTakingKeyword(text: string): boolean {
   const spaceTakingKeyword = ["end", "global"].find((word) =>
@@ -1133,7 +1133,8 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
         break
       }
     }
-    if (keyword !== undefined) end = offset + keyword.length
+    if (character === '"') end = text.indexOf('"', end) + 1 || text.length
+    else if (keyword !== undefined) end = offset + keyword.length
     else if (character >= "0" && character <= "9") {
       while (text[end] >= "0" && text[end] <= "9") end++
     } else if (!"#:&,*".includes(character) && isIdRunCharacter(offset)) {

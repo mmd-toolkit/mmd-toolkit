@@ -554,11 +554,12 @@ spaces and tabs before it, which mermaid.js reads with the name only because the
 `flow Front fin %%{init: {}}%% ;` followed by a line break or by a statement is
 printed `flow Front fin %%{init: {}}%%`, the directive at the end of the name
 standing as it does above. A name of several parts that holds the directive
-between its words is printed so too: `connector I "" %%{x}%% fin  ;%% c` is
-printed `connector I "" %%{x}%% fin %% c`. A second `;` is a statement of its
-own in the body of a `flow` or a `global`, an empty statement, which stands on a
-line of its own with what follows it on its line (see
-[Semicolons](#semicolons)): `flow Front fin %%{init: {}}%% ; ;  %% c` is printed
+between its words is printed so too before a comment on its line:
+`connector I "" %%{x}%% fin  ;%% c` is printed
+`connector I "" %%{x}%% fin %% c`. A second `;` is a statement of its own in the
+body of a `flow` or a `global`, an empty statement, which stands on a line of
+its own with what follows it on its line (see [Semicolons](#semicolons)):
+`flow Front fin %%{init: {}}%% ; ;  %% c` is printed
 `flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
 the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
 `connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
@@ -639,17 +640,18 @@ of the text is dropped with the whitespace before it. A keyword is a keyword
 where a unit of the name starts, by the lexical rules that agentflow reuses from
 flowchart
 ([Flows, globals, connectors, and names](../../spec/docs/diagrams/agentflow.md#flows-globals-connectors-and-names);
-flowchart rules 10 to 12, 16, 17, 20, and 21): at the start of the name, after
-whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a character that is
-no ASCII character of an id run, as in `flow Front:end` and `flow Front 9end`.
-Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
-that ends with another word keeps one space before the comment:
-`flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
-`flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow, and for a name of several parts that
-ends with a word other than `end` and `global`, as `connector I "" J  ;%% c`,
-printed `connector I "" J %% c`. Where a directive stands between the keyword
-and the dropped `;`, the comment has one space before it:
+flowchart rules 6, 10 to 12, 16, 17, 20, and 21): at the start of the name,
+after a string, whitespace, a `:`, a `^`, a `#`, an `&`, a `*`, a number, or a
+character that is no ASCII character of an id run, as in `flow Front:end`,
+`flow Front 9end`, and `flow "Front"end`. Inside an id run it is none
+(`Front-end`, `Front9end`, `Front#end`), and a name that ends with another word
+keeps one space before the comment: `flow Front fin ;  %% c` is printed
+`flow Front fin %% c`, and so is `flow Front-end ;  %% c` as
+`flow Front-end %% c`. The same holds for `global`, for a connector, and for a
+flow in a flow, and for a name of several parts that ends with a word other than
+`end` and `global`, as `connector I "" J  ;%% c`, printed
+`connector I "" J %% c`. Where a directive stands between the keyword and the
+dropped `;`, the comment has one space before it:
 `flow Front end %%{init: {}}%% ;  %% c` is printed
 `flow Front end %%{init: {}}%% %% c`, and `connector I "" end %%{x}%%  ;%% c` as
 `connector I "" end %%{x}%% %% c`. A `%%` that touches a word of the name is
@@ -677,13 +679,19 @@ names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept] [test:
 agentflow: end and a directive in a name of several parts] [fixture:
-names-and-headings/heading-end-keyword-after-number-semicolon-comment] [fixture:
+names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
+[fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
+[fixture:
 names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
 [fixture:
 names-and-headings/heading-id-run-digit-end-semicolon-comment-one-space]
 [fixture:
 names-and-headings/heading-id-run-hash-end-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-end-keyword-after-string-semicolon-comment]
+[fixture:
+names-and-headings/connector-global-keyword-after-string-semicolon-comment]
+[fixture: names-and-headings/connector-end-keyword-after-string-comment-touches]
 [fixture: names-and-headings/heading-end-keyword-after-caret-semicolon-comment]
 [fixture:
 names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]

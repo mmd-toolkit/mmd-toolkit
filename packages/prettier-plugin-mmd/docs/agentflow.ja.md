@@ -594,7 +594,8 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `flow Front fin %%{init: {}}%% ;` の後に改行か文が続くときは、
 `flow Front fin %%{init: {}}%%` に印字します。
 名前の末尾のディレクティブは、上と同じ形で並べます。
-ディレクティブが語の間にある、複数の部分からなる名前も同じで、
+ディレクティブが語の間にある、複数の部分からなる名前も、
+同じ行にコメントが続くときは同じで、
 `connector I "" %%{x}%% fin  ;%% c` は `connector I "" %%{x}%% fin %% c`
 に印字します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
@@ -692,13 +693,13 @@ mermaid.js は行を読む前にその `;` を取り除くため、
 テキストの終わりにある `;` は、その前の空白と一緒に落とします。
 キーワードがキーワードになるのは、名前の単位が始まる所です。
 agentflow が flowchart から再利用する字句の規則で決めます。
-規則は flowchart の規則 10〜12、16、17、20、21 で、
+規則は flowchart の規則 6、10〜12、16、17、20、21 で、
 名前の組み立ては
 [flow、global、connector と名前](../../spec/docs/diagrams/agentflow.ja.md#flowglobalconnector-と名前)
 を参照してください。
-名前の先頭、空白、`:`、`^`、`#`、`&`、`*`、数、
+名前の先頭、文字列、空白、`:`、`^`、`#`、`&`、`*`、数、
 id の連なりの ASCII 文字でない文字の後にあるものです（`flow Front:end`、
-`flow Front 9end` など）。
+`flow Front 9end`、`flow "Front"end` など）。
 id の連なりの中（`Front-end`、`Front9end`、
 `Front#end`）にあるものはキーワードではなく、
 別の語で終わる名前はコメントの前に空白 1 つを保ちます。
@@ -737,11 +738,15 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [test: agentflow: end and a directive in a name of several parts]
+[fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
 [fixture: names-and-headings/heading-id-run-digit-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-hash-end-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-end-keyword-after-string-semicolon-comment]
+[fixture: names-and-headings/connector-global-keyword-after-string-semicolon-comment]
+[fixture: names-and-headings/connector-end-keyword-after-string-comment-touches]
 [fixture: names-and-headings/heading-end-keyword-after-caret-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
