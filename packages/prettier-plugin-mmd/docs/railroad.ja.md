@@ -2451,6 +2451,26 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ebnf-comment-before-split-rule]
 [fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
+行をつなぐと無視される `;` が変わるかどうかは、つないだ行の印字で判断します。
+行の中に足す空白は入れ、行の中から消す空白は除きます。
+記号の横、ディレクティブの横、行にあるほかの規則、
+IR の呼び出しの引数の行のコメントの横が、これに当たります。
+そのため、`(*style*)b=(":""#"` と `);` は、
+1 行の `(*style*)b = (":" "#");` に印字します。
+`(*style*)b=((':' )` と `)%%{!#}%% ;` の間の改行は残ります。
+1 つ目の `)` の前の空白を消すと、結合した行でその `;` が無視されるためです。
+`terminal("x"/*:*/ )%%{!#}%% ;` も、`)` の前の空白を残します。
+
+[fixture: railroad/semicolons/ebnf-added-gap-joins]
+[fixture: railroad/semicolons/ebnf-removed-gap-keeps-break]
+[fixture: railroad/semicolons/ebnf-removed-gap-before-directive-keeps-break]
+[fixture: railroad/semicolons/ebnf-added-gap-around-directive-joins]
+[fixture: railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break]
+[fixture: railroad/semicolons/ir-call-comment-gap-kept]
+[fixture: railroad/semicolons/ir-added-gap-lays-out-calls]
+[fixture: railroad/semicolons/peg-removed-gap-keeps-break]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+
 [hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
 その形と後続の規則は 1 行として読まれます。
 

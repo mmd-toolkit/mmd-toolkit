@@ -2336,6 +2336,26 @@ railroad/semicolons/peg-split-rules] [fixture:
 railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
 railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
+Whether joining lines changes which `;` is ignored is judged on the joined line
+as printed, with the spaces that the printer adds within it and without the
+whitespace that it removes there: beside a mark, beside a directive, in another
+rule on the line, and beside a comment in the argument lines of an IR call. So
+`(*style*)b=(":""#"` and `);` are printed as the one line
+`(*style*)b = (":" "#");`. The line break between `(*style*)b=((':' )` and
+`)%%{!#}%% ;` stays, since without the space before the first `)` the joined
+line would ignore that `;`, and `terminal("x"/*:*/ )%%{!#}%% ;` keeps the space
+before its `)`.
+
+[fixture: railroad/semicolons/ebnf-added-gap-joins] [fixture:
+railroad/semicolons/ebnf-removed-gap-keeps-break] [fixture:
+railroad/semicolons/ebnf-removed-gap-before-directive-keeps-break] [fixture:
+railroad/semicolons/ebnf-added-gap-around-directive-joins] [fixture:
+railroad/semicolons/ebnf-removed-gap-before-other-rule-keeps-break] [fixture:
+railroad/semicolons/ir-call-comment-gap-kept] [fixture:
+railroad/semicolons/ir-added-gap-lays-out-calls] [fixture:
+railroad/semicolons/peg-removed-gap-keeps-break] [fixture:
+railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
 the rule after it are read as one line.
 

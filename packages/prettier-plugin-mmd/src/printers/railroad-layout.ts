@@ -6,21 +6,25 @@ import type {
   RailroadExpressionMember,
   RailroadIgnoredText,
   RailroadRule,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { builders } from "prettier/doc"
-import type { AtomLayout, GapRule } from "./atoms.ts"
+import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { Gap, ItemRun } from "./gap.ts"
-import { isSeparatedComment, readGap } from "./gap.ts"
+import { isSeparatedComment, readGap, readGapElement } from "./gap.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
   findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
-  lineStartOf,
+  isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
   lineEndOf,
+  lineStartOf,
+  omittedEbnfColonsOf,
+  spansLines,
   touchesStyleRuleStretch,
 } from "./kept-lines.ts"
 import {
@@ -35,7 +39,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { printAsWritten } from "./lines.ts"
-import { gapAfterMark } from "./tag-attributes.ts"
+import { gapAfterMarkForQuotes } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -44,6 +48,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  isSpaceOrTab,
 } from "./source.ts"
 
 const {
@@ -86,6 +91,24 @@ export function layoutRailroadHeader(
 }
 
 /**
+ * Hidden values protect their gaps in both readings
+ * (docs/railroad.md, Semicolons).
+ */
+function railroadValues(statement: RailroadBodyItem): {
+  values: readonly Node[]
+  hidden: readonly RailroadIgnoredText[]
+} {
+  const values = collectValueNodes(statement, railroadValueNodeTypes)
+  const hidden = values
+    .filter(
+      (value): value is RailroadIgnoredText =>
+        value.type === "RailroadIgnoredText",
+    )
+    .sort((a, b) => a.range[0] - b.range[0])
+  return { values, hidden }
+}
+
+/**
  * The AST already distinguishes dialect-specific expressions and token
  * spellings. Common metadata uses the shared layouts (diagrams/railroad.md,
  * Grammar; docs/railroad.md, Assignment, Choices and Component newlines).
@@ -95,13 +118,7 @@ export function layoutRailroadStatement(
   statement: RailroadBodyItem,
 ): AtomLayout {
   const [start, end] = statement.range
-  const values = collectValueNodes(statement, railroadValueNodeTypes)
-  const hidden = values
-    .filter(
-      (value): value is RailroadIgnoredText =>
-        value.type === "RailroadIgnoredText",
-    )
-    .sort((a, b) => a.range[0] - b.range[0])
+  const { values, hidden } = railroadValues(statement)
   let wrapsCalls = false
   let layout: AtomLayout
   switch (statement.type) {
@@ -179,32 +196,58 @@ export function railroadRuleLines(
   source: Source,
   statement: RailroadRule,
 ): RuleLines {
-  const [start, end] = statement.range
-  // Ordinary IR values can contain semicolons without freezing their calls.
-  // The line rule reads whole lines, with what is printed on the same line.
-  const printedRange = printedLineRange(source, start, end)
-  const separatedComments = findTriviaBetween(source, ...printedRange)
-    .map((item) => item.range[0])
-    .filter((offset) => isSeparatedComment(source, offset))
+  const range = printedLineRange(source, ...statement.range)
+  const gaps = printedRuleGaps(source, statement, ...range)
+  const { spaced, removed, callGaps } = gaps
   const joiningChanges = joiningChangesIgnoredSemicolon(
     source,
-    ...printedRange,
-    new Set(separatedComments),
+    ...range,
+    spaced,
+    removed,
   )
-  // The calls on arguments lines take no account of the gaps and the line
-  // breaks that decide which `;` the line rule ignores.
-  const wrapsCalls =
-    !joiningChanges &&
-    !touchesStyleRuleStretch(source, start, end) &&
+  let wrapsCalls = !joiningChanges && canWrapCalls(source, statement)
+  // Inside parentheses printCallGap can also close a gap beside a comment.
+  // The ordinary layout can still join (docs/railroad.md, Semicolons).
+  if (wrapsCalls && callGaps.length > 0) {
+    for (const gap of callGaps) applyCallGap(source, gap, gaps)
+    wrapsCalls = !joiningChangesIgnoredSemicolon(
+      source,
+      ...range,
+      spaced,
+      removed,
+    )
+  }
+  return {
+    wrapsCalls,
+    joiningChanges,
+    keptAsWritten: !wrapsCalls && keepsUnwrappedRule(source, statement),
+  }
+}
+
+/**
+ * Argument lines cannot keep a stretch of the line rule intact. Semicolons
+ * inside values alone do not prevent them (docs/railroad.md, Semicolons).
+ */
+function canWrapCalls(source: Source, statement: RailroadRule): boolean {
+  const [start, end] = statement.range
+  return (
     source.root.diagramType === "railroad" &&
+    !touchesStyleRuleStretch(source, start, end) &&
     !findTokensBetween(source, start, end).some((token) =>
       source.ignoredSemicolons.has(token.range[0]),
     )
+  )
+}
+
+/**
+ * A required terminator alone does not keep the rule as written
+ * (docs/railroad.md, Semicolons).
+ */
+function keepsUnwrappedRule(source: Source, statement: RailroadRule): boolean {
+  const [start, end] = statement.range
   const text = source.text.slice(start, end)
   const grammatical = grammaticalSemicolonsOf(source)
-  // A required terminator alone does not prevent joining.
-  const keepAsWritten =
-    !wrapsCalls &&
+  return (
     text.includes("\n") &&
     (text
       .split("")
@@ -213,7 +256,7 @@ export function railroadRuleLines(
           character === ";" && !grammatical.has(start + index),
       ) ||
       findSemicolonLines(source).has(lineStartOf(source, end - 1)))
-  return { wrapsCalls, joiningChanges, keptAsWritten: keepAsWritten }
+  )
 }
 
 /**
@@ -233,6 +276,148 @@ function printedLineRange(
     Math.max(lineStartOf(source, start), before ?? 0),
     Math.min(lineEndOf(source, end - 1), after ?? source.text.length),
   ]
+}
+
+/** How the printer changes the gaps of the lines that are read joined. */
+interface PrintedGaps {
+  /** The offsets before which a space is printed that the source lacks. */
+  readonly spaced: Set<number>
+  /** The offsets of the spaces and tabs that are not printed. */
+  readonly removed: Set<number>
+  /** The gaps of the rule being decided that only argument lines change. */
+  readonly callGaps: Range[]
+}
+
+/**
+ * The gaps of every rule printed on the lines from `start` to `end`, also of
+ * another rule than `statement` across a required terminator
+ * (docs/railroad.md, Semicolons).
+ */
+function printedRuleGaps(
+  source: Source,
+  statement: RailroadRule,
+  start: number,
+  end: number,
+): PrintedGaps {
+  const gaps: PrintedGaps = {
+    spaced: new Set(),
+    removed: new Set(),
+    callGaps: [],
+  }
+  const { body } = source.root
+  if (body.type !== "RailroadDiagram" || !spansLines(source, start, end))
+    return gaps
+  const omitted = omittedEbnfColonsOf(source)
+  let before = start
+  const first = findFirstIndex(body.body, (item) => item.range[1] > start)
+  for (let index = first; index < body.body.length; index++) {
+    const rule = body.body[index]
+    if (rule.range[0] >= end) break
+    if (rule.type !== "RailroadRule") continue
+    addCommentSpaces(source, before, rule.range[0], gaps.spaced)
+    before = rule.range[1]
+    const wraps = canWrapCalls(source, rule)
+    if (!wraps && keepsUnwrappedRule(source, rule)) continue
+    const { values, hidden } = railroadValues(rule)
+    const layout = protectHiddenGaps(
+      source,
+      railroadGapLayout(source, rule, values),
+      hidden,
+    )
+    for (const [position, atom] of layout.atoms.entries()) {
+      const previous = layout.atoms[position - 1]
+      if (
+        previous === undefined ||
+        previous.end >= end ||
+        atom.start < start ||
+        layout.writtenGapsBefore?.has(atom.start) === true
+      )
+        continue
+      addCommentSpaces(source, previous.end, atom.start, gaps.spaced)
+      const gapRule = layout.rules.get(atom.start)
+      if (
+        gapRule === undefined ||
+        isInsideStyleRuleStretch(source, previous.end, atom.start)
+      )
+        continue
+      const read = readBlankGap(source, previous.end, atom.start)
+      if (read === null) continue
+      if (read.holdsComment) {
+        const [open, close] = rule.definition.range
+        if (!wraps || previous.end <= open || atom.start >= close) continue
+        const gap: Range = [previous.end, atom.start]
+        if (rule === statement) gaps.callGaps.push(gap)
+        else applyCallGap(source, gap, gaps)
+      } else if (gapRule === "none") {
+        for (const offset of read.blanks) gaps.removed.add(offset)
+      } else if (gapRule === "space" && read.blanks.length === 0) {
+        // A respelled `::=` keeps only its `=`.
+        let offset = atom.start
+        while (omitted.has(offset)) offset++
+        gaps.spaced.add(offset)
+      }
+    }
+  }
+  addCommentSpaces(source, before, end, gaps.spaced)
+  return gaps
+}
+
+/** A comment that touches the text before it is printed with a space. */
+function addCommentSpaces(
+  source: Source,
+  from: number,
+  to: number,
+  spaced: Set<number>,
+): void {
+  if (from >= to) return
+  for (const item of findTriviaBetween(source, from, to)) {
+    if (isSeparatedComment(source, item.range[0])) spaced.add(item.range[0])
+  }
+}
+
+/**
+ * The spaces and tabs of a gap outside its comments and directives, and
+ * whether it holds a comment; null where it holds anything else, such as a
+ * line break, which the judgment tries with both joints.
+ */
+function readBlankGap(
+  source: Source,
+  from: number,
+  to: number,
+): { blanks: readonly number[]; holdsComment: boolean } | null {
+  const blanks: number[] = []
+  let holdsComment = false
+  for (let offset = from; offset < to;) {
+    const { element, end } = readGapElement(source, offset)
+    if (element.kind === "item") {
+      if (element.item.type === "Comment") holdsComment = true
+      else if (element.item.type !== "Directive") return null
+    } else if (isSpaceOrTab(source.text[offset])) blanks.push(offset)
+    else return null
+    offset = end
+  }
+  return { blanks, holdsComment }
+}
+
+/**
+ * printCallGap removes padding against a parenthesis or before a comma,
+ * keeping the comment run intact (docs/railroad.md, Semicolons).
+ */
+function applyCallGap(
+  source: Source,
+  [from, to]: Range,
+  { spaced, removed }: PrintedGaps,
+): void {
+  const items = findTriviaBetween(source, from, to)
+  if (source.text[from - 1] === "(") {
+    const first = items[0].range[0]
+    spaced.delete(first)
+    for (let at = from; at < first; at++) removed.add(at)
+  }
+  const last = items.at(-1)!.range[1]
+  if (source.text[to] === ")" || source.text[to] === ",") {
+    for (let at = last; at < to; at++) removed.add(at)
+  } else if (last === to) spaced.add(to)
 }
 
 /**
@@ -255,20 +440,21 @@ function layoutRule(
   // opaque hidden forms while laying out the grammar around them; protected
   // segments keep their existing atom path (diagrams/railroad.md, IR grammar;
   // docs/railroad.md, Long lines).
-  const atoms = collectAtoms(source, start, end, values, [
-    ...(wrapsCalls
-      ? [
-          {
-            start: statement.definition.range[0],
-            end: statement.definition.range[1],
-            doc: printCall(source, statement.definition, hidden),
-          },
-        ]
-      : []),
-    { start: end - 1, end },
-  ])
-  const rules = new Map<number, GapRule>()
-  const outdented = new Set<number>([end - 1])
+  const layout = railroadGapLayout(
+    source,
+    statement,
+    values,
+    wrapsCalls
+      ? {
+          start: statement.definition.range[0],
+          end: statement.definition.range[1],
+          doc: printCall(source, statement.definition, hidden),
+        }
+      : undefined,
+  )
+  // Lines are not joined where joining would change which `;` the line rule
+  // ignores (docs/railroad.md, Semicolons).
+  if (joiningChanges) return layout
   const joinedBefore = new Set<number>()
   // Preserve authored paragraphs at the rule's outer alternatives. Padding
   // within groups, sequences and repeats keeps its compact layout instead
@@ -291,6 +477,39 @@ function layoutRule(
       alternativeBreaks.add(separator.range[0])
     }
   }
+  for (const [index, atom] of layout.atoms.entries()) {
+    const previous = layout.atoms[index - 1]
+    if (previous === undefined) continue
+    if (
+      findTriviaBetween(source, previous.end, atom.start).length === 0 &&
+      !hidden.some(
+        (item) =>
+          item.range[0] === atom.start || item.range[1] === previous.end,
+      ) &&
+      !(
+        alternativeBreaks.has(atom.start) &&
+        source.text.slice(previous.end, atom.start).includes("\n")
+      )
+    )
+      joinedBefore.add(atom.start)
+  }
+  return { ...layout, joinedBefore }
+}
+
+/** The gaps for both layout and joining (docs/railroad.md, Semicolons). */
+function railroadGapLayout(
+  source: Source,
+  statement: RailroadRule,
+  values: readonly Node[],
+  call?: Atom,
+): AtomLayout {
+  const [start, end] = statement.range
+  const atoms = collectAtoms(source, start, end, values, [
+    ...(call === undefined ? [] : [call]),
+    { start: end - 1, end },
+  ])
+  const rules = new Map<number, GapRule>()
+  const outdented = new Set<number>([end - 1])
   const binary = new Set(["=", "::=", "<-", "|", "/", "-"])
   for (const [index, atom] of atoms.entries()) {
     const previous = atoms[index - 1]
@@ -301,7 +520,10 @@ function layoutRule(
       before?.type === "Punctuator" &&
       (before.value === "=" || before.value === "::=")
     ) {
-      rules.set(atom.start, gapAfterMark(source, before))
+      rules.set(
+        atom.start,
+        gapAfterMarkForQuotes(source, before.range[1], statement),
+      )
     } else {
       rules.set(
         atom.start,
@@ -317,33 +539,13 @@ function layoutRule(
       (token.value === ")" || token.value === "]" || token.value === "}")
     )
       outdented.add(atom.start)
-    if (
-      findTriviaBetween(source, previous.end, atom.start).length === 0 &&
-      !hidden.some(
-        (item) =>
-          item.range[0] === atom.start || item.range[1] === previous.end,
-      ) &&
-      !(
-        alternativeBreaks.has(atom.start) &&
-        source.text.slice(previous.end, atom.start).includes("\n")
-      )
-    )
-      joinedBefore.add(atom.start)
   }
   walk(statement, (node) => {
     if (node.type !== "RailroadSequenceExpression") return
     for (const member of node.elements.slice(1))
       rules.set(member.range[0], "space")
   })
-  // Lines are not joined where joining would change which `;` the line rule
-  // ignores (docs/railroad.md, Semicolons).
-  return {
-    atoms,
-    rules,
-    outdented,
-    joinedBefore: joiningChanges ? new Set() : joinedBefore,
-    lineBreaks: "kept",
-  }
+  return { atoms, rules, outdented, lineBreaks: "kept" }
 }
 
 /** IR calls expose argument structure; simple quoted leaves stay together. */
