@@ -1634,7 +1634,8 @@ reads `#a;` as an entity and not as the end of a comment: `end` is then
 rejected, and a message, a `loop` header, a divider, a `links` line, and a
 `participant` with a data block and `as` are drawn otherwise. So are a `details`
 line, where the page holds the element that it reads, and a `properties` line
-that holds `class` or `icon`. None of these is split off.
+that holds `class` or `icon`. No `details` or `properties` line is split off,
+nor any of the others.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]

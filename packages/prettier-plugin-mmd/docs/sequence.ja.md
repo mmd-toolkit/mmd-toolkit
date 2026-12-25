@@ -1720,7 +1720,7 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 データブロックと `as` のある `participant` は描画が変わります。
 `details` の行は読む要素がページにあるとき、
 `properties` の行は `class` か `icon` を持つときに、描画が変わります。
-これらは別の行に分けません。
+`details` と `properties` の行はどれも、ほかと同じく別の行に分けません。
 
 [fixture: statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture: statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
