@@ -3809,7 +3809,7 @@ const separatorLineRulesBySource = new WeakMap<Source, Map<number, boolean>>()
 export function separatorsDecideLineRule(
   source: Source,
   offset: number,
-  first = lineStartOf(source, offset),
+  first: number = lineStartOf(source, offset),
 ): boolean {
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
