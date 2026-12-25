@@ -2173,7 +2173,7 @@ const findTreemapClassDefs = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
-  runStart = item.range[0],
+  runStart: number = item.range[0],
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
   if (!endsWithSpaceOrTab(written)) return false
