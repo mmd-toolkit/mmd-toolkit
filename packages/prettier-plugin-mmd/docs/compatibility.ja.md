@@ -9809,6 +9809,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   空白を含む連なりと、テキストの端にある連なりです。
   図は同じか、対象にする版が連なりを描くときにエラーで止まり、
   空白 1 つなら描きます。
+  `box` の色の中の連なりは、設定のセレクターがその色を読むときは、
+  書かれたまま残します（詳しくは [同じに描かれる色](#同じに描かれる色)
+  を参照）。
 
   [fixture: sequence/whitespace-between-tokens/block-text-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-mixed-runs-collapsed]

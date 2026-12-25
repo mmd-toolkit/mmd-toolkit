@@ -477,8 +477,10 @@ text of a `details` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A run outside the name and the URL of a `link`, such as a run beside the `@` of
 `link A: Docs   @   https://x.y`, and a run outside the strings of the JSON, is
-printed as one space. A text stays as written in a diagram whose frontmatter or
-directives declare
+printed as one space. A run in the color of a `box` stays where a selector of
+the settings compares `fill` (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A text stays as written in a diagram whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 but for the text of a block and the color of a `rect`, which are printed there
 as in a diagram without the declaration (see
@@ -584,11 +586,13 @@ whitespace-between-tokens/no-wrap-tab-runs-collapsed]
 mermaid.js reads the text of a `box` as a whole: when its first word is no
 color, it takes the whole text as the name of the box, and reads the prefix
 `wrap:` or `nowrap:` from it. The runs of spaces in it are printed as one space,
-as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), and a
-run of tabs alone stays where the text wraps, which depends on whether the first
-word is a color: `box Purple nowrap: x` does not wrap where the settings make
-the diagram wrap, since `Purple` is a color, and `box Group nowrap: x` does,
-since `Group` is none, as defined under
+as in any other text (`box aqua   Team   A` is printed `box aqua Team A`), but
+not in a color that a selector of the settings reads (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)),
+and a run of tabs alone stays where the text wraps, which depends on whether the
+first word is a color: `box Purple nowrap: x` does not wrap where the settings
+make the diagram wrap, since `Purple` is a color, and `box Group nowrap: x`
+does, since `Group` is none, as defined under
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: whitespace-between-tokens/values-runs-collapsed] [fixture:

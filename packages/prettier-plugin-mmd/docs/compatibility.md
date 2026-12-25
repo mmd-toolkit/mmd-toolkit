@@ -9685,7 +9685,9 @@ These stay as written:
   on the `box` below says. Any other run in the text is printed as one space: a
   run that holds a space, and a run at an end of the text. The figure is the
   same, or the version stops with an error when it draws the run and draws the
-  one space.
+  one space. A run in the color of a `box` that a selector of the settings reads
+  stays as written (see
+  [Colors that are drawn the same](#colors-that-are-drawn-the-same)).
 
   [fixture: sequence/whitespace-between-tokens/block-text-tab-runs-kept]
   [fixture: sequence/whitespace-between-tokens/block-text-mixed-runs-collapsed]
