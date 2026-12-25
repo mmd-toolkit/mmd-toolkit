@@ -250,6 +250,22 @@ function layoutTimelineStatementUnits(
     cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
     [],
   )
+  const rules = textStatementRules(source, statement)
+  // Start the gap after an ignored `;` so a directive gets the same spacing
+  // on a joined line as on one line. Where spacing both sides would add a
+  // blank to the title, keep the touching directives before its separator
+  // with the keyword (docs/timeline.md, Titles and sections).
+  const keyword = atoms[0]
+  if (!formatsTriviaLines && source.ignoredSemicolons.has(keyword.end)) {
+    const valueStart = atoms[1].start
+    const addsBlank =
+      rules.get(valueStart) === "space" &&
+      !isWhitespace(source.text[valueStart])
+    const keywordEnd = addsBlank
+      ? skipRemoved(source, keyword.end)
+      : skipIgnoredSemicolons(source, keyword.end)
+    atoms[0] = { ...keyword, end: keywordEnd }
+  }
   trimTextAfterKeyword(
     source,
     atoms,
@@ -271,7 +287,6 @@ function layoutTimelineStatementUnits(
       statement.value.range[0],
       textEnd,
     )
-  const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>

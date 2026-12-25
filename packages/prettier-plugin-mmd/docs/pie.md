@@ -469,6 +469,17 @@ no-break space before a comment after the accDescr line, with no line break at
 the end of a pie chart] [corpus fixture: pie/review-common-quotes-backslashes]
 [corpus fixture: pie/review-block-brace-colon-priority]
 
+In `pie accDescr: %% note`, 10.9.8 reads `%% note` as the description. An
+`accTitle:` on the next line therefore starts a title, and the row after it
+stays `"a":1`. A hidden `%%{}%%` supplies a value in the same way. A directive
+such as `%%{init: {}}%%` alone leaves the description empty, so the next
+`accTitle:` is the description and the row gets its usual spacing.
+
+[fixture: accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: accessibility-lines/acc-title-after-hidden-form-keeps-row] [fixture:
+accessibility-lines/acc-title-after-directive-is-value] [fixture:
+accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
+
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
 after the region are printed as written, up to that `%%`, since the oldest
@@ -984,7 +995,15 @@ start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
-statements.
+statements. This includes a suffix followed by a `;` that the line rule ignores.
+In `pie accTitle: %%{! style:#x}%%;`, the hidden form takes the first line feed,
+so the blank line before `"a":1` stays (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+
+[fixture: blank-lines/header-statement-hidden-then-semicolon] [fixture:
+blank-lines/header-row-hidden-then-two-semicolons] [fixture:
+blank-lines/header-hidden-then-semicolon-and-directive] [fixture:
+blank-lines/header-hidden-then-semicolon-and-space]
 
 [fixture: pie/blank-lines/hidden-following-blanks]
 

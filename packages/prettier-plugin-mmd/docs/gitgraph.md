@@ -765,6 +765,14 @@ gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-com
 [fixture:
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
+In `accTitle:%% note`, 10.9.8 reads `%% note` as the title. An `accDescr:` on
+the next line therefore starts a description. The following `commit  id:"c"`
+keeps both spaces before `id` and the quote touching the colon because that
+whole line is the description.
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
+
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the
 region, is printed as written, up to that `%%`: mermaid.js removes the comment

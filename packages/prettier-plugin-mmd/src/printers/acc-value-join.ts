@@ -3,6 +3,7 @@ import {
   findReadStart,
   findTokensBetween,
   isLineSeparator,
+  isSeparatorGapCharacter,
   skipRemoved,
 } from "./source.ts"
 
@@ -24,11 +25,11 @@ interface BodyItem {
   readonly value?: unknown
 }
 
-/** The statements that an older version reads as a value, found once per source. */
-const joinedBySource = new WeakMap<Source, ReadonlySet<BodyItem>>()
-
-/** The same, where a line that 10.9.8 does not read takes no value. */
-const joinedByReadLinesBySource = new WeakMap<Source, ReadonlySet<BodyItem>>()
+/** The statements kept as written and those read as values by 10.9.8. */
+const joinedBySource = new WeakMap<
+  Source,
+  { kept: ReadonlySet<BodyItem>; values: ReadonlySet<BodyItem> }
+>()
 
 /**
  * Whether the statement is read by a version that counts as the value of an
@@ -43,9 +44,9 @@ const joinedByReadLinesBySource = new WeakMap<Source, ReadonlySet<BodyItem>>()
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * With `onlyReadLines`, a line that 10.9.8 does not read takes no value (see
- * `isAccLineUnreadByOlderVersions`). Only the decision on the space after a
- * line of `%%` asks for that. Whether a statement stays as written does not.
+ * Statements paired with an empty value in the tree stay as written too.
+ * Only the actual reading decides whether a later line of `%%` can be a
+ * value (`onlyReadLines`).
  */
 export function isReadAsAccValueByOlderVersions(
   source: Source,
@@ -55,42 +56,44 @@ export function isReadAsAccValueByOlderVersions(
   if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)) {
     return false
   }
-  const cache = onlyReadLines ? joinedByReadLinesBySource : joinedBySource
-  let joined = cache.get(source)
+  let joined = joinedBySource.get(source)
   if (joined === undefined) {
-    const found = new Set<BodyItem>()
+    const kept = new Set<BodyItem>()
+    const values = new Set<BodyItem>()
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyItem[]) : []
     let afterEmptyAcc = false
+    let afterReadAcc = false
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
-      if (afterEmptyAcc) {
-        // The text of the value is no statement there: it starts none.
-        found.add(item)
-        afterEmptyAcc = false
-        continue
-      }
-      afterEmptyAcc =
+      if (afterEmptyAcc || afterReadAcc) kept.add(item)
+      if (afterReadAcc) values.add(item)
+      // A line taken as a value starts no statement in that reading.
+      const empty =
         (item.type.endsWith("AccTitleStatement") ||
           item.type.endsWith("AccDescrStatement")) &&
-        hasNoValue(item) &&
-        !(onlyReadLines && isAccLineUnreadByOlderVersions(source, item))
+        hasNoValue(item)
+      afterEmptyAcc = !afterEmptyAcc && empty
+      afterReadAcc =
+        !afterReadAcc && empty && !takesNoLaterAccValue(source, item)
     }
-    joined = found
-    cache.set(source, joined)
+    joined = { kept, values }
+    joinedBySource.set(source, joined)
   }
-  return joined.has(statement)
+  return (onlyReadLines ? joined.values : joined.kept).has(statement)
 }
 
 /**
- * Whether the line is one of pie or gitGraph with a `;` that the line rule
- * ignores. Only a `%%{` block that is no directive can put `style:#` on such a
- * line, and 10.9.8 reads no accessibility line after one on its line, so such a
- * line takes no value (docs/compatibility.md, A line of `%%` alone). The `;`
- * stands before the `:` or is the first character read after it, inside the
- * range of the statement or outside it.
+ * Whether an empty accessibility line of pie or gitGraph takes no later value.
+ * A `%%` left on the line after directive removal is already a value
+ * (docs/compatibility.md, Accessibility lines that the oldest version reads
+ * to the end). An ignored `;` beside the colon means that a `%%{` block
+ * that is no directive put `style:#` before the keyword. 10.9.8 reads no
+ * accessibility statement there (docs/compatibility.md, A line of `%%`
+ * alone). The `;` can stand before the `:` or be the first character read
+ * after it, inside the range of the statement or outside it.
  */
-export function isAccLineUnreadByOlderVersions(
+export function takesNoLaterAccValue(
   source: Source,
   statement: BodyItem,
 ): boolean {
@@ -101,7 +104,12 @@ export function isAccLineUnreadByOlderVersions(
   const colon = findTokensBetween(source, start, end).find(
     (token) => token.value === ":",
   )
-  const after = findReadStart(source, colon?.range[1] ?? end)
+  const valueStart = colon?.range[1] ?? end
+  let next = skipRemoved(source, valueStart)
+  while (isSeparatorGapCharacter(source.text[next]))
+    next = skipRemoved(source, next + 1)
+  if (source.text.startsWith("%%", next)) return true
+  const after = findReadStart(source, valueStart)
   return findTokensBetween(source, start, after + 1).some((token) =>
     source.ignoredSemicolons.has(token.range[0]),
   )

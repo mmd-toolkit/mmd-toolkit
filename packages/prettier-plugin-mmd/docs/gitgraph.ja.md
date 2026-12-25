@@ -819,6 +819,14 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
 
+10.9.8 は `accTitle:%% note` の `%% note` を題として読みます。
+そのため次の行の `accDescr:` は説明を始めます。
+その次の `commit  id:"c"` は行全体が説明になるので、`id` の前の空白 2 つを残し、
+引用符をコロンに接したままにします。
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
+
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、
 その `%%` まで書かれたまま印字します。

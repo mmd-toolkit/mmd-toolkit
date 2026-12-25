@@ -961,6 +961,37 @@ Prettier は、`return  x` を `return x;` と印字します。
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
+行の規則が `title` に接する `;` を無視し、
+区切りの前でその `;` にディレクティブが接しているとき、
+両側に空白を置くと題に空白が増えるなら、接したままにします。
+続けて接するディレクティブも同じです。
+`accDescr {style:#x} title;%%{init: {}}%%` の次の行が `: e` なら、
+改行はディレクティブの後ろの空白 1 つになります。
+前にも空白を置くと題が ` : e` になり、
+描画が変わります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+題がすでに空白で始まるときは、通常どおり両側に空白を置きます。
+section の名前と `white-space` が効く題では、1 行で書いたときと同じく、
+空白 1 つをディレクティブの前に置きます。
+
+[fixture: titles-and-sections/title-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/title-semicolon-touching-directives]
+[fixture: titles-and-sections/title-semicolon-directive-before-two-spaces]
+[fixture: titles-and-sections/title-semicolon-space-before-directive]
+[fixture: titles-and-sections/title-white-space-semicolon-before-directive]
+[fixture: titles-and-sections/section-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/section-semicolon-directive-before-space]
+
+ディレクティブがなく、行の規則が `;` を無視するときは、
+`title;` と次の行の `T` を `title; T` とつなぎます。
+`;` がないときは、ディレクティブの両側に空白を置きます。
+無視される `;` がディレクティブの後ろで行を終えるときは、改行を残します。
+
+[fixture: titles-and-sections/title-semicolon-before-line-break]
+[fixture: titles-and-sections/title-directive-before-line-break]
+[fixture: titles-and-sections/title-directive-semicolon-before-line-break]
+
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/timeline/titles-and-sections/special-characters-in-values-input.mmd)):
 
@@ -1498,6 +1529,10 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 
 title と section、event テキストの続きでは、
 複数行の注釈を含む配置を元のまま保ちます。
+ただし、ディレクティブの後で行をつなぐ場合を除きます。
+詳しくは [title と section](#title-と-section) と
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
@@ -1976,6 +2011,7 @@ Prettier がブロックの中の行をそう印字するためです。
 同じ印字行の中では、flowchart と同じく、
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
+例外は [title と section](#title-と-section) を参照してください。
 
 [fixture: directives/kept] [fixture: directives/levels-around-sections]
 [fixture: directives/before-header]

@@ -12,7 +12,13 @@ import {
 import { printAsWritten } from "./lines.ts"
 import { readGap, takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, findTriviaBetween, isHiddenForm } from "./source.ts"
+import {
+  findFirstIndex,
+  findTriviaBetween,
+  isHiddenForm,
+  isSpaceOrTab,
+  previousRead,
+} from "./source.ts"
 
 const { literalline } = builders
 
@@ -270,7 +276,26 @@ export function hiddenBlockRules<Statement extends Node>(
     },
     triviaLineBreak: (start, end, terminal) => {
       const stop = hiddenGapEnd(start, end, !terminal)
-      if (stop === undefined) return undefined
+      if (stop === undefined) {
+        // A kept line can extend past the form over a `;` and directives.
+        // Once the printer drops trailing blanks and mermaid.js removes
+        // those marks, the form takes the first LF. Keep the spare one
+        // between statements (docs/pie.md, Blank lines).
+        if (terminal || source.text[start] !== "\n") return undefined
+        let tail = start
+        while (isSpaceOrTab(source.text[tail - 1])) tail--
+        const formEnd = previousRead(source, tail) + 1
+        if (
+          formEnd === tail ||
+          !hiddenEnds.has(formEnd) ||
+          headerHiddenEnds.has(formEnd) ||
+          freeEnds.has(formEnd) ||
+          !hasOrdinaryHiddenBreak(start, end) ||
+          !readGap(source, start, end, false).blankAfter
+        )
+          return undefined
+        return [builders.trim, literalline, literalline]
+      }
       if (!hasOrdinaryHiddenBreak(start, stop))
         return dropsPadding(start, source.text.slice(start, stop))
           ? []
