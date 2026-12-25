@@ -5542,6 +5542,41 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  includes\n\u2029\n  title T\n",
   ],
   [
+    "a blank Gantt list at EOF after U+2029 and a comment",
+    "gantt\nexcludes\u2029%% c\n ",
+    "gantt\n  excludes\u2029%% c\n \n",
+  ],
+  [
+    "a blank Gantt list before the final LF after U+2028 and a comment",
+    "gantt\nincludes\u2028%% c\n \n",
+    "gantt\n  includes\u2028%% c\n \n",
+  ],
+  [
+    "a blank Gantt list of a tab and a space at EOF after U+2028 and a comment",
+    "gantt\nincludes\u2028%% c\n\t ",
+    "gantt\n  includes\u2028%% c\n\t\n",
+  ],
+  [
+    "a blank Gantt list after a comment on a line of its own",
+    "gantt\nexcludes\u2029\n%% c\n ",
+    "gantt\n  excludes\u2029\n  %% c\n \n",
+  ],
+  [
+    "a blank Gantt list after a directive line between comments",
+    "gantt\nincludes\u2028%% c\n%%{x}%%\n%% d\n ",
+    "gantt\n  includes\u2028%% c\n  %%{x}%%\n  %% d\n \n",
+  ],
+  [
+    "a blank Gantt list between a comment and the next statement",
+    "gantt\nincludes\u2028%% c\n   \ntitle T\n",
+    "gantt\n  includes\u2028%% c\n   \n  title T\n",
+  ],
+  [
+    "a blank Gantt list starting with U+2029 before the comment",
+    "gantt\nexcludes \u2029%% c\n ",
+    "gantt\n  excludes \u2029%% c\n",
+  ],
+  [
     "U+2028 inside a task description",
     "gantt\na\u2028b : 1d\n",
     "gantt\n  a\u2028b : 1d\n",
