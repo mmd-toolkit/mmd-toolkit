@@ -170,6 +170,30 @@ export function findC4LinesEndedAfterBraces(
   return lines
 }
 
+/**
+ * Whether the gap from `start` to `end` follows the `{` of a boundary and holds
+ * a U+2028 or U+2029 before a comment that takes the line feed.
+ */
+function breaksLineAfterOpener(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const diagram = source.root.body
+  if (diagram.type !== "C4Diagram") return false
+  const brace = findTokensBetween(source, diagram.range[0], start).findLast(
+    (token) => token.type !== "Directive",
+  )
+  if (brace?.value !== "{" || !isStructural(source, brace)) return false
+  if (!opensBoundary(source, diagram.body, brace)) return false
+  return source.joiningRegions.some(
+    ({ comment }) =>
+      comment.range[0] >= brace.range[1] &&
+      comment.range[1] <= end &&
+      breaksLineBetween(source, brace.range[1], comment.range[0]),
+  )
+}
+
 /** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */
 function opensBoundary(
   source: Source,
@@ -256,6 +280,10 @@ export function c4KeptGapEnd(
           source.text[offset] !== "\n" && isWhitespace(source.text[offset]),
       )
     : end
+  // The `{` of a boundary moves up to the line of the keyword, where no version
+  // that counts reads a U+2028 or U+2029 before a comment whose removal takes
+  // the line feed, so such a gap cannot be kept (docs/c4.md, Comments).
+  if (breaksLineAfterOpener(source, start, end)) return undefined
   const takesBreak = source.root.comments.some((comment) => {
     if (comment.range[1] > end) return false
     if (
@@ -279,9 +307,13 @@ export function c4KeptGapEnd(
     const line = lineStartOf(source, comment.range[0])
     const tokens = findTokensBetween(source, line, comment.range[0])
     const previous = tokens.findLast((token) => token.type !== "Directive")
+    // The printer can ask up to a directive before the statement, so the text
+    // is read up to the next unit of the statement itself.
+    const statementStart =
+      findStructuralToken(source, end)?.range[0] ?? source.text.length
     if (
-      [...source.text.slice(comment.range[1], end)].every((character) =>
-        " \t\r\n".includes(character),
+      [...source.text.slice(comment.range[1], statementStart)].every(
+        (character) => " \t\r\n".includes(character),
       ) &&
       (!beforeStatement ||
         (previous !== undefined && endsTextBlock(source, previous.range[1])))
