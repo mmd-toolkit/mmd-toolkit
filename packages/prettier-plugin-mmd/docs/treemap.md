@@ -477,12 +477,64 @@ definition, because
 the one-space gap before a style, as in
 [flowchart](./flowchart.md#whitespace-between-tokens) and
 [ER](./er.md#styles-and-classes) diagrams. The AST already owns that text as
-style. Keep the line breaks in separator gaps containing comments/directives and
-align their standalone trivia and style continuation one level inside
-`classDef`, so the style remains visibly attached to its definition. The maximal
-separator discards this indentation; the style value itself is unchanged. Inline
-native comments that already supply an indentation run and semicolon-protected
-segments of a statement over several lines retain their existing columns.
+style. Keep the line breaks in separator gaps containing comments, and around a
+directive on a line of its own, and align their standalone trivia and style
+continuation one level inside `classDef`, so the style remains visibly attached
+to its definition. The maximal separator discards this indentation; the style
+value itself is unchanged. Inline native comments that already supply an
+indentation run and semicolon-protected segments of a statement over several
+lines retain their existing columns.
+
+The line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`classDef %%{x}%%` with `zz fill:#f00` on the next line is printed
+`classDef %%{x}%% zz fill: #f00`.
+
+[fixture: treemap/style-gaps/directive-at-line-end-joined]
+
+The line breaks of a `classDef` stay, also after a directive that ends a line,
+where mermaid.js would ignore in the joined line a `;` that the printer keeps.
+In `classDef`, a line break, and `zz fill:#f00;`, mermaid.js reads `#f00;` as an
+entity, and the class has no color. In `classDef zz fill:#f00;` the line rule
+ignores the `;`, and every version that counts draws the class red, so the two
+lines stay as written. The `;` of `zz fill:#f00 ;` is one that the printer
+drops, so these lines are joined.
+
+[fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-comment-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-directive-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-blank-line-kept] [fixture:
+treemap/style-gaps/class-def-line-break-dropped-semicolon-joined] [fixture:
+treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+Whether the joined line ignores the `;` is judged on the line as printed, with
+the space that the printer adds after a `:`. `classDef`, a line break, and
+`zz fill:#f00,color:blue ; classDef yy color:red` is printed
+`classDef zz fill: #f00, color: blue; classDef yy color:red`. In
+`zz a:b:#f00 ; classDef yy color:red` the printer adds no space before the `#`,
+so the two lines stay as written.
+
+[fixture:
+treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
+
+The whitespace before a `;` that the printer keeps stays where the `;` would end
+an entity without it. Without the space, `classDef`, a line break, and
+`zz fill:#f00 ; classDef yy color:red` would read `#f00;` as an entity, and the
+class `yy` would be gone.
+
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-value-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-spaced-semicolon-comment-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-spaced-semicolon-directive-joined]
 
 [fixture: treemap/style-gaps/spaces]
 

@@ -26,6 +26,7 @@ import {
   lineStartOf,
   printsSeparatorGapAsSpaces,
   spansKeptBreaks,
+  keepsBreakBetweenBraces,
 } from "./kept-lines.ts"
 import { findOpenString } from "./lines.ts"
 import {
@@ -154,7 +155,7 @@ export function hasMemberBlock(
   if (statement.members.length > 0) return true
   if (isEmptyMemberBody(source, statement)) return false
   const { opening, closing } = findMemberBraces(source, statement)
-  return source.text.slice(opening.range[1], closing.range[0]).includes("\n")
+  return keepsBreakBetweenBraces(source, opening, closing)
 }
 
 /**

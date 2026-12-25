@@ -88,14 +88,19 @@ Prettier がブロックの中の行をそう印字するためです。
 内側の余白は書かれたまま残します。
 
 [corpus fixture: state/lex-string-line-separator-then-comment-line]
+[fixture: composite-states/brace-on-the-line-after-a-name-after-comment]
 
 [fixture: composite-states/header-completion-after-comment]
 [fixture: composite-states/multiline-alias-label-kept]
 
 複合状態と、本体を持つ別名の定義の `{` は、空白 1 つの後に、名前の行に置きます。
 次の行に書かれた `{` は、その行に移します。
-名前と `{` の間にコメントかディレクティブがあれば改行を残し、
+名前と `{` の間にコメントか、行の始めのディレクティブがあれば改行を残し、
 `{` は `state` のキーワードにそろえ、間の注釈は 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 `{` を持つブロックの行は、名前と一緒でも、自分だけの行でも、
@@ -111,7 +116,7 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: composite-states/alias-brace-on-next-line]
 [fixture: composite-states/directive-before-body]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
@@ -290,6 +295,7 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 波括弧の中に空白を置きません。
 1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
+`}` が次の行にあっても同じです。
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 
@@ -2915,8 +2921,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/classdef-takes-next-line]
 
-コメントかディレクティブを含む文は改行を残し、
+コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 この列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 テキストの中の空白は、1 行に書いたときと同じ規則に従います。
@@ -2926,10 +2936,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 を参照してください。
 `accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
 ノートのテキストの中の連なりは、書かれたまま残します。
-コメントかディレクティブの改行の後の行にある style は、
-1 行に書いたときと同じに印字します。
+コメントの改行か、行の先頭にあるディレクティブの改行の後の行にある style は、
+そのコメントやディレクティブのない 1 行の文の style と同じに印字します。
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
 です（[トークンの間の空白](#トークンの間の空白)を参照）。
+行の終わりのディレクティブの後につなげた style は、
+そのディレクティブと 1 行に書いたときと同じに、書かれたまま残します。
 文の行に残る `;` があるときは、書かれたまま残します。
 削除する `;` は数えません。
 削除する条件は、
@@ -2944,16 +2956,16 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-formatted]
+[fixture: multi-line-statements/classdef-runs-after-directive-kept]
 [fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
-[fixture: multi-line-statements/style-runs-after-directive-formatted]
+[fixture: multi-line-statements/style-runs-after-directive-kept]
 [fixture: multi-line-statements/style-runs-after-comment-line-formatted]
 [fixture: multi-line-statements/style-commas-after-comment-line-formatted]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-before-statement-kept]
 [fixture: multi-line-statements/classdef-after-semicolon-and-comment-line-kept]
 [fixture: multi-line-statements/classdef-after-comment-line-with-dropped-semicolon-formatted]
-[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-formatted]
+[fixture: multi-line-statements/classdef-after-directive-with-dropped-semicolon-joined]
 [fixture: multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
@@ -2965,7 +2977,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
 [fixture: multi-line-statements/brace-after-comment-line-kept]
-[fixture: multi-line-statements/brace-after-directive-kept]
+[fixture: multi-line-statements/brace-after-directive-joined]
 
 入力
 ([multi-line-statements/joined-input.mmd](../tests/fixtures/state/multi-line-statements/joined-input.mmd)):

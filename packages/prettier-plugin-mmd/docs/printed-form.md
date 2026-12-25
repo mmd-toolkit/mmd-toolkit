@@ -162,7 +162,10 @@ that can stand between two tokens or after the last one, a block comment
 (`/* c */`). Between two units, the whitespace beside it is that of the row A
 comment between two things, what Prettier prints beside a block comment at the
 same place, as `x = a/*c*/+b;` is printed `x = a /*c*/ + b;`, `x = [/*c*/1];` is
-printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`.
+printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`. A
+line break after such a directive between two units is joined as the other
+whitespace there is (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 After the last unit of a line, it is that of the row A comment after something
 on its line: one space before the directive and none after it at the end of the
 line, as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a;   /*c*/   ` is printed
@@ -1023,7 +1026,6 @@ function written over lines in JavaScript, the `b {` after `a,` in CSS, and the
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture: c4/directives/directive-inline] [fixture:
-c4/boundary-bodies/opener-directive] [fixture:
 requirement/multi-line-statements/header-directive-continuation] [fixture:
 timeline/periods-and-events/events-on-later-lines] [fixture:
 class/multi-line-statements/comment-inside-kept] [fixture:
@@ -1063,19 +1065,19 @@ and where it does not.
 - A `{` that opens an `accDescr` block and stands on a line of its own after a
   comment or a directive that stands on a line of its own stands at the level of
   that comment or directive, and the `}` stands at the level of that `{`; where
-  only the `accDescr` line holds a directive, the `{` stands one level inside
-  the statement. This holds in every diagram type that has the block except the
-  box reading of treeview, where the `{` and the `}` stand at the level of the
-  statement, since the box syntax rejects an indented plain line. Rule 1 gives
-  no form for the `{` there: Prettier keeps a `{` that stands after a comment
-  line at the level of the line that it opens (`if (a)`, a comment line, and `{`
-  in JavaScript) and joins it to the comment in CSS (`a`, `/* c */`, and `{`).
-  The `{` at the level of the comment keeps the whole block, from the comment to
-  the `}`, one level inside its keyword, where the form at the level of the
-  statement puts the `{` and the `}` among the lines of the sibling statements.
+  only the `accDescr` line holds a directive and the line break before the `{`
+  stays, the `{` stands one level inside the statement. This holds in every
+  diagram type that has the block except the box reading of treeview, where the
+  `{` and the `}` stand at the level of the statement, since the box syntax
+  rejects an indented plain line. Rule 1 gives no form for the `{` there:
+  Prettier keeps a `{` that stands after a comment line at the level of the line
+  that it opens (`if (a)`, a comment line, and `{` in JavaScript) and joins it
+  to the comment in CSS (`a`, `/* c */`, and `{`). The `{` at the level of the
+  comment keeps the whole block, from the comment to the `}`, one level inside
+  its keyword, where the form at the level of the statement puts the `{` and the
+  `}` among the lines of the sibling statements.
 
-  [fixture:
-  architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+  [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 - In a timeline, the padding that lines the colons of periods up stays as
   written: `A    : x` above `Long : y` keeps its spaces.

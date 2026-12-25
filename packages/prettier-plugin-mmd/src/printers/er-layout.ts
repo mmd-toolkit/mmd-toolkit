@@ -26,6 +26,7 @@ import {
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
+  keepsBreakBetweenBraces,
   spansLines,
 } from "./kept-lines.ts"
 import {
@@ -154,7 +155,7 @@ export function hasAttributeBlock(
   if (statement.attributes === null) return false
   if (statement.attributes.length > 0) return true
   const { opening, closing } = findAttributeBraces(source, statement)
-  return source.text.slice(opening.range[1], closing.range[0]).includes("\n")
+  return keepsBreakBetweenBraces(source, opening, closing)
 }
 
 /**

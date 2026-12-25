@@ -12,6 +12,7 @@ import {
   breaksBetweenParts,
   addBlankCallbackRule,
   findCallArgumentsParentheses,
+  findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import {
@@ -287,6 +288,13 @@ export function layoutStatement(
     rules,
     outdented: findOutdentedAtoms(source, statement),
     lineBreaks: "kept",
+    joinedBefore: findGraphAccessibilityJoins(
+      source,
+      statement,
+      end,
+      findFlowchartKeptLines(source),
+      atoms,
+    ),
   }
   if (
     statement.type === "FlowchartStyleStatement" ||

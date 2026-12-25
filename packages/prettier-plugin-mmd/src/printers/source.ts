@@ -1708,6 +1708,11 @@ export function findClosedDirectiveRangeEndingAt(
   )?.range
 }
 
+/** Whether `item` is a directive that ends with `}%%`. */
+export function isClosedDirective(item: Trivia | undefined): boolean {
+  return item?.type === "Directive" && item.closed
+}
+
 const hiddenFormsBySource = new WeakMap<Source, readonly Node[]>()
 
 /**
