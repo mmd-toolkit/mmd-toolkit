@@ -3965,17 +3965,20 @@ function findDirectionStretches(
  * of a `direction` that the lexer reads, starts with whitespace (line feeds
  * included, and the comment lines and directives that the lexer does not read
  * stand in it) and then one of the direction values of the rule, not necessarily
- * ending at a word boundary.
+ * ending at a word boundary. `isDropped` tells the characters between them that
+ * the printer drops.
  */
 export function findDirectionValueEnd(
   source: Source,
   offset: number,
   rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+  isDropped: (offset: number) => boolean = () => false,
 ): number | undefined {
   let position = skipRemoved(source, offset)
   let separated = false
-  while (position < source.text.length && isWhitespace(source.text[position])) {
-    separated = true
+  while (position < source.text.length) {
+    if (isWhitespace(source.text[position])) separated = true
+    else if (!isDropped(position)) break
     position = skipRemoved(source, position + 1)
   }
   if (!separated) return undefined

@@ -2006,14 +2006,17 @@ so that the `;` still separates `D`.
 [fixture: kept-lines/edge-before-entity] [fixture:
 kept-lines/spaces-before-separator]
 
-A directive or comment after a final `;` needs no separator. Whether the line
-rule ignores the `;` in `%% #35;` makes no difference either, since it belongs
-to the comment. An extra `;` counts as a member of a `flow`, as in a subgraph,
-but a `global` has no such members.
+A directive or comment after a final `;` needs no separator, except where the
+comment would take the space that the name `""` needs, as in `connector "" ;`
+(see [Names and headings](#names-and-headings)). Whether the line rule ignores
+the `;` in `%% #35;` makes no difference either, since it belongs to the
+comment. An extra `;` counts as a member of a `flow`, as in a subgraph, but a
+`global` has no such members.
 
 [fixture: kept-lines/heading-before-directive] [fixture:
-kept-lines/label-before-comment] [fixture: kept-lines/entity-in-comment]
-[fixture: kept-lines/empty-statement-in-flow] [fixture:
+kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
+[fixture: kept-lines/entity-in-comment] [fixture:
+kept-lines/empty-statement-in-flow] [fixture:
 kept-lines/empty-statement-in-global]
 
 The whitespace in the style lists stays as written (color digits still take

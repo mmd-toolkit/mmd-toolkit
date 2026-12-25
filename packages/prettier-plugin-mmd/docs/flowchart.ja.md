@@ -331,9 +331,13 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 `B:[ #z];` で終わる行は、改行が文を終えるので `B:[#z];` と印字します。
 その `;` の後にディレクティブがあっても同じです。
 `N:[ #z]-->direction;` の頂点 `direction` の後も、
-次の行が [方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈)
-で始まらなければ、改行で文が終わります。
-次の行が `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
+下の行で次に来るテキストが
+[方向の値](../../spec/docs/diagrams/flowchart.ja.md#文の文脈) でなければ、
+改行で文が終わります。
+それが `TB` なら、`;` を失うと 2 行が 1 つの方向の文になります。
+値の前に空行、コメント行、`;` だけの行があっても同じです。
+ただし subgraph の中では、`;` だけの行を印字するので、
+値と `direction` はつながりません。
 
 [fixture: statements-one-per-line/label-gap-before-separator]
 [fixture: statements-one-per-line/heading-gap]
@@ -344,6 +348,9 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: statements-one-per-line/call-before-directive]
 [fixture: statements-one-per-line/direction-at-end]
 [fixture: statements-one-per-line/direction-before-value]
+[fixture: statements-one-per-line/direction-before-value-after-empty-line]
+[fixture: statements-one-per-line/direction-before-value-after-semicolon]
+[fixture: statements-one-per-line/direction-before-semicolon-in-subgraph]
 
 `A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
 ラベルの先頭の `%%` をディレクティブに付けて印字します。
