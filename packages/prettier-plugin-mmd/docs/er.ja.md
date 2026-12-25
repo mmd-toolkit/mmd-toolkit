@@ -503,6 +503,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]
+[fixture: attribute-spacing/backquoted-name-runs-kept]
 
 複数行に書かれた属性は 1 行に印字します。
 属性ブロックは改行に関係なく読まれるからです。
@@ -575,6 +576,12 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 
 [test: er/attribute-spacing/comment-region-continuation-kept]
 [test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
+[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
+[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
+[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
+[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a comma in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comma in a class definition on a line that a comment line after U+2029 joins with the next line]
 [test: the last color of a style that the line after a comment line after U+2028 goes on with]
@@ -590,12 +597,6 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it]
 [test: a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written]
-[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
-[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
-[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
-[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]

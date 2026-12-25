@@ -286,6 +286,46 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state X\n  {%% c\n    A\n  }\n",
   ],
   [
+    "state: U+2028 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2029 at the start of the line of a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2029{ A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before and after a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028{\u2028A\n}\n",
+    "stateDiagram-v2\n  state X {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a directive before a `{` that moves to the name",
+    "stateDiagram-v2\nstate X\n\u2028%%{x}%%{ A\n}\n",
+    "stateDiagram-v2\n  state X\n  %%{x}%%{\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` after a comment line",
+    "stateDiagram-v2\nstate X\n%% c\n\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\n    %% c\n  {\n    A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` that moves to an alias definition",
+    'stateDiagram-v2\nstate "d" as X\n\u2028{ A\n}\n',
+    'stateDiagram-v2\n  state "d" as X {\n    A\n  }\n',
+  ],
+  [
+    "state: U+2028 between a name and a `{` on one line stays",
+    "stateDiagram-v2\nstate X\u2028{ A\n}\n",
+    "stateDiagram-v2\n  state X\u2028{ A\n  }\n",
+  ],
+  [
+    "state: U+2028 before a `{` after a state name stays",
+    "stateDiagram-v2\nstate A\nstate X\n\u2028{ B\n}\n",
+    "stateDiagram-v2\n  state A\n  state X\n\u2028{ B\n  }\n",
+  ],
+  [
     "state: U+2028 before a comment line at the end of the text",
     "stateDiagram-v2\nA --> B : x\u2028%% c\n",
     "stateDiagram-v2\n  A --> B : x\n  %% c\n",
@@ -40853,6 +40893,11 @@ describe("style semicolons", () => {
       "treemap style terminators dropped and whitespace that CSS does not read kept",
       'treemap\nclassDef aa fill:coral\u00a0;\n%% c\n"x": 1\nclassDef bb fill:coral\u3000;\n%% d\n"y": 2\nclassDef cc fill:coral\u000b;\n%% e\n"z": 3\n',
       'treemap\n  classDef aa fill: coral\u00a0\n  %% c\n  "x": 1\n  classDef bb fill: coral\u3000\n  %% d\n  "y": 2\n  classDef cc fill: coral\u000b\n  %% e\n  "z": 3\n',
+    ],
+    [
+      "treemap style terminator kept and a form feed after it dropped on a line with a hash and a kept semicolon",
+      'treemap\nclassDef zz a:1 ; classDef yy color:#00f;\u000c\n"x": 1\n',
+      'treemap\n  classDef zz a:1 ; classDef yy color:#00f;\n  "x": 1\n',
     ],
     [
       "treemap style terminators dropped with a form feed, a space, and a tab",
