@@ -13,6 +13,7 @@ import { util } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import { readGap } from "./gap.ts"
+import { timelineKeywordWords } from "./keyword-spellings.ts"
 import {
   lineEndOf,
   findKeptBreaks,
@@ -95,8 +96,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
  * the `:` would make the line a title with the text `: x`.
  */
 function isKeywordWord(text: string): boolean {
-  const word = toAsciiLowerCase(text)
-  return word === "title" || word === "section"
+  return timelineKeywordWords.includes(toAsciiLowerCase(text))
 }
 
 /**

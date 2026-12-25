@@ -668,6 +668,14 @@ name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 [fixture: quotes/point-with-a-closed-directive] [fixture:
 quotes/point-with-a-directive-at-its-end]
 
+Directives that touch one another at an end of such a text of a point, an axis,
+or a quadrant have one space between them where the end has a space beside it,
+and stay touching where it has none, as the formatter prints them without the
+quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+
+[fixture: quotes/points-and-axes-with-touching-directives]
+
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,
 unless the string holds a line break, which keeps the whole string as written

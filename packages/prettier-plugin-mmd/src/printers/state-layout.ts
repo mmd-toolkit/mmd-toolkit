@@ -267,6 +267,9 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
+      // mermaid.js reads an empty line between the name and the `{` as the end
+      // of the statement, and rejects the `{`.
+      statementEndingGapsBefore: new Set([opening.range[0]]),
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -407,7 +410,8 @@ function holdsBrace(source: Source, start: number, end: number): boolean {
  *   Multi-line values and Notes).
  * - A transition has one space on each side of its arrow (docs/state.md,
  *   Arrow spacing).
- * - The `:` of a description or a label has one space on each side
+ * - The `:` of a description or a label has one space after it, except before
+ *   a `%%` that touches it outside a body, and that of a label has one before it
  *   (docs/state.md, Descriptions and labels).
  * - What follows the id of a note, and the second description of an alias
  *   definition, are kept as written (docs/state.md, Notes and Aliases).
@@ -418,6 +422,7 @@ export function layoutStateStatement(
   end: number,
   followsStateName: boolean,
   noteIndentation: string,
+  inBody: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   if (followsStateName && holdsBrace(source, start, end)) {
@@ -558,7 +563,7 @@ export function layoutStateStatement(
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
       gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
-    rules: statementRules(source, printed),
+    rules: statementRules(source, printed, inBody),
     writtenGapsBefore: new Set(
       findCommasInKeptRegions(source, printed).flatMap(
         ({ comma, styleStart }) => [comma.range[0], styleStart],
@@ -1379,10 +1384,14 @@ function isOnlyTriviaOrWhitespace(
   return [...textRead(source, start, end)].every(isWhitespace)
 }
 
-/** The gap rules of a statement. */
+/**
+ * The gap rules of a statement; `inBody` says whether it stands in the body of
+ * a composite state or of an alias definition.
+ */
 function statementRules(
   source: Source,
   statement: StateSimpleStatement | StateBodyStatement,
+  inBody: boolean,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   walk(statement, (node) => {
@@ -1405,7 +1414,14 @@ function statementRules(
         : "space"
       rules.set(arrow.range[0], arrowRule)
       rules.set(statement.to.range[0], arrowRule)
-      addDescriptionRules(source, statement.to, statement.label, "space", rules)
+      addDescriptionRules(
+        source,
+        statement.to,
+        statement.label,
+        "space",
+        inBody,
+        rules,
+      )
       break
     }
     case "StateDefinitionStatement":
@@ -1414,6 +1430,7 @@ function statementRules(
         statement.reference,
         statement.description,
         "none",
+        inBody,
         rules,
       )
       break
@@ -1635,7 +1652,8 @@ function addClassIdListRules(
 
 /**
  * Adds the rules of the `:` of a description or a label after a state
- * reference: one space after it, and before it the space of `colonRule`, none
+ * reference: one space after it, except before a `%%` that touches it outside
+ * a body (`inBody`), and before it the space of `colonRule`, none
  * for the description of a state and one for the label of a transition
  * (docs/state.md, Descriptions and labels), except before the `:` after a
  * reference that a space would make a keyword (see
@@ -1653,6 +1671,7 @@ function addDescriptionRules(
   reference: StateReference,
   text: Node | null,
   colonRule: GapRule,
+  inBody: boolean,
   rules: Map<number, GapRule>,
 ): void {
   if (text === null) return
@@ -1666,7 +1685,13 @@ function addDescriptionRules(
   ) {
     return
   }
-  rules.set(text.range[0], "space")
+  // Outside the body of a composite state or of an alias definition,
+  // mermaid.js 10.9.8 and 11.7.0 read a `%%` that touches the `:` as the start
+  // of a comment, so no space is added between them there (docs/state.md,
+  // Descriptions and labels).
+  const touchesPercents =
+    !inBody && textRead(source, colon.range[1], text.range[1]).startsWith("%%")
+  rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 
 /**

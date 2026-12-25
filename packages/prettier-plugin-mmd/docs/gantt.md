@@ -572,14 +572,17 @@ inside the name or after the data, and a line that the line rule reads leave the
 task aligned, as the padding of a task that starts its line lies before the
 first `:` of the line, and the rule reads only the whitespace after it. The
 width of a name is the width as printed, so a directive inside the name counts,
-as the colons are lined up in the text. The width of the rest of the task, up to
-the next statement on its line (printed on a line of its own), is the width as
-written, and `%%` text or a directive after the data counts toward `printWidth`.
-The plugin counts the lines of the diagram alone: in a Markdown code block in a
-list or a block quote, Prettier passes it the `printWidth` as it is, without the
-width of what stands before the lines, so there the lines can be wider than
-`printWidth` on the screen, while `mmdfmt` passes the width less what it writes
-before the lines (see
+as the colons are lined up in the text. The width of the line from the colon of
+the task on is the width as printed too: the space that is added after a `:` or
+a `,` counts, a comment or a directive after the data counts with the whitespace
+that is printed before it, a next statement counts where it is printed on the
+same line, and of a directive that holds a line break only what stands on that
+line counts. Whitespace that is not printed, such as spaces at the end of the
+line, does not count. The plugin counts the lines of the diagram alone: in a
+Markdown code block in a list or a block quote, Prettier passes it the
+`printWidth` as it is, without the width of what stands before the lines, so
+there the lines can be wider than `printWidth` on the screen, while `mmdfmt`
+passes the width less what it writes before the lines (see
 [Code blocks in detail](../../mmdfmt/README.md#code-blocks-in-detail)).
 
 [test: Gantt in a list item: the width is that of the diagram alone] [fixture:
@@ -589,7 +592,16 @@ task-data/colon-column-directive-inside-name] [fixture:
 task-data/colon-column-comment-mark-after-data] [fixture:
 task-data/colon-column-percent-text-in-name] [fixture:
 task-data/colon-column-statement-after-task-moves] [fixture:
-task-data/colon-column-width-of-following-statement-ignored]
+task-data/colon-column-width-of-following-statement-ignored] [fixture:
+task-data/colon-column-too-wide-once-printed-kept] [fixture:
+task-data/colon-column-narrower-once-printed-aligned] [fixture:
+task-data/colon-column-directive-touching-data-counted-kept] [fixture:
+task-data/colon-column-space-before-directive-not-counted-aligned] [fixture:
+task-data/colon-column-statement-on-the-line-counted-kept] [fixture:
+task-data/colon-column-directive-over-lines-after-data-aligned] [fixture:
+task-data/colon-column-name-over-lines-at-print-width-aligned] [fixture:
+task-data/colon-column-name-continued-by-star-line-kept] [test: U+2028 that ends
+a task line of a column as wide as the print width]
 
 What follows the colon stands after one space, and a `,` touches the item before
 it and is followed by one space where an item follows: whitespace around the

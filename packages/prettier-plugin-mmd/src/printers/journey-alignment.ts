@@ -1,5 +1,5 @@
 import type { JourneyStatement, JourneyTaskStatement } from "@mmd-toolkit/ast"
-import type { ParserOptions } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { ColonRow } from "./colon-columns.ts"
 import {
@@ -52,6 +52,7 @@ export function findJourneyColons(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): JourneyColons {
   const cached = colonsBySource.get(source)
   if (
@@ -60,7 +61,14 @@ export function findJourneyColons(
     cached.tabWidth === options.tabWidth
   )
     return cached
-  const sections = findSections(source, statements, kept, stays, options)
+  const sections = findSections(
+    source,
+    statements,
+    kept,
+    stays,
+    options,
+    lineOf,
+  )
   const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
   const spaces = declaresWhiteSpace
     ? new Map<JourneyTaskStatement, number>()
@@ -108,6 +116,7 @@ function findSections(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
   for (const statement of statements) {
@@ -129,6 +138,7 @@ function findSections(
           keywordsThatTakeText.has(
             toAsciiLowerCase(source.text.slice(from, to)),
           ),
+        lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)
     }

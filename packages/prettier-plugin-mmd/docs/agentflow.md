@@ -344,6 +344,52 @@ names-and-headings/name-heading-click-id-unclosed-directive-kept] [fixture:
 names-and-headings/name-heading-multi-part-directive-end] [fixture:
 names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
+A `;` after a name that has no text but whitespace, such as `""` and a space,
+stays where too little of that whitespace would remain without it, since
+mermaid.js rejects the name without a text. A name needs one whitespace
+character as its text, and a name that ends with a click id, such as `click ""`,
+one more before it. Without the `;`, whitespace can go in two places: where a
+comment follows on the line, which takes the spaces and tabs before it, and
+where a line break comes before the `;`, since the printer removes the
+whitespace at the end of a printed line and at the start of the next one. In
+these places the `;` stays unless the characters that stay without it are as
+many as the name needs. Those are the characters up to the last one that is
+neither a space nor a tab, such as a no-break space, and, where no comment
+follows, the ones that a directive follows; a directive itself is not counted.
+So `connector "" ;%% c` is printed `connector "" ; %% c`, a line `  ;` after a
+line `flow click ""` is printed as written, and `connector ""` with a no-break
+space and `;%% c` loses its `;`. The comment follows past whitespace,
+directives, and more `;`, but not past a `;` that is printed as a statement of
+its own, as the second one of `connector "" ;;%% c` is in a `flow`: there the
+first `;` is dropped, and the whitespace before it stays.
+
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-comment-in-flow]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-directive-comment]
+[fixture: names-and-headings/name-heading-blank-kept-two-semicolons-comment]
+[fixture:
+names-and-headings/name-heading-blank-semicolon-empty-statement-comment]
+[fixture: names-and-headings/name-heading-blank-semicolon-comment-line]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+[fixture:
+names-and-headings/name-heading-blank-semicolon-directive-next-line-connector]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-directive-next-line-comment]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-after-directive-next-line]
+[test: agentflow: no-break space after an empty string before a semicolon and a
+comment] [test: agentflow: no-break space after an empty string before a line
+break and a semicolon] [test: agentflow: no-break space at the start of the line
+of a semicolon after an empty string after click] [test: agentflow: no-break
+space after an empty string before two semicolons and a comment] [test:
+agentflow: no-break space and a space after an empty string after click before a
+semicolon and a comment]
+
 The rules above and below for a name of several parts, for a name that holds a
 directive, and for the characters that a name needs apply where the text of the
 name and what ends it stand on one line, also where the name started on an
@@ -359,8 +405,13 @@ printed `connector click F#35; [T]`. In two forms those rules are not applied:
   break and what stands before it in the name stay as written, since with the
   line break removed mermaid.js rejects the text or reads another name. A `;` on
   the next line is dropped as after any other text, and its line can stay empty.
-  Where the name holds a `;` too, as in `connector "a;b" click F%%{init: {}}%%`,
-  its line is one that is printed as written, and the `;` stays (see
+  At the end of the text, where the printer prints nothing after the name, that
+  line break goes too, with the spaces and tabs before it and the whitespace
+  after it, unless the name needs it as its text, since the end of the text ends
+  the click id: `connector click F` followed by a last line `  ;` is printed
+  `connector click F`. Where the name holds a `;` too, as in
+  `connector "a;b" click F%%{init: {}}%%`, its line is one that is printed as
+  written, and the `;` stays (see
   [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 - A directive up to the first line break, or `;` that is no part of the name,
   after the text of the name, is not closed. It takes what follows it, to the
@@ -376,6 +427,15 @@ names-and-headings/name-heading-spaces-before-directive-and-line-break]
 names-and-headings/name-heading-semicolon-in-name-unclosed-directive-kept]
 [fixture: names-and-headings/name-heading-semicolon-in-name-line-break-kept]
 [fixture: names-and-headings/name-heading-click-id-unclosed-directive-kept]
+[fixture: names-and-headings/name-heading-click-id-line-break-dropped-at-end]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-dropped-at-end-own-line]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-dropped-at-end-directive]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-kept-before-statement]
+[fixture:
+names-and-headings/name-heading-click-id-line-break-kept-before-comment]
 
 A directive that ends the name, or stands between the name and its title or data
 block, is placed as under [Directives](#directives): whether whitespace was
@@ -577,8 +637,10 @@ Inside an id run it is none (`Front-end`, `Front9end`, `Front#end`), and a name
 that ends with another word keeps one space before the comment:
 `flow Front fin ;  %% c` is printed `flow Front fin %% c`, and so is
 `flow Front-end ;  %% c` as `flow Front-end %% c`. The same holds for `global`,
-for a connector, and for a flow in a flow. A name that holds a directive is not
-changed by this: `flow Front end %%{init: {}}%% ;  %% c` is printed
+for a connector, and for a flow in a flow, and for a name of several parts that
+ends with a word other than `end` and `global`, as `connector I "" J  ;%% c`,
+printed `connector I "" J %% c`. A name that holds a directive is not changed by
+this: `flow Front end %%{init: {}}%% ;  %% c` is printed
 `flow Front end %%{init: {}}%%  %% c`. A `%%` that touches a word of the name is
 part of the name, which this changes like any other name:
 `flow F%% c fin ;  %% d` is printed `flow F%% c fin %% d`, and
@@ -598,6 +660,7 @@ names-and-headings/heading-colon-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-only-end-keyword-semicolon-comment] [fixture:
 names-and-headings/connector-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-nested-end-keyword-semicolon-comment] [fixture:
+names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
@@ -616,6 +679,11 @@ names-and-headings/heading-end-keyword-after-non-ascii-letter-semicolon-comment]
 [fixture: names-and-headings/connector-global-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-upper-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-ending-word-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-multi-part-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-multi-part-tab-semicolon-comment-one-space]
+[fixture: names-and-headings/heading-multi-part-semicolons-comment-one-space]
+[fixture:
+names-and-headings/heading-multi-part-click-semicolon-comment-one-space]
 [fixture:
 names-and-headings/heading-percent-in-name-semicolon-comment-one-space]
 [fixture:
@@ -920,6 +988,27 @@ names-and-headings/empty-description-separated-semicolons] [fixture:
 names-and-headings/empty-description-space-connector] [fixture:
 names-and-headings/empty-description-tab-connector] [fixture:
 names-and-headings/empty-description-two-spaces-connector]
+
+In a name of several parts, a last part of unquoted whitespace is dropped in the
+same way also after another part than an empty description block, and also where
+it holds a character that
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) does not cover, such
+as a no-break space or U+2028: `connector I ""` followed by a no-break space,
+`;`, and `%% c` is printed `connector I "" %% c`, which mermaid.js draws as the
+written text. Where that part is the only text of the name, as a no-break space
+after `click ""` and a line break, it stays where the `;` goes, since mermaid.js
+rejects a name without a text. A string or Markdown string that holds only
+whitespace stays too. Where either of them stays, the comment takes the spaces
+and tabs before the dropped `;` as after any other name: `connector """ "`
+followed by two spaces, `;`, and `%% c` is printed `connector """ " %% c`.
+
+[test: agentflow: last U+00A0 part, other text in the name] [test: agentflow:
+last U+00A0 part before a semicolon and a comment] [test: agentflow: last U+2028
+part before a semicolon and a comment] [test: agentflow: U+00A0 as the only text
+after a click id] [test: agentflow: U+00A0 after a click id, then a directive]
+[test: agentflow: U+00A0 after a click id, other text too] [test: agentflow:
+blank string before spaces, a semicolon and a comment] [test: agentflow: U+00A0
+and spaces as the only text before a semicolon]
 
 Input (escaped): `"agentflow-beta TB\nflow F accDescr {} ;A\nend"`.
 
@@ -1388,15 +1477,18 @@ have a label between two arrows (see
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form. No space is
+added between a string and the bare text that continues it, since mermaid.js
+joins the two into one label: `A -- "first"second --> B` draws `firstsecond`,
+and `A -- "first" second --> B` draws `first second`. A semicolon or line break
+inside split-label text is part of the label value that mermaid.js reads before
+the closing arrow. Removing a semicolon or replacing a line break with a space
+changes the edge text in the Db, so both stay as written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
 [fixture: edge-labels/edge-label-forms] [fixture:
-edge-labels/split-pipe-content]
+edge-labels/split-pipe-content] [fixture: edge-labels/split-string-text-kept]
 
 A string between pipes keeps its text, and the pipes touch the arrow and the
 quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
@@ -1805,6 +1897,24 @@ separator deletion.
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
 [fixture: semicolons/semicolons-global]
 
+A `;` after an empty description block on the line of the header of a `global`,
+or of a `flow` that has a title or a data block, is not printed where only
+directives, comments, and `end` follow it on the line. mermaid.js reads no
+element of the container there, and the block is printed on a line of its own,
+where the `;` would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%`
+is printed `flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line.
+The line rule does not keep such a line either:
+`flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
+that is an element, such as one after a block on a line of its own or a second
+`;`, stays on a line of its own. After a name alone the block stays on the line
+of the header.
+
+[fixture: semicolons/header-line-block-semicolon-dropped] [fixture:
+semicolons/header-line-block-semicolon-kept] [test: U+2028 after the `;` of an
+empty description block after a flow title, before `end`] [test: U+2029 after
+the `;` of an empty description block after a global keyword, before a
+statement]
+
 After a click statement that holds an erased `click`, a line of only a `;` stays
 at the first column where mermaid.js would reject the line without it, and a `;`
 of a flow or of `global` stays as an element where whitespace, a comment, or a
@@ -1991,7 +2101,12 @@ separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line.
+description blocks that start on its line. A `linkStyle` statement that names
+links by number and holds `interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]

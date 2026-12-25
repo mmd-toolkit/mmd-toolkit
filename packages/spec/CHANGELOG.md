@@ -1,5 +1,26 @@
 # @mmd-toolkit/spec
 
+## 0.6.0
+
+### Minor Changes
+
+- [#548](https://github.com/mmd-toolkit/mmd-toolkit/pull/548) [`10aae39`](https://github.com/mmd-toolkit/mmd-toolkit/commit/10aae396d6df7f0d0e0fd7efba5e7cd3b6afb4f6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Reject an erased click before href in a click statement of `agentflow-beta`, as
+  in `click A click href "u"` (Click, call, and href of `diagrams/agentflow.md`,
+  and AgentflowClickUrlStatement of `ast/agentflow.md`).
+
+- [#548](https://github.com/mmd-toolkit/mmd-toolkit/pull/548) [`10aae39`](https://github.com/mmd-toolkit/mmd-toolkit/commit/10aae396d6df7f0d0e0fd7efba5e7cd3b6afb4f6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Accept, in a click statement of `agentflow-beta`, empty description blocks,
+  empty strings, empty markdown strings, empty calls, and erased clicks that touch
+  the URL or the `)` before a tooltip, as in `click A href "/u"accDescr {} "tip"`
+  and `click A call f()click "" "" "tip"` (Click, call, and href of
+  `diagrams/agentflow.md`).
+
+### Patch Changes
+
+- [#548](https://github.com/mmd-toolkit/mmd-toolkit/pull/548) [`10aae39`](https://github.com/mmd-toolkit/mmd-toolkit/commit/10aae396d6df7f0d0e0fd7efba5e7cd3b6afb4f6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - State in Click, call, and href of `diagrams/agentflow.md` that an erased click
+  before a URL or a tooltip enters the click context, whose closing whitespace is
+  no space unit and does not end the statement, as in
+  `click A href click "u"  "tip"`.
+
 ## 0.5.3
 
 ### Patch Changes

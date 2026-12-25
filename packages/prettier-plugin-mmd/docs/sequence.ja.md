@@ -955,7 +955,7 @@ CSS は図全体に当たり、整形はセレクターを書かないので、
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
-[fixture: sequence/directives/color-function-gaps]
+[fixture: directives/color-function-gaps]
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/function-single-tab-printed-as-one-space]
 [fixture: colors/function-comma-runs-printed-as-comma-space]
@@ -2350,7 +2350,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
   [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
   [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
-  [test: U+2029 before the colon in a classDef line of a block diagram stays]
   [test: U+2028 between an id and `()`]
   [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
   [test: U+2028 before a style that starts with a colon in a flowchart style stays]
