@@ -1321,13 +1321,14 @@ sequenceDiagram
 `title` and `title:` are followed by one space, and the rest of the line is kept
 as written, except for the spaces and tabs at its start, which join that one
 space, and at its end, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none:
-`title   My diagram  ` is printed `title My diagram`, and a run of spaces and
-tabs inside the text is printed as one space too, unless the frontmatter or
-directives of the diagram declare
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none, both
+unless a `white-space` declaration reaches the title: `title   My diagram  ` is
+printed `title My diagram`, and a run of spaces and tabs inside the text is
+printed as one space too, unless the frontmatter or directives of the diagram
+declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-for the title, which draws the spaces and tabs at its start and the runs inside
-it: they stay as written then (see
+for the title, which draws the spaces and tabs at its start and at its end and
+the runs inside it: they stay as written then (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
 follows the form that a diagram with no such declaration gets, in every diagram,
@@ -1342,7 +1343,7 @@ and
 title/text-padding-dropped] [fixture: title/text-padding-dropped-colon]
 [fixture: title/acctitle-runs-kept] [test: sequence accTitle runs beside U+2028,
 U+2029, and U+00A0] [fixture: title/title-white-space-start-blanks-kept]
-[fixture: title/title-white-space-end-blanks-dropped] [fixture:
+[fixture: title/title-white-space-end-blanks-kept] [fixture:
 title/title-white-space-runs-kept]
 
 A title of spaces and tabs only stays as written. At the end of the text,
@@ -1375,8 +1376,8 @@ title/title-white-space-directive-touching-text-kept]
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
 and at its end included, and draws the title without the spaces and tabs at its
-end, and at its start unless the frontmatter or directives of the diagram
-declare `white-space` for the title (see
+start and at its end unless the frontmatter or directives of the diagram declare
+`white-space` for the title (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 So `title`, a line break, and `A->>B: x` is printed as `title A->>B: x`, which
 shows that the next line is the title: mermaid.js reads it so.
@@ -1385,22 +1386,28 @@ shows that the next line is the title: mermaid.js reads it so.
 [corpus fixture: sequence/db-title-next-line-indented] [fixture:
 title/tab-and-colon-line-break] [fixture: title/line-break-indented]
 
-The spaces and tabs at the end of a title are left out, also where a `;` follows
-it, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-whitespace before a `;` that ends a statement and none at the end of a line. A
-`;` that the line rule ignores, because a trigger stands in another statement of
-the line, is no text of the title either, with the whitespace after it:
+Unless a declared `white-space` reaches the title, the spaces and tabs at the
+end of a title are left out, also where a `;` follows it, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
+before a `;` that ends a statement and none at the end of a line. A `;` that the
+line rule ignores, because a trigger stands in another statement of the line, is
+no text of the title either, with the whitespace after it:
 `accDescr {style:#x} title x;` followed by two spaces is printed
-`accDescr: style:#x` and `title x`, as it is without the whitespace. It stays
-where the line holds another `;` of its own, such as the one of an entity
-(`#35;`) or one before it: the statements stay on their line, and without this
-`;` the line rule would ignore the other one. `A->>B: style:#x;; title x;`
-followed by two spaces is printed `A ->> B: style:#x;; title x;`. Removing
-spaces and tabs after the retained `;` changes neither the title nor which `;`
-the line rule ignores. Prettier removes line-end whitespace, so
+`accDescr: style:#x` and `title x`, as it is without the whitespace. Where a
+declared `white-space` reaches the title, those spaces are drawn, so they stay,
+and only the `;` goes. The `;` stays where the line holds another `;` of its
+own, such as the one of an entity (`#35;`) or one before it: the statements stay
+on their line, and without this `;` the line rule would ignore the other one.
+`A->>B: style:#x;; title x;` followed by two spaces is printed
+`A ->> B: style:#x;; title x;`. Removing spaces and tabs after the retained `;`
+changes neither the title nor which `;` the line rule ignores. Prettier removes
+line-end whitespace, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that form.
 
 [fixture: title/trailing-whitespace-dropped] [fixture:
+title/title-white-space-blanks-before-semicolon-kept] [fixture:
+title/title-white-space-blanks-around-ignored-semicolon-kept] [fixture:
+title/title-white-space-blanks-before-hash-kept] [fixture:
 title/semicolon-after-whitespace-dropped] [fixture:
 title/ignored-semicolon-after-whitespace-dropped-trigger-in-other-statement]
 [fixture:

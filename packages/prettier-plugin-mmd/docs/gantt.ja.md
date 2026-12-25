@@ -829,12 +829,19 @@ gantt
 mermaid.js はそれらを Db に残しますが、それらがなくても同じ図を描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `dateFormat   YYYY-MM-DD  ` は `dateFormat YYYY-MM-DD` と印字します。
+宣言された `white-space` が軸の目盛りのテキストに届く図では、
+`axisFormat` の値の両端の空白とタブは、目盛りのテキストに描かれて、
+その位置をずらすので、
+残します（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 [fixture: settings/format-padding-dropped]
+[fixture: settings/axis-format-white-space-padding-kept]
 
 日付書式の中の半角空白とタブの連なりは、書かれたままにします。
 mermaid.js の
