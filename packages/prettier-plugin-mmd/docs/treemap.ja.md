@@ -989,9 +989,35 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 文は普通に整形します。
 詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
 を参照してください。
-`#` があり、整形が残す `;` もある行のスタイルも保ちます。
+`#` があり、整形が残す `;` もある行で始まる文のスタイルも保ちます。
 mermaid.js の行の規則は `:` と後の `#` の間の空白を読むため、
 2 回目の整形でも同じテキストである必要があります。
+そうした行の終わりで行の規則が無視する `;` も残ります ([Semicolons](#semicolons)
+を参照)。
+`classDef zz a:1 ; classDef yy color:#00f;` は書かれたままに印字します。
+`color` の `:` の後に空白を足すと、
+mermaid.js が `#00f;` を実体参照として読むためです。
+
+[fixture: treemap/styles/class-def-line-end-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-line-end-spaced-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-second-line-end-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-end-of-text-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-row-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-comment-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-before-empty-line-kept]
+[fixture: treemap/styles/class-def-spaced-end-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-tab-after-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-spaced-end-of-text-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-space-before-comment-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-space-before-directive-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-two-semicolons-kept]
+[fixture: treemap/styles/class-def-semicolon-hash-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-between-semicolons-kept]
+[fixture:
+treemap/styles/class-def-semicolon-hash-multiline-directive-in-style-kept]
+[test: treemap style terminator kept and a form feed after it dropped on a line with a hash and a kept semicolon]
+
 ほかの行では、ディレクティブや残る `;` があっても、
 スタイルの印字は変わりません。
 `classDef zz fill : #f00` は、
@@ -1138,6 +1164,18 @@ U+2028 の付いた `classDef zz fill: red` になります。
 [fixture:
 semicolons/class-terminator-beside-hash-trailing-whitespace-dropped]
 [test: leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays]
+
+行の前のほうの `;` が残るためにその `;` が残り、
+行の後ろがそうした空白だけのときは、前の空白も除きます。
+`;` の前の空白は [規則 1](./printed-form.ja.md#1-記号の横の空白)
+が除くからです。
+`classDef zz a:1 ; classDef yy color:#00f ;` は
+`classDef zz a:1 ; classDef yy color:#00f;` と印字します。
+
+[fixture: semicolons/class-terminator-after-earlier-hash-kept]
+[fixture: semicolons/class-terminator-two-declarations-kept]
+[fixture: semicolons/class-terminator-after-semicolon-in-style-kept]
+[fixture: styles/class-def-line-end-spaced-semicolon-hash-kept]
 
 文がテキストの末尾で終わっていても同じです。
 
