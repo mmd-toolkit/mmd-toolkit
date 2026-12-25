@@ -1,17 +1,22 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
-import {
-  agentflowStatements,
-  isOnKeptLine as isOnKeptAgentflowLine,
-} from "./agentflow-layout.ts"
+import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { agentflowStatements } from "./agentflow-layout.ts"
+import { findBlockKeptLines } from "./block-kept-lines.ts"
+import { findC4KeptLines } from "./c4-kept-lines.ts"
+import { findClassKeptLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
+import { findErKeptLines } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
+import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
+import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
 import {
   classifySequenceStatement,
   sequenceStatements,
@@ -48,6 +53,9 @@ import {
   startsMark,
   textRead,
 } from "./source.ts"
+import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
+import { findVennKeptLines } from "./venn-kept-lines.ts"
+import { findXychartKeptLines } from "./xychart-kept-lines.ts"
 import { xychartBlockStatements } from "./xychart-layout.ts"
 
 /**
@@ -1555,6 +1563,22 @@ export function holdsKeptSemicolon(
 }
 
 /**
+ * Whether the gaps of a kept line keep every `;` of the line: where one of
+ * them stays, the others stay with it, so that the line rule still selects the
+ * one it selects (docs/class.md, Semicolons at the end of a style statement).
+ * A `;` of a directive counts too, though the line rule does not read it. The
+ * line starts at `start`: what follows a closing that moved to a line of its
+ * own is a line of its own.
+ */
+export function keepsLineSemicolons(
+  source: Source,
+  offset: number,
+  start: number = lineStartOf(source, offset),
+): boolean {
+  return holdsKeptSemicolon(source, start, lineEndOf(source, offset))
+}
+
+/**
  * Whether the `;` at `offset` stays in a treemap because an earlier one of its
  * line stays: the line rule ignores it, as `ignored` records, and without it
  * would ignore that earlier one instead (docs/treemap.md, Semicolons).
@@ -2729,7 +2753,7 @@ export function splitsClosing(
   printedEnd?: number,
 ): boolean {
   if (kept.splitClosings !== undefined) {
-    const { first } = printedLineOf(source, closingStart, kept.splitClosings)
+    const { first } = printedLineOf(source, closingStart, { kept })
     return first === closingStart
   }
   const line = lineStartOf(source, closingStart)
@@ -3468,33 +3492,30 @@ function joinSegments(
 }
 
 /**
- * The segments as printed: without the `;` dropped right before a U+2028 or
- * U+2029, and, where the printer drops every `;` that the line rule reads,
- * without all of them; a `;` that stays keeps the others with it (see
- * `printInlineGap`), and a `;` of a directive is not one of them. Flowchart
- * and state decide which lines to keep from the written `;`, and a value
- * that continues on the next line (`continues`) holds its `;`, so only the
- * first kind is left out there.
+ * The segments of the line as printed: without a `;` dropped right before a
+ * U+2028 or U+2029, and without the others that the printer drops where it
+ * drops each `;` on its own, which a joined line does not where it keeps them
+ * all (`keepsLineSemicolons`) (docs/sequence.md, Line separators).
  */
 function withoutDroppedSemicolons(
   source: Source,
-  segments: readonly ReadableSegment[],
-  continues: boolean,
+  { first, end, semicolons }: PrintedLine,
 ): readonly ReadableSegment[] {
-  const semicolons = segments.flatMap(({ offsets }) =>
-    offsets.filter((offset) => source.text[offset] === ";"),
-  )
-  const { type } = source.root.body
-  const dropsAll =
-    !continues &&
-    type !== "FlowchartDiagram" &&
-    type !== "StateDiagram" &&
-    semicolons.every((offset) => isDroppedSemicolon(source, offset))
-  const dropped = new Set(
-    dropsAll
-      ? semicolons
-      : semicolons.filter((offset) => isDroppedBeforeSeparator(source, offset)),
-  )
+  const segments = readSegments(source, first, end)
+  const dropsEach =
+    semicolons === "separate" ||
+    (semicolons === "joined" && !keepsLineSemicolons(source, first))
+  const dropped = new Set<number>()
+  for (const { offsets } of segments) {
+    for (const offset of offsets) {
+      if (
+        source.text[offset] === ";" &&
+        (isDroppedBeforeSeparator(source, offset) ||
+          (dropsEach && isDroppedSemicolon(source, offset)))
+      )
+        dropped.add(offset)
+    }
+  }
   return segments.map((segment) => withoutOffsets(segment, dropped))
 }
 
@@ -4039,39 +4060,95 @@ export function findDirectionValueEnd(
   return holds ? second + 1 : undefined
 }
 
+/** The block printer's rules that decide the line a separator belongs to. */
+interface SeparatorLineRules {
+  readonly kept?: KeptLines
+  readonly statements?: DiagramStatements
+}
+
 /**
- * The statements that the printer separates on this line, if any, with the
- * rules for the gap between them. Only the diagram holds statements in a
- * quadrant or XY chart.
+ * The lines kept by the diagram printer and the statements it separates
+ * elsewhere. Layout asks before the block prints its gaps. The lines matter
+ * where a `;` in a gap can be dropped on its own but kept with another `;`.
  */
-function separatedStatementsOf(
-  source: Source,
-  first: number,
-): DiagramStatements | undefined {
+function separatorLineRulesOf(source: Source): SeparatorLineRules {
   const diagram = source.root.body
   switch (diagram.type) {
+    case "FlowchartDiagram":
+      return { kept: findFlowchartKeptLines(source) }
     case "AgentflowDiagram":
-      return isOnKeptAgentflowLine(source, first)
-        ? undefined
-        : agentflowStatements(source)
+      return {
+        kept: findAgentflowKeptLines(source),
+        statements: agentflowStatements(source),
+      }
     case "SequenceDiagram":
+      return {
+        kept: findSequenceKeptLines(source),
+        statements: sequenceStatements,
+      }
     case "QuadrantDiagram":
     case "XychartDiagram":
-      if (findSemicolonLines(source).has(first)) return undefined
-      if (diagram.type === "SequenceDiagram") return sequenceStatements
       return {
-        listsOf(node) {
-          if (node !== diagram) return []
-          const statements =
-            diagram.type === "XychartDiagram"
-              ? xychartBlockStatements(diagram)
-              : diagram.body
-          return [{ head: diagram.range[0], statements }]
+        kept:
+          diagram.type === "XychartDiagram"
+            ? findXychartKeptLines(source)
+            : findQuadrantKeptLines(source),
+        statements: {
+          listsOf(node) {
+            if (node !== diagram) return []
+            const statements =
+              diagram.type === "XychartDiagram"
+                ? xychartBlockStatements(diagram)
+                : diagram.body
+            return [{ head: diagram.range[0], statements }]
+          },
+          isDroppedAtTopLevel: () => false,
         },
-        isDroppedAtTopLevel: () => false,
       }
+    case "ClassDiagram":
+      return { kept: findClassKeptLines(source) }
+    case "BlockDiagram":
+      return { kept: findBlockKeptLines(source) }
+    case "ErDiagram":
+      return { kept: findErKeptLines(source) }
+    case "RequirementDiagram":
+      return { kept: findRequirementKeptLines(source) }
+    case "UsecaseDiagram":
+      return { kept: findUsecaseKeptLines(source) }
+    case "VennDiagram":
+      return { kept: findVennKeptLines(source) }
+    case "C4Diagram":
+      return { kept: findC4KeptLines(source) }
+    // State reads the written line (see `printedLineOf`), and a treemap keeps
+    // an ignored `;` after an earlier one (`staysForEarlierSemicolon`). The
+    // other diagram types have no `style` or `classDef` statement, and each
+    // `;` of their lines is read on its own.
+    case "StateDiagram":
+    case "TreemapDiagram":
+    case "ErrorDiagram":
+    case "GanttDiagram":
+    case "JourneyDiagram":
+    case "MindmapDiagram":
+    case "TimelineDiagram":
+    case "SankeyDiagram":
+    case "KanbanDiagram":
+    case "IshikawaDiagram":
+    case "PieDiagram":
+    case "GitgraphDiagram":
+    case "InfoDiagram":
+    case "PacketDiagram":
+    case "ArchitectureDiagram":
+    case "RadarDiagram":
+    case "RailroadDiagram":
+    case "WardleyDiagram":
+    case "CynefinDiagram":
+    case "EventmodelingDiagram":
+    case "TreeviewDiagram":
+      return {}
     default:
-      return undefined
+      throw new Error(
+        `prettier-plugin-mmd: unknown diagram ${JSON.stringify(diagram satisfies never)}`,
+      )
   }
 }
 
@@ -4080,10 +4157,11 @@ interface PrintedLine {
   readonly first: number
   readonly end: number
   /**
-   * Whether a value continues on the next line. Its `;` at the line break is
-   * part of the value, even where `isDroppedSemicolon` would drop it in a gap.
+   * How the line treats its `;` (see `withoutDroppedSemicolons`). A value
+   * that continues on the next line holds its `;` at the line break, even
+   * where `isDroppedSemicolon` would drop it in a gap.
    */
-  readonly continues: boolean
+  readonly semicolons: "written" | "joined" | "separate"
 }
 
 /**
@@ -4106,14 +4184,19 @@ function statementLineOf(
   const next = starts[after] ?? source.text.length
   const last = findStructuralTokenEndingBefore(source, next)
   if (last === undefined || last.range[1] <= start)
-    return { first: start, end: Math.min(next, end), continues: false }
+    return { first: start, end: Math.min(next, end), semicolons: "separate" }
   const stop = last.range[1]
-  if (stop >= end) return { first: start, end, continues: stop > end }
+  if (stop >= end)
+    return {
+      first: start,
+      end,
+      semicolons: stop > end ? "written" : "separate",
+    }
   const run = readPrintedRunAfter(source, stop, statements)
   return {
     first: start,
     end: Math.min(end, run?.range[1] ?? stop),
-    continues: false,
+    semicolons: "separate",
   }
 }
 
@@ -4126,26 +4209,32 @@ function statementLineOf(
 function printedLineOf(
   source: Source,
   offset: number,
-  splitClosings?: readonly number[],
+  { kept, statements }: SeparatorLineRules,
 ): PrintedLine {
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
+  const splitClosings = kept?.splitClosings
   if (splitClosings === undefined) {
-    const statements = separatedStatementsOf(source, first)
+    if (source.root.body.type === "StateDiagram" || kept?.verbatim.has(first))
+      return { first, end, semicolons: "written" }
+    if (kept?.joined.has(first)) return { first, end, semicolons: "joined" }
     return statements === undefined
-      ? { first, end, continues: false }
+      ? { first, end, semicolons: "separate" }
       : statementLineOf(source, offset, first, end, statements)
   }
   const next = findFirstIndex(splitClosings, (start) => start > offset)
   return {
     first: Math.max(first, splitClosings[next - 1] ?? first),
     end: Math.min(end, splitClosings[next] ?? end),
-    continues: false,
+    semicolons: "written",
   }
 }
 
-/** What `separatorsDecideLineRule` found for each printed range of each source. */
-const separatorLineRulesBySource = new WeakMap<Source, Map<string, boolean>>()
+/** The diagram's rules and the decision for each printed range, found once. */
+const separatorLineRulesBySource = new WeakMap<
+  Source,
+  { rules: SeparatorLineRules; decisions: Map<string, boolean> }
+>()
 
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
@@ -4161,33 +4250,22 @@ export function separatorsDecideLineRule(
   source: Source,
   offset: number,
 ): boolean {
-  const kept =
-    source.root.body.type === "FlowchartDiagram"
-      ? findFlowchartKeptLines(source)
-      : undefined
-  const { first, end, continues } = printedLineOf(
-    source,
-    offset,
-    kept?.splitClosings,
-  )
-  const key = `${first}:${end}`
   let found = separatorLineRulesBySource.get(source)
   if (found === undefined) {
-    found = new Map()
+    found = { rules: separatorLineRulesOf(source), decisions: new Map() }
     separatorLineRulesBySource.set(source, found)
   }
-  let decides = found.get(key)
+  const line = printedLineOf(source, offset, found.rules)
+  const key = `${line.first}:${line.end}`
+  let decides = found.decisions.get(key)
   if (decides === undefined) {
-    const segments = withoutDroppedSemicolons(
-      source,
-      readSegments(source, first, end),
-      continues,
-    )
-    if (kept !== undefined) {
+    const segments = withoutDroppedSemicolons(source, line)
+    const { kept } = found.rules
+    if (kept?.splitClosings !== undefined) {
       const text = segments.map((segment) => segment.text).join(" ")
       decides =
         segments.length > 1 &&
-        (kept.joined.has(first) || kept.verbatim.has(first)) &&
+        (kept.joined.has(line.first) || kept.verbatim.has(line.first)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
     } else {
       decides =
@@ -4195,7 +4273,7 @@ export function separatorsDecideLineRule(
         (ignoredSemicolonsIn(segments).length > 0 ||
           ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)
     }
-    found.set(key, decides)
+    found.decisions.set(key, decides)
   }
   return decides
 }

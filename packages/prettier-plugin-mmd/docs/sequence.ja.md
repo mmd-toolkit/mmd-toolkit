@@ -2304,10 +2304,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
-  ここで見る行は、整形が印字する行です。
-  整形が落とす `;` は含みません。
-  書かれた 1 行の文をそれぞれの行に印字するときは、隙間を持つ文と、
-  その行でその文の後に印字するものだけです。
+  ここで見るのは、書かれた行から、整形が落とす `;` を除いたものです。
+  `;` が文をまとめて残さず、文をそれぞれの行に印字するときは、隙間を持つ文と、
+  その行でその文の後に印字するものだけを見ます。
   quadrant chart の `title`、U+2029、`style:#x;` は `title style:#x` と印字し、
   `A->>B`、U+2028、`: foo; C->>D: style x:#f00;` は、
   `A ->> B: foo` と `C ->> D: style x:#f00;` の 2 行に印字します。
@@ -2349,6 +2348,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: class prints a space for U+2029 when a directive holds a semicolon and the style loses its own]
   [test: class prints a space for U+2029 when only a directive holds a semicolon]
   [test: state keeps U+2029 before the colon of a description whose semicolon stays]
+  [test: class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon]
 
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。

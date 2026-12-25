@@ -2239,13 +2239,14 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. The line that is looked at is the line as the
-  formatter prints it: without a `;` that it drops, and, where it prints the
-  statements of a written line on lines of their own, with only the statement
-  that holds the gap and what it prints after that statement on its line. So in
-  a quadrant chart, `title`, U+2029, and `style:#x;` is printed
-  `title style:#x`, and `A->>B`, U+2028, and `: foo; C->>D: style x:#f00;` is
-  printed `A ->> B: foo` and `C ->> D: style x:#f00;` on two lines.
+  `: style x:#f00;` stays as well. The line that is looked at is the written
+  line without the `;` that the formatter drops. Where no `;` keeps its
+  statements together and the formatter prints them on lines of their own, it is
+  only the statement that holds the gap, with what is printed after that
+  statement on its line. So in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`, and `A->>B`, U+2028, and
+  `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
+  `C ->> D: style x:#f00;` on two lines.
 
   [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
   drops U+2029 in a title split from the header] [test: xychart prints a space
@@ -2283,7 +2284,8 @@ characters as escapes too (see
   spaces] [test: class prints a space for U+2029 when a directive holds a
   semicolon and the style loses its own] [test: class prints a space for U+2029
   when only a directive holds a semicolon] [test: state keeps U+2029 before the
-  colon of a description whose semicolon stays]
+  colon of a description whose semicolon stays] [test: class keeps U+2029 when
+  an empty description block keeps the line and a directive holds a semicolon]
 
   The `classDef` statement of a state diagram stays as written, like the
   `classDef` and `style` statements of a class diagram and the `style` statement

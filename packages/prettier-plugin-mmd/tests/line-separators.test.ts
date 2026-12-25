@@ -11601,6 +11601,11 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "classDiagram\n  classDef c, d style: #x\n",
     ],
     [
+      "class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon",
+      'classDiagram\naccDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill:style:#x;\n',
+      'classDiagram\n  accDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill: style:#x;\n',
+    ],
+    [
       "class prints a space for U+2029 when a directive holds a semicolon and the style loses its own",
       'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x;\n',
       'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
