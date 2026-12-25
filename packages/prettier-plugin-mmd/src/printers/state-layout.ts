@@ -407,7 +407,8 @@ function holdsBrace(source: Source, start: number, end: number): boolean {
  *   Multi-line values and Notes).
  * - A transition has one space on each side of its arrow (docs/state.md,
  *   Arrow spacing).
- * - The `:` of a description or a label has one space on each side
+ * - The `:` of a description or a label has one space after it, except before
+ *   a `%%` that touches it, and that of a label has one before it
  *   (docs/state.md, Descriptions and labels).
  * - What follows the id of a note, and the second description of an alias
  *   definition, are kept as written (docs/state.md, Notes and Aliases).
@@ -1635,7 +1636,8 @@ function addClassIdListRules(
 
 /**
  * Adds the rules of the `:` of a description or a label after a state
- * reference: one space after it, and before it the space of `colonRule`, none
+ * reference: one space after it, except before a `%%` that touches it, and
+ * before it the space of `colonRule`, none
  * for the description of a state and one for the label of a transition
  * (docs/state.md, Descriptions and labels), except before the `:` after a
  * reference that a space would make a keyword (see

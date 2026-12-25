@@ -1270,19 +1270,21 @@ descriptions-and-labels/acc-block-runs-collapsed] [fixture:
 descriptions-and-labels/acctitle-runs-kept] [test: state accTitle runs beside
 U+2028, U+2029, and U+00A0]
 
-The `:` of a description touches the id of its state and has one space after it:
-`A : waiting` becomes `A: waiting`. The whitespace before it is the one that the
-examples in the documentation of mermaid.js write at least twice as often as any
-other: the examples write 4 descriptions without a space before the `:` and 1
-with one (counted as under
+The `:` of a description touches the id of its state and has one space after it,
+except before a `%%` that touches it (see the next paragraph): `A : waiting`
+becomes `A: waiting`. The whitespace before it is the one that the examples in
+the documentation of mermaid.js write at least twice as often as any other: the
+examples write 4 descriptions without a space before the `:` and 1 with one
+(counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-The `:` of a transition label has one space on each side, as the label stands
-between the transition and its text: `A-->B:submit` becomes `A --> B : submit`.
-The examples write 13 labels with a space before the `:` and 2 without, counted
-in the same way, which is more than twice as often, so the label keeps the
-space. A directive between the id and the `:` of a description is placed as
-under [Directives](#directives), where the gap is printed as without the
-directive: `A %%{init: {}}%%: x` becomes `A%%{init: {}}%%: x`.
+The `:` of a transition label has one space on each side, with the same
+exception after it, as the label stands between the transition and its text:
+`A-->B:submit` becomes `A --> B : submit`. The examples write 13 labels with a
+space before the `:` and 2 without, counted in the same way, which is more than
+twice as often, so the label keeps the space. A directive between the id and the
+`:` of a description is placed as under [Directives](#directives), where the gap
+is printed as without the directive: `A %%{init: {}}%%: x` becomes
+`A%%{init: {}}%%: x`.
 
 [fixture: descriptions-and-labels/spaced] [fixture:
 descriptions-and-labels/directive-between-id-and-colon]
@@ -1299,7 +1301,9 @@ Where whitespace is written between the two, it is printed as one space:
 [fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
 descriptions-and-labels/percent-after-label-colon-touching] [fixture:
 descriptions-and-labels/percent-after-colon-and-directive] [fixture:
-descriptions-and-labels/percent-after-colon-and-space]
+descriptions-and-labels/percent-after-colon-and-space] [fixture:
+descriptions-and-labels/percent-after-label-colon-and-directive] [fixture:
+descriptions-and-labels/percent-after-label-colon-and-space]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count

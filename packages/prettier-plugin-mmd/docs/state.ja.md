@@ -1411,6 +1411,7 @@ stateDiagram-v2
 [test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
+ただし、`%%` が `:` に接しているときは、次の段落のとおり後に空白を置きません。
 `A : waiting` は `A: waiting` になります。
 `:` の前の空白は、mermaid.js の文書の例が、
 ほかのどの形よりも 2 倍以上の頻度で書く形です。
@@ -1420,6 +1421,7 @@ stateDiagram-v2
 を参照してください。
 遷移のラベルの `:` の両側には、空白を 1 つずつ置きます。
 ラベルは遷移とそのテキストの間に立つからです。
+`:` の後の空白には、説明と同じ例外があります。
 `A-->B:submit` は `A --> B : submit` になります。
 例は、同じ数え方で、`:` の前に空白のあるラベルを 13 件、
 ないラベルを 2 件書いていて、2 倍を超える頻度なので、ラベルは空白を残します。
@@ -1446,6 +1448,8 @@ mermaid.js 10.9.8 と 11.7.0 は、このような `%%` をコメントの始ま
 [fixture: descriptions-and-labels/percent-after-label-colon-touching]
 [fixture: descriptions-and-labels/percent-after-colon-and-directive]
 [fixture: descriptions-and-labels/percent-after-colon-and-space]
+[fixture: descriptions-and-labels/percent-after-label-colon-and-directive]
+[fixture: descriptions-and-labels/percent-after-label-colon-and-space]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
