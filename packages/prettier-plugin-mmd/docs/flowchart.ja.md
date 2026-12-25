@@ -5432,10 +5432,14 @@ subgraph の id は生成されたものになり、ブロックは、
 
 そのような行で `subgraph` の前に文があるとき (`end;subgraph "S" accDescr {}`
 など) は、行を 1 つのまま残します。
+この行は、そこで終わる subgraph と、そこで始まる subgraph をつなぎます。
+そのような行がいくつもあれば、いくつもの subgraph がつながります。
+ブロックのない `end;subgraph T` のような行は、2 行に分けて印字するので、
+何もつなぎません。
 `subgraph` の前に文があってもなくても、
-本文を囲む行 (それらの `subgraph` か `end` がある行) のどれも、
-ほかの理由で書かれたまま残らなければ、その subgraph の本文と、
-行を分け合う subgraph の本文は整形します。
+その subgraph とそれにつながる subgraph の `subgraph` か `end`
+がある行のどれも、ほかの理由で書かれたまま残らなければ、
+それらの本文は整形します。
 このとき、本文に書かれたまま残る行があっても、ほかの行は残しません。
 
 [fixture: subgraph-header/whitespace-before-block-following-end-kept]
@@ -5444,6 +5448,9 @@ subgraph の id は生成されたものになり、ブロックは、
 [fixture: subgraph-header/kept-line-in-body-after-following-end]
 [fixture: subgraph-header/kept-line-after-following-end]
 [fixture: subgraph-header/kept-line-in-body-with-statement-after-end]
+[fixture: subgraph-header/kept-line-in-body-between-joined-subgraphs]
+[fixture: subgraph-header/kept-line-after-joined-subgraphs]
+[fixture: subgraph-header/kept-line-in-body-after-split-end]
 
 タイトルのない 1 語の名前の前の空白も、`subgraph` と名前の間に、
 ディレクティブを除いて空白文字が 2 つ以上あるときは、id が変わることがあります。
