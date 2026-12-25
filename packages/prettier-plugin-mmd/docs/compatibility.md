@@ -17580,6 +17580,9 @@ existing layout.
 
 [fixture: er/styles-and-classes/style-unit-padding] [fixture:
 er/styles-and-classes/over-lines-joined] [fixture:
+er/styles-and-classes/styles-after-directive] [fixture:
+er/multi-line-statements/style-comment-continuation] [fixture:
+er/multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 requirement/styles-and-classes/style-unit-padding]
 
 ## Lines that hold a `;`
