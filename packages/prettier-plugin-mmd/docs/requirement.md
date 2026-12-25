@@ -128,9 +128,11 @@ and classes, after one space; the fields follow on lines of their own, and the
 `}` closes the body on a line of its own. The opening brace follows one space
 for spaces and tabs under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as Prettier prints
-CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing comments
-or directives keeps its line breaks and indents other structural continuations
-one level inside the keyword.
+CSS `a{\ncolor:red;\n}` as `a {\n  color: red;\n}`. A header containing
+comments, or directives that start a line, keeps its line breaks (a line break
+after a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
+and indents other structural continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
@@ -231,9 +233,12 @@ requirementDiagram
 A field is printed on one line: its keyword, the `:` touching it, and its value
 after one space. The colon is the colon of a key: the line gives the field its
 one value (step 2 of
-[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Comments or
-directives keep their line breaks; structural continuations and intervening
-trivia stand one level inside the field.
+[Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). Comments, or
+directives that start a line, keep their line breaks, and a line break after a
+directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+structural continuations and intervening trivia stand one level inside the
+field.
 
 [fixture: fields/comment-and-directive-continuations] [fixture:
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
@@ -392,6 +397,7 @@ lexer reads them as such words.
 [fixture: names/plain-names-without-quotes] [fixture:
 names/names-that-need-quotes] [fixture: names/names-next-to-a-direction-line]
 [fixture: names/name-in-quotes-before-a-direction-line-kept] [fixture:
+names/quoted-name-with-directive-before-next-line] [fixture:
 names/names-read-the-same-without-quotes] [test: a requirement name with a C0
 control character loses its quotes] [test: a requirement name with DEL loses its
 quotes] [test: a requirement name with a C1 control character loses its quotes]
@@ -583,7 +589,10 @@ The classes after `:::`, in a requirement, in an element, and in a statement of
 a name and its classes, the first class touches the `:::`, and the `,` between
 them touches the class before it and has one space after it, as the `,` between
 the classes of an ER diagram does: `requirement r ::: a , b {` is printed
-`requirement r:::a, b {`.
+`requirement r:::a, b {`. The `:::` touches the name before it: the classes are
+a part of how the statement names one requirement or element, so the `:::` is a
+colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: class-lists/in-requirement-and-element] [fixture:
 class-lists/shorthand]
@@ -1037,10 +1046,12 @@ spaces and tabs between `direction` and its value, as Prettier prints
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a directive or comment keeps its line breaks and indents
-structural continuations one level deeper. A directive between two units has a
-space on each side where the ordinary gap has a space, as under
-[flowchart](./flowchart.md#directives).
+A direction line with a comment, or a directive that starts a line, keeps its
+line breaks and indents structural continuations one level deeper; a line break
+after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+A directive between two units has a space on each side where the ordinary gap
+has a space, as under [flowchart](./flowchart.md#directives).
 
 [fixture: direction/directive-and-comment-line-kept]
 
@@ -1128,16 +1139,22 @@ line break no form, and
 
 [fixture: statements-one-per-line/string-continued-after-styles]
 
-A statement of that kind with a comment line or a directive in it cannot be
-joined, and has to stay on the line of the statement before it; so does one that
-stands on a line that holds a `;`, since such a line keeps its statements
-together (see below). The line is printed as written, from the first statement
-to the end of the second.
+A statement of that kind with a comment line, or a directive that starts a line,
+in it cannot be joined, and has to stay on the line of the statement before it;
+so does one that stands on a line that holds a `;`, since such a line keeps its
+statements together (see below). The line is printed as written, from the first
+statement to the end of the second.
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept] [fixture:
-statements-one-per-line/continued-with-directive-kept] [fixture:
+statements-one-per-line/continued-with-directive-at-line-start-kept] [fixture:
 statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
 statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+A directive that ends a line of such a statement does not keep that line break
+(see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+
+[fixture: statements-one-per-line/continued-with-directive-joined]
 
 A statement of that kind that ends on a line that holds a kept `;`, such as the
 `;` of the class `c;` in `:::c;` or the last character of a comment, is printed
@@ -1879,12 +1896,14 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
-Comments and directives keep line breaks without freezing structural columns:
-continuations and intervening trivia stand one level deeper. This applies to
-block headers, fields, relationships and other statements. The line that holds
-the name and the `{` of a block stands at the level of its statement. The
-whitespace inside a value follows the rules of its text, here as on one line
-(see [Fields](#fields) and
+Comments, and directives that start a line, keep line breaks (a line break after
+a directive that ends a line is joined, see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
+without freezing structural columns: continuations and intervening trivia stand
+one level deeper. This applies to block headers, fields, relationships and other
+statements. The line that holds the name and the `{` of a block stands at the
+level of its statement. The whitespace inside a value follows the rules of its
+text, here as on one line (see [Fields](#fields) and
 [Accessibility statements](#accessibility-statements)). The whitespace before
 the first line break of each gap stays. After the `-` of a relation, before such
 a line break, it is needed: every version that counts rejects `a -`, a line
@@ -2630,11 +2649,12 @@ quotes on a later line] [test: requirement: U+2028, a comment, and a line of
 whitespace inside the line of an element, with its name in quotes on a later
 line]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. For spaces and tabs,
+the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). A directive that is not closed keeps the line as written,
 but for the whitespace at its end after a word argument.

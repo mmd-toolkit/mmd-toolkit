@@ -1391,8 +1391,10 @@ changes the link.
 
 [fixture: click-statements/string-over-lines-kept]
 
-A comment line or directive between the parts keeps its line breaks, with
-ordinary structural continuations aligned under
+A comment line, or a directive that starts a line, between the parts keeps its
+line breaks, and a line break after a directive that ends a line is joined (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+with ordinary structural continuations aligned under
 [Multi-line statements](#multi-line-statements).
 
 [fixture: click-statements/comment-line-between-parts-kept] [fixture:
@@ -2176,13 +2178,15 @@ space after it draws the line of today (see
 [Titles and sections](#titles-and-sections) and [Settings](#settings)). A
 `todayMarker` line with another value keeps them too. Where a directive touches
 the value of such a `todayMarker` line with nothing after it, one space is
-printed before it. A keyword with no text on its line, and `D` of `dateFormat`,
-keep a touching directive touching (see
+printed before it. A keyword with no text on its line takes the next line after
+the directive (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+`D` of `dateFormat` keeps a touching directive touching (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: directives/line-end-touching-spaced] [fixture:
 directives/line-end-date-format-d-touching-kept] [fixture:
-directives/line-end-keyword-before-next-line-touching-kept]
+directives/keyword-before-next-line-joined]
 
 [fixture: directives/after-statement-blanks-dropped] [fixture:
 directives/line-end-section-run-kept] [fixture:
@@ -2411,11 +2415,12 @@ in an axis format, it stays because removing it changes the drawing.
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
 Gantt: a U+2028 at the end of the axis format]
 
-A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed: with one space between them, also
-where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+mermaid.js reads a comment line that starts with `%` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed: with one space between them, also where they
+were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
 prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,

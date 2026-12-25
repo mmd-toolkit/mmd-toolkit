@@ -1610,14 +1610,15 @@ inside the comment, and the comment is printed with it.
 [fixture: comments/semicolon-inside-comment-kept]
 
 Dropping it in one case and keeping it in the other would make a second
-formatting differ from the first. Where only whitespace follows the `;` up to
-the end of the line, the whitespace is not printed, and the line is decided as
-it is without the whitespace: the `;` is then the last `;` of the line, which
-does not keep the statements of the line together, so `accDescr {}` and a
-message `A->>B: x #style:#x;` followed by a space are printed on two lines, as
-they are without the space, and not on one line at the first formatting and on
-two at the second. A comment on a line of its own keeps the whitespace after its
-`;` with the rest of its text.
+formatting differ from the first. Where only spaces and tabs follow the `;` up
+to the end of the line, they are not printed, and the line is decided as it is
+without them: the `;` is then the last `;` of the line, which does not keep the
+statements of the line together, so `accDescr {}` and a message
+`A->>B: x #style:#x;` followed by a space are printed on two lines, as they are
+without the space, and not on one line at the first formatting and on two at the
+second. A comment on a line of its own keeps the whitespace between its `;` and
+the text after it, with the rest of its text. The spaces and tabs at the end of
+its line are not printed.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
@@ -1627,7 +1628,8 @@ statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a
-directive]
+directive] [fixture:
+statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 A `;` that the line rule does not ignore stays in the comment, and the line
 stays together.
@@ -2427,11 +2429,13 @@ fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
 statements-one-per-line/unclosed-directive-semicolon-kept] [fixture:
 statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
-A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
-U+2028 or U+2029, and the text after the character is a line of its own. A
-directive and a comment on that line are printed as on a line after a line feed,
-with one space between them, also where they were written touching. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed, with one space between them, also where
+they were written touching. A line of only a `;` ends at a U+2028 or U+2029, and
+what follows the character is a line of its own, printed in the same way. For
+spaces and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:
 [Statements one per line](#statements-one-per-line) gives this removal by
@@ -2604,17 +2608,20 @@ to 3 give a line break there no form, and
 multi-line-statements/more-lines-joined]
 
 Each line break of a statement is decided on its own. A line break next to a
-comment or a directive stays, while structural continuations and intervening
-trivia stand one level deeper, and the other line breaks of the statement are
-joined: `autonumber`, a line break, `5 %%{init: {}}%%`, a line break, and `2` is
-printed as `autonumber 5 %%{init: {}}%%`, a line break, and `2`. The whitespace
-before the first line break of each gap is retained: it can make mermaid.js read
-later lines as part of the same statement. The whitespace inside a value follows
-the rules of its text, here as on one line: a run of spaces and tabs inside the
-text of a note is printed as one space (see
+comment or a directive stays, except a line break after a directive that ends a
+line (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+while structural continuations and intervening trivia stand one level deeper,
+and the other line breaks of the statement are joined: `autonumber`, a line
+break, `5`, a line break, and `%%{init: {}}%% 2` is printed as `autonumber 5`, a
+line break, and `%%{init: {}}%% 2`. The whitespace before the first line break
+of each gap is retained: it can make mermaid.js read later lines as part of the
+same statement. The whitespace inside a value follows the rules of its text,
+here as on one line: a run of spaces and tabs inside the text of a note is
+printed as one space (see
 [Whitespace between tokens](#whitespace-between-tokens)), so
 `Note over A, %%{init: {}}%%`, a line break, and `B: n   m` is printed
-`Note over A, %%{init: {}}%%`, a line break, and `B: n m`.
+`Note over A, %%{init: {}}%% B: n m`.
 
 [fixture: multi-line-statements/note-text-runs-collapsed]
 

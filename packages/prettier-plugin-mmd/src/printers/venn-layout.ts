@@ -11,8 +11,9 @@ import {
   trimBracketedText,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { collapseRunEdits, editsBesides } from "./text-runs.ts"
+import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
+  keptTextEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
   titleGapRule,
@@ -147,23 +148,18 @@ export function layoutVennStatement(
     const atoms: Atom[] = [{ start, end }]
     const textFrom = expectToken(findStructuralToken(source, start), "`title`")
       .range[1]
-    // The runs of the text after the directives at its start are one space, as
-    // without the directives (docs/compatibility.md, Runs of whitespace in a
-    // text that are drawn the same).
-    const afterKeyword = spaceAfterLeadingDirectivesEdits(source, [
-      textFrom,
-      statement.value.range[1],
-    ])
+    const { value } = statement
     replaceInAtoms(
       source,
       atoms,
-      [
-        ...afterKeyword,
-        ...editsBesides(
-          afterKeyword,
-          collapseRunEdits(source, textFrom, statement.value.range[1]),
-        ),
-      ].sort((a, b) => a.range[0] - b.range[0]),
+      keptTextEdits(
+        source,
+        statement.range,
+        [textFrom, value.range[1]],
+        (line) =>
+          spaceAfterLeadingDirectivesEdits(line, [textFrom, value.range[1]]),
+        isReachedByWhiteSpace(source, ...value.range),
+      ),
     )
     return { ...keptAsWritten(start, end), atoms }
   }

@@ -184,11 +184,17 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 1 行なら本体をクラスの行に残します。
 コメントは単独の行に置くもので（`{` の行の `%%` はメンバーです）、
 コメントだけの本体は複数行に書かれ、本体として印字します。
-ディレクティブだけで複数行に書かれた本体も、本体として印字します。
+それだけで 1 行に立つディレクティブがある本体も、本体として印字します。
+行の終わりに立つディレクティブの後の改行だけなら、つなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+次の行に `}` がある `class A {%%{x}%%` は `class A { %%{x}%%}` と印字します。
 
 [fixture: member-bodies/empty-unified]
 [fixture: member-bodies/comment-only-over-lines-kept]
 [fixture: member-bodies/directive-only-over-lines-kept]
+[fixture: member-bodies/empty-body-after-a-directive-at-line-end]
 [fixture: member-bodies/percent-member-kept]
 [corpus fixture: class/lex-member-percent]
 
@@ -403,7 +409,11 @@ Prettier は `x = a . b;` を `x = a.b;` と印字します。
 
 クラスの `:::` は、前の名前にも後ろの CSS クラスにも接します。
 `class A :::c` と `class A ::: c` は `class A:::c` になります。
-mermaid.js はどの書き方も同じクラスとして読むので、形を強いるものはありません。
+CSS クラスは文が 1 つのクラスを指す仕方の一部で、
+`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -2701,6 +2711,10 @@ class 図では、改行は文を終えます。
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 

@@ -32,6 +32,7 @@ import {
   holdsNoStatement,
   lineEndOf,
   lineStartOf,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import {
   accessibilityRules,
@@ -512,6 +513,43 @@ export function layoutGraphAccessibility(
   }
 }
 
+/**
+ * The atoms of an accessibility line statement before which the line feed after
+ * directives at the end of a line is joined, as the line break is without the
+ * directives (see `findLineFeedAfterDirective`). Empty for any other
+ * statement, whose line breaks stay.
+ */
+export function findGraphAccessibilityJoins(
+  source: Source,
+  statement: AgentflowStatement | FlowchartStatement,
+  end: number,
+  kept: KeptLines,
+  atoms: readonly Atom[],
+): Set<number> {
+  const joins = new Set<number>()
+  switch (statement.type) {
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+    case "FlowchartAccTitleStatement":
+    case "FlowchartAccDescrStatement":
+      break
+    default:
+      // A block is laid out by `formatDescriptionBlock`.
+      return joins
+  }
+  const start = statement.range[0]
+  if (keepsGraphLines(source, start, end, kept)) return joins
+  for (let index = 1; index < atoms.length; index++) {
+    const { start: next } = atoms[index]
+    if (
+      findLineFeedAfterDirective(source, atoms[index - 1].end, next) !==
+      undefined
+    )
+      joins.add(next)
+  }
+  return joins
+}
+
 /** Compact colon spacing follows the shared dispatch and graph exceptions. */
 function layoutGraphAccessibilityLine(
   source: Source,
@@ -584,6 +622,19 @@ function keepsGraphAccessibility(
   end: number,
   kept: KeptLines,
 ): boolean {
+  return (
+    keepsGraphLines(source, start, end, kept) ||
+    findTriviaBetween(source, start, end).length > 0
+  )
+}
+
+/** Whether the graph line exceptions keep the lines of an accessibility statement. */
+function keepsGraphLines(
+  source: Source,
+  start: number,
+  end: number,
+  kept: KeptLines,
+): boolean {
   const firstLine = lineStartOf(source, start)
   const lastLine = lineStartOf(source, end - 1)
   return (
@@ -591,8 +642,7 @@ function keepsGraphAccessibility(
     kept.verbatim.has(firstLine) ||
     kept.verbatim.has(lastLine) ||
     holdsJoiningRegion(source, start, end) ||
-    spansLinesThatCannotJoin(source, start, end) ||
-    findTriviaBetween(source, start, end).length > 0
+    spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
   )
 }
 

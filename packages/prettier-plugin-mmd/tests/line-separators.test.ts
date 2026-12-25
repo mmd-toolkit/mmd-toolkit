@@ -42950,6 +42950,36 @@ const directiveAfterSeparatorExamples: readonly (readonly [
     "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\nEnd\n",
   ],
   [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n[*]-->A\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n# d\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n# d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+    "stateDiagram-v2\n  # c\u2028%%{x}%%  %% c\n%%{y}%%\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n%%{y}%%\n%% d\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n  %%{y}%%\n  %% d\n",
+  ],
+  [
+    "state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line",
+    "stateDiagram-v2\n# c\u2028%%{x}%%  %% c\n\n[*]-->A\n",
+    "stateDiagram-v2\n  # c\n  %%{x}%% %% c\n\n  [*] --> A\n",
+  ],
+  [
     "timeline: a hash comment line, U+2028, a directive, two spaces, a comment, and two comment lines after it",
     "timeline\n# c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",
     "timeline\n  # c\u2028%%{x}%%  %% c\n%% d\n%% e\ntitle T\n",
@@ -50368,6 +50398,95 @@ describe("a directive that holds a U+2028 or U+2029 and starts the text of a tit
       await expectKept(text, text)
     },
   )
+})
+
+describe("a U+2028 or U+2029 beside a line break after a directive", () => {
+  // docs/compatibility.md, Line breaks after a directive.
+  it.each([
+    [
+      "an accDescr block of one line, the separator before the directive",
+      "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
+      "architecture-beta\n  accDescr%%{x}%%: D\n",
+    ],
+    [
+      "an accDescr block over lines, the separator after the directive",
+      "architecture-beta\naccDescr %%{x}%%\u2029\n{ a\n b\n}\n",
+      "architecture-beta\n  accDescr %%{x}%% { a\n    b\n  }\n",
+    ],
+    [
+      "an empty accDescr block",
+      "erDiagram\naccDescr\u2028%%{x}%%\n{ }\n",
+      "erDiagram\n  accDescr %%{x}%% { }\n",
+    ],
+    [
+      "a flowchart accTitle, the separator before the directive",
+      "flowchart LR\naccTitle:\u2028%%{x}%%\nT\nA\n",
+      "flowchart LR\n  accTitle: %%{x}%% T\n  A\n",
+    ],
+    [
+      "an agentflow accDescr, the separator after the directive",
+      "agentflow-beta TB\naccDescr: %%{x}%%\u2029\nT\nA\n",
+      "agentflow-beta TB\n  accDescr: %%{x}%% T\n  A\n",
+    ],
+    [
+      "the brace of a C4 boundary",
+      'C4Context\nBoundary(b,"B") %%{x}%%\u2028\n{Person(a,"A")\n}\n',
+      'C4Context\n  Boundary(b, "B") %%{x}%% {\n    Person(a, "A")\n  }\n',
+    ],
+    [
+      "an eventmodeling frame",
+      "eventmodeling\ntf\u2028%%{x}%%\n01 evt A\n",
+      "eventmodeling\ntf %%{x}%% 01 evt A\n",
+    ],
+    [
+      "a requirement header keeps the separator and the line break",
+      "requirementDiagram\nrequirement\u2028%%{x}%%\nr {\nid: 1\n}\n",
+      "requirementDiagram\n  requirement\u2028%%{x}%%\n  r {\n    id: 1\n  }\n",
+    ],
+    [
+      "an er direction keeps the separator and the line break",
+      "erDiagram\ndirection\u2029%%{x}%%\nLR\n",
+      "erDiagram\n  direction\u2029%%{x}%%\n    LR\n",
+    ],
+    [
+      "an empty class body",
+      "classDiagram\nclass A {%%{x}%%\u2028\n}\n",
+      "classDiagram\n  class A { %%{x}%%}\n",
+    ],
+    [
+      "an empty attribute block of an er entity",
+      "erDiagram\nA {%%{x}%%\u2028\n}\n",
+      "erDiagram\n  A {%%{x}%%}\n",
+    ],
+    [
+      "an empty accDescr block of a sequence diagram",
+      "sequenceDiagram\naccDescr {%%{x}%%\u2028\n}\n",
+      "sequenceDiagram\n  accDescr {%%{x}%%}\n",
+    ],
+    [
+      "the brace of a composite state",
+      "stateDiagram-v2\nstate D %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    A\n  }\n",
+    ],
+    [
+      "an empty composite state, the separator before the brace",
+      "stateDiagram-v2\nstate D {%%{x}%%\n\u2028}\n",
+      "stateDiagram-v2\n  state D {%%{x}%%}\n",
+    ],
+    [
+      "a state description, the separator before the colon",
+      "stateDiagram-v2\nA %%{x}%%\n%%{y}%%\u2028: x\n",
+      "stateDiagram-v2\n  A%%{x}%%%%{y}%%: x\n",
+    ],
+    [
+      "the brace after a state name keeps the separator and the line break",
+      "stateDiagram-v2\nstate a\nstate b %%{x}%%\u2028\n{\nA\n}\n",
+      "stateDiagram-v2\n  state a\n  state b %%{x}%%\u2028\n{\n    A\n  }\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    expect(await format(input)).toBe(output)
+    expect(await format(output)).toBe(output)
+  })
 })
 
 it("moves a line of a directive with the U+2029 before its closer", async () => {

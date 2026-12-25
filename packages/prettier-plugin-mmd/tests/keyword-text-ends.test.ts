@@ -2949,27 +2949,26 @@ describe("the whitespace before the first colon of a task of a user journey", ()
 
 /**
  * A C4 diagram reads the line after an `accTitle:` or `accDescr:` line of
- * directives only as its value, and the printer puts it one level deeper as
- * written (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * directives only as its value, and the printer joins the two lines
+ * (docs/compatibility.md, Line breaks after a directive).
  */
 const c4DirectivesOnlyExamples: readonly (readonly [string, string, string])[] =
   [
     [
       "the accTitle line of directives only of a C4 diagram",
       'C4Context\naccTitle: %%{x}%%\nPerson(a,"A")\n',
-      'C4Context\n  accTitle: %%{x}%%\n    Person(a,"A")\n',
+      'C4Context\n  accTitle: %%{x}%% Person(a,"A")\n',
     ],
     [
       "the accDescr line of directives only of a C4 diagram",
       'C4Context\naccDescr: %%{x}%%\nPerson(a,"A")\n',
-      'C4Context\n  accDescr: %%{x}%%\n    Person(a,"A")\n',
+      'C4Context\n  accDescr: %%{x}%% Person(a,"A")\n',
     ],
   ]
 
 describe("an accessibility line of directives only of a C4 diagram", () => {
   it.each(c4DirectivesOnlyExamples)(
-    "keeps %s",
+    "joins %s",
     async (_name, input, output) => {
       await expectKept(input, output)
     },

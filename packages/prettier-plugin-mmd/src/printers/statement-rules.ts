@@ -10,6 +10,7 @@ import {
   keptAsWritten,
   printWithEdits,
   replaceInAtoms,
+  spansLinesThatCannotJoin,
 } from "./layout.ts"
 import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
@@ -29,6 +30,7 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
+  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -37,6 +39,7 @@ import {
   lineStartOf,
   endingSemicolonOf,
   isDroppedSemicolon,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -622,6 +625,8 @@ function keepsLabelStyleGap(
  * statement with a style that is all whitespace, with a line break, a comment
  * or a directive, or on a line with a kept `;` stays as written, as in ER (see
  * `styleUnitsCanCompact`).
+ *
+ * Returns the edits that are made in `atoms`.
  */
 export function normalizeStyleList(
   source: Source,
@@ -651,7 +656,7 @@ export function normalizeStyleList(
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
   }: StyleListUse = {},
-): void {
+): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
@@ -668,7 +673,7 @@ export function normalizeStyleList(
       readsSeparators,
     )
   ) {
-    return
+    return []
   }
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
@@ -685,7 +690,7 @@ export function normalizeStyleList(
     let core: Range = keepsValue
       ? [skipBlanks(source, start, comma), comma]
       : trimStyle(source, [start, comma], { keepsEscapedSpace: escapesComma })
-    if (core[0] === core[1]) return
+    if (core[0] === core[1]) return []
     if (
       joinsStyles &&
       !keepsValue &&
@@ -776,17 +781,15 @@ export function normalizeStyleList(
     start = comma + 1
   }
   // An insertion at the edge of an atom is the business of the gap rules.
-  replaceInAtoms(
-    source,
-    atoms,
-    edits.filter((edit) =>
-      atoms.some((atom) =>
-        edit.range[0] === edit.range[1]
-          ? atom.start < edit.range[0] && edit.range[0] < atom.end
-          : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-      ),
+  const applied = edits.filter((edit) =>
+    atoms.some((atom) =>
+      edit.range[0] === edit.range[1]
+        ? atom.start < edit.range[0] && edit.range[0] < atom.end
+        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
     ),
   )
+  replaceInAtoms(source, atoms, applied)
+  return applied
 }
 
 /**
@@ -1466,6 +1469,100 @@ export function trimmedTextDirectiveEdits(
     { range: [range[0], range[0]], replacement: " " },
     ...leadingBlankEdits(source, textStart, " "),
   ]
+}
+
+/**
+ * The line feed after directives that start a text kept as written, after
+ * `from`, the end of its keyword, that the printer joins (see
+ * `findLineFeedAfterDirective`). Undefined where the text starts on the line of
+ * the directives.
+ */
+function findJoinedLeadingLineFeed(
+  source: Source,
+  from: number,
+  to: number,
+): number | undefined {
+  const trivia = findTriviaBetween(source, from, to)
+  let textStart = from
+  let index = 0
+  while (textStart < to) {
+    const item = trivia.at(index)
+    if (item?.range[0] === textStart) {
+      textStart = item.range[1]
+      index++
+    } else if (isWhitespace(source.text[textStart])) textStart++
+    else break
+  }
+  return textStart < to
+    ? findLineFeedAfterDirective(source, from, textStart)
+    : undefined
+}
+
+/**
+ * The edit that prints the line feed at `lineFeed` as one space, with the
+ * spaces and tabs around it, those after it unless `keepsIndentation`.
+ */
+function joinedLineFeedEdit(
+  source: Source,
+  from: number,
+  lineFeed: number,
+  keepsIndentation: boolean,
+): TextEdit {
+  let start = lineFeed
+  while (
+    start > from &&
+    (isSpaceOrTab(source.text[start - 1]) || source.text[start - 1] === "\r")
+  )
+    start--
+  let end = lineFeed + 1
+  if (!keepsIndentation) while (isSpaceOrTab(source.text[end])) end++
+  return { range: [start, end], replacement: " " }
+}
+
+/**
+ * The edits of a text kept as written from `from`, the end of its keyword, to
+ * `to`, that directives can start, in the statement at `statement`: those of
+ * `afterKeyword`, the whitespace beside those directives, and one space for each
+ * run of the text (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same). Where the statement can join without the directives, the
+ * line feed after them is joined, and both are decided for the statement
+ * written on one line: `source` with a space for the line feed, so that the
+ * offsets stay (docs/compatibility.md, Line breaks after a directive).
+ */
+export function keptTextEdits(
+  source: Source,
+  statement: Range,
+  [from, to]: Range,
+  afterKeyword: (line: Source) => readonly TextEdit[],
+  keepsIndentation: boolean,
+): TextEdit[] {
+  const lineFeed = spansLinesThatCannotJoin(source, ...statement, {
+    ignoresTrivia: true,
+  })
+    ? undefined
+    : findJoinedLeadingLineFeed(source, from, to)
+  const line =
+    lineFeed === undefined
+      ? source
+      : {
+          ...source,
+          text: `${source.text.slice(0, lineFeed)} ${source.text.slice(lineFeed + 1)}`,
+        }
+  const beside = afterKeyword(line)
+  const edits = [
+    ...beside,
+    ...editsBesides(beside, collapseRunEdits(line, from, to)),
+  ]
+  if (
+    lineFeed !== undefined &&
+    !edits.some(({ range }) => range[0] <= lineFeed && lineFeed < range[1])
+  ) {
+    const joined = joinedLineFeedEdit(source, from, lineFeed, keepsIndentation)
+    return [joined, ...editsBesides([joined], edits)].sort(
+      (a, b) => a.range[0] - b.range[0],
+    )
+  }
+  return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
 /**

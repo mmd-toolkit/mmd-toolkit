@@ -1455,8 +1455,12 @@ mermaid.js は、リンクの文字列の中の改行を、Db の URL に記録�
 
 [fixture: click-statements/string-over-lines-kept]
 
-部分の間にコメント行かディレクティブがあると、その改行を保ち、
+部分の間にコメント行か、行の始めのディレクティブがあると、その改行を保ち、
 [複数行の文](#複数行の文)に従って構造部分の続きの列をそろえます。
+行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: click-statements/comment-line-between-parts-kept]
 [fixture: click-statements/directive-between-parts]
@@ -1759,6 +1763,10 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 click、weekday/weekend、includes/excludes、アクセシビリティの行の文では、
 注釈類の改行を保ちます。
+ただし、行の終わりのディレクティブの後の改行はつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 後続の構造部分と独立したコメント行や指令行は、section の下でも、
 その文より 1 段深くそろえます。
 各隙間の最初の行の末尾と指令の内部全体は保ち、引用符付き文字列、呼び出し名、
@@ -2268,15 +2276,18 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 `off` 以外の値の `todayMarker` の行も、同じく書かれたまま残します。
 その行の値にディレクティブが接し、後ろに何もないときは、
 前に空白 1 つを置きます。
-行にテキストのないキーワードと `dateFormat` の `D` では、
-接したディレクティブは接したままにします。
+行にテキストのないキーワードは、ディレクティブの後に次の行をつなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+`dateFormat` の `D` では、接したディレクティブは接したままにします。
 詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照してください。
 
 [fixture: directives/line-end-touching-spaced]
 [fixture: directives/line-end-date-format-d-touching-kept]
-[fixture: directives/line-end-keyword-before-next-line-touching-kept]
+[fixture: directives/keyword-before-next-line-joined]
 
 [fixture: directives/after-statement-blanks-dropped]
 [fixture: directives/line-end-section-run-kept]
@@ -2514,9 +2525,10 @@ U+2028 を空白に置き換えても、消しても、
 [test: Gantt: a U+2028 at the end of the title]
 [test: Gantt: a U+2028 at the end of the axis format]
 
-`%` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 Prettier は `/*x*/  // c` を `/*x*/ // c` と印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

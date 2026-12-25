@@ -162,7 +162,10 @@ that can stand between two tokens or after the last one, a block comment
 (`/* c */`). Between two units, the whitespace beside it is that of the row A
 comment between two things, what Prettier prints beside a block comment at the
 same place, as `x = a/*c*/+b;` is printed `x = a /*c*/ + b;`, `x = [/*c*/1];` is
-printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`.
+printed `x = [/*c*/ 1];`, and `x = {  /*c*/  };` is printed `x = {/*c*/};`. A
+line break after such a directive between two units is joined as the other
+whitespace there is (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 After the last unit of a line, it is that of the row A comment after something
 on its line: one space before the directive and none after it at the end of the
 line, as `x = a;/*c*/` is printed `x = a; /*c*/`, `x = a;   /*c*/   ` is printed
@@ -528,21 +531,22 @@ and its line is added to the table below.
 In the table below, the examples are those of the documentation of the pinned
 mermaid.js.
 
-| Line                                           | Step | Printed                          | Why                                                                                                                                                        |
-| ---------------------------------------------- | ---- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An end of an edge of an architecture diagram   | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                                                 |
-| The value of a slice of a pie chart            | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                                                           |
-| The title and the description of a diagram     | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                                                   |
-| The description of a state                     | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.                                     |
-| The label of a transition between states       | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none.                             |
-| The label of a relationship of an ER diagram   | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                                                       |
-| The label of a relation between classes        | 3    | `A --> B : label`                | As for a transition.                                                                                                                                       |
-| A member that a line adds to a class           | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                                                      |
-| The text of a message of a sequence diagram    | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                                             |
-| The data of a task of a Gantt chart            | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                                                |
-| The events of a period of a timeline           | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                                                       |
-| The size of a set or a union of a Venn diagram | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                                            |
-| The colon after a gitGraph direction           | 4    | `gitGraph LR:`                   | The header is written once and no text follows the colon, so neither case of step 3 holds; touching the direction, it reads as the end of the header word. |
+| Line                                                            | Step | Printed                          | Why                                                                                                                                                        |
+| --------------------------------------------------------------- | ---- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An end of an edge of an architecture diagram                    | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                                                 |
+| The class after `:::`, but for an annotation of a treeView line | 1    | `A:::c1`                         | The class is a part of how the statement names one node, as `hover` is of the selector `a:hover`.                                                          |
+| The value of a slice of a pie chart                             | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                                                           |
+| The title and the description of a diagram                      | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                                                   |
+| The description of a state                                      | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.                                     |
+| The label of a transition between states                        | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none.                             |
+| The label of a relationship of an ER diagram                    | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                                                       |
+| The label of a relation between classes                         | 3    | `A --> B : label`                | As for a transition.                                                                                                                                       |
+| A member that a line adds to a class                            | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                                                      |
+| The text of a message of a sequence diagram                     | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                                             |
+| The data of a task of a Gantt chart                             | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                                                |
+| The events of a period of a timeline                            | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                                                       |
+| The size of a set or a union of a Venn diagram                  | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                                            |
+| The colon after a gitGraph direction                            | 4    | `gitGraph LR:`                   | The header is written once and no text follows the colon, so neither case of step 3 holds; touching the direction, it reads as the end of the header word. |
 
 How the examples are counted, and their counts for every line that step 3
 decides, are in
@@ -1023,7 +1027,6 @@ function written over lines in JavaScript, the `b {` after `a,` in CSS, and the
 
 [fixture: block/multi-line-statements/comment-after-classdef-keyword-kept]
 [fixture: c4/directives/directive-inline] [fixture:
-c4/boundary-bodies/opener-directive] [fixture:
 requirement/multi-line-statements/header-directive-continuation] [fixture:
 timeline/periods-and-events/events-on-later-lines] [fixture:
 class/multi-line-statements/comment-inside-kept] [fixture:
@@ -1063,19 +1066,19 @@ and where it does not.
 - A `{` that opens an `accDescr` block and stands on a line of its own after a
   comment or a directive that stands on a line of its own stands at the level of
   that comment or directive, and the `}` stands at the level of that `{`; where
-  only the `accDescr` line holds a directive, the `{` stands one level inside
-  the statement. This holds in every diagram type that has the block except the
-  box reading of treeview, where the `{` and the `}` stand at the level of the
-  statement, since the box syntax rejects an indented plain line. Rule 1 gives
-  no form for the `{` there: Prettier keeps a `{` that stands after a comment
-  line at the level of the line that it opens (`if (a)`, a comment line, and `{`
-  in JavaScript) and joins it to the comment in CSS (`a`, `/* c */`, and `{`).
-  The `{` at the level of the comment keeps the whole block, from the comment to
-  the `}`, one level inside its keyword, where the form at the level of the
-  statement puts the `{` and the `}` among the lines of the sibling statements.
+  only the `accDescr` line holds a directive and the line break before the `{`
+  stays, the `{` stands one level inside the statement. This holds in every
+  diagram type that has the block except the box reading of treeview, where the
+  `{` and the `}` stand at the level of the statement, since the box syntax
+  rejects an indented plain line. Rule 1 gives no form for the `{` there:
+  Prettier keeps a `{` that stands after a comment line at the level of the line
+  that it opens (`if (a)`, a comment line, and `{` in JavaScript) and joins it
+  to the comment in CSS (`a`, `/* c */`, and `{`). The `{` at the level of the
+  comment keeps the whole block, from the comment to the `}`, one level inside
+  its keyword, where the form at the level of the statement puts the `{` and the
+  `}` among the lines of the sibling statements.
 
-  [fixture:
-  architecture/description-blocks/block-after-a-directive-on-the-keyword-line]
+  [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 - In a timeline, the padding that lines the colons of periods up stays as
   written: `A    : x` above `Long : y` keeps its spaces.
