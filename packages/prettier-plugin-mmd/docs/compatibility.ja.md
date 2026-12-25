@@ -14005,13 +14005,22 @@ Venn 図には色関数がありません。
 `rect` の後が関数のほかに文字を持つもの（`rgb(1,2,3) extra`）は、
 書かれたままです。
 
-mermaid.js は `rect` と `box` の色を、そのまま要素の `fill` 属性に書きます。
-手描きの見た目では、Venn の `style` の `fill` と `stroke` の値を、
-そのまま `stroke` 属性に書きます。
+mermaid.js は、`rect` の色と、`participant` か `actor` の文を持つ `box` の色を、
+そのまま要素の `fill` 属性に書きます。
+どちらの文もない `box` は描きません。
+手描きの見た目では、`set` の円の `stroke` 属性に、
+その `set` だけを対象にする `style` の最後の `stroke` の値を、
+`stroke` がなければ最後の `fill` の値を、そのまま書きます。
+キーは小文字のものだけを読みます。
+Venn の `style` のほかの値は、書かれたままではどの属性にも入りません。
+複数の `set` や text を対象にする `style` の値、
+`stroke` がある `set` の `fill` の値、後の同じキーが置き換える値、
+大文字のキーの値がこれに当たります。
 そのため、設定のスタイルシートにある、
 その属性の属性セレクターは関数の空白を読みます。
 そのようなセレクターがある場合は、色を書かれたまま残します。
-`box` で残すのは色だけで、題名の連続する空白とタブは 1 つの空白で印字します。
+`box` で残すのは色だけで、色の後の題名は、
+セレクターがない場合と同じように印字します。
 見た目は読みません。
 mermaid.js を組み込む側が指定することもできるためです。
 数えるすべての版が、2 つのテキストを違う形に描きます。
@@ -14032,7 +14041,12 @@ Venn の `style` の値は `fill` 属性に入らないので、
 [fixture: sequence/colors/rect-kept-where-css-reads-words-of-fill]
 [fixture: sequence/colors/rect-spaced-where-css-asks-for-fill]
 [fixture: sequence/colors/rect-kept-where-the-font-family-reads-fill]
-[fixture: venn/colors/function-kept-where-css-reads-stroke]
+[fixture: sequence/colors/box-title-runs-kept-beside-directive-in-color]
+[fixture: sequence/colors/box-respelled-where-no-participant-draws-it]
+[test: the title of a box after its color and a U+2028 where CSS reads
+fill] [fixture: venn/colors/function-kept-where-css-reads-stroke]
+[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set]
+[fixture: venn/colors/function-respelled-where-no-circle-holds-it]
 [fixture: venn/colors/function-spaced-where-css-reads-fill]
 
 [fixture: sequence/colors/functions-spaced]

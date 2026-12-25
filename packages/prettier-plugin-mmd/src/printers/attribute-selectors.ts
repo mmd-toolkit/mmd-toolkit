@@ -1,5 +1,10 @@
-import type { Node } from "@mmd-toolkit/ast"
-import { toAsciiLowerCase, walk } from "./layout.ts"
+import type {
+  Identifier,
+  Node,
+  StringLiteral,
+  VennStyleProperty,
+} from "@mmd-toolkit/ast"
+import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { textRead } from "./source.ts"
 import { answerAboutColor } from "./color-reading.ts"
@@ -14,6 +19,8 @@ import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
+const drawnBoxTextsBySource = new WeakMap<Source, ReadonlySet<Node>>()
+const vennStrokeValuesBySource = new WeakMap<Source, ReadonlySet<Node>>()
 const readsColorBySource = {
   fill: new WeakMap<Source, boolean>(),
   stroke: new WeakMap<Source, boolean>(),
@@ -49,8 +56,8 @@ export function canReadClassAttribute(source: Source): boolean {
 /**
  * The color of `node` that mermaid.js writes as it is into an attribute that
  * the CSS of the diagram can read, or null: the color of a `rect` and the color
- * candidate of a `box`, which go into `fill`, and the value of a `fill` or a
- * `stroke` of a Venn style, which the hand-drawn look writes into `stroke`. A
+ * candidate of a drawn `box`, which go into `fill`, and the value of a Venn style
+ * that the hand-drawn look writes into `stroke` (see `findStrokeValues`). A
  * color candidate that a browser does not read is the start of the title of its
  * `box` and goes into no attribute. The look is not read: the host of
  * mermaid.js can set it too (docs/compatibility.md, Colors that are drawn the
@@ -66,20 +73,75 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
       const candidate = node.colorCandidate
       return candidate !== null &&
         canReadColorAttribute(source, "fill") &&
+        findDrawnBoxTexts(source).has(node) &&
         answerAboutColor(textRead(source, ...candidate.range)) !== "not a color"
         ? candidate
         : null
     }
-    case "VennStyleProperty": {
-      const key = toAsciiLowerCase(node.key.name)
-      return (key === "fill" || key === "stroke") &&
-        canReadColorAttribute(source, "stroke")
+    case "VennStyleProperty":
+      return canReadColorAttribute(source, "stroke") &&
+        findStrokeValues(source).has(node)
         ? node.value
         : null
-    }
     default:
       return null
   }
+}
+
+/**
+ * The texts of the boxes that mermaid.js draws: those of a `box` that holds a
+ * `participant` or `actor` statement.
+ */
+function findDrawnBoxTexts(source: Source): ReadonlySet<Node> {
+  let texts = drawnBoxTextsBySource.get(source)
+  if (texts !== undefined) return texts
+  const found = new Set<Node>()
+  walk(source.root, (node) => {
+    if (
+      node.type === "SequenceBoxStatement" &&
+      node.text !== null &&
+      node.body.some(({ type }) => type === "SequenceParticipantStatement")
+    )
+      found.add(node.text)
+  })
+  texts = found
+  drawnBoxTextsBySource.set(source, texts)
+  return texts
+}
+
+/**
+ * The Venn style properties whose value the hand-drawn look writes into the
+ * `stroke` attribute of a circle: for each `set`, the last `stroke` of the
+ * styles that target that set alone, or their last `fill` where they have no
+ * `stroke`. mermaid.js reads the keys in this case only, and a style of several
+ * sets, of a `union`, or of a text reaches no circle.
+ */
+function findStrokeValues(source: Source): ReadonlySet<Node> {
+  let values = vennStrokeValuesBySource.get(source)
+  if (values !== undefined) return values
+  const sets = new Set<string>()
+  const strokes = new Map<string, VennStyleProperty>()
+  const fills = new Map<string, VennStyleProperty>()
+  walk(source.root, (node) => {
+    if (node.type === "VennSubsetStatement" && node.kind === "set")
+      sets.add(vennNameOf(node.sets[0]))
+    if (node.type !== "VennStyleStatement" || node.targets.length !== 1) return
+    const target = vennNameOf(node.targets[0])
+    for (const property of node.properties) {
+      if (property.key.name === "stroke") strokes.set(target, property)
+      if (property.key.name === "fill") fills.set(target, property)
+    }
+  })
+  values = new Set(
+    [...sets].flatMap((set) => strokes.get(set) ?? fills.get(set) ?? []),
+  )
+  vennStrokeValuesBySource.set(source, values)
+  return values
+}
+
+/** The name that mermaid.js reads for a set or a target of a Venn diagram. */
+function vennNameOf(node: Identifier | StringLiteral): string {
+  return node.type === "Identifier" ? node.name : node.value
 }
 
 /**

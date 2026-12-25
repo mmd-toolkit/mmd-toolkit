@@ -905,9 +905,9 @@ units, and after a comma it stands between two spaces (see
 and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 `rect rgb(1, %%{init: {}}%% 2, 3)`.
 
-mermaid.js writes the color of a `rect` and of a `box` into the `fill` attribute
-of an element as it is, so the color stays as written where CSS can read that
-attribute (see
+mermaid.js writes the color of a `rect`, and of a `box` with a participant, into
+the `fill` attribute of an element as it is, so the color stays as written where
+CSS can read that attribute (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/rect-kept-where-css-reads-fill] [fixture:

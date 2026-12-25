@@ -1401,6 +1401,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
     "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
   ],
+  [
+    "the title of a box after its color and a U+2028 where CSS reads fill",
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\nbox rgb(1,   2,3)\u2028My    Title\nparticipant A\nend\n`,
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\n  box rgb(1,   2,3)\u2028My    Title\n    participant A\n  end\n`,
+  ],
 ]
 
 /**

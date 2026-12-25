@@ -936,8 +936,8 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 
-mermaid.js は `rect` と `box` の色を、そのまま要素の `fill` 属性に書くので、
-CSS がその属性を読める場合は、
+mermaid.js は、`rect` の色と参加者のある `box` の色を、
+そのまま要素の `fill` 属性に書くので、CSS がその属性を読める場合は、
 色を書かれたまま残します（詳しくは
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 
