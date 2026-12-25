@@ -1,4 +1,4 @@
-import type { C4Statement, Range } from "@mmd-toolkit/ast"
+import type { C4Statement, Range, Token } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -125,7 +125,7 @@ export function findC4KeptLines(source: Source): KeptLines {
 
 /**
  * The lines of the gaps where the printer ends the line at a brace (see
- * `breaksLineAfterBrace`): none of them is joined to the next one, which is
+ * `separatorAfterBrace`): none of them is joined to the next one, which is
  * formatted as any other (docs/c4.md, Comments).
  */
 export function findC4LinesEndedAfterBraces(
@@ -142,7 +142,11 @@ export function findC4LinesEndedAfterBraces(
       (token) => token.range[1] > comment.range[0],
     )
     const brace = tokens[after - 1]
-    if (brace === undefined || !breaksLineAfterBrace(source, brace)) continue
+    if (
+      brace === undefined ||
+      separatorAfterBrace(source, brace) !== "breaks-line"
+    )
+      continue
     for (let at = start; at < end; at++) {
       if (source.removedLineFeeds.has(at)) lines.add(lineStartOf(source, at))
     }
@@ -151,25 +155,29 @@ export function findC4LinesEndedAfterBraces(
 }
 
 /**
- * Whether the printer ends the line at a U+2028 or U+2029 that follows `brace`:
- * the `{` of a boundary, or the `}` of a description block with a text, with
- * the character before the first comment after it. The `{` moves up to the line
- * of the keyword, where no version that counts reads such a comment after the
- * character, and the `}` ends what stands before the comment. A gap with a
- * comment that holds nothing but `%%` is excepted: the parser rejects such a
- * line after a comment line (docs/c4.md, Comments).
+ * What the printer does where a U+2028 or U+2029 follows `brace`, the `{` of a
+ * boundary or the `}` of a description block with a text, before the first
+ * comment after it; undefined where neither does.
+ *
+ * - "breaks-line": the character is printed as a line break. The `{` moves up
+ *   to the line of the keyword, where no version that counts reads the comment
+ *   after the character before a statement line, and the `}` ends what stands
+ *   before the comment.
+ * - "keeps-gap": a comment after the `{` holds nothing but its `%%`, and the
+ *   parser rejects such a line, so the `{` stays on its written line and the
+ *   gap as written (docs/c4.md, Comments).
  */
-function breaksLineAfterBrace(
+export function separatorAfterBrace(
   source: Source,
-  brace: { readonly value: string; readonly range: Range },
-): boolean {
+  brace: Token,
+): "breaks-line" | "keeps-gap" | undefined {
   const diagram = source.root.body
-  if (diagram.type !== "C4Diagram" || !isStructural(source, brace)) return false
-  if (
-    !(brace.value === "{" && opensBoundary(source, diagram.body, brace)) &&
-    !(brace.value === "}" && endsTextBlock(source, brace.range[1]))
-  )
-    return false
+  if (diagram.type !== "C4Diagram" || !isStructural(source, brace))
+    return undefined
+  const opens =
+    brace.value === "{" && opensBoundary(source, diagram.body, brace)
+  if (!opens && !(brace.value === "}" && endsTextBlock(source, brace.range[1])))
+    return undefined
   const end =
     findStructuralToken(source, brace.range[1])?.range[0] ?? source.text.length
   const { comments } = source.root
@@ -178,11 +186,12 @@ function breaksLineAfterBrace(
     (comment) => comment.range[0] >= brace.range[1],
   )
   let at = first
+  let holdsBarePercents = false
   while (at < comments.length && comments[at].range[0] < end) {
     const comment = comments[at++]
-    if (comment.mark === "%%" && comment.value === "") return false
+    if (comment.mark === "%%" && comment.value === "") holdsBarePercents = true
   }
-  if (at === first) return false
+  if (at === first) return undefined
   for (
     let position = brace.range[1];
     position < comments[first].range[0];
@@ -192,10 +201,12 @@ function breaksLineAfterBrace(
     if (
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
-    )
-      return true
+    ) {
+      if (!holdsBarePercents) return "breaks-line"
+      return opens ? "keeps-gap" : undefined
+    }
   }
-  return false
+  return undefined
 }
 
 /** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */
@@ -274,8 +285,10 @@ export function c4KeptGapEnd(
   const all = source.root.tokens
   let beforeGap = findFirstIndex(all, (token) => token.range[0] >= start) - 1
   while (all[beforeGap]?.type === "Directive") beforeGap--
-  if (beforeGap >= 0 && breaksLineAfterBrace(source, all[beforeGap]))
-    return undefined
+  const afterBrace =
+    beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
+  if (afterBrace === "breaks-line") return undefined
+  if (afterBrace === "keeps-gap") return keptEnd
   const takesBreak = source.root.comments.some((comment) => {
     if (comment.range[1] > end) return false
     if (

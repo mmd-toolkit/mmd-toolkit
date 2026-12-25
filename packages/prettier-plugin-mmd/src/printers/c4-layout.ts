@@ -36,6 +36,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
+import { separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -308,7 +309,8 @@ export function layoutC4Call(
   const keepsBraceLine =
     statement.type === "C4BoundaryStatement" &&
     opening?.value === "{" &&
-    isFollowedByCommentOnItsLine(source, opening.range[1])
+    (isFollowedByCommentOnItsLine(source, opening.range[1]) ||
+      separatorAfterBrace(source, opening) === "keeps-gap")
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     const previous = expectToken(
       findTokensBetween(source, start, opening.range[0]).findLast(
