@@ -323,12 +323,19 @@ underscores, a second dot, and more than 15 digits stay. A large number such as
 `9007199254740993` is already in the form that
 [rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
 zero at its start and no separator, so its digits stay. Do not reprint its
-numeric value. mermaid.js does not read a second dot and the digits after it;
-dropping them would take a mistake out of the text before its author saw it (see
+numeric value. mermaid.js reads a number only up to a second dot or an
+underscore, so it reads `1.2.3` as 1.2 and `1_000` as 1. Writing the number that
+it reads in place of such a spelling would take a mistake out of the text before
+its author saw it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Mermaid reads `1_000` as 1; other spellings can round, become NaN, overflow or
-underflow. A spelling whose value is NaN or overflows stays because every
-version that counts rejects `NaN` and `Infinity` as a value (see
+`1000`, the digits without the separator that
+[rule 3](./printed-form.md#3-a-spelling) gives, is no other way to write
+`1_000`: every version that counts draws `1` for `1_000` and `1,000` for `1000`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Other spellings can round, become NaN, overflow or underflow. A spelling whose
+value is NaN or overflows stays because every version that counts rejects `NaN`
+and `Infinity` as a value (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 an underflowing spelling stays as written.
 
@@ -481,11 +488,53 @@ lines retain their existing columns.
 The line break after a directive that ends a line is joined (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
 `classDef %%{x}%%` with `zz fill:#f00` on the next line is printed
-`classDef %%{x}%% zz fill: #f00`. It stays where mermaid.js would ignore in the
-joined line a `;` that it reads now, as with `fill:#f00;` on the next line.
+`classDef %%{x}%% zz fill: #f00`.
 
-[fixture: treemap/style-gaps/directive-at-line-end-joined] [fixture:
-treemap/style-gaps/directive-at-line-end-semicolon-kept]
+[fixture: treemap/style-gaps/directive-at-line-end-joined]
+
+The line breaks of a `classDef` stay, also after a directive that ends a line,
+where mermaid.js would ignore in the joined line a `;` that the printer keeps.
+In `classDef`, a line break, and `zz fill:#f00;`, mermaid.js reads `#f00;` as an
+entity, and the class has no color. In `classDef zz fill:#f00;` the line rule
+ignores the `;`, and every version that counts draws the class red, so the two
+lines stay as written. The `;` of `zz fill:#f00 ;` is one that the printer
+drops, so these lines are joined.
+
+[fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-comment-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-directive-kept] [fixture:
+treemap/style-gaps/class-def-line-break-entity-blank-line-kept] [fixture:
+treemap/style-gaps/class-def-line-break-dropped-semicolon-joined] [fixture:
+treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+Whether the joined line ignores the `;` is judged on the line as printed, with
+the space that the printer adds after a `:`. `classDef`, a line break, and
+`zz fill:#f00,color:blue ; classDef yy color:red` is printed
+`classDef zz fill: #f00, color: blue; classDef yy color:red`. In
+`zz a:b:#f00 ; classDef yy color:red` the printer adds no space before the `#`,
+so the two lines stay as written.
+
+[fixture:
+treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
+
+The whitespace before a `;` that the printer keeps stays where the `;` would end
+an entity without it. Without the space, `classDef`, a line break, and
+`zz fill:#f00 ; classDef yy color:red` would read `#f00;` as an entity, and the
+class `yy` would be gone.
+
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-value-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-spaced-semicolon-comment-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-spaced-semicolon-directive-joined]
 
 [fixture: treemap/style-gaps/spaces]
 

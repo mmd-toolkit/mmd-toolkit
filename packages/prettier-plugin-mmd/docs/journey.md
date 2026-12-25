@@ -619,16 +619,24 @@ A directive before the text of the title gets no space there either where it
 touches the text (`title %%{init: {}}%%T` is not changed), since the space would
 add a blank that is drawn. `title   My trip  ` is printed `title My trip`, and
 `title    My  trip  ` where one stands is printed `title    My  trip`. The
-spaces and tabs at the end of the value stand at the end of the line, where
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
-Prettier removes spaces and tabs at the end of a line. The name of a `section`
-is printed as written, the whitespace at its start and at its end included:
-every version that counts draws two sections whose names differ by it apart, and
-as one section once it is left out (see
+spaces and tabs at the end of the value stay as written too where that
+declaration reaches the title, which draws them. Elsewhere they stand at the end
+of the line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives none, as Prettier removes spaces and tabs at the end of a line. The name
+of a `section` is printed as written, the whitespace at its start and at its end
+included: every version that counts draws two sections whose names differ by it
+apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title of spaces and tabs only stays as written, with the `#` that follows it,
-if there is one. For `title` followed by two spaces, a tab, and a space, every
-version of mermaid.js that counts rejects `title` with nothing after it, and for
+The line of a name that stands below `section`, after a comment line, stays as
+written too: whitespace before the name on that line is part of it, so one level
+of indentation would name another section. A comment line before the name that
+has the same indentation as the name, none included, stays there:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
+line at the level of the line after it, as Prettier prints a comment line
+between a key and its value in YAML at the level of the value. A title of spaces
+and tabs only stays as written, with the `#` that follows it, if there is one.
+For `title` followed by two spaces, a tab, and a space, every version of
+mermaid.js that counts rejects `title` with nothing after it, and for
 `title   #b c` it rejects `title #b c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -637,10 +645,12 @@ version of mermaid.js that counts rejects `title` with nothing after it, and for
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/title-blank-before-hash-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-kept] [fixture:
+titles-and-sections/section-name-after-indented-comment-line-kept] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/title-white-space-start-blanks-kept] [fixture:
-titles-and-sections/title-white-space-end-blanks-dropped] [fixture:
+titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
 A value written on a later line is printed after the keyword on one line; a
@@ -658,11 +668,11 @@ The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 titles-and-sections/value-ends-at-hash]
 
 The whitespace before that `#` is part of the value. For a `title` with text
-before the `#`, it is left out like the other spaces and tabs at the end of a
-title, and one space stands before the `#`; for a `title` of spaces and tabs
-only (see above) and for a `section`, it stays. A no-break space before the `#`
-stays too, with the spaces beside it, as at the end of a title without a `#`
-(see
+before the `#`, unless a declared `white-space` reaches the title, it is left
+out like the other spaces and tabs at the end of a title, and one space stands
+before the `#`; for a `title` of spaces and tabs only (see above) and for a
+`section`, it stays. A no-break space before the `#` stays too, with the spaces
+beside it, as at the end of a title without a `#` (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `title a`, U+00A0, `#b c` is not changed.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
@@ -670,20 +680,21 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`.
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept] [fixture:
+titles-and-sections/title-white-space-blanks-before-hash-kept] [fixture:
 titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
 [test: U+00A0 before the hash of a journey title] [test: a space and U+00A0
 before the hash of a journey title] [test: U+00A0 and a space before the hash of
 a journey title]
 
-A `title` whose text ends with a `;` that the line rule ignores is printed as
-the title of the other diagram types is (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the spaces and
-tabs before the `;` and after it at the end of the line are left out, the runs
-of the text are one space, and what follows the `;` is placed as it is after the
-`;` of the other titles: a directive or a comment is one space after it where
-the source has spaces or tabs between them, and touches it where it has none.
-The `#` of `style:#x` starts the comment of the line, which holds the `;` and
-what follows it, so a `%%` after the `;` is part of that comment and starts
+A `title` that no declared `white-space` reaches, and whose text ends with a `;`
+that the line rule ignores, is printed as the title of the other diagram types
+is (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the
+spaces and tabs before the `;` and after it at the end of the line are left out,
+the runs of the text are one space, and what follows the `;` is placed as it is
+after the `;` of the other titles: a directive or a comment is one space after
+it where the source has spaces or tabs between them, and touches it where it has
+none. The `#` of `style:#x` starts the comment of the line, which holds the `;`
+and what follows it, so a `%%` after the `;` is part of that comment and starts
 none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
 `title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
 `title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
@@ -752,6 +763,20 @@ journey title, with a tab after the last] [test: a directive that is not closed
 and U+2029 between two semicolons of a journey title, with a comment after the
 last] [test: a directive that is not closed and U+2029 between two semicolons of
 a journey title, with a directive after the last]
+
+Where a declared `white-space` reaches the title, the spaces and tabs before
+that `;` and after it stay as written: mermaid.js removes the `;` and reads what
+stands on both sides of it as the end of the title, which draws them. With such
+a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#`
+that starts a comment in the title, the `;` and the whitespace beside it are in
+that comment, so they are printed as without the declaration, and only the
+whitespace before the `#` stays: `title a   b style:#x  ;  ` is printed
+`title a   b style:#x;`.
+
+[fixture:
+titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
+[fixture:
+titles-and-sections/title-white-space-ignored-semicolon-after-hash-blanks]
 
 A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).
@@ -1318,8 +1343,8 @@ comments/after-statement-glued] [fixture:
 comments/after-statement-under-a-section]
 
 After a `section`, the whitespace before the `#` is part of the value, and
-stays; after a `title` it is one space (see
-[Titles and sections](#titles-and-sections)).
+stays; after a `title` that no declared `white-space` reaches, it is one space
+(see [Titles and sections](#titles-and-sections)).
 
 Inside a title, a section, task data, and an accessibility text, `%%` is a
 character of the text, not a comment, and is kept with it.

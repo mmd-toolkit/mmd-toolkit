@@ -829,12 +829,19 @@ gantt
 mermaid.js はそれらを Db に残しますが、それらがなくても同じ図を描きます。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
 `dateFormat   YYYY-MM-DD  ` は `dateFormat YYYY-MM-DD` と印字します。
+宣言された `white-space` が軸の目盛りのテキストに届く図では、
+`axisFormat` の値の両端の空白とタブは、目盛りのテキストに描かれて、
+その位置をずらすので、
+残します（詳しくは
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+を参照してください）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 取るものの前に置くキーワードの後の空白 1 つと、
 行末に空白を置かない形を与えます。
 Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 
 [fixture: settings/format-padding-dropped]
+[fixture: settings/axis-format-white-space-padding-kept]
 
 日付書式の中の半角空白とタブの連なりは、書かれたままにします。
 mermaid.js の
@@ -986,6 +993,14 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `section A` の後の `section  A` は、そのまま残します。
+`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
+その行で名前の前にある空白は名前の一部なので、
+1 段下げると別のセクションの名前になるからです。
+名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
+そこに残します。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
+そのコメント行を直後の行と同じ段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -995,6 +1010,8 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/section-padding-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-kept]
+[fixture: titles-and-sections/section-name-after-indented-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
@@ -1791,12 +1808,18 @@ click 文では、この改行がリンク先を保ちます。
 [test: gantt keeps a comment region before a description opener]
 
 `tickInterval` の値がコメント行の後の行にあるときは、
-値をその行の先頭に置きます。
+値の前の半角空白とタブを書かれたまま残します。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
 目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
+値と同じ字下げ（字下げなしを含む）で値の前に書いたコメント行も、
+値と一緒にそこに残します。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
+そのコメント行を直後の行と同じ段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
+[fixture: multi-line-statements/tick-interval-indented-comment-continuation-kept]
 [test: gantt keeps a comment region between a tickInterval and its value]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。

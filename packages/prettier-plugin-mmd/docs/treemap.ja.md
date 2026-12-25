@@ -346,12 +346,20 @@ treemap
 [規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
 桁はそのままです。
 数値フィールドから印字し直しません。
-2 つ目の点とその後ろの数字は、mermaid.js が読みません。
-取り除くと、作者が気づく前に書き間違いが消えるので、残します。
+mermaid.js は、数を 2 つ目の点かアンダースコアの手前までしか読まないので、
+`1.2.3` を 1.2、`1_000` を 1 と読みます。
+そのような綴りを読まれる数に書き換えると、
+作者が気づく前に書き間違いが消えるので、残します。
 詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照してください。
-Mermaid は `1_000` を 1 と読みます。
+区切りのない
+`1000`（[規則 3](./printed-form.ja.md#3-綴り)が数の桁に与える形）は、
+`1_000` の別の書き方ではありません。
+対象にするどの版も、`1_000` を `1`、`1000` を `1,000` と描きます。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 ほかの綴りも丸め、NaN、桁あふれ、小さすぎる値の丸めになりえます。
 値が NaN になる綴りと桁あふれする綴りは、対象にするどの版も、
 値に書いた `NaN` と `Infinity` を拒否するので残します。
@@ -519,11 +527,48 @@ style がその定義に属することを見分けやすくするためです�
 を参照してください。
 次の行に `zz fill:#f00` がある `classDef %%{x}%%` は
 `classDef %%{x}%% zz fill: #f00` と印字します。
-つないだ行で mermaid.js が今は読む `;` を無視するようになる所は、残します。
-次の行が `fill:#f00;` のときがその例です。
 
 [fixture: treemap/style-gaps/directive-at-line-end-joined]
+
+行をつなぐと、印字で残す `;` を mermaid.js が無視するようになる所では、
+ディレクティブで終わる行の後でも、`classDef` の改行を保ちます。
+`classDef`、改行、`zz fill:#f00;` では、
+mermaid.js は `#f00;` を実体参照として読み、クラスに色は付きません。
+`classDef zz fill:#f00;` では行の規則が `;` を無視し、
+対象のすべての版がクラスを赤く描くので、2 行は書かれたままにします。
+`zz fill:#f00 ;` の `;` は印字では落とすので、この行はつなぎます。
+
 [fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-comment-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-directive-kept]
+[fixture: treemap/style-gaps/class-def-line-break-entity-blank-line-kept]
+[fixture: treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
+[fixture: treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
+印字する行で判定します。
+`classDef`、改行、
+`zz fill:#f00,color:blue ; classDef yy color:red` は
+`classDef zz fill: #f00, color: blue; classDef yy color:red` と印字します。
+`zz a:b:#f00 ; classDef yy color:red` では、
+印字が `#` の前に空白を足さないので、2 行は書かれたままにします。
+
+[fixture: treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
+
+残す `;` の前の空白は、それがないと `;` が実体参照を終える所では、
+取り除きません。
+`classDef`、改行、`zz fill:#f00 ; classDef yy color:red` の空白を取り除くと、
+`#f00;` が実体参照になり、クラス `yy` がなくなります。
+
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-directive-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-value-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-comment-joined]
+[fixture: treemap/style-gaps/class-def-line-break-spaced-semicolon-directive-joined]
 
 [fixture: treemap/style-gaps/spaces]
 

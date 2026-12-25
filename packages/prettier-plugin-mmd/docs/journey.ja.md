@@ -633,8 +633,8 @@ Db はそれらを持ちますが、図では描かれません。
 ただし、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-をタイトルについて宣言する図では、先頭の空白とタブが描かれるので、
-先頭の空白とタブとタイトルの中の連なりは書かれたまま残します（詳しくは
+をタイトルについて宣言する図では、先頭と末尾の空白とタブが描かれるので、
+それらとタイトルの中の連なりは書かれたまま残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 そのような図では、テキストの前のディレクティブがテキストに接していても、
@@ -642,7 +642,7 @@ Db はそれらを持ちますが、図では描かれません。
 足すと、描かれる空白が増えるからです。
 `title   My trip  ` は `title My trip` と印字します。
 そのような図の `title    My  trip  ` は `title    My  trip` と印字します。
-値の末尾の空白とタブは行末にあり、
+そのような宣言がない図では、値の末尾の空白とタブは行末にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が行末の空白とタブを落とすのと同じく、そこに何も置きません。
 `section` の名前は、先頭と末尾の空白も含めて書かれたまま印字します。
@@ -651,6 +651,14 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
+その行で名前の前にある空白は名前の一部なので、
+1 段下げると別のセクションの名前になるからです。
+名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
+そこに残します。
+[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
+そのコメント行を直後の行と同じ段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、後ろに `#` が続くときも、書かれたままにします。
 `title` の後ろに半角空白 2 つ、タブ、半角空白 1 つがある形では、
 対象にする版の mermaid.js はすべて、
@@ -663,11 +671,13 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/title-blank-before-hash-kept]
 [fixture: titles-and-sections/section-padding-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-kept]
+[fixture: titles-and-sections/section-name-after-indented-comment-line-kept]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-white-space-start-blanks-kept]
-[fixture: titles-and-sections/title-white-space-end-blanks-dropped]
+[fixture: titles-and-sections/title-white-space-end-blanks-kept]
 [fixture: titles-and-sections/title-white-space-runs-kept]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
@@ -685,7 +695,7 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/value-ends-at-hash]
 
 その `#` の前の空白は値の一部です。
-テキストが `#` の前にある `title` では、
+テキストが `#` の前にあり、宣言された `white-space` が届かない `title` では、
 タイトルのほかの末尾の空白とタブと同じく除き、`#` の前に空白 1 つを置きます。
 空白とタブだけの `title`（前の段落を参照）と `section` では残します。
 `#` の前の no-break space は、`#` のないタイトルの末尾と同じく、
@@ -698,12 +708,14 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: titles-and-sections/title-hash-gap-one-space-section-kept]
+[fixture: titles-and-sections/title-white-space-blanks-before-hash-kept]
 [fixture: titles-and-sections/title-hash-gap-run-and-tab-one-space-ignored-semicolon]
 [test: U+00A0 before the hash of a journey title]
 [test: a space and U+00A0 before the hash of a journey title]
 [test: U+00A0 and a space before the hash of a journey title]
 
-テキストが、行の規則が無視する `;` で終わる `title` は、
+テキストが、行の規則が無視する `;` で終わり、
+宣言された `white-space` が届かない `title` は、
 ほかの図種のタイトルと同じに印字します（詳しくは
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 `;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
@@ -775,6 +787,19 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a tab after the last]
 [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a comment after the last]
 [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last]
+
+宣言された `white-space` が届くタイトルでは、
+その `;` の前と後ろの空白とタブを書かれたまま残します。
+mermaid.js は `;` を取り除き、その両側にあるものをタイトルの末尾として読み、
+タイトルがそれを描くためです。
+この宣言があるとき、`accDescr {style:#x} title x  ;  ` は変わりません。
+タイトルの中でコメントを始める `#` の後ろでは、
+`;` とその横の空白はそのコメントの中にあります。
+そのため、宣言がないときと同じに印字し、`#` より前の空白だけを残します。
+`title a   b style:#x  ;  ` は `title a   b style:#x;` と印字します。
+
+[fixture: titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
+[fixture: titles-and-sections/title-white-space-ignored-semicolon-after-hash-blanks]
 
 キーワードと値の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ)を参照）。
@@ -1373,7 +1398,7 @@ mermaid.js が後ろの `#` とコメントも説明として読み、Db も、
 [fixture: comments/after-statement-under-a-section]
 
 `section` の後では、`#` の前の空白は値の一部で、残ります。
-`title` の後では、空白 1 つになります。
+宣言された `white-space` が届かない `title` の後では、空白 1 つになります。
 詳しくは [タイトルとセクション](#タイトルとセクション) を参照してください。
 
 タイトル、セクション、タスクのデータ、アクセシビリティのテキストの中の `%%` は、

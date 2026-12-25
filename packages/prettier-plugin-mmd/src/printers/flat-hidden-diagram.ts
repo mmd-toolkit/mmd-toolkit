@@ -60,6 +60,8 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
     statement: Statement,
     options: ParserOptions<MermaidAst>,
   ) => AtomLayout | HiddenBodyLayout<Statement>
+  /** Whether the statement written on the line of the header stays on it. */
+  readonly keepsHeaderLine?: (source: Source, diagram: Diagram) => boolean
   /** Keep the complete source gap attached to this unit, including its LF. */
   readonly writtenGapBefore?: (source: Source, statement: Statement) => boolean
   /**
@@ -136,7 +138,16 @@ export function createFlatHiddenDiagramPrinter<
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
       byStart: new Map(everyForm.map((item) => [item.range[0], item])),
     }
-    const kept = findHiddenKeptLines(source, allHidden)
+    const hiddenKept = findHiddenKeptLines(source, allHidden)
+    const kept =
+      layouts.keepsHeaderLine?.(source, diagram) === true
+        ? {
+            ...hiddenKept,
+            joined: new Set(hiddenKept.joined).add(
+              lineStartOf(source, first.start),
+            ),
+          }
+        : hiddenKept
     // Only leading forms attached to the header belong to its edge. A
     // statement's textAfter remains a body boundary even when a kept segment
     // leaves that statement on the header's line (docs/packet.md, Blank lines).

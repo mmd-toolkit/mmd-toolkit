@@ -650,8 +650,18 @@ label, as for the title of a group or a service (see
 tabs (Prettier prints `f( a )` as `f(a);`): `a:R -[ Label ]- L:b` is printed
 `a:R -[Label]- L:b`, and `a:R - [ "x" ] - L:b` is printed `a:R -["x"]- L:b`.
 Preserve the rest of the label range, including empty quoted content and runs of
-spaces and tabs. A label with a comment or a directive stays as written, and so
-does a padding with a U+2028 or U+2029 in it.
+spaces and tabs. A run stays because one space in its place draws the figure
+otherwise on some edges: a run of spaces gives the figure another `viewBox` in a
+long label, as `[Alpha   Beta]`, of an edge from `R` to `L`, and in a short one,
+as `[x   y]`, of an edge between `T` and `B`, in every version that counts, and
+a run of tabs can change where the label breaks into lines, as in
+`[Alphabetical<tab><tab>Ordering]`, in 11.17.2, 12.0.0, and 12.3.0, where 11.7.0
+rejects a tab in the label. Whether a run of spaces changes the figure depends
+on the sides of the edge and the length of the label, so a run stays on every
+edge (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label with a comment or a directive stays as written, and so does a padding
+with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -664,6 +674,12 @@ does a padding with a U+2028 or U+2029 in it.
 [fixture: architecture/arrow-labels/edge-label-directive-kept]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-vertical-runs-kept]
+
+[fixture: architecture/arrow-labels/edge-label-long-tabs-kept]
 
 [fixture: architecture/arrow-labels/edge-label-tabs-kept]
 
@@ -4127,10 +4143,19 @@ gives. A U+2028 at the end of an `accTitle:` line of an architecture diagram,
 before a comment, stays as written: replacing it with a space, or leaving it
 out, makes mermaid.js reject the text in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or a U+2029 at the end of a `title` line, before a comment line that a
+line of text follows, stays as written too: the comment line is removed with its
+line break, so mermaid.js reads the line after it as more of the title, and with
+a space or a line break in place of the character, or without it, as a statement
+of its own. `title A`, U+2028, `%% c`, and `B` is then rejected in every version
+that counts (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: architecture/comments/comment-attachments] [fixture:
 architecture/comments/inline-gap-run-before-comment] [test: architecture: a
-U+2028 at the end of an accTitle line before a comment]
+U+2028 at the end of an accTitle line before a comment] [test: architecture: a
+U+2028 at the end of a title line before a comment] [test: architecture: a
+U+2029 at the end of a title line before a comment]
 
 [fixture: architecture/comments/value-ownership]
 

@@ -412,7 +412,7 @@ ISO 14977 のコメント `(* … *)` を同じ回数だけ書いている。
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 railroad/comments/ebnf-positions]
 
-図の本文の中で 2 つの `---` の行にはさまれ、
+見出しの前か図の本文の中で 2 つの `---` の行にはさまれ、
 mermaid.js が YAML として読まずに捨てる行（円グラフの
 [Hidden yaml](./pie.ja.md#hidden-yaml) を参照）は、
 コメントの行と同じように印字する。
@@ -426,7 +426,8 @@ mermaid.js は、行の中で前に何もない `---` だけを、
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
 info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
-pie/hidden-yaml/yaml-closer-indent-kept]
+pie/hidden-yaml/yaml-closer-indent-kept] [fixture:
+pie/frontmatter-yaml/preheader-columns-kept]
 
 フロントマターは、
 Prettier が Markdown と CSS のフロントマターを印字するのと同じに印字する。

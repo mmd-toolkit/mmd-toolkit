@@ -261,7 +261,7 @@ export function layoutJourneyStatement(
     statement.type === "JourneyTitleStatement" ? statement.value.range : null,
     "collapsed",
     undefined,
-    "start",
+    true,
   )
   if (
     statement.type === "JourneyTitleStatement" &&
@@ -270,6 +270,7 @@ export function layoutJourneyStatement(
     spaceDirectivesEndingText(
       source,
       atoms,
+      statement,
       statement.value.range[0],
       statement.range[1],
     )
