@@ -698,17 +698,18 @@ U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
 before a `;` that the line rule ignores is printed as one space. Where only
 whitespace and directives follow such a `;` up to a `}` on its line, the
 whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. [test: accessibility blocks: cynefin
-whitespace-at-the-end-of-the-text] The formatter keeps the other whitespace at
-the end of a line of text, such as a no-break space, as written, and drops it at
-the end of the last line of text. A block description's line breaks form part of
-its value in mermaid.js. The whitespace at the end of the last line of text is
-dropped where the closer stands on a line of its own, and is printed as one
-space where the closer follows it on that line. Directives and shared removed
-comment regions keep their complete source. A directive that touches both braces
-of an empty block stays touching them. That is the form that rule 1 gives a
-comment alone in braces, as Prettier prints `x = {  /*c*/  };` as `x = {/*c*/};`
-(see
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did. [test: accessibility
+blocks: cynefin whitespace-at-the-end-of-the-text] The formatter keeps the other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. A block description's line
+breaks form part of its value in mermaid.js. The whitespace at the end of the
+last line of text is dropped where the closer stands on a line of its own, and
+is printed as one space where the closer follows it on that line. Directives and
+shared removed comment regions keep their complete source. A directive that
+touches both braces of an empty block stays touching them. That is the form that
+rule 1 gives a comment alone in braces, as Prettier prints `x = {  /*c*/  };` as
+`x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the

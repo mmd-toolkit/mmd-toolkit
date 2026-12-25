@@ -1753,14 +1753,19 @@ that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
 holds a U+2028 or a U+2029 stays as written. At the end of the text there are
 exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and in a block
-whose text is one line, the whitespace before a `;` that the line rule ignores
-is printed as one space. Where only whitespace and directives follow such a `;`
-up to a `}` on its line, the whitespace before the `;` is not printed. [test:
-accessibility blocks: usecase whitespace-at-the-end-of-the-text] The formatter
-drops the other whitespace at the end of the last line of text, such as a
-no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+U+2028 or a U+2029 is dropped with the whitespace beside it. The whitespace
+before a `;` that the line rule ignores is printed as one space there, unless a
+line of the block before that of the `;` holds text, a comment, or a directive,
+where it stays as written. With no such line before it, it is one space too
+where comment lines follow the line of the `;` and the `}` stands at the start
+of the line right after the last of them. Where only whitespace and directives
+follow such a `;` up to a `}` on its line, the whitespace before the `;` is not
+printed. One space stands before the `}` where whitespace stood before it, and
+none where none did. [test: accessibility blocks: usecase
+whitespace-at-the-end-of-the-text] The formatter drops the other whitespace at
+the end of the last line of text, such as a no-break space; at the end of
+another line of text, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [fixture: direction-and-accessibility/block-trailing-tab] [fixture:

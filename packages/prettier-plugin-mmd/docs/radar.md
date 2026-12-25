@@ -3548,19 +3548,21 @@ U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
 before a `;` that the line rule ignores is printed as one space. Where only
 whitespace and directives follow such a `;` up to a `}` on its line, the
 whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. [test: accessibility blocks: radar
-whitespace-at-the-end-of-the-text] The formatter keeps other whitespace at the
-end of a line of text, such as a no-break space, as written, and drops it at the
-end of the last line of text. Rule 1 keeps the line breaks between the lines of
-text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
-lines among the lines of text, as it does for the statements of a block: a run
-of them is one empty line, and none stands at the start or at the end of the
-block, as Prettier prints the statements of a function body. The whitespace at
-the end of the last line of text is dropped where the closer stands on a line of
-its own, and is printed as one space where the closer follows it on that line.
-Align a separate closer with the line that holds the `{`, and a separate opener
-with the comment or the directive that stands on a line of its own before it. A
-directive on the `accDescr` line puts the `{` one level inside the statement.
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did. [test: accessibility
+blocks: radar whitespace-at-the-end-of-the-text] The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. Rule 1 keeps the line breaks
+between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Align a
+separate closer with the line that holds the `{`, and a separate opener with the
+comment or the directive that stands on a line of its own before it. A directive
+on the `accDescr` line puts the `{` one level inside the statement.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

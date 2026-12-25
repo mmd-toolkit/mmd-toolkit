@@ -642,12 +642,14 @@ U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
 before a `;` that the line rule ignores is printed as one space. Where only
 whitespace and directives follow such a `;` up to a `}` on its line, the
 whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. [test: accessibility blocks: gitgraph
-whitespace-at-the-end-of-the-text] The formatter keeps other whitespace at the
-end of a line of text, such as a no-break space, as written, and drops it at the
-end of the last line of text. With a space in place of a no-break space at the
-end of a line that is not the last, some of the versions that count give the
-figure another description of the diagram, so the character stays (see
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did. [test: accessibility
+blocks: gitgraph whitespace-at-the-end-of-the-text] The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written,
+and drops it at the end of the last line of text. With a space in place of a
+no-break space at the end of a line that is not the last, some of the versions
+that count give the figure another description of the diagram, so the character
+stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).

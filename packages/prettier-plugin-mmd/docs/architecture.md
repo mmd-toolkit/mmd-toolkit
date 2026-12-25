@@ -3993,13 +3993,14 @@ U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
 before a `;` that the line rule ignores is printed as one space. Where only
 whitespace and directives follow such a `;` up to a `}` on its line, the
 whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. [test: accessibility blocks:
-architecture whitespace-at-the-end-of-the-text] The formatter keeps other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. Rule 1
-gives the level of the description text and comment lines: the Db holds no
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did. [test: accessibility
+blocks: architecture whitespace-at-the-end-of-the-text] The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written, and drops it at the end of the last line of text. The whitespace at the
+end of the last line of text is dropped where the closer stands on a line of its
+own, and is printed as one space where the closer follows it on that line. Rule
+1 gives the level of the description text and comment lines: the Db holds no
 indentation of them, so they are lines inside a block and stand one level inside
 the line that holds the `{`. Rule 1 keeps the line breaks between the lines of
 text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty

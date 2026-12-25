@@ -5764,10 +5764,14 @@ At the end of the text there are exceptions. Where only whitespace follows up to
 a `}` on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace
 beside it, and the whitespace before a `;` that the line rule ignores is printed
 as one space, except in a C4 or treeView diagram, and in a use case diagram
-whose text has more than one line, where it stays as written. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, except in a C4 diagram. The rules of each diagram type say
-what stands before the `}`, and what a directive or another `;` changes.
+where a line of the block before that of the `;` holds text, a comment, or a
+directive, where it stays as written. In a use case diagram with no such line
+before it, it is one space too where comment lines follow the line of the `;`
+and the `}` stands at the start of the line right after the last of them. Where
+only whitespace follows such a `;` up to a `}` on its line, the whitespace
+before the `;` is not printed, except in a C4 block written over several lines,
+where it stays as written. The rules of each diagram type say what stands before
+the `}`, and what a directive or another `;` changes.
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
