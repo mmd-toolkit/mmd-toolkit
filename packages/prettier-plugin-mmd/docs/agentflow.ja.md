@@ -3301,6 +3301,12 @@ Prettier の CSS 整形が `color: #AABBCC` を `color: #aabbcc` と印字する
 
 [fixture: colors/colors-in-lower-case]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/agentflow/colors/colors-in-lower-case-input.mmd)):
 

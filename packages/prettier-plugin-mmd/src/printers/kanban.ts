@@ -162,6 +162,10 @@ function lineBlockRules(
     // `placeLine`, also when its inline directives need their gaps shortened
     // (docs/kanban.md, Directives and Whitespace characters).
     joiningRegionsPrintedAsWritten: true,
+    // The space or tab after a `%%` alone makes it a comment line, which
+    // joins the lines (docs/compatibility.md, A comment line after U+2028 or
+    // U+2029).
+    keepsTrailingWhitespaceInKeptTrivia: true,
     printedEnd: (line) => line.range[1],
     // A class of whitespace only is printed as one space (kanban-layout.ts).
     endsWithPrintedSpace: ({ cssClass }) =>

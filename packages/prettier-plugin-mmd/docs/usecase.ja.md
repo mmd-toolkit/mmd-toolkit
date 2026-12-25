@@ -372,6 +372,13 @@ usecase 図の `style`、`classDef` 文のスタイルの色が対象です。
 [fixture: colors/words-that-are-not-colors-as-written]
 [fixture: usecase/colors/color-directive-in-url-name-kept]
 
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
+[fixture: colors/colors-kept-where-css-reads-stroke]
+
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/usecase/colors/colors-in-lower-case-input.mmd)):
 
@@ -1512,7 +1519,10 @@ mermaid.js は `stroke:` だけでその矢印の先端を着色するため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこれらの形を与えます。
 Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語と語の間の連続を、
 書かれたまま印字します。
-括弧のすぐ内側の空白とタブは取り除きます（詳しくは
+括弧のすぐ内側の空白とタブは取り除きます。
+ただし、
+設定の中の値を比べるセレクターがその空白の入る属性を指すときは残します（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色)と
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
