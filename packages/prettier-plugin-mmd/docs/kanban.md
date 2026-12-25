@@ -1443,6 +1443,26 @@ kanban/lex-nbsp-bare-value] [test: kanban: a no-break space inside the value of
 a data block] [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+Where only whitespace follows the label of a column or a card, or an icon, on
+its line, that whitespace is dropped, U+2028 and U+2029 among it, and the line
+is formatted as the line without it. For a label of spaces after an id, `a[   ]`
+followed by a U+2028 or a no-break space is printed `a[ ]`. An icon
+`::icon( fa )` followed by one is printed `::icon(fa)`. Unless the line is kept
+as written, a comment line that starts after the U+2028 or U+2029 is printed on
+a line of its own, and the line before it is formatted as without it.
+
+[test: kanban: U+2028 after a blank label] [test: kanban: U+00A0 after a blank
+label] [test: kanban: U+2028 after a padded icon] [test: kanban: U+2028 between
+a blank label and a comment] [test: kanban: U+2028 between an icon and a
+comment]
+
+For example, `S[   ]`, a U+2028, and `%%{x}%% %% c` stay as written, and so do
+`S[x;]`, a U+2028, and `%% c`.
+
+[test: kanban: U+2028 before a directive and a comment after a blank label]
+[test: kanban: a section with a `;` in its text, U+2028, and a comment at the
+end of the text]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text] [test: kanban:
 ls-is-value] [test: kanban: ps-is-value] [test: kanban: ls-bare-value] [test:
 kanban: ls-data-value] [test: kanban: ps-icon-value] [test: kanban: leading-bom]

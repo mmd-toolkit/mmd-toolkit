@@ -6,6 +6,7 @@ import type {
   Node,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
+import { graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
@@ -23,7 +24,9 @@ import {
 } from "./blocks.ts"
 import {
   findFlowchartKeptLines,
+  findHeaderBlocks,
   findSemicolonOnLaterLine,
+  keptHeaderSpace,
 } from "./flowchart-kept-lines.ts"
 import {
   findSeveralWordsHeaderEnd,
@@ -45,6 +48,24 @@ import {
   withSignificantIndentation,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+
+/** A subgraph contributes its header to the layout of a joined line. */
+const layoutFlowchartStatement = graphStatementLayout<FlowchartStatement>(
+  findFlowchartKeptLines,
+  (source, statement, nested) =>
+    statement.type === "FlowchartSubgraphStatement"
+      ? layoutSubgraphHeader(
+          source,
+          statement,
+          findSubgraphHeaderEnd(source, statement),
+        )
+      : layoutStatement(
+          source,
+          statement,
+          findPrintedEnd(source, statement),
+          nested,
+        ),
+)
 
 /**
  * Prints the body of a flowchart and the nodes below it, to the end of the
@@ -91,12 +112,7 @@ export function printFlowchart(
       const depth = depthOf(path)
       const layout = formatDataBlocks(
         source,
-        layoutStatement(
-          source,
-          statement,
-          findPrintedEnd(source, statement),
-          depth > 1,
-        ),
+        layoutFlowchartStatement(source, statement, depth > 1),
         statement.range,
         {
           kept: findFlowchartKeptLines(source),
@@ -175,11 +191,15 @@ function printSubgraph(
     {
       ...flowchartBlockRules(source, options),
       openingStatement: subgraph,
+      keepsOpeningLine:
+        keptHeaderSpace(source, subgraph) === "after-blocks"
+          ? "verbatim"
+          : true,
     },
   )
   const headerDoc = printAtoms(
     source,
-    layoutSubgraphHeader(source, subgraph, headerEnd),
+    layoutFlowchartStatement(source, subgraph, depth > 1),
     {
       statement: indentationOf(options, depth),
       continuation: indentationOf(options, depth + 1),
@@ -246,6 +266,9 @@ function flowchartBlockRules(
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    keepsOnlyItsLine: (statement) =>
+      statement.type === "FlowchartSubgraphStatement" &&
+      findHeaderBlocks(source, statement).length > 0,
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
