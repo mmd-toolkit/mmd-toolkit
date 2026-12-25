@@ -1368,8 +1368,8 @@ U+2028 and U+2029 are characters of a word in this diagram type, and so is
 U+00A0: they stand inside a text, a name, a title, an accessibility text, and
 the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. A title, an accessibility text, and the text of a
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written. A title, an accessibility text, and the text of a
 description block drop them at their ends, one at the start of a title or of an
 accessibility text that text follows stands in the gap after the keyword, which
 is printed as one space (`title`, a space, U+2028, and `T` is printed

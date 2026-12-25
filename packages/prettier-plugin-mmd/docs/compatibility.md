@@ -6344,8 +6344,8 @@ same figure: the pixels were the same with the class put on a node (see
 A character that CSS does not read as whitespace stays, and so do the form feeds
 beside it where no `;` ends the line (see
 [Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)), as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written.
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is
+printed as written.
 
 [fixture: treemap/styles/trailing] [fixture:
 treemap/styles/trailing-before-semicolon] [fixture:
@@ -13150,7 +13150,7 @@ with two spaces in it, and `click A call f("Alpha Beta")` and
 `click A call f(a b)` give it one (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A U+2028 among the arguments stays too, as
-[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#a-text-that-the-tree-holds-whole)
+[a whitespace character inside a text that is no space, tab, or line feed](./printed-form.md#3-a-spelling)
 is printed as written.
 
 [fixture: flowchart/whitespace-between-tokens/callback-arguments-spaced]
@@ -14450,8 +14450,7 @@ cynefin/header/colon-semicolon-kept] [fixture: radar/header/colon-yaml-kept]
 ### Keywords in one case
 
 The lexers of these diagram types read a keyword in any case. The printer writes
-the keywords below in the case shown, and every other keyword as the paragraph
-after the list says.
+the keywords below in the case shown, and every other keyword as written.
 
 - ER diagram: `class`, `classDef`, `style`, in a text that holds a `:::` or a
   `:` in a style, outside the body of a subgraph, the last two where the text
@@ -22158,11 +22157,10 @@ configured implicit indentation and the title's consumed first separator.
 CR/CRLF use shared EOL handling; Unicode value characters remain, and invalid
 ordinary gaps remain rejected. A U+00A0 inside a bare Venn label stays as
 written, as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-does. The shared failure, Markdown, frontmatter and final newline paths apply.
-Specified token-boundary divergences still fail, while C4-detection and
-opaque-YAML divergences use the specified reading; raw rejection provides no raw
-Db.
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) does. The
+shared failure, Markdown, frontmatter and final newline paths apply. Specified
+token-boundary divergences still fail, while C4-detection and opaque-YAML
+divergences use the specified reading; raw rejection provides no raw Db.
 
 [corpus fixture: venn/db-grid-nbsp-label-bare]
 
@@ -22189,11 +22187,11 @@ Quotes, empty-looking forms, apparent accessibility/style/data statements and
 inline percent text remain literals. Joined physical-line continuation columns
 stay written. A whitespace character other than a space or a tab inside a value,
 such as a no-break space, is printed as written, as
-[a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is; one at the end of a literal is left out, as the spaces and tabs there are
-(see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces
-and tabs inside a literal is printed as one space, beside a directive too,
-except where a literal that holds a directive stays as written (see
+[a whitespace character inside a text](./printed-form.md#3-a-spelling) is; one
+at the end of a literal is left out, as the spaces and tabs there are (see
+[Trailing whitespace](./ishikawa.md#trailing-whitespace)). A run of spaces and
+tabs inside a literal is printed as one space, beside a directive too, except
+where a literal that holds a directive stays as written (see
 [Inline directives](./ishikawa.md#inline-directives)); every other character of
 the value is what was written. Every semicolon stays, with whole crossing
 literals and trivia protected by the shared kept-stretch path. A directive whose

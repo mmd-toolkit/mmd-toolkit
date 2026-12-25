@@ -118,10 +118,10 @@ that document says.
    Japanese) with its reason, and the differences from mermaid.js into
    `docs/compatibility.md` too, as the skill
    [prettier-plugin-docs](../prettier-plugin-docs/SKILL.md) says. Keep decisions
-   in these two documents only, and a form that step 4 adds to the rules in
-   `docs/printed-form.md` too. Where a rule gives a form that reads worse than
-   another form that draws the same, say so and correct the rule as under step 4
-   of this section, since the rule is then what is wrong.
+   in these two documents only, except that a form that step 4 adds to the rules
+   stands in `docs/printed-form.md` too. Where a rule gives a form that reads
+   worse than another form that draws the same, say so and correct the rule as
+   under step 4 of this section, since the rule is then what is wrong.
 
 ## 4. Writing the printer
 

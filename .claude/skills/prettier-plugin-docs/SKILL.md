@@ -556,9 +556,10 @@ says. The wrong forms of this section are listed in
 
 - A row is taken out as it stands in the list, quote and input alike. A row is
   taken out whole only where every input that it holds has a reason or is
-  printed as the rule gives it; otherwise it stays, and the other inputs are
-  taken out of it. Wrong: a removal that left out five of the twelve inputs of a
-  row, so that the row no longer matched and stayed in the list.
+  printed as the rule gives it; otherwise it stays, and the inputs that have a
+  reason or are printed as the rule gives them are taken out of it. Wrong: a
+  removal that left out five of the twelve inputs of a row, so that the row no
+  longer matched and stayed in the list.
 - The input cell of a row is never trimmed: its whitespace at either end, and
   its final line break, are part of the form. Wrong: `A->>B:`, a tab, a space,
   and a line feed written as `A->>B:`.
