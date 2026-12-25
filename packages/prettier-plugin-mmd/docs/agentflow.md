@@ -2944,12 +2944,12 @@ the 2 titles: `connector C [Merge results]` is printed
 same text. A title is put in quotes where a string holds it with the same
 drawing: where it is not only whitespace, has no space, tab, or line break at
 its ends, holds no `"`, and does not start with a backquote, which a string
-would read as markdown. A text also stays without quotes where mermaid.js would
-read an added `"` as part of an HTML attribute (see
-[Strings between `"`](./compatibility.md#strings-between-)). So `[a/b]` is
-printed `["a/b"]`, `[<b>x</b>]` `["<b>x</b>"]`, and `[日本語]` `["日本語"]`,
-while ``[`md`]`` stays as written. A title is put in quotes before a comment, a
-`;`, or a directive, which a string does not join:
+would read as markdown. So `[a/b]` is printed `["a/b"]`, `[<b>x</b>]`
+`["<b>x</b>"]`, and `[日本語]` `["日本語"]`, while ``[`md`]`` stays as written.
+A text also stays without quotes where mermaid.js would read an added `"` as
+part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). A title is put in
+quotes before a comment, a `;`, or a directive, which a string does not join:
 `connector C3 [T]%%{init: {}}%%` is printed `connector C3["T"]%%{init: {}}%%`. A
 name that a comment follows loses its quotes, since one space stands before the
 comment and mermaid.js reads the same name: `flow "C" %% note` and

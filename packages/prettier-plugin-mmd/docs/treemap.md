@@ -391,13 +391,13 @@ leave the string unclosed. A name between `'` is printed between `"`, unless it
 holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
 (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. A string also stays between `'` where mermaid.js
-would read the added `"` as part of an HTML attribute (see
-[Strings between `"`](./compatibility.md#strings-between-)).
-[Rule 3](./printed-form.md#3-a-spelling) gives the `"`: the examples in the
-documentation of mermaid.js write 408 of the 409 strings of the diagram types
-that read a string between `'` as well as between `"`, as counted in
-[Strings between `"`](./compatibility.md#strings-between-). Backslashes do not
+and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
+the `"`: the examples in the documentation of mermaid.js write 408 of the 409
+strings of the diagram types that read a string between `'` as well as between
+`"`, as counted in [Strings between `"`](./compatibility.md#strings-between-). A
+string also stays between `'` where mermaid.js would read the added `"` as part
+of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Backslashes do not
 escape quotes or decode `\n`; these authored choices can affect the name or
 acceptance.
 
