@@ -87,8 +87,8 @@ export function isReadAsAccValueByOlderVersions(
  * ignores. Only a `%%{` block that is no directive can put `style:#` on such a
  * line, and 10.9.8 reads no accessibility line after one on its line, so such a
  * line takes no value (docs/compatibility.md, A line of `%%` alone). The `;`
- * of a colon line stands after the `:` and whitespace, inside the range of the
- * statement or outside it.
+ * stands before the `:` or is the first character read after it, inside the
+ * range of the statement or outside it.
  */
 export function isAccLineUnreadByOlderVersions(
   source: Source,
@@ -101,8 +101,9 @@ export function isAccLineUnreadByOlderVersions(
   const colon = findTokensBetween(source, start, end).find(
     (token) => token.value === ":",
   )
-  return source.ignoredSemicolons.has(
-    findReadStart(source, colon?.range[1] ?? end),
+  const after = findReadStart(source, colon?.range[1] ?? end)
+  return findTokensBetween(source, start, after + 1).some((token) =>
+    source.ignoredSemicolons.has(token.range[0]),
   )
 }
 

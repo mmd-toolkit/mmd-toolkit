@@ -19439,14 +19439,17 @@ before %% alone] [test: treeview with U+00A0 before %% alone]
 
 A `;` that the line rule ignores is not in the text that mermaid.js reads, also
 where the line keeps it, so the cases of the table below are judged without it.
-In a pie or gitGraph diagram only a `%%{` block that is no directive can put
-`style:#` on such a line, and 10.9.8 reads no `accTitle:` or `accDescr:` that
-follows one on its line, so the spaces are dropped there. Such a line takes no
-value from a later line either, so an `accTitle:` or `accDescr:` below it that
-has no value keeps them.
+In a pie or gitGraph diagram, only a `%%{` block that is no directive can put
+`style:#` before an `accTitle:` or `accDescr:` that has no value, so that the
+rule ignores a `;` beside its `:`. 10.9.8 reads no `accTitle:` or `accDescr:`
+that follows such a block on its line, so the spaces are dropped there. Such a
+line takes no value from a later line either, so an `accTitle:` or `accDescr:`
+below it that has no value keeps them.
 
 [fixture:
 pie/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
+[fixture:
+pie/comments/percent-line-spaces-dropped-after-acc-title-and-semicolon-before-colon]
 [fixture:
 pie/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon]
 [fixture:

@@ -19472,7 +19472,9 @@ state 図の同じ行と、XY チャートの `title "a;b"` の行では残し�
 行の規則が無視する `;` は、
 行に残る場合でも mermaid.js が読むテキストにないので、下の表の場合は、
 その `;` を除いて判断します。
-pie と gitGraph の図では、そういう行に `style:#` を置けるのは、
+pie と gitGraph の図では、
+値のない `accTitle:` と `accDescr:` の前に `style:#` を置いて、
+`:` の隣の `;` を行の規則に無視させられるのは、
 ディレクティブではない `%%{` のブロックだけです。
 10.9.8 は、同じ行でその後に続く `accTitle:` と `accDescr:` を読まないため、
 そこでは空白とタブを落とします。
@@ -19480,6 +19482,7 @@ pie と gitGraph の図では、そういう行に `style:#` を置けるのは�
 その下の値のない `accTitle:` か `accDescr:` では空白とタブを残します。
 
 [fixture: pie/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
+[fixture: pie/comments/percent-line-spaces-dropped-after-acc-title-and-semicolon-before-colon]
 [fixture: pie/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon]
 [fixture: gitgraph/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
 [fixture: gitgraph/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon]
