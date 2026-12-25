@@ -20,17 +20,27 @@ import {
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
+  hasNoValue,
+  isReadAsAccValueByOlderVersions,
+} from "./acc-value-join.ts"
+import {
+  findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { readOnce } from "./collections.ts"
 import { treeviewStatementRead } from "./treeview.ts"
-import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
+import { isKeywordWord } from "./timeline-layout.ts"
+import {
+  childrenOf,
+  collectValueNodes,
+  toAsciiLowerCase,
+  walk,
+} from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
-import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -87,8 +97,6 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
-  /** The items that actually print, with the spaces printed between them. */
-  readonly printedParts: readonly Part[]
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -481,80 +489,6 @@ export function readGap(
       semicolonLineRightAfter: false,
     },
   }
-}
-
-/**
- * Read the ordinary printed gap after `title` or `title:` (diagrams/requirement.md,
- * The statement context, rule 1, and diagrams/sequence.md, The statement
- * context, rule 14). Only the first two characters matter. A directive and an
- * ignored semicolon leave the spaces beside them. A comment line takes the
- * preceding whitespace-only lines with it (common.md, Comment lines).
- */
-export function readsTitleInGap(
-  source: Source,
-  gap: Gap,
-  before: string,
-  indentation: string,
-  next: { terminal: boolean; indentation: string; first: string },
-): boolean {
-  /** The spaces and first visible mark, or null for a removed comment line. */
-  function readRun(run: ItemRun, startsLine: boolean): string | null {
-    let text = !startsLine && run.spaceBefore ? " " : ""
-    for (const [index, part] of run.printedParts.entries()) {
-      if (index > 0 && part.spaceBefore) text += " "
-      if (isAbsentItem(part)) continue
-      const { item } = part
-      if (
-        startsLine &&
-        item.type === "Comment" &&
-        isPrintedAsCommentLine(source, item)
-      )
-        return null
-      return text + source.text[item.range[0]]
-    }
-    return text
-  }
-
-  /** A comment also removes the blank and directive lines pending before it. */
-  function afterBreak(): string {
-    let pending = ""
-    for (const line of gap.lines) {
-      const text = readRun(line.run, true)
-      if (text === null) {
-        pending = ""
-        continue
-      }
-      if (line.blankBefore) pending += "\n"
-      pending += `${indentation + text}\n`
-      if (!line.run.printsOnlyAbsentItems) return pending
-    }
-    // A blank before the closing or the end of the text drops out unless
-    // the last run of items takes a line of its own there.
-    if (gap.blankAfter && (!next.terminal || gap.leading !== null))
-      pending += "\n"
-    const following = next.first === "" ? "" : next.indentation + next.first
-    if (gap.leading === null) return pending + following
-    const text = readRun(gap.leading, true)
-    if (text === null) return following
-    if (next.terminal) return `${pending + indentation + text}\n`
-    return (
-      pending +
-      next.indentation +
-      text +
-      (gap.leading.spaceAfter ? " " : "") +
-      next.first
-    )
-  }
-
-  const trailing = gap.trailing === null ? "" : readRun(gap.trailing, false)
-  const text = `${before + (trailing ?? "")}\n${afterBreak()}`
-  return (
-    isWhitespace(text[0]) &&
-    text[1] !== undefined &&
-    text[1] !== "#" &&
-    text[1] !== ";" &&
-    text[1] !== "\n"
-  )
 }
 
 /**
@@ -1071,7 +1005,7 @@ function toRun(
   let spaceWithin = false
   let spacePending = false
   let firstPrinted: Part | undefined, printed: Part | undefined
-  const printedParts: Part[] = []
+  let printsOnlyAbsentItems = true
   for (const [index, part] of parts.entries()) {
     const space: boolean =
       spacePending ||
@@ -1112,9 +1046,7 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printedParts.push(
-      space === part.spaceBefore ? part : { ...part, spaceBefore: space },
-    )
+    printsOnlyAbsentItems &&= isAbsentItem(part)
     spacePending = false
   }
   if (printed === undefined) return null
@@ -1140,7 +1072,6 @@ function toRun(
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
-    printedParts,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:
@@ -1159,7 +1090,7 @@ function toRun(
             !part.item.closed,
         }))
       : null,
-    printsOnlyAbsentItems: printedParts.every(isAbsentItem),
+    printsOnlyAbsentItems,
     tail,
     endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
   }
@@ -1794,7 +1725,10 @@ function followsSpaceTakingWord(source: Source, offset: number): boolean {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
     case "TimelineDiagram":
-      return followsKeywordWord(source, offset, timelineKeywordWords)
+      return (
+        statementTakingValueAt(source, offset)?.type ===
+        "TimelinePeriodStatement"
+      )
     case "VennDiagram":
       return followsKeywordWord(source, offset, ["title"])
     default:
@@ -1855,7 +1789,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // whatever else their source line holds before the printer splits it.
   const last = findTokenEndingBefore(source, end)
   if (last?.type === "Keyword" && last.range[1] === end) return false
-  const text = source.text.slice(lineStartOf(source, offset), end).trimStart()
+  // A directive in the gap before the name can touch its first word. Its
+  // closing percent signs belong to no id run of the name.
+  const statement = findStatementBefore(source.root.body, end)
+  const start =
+    (statement?.type === "AgentflowFlowStatement" ||
+      statement?.type === "AgentflowConnectorStatement") &&
+    statement.name !== null &&
+    end <= statement.name.range[1]
+      ? findHeadingNameStart(source, statement.name)
+      : lineStartOf(source, offset)
+  const text = source.text.slice(start, end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 
@@ -2029,6 +1973,13 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
   return end > item.range[1] ? source.text.slice(item.range[1], end) : " "
 }
 
+/** A gap on one line, as printed and as read by the line rule. */
+export interface InlineGap {
+  readonly doc: Doc
+  /** Whether ordinary spacing leaves any whitespace outside the directives. */
+  readonly spaced?: boolean
+}
+
 /**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
@@ -2076,14 +2027,14 @@ export function printAbsentItems(
     atLineStart: false,
     atLineEnd: false,
   },
-): Doc | null {
+): InlineGap | null {
   const { absentItems: items } = run
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
-    return printBracedDirectives(source, start, end, items)
+    return { doc: printBracedDirectives(source, start, end, items) }
   const written = source.text.slice(start, end)
   // mermaid.js removes a closed directive before it reads the text, so only a
   // separator outside those counts.
@@ -2103,7 +2054,7 @@ export function printAbsentItems(
     )
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator) return replaceEndOfLine(written)
+  } else if (holdsLineSeparator) return { doc: replaceEndOfLine(written) }
   // Before a colon that is left out, each side of the items keeps its own
   // whitespace. Where no comment stays on the line, the items also end the
   // printed line, and take one space before them, except before a directive that
@@ -2159,9 +2110,11 @@ export function printAbsentItems(
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
         : apart && !spaced)
-  )
+  ) {
     doc.push(" ")
-  return doc
+    spaced = true
+  }
+  return { doc, spaced }
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */
@@ -2205,6 +2158,19 @@ const findReadingBraces = readOnce((diagram) => {
 })
 
 /**
+ * The class definitions in source order, including those in `statementsBefore`
+ * of a section or leaf. A name or style can start on a later line, so a bare
+ * `%%` there can take its place (diagrams/treemap.md, Class definitions).
+ */
+const findTreemapClassDefs = readOnce((diagram) => {
+  const definitions: Range[] = []
+  walk(diagram, (node) => {
+    if (node.type === "TreemapClassDefStatement") definitions.push(node.range)
+  })
+  return definitions
+})
+
+/**
  * Whether the spaces and tabs at the end of an item stay at the end of its line.
  * The hardline that ends the line removes the whitespace after a comment
  * (docs/printed-form.md, rule 1). A `;` with nothing but whitespace after it
@@ -2226,12 +2192,13 @@ export function keepsEndWhitespace(
 }
 
 /**
- * Whether the whitespace after a `%%` with nothing else after it, which starts
- * at the offset, is read, or is kept for a `%%` that stands after something on
- * its line. mermaid.js removes a comment line only where something follows the
- * `%%`, so a line of `%%` alone goes to the grammar of the diagram, which in the
- * cases below rejects it or draws something else, in a version that counts or in
- * the parser (docs/compatibility.md, A line of `%%` alone).
+ * Whether the `%%` at the offset keeps the whitespace that ends its line.
+ * The whitespace stays when other text precedes the `%%` on its line.
+ * mermaid.js removes a comment line only where something follows the `%%`.
+ * A bare `%%` can cause an error or become part of a statement
+ * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
+ * make it read, one question is asked: does a statement before the line read
+ * it, because it goes on past the line or takes a value from it?
  */
 function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
   let before = offset
@@ -2247,12 +2214,6 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
     case "InfoDiagram":
     case "SankeyDiagram":
       return true
-    case "GanttDiagram":
-    case "JourneyDiagram":
-    case "RequirementDiagram":
-    case "TimelineDiagram":
-    case "UsecaseDiagram":
-      return offset < body.range[0]
     case "IshikawaDiagram":
     case "KanbanDiagram":
     case "MindmapDiagram":
@@ -2262,8 +2223,228 @@ function keepsWhitespaceAfterPercent(source: Source, offset: number): boolean {
         isFollowedByBlankLineAndText(source, offset)
       )
     default:
+      if (offset < body.range[0]) {
+        return (
+          body.type === "GanttDiagram" ||
+          body.type === "JourneyDiagram" ||
+          body.type === "RequirementDiagram" ||
+          body.type === "TimelineDiagram" ||
+          body.type === "UsecaseDiagram"
+        )
+      }
+      return (
+        statementContinuesAcrossLine(source, offset) ||
+        statementTakingValueAt(source, offset) !== undefined
+      )
+  }
+}
+
+/** Whether a statement that starts before the `%%` reads across its line. */
+function statementContinuesAcrossLine(source: Source, offset: number): boolean {
+  const { body } = source.root
+  switch (body.type) {
+    case "ClassDiagram":
+    case "GanttDiagram":
+    case "JourneyDiagram":
+    case "QuadrantDiagram":
+    case "RequirementDiagram":
+    case "SequenceDiagram":
+    case "StateDiagram":
+    case "TimelineDiagram":
+    case "UsecaseDiagram":
+    case "XychartDiagram":
+      return isInsideStatement(source, offset)
+    case "TreemapDiagram":
+      return findCoveringRange(findTreemapClassDefs(body), offset) !== undefined
+    case "RailroadDiagram": {
+      // In EBNF a bare `%%` between two `?` marks makes a special sequence.
+      // Only a postfix can open it: the closing `?` of a special sequence is
+      // part of its RawText (diagrams/railroad.md, EBNF units).
+      const end = findReadEnd(source, offset)
+      const before = findTokenStartingAt(source, end - 1)
+      return (
+        before?.type === "Punctuator" &&
+        before.value === "?" &&
+        source.text[findReadStart(source, offset + "%%".length)] === "?"
+      )
+    }
+    default:
       return false
   }
+}
+
+/**
+ * The diagram types whose accessibility lines can stand without a value and
+ * whose lexer then reads past the line break. For gitGraph and pie this is the
+ * lexer of 10.9.8. Where the value is required, it stands on the later line and
+ * the statement reaches it (see `statementContinuesAcrossLine`). C4, ER and
+ * flowchart keep the whitespace everywhere (see `keepsWhitespaceAfterPercent`).
+ */
+const bodiesReadingLaterAccValues: ReadonlySet<Node["type"]> = new Set([
+  "GitgraphDiagram",
+  "PieDiagram",
+  "SequenceDiagram",
+  "StateDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * Whether a statement can take a bare `%%` on a later line as its value
+ * (docs/compatibility.md, A line of `%%` alone).
+ */
+function takesValueFromLaterLine(source: Source, node: Node): boolean {
+  switch (node.type) {
+    case "TimelinePeriodStatement":
+      // A space after the word makes the next line the text of a title or
+      // section (diagrams/timeline.md, The statement context).
+      return isKeywordWord(node.period.value)
+    case "TreemapClassDefStatement":
+      // A terminating `;` extends the range beyond the name
+      // (ast/treemap.md, TreemapClassDefStatement).
+      return node.style === null && node.range[1] === node.name.range[1]
+    case "StateClassDefStatement":
+      return node.styles.length === 0
+    case "StateStyleStatement":
+      return node.styles.length === 1 && node.styles[0] === null
+    case "StateFloatingNoteStatement":
+      return node.id === null
+    default:
+      // An accessibility line that 10.9.8 takes as a value cannot start
+      // another one (docs/pie.md, Accessibility lines).
+      return (
+        (node.type.endsWith("AccTitleStatement") ||
+          node.type.endsWith("AccDescrStatement")) &&
+        bodiesReadingLaterAccValues.has(source.root.body.type) &&
+        hasNoValue(node) &&
+        !isReadAsAccValueByOlderVersions(source, node)
+      )
+  }
+}
+
+/** Statements that take a value from a later line, by the end of their text. */
+const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
+
+/**
+ * The statement that would take the `%%` itself as a value. Skip whitespace,
+ * comments and directives on both sides of the comparison: a whitespace-only
+ * value can be part of the statement's range (docs/compatibility.md, A line
+ * of `%%` alone).
+ */
+function statementTakingValueAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const { body } = source.root
+  let statements = statementsTakingValues.get(source)
+  if (statements === undefined) {
+    const found = new Map<number, Node>()
+    walk(body, (node) => {
+      if (!takesValueFromLaterLine(source, node)) return
+      // A timeline period takes its value after the word, before any events.
+      const part = node.type === "TimelinePeriodStatement" ? node.period : node
+      found.set(findReadEnd(source, part.range[1]), node)
+    })
+    statements = found
+    statementsTakingValues.set(source, found)
+  }
+  return statements.get(findReadEnd(source, offset))
+}
+
+/** The statement list of a diagram, block, or section, even when empty. */
+function statementListOf(node: Node): readonly Node[] | null {
+  if ("body" in node && Array.isArray(node.body)) return node.body
+  if ("sections" in node) return node.sections
+  return null
+}
+
+/**
+ * The starts of statements and timeline events, the ranges of statements
+ * that hold no statements or events, and the ends of blocks.
+ */
+const findStatementEdges = readOnce((diagram) => {
+  const starts = new Set<number>()
+  const simpleStatements: Range[] = []
+  const blockEnds = new Set<number>()
+  const eventStarts = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      const statements = statementListOf(node)
+      for (const statement of statements ?? []) {
+        starts.add(statement.range[0])
+        if (statementListOf(statement) === null && !("events" in statement))
+          simpleStatements.push(statement.range)
+      }
+      // The diagram is no block that a `}` or an `end` closes.
+      if (statements !== null && node !== diagram) blockEnds.add(node.range[1])
+      if ("headers" in node) {
+        for (const header of node.headers) starts.add(header.range[0])
+      }
+      if ("events" in node) {
+        for (const event of node.events) eventStarts.add(event.range[0])
+      }
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  // A list is visited before the lists of the blocks it holds.
+  simpleStatements.sort((a, b) => a[0] - b[0])
+  return { starts, simpleStatements, blockEnds, eventStarts }
+})
+
+/** Skips whitespace, comments and directives forward from `offset`. */
+function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (isWhitespace(source.text[start])) start++
+    else break
+  }
+  return start
+}
+
+/** Skips whitespace, comments and directives backward from `offset`. */
+function findReadEnd(source: Source, offset: number): number {
+  let end = offset
+  while (end > 0) {
+    const trivia = findTriviaAt(source, end - 1)
+    if (trivia !== undefined) end = trivia.range[0]
+    else if (isWhitespace(source.text[end - 1])) end--
+    else break
+  }
+  return end
+}
+
+/**
+ * Whether mermaid.js reads the line of the `%%` at the offset as part of a
+ * statement. Inside a statement that holds no statements or events, even
+ * `end`, `}`, or `;` can be a value. Elsewhere, pass over each `;` that starts no
+ * statement, and check whether what follows starts a statement or an event of
+ * a timeline or closes a block (docs/compatibility.md, A line of `%%` alone).
+ */
+function isInsideStatement(source: Source, offset: number): boolean {
+  const { text, root } = source
+  const { starts, simpleStatements, blockEnds, eventStarts } =
+    findStatementEdges(root.body)
+  if (findCoveringRange(simpleStatements, offset) !== undefined) return true
+  let next = findReadStart(source, offset + "%%".length)
+  while (text[next] === ";" && !starts.has(next))
+    next = findReadStart(source, next + 1)
+  if (next === text.length || starts.has(next)) return false
+  if (text[next] === ":") {
+    // An event starts with its `:`; its node starts with its text, which can
+    // start with whitespace.
+    const textStart = findReadStart(source, next + 1)
+    for (let start = next + 1; start <= textStart; start++) {
+      if (eventStarts.has(start)) return false
+    }
+  }
+  return !["}", "end"].some(
+    (closing) =>
+      blockEnds.has(next + closing.length) &&
+      text.slice(next, next + closing.length).toLowerCase() === closing,
+  )
 }
 
 /**
