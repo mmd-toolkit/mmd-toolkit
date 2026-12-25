@@ -558,6 +558,24 @@ where it is, and so is its line (see
 [fixture: semicolons/compat-ignored-semicolon-in-label] [fixture:
 semicolons/compat-ignored-semicolon-in-string]
 
+A U+2028 or U+2029 ends a part of a line that the line rule of mermaid.js reads
+on its own (see the specification's
+[`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)).
+Where the rule ignores a `;` of a line that these characters split, read as it
+is or with a space in place of each of them, the character stays between two
+statements of the line and before a `;`: with a space in its place, the rule
+reads both sides of it as one text and can ignore another `;`. `B["style"];`,
+U+2028, and `C[":#x;"]` keeps the U+2028, where a space would change the label
+`:#x;` to `:#x`.
+
+[test: U+2028 after a `;` between two statements where a space would make the
+line rule ignore another `;`, in a flowchart] [test: U+2029 before a `;` in a
+subgraph where a space would make the line rule ignore another `;`, in a
+swimlane diagram] [test: U+2028 before a `;` on a line where the line rule
+ignores a `;` also with the U+2028, in a flowchart] [test: U+2028 before the `;`
+after an empty description block that touches a subgraph name, on a line where
+the line rule ignores no `;`, in a flowchart]
+
 On such a line, the `end` of a subgraph that only `;`, whitespace, and
 directives follow goes to a line of its own, and a `;` that stands alone at the
 top level after the `end` is dropped there as it is anywhere else, a `;` before
@@ -4789,17 +4807,16 @@ blocks, or before a `;` becomes one space, the least that keeps it.
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
-A U+2028 or U+2029 in that whitespace stays where the line rule of mermaid.js
-reads the line segment by segment (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): with a space in
-its place, the rule would ignore a `;` that mermaid.js reads after it, and the
-subgraph would get another id. `subgraph "style:#x"accDescr {}`, U+2028, and
-`;end` keeps the U+2028, with `end` on a line of its own.
+A U+2028 or U+2029 in that whitespace stays where [Semicolons](#semicolons)
+keeps it: `subgraph "style:#x"accDescr {}`, U+2028, and `;end` keeps the U+2028,
+with `end` on a line of its own, and with a space in its place the subgraph
+would get another id.
 
 [test: U+2028 before the `;` after an empty description block that touches a
 subgraph name holding `style:#`, in a flowchart] [test: U+2029 before the `;`
 and a directive after an empty description block that touches a subgraph name
-holding `style:#`, in a swimlane diagram]
+holding `style:#`, in a swimlane diagram] [test: U+2028 between two empty
+description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
 Whitespace after the last block that a line break follows is read as the line
 break, and does not count.
@@ -4824,11 +4841,13 @@ subgraph: `subgraph "S"accDescr {};%%{x}%%` is printed `subgraph S` with
 `accDescr {} %%{x}%%` on the next line, and `subgraph S[t]accDescr {};%%{x}%%`
 is printed `subgraph S[t]` with the same line. Where the line rule ignores that
 `;`, it ends its line once the `end` is on a line of its own, so it does not
-keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end` is
-printed on four lines.
+keep the line either: `subgraph "style:#x"accDescr {};accDescr {};end` and
+`subgraph S["style:#x"]accDescr {};accDescr {};end` are each printed on four
+lines.
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped] [fixture:
 subgraph-header/title-block-semicolon-dropped] [fixture:
+subgraph-header/title-blocks-semicolon-ignored-dropped] [fixture:
 subgraph-header/blocks-touching-name-swimlane] [test: U+2028 between the `;` and
 a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty

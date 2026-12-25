@@ -1918,6 +1918,31 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'swimlane-beta LR\n  subgraph "style:#x"accDescr {}\u2029;%%{x}%%\n  end\n',
   ],
   [
+    "U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart",
+    'flowchart LR\nsubgraph "style:#x"accDescr {}\u2028accDescr {};end\n',
+    'flowchart LR\n  subgraph "style:#x"accDescr {}\u2028accDescr {};\n  end\n',
+  ],
+  [
+    "U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart",
+    'flowchart LR\nsubgraph "x"accDescr {}\u2028;end\n',
+    'flowchart LR\n  subgraph "x"accDescr {} ;\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart",
+    'flowchart TD\nB["style"];\u2028C[":#x;"]\n',
+    'flowchart TD\n  B["style"];\u2028C[":#x;"]\n',
+  ],
+  [
+    "U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram",
+    'swimlane-beta LR\nsubgraph S\nB["style"]\u2029;C[":#x;"]\nend\n',
+    'swimlane-beta LR\n  subgraph S\n    B["style"]\u2029;C[":#x;"]\n  end\n',
+  ],
+  [
+    "U+2028 before a `;` on a line where the line rule ignores a `;` also with the U+2028, in a flowchart",
+    'flowchart TD\nA\u2028;B["style:#x;"]\n',
+    'flowchart TD\n  A\u2028;B["style:#x;"]\n',
+  ],
+  [
     "U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart",
     'flowchart TD\nsubgraph "S"accDescr {};\u2028%%{x}%%\nA\nend\n',
     "flowchart TD\n  subgraph S\n    accDescr {} %%{x}%%\n    A\n  end\n",

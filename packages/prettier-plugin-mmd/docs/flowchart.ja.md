@@ -577,6 +577,25 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [fixture: semicolons/compat-ignored-semicolon-in-label]
 [fixture: semicolons/compat-ignored-semicolon-in-string]
 
+mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞれ別に読みます。
+この読み方は、
+仕様の
+[`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)
+にあります。
+これらの文字で分かれ、規則が `;` を無視する行では、行の文と文の間と `;` の前で、
+その文字を残します。
+`;` を無視するかどうかは、そのまま読んだ行と、
+それぞれの文字を空白にして読んだ行の両方で見ます。
+空白を置くと、区切りの両側が一続きのテキストとして読まれ、
+規則が無視する `;` が変わることがあるからです。
+`B["style"];`、U+2028、`C[":#x;"]` は U+2028 を残します。
+空白にすると、ラベル `:#x;` が `:#x` になります。
+
+[test: U+2028 after a `;` between two statements where a space would make the line rule ignore another `;`, in a flowchart]
+[test: U+2029 before a `;` in a subgraph where a space would make the line rule ignore another `;`, in a swimlane diagram]
+[test: U+2028 before a `;` on a line where the line rule ignores a `;` also with the U+2028, in a flowchart]
+[test: U+2028 before the `;` after an empty description block that touches a subgraph name, on a line where the line rule ignores no `;`, in a flowchart]
+
 そのような行で、
 後ろに `;` と空白とディレクティブしか続かない subgraph の `end` は、
 自分の行に移ります。
@@ -5049,16 +5068,15 @@ id を挙げる文がなければ、2 つの形の違いはその id だけで�
 
 [fixture: subgraph-header/runs-between-blocks-become-one]
 
-mermaid.js の行の規則が行を区切りごとに読むときは、
-その空白の中の U+2028 と U+2029 を残します（詳しくは
-[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
-代わりに空白を置くと、mermaid.js が読むはずの後ろの `;` を規則が無視し、
-subgraph の id が変わります。
+その空白の中の U+2028 と U+2029 は、
+[セミコロン](#セミコロン)が残すところで残します。
 `subgraph "style:#x"accDescr {}`、U+2028、`;end` は U+2028 を残し、
 `end` を独立した行に置きます。
+空白にすると、subgraph の id が変わります。
 
 [test: U+2028 before the `;` after an empty description block that touches a subgraph name holding `style:#`, in a flowchart]
 [test: U+2029 before the `;` and a directive after an empty description block that touches a subgraph name holding `style:#`, in a swimlane diagram]
+[test: U+2028 between two empty description blocks that touch a subgraph name holding `style:#`, in a flowchart]
 
 最後のブロックの後の空白に改行が続くときは、改行として読まれ、数えません。
 
@@ -5087,10 +5105,13 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 行の規則がその `;` を無視するときは、
 `end` が独立した行に移ると `;` が行の末尾になるので、
 `;` は行を保つ理由にもなりません。
-`subgraph "style:#x"accDescr {};accDescr {};end` は 4 行に印字します。
+`subgraph "style:#x"accDescr {};accDescr {};end` と
+`subgraph S["style:#x"]accDescr {};accDescr {};end` は、
+どちらも 4 行に印字します。
 
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped]
 [fixture: subgraph-header/title-block-semicolon-dropped]
+[fixture: subgraph-header/title-blocks-semicolon-ignored-dropped]
 [fixture: subgraph-header/blocks-touching-name-swimlane]
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]

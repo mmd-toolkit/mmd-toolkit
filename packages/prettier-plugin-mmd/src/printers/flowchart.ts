@@ -9,7 +9,11 @@ import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { keepsStyleTerminator, lineEndOf } from "./kept-lines.ts"
+import {
+  keepsStyleTerminator,
+  lineEndOf,
+  separatorsDecideLineRule,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -40,7 +44,7 @@ import {
   significantIndentationWidth,
   withSignificantIndentation,
 } from "./lines.ts"
-import type { Source } from "./source.ts"
+import { isLineSeparator, type Source } from "./source.ts"
 
 /**
  * Prints the body of a flowchart and the nodes below it, to the end of the
@@ -243,6 +247,14 @@ function flowchartBlockRules(
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
     dropsTrailingLineSeparators: true,
+    // Where the line rule reads the line segment by segment, a space in place
+    // of a U+2028 or U+2029 may change which `;` it ignores
+    // (docs/flowchart.md, Semicolons).
+    keptInlineGapEnd: (start, end) =>
+      [...source.text.slice(start, end)].some(isLineSeparator) &&
+      separatorsDecideLineRule(source, start)
+        ? end
+        : start,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
   }

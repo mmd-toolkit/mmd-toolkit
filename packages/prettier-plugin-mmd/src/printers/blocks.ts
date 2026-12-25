@@ -31,7 +31,6 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
-  separatorsDecideLineRule,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
 import type { Line } from "./lines.ts"
@@ -56,7 +55,6 @@ import {
   findTokenStartingAt,
   findTriviaBetween,
   findTriviaAt,
-  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -255,11 +253,12 @@ export interface BlockRules<Statement extends Positioned> {
   /**
    * The end of text kept as written within a joined line, with a U+2028 or
    * U+2029 in it. Unlike `keptGapEnd`, this keeps the spacing of a gap within a
-   * line, and no line break. Where it keeps nothing, `printBlock` keeps the gap
-   * that holds a joining region of a layout that sets
-   * `joiningRegionsPrintedAsWritten`.
+   * line, and no line break. The gap runs from `start` to `end`, and is kept
+   * where the returned offset is after `start` and not before `end`. Where it
+   * keeps nothing, `printBlock` keeps the gap that holds a joining region of a
+   * layout that sets `joiningRegionsPrintedAsWritten`.
    */
-  readonly keptInlineGapEnd?: (start: number) => number
+  readonly keptInlineGapEnd?: (start: number, end: number) => number
   /**
    * What precedes a closing delimiter on a joined line even without a
    * following statement. Empty description blocks can require attachment;
@@ -661,7 +660,7 @@ export function printBlock<Statement extends Positioned>(
    * comment line after U+2028 or U+2029).
    */
   function keptInlineGapEnd(start: number, end: number): number {
-    const own = rules.keptInlineGapEnd?.(start)
+    const own = rules.keptInlineGapEnd?.(start, end)
     if (own !== undefined && own > start) return own
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
@@ -2244,14 +2243,6 @@ export function printInlineGap(
   // keeps the other gaps of a region as written before it gets here (see
   // `findJoiningRegionEndInLine`, which says why the two are not one decision).
   if (gap.breaksLine) return printAsWritten(source, start, end)
-  // Where the line rule reads the line segment by segment, a space in place of
-  // a U+2028 or U+2029 changes which `;` it ignores (docs/flowchart.md,
-  // Semicolons).
-  if (
-    [...source.text.slice(start, end)].some(isLineSeparator) &&
-    separatorsDecideLineRule(source, start)
-  )
-    return printAsWritten(source, start, end)
   const run = gap.leading ?? gap.trailing
   if (run === null) {
     if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
