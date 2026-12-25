@@ -33,7 +33,7 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
 入力に書かれたインデントは残しません。
-行頭の空白は mermaid.js にとって無だからです。
+文の行頭の空白は mermaid.js にとって無だからです。
 字下げは構造だけで決められるので、段ごとに 1 つの規則で、
 入力の字下げによらず同じテキストになります。
 
@@ -50,8 +50,11 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/description-block-lines-kept]
 
-例外は、方向を含む `accTitle` と `accDescr` の文で、
+例外は 2 つあります。
+方向を含む `accTitle` と `accDescr` の文は、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
+名前か値の `title` の後のディレクティブの行も、
+1 桁目に置きます（[ディレクティブ](#ディレクティブ)を参照）。
 
 入力
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -1229,7 +1232,17 @@ mermaid.js は同じ行に続く文を読みます。
 
 [fixture: statements-one-per-line/continued-with-comment-line-kept]
 [fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
-[fixture: statements-one-per-line/continued-on-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
+statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+
+`style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
+コロンの後に空白を 1 つ置くと、`;` が取り除かれなくなり、
+対象にする版の一部が `style r fill: #f00;"r"` を拒否します（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)、
+[mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照）。
+
 [fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 
 そのような文の行の終わりに立つディレクティブは、その改行を残しません。
@@ -1263,9 +1276,10 @@ mermaid.js は同じ行に続く文を読みます。
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
-mermaid.js の行の規則は、`style`、その後の `:`、
-その後の `#` を含む行の最後の `;` を取り除くので、文を別の行に移すと、
-規則が `;` を無視しなくなったり、別の `;` を無視したりするからです。
+`style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
+mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
+そのため、文を別の行に移すと、規則が `;` を無視しなくなったり、
+別の `;` を無視したりします。
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g` では、
 2 つ目の関係の右は `fg` ですが、`f;g` が単独の行にあると、右は `f;g` です。
 そのため、そのような行の文は同じ行に残し、文の間の空白はほかと同じに整形し、
@@ -1663,6 +1677,14 @@ Prettier が関数本体の文を印字する形です。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1689,6 +1711,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
+[test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -2356,6 +2379,7 @@ requirementDiagram
 
 単独の行のディレクティブは、周りの文と同じ段に置き、
 本体の中ではフィールドと同じ段に置きます。
+ただし、名前か値の `title` の後は除きます (下を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2368,6 +2392,44 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
+
+ディレクティブだけの行の前の行が、
+引用符のない名前か値の `title` (大文字小文字は問いません) と、
+それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
+そのディレクティブの行を 1 桁目に置きます。
+関係の後の名前、`:::` の後のクラス、`id`、`text`、`type`、
+`docRef` の値が当たります。
+mermaid.js はテキストを読む前にディレクティブとコメント行を除くので、
+`title` と改行とディレクティブの行の字下げが題として読まれ、
+拒否されます
+([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+
+[fixture: directives/after-relationship-to-title]
+[fixture: directives/after-class-shorthand-to-title]
+[fixture: directives/after-field-value-title]
+[fixture: directives/after-id-value-title]
+[fixture: directives/after-type-value-title]
+[fixture: directives/after-docref-value-title]
+[fixture: directives/comment-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-at-end]
+[fixture: directives/after-title-with-trailing-space]
+[fixture: directives/after-title-directive-and-trailing-space]
+
+`title` の行のディレクティブの前に空白がある場合と、
+mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
+字下げは `title` と一緒には読まれないので、
+ほかのディレクティブの行と同じく字下げします。
+引用符で囲んだ `title` の後と、`class`、`classDef`、
+`style` のキーワードの行にある `title` の後も字下げします。
+どちらの場合も、mermaid.js は次の行を続けて読みません。
+
+[fixture: directives/after-spaced-directive-after-title]
+[fixture: directives/empty-line-after-relationship-to-title]
+[fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/after-quoted-title]
+[fixture: directives/after-class-statement-with-title]
+[fixture: directives/after-class-definition-value-title]
+[fixture: directives/after-style-value-title]
 
 文の 2 つの単位の間のディレクティブは、その場に残し、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
@@ -2540,6 +2602,12 @@ requirement 図の `style`、`classDef` 文のスタイルの色が対象です�
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 色の後ろに空白を挟んで文字が続くと、色は書かれたまま残します。
 `style r fill:#F9F ab` は `style r fill: #F9F ab` と印字します。

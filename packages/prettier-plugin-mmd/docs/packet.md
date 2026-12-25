@@ -280,9 +280,11 @@ from the runs of spaces and tabs that are printed as one space (see
 unless its text holds a `'`, a `"`, a backslash, a line break, U+2028, U+2029, a
 backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
-and `singleQuote` is not read. Other re-encoding would require new
-escape/preprocessing choices. Quote-looking common values remain literals, not
-strings to requote.
+and `singleQuote` is not read. A string also stays between `'` where mermaid.js
+would read the added `"` as part of an HTML attribute (see
+[Strings between `"`](./compatibility.md#strings-between-)). Other re-encoding
+would require new escape/preprocessing choices. Quote-looking common values
+remain literals, not strings to requote.
 
 [fixture: packet/quotes/quotes-one-form]
 
@@ -536,10 +538,19 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. The spaces and tabs before a `;`
 that the line rule ignores and before a U+2028 or a U+2029, which does not end a
 line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. The formatter keeps other
-whitespace at the end of a line of text, such as a no-break space, as written,
-and drops it at the end of the last line of text. Rule 1 keeps the line breaks
-between the lines of text.
+holds a U+2028 or a U+2029 stays as written. At the end of the text there are
+exceptions. Where only whitespace follows up to a `}` on a line of its own, a
+U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
+before a `;` that the line rule ignores is printed as one space. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except after another `;` with only
+whitespace and directives between them. One space stands before the `}` where
+whitespace stood before it, and none where none did, except where the line of
+the `}` holds a `;` that the line rule ignores after another `;` with only
+whitespace and directives between them: the block then stays as written. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -577,7 +588,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: packet no-break-space-at-line-ends] [test: accessibility blocks: packet
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: packet
+whitespace-at-the-end-of-the-text]
 
 [fixture: packet/description-blocks/description-columns]
 

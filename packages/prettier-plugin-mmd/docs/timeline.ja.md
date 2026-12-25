@@ -604,6 +604,32 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 [fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
 
+その語の区切りは、後の行に出来事を持てます。
+mermaid.js はテキストを読む前に、`%%` の後に文字があるコメント行を、
+その前の空行、空白だけの行、指令だけの行と一緒に取り除きます。
+そのうえで語の行の次に読む行が空行でなければ、
+その行には出来事の `:` か指令があり、その前の空白も同じように読まれます。
+そのため、区切りの `:` か指令のある行と、その間のコメント行は、
+1 列目に置きます。
+その行が空行なら、ほかの区切りと同じく字下げします。
+
+[fixture: periods-and-events/section-word-then-event-lines]
+[fixture: periods-and-events/title-word-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-comment-line-then-directive-line-then-event-line]
+[fixture: periods-and-events/section-word-then-directive-on-event-line]
+[fixture: periods-and-events/section-word-with-directive-then-event-line]
+[fixture: periods-and-events/section-word-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-comment-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-directive-and-comment-lines-after-empty-line]
+[fixture:
+periods-and-events/section-word-then-comment-lines-around-whitespace-line]
+[fixture:
+periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
+[fixture:
+periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
 
@@ -1621,6 +1647,14 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、それは書かれたまま残ります。
@@ -1647,6 +1681,7 @@ Prettier が関数本体の文を印字する形です。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: timeline no-break-space-at-line-ends]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
+[test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。
@@ -2157,7 +2192,7 @@ period、event、title、section の名前、アクセシビリティのテキ�
 タイトルの末尾と行の最後の event の末尾では、
 U+2028 と U+2029 は空白やタブではなくテキストの文字なので、
 その後の空白はテキスト末尾のほかの空白とタブと一緒に除き、前の空白は残します。
-その文字と前の空白を除くと、アクセシビリティのテキストが変わるためです。
+タイトルでは、その前の空白を除くと、アクセシビリティのテキストが変わるためです。
 Prettier は、行末の空白とタブを落とします。
 U+2028 と U+2029 の後ろでも、
 [テキスト末尾の空白の例外](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)

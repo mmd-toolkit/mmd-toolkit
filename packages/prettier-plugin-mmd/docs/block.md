@@ -1249,12 +1249,16 @@ the whitespace around it, in a `style` and in a `classDef`:
 `style A fill:url(a ,  b)` is printed `style A fill: url(a ,  b)`,
 `classDef k fill:url(a,b)` is printed `classDef k fill: url(a,b)`, and
 `style A fill:red /* a ,  b */` is printed `style A fill: red /* a ,  b */`. A
-`,` after the comment or after the closing parenthesis is printed as around any
-other `,`, the spaces and tabs at the ends of its parentheses are dropped
-(`style A fill:url( a,b )` is printed `style A fill: url(a,b)`; see
-[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)),
-and a `%%` after the style, which is part of the last style, or a directive
-inside the parentheses is read as in any other style.
+`,` after the comment or the closing parenthesis is printed like any other `,`.
+The formatter drops the spaces and tabs just inside the parentheses of `url(`.
+For example, it prints `style A fill:url( a,b )` as `style A fill: url(a,b)`
+(see
+[Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
+It keeps those spaces and tabs where a selector in the settings compares by
+value an attribute that holds them (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+A `%%` after the style, which is part of the last style, or a directive inside
+the parentheses is read as in any other style.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -2138,6 +2142,12 @@ it is never shortened, and a text that is no color stays as written (see
 [fixture: colors/colors-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written] [fixture:
 block/colors/color-directive-in-url-name-kept]
+
+A color keeps its case where a selector in the settings compares by value an
+attribute that it can go into (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/block/colors/colors-in-lower-case-input.mmd)):
