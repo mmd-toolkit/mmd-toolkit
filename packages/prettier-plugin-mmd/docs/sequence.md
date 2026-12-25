@@ -132,11 +132,17 @@ and [Directives](#directives).
 
 [fixture: statements-one-per-line/semicolons-dropped]
 
-In `A ->> title:;` followed by a message on the next line, the `;` stays against
-the colon. Without it, mermaid.js would read the next message as the text of a
-title and reject the first message.
+When the next line is a message, the `;` in `A ->> title:;`, `Note over title:;`
+or `link title:;` stays against the colon. Without it, mermaid.js would read the
+next message as the text of a title and reject the first statement. If several
+`;` follow the colon directly, only the first stays. Spaces between the `;` or
+after the last one are dropped.
 
-[fixture: statements-one-per-line/title-id-semicolon-before-message]
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-separators-note] [fixture:
+statements-one-per-line/title-id-separators-link-trailing-space] [fixture:
+statements-one-per-line/title-id-separators-trailing-space] [fixture:
+statements-one-per-line/title-id-separators-space-between]
 
 A statement written on the line of the header, or after `end` on its line, moves
 to a line of its own.
@@ -1265,6 +1271,16 @@ read `title: hello` as a title where it needs an id and reject the statement
 rule 14).
 
 [fixture: colons/title-id-message] [fixture: colons/title-id-note]
+
+The text of a message, a note or a `link` also touches the colon after the id
+`title` when it starts with an [entity](../../spec/docs/common.md#entities) such
+as `#35;`. mermaid.js replaces the entity with a placeholder before it looks for
+a title. A `#` that starts a comment ends the text, so `A->>title:# c` is
+printed `A ->> title: # c` (see [Comments](#comments)).
+
+[fixture: colons/title-id-hash-message-entity] [fixture:
+colons/title-id-hash-note-entity] [fixture: colons/title-id-hash-link-entity]
+[fixture: colons/title-id-hash-comment]
 
 mermaid.js reads the text without the whitespace at its ends. When the text is
 empty, nothing follows the `:` unless a [separator](#statements-one-per-line) or

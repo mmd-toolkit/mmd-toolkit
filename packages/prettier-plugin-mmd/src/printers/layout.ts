@@ -1396,21 +1396,14 @@ export function toAsciiLowerCase(text: string): string {
 
 /**
  * Whether one whitespace character after the name (and, in a sequence,
- * its colon) would start a title with the character that follows it
+ * its colon) would make the following text or indentation a title
  * (diagrams/requirement.md, The statement context, rule 1, and
- * diagrams/sequence.md, The statement context, rule 14).
+ * diagrams/sequence.md, The statement context, rule 14). A SequenceText
+ * starting with `#` starts with an entity (common.md, Entities). A `#`
+ * that starts a comment is outside the text.
  */
-export function readsTitleAfterWhitespace(
-  name: string,
-  first: string | undefined,
-): boolean {
-  return (
-    toAsciiLowerCase(name) === "title" &&
-    first !== undefined &&
-    first !== "\n" &&
-    first !== "#" &&
-    first !== ";"
-  )
+export function readsTitleAfterWhitespace(name: string): boolean {
+  return toAsciiLowerCase(name) === "title"
 }
 
 /**
@@ -1431,7 +1424,7 @@ export function lineStartAfterTitle(
   form: "title" | "title:" = "title",
 ): number | undefined {
   // An indentation would supply the first character of the title.
-  if (!readsTitleAfterWhitespace(name, " ")) return undefined
+  if (!readsTitleAfterWhitespace(name)) return undefined
   let offset = end
   if (form === "title") {
     const requirement = source.root.body.type === "RequirementDiagram"

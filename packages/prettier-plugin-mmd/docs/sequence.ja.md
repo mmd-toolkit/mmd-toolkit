@@ -136,11 +136,18 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/semicolons-dropped]
 
-`A ->> title:;` の次の行がメッセージなら、`;` をコロンに接したまま残します。
+`A ->> title:;`、`Note over title:;`、`link title:;` の次の行がメッセージなら、
+`;` をコロンに接したまま残します。
 取り除くと、mermaid.js が次のメッセージを題の本文として読み、
-最初のメッセージを拒否するためです。
+最初の文を拒否するためです。
+コロンの直後に区切りの `;` がいくつか続くときは、最初の 1 つだけを残します。
+`;` の間や最後の `;` の後の空白は取り除きます。
 
 [fixture: statements-one-per-line/title-id-semicolon-before-message]
+[fixture: statements-one-per-line/title-id-separators-note]
+[fixture: statements-one-per-line/title-id-separators-link-trailing-space]
+[fixture: statements-one-per-line/title-id-separators-trailing-space]
+[fixture: statements-one-per-line/title-id-separators-space-between]
 
 ヘッダーの行や、`end` の後に同じ行で書かれた文は、それぞれの行に移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -1325,6 +1332,20 @@ mermaid.js が参加者の id が必要な所で `title: hello`
 の規則 14 を参照)。
 
 [fixture: colons/title-id-message] [fixture: colons/title-id-note]
+
+メッセージ、ノート、
+`link` のテキストが `#35;` のような
+[文字参照](../../spec/docs/common.ja.md#エンティティ)で始まるときも、
+id `title` の後のコロンとテキストの間に空白を足しません。
+mermaid.js は題かどうかを判定する前に、文字参照をプレースホルダに置き換えます。
+コメントを始める `#` の手前でテキストは終わるので、
+`A->>title:# c` は `A ->> title: # c`
+と印字します（[コメント](#コメント)を参照）。
+
+[fixture: colons/title-id-hash-message-entity]
+[fixture: colons/title-id-hash-note-entity]
+[fixture: colons/title-id-hash-link-entity]
+[fixture: colons/title-id-hash-comment]
 
 mermaid.js はテキストを両端の空白を除いて読みます。
 テキストが空のときは、[区切りの `;` を残す場合](#1-行に-1-文)を除いて、

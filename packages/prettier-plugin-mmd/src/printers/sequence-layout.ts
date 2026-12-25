@@ -761,11 +761,10 @@ function addColonRules(
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
   if (text === null) return
-  const start = text.range[0]
   const readsTitle =
     before.type === "SequenceIdentifier" &&
-    readsTitleAfterWhitespace(before.name, source.text[start])
-  rules.set(start, readsTitle ? "none" : "space")
+    readsTitleAfterWhitespace(before.name)
+  rules.set(text.range[0], readsTitle ? "none" : "space")
 }
 
 /** The value nodes of a node and below it. */

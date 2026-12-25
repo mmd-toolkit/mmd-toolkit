@@ -43,7 +43,12 @@ import {
   layoutSequenceStatement,
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
+import {
+  findTokenEndingBefore,
+  findTokenStartingAt,
+  isSeparatorGapCharacter,
+  skipBlanks,
+} from "./source.ts"
 
 /**
  * The statements of a sequence diagram (see `DiagramStatements`): no
@@ -387,17 +392,20 @@ function findSequencePrintedEnd(
   if (afterSemicolons !== undefined) return afterSemicolons
   const afterComment = findEndOfCommentAfterNameBlock(source, statement)
   if (afterComment !== undefined) return afterComment
-  // Keep a separator against the colon if dropping it would expose the
-  // next line as title text (docs/sequence.md, Statements one per line).
+  // The gap drops all trailing separators and the whitespace between and
+  // after them. Keep just the first separator if that would expose the next
+  // line as title text (docs/sequence.md, Statements one per line).
   const end = statement.range[1]
-  if (
-    source.text[end] === ";" &&
-    readsIndentationAfterTitle(
+  if (source.text[end] === ";") {
+    const afterSeparators = skipBlanks(
       source,
-      lineAfterEmptyText(source, statement, end + 1),
+      end + 1,
+      source.text.length,
+      (character) => character === ";" || isSeparatorGapCharacter(character),
     )
-  )
-    return end + 1
+    const nextLine = lineAfterEmptyText(source, statement, afterSeparators)
+    if (readsIndentationAfterTitle(source, nextLine)) return end + 1
+  }
   if (statement.type !== "SequenceTitleStatement")
     return findColonWhitespaceEnd(source, statement) ?? statement.range[1]
   return findTitleText(source, statement).end
