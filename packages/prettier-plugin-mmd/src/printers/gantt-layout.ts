@@ -129,15 +129,18 @@ export function findBlankRemainder(
   if (!endsWithNeededWhitespace(source, statement)) return null
   const start = statement.range[1]
   if (statement.type !== "GanttTaskStatement") {
-    // A line feed can separate the keyword from the list text
-    // (diagrams/gantt.md, The statement context, rules 16 and 17).
+    // The keyword takes one whitespace character (diagrams/gantt.md, The
+    // statement context, rules 16 and 17). The list can start on a later
+    // line even when a comment region takes the line feed (common.md,
+    // Comment lines). A line already kept whole needs no separate atom.
     const separator = skipRemoved(source, start)
-    if (source.text[separator] === "\n") {
-      const listStart = skipRemoved(source, separator + 1)
+    const listStart = skipRemoved(source, separator + 1)
+    const listLine = lineStartOf(source, listStart)
+    if (listLine > separator) {
       // The list supplies its own whitespace. Let printAtoms align the
       // intervening lines with the next statement (see printSectionedDiagram).
       return {
-        start: lineStartOf(source, listStart),
+        start: listLine,
         end: listStart + 1,
         writtenIndentation: "",
         statementPadding: "",

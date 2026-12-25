@@ -1154,6 +1154,26 @@ lists/blank-next-line-after-separated-comments] [fixture:
 lists/blank-next-line-before-section] [fixture:
 lists/blank-next-line-comment-at-end]
 
+mermaid.js removes a comment line after U+2028 or U+2029
+[together with its line break](./compatibility.md#a-comment-line-after-u2028-or-u2029).
+When such a U+2028 or U+2029 separates the keyword from a list of whitespace
+only that ends the text, the separator and the first whitespace character of the
+list stay, with or without a final line break.
+
+[test: a blank Gantt list at EOF after U+2029 and a comment] [test: a blank
+Gantt list before the final LF after U+2028 and a comment] [test: a blank Gantt
+list after a comment on a line of its own] [test: a blank Gantt list after a
+directive line between comments]
+
+Where a statement follows, the line is kept as written.
+
+[test: a blank Gantt list between a comment and the next statement]
+
+When U+2028 or U+2029 is itself the first character of the list, the formatter
+drops a trailing space after the comment at the end of the text.
+
+[test: a blank Gantt list starting with U+2029 before the comment]
+
 mermaid.js lowers the case of the whole list text before it splits it. A capital
 sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
