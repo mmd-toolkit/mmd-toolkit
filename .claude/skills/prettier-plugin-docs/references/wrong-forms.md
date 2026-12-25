@@ -1005,6 +1005,10 @@ Contents:
   `A ->> title:;A ->> B: x` out. Keeping the separator after `title:` can keep
   two statements on the same line. A reference about the `;` alone did not say
   so.
+- One space after the colon of a sequence diagram's `link`, `links`,
+  `properties` or `details` statement would make `title:` and the text a title
+  where the participant id is `title`. Adding no space can still leave a
+  directive before an entity, as in `A ->> title:%%{x}%%#35;x`.
 
 ## 3. How a sentence is backed
 

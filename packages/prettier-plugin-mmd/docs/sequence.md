@@ -1296,24 +1296,29 @@ also next to a directive, which is placed as under [Directives](#directives).
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced] [fixture:
 colons/directive-around-colon]
 
-After the participant id `title`, no space is added between the colon and the
-text in `A ->> title:hello` or `Note over title:hello` because mermaid.js would
-read `title: hello` as a title where it needs an id and reject the statement
-(see
+After the participant id `title` (in any letter case), no space is added between
+the colon and the text of a message, a note, or a `link`, `links`, `properties`
+or `details` statement, as in `A ->> title:hello`, `Note over title:hello` or
+`link title:a @ https://x.example`. With a space, mermaid.js would read `title:`
+and the text as a title where it needs an id and reject the statement (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 rule 14).
 
-[fixture: colons/title-id-message] [fixture: colons/title-id-note]
+[fixture: colons/title-id-message] [fixture: colons/title-id-note] [fixture:
+colons/title-id-link] [fixture: colons/title-id-links] [fixture:
+colons/title-id-properties] [fixture: colons/title-id-details]
 
-The text of a message, a note or a `link` also touches the colon after the id
-`title` when it starts with an [entity](../../spec/docs/common.md#entities) such
-as `#35;`. mermaid.js replaces the entity with a placeholder before it looks for
-a title. A `#` that starts a comment ends the text, so `A->>title:# c` is
-printed `A ->> title: # c` (see [Comments](#comments)).
+No space is added either before a text that starts with an
+[entity](../../spec/docs/common.md#entities) such as `#35;`: mermaid.js replaces
+the entity with a placeholder before it looks for a title. A directive can still
+stand between the colon and the entity, as in `A ->> title:%%{x}%%#35;x`. A `#`
+that starts a comment ends the text, so `A->>title:# c` is printed
+`A ->> title: # c` (see [Comments](#comments)).
 
 [fixture: colons/title-id-hash-message-entity] [fixture:
 colons/title-id-hash-note-entity] [fixture: colons/title-id-hash-link-entity]
-[fixture: colons/title-id-hash-comment]
+[fixture: colons/title-id-directive-before-entity] [fixture:
+colons/title-id-hash-comment]
 
 mermaid.js reads the text without the whitespace at its ends. When the text is
 empty, the `:` ends the statement except in a

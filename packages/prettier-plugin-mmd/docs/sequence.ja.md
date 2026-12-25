@@ -1355,20 +1355,25 @@ mermaid.js の文書の sequence 図の書き方と同じです。
 [fixture: colons/spaced] [fixture: colons/other-statements-spaced]
 [fixture: colons/directive-around-colon]
 
-`A ->> title:hello` や `Note over title:hello` では、
+参加者の id `title` (大文字小文字は問いません) の後では、メッセージ、ノート、
+`link`・`links`・`properties`・`details` の文の、
 コロンと本文の間に空白を足しません。
-空白を足すと、
-参加者の id が必要な所で mermaid.js が `title: hello` を題として読み、
+`A ->> title:hello`、`Note over title:hello`、
+`link title:a @ https://x.example` のような形です。
+空白を足すと、id が必要な所で mermaid.js が `title:` と本文を題として読み、
 文を拒否するからです
 ([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)の規則 14 を参照)。
 
 [fixture: colons/title-id-message] [fixture: colons/title-id-note]
+[fixture: colons/title-id-link] [fixture: colons/title-id-links]
+[fixture: colons/title-id-properties] [fixture: colons/title-id-details]
 
-メッセージ、ノート、
-`link` のテキストが `#35;` のような
+本文が `#35;` のような
 [文字参照](../../spec/docs/common.ja.md#エンティティ)で始まるときも、
-id `title` の後のコロンとテキストの間に空白を足しません。
+空白を足しません。
 mermaid.js は題かどうかを判定する前に、文字参照をプレースホルダに置き換えます。
+`A ->> title:%%{x}%%#35;x` のように、
+コロンと文字参照の間にディレクティブが残ることがあります。
 コメントを始める `#` の手前でテキストは終わるので、
 `A->>title:# c` は `A ->> title: # c`
 と印字します（[コメント](#コメント)を参照）。
@@ -1376,6 +1381,7 @@ mermaid.js は題かどうかを判定する前に、文字参照をプレース
 [fixture: colons/title-id-hash-message-entity]
 [fixture: colons/title-id-hash-note-entity]
 [fixture: colons/title-id-hash-link-entity]
+[fixture: colons/title-id-directive-before-entity]
 [fixture: colons/title-id-hash-comment]
 
 mermaid.js はテキストを両端の空白を除いて読みます。
