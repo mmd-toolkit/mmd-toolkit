@@ -267,9 +267,7 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
-      // mermaid.js reads an empty line between the name and the `{` as the end
-      // of the statement, and rejects the `{`.
-      statementEndingGapsBefore: new Set([opening.range[0]]),
+      statementEndingGapsBefore: findOpeningGaps(source, statement),
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -278,6 +276,24 @@ export function layoutBodyOpening(
     },
     opening.range[0],
   )
+}
+
+/**
+ * The starts of the `{` before which no empty line is printed: mermaid.js reads
+ * an empty line between the name and the `{` of a body as the end of the
+ * statement, and rejects the `{`, also where the body is empty.
+ */
+function findOpeningGaps(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): ReadonlySet<number> {
+  const classified = classifyStateStatement(statement)
+  if (classified.kind !== "body" || classified.statement.body === null) {
+    return new Set()
+  }
+  return new Set([
+    findBodyBraces(source, classified.statement).opening.range[0],
+  ])
 }
 
 /**
@@ -569,6 +585,7 @@ export function layoutStateStatement(
     ),
     outdented: new Set(),
     spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
+    statementEndingGapsBefore: findOpeningGaps(source, statement),
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
     printsColonsSpaced,
   }

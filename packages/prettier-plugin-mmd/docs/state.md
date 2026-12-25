@@ -121,13 +121,24 @@ and rejects the `{`. A line that holds only a directive is such an empty line
 once the directive is removed, so none is printed before the first of them
 either. An empty line before a comment line stays. Where a directive ends the
 line of the name, the line breaks up to the `{` are joined also where such a
-line stands between.
+line stands between. All of this holds also where the body is empty.
 
 [fixture: composite-states/whitespace-line-before-body-removed] [fixture:
 composite-states/empty-line-before-directive-before-body-removed] [fixture:
 composite-states/empty-line-after-comment-before-body-removed] [fixture:
 composite-states/empty-line-before-comment-line-before-body-kept] [fixture:
-composite-states/whitespace-line-after-directive-before-body-joined]
+composite-states/whitespace-line-after-directive-before-body-joined] [fixture:
+composite-states/whitespace-line-before-empty-body-removed] [fixture:
+composite-states/empty-line-after-comment-before-empty-body-removed] [fixture:
+composite-states/empty-line-before-directive-and-empty-body-removed] [fixture:
+composite-states/empty-line-before-comment-line-before-empty-body-kept]
+[fixture:
+composite-states/whitespace-line-after-directive-before-empty-body-joined]
+[fixture: composite-states/alias-comment-before-empty-body] [fixture:
+composite-states/comment-after-name-before-empty-body] [fixture:
+composite-states/whitespace-line-before-body-with-directive-removed] [fixture:
+composite-states/nested-alias-directive-before-empty-body] [test: U+2028 on a
+line before the empty body of a state]
 
 A body written on one line, as in `state A { B --> C }`, is split into lines,
 and a divider `--` stands on a line of its own, at the level of the statements

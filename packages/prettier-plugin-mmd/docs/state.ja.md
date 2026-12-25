@@ -126,12 +126,23 @@ mermaid.js はそこの空行を文の終わりと読み、`{` を拒否する�
 コメント行の前の空行は残します。
 ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
 その行が間にあってもつなぎます。
+ここまでのことは、本体が空でも同じです。
 
 [fixture: composite-states/whitespace-line-before-body-removed]
 [fixture: composite-states/empty-line-before-directive-before-body-removed]
 [fixture: composite-states/empty-line-after-comment-before-body-removed]
 [fixture: composite-states/empty-line-before-comment-line-before-body-kept]
 [fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+[fixture: composite-states/whitespace-line-before-empty-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-empty-body-removed]
+[fixture: composite-states/empty-line-before-directive-and-empty-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-empty-body-kept]
+[fixture: composite-states/whitespace-line-after-directive-before-empty-body-joined]
+[fixture: composite-states/alias-comment-before-empty-body]
+[fixture: composite-states/comment-after-name-before-empty-body]
+[fixture: composite-states/whitespace-line-before-body-with-directive-removed]
+[fixture: composite-states/nested-alias-directive-before-empty-body]
+[test: U+2028 on a line before the empty body of a state]
 
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。

@@ -711,6 +711,11 @@ const stateSeparatorsAsSpaces: readonly (readonly [string, string, string])[] =
       "stateDiagram-v2\n  [*] --> A\n",
     ],
     [
+      "U+2028 on a line before the empty body of a state",
+      'stateDiagram-v2\nstate X ""%% c\n\u2028\n{\n}\n',
+      'stateDiagram-v2\n  state X ""%% c\n    {}\n',
+    ],
+    [
       "U+2028 on the closing line of a composite statement",
       "stateDiagram-v2\nstate A {\nB\n}\u2028\nC\n",
       "stateDiagram-v2\n  state A {\n    B\n  }\n  C\n",
