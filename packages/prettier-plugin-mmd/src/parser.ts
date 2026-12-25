@@ -3,6 +3,8 @@ import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
+import { agentflowLayouts } from "./printers/agentflow.ts"
+import { flowchartLayouts } from "./printers/flowchart.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -90,9 +92,24 @@ export function parseDocument(text: string): FormattedDocument {
     document,
     spaceSeparatorsBeforeJoins(document.source),
   )
-  // Lay out directives and kept graph lines with the colon form they will
-  // print (docs/compatibility.md, A description block on one line).
-  return readAgain(spaced, rewriteDescriptionBlocks(spaced.source))
+  // Keep the same description lines even when other blocks are rewritten
+  // before layout (docs/compatibility.md, A description block on one line).
+  const { type } = spaced.source.root.body
+  const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
+    spaced.source,
+    type === "FlowchartDiagram"
+      ? flowchartLayouts
+      : type === "AgentflowDiagram"
+        ? agentflowLayouts
+        : undefined,
+  )
+  const result = readAgain(spaced, rewritten)
+  if (verbatim.size === 0) return result
+  const lines = result === spaced ? verbatim.keys() : verbatim.values()
+  return {
+    ...result,
+    source: { ...result.source, verbatimDescriptionLines: new Set(lines) },
+  }
 }
 
 /**

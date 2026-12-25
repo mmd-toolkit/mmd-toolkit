@@ -434,32 +434,41 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [コロンで印字する説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
 も同じです。
 `A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
-スタイルの空白を整えると、最後の `;` が説明に入り、`d` が `d;` に変わります。
-そこで、スイムレーンでも同じく、
-`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
-`}` と無視される `;` の間の空白は落とします。
-本文の前にディレクティブがあっても、同じ `;` が無視されます。
+スタイルの空白を整えてコロンで印字すると、最後の `;` が説明に入ります。
+そこで、行全体を書かれたままにします。
+スイムレーンでも、最後の `;` の前に空白があるときも、
+本文の前にディレクティブがあるときも同じです。
+`red` の後に改行しない空白があるときは、
+その空白のために波括弧を含む行全体を書かれたままにします。
 
 [fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 [fixture: statements-one-per-line/style-before-description-block]
 [fixture: statements-one-per-line/swimlane-style-before-description-block]
 [fixture: statements-one-per-line/description-block-space-before-ignored-semicolon]
 [fixture: statements-one-per-line/style-before-description-block-with-directive]
+[test: U+00A0 after a flowchart style before a description block]
 
 `A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};` では、
 最後の `;` が無視されるには、
 ラベルの `:` が矢印を越えて `#` に届く必要があります。
-そこで矢印の両側に空白を入れず、スタイルは通常どおり整えます。
-`subgraph s;accDescr {d};end` で終わる行は、`end` を自分の行に移します。
+矢印の両側に空白を入れると届かなくなるので、この行も全体を書かれたままにします。
+
+[fixture: statements-one-per-line/edge-before-description-block]
+
+`A-->click;` のために `subgraph s;accDescr {d};end`
+が前の文と同じ行に残るときは、`end` を自分の行に移します。
 そのため見出しの行の末尾は `subgraph s;accDescr: d;` になります。
 スタイルと矢印のどちらで最後の `;` が無視される場合も同じです。
 開き波括弧の前のディレクティブは、
 `subgraph s;accDescr %%{init: {}}%%: d;` のようにコロンの前に残します。
+`style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` では、
+文が別々の行に分かれるので、見出しの行には `subgraph s` だけを印字し、
+次の行に `accDescr: d` を印字します。
 
-[fixture: statements-one-per-line/edge-before-description-block]
 [fixture: statements-one-per-line/style-before-subgraph-description-block]
 [fixture: statements-one-per-line/edge-before-subgraph-description-block]
 [fixture: statements-one-per-line/subgraph-description-with-directive]
+[fixture: statements-one-per-line/subgraph-description-block-split]
 
 説明の中の `a:#x` によって同じ `;` が無視されるときも、
 空のブロックの後で新たに読まれる `;` が説明に入らないときも、
@@ -473,16 +482,29 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 `A-->click;style A fill:red;accDescr{# d};` では、
 `fill:red` の `:` が開き波括弧を越えて `#` に届きます。
-`accDescr: # d` の空白を入れると届かなくなり、説明に `;` が入るので、
-`accDescr { # d };` と印字します。
-`fill:#f00,stroke:red` なら、
-スタイルを書かれたままにすると最初の `:` が `#` に届くので、
-行末は `accDescr: # d;` になります。
-文を別々の行に分けるときは、`;` を落とし、説明を `accDescr: # d` と印字します。
+`accDescr: # d` の空白で届かなくなるので、行全体を書かれたままにします。
+開き波括弧の前や本文の前にディレクティブがあっても同じです。
+`fill:#f00,stroke:red` でも、スタイルの空白を整えると、
+もう一方の `:` も `#` に届かなくなります。
+`A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{# d};` では、
+`B:[#z]` と印字すると別の `:` が `#` に届くので、
+行末は `accDescr: # d;` になり、説明は `# d` のままです。
 
 [fixture: statements-one-per-line/block-opening-gap]
+[fixture: statements-one-per-line/block-opening-gap-before-brace-directive]
+[fixture: statements-one-per-line/block-opening-gap-before-text-directive]
 [fixture: statements-one-per-line/block-opening-gap-with-style]
+[fixture: statements-one-per-line/block-opening-gap-with-label]
+
+`style A fill:red;accDescr{# d};` では文が別々の行に分かれるので、`;` を落とし、
+説明を `accDescr: # d` と印字します。
+`style A fill:red;accDescr{%%{init: {}}%%# d};` では、
+ディレクティブをコロンとともに印字すると、スタイルと同じ行に説明が残り、
+`;` が説明に入ります。
+そこで、行全体を書かれたままにします。
+
 [fixture: statements-one-per-line/block-opening-gap-split]
+[fixture: statements-one-per-line/block-opening-gap-directive-after-style]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

@@ -20,6 +20,7 @@ import type {
 import type { KeptLines } from "./kept-lines.ts"
 import {
   nodesAt,
+  completeKeptLines,
   editsChangeSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
@@ -49,7 +50,7 @@ import {
   textRead,
 } from "./source.ts"
 
-type GraphStatement = FlowchartStatement | AgentflowStatement
+export type GraphStatement = FlowchartStatement | AgentflowStatement
 
 /** The statements of a graph and the separators needed before a line break. */
 export interface GraphKeptLines<
@@ -393,6 +394,23 @@ export function findLinesWithIgnoredSemicolonsInValues(
   return lines
 }
 
+/** A graph statement's layout and the spacing proposed for a whole line. */
+export interface GraphLayouts<Statement extends GraphStatement> {
+  readonly layout: (
+    source: Source,
+    statement: Statement,
+    nested: boolean,
+  ) => AtomLayout
+  readonly keptLines: (source: Source) => KeptLines
+  readonly editsOnLine: (source: Source, line: number) => readonly TextEdit[]
+}
+
+/** The proposed spacing of each joined line and the layouts that print it. */
+interface JoinedGraphLines {
+  readonly layouts: Map<GraphStatement, AtomLayout>
+  readonly edits: Map<number, readonly TextEdit[]>
+}
+
 /**
  * Lay out the statements of a joined line together. A gap in one statement
  * can change how the line rule reads a `;` in another (docs/flowchart.md,
@@ -408,15 +426,15 @@ export function graphStatementLayout<
     statement: Statement,
     nested: boolean,
   ) => AtomLayout,
-): (source: Source, statement: Statement, nested: boolean) => AtomLayout {
-  const bySource = new WeakMap<Source, Map<GraphStatement, AtomLayout>>()
-  return (source, statement, nested) => {
-    const { joined, statements, afterWords } = keptLinesOf(source)
-    if (joined.size === 0) return layoutOf(source, statement, nested)
-    const cached = bySource.get(source)
-    if (cached !== undefined)
-      return cached.get(statement) ?? layoutOf(source, statement, nested)
+): GraphLayouts<Statement> {
+  const bySource = new WeakMap<Source, JoinedGraphLines>()
 
+  /** Collect the same spacing proposals for description blocks and for layout. */
+  function joinedLines(source: Source): JoinedGraphLines {
+    const cached = bySource.get(source)
+    if (cached !== undefined) return cached
+    const { joined, statements, afterWords } = keptLinesOf(source)
+    const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
 
@@ -446,12 +464,21 @@ export function graphStatementLayout<
       }
     }
 
-    collect(statements, false)
+    if (joined.size > 0) collect(statements, false)
+    const result = { layouts, edits }
     for (const [line, members] of lines) {
-      protectJoinedLine(source, line, members, layouts, afterWords)
+      protectJoinedLine(source, line, members, result, afterWords)
     }
-    bySource.set(source, layouts)
-    return layouts.get(statement) ?? layoutOf(source, statement, nested)
+    bySource.set(source, result)
+    return result
+  }
+
+  return {
+    layout: (source, statement, nested) =>
+      joinedLines(source).layouts.get(statement) ??
+      layoutOf(source, statement, nested),
+    keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    editsOnLine: (source, line) => joinedLines(source).edits.get(line) ?? [],
   }
 }
 
@@ -465,7 +492,7 @@ function protectJoinedLine(
   source: Source,
   line: number,
   statements: readonly GraphStatement[],
-  layouts: Map<GraphStatement, AtomLayout>,
+  { layouts, edits: lineEdits }: JoinedGraphLines,
   afterWords: ReadonlySet<number>,
 ): void {
   const styles: TextEdit[] = []
@@ -489,6 +516,10 @@ function protectJoinedLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
+  // A block printed with a colon replaces its own layout. Its other
+  // statements contribute their ordinary spacing to the same comparison.
+  if (statements.some((item) => item.type.endsWith("AccDescrBlockStatement")))
+    lineEdits.set(line, [...styles, ...gaps])
   if (styles.length === 0 && gaps.length === 0) return
   const accessibility = statements.find(isAccessibilityLineStatement)
 

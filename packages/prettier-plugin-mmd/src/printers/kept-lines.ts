@@ -2163,10 +2163,14 @@ export function completeKeptLines(
   joinsByRegions = true,
   printedByLayout?: (region: JoiningRegion) => boolean,
 ): KeptLines {
-  return withUnusualStyleEnds(
+  const lines = withUnusualStyleEnds(
     source,
     withJoinedLines(source, kept, joinsByRegions, printedByLayout),
   )
+  const descriptions = source.verbatimDescriptionLines
+  return descriptions === undefined
+    ? lines
+    : { ...lines, verbatim: new Set([...lines.verbatim, ...descriptions]) }
 }
 
 /**

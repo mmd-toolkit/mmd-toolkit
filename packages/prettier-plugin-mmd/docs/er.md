@@ -2237,15 +2237,15 @@ erDiagram
 
 ### Accessibility statements
 
-A `;` that the line rule ignores after a description block does not prevent the
-one-line colon form; its written source remains after the description: a line
-that holds a `;` other than one that separates statements keeps it where it is
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and the
-block is printed in the one-line form with the colon that the examples write
-(see
-[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
+`accDescr {style:#x};` both as written and in the
+[one-line colon form](./compatibility.md#a-description-block-on-one-line)
+`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
+`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
+the description. The whole line stays as written.
 
-[fixture: accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
+accessibility-statements/block-opening-gap]
 
 The `:` of `accTitle` and `accDescr` touches the keyword and has one space after
 it, as the colon of a key does (see

@@ -1185,17 +1185,13 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The line `accDescr: text` that stands for a unit that is a description
    * block on one line (see `printAccessibilityLine`), with what the printer
-   * puts before the statement, or undefined. `keepsFollowingOnItsLine` is
-   * true where what the source holds after the statement stays on its printed
-   * line, so a following statement cannot go to a line of its own
-   * (docs/compatibility.md, A description block on one line). `printedFrom`
-   * is the stretch start, no earlier than the source line of the block, or
-   * the statement start when it is printed on a line of its own.
+   * puts before the statement, or undefined. A stretch starts no earlier
+   * than the source line of the block (docs/compatibility.md, A description
+   * block on one line).
    */
   function accessibilityLineOf(
     unit: Statement,
-    printedFrom: number,
-    keepsFollowingOnItsLine: boolean,
+    stretch?: { readonly start: number; readonly keepsFollowing: boolean },
   ): Doc | undefined {
     const only: OnlyStatement | undefined =
       rules.onlyStatementOf === undefined
@@ -1205,9 +1201,8 @@ export function printBlock<Statement extends Positioned>(
     const line = printAccessibilityLine(
       source,
       only.statement,
-      printedFrom,
-      keepsFollowingOnItsLine,
       only.omitted,
+      stretch,
     )
     if (line === undefined) return undefined
     return only.head === "" ? line : [only.head, line]
@@ -1631,11 +1626,13 @@ export function printBlock<Statement extends Positioned>(
                 rules.omittedRanges,
               )),
         (index === covered.length - 1
-          ? accessibilityLineOf(
-              statement,
-              Math.max(stretch.start, lineStartOf(source, statement.range[0])),
-              staysAfterStretch(stretch, statement),
-            )
+          ? accessibilityLineOf(statement, {
+              start: Math.max(
+                stretch.start,
+                lineStartOf(source, statement.range[0]),
+              ),
+              keepsFollowing: staysAfterStretch(stretch, statement),
+            })
           : undefined) ?? docs[stretch.first + index],
       )
       position = rules.printedEnd(statement)
@@ -1858,8 +1855,7 @@ export function printBlock<Statement extends Positioned>(
       pushLine({
         doc: withLeading(
           directiveLine === null ? gap.leading : null,
-          accessibilityLineOf(statement, statement.range[0], false) ??
-            docs[index],
+          accessibilityLineOf(statement) ?? docs[index],
         ),
         ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),

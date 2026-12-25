@@ -15863,24 +15863,40 @@ A common comment region after the closing brace is removed before the diagram
 reads the statement, so it does not prevent the colon form that
 [rule 3](./printed-form.md#3-a-spelling) gives as the spelling used at least
 twice as often as any other in the examples counted above. A `;` that the line
-rule ignores after the brace does not count as a following statement either; its
-written source is retained after the description.
+rule ignores after the brace does not count as a following statement either. It
+stays after the description in `accDescr {style:#x};` in an ER diagram. It drops
+when the statements of `style A fill:red;accDescr{# d};` in a
+[flowchart](./flowchart.md#statements-one-per-line) split onto separate lines.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: flowchart/statements-one-per-line/block-opening-gap-split]
 
-A block that stays on the line of a preceding statement keeps its braces if the
-space after `accDescr:` alone would make the `;` after the block part of the
-accessible description. In the ER diagram `A["style:"]accDescr{# d};`, the
-[line rule](#lines-that-hold-a-) ignores the `;` because no whitespace separates
-the `:` of `style:` from the `#`. Printing `A["style:"]accDescr: # d;` would
-change the description from `# d` to `# d;`. The same holds with a directive
-before the text, as in `accDescr {style:}accDescr{%%{init: {}}%%# d};` in a user
-journey. mermaid.js removes the directive before applying the line rule. In
-`complex "style:"accDescr{# d};` in a cynefin diagram, a space before `accDescr`
-would also make mermaid.js read the `;` and reject the line, so the block still
-touches the quoted text.
+When a block stays on the line of a preceding statement, the formatter checks
+whether the [line rule](#lines-that-hold-a-) would still ignore the same `;`
+after printing the colon and spacing the whole line. If the `;` would enter the
+description, the whole line stays as written apart from its indentation.
+
+In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
+`#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
+change the description from `# d` to `# d;`. The same holds in
+`accDescr {style:}accDescr{%%{init: {}}%%# d};` in a user journey. mermaid.js
+removes the directive before applying the line rule.
+
+In a cynefin diagram, even a space before `accDescr` in
+`complex "style:"accDescr{# d};` or between the quoted items in
+`complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
+reject the line. In a treemap or treeView, a comment touching that `;` stays
+there, as in `accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself
+does not enter the description. In a radar diagram,
+`axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
+
+[fixture: cynefin/description-blocks/block-opening-gap-after-items] [fixture:
+treemap/description-blocks/block-opening-gap-before-comment] [fixture:
+treeview/description-blocks/block-opening-gap-before-comment] [fixture:
+radar/description-blocks/semicolon-in-comment] [fixture:
+agentflow/kept-lines/block-opening-gap]
 
 [fixture: er/accessibility-statements/block-opening-gap] [fixture:
 journey/accessibility-statements/block-opening-gap-with-directive] [fixture:

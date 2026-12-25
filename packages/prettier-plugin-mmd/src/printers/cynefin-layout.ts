@@ -29,6 +29,13 @@ export const cynefinValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 
 type CynefinStatement = CynefinBodyItem | CynefinDomainItem
 
+/** The spaces between statements and between items of a domain on one line. */
+export function cynefinInlineGapBefore(item: Node): GapRule | undefined {
+  if (item.type === "CynefinDomainItem")
+    return item.textBefore.length === 0 ? "space" : undefined
+  return item.type.endsWith("Statement") ? "space" : undefined
+}
+
 /** Keep the optional authored header colon (docs/cynefin.md, Header). */
 export function layoutCynefinHeader(
   source: Source,

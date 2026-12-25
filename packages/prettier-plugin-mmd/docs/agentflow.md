@@ -2030,10 +2030,22 @@ kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 As in [a flowchart](./flowchart.md#statements-one-per-line), an `accDescr` block
 printed with a colon reads to the end of its line. In
 `A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles would
-change the description from `d` to `d;`, so the line is printed
-`A --> click;style A fill:#f00,stroke:red;accDescr: d;`.
+change the description from `d` to `d;`. In
+`A-->click;style A fill:red;accDescr{# d};`, the space after `accDescr:` would
+change `# d` to `# d;`, even with a directive before the opening brace. Each of
+these lines stays as written.
 
-[fixture: kept-lines/style-before-description-block]
+[fixture: kept-lines/style-before-description-block] [fixture:
+kept-lines/block-opening-gap] [fixture:
+kept-lines/block-opening-gap-before-brace-directive]
+
+When `A-->click;style A fill:#f00,stroke:red;` shares its line with
+`flow f;accDescr {d};end` or `global;accDescr {d};end`, the `end` moves to its
+own line. The styles stay together without spaces, so the last `;` on the header
+line stays ignored and the line ends in `accDescr: d;`.
+
+[fixture: kept-lines/style-before-flow-description-block] [fixture:
+kept-lines/style-before-global-description-block]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a

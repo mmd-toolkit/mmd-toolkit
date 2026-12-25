@@ -6,7 +6,7 @@ import type {
   Node,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { graphStatementLayout } from "./graph-kept-lines.ts"
+import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
@@ -48,22 +48,23 @@ import {
 import type { Source } from "./source.ts"
 
 /** A subgraph contributes its header to the layout of a joined line. */
-const layoutFlowchartStatement = graphStatementLayout<FlowchartStatement>(
-  findFlowchartKeptLines,
-  (source, statement, nested) =>
-    statement.type === "FlowchartSubgraphStatement"
-      ? layoutSubgraphHeader(
-          source,
-          statement,
-          findSubgraphHeaderEnd(source, statement),
-        )
-      : layoutStatement(
-          source,
-          statement,
-          findPrintedEnd(source, statement),
-          nested,
-        ),
-)
+export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
+  graphStatementLayout<FlowchartStatement>(
+    findFlowchartKeptLines,
+    (source, statement, nested) =>
+      statement.type === "FlowchartSubgraphStatement"
+        ? layoutSubgraphHeader(
+            source,
+            statement,
+            findSubgraphHeaderEnd(source, statement),
+          )
+        : layoutStatement(
+            source,
+            statement,
+            findPrintedEnd(source, statement),
+            nested,
+          ),
+  )
 
 /**
  * Prints the body of a flowchart and the nodes below it, to the end of the
@@ -110,7 +111,7 @@ export function printFlowchart(
       const depth = depthOf(path)
       const layout = formatDataBlocks(
         source,
-        layoutFlowchartStatement(source, statement, depth > 1),
+        flowchartLayouts.layout(source, statement, depth > 1),
         statement.range,
         {
           kept: findFlowchartKeptLines(source),
@@ -193,7 +194,7 @@ function printSubgraph(
   )
   const headerDoc = printAtoms(
     source,
-    layoutFlowchartStatement(source, subgraph, depth > 1),
+    flowchartLayouts.layout(source, subgraph, depth > 1),
     {
       statement: indentationOf(options, depth),
       continuation: indentationOf(options, depth + 1),

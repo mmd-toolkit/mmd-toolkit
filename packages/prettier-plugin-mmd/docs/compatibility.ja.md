@@ -15878,26 +15878,43 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [規則 3](./printed-form.ja.md#3-綴り)が、
 上で数えた例がほかのどの形の 2 倍以上使う綴りとして与える、
 コロンの形への変換を妨げません。
-波かっこの後で行の規則が無視する `;` も後続の文としては数えず、
-書かれた `;` は説明の後に残します。
+波かっこの後で行の規則が無視する `;` も後続の文としては数えません。
+ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
+[フローチャート](./flowchart.ja.md#1-行に-1-文)の
+`style A fill:red;accDescr{# d};` では、文が別々の行に分かれるので、
+`;` を落とします。
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: flowchart/statements-one-per-line/block-opening-gap-split]
 
-前の文と同じ行に残るブロックは、
-`accDescr:` の後の空白 1 つでブロックの後の `;` が説明の一部になるとき、
-波かっこを残します。
+ブロックが前の文と同じ行に残るときは、コロンを使って行全体の空白を整えても、
+[行の規則](#-を含む行)が同じ `;` を無視するかを確かめます。
+`;` が説明に入るときは、字下げを除いて行全体を書かれたままにします。
+
 ER 図の `A["style:"]accDescr{# d};` では、
-`style:` の `:` と `#` の間に空白がないため、
-[行の規則](#-を含む行)が `;` を無視します。
+`style:` の `:` が空白を挟まずに `#` に届きます。
 `A["style:"]accDescr: # d;` と書くと、説明が `# d` から `# d;` に変わります。
-ユーザージャーニーの `accDescr {style:}accDescr{%%{init: {}}%%# d};` のように、
-本文の前にディレクティブがあるときも同じです。
+ユーザージャーニーの `accDescr {style:}accDescr{%%{init: {}}%%# d};`
+でも同じです。
 mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
-cynefin 図の `complex "style:"accDescr{# d};` では、
-`accDescr` の前に空白を入れても mermaid.js が `;` を読み、行を拒否します。
-そのため、ブロックは引用符で囲んだテキストに付けたままにします。
+
+cynefin 図の `complex "style:"accDescr{# d};` で `accDescr` の前に、
+または `complex "style:""x"accDescr{# d};`
+で引用符で囲んだ項目の間に空白を入れるだけでも、mermaid.js が `;` を読み、
+行を拒否します。
+treemap や treeView では、`accDescr {style:}accDescr{# d};%% c` のように、
+その `;` に付いたコメントも付けたままにします。
+コメントの中の `;` は説明に入りません。
+radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は
+`accDescr: # d %% note;` になります。
+
+[fixture: cynefin/description-blocks/block-opening-gap-after-items]
+[fixture: treemap/description-blocks/block-opening-gap-before-comment]
+[fixture: treeview/description-blocks/block-opening-gap-before-comment]
+[fixture: radar/description-blocks/semicolon-in-comment]
+[fixture: agentflow/kept-lines/block-opening-gap]
 
 [fixture: er/accessibility-statements/block-opening-gap]
 [fixture: journey/accessibility-statements/block-opening-gap-with-directive]

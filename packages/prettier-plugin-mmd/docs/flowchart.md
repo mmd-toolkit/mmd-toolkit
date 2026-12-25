@@ -409,10 +409,10 @@ statements-one-per-line/style-and-label-gap]
 An `accTitle:` or `accDescr:` reads to the end of its line. This includes a
 [description block printed with a colon](./compatibility.md#a-description-block-on-one-line).
 In `A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles
-would make the last `;` part of the description, changing `d` to `d;`. The line
-is printed `A --> click;style A fill:#f00,stroke:red;accDescr: d;`, also in a
-swimlane. A space between the `}` and the ignored `;` drops, and a directive
-before the text leaves the same `;` ignored.
+and printing the colon would add the last `;` to the description. The whole line
+stays as written, also in a swimlane, with a space before the last `;`, or with
+a directive before the text. A no-break space after `red` already keeps the
+whole line as written, including the braces.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
@@ -420,19 +420,27 @@ statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 statements-one-per-line/swimlane-style-before-description-block] [fixture:
 statements-one-per-line/description-block-space-before-ignored-semicolon]
 [fixture: statements-one-per-line/style-before-description-block-with-directive]
+[test: U+00A0 after a flowchart style before a description block]
 
 In `A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};`, the `:` in the
-label must reach the `#` across the arrow to keep the last `;` ignored. The
-arrow stays without spaces and the styles are spaced as usual. A line ending in
-`subgraph s;accDescr {d};end` is printed with `end` on a line of its own, so its
-header line ends in `subgraph s;accDescr: d;`, whether the styles or the arrow
-keep the last `;` ignored. A directive before the opening brace stays before the
-colon, as in `subgraph s;accDescr %%{init: {}}%%: d;`.
+label must reach the `#` across the arrow to keep the last `;` ignored. Spacing
+the arrow would break that match, so this line too stays as written.
 
-[fixture: statements-one-per-line/edge-before-description-block] [fixture:
-statements-one-per-line/style-before-subgraph-description-block] [fixture:
-statements-one-per-line/edge-before-subgraph-description-block] [fixture:
-statements-one-per-line/subgraph-description-with-directive]
+[fixture: statements-one-per-line/edge-before-description-block]
+
+When `A-->click;` keeps `subgraph s;accDescr {d};end` on the line of the
+preceding statements, `end` moves to its own line. The header line then ends in
+`subgraph s;accDescr: d;`, whether the styles or the arrow keep the last `;`
+ignored. A directive before the opening brace stays before the colon, as in
+`subgraph s;accDescr %%{init: {}}%%: d;`. In
+`style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` the statements split
+onto separate lines, so `subgraph s` stands alone and `accDescr: d` follows on
+the next line.
+
+[fixture: statements-one-per-line/style-before-subgraph-description-block]
+[fixture: statements-one-per-line/edge-before-subgraph-description-block]
+[fixture: statements-one-per-line/subgraph-description-with-directive] [fixture:
+statements-one-per-line/subgraph-description-block-split]
 
 The styles are spaced as usual where `a:#x` in the description still makes the
 rule ignore the `;`, and where a newly read `;` after an empty block adds
@@ -446,15 +454,26 @@ on the same kept line keeps the braces, as in
 
 In `A-->click;style A fill:red;accDescr{# d};`, the `:` of `fill:red` reaches
 the `#` through the opening brace. The space in `accDescr: # d` would break that
-match and add the `;` to the description, so the block is printed
-`accDescr { # d };`. With `fill:#f00,stroke:red` the first `:` still reaches its
-`#` when the styles stay as written, so the line ends in `accDescr: # d;`. Where
-the statements split onto separate lines, the `;` drops and the description is
-printed `accDescr: # d`.
+match. The line stays as written, also with a directive before the brace or
+before the text. With `fill:#f00,stroke:red`, spacing the styles would break the
+other match too. In `A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{# d};`,
+printing `B:[#z]` makes another `:` reach a `#`, so the line ends in
+`accDescr: # d;` and the description stays `# d`.
 
 [fixture: statements-one-per-line/block-opening-gap] [fixture:
+statements-one-per-line/block-opening-gap-before-brace-directive] [fixture:
+statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
-statements-one-per-line/block-opening-gap-split]
+statements-one-per-line/block-opening-gap-with-label]
+
+In `style A fill:red;accDescr{# d};` the statements split onto separate lines,
+so the `;` drops and the description is printed `accDescr: # d`. In
+`style A fill:red;accDescr{%%{init: {}}%%# d};`, printing the directive with the
+colon would leave the `;` in the description on the same line as the style. The
+whole line stays as written.
+
+[fixture: statements-one-per-line/block-opening-gap-split] [fixture:
+statements-one-per-line/block-opening-gap-directive-after-style]
 
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

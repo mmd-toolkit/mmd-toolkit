@@ -2,8 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix formatting that added a `;` to the accessible description of an `accDescr`
-block on a line where `style` makes mermaid.js ignore that `;`:
-`A-->click;style A fill:#f00,stroke:red;accDescr {d};` now prints as
-`A --> click;style A fill:#f00,stroke:red;accDescr: d;`, and the description
-stays `d`.
+Keep a line as written where printing its `accDescr` block with a colon would
+add a `;` that mermaid.js ignores to the description:
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` in a flowchart now stays
+as it is, and the description stays `d`.

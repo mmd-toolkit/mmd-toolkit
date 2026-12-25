@@ -2211,10 +2211,23 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
 コロンで印字する `accDescr` ブロックは行末まで読みます。
 `A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
-スタイルの空白を整えると説明が `d` から `d;` に変わるので、
-`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+スタイルの空白を整えると説明が `d` から `d;` に変わります。
+`A-->click;style A fill:red;accDescr{# d};` では、
+`accDescr:` の後の空白で説明が `# d` から `# d;` に変わります。
+開き波括弧の前にディレクティブがあっても同じです。
+いずれも行全体を書かれたままにします。
 
 [fixture: kept-lines/style-before-description-block]
+[fixture: kept-lines/block-opening-gap]
+[fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+`A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
+または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
+スタイルに空白を入れないので、見出しの行の最後の `;` は無視されたまま、
+行末は `accDescr: d;` になります。
+
+[fixture: kept-lines/style-before-flow-description-block]
+[fixture: kept-lines/style-before-global-description-block]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
