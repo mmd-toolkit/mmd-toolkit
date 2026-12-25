@@ -5774,8 +5774,8 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 テキストの行末の no-break space、U+3000、
 フォームフィードを書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
-class、ER、flowchart、Gantt、journey、quadrant、requirement、sequence、state、
-swimlane、timeline、xychart の図では、テキストが 1 行だけで、
+agentflow、class、ER、flowchart、Gantt、journey、quadrant、requirement、
+sequence、state、swimlane、timeline、xychart の図では、テキストが 1 行だけで、
 その行が `{` の行であるところでも同じです。
 mermaid.js は説明の両端の空白を取り除きます。
 また、最後のテキストの行の行末に no-break space があるときは、
@@ -5791,6 +5791,9 @@ mermaid.js がノードの名前として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の「ブロックの中の行」の行を、
 参照してください。
 
+[test: accessibility blocks: agentflow no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: class no-break space on the line of the brace before a directive line]
+[test: accessibility blocks: pie no-break space on the line of the brace before a directive line]
 [test: accessibility blocks: class no-break space before a comment line stays]
 [test: accessibility blocks: class no-break space before a directive line after text stays]
 [test: accessibility blocks: class no-break space in a block printed with the colon is left out]
@@ -5848,13 +5851,29 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 空白 1 つでも図とアクセシビリティのテキストは同じです。
 テキストに接するディレクティブは接したままです。
 ただし、コロンの形で印字するブロックは、その行の決まりに従います。
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
-行の規則が無視する `;` の前のものは、テキストのほかの連なりと同じに印字します。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、図の種類の規則の文書が述べる形になります。
-本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
-`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
-本文の末尾のものも、その行に `}` があって、
-ブロックをコロンの形で印字するときは落とします。
+本文の途中にある U+2028 と U+2029 は、その前の空白とタブとともに、
+書かれたまま残ります。
+`{` の行で `{` と本文の間にあるものは、文の 2 つの部分の間にあるので、
+[行区切り](./sequence.ja.md#行区切り)が空白やタブと同じに印字するところ、
+つまり記号や語の前では、そのように印字します。
+`accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr { x`、改行、
+字下げした `y}` と印字します。
+その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
+U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
+flowchart と swimlane の図は、ブロックが次の行へ続くところでは、
+そこでは落とします。
+`;` を含む C4 のブロックは、
+[説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
+全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
+改行、`c}` では残ります。
+state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
+ほかの場所でも残します（[行区切り文字](./state.ja.md#行区切り文字) を参照）。
+本文の末尾で `}` の行にあるものは、mermaid.js がそこでは取り除くので、
+ブロックをコロンの形で印字するときに落とします。
+`accDescr {x y`、空白 2 つ、U+2028、`}` は、`accDescr: x y` と印字します。
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
 
@@ -5865,6 +5884,13 @@ U+2028 や U+2029 の前の空白とタブは、行末にないので、書か�
 [test: accessibility blocks: pie runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
+[test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
+[test: accessibility blocks: flowchart line-separator-dropped-before-a-further-line-with-an-ignored-semicolon]
+[test: accessibility blocks: swimlane line-separator-dropped-before-a-further-line-with-an-ignored-semicolon]
+[test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
+[test: accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+[test: accessibility blocks: state line-separator-before-a-directive-after-the-text-kept]
+[test: accessibility blocks: state line-separators-before-and-inside-the-text-kept]
 [test: accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: pie line-separator-after-the-opening-brace]
 [test: accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon]
@@ -19669,7 +19695,9 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 `{` の後のディレクティブは `{` の行に残します。
 `{` の行にある本文は、ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
-flowchart では、U+2028 や U+2029 を含む開始行は書かれたまま残します。
+flowchart では、複数行のブロックの開始行のうち、
+テキストより前にディレクティブがあり、U+2028 か U+2029 を含むものは、
+書かれたまま残します。
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]

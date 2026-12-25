@@ -2245,15 +2245,14 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a
-U+2028 or a U+2029, which does not end a line of the text, are not at the end of
-a line and stay as written. Those before a `;` that the line rule ignores are
-printed as the other runs of the text are, with the exceptions at the end of the
-text below. A line that holds a U+2028 or a U+2029 between parts of the text
-stays as written. One between the `{` and the text on the line of the `{` is
-dropped with the whitespace beside it, and so is one at the end of the text
-where the `}` is on its line and the block is printed with the colon. At the end
-of the text there are exceptions. Where only whitespace follows up to a `}` on a
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs before it.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
 space. Where only whitespace follows such a `;` up to a `}` on its line, the
@@ -2271,11 +2270,12 @@ accessible text, so they stay as written.
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
 a text of two lines] [test: accessibility blocks: class runs before an ignored
 semicolon that only a directive follows] [test: accessibility blocks: class
-no-break space before a comment line stays] [test: accessibility blocks: class
-no-break space before a directive line after text stays] [test: accessibility
-blocks: class no-break space in a block printed with the colon is left out]
-[test: accessibility blocks: class no-break space on the line of the brace
-before a comment line] [fixture:
+no-break space on the line of the brace before a directive line] [test:
+accessibility blocks: class no-break space before a comment line stays] [test:
+accessibility blocks: class no-break space before a directive line after text
+stays] [test: accessibility blocks: class no-break space in a block printed with
+the colon is left out] [test: accessibility blocks: class no-break space on the
+line of the brace before a comment line] [fixture:
 multi-line-values/block-run-before-ignored-semicolon] [fixture:
 multi-line-values/block-trailing-whitespace] [fixture:
 multi-line-values/block-trailing-tab] [fixture:

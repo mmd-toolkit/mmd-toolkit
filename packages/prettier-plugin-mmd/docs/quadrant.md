@@ -1093,15 +1093,14 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a
-U+2028 or a U+2029, which does not end a line of the text, are not at the end of
-a line and stay as written. Those before a `;` that the line rule ignores are
-printed as the other runs of the text are, with the exceptions at the end of the
-text below. A line that holds a U+2028 or a U+2029 between parts of the text
-stays as written. One between the `{` and the text on the line of the `{` is
-dropped with the whitespace beside it, and so is one at the end of the text
-where the `}` is on its line and the block is printed with the colon. At the end
-of the text there are exceptions. Where only whitespace follows up to a `}` on a
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs before it.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
 space. Where only whitespace follows such a `;` up to a `}` on its line, the
@@ -1388,17 +1387,18 @@ U+00A0: they stand inside a text, a name, a title, an accessibility text, and
 the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. A title, an accessibility text, and the text of a
-description block drop them at their ends, one at the start of a title or of an
-accessibility text that text follows stands in the gap after the keyword, which
-is printed as one space (`title`, a space, U+2028, and `T` is printed
-`title T`), one that a directive and then text follow stays, and a title of
-directives only loses one where the U+2028 or U+2029 touches the directive and
-nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
-`title %%{x}%%` where a statement follows the title directly or the text ends
-after it). Dropping it there removes an invisible line-separator character
-before a directive with no title text for it to separate. A gap that holds one
-is printed as written, except where
+is printed as written. A title and an accessibility text drop them at their ends
+(for the text of a description block, see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+one at the start of a title or of an accessibility text that text follows stands
+in the gap after the keyword, which is printed as one space (`title`, a space,
+U+2028, and `T` is printed `title T`), one that a directive and then text follow
+stays, and a title of directives only loses one where the U+2028 or U+2029
+touches the directive and nothing follows it (`title`, a space, U+2028, and
+`%%{x}%%` is printed `title %%{x}%%` where a statement follows the title
+directly or the text ends after it). Dropping it there removes an invisible
+line-separator character before a directive with no title text for it to
+separate. A gap that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is the text that holds one. Every version that counts draws a U+2028
 between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`

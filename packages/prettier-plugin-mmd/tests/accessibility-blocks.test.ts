@@ -93,6 +93,61 @@ const cases = [
       "wardley-beta\n  accDescr {\n    x\u00a0\n    y }\n  component A [0.5, 0.5]\n",
   },
   {
+    name: "accessibility blocks: agentflow no-break space on the line of the brace before a directive line",
+    input: "agentflow-beta TB\naccDescr {x\u00a0\n%%{init: {}}%%\n} %% c\n",
+    output: "agentflow-beta TB\n  accDescr {x\n    %%{init: {}}%%\n  } %% c\n",
+  },
+  {
+    name: "accessibility blocks: class no-break space on the line of the brace before a directive line",
+    input: "classDiagram\naccDescr {x\u00a0\n%%{init: {}}%%\n} %% c\n",
+    output: "classDiagram\n  accDescr {x\n    %%{init: {}}%%\n  } %% c\n",
+  },
+  {
+    name: "accessibility blocks: pie no-break space on the line of the brace before a directive line",
+    input: "pie\naccDescr {x\u00a0\n%%{init: {}}%%\n} %% c\n",
+    output: "pie\n  accDescr {x\u00a0\n    %%{init: {}}%%\n  } %% c\n",
+  },
+  {
+    name: "accessibility blocks: c4 no-break space on the line of the brace before a directive line",
+    input: "C4Context\naccDescr {x\u00a0\n%%{init: {}}%%\n} %% c\n",
+    output: "C4Context\n  accDescr {x\u00a0\n    %%{init: {}}%%\n  } %% c\n",
+  },
+  {
+    name: "accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon",
+    input: "pie\naccDescr {\u2028  a style:#x  ; c}\n",
+    output: "pie\n  accDescr {\u2028  a style:#x ; c}\n",
+  },
+  {
+    name: "accessibility blocks: flowchart line-separator-dropped-before-a-further-line-with-an-ignored-semicolon",
+    input: "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+    output: "flowchart LR\n  accDescr { a style:#x  ;\n    c}\n",
+  },
+  {
+    name: "accessibility blocks: swimlane line-separator-dropped-before-a-further-line-with-an-ignored-semicolon",
+    input: "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+    output: "swimlane-beta LR\n  accDescr { a style:#x  ;\n    c}\n",
+  },
+  {
+    name: "accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon",
+    input: "C4Context\naccDescr {\u2028  a ;\nc}\n",
+    output: "C4Context\n  accDescr {\u2028  a ;\nc}\n",
+  },
+  {
+    name: "accessibility blocks: state line-separator-before-a-brace-in-the-text-kept",
+    input: "stateDiagram-v2\naccDescr {\u2028a {b}\n",
+    output: "stateDiagram-v2\n  accDescr {\u2028a {b}\n",
+  },
+  {
+    name: "accessibility blocks: state line-separator-before-a-directive-after-the-text-kept",
+    input: "stateDiagram-v2\naccDescr {\u2028a %%{x}%%}\n",
+    output: "stateDiagram-v2\n  accDescr {\u2028a %%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: state line-separators-before-and-inside-the-text-kept",
+    input: "stateDiagram-v2\naccDescr {\u2028a\u2028b}\n",
+    output: "stateDiagram-v2\n  accDescr {\u2028a\u2028b}\n",
+  },
+  {
     name: "accessibility blocks: agentflow line-separator-at-the-end-of-a-block-on-one-line",
     input: "agentflow-beta TB\naccDescr {x y  \u2028}\nA\n",
     output: "agentflow-beta TB\n  accDescr: x y\n  A\n",

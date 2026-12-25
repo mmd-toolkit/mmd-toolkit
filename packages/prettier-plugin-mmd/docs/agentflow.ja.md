@@ -3087,14 +3087,14 @@ agentflow-beta TB
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-U+2028 や U+2029 の前の空白とタブは、行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-行の規則が無視する `;` の前のものは、テキストのほかの連なりと同じに印字します。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+その前の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-本文の途中に U+2028 か U+2029 がある行は、書かれたまま残ります。
-`{` の行で `{` と本文の間にあるものは、横の空白とともに落とします。
-本文の末尾のものも、その行に `}` があって、
-ブロックをコロンの形で印字するときは落とします。
 `flow` や `global` の本体にある、列を保つ説明の行も、書かれたまま残ります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
@@ -3106,13 +3106,15 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 書かれたまま残します。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that text follows]
 [test: accessibility blocks: agentflow runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: agentflow runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: agentflow no-break space on the line of the brace before a directive line]
 [test: accessibility blocks: agentflow no-break space before a comment line stays]
 [test: accessibility blocks: agentflow no-break space before a directive line after text stays]
 [test: accessibility blocks: agentflow no-break space in a block printed with the colon is left out]
