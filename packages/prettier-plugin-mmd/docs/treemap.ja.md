@@ -522,19 +522,6 @@ style がその定義に属することを見分けやすくするためです�
 
 [fixture: treemap/style-gaps/directive-at-line-end-joined]
 
-つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
-印字する行で判定します。
-`classDef`、改行、
-`zz fill:#f00,color:blue ; classDef yy color:red` は
-`classDef zz fill: #f00, color: blue; classDef yy color:red` と印字します。
-`zz a:b:#f00 ; classDef yy color:red` では、
-印字が `#` の前に空白を足さないので、2 行は書かれたままにします。
-
-[fixture: treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
-[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
-[fixture: treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
-[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
-
 行をつなぐと、印字で残す `;` を mermaid.js が無視するようになる所では、
 ディレクティブで終わる行の後でも、`classDef` の改行を保ちます。
 `classDef`、改行、`zz fill:#f00;` では、
@@ -550,6 +537,19 @@ mermaid.js は `#f00;` を実体参照として読み、クラスに色は付き
 [fixture: treemap/style-gaps/class-def-line-break-entity-blank-line-kept]
 [fixture: treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
 [fixture: treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
+印字する行で判定します。
+`classDef`、改行、
+`zz fill:#f00,color:blue ; classDef yy color:red` は
+`classDef zz fill: #f00, color: blue; classDef yy color:red` と印字します。
+`zz a:b:#f00 ; classDef yy color:red` では、
+印字が `#` の前に空白を足さないので、2 行は書かれたままにします。
+
+[fixture: treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
 
 残す `;` の前の空白は、それがないと `;` が実体参照を終える所では、
 取り除きません。

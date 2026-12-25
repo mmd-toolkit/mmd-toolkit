@@ -485,20 +485,6 @@ The line break after a directive that ends a line is joined (see
 
 [fixture: treemap/style-gaps/directive-at-line-end-joined]
 
-Whether the joined line ignores the `;` is judged on the line as printed, with
-the space that the printer adds after a `:`. `classDef`, a line break, and
-`zz fill:#f00,color:blue ; classDef yy color:red` is printed
-`classDef zz fill: #f00, color: blue; classDef yy color:red`. In
-`zz a:b:#f00 ; classDef yy color:red` the printer adds no space before the `#`,
-so the two lines stay as written.
-
-[fixture:
-treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
-[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
-[fixture:
-treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
-[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
-
 The line breaks of a `classDef` stay, also after a directive that ends a line,
 where mermaid.js would ignore in the joined line a `;` that the printer keeps.
 In `classDef`, a line break, and `zz fill:#f00;`, mermaid.js reads `#f00;` as an
@@ -514,6 +500,20 @@ treemap/style-gaps/class-def-line-break-entity-directive-kept] [fixture:
 treemap/style-gaps/class-def-line-break-entity-blank-line-kept] [fixture:
 treemap/style-gaps/class-def-line-break-dropped-semicolon-joined] [fixture:
 treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
+
+Whether the joined line ignores the `;` is judged on the line as printed, with
+the space that the printer adds after a `:`. `classDef`, a line break, and
+`zz fill:#f00,color:blue ; classDef yy color:red` is printed
+`classDef zz fill: #f00, color: blue; classDef yy color:red`. In
+`zz a:b:#f00 ; classDef yy color:red` the printer adds no space before the `#`,
+so the two lines stay as written.
+
+[fixture:
+treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-colors-semicolon-joined]
+[fixture:
+treemap/style-gaps/class-def-line-break-stroke-spaced-semicolon-joined]
+[fixture: treemap/style-gaps/class-def-line-break-unspaced-colon-kept]
 
 The whitespace before a `;` that the printer keeps stays where the `;` would end
 an entity without it. Without the space, `classDef`, a line break, and
