@@ -10,6 +10,7 @@ import {
   writtenEmbeddedTexts,
   writtenTextKeptUpToSeparators,
 } from "./db-reading.ts"
+import { dataBlockEmbeddedForFormattingComparison } from "./data-block-margins.ts"
 import { cynefinCases } from "./cynefin-cases.ts"
 import { loadFormatFixtures } from "./fixtures.ts"
 
@@ -63,6 +64,13 @@ describe("cynefin escaped cases", () => {
 describe("cynefin authored owners", async () => {
   const fixtures = await loadFormatFixtures("cynefin")
   it.each(fixtures)("$id", (fixture) => {
-    expect(hiddenOwners(fixture.output!)).toEqual(hiddenOwners(fixture.input))
+    const before = hiddenOwners(fixture.input)
+    const after = hiddenOwners(fixture.output!)
+    // The lines of a directive inside a hidden text move as they do elsewhere.
+    const texts = dataBlockEmbeddedForFormattingComparison(
+      before.map(([, text]) => text),
+      after.map(([, text]) => text),
+    )
+    expect(after.map(([owner], index) => [owner, texts[index]])).toEqual(before)
   })
 })

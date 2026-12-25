@@ -547,12 +547,14 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 Prettier は、複数行の内部で最初の行を除く各行が、閉じる記号の行も含めて、
 すべて `*` で始まるときを除いて、
 ブロックコメントの内部を書かれたまま印字します。
+そのときは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに行を動かします。
 
 [fixture: relationship-spacing/over-lines-joined]
 [fixture: relationship-spacing/comment-continuation-with-multiline-names]
 [fixture: relationship-spacing/directive-continuation-four-spaces]
 [fixture: relationship-spacing/multiline-directive-line-tail]
-[fixture: requirement/relationship-spacing/directive-star-interior-kept]
+[fixture: requirement/relationship-spacing/directive-star-interior-moved]
 
 改行をつなぐと対象にする版の一部で図が変わる場合と、
 最後の行を `;` が終える場合は、その改行を残します。
@@ -1628,6 +1630,9 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックを閉じる行を、そのブロックを開く行と同じ段に印字する形です。
+ただし、2 行目以降が `*` で始まるディレクティブは例外で、
+その行の先頭の空白が変わります。
+詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]

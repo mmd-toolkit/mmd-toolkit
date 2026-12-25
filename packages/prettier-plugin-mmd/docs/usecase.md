@@ -86,7 +86,9 @@ whitespace. YAML retains the shared minimum of one, since a block scalar whose
 text stands at column zero is rejected, and a nested `config` value at column
 zero is drawn differently (see [Frontmatter](./compatibility.md#frontmatter)).
 Value and directive continuation columns stay authored; eligible JSON margins
-follow [JSON tables](#json-tables).
+follow [JSON tables](#json-tables). A directive whose lines after the first
+start with `*` is the exception: the spaces at the start of those lines change,
+as [Directives](./flowchart.md#directives) says.
 
 [fixture: native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive] [fixture:
@@ -1890,8 +1892,8 @@ usecase-beta
 
 The text after a U+2028 or U+2029 that follows the text of an `accTitle:` or an
 `accDescr:` line is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them where
-the source has whitespace there. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
+are printed as on a line after a line feed, with one space between them, also
+where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
 so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
@@ -1941,16 +1943,16 @@ stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
-starts with `*`. A directive on a line of its own stands at the level of the
-surrounding statements.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
-directive line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block.
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. A directive on a line of its own stands at the level of the surrounding
+statements. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
+standalone directive line inside a block one level deeper than the line that
+opens it, as Prettier prints the lines inside a block.
 
 [fixture: system-boundaries/boundary-id-title-directed-gap] [fixture:
 arrows/semantic-operator-directives] [fixture:
 arrow-id-boundaries/arrow-marker-both-gap-sides] [fixture:
-usecase/directives/directive-star-interior-kept]
+usecase/directives/directive-star-interior-moved]
 
 Header-line directives remain with the header. A directive after the header
 stays on the header's line.
