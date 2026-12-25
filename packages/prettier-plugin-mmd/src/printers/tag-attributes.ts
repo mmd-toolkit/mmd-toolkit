@@ -4,7 +4,9 @@
  * `="…"` of a tag becomes `='…'`, also where the tag reaches over several
  * statements.
  */
-import { isWordCharacter } from "./source.ts"
+import type { Token } from "@mmd-toolkit/ast"
+import { railroadRuleLines } from "./railroad-layout.ts"
+import { findFirstIndex, isWordCharacter } from "./source.ts"
 import type { Source } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 
@@ -36,11 +38,15 @@ export function findTags(text: string, from: number): readonly Tag[] {
   return tags
 }
 
+/** A `"` right after `=` can open a value unless it closes an earlier one. */
+function canOpenAttribute(text: string, quote: number): boolean {
+  return text[quote - 1] === "="
+}
+
 /**
  * Calls `read` with the offsets of each pair of `"` that mermaid.js reads as
  * `'` in the tag: a `="` and the next `"`. `stands` tells whether a `"` is in
- * the text. `read` may take the `"` of a pair out of it: a `="` that stays then
- * waits for another `"`, and a `"` that stays without its `="` is read anew.
+ * the text. When `read` removes the closing `"`, the `="` waits for another.
  */
 export function readAttributeQuotes(
   text: string,
@@ -54,12 +60,8 @@ export function readAttributeQuotes(
     if (text[offset] !== '"' || !stands(offset)) continue
     if (opening !== undefined) {
       read(opening, offset)
-      if (stands(opening) && !stands(offset)) continue
-      const isPair = stands(opening)
-      opening = undefined
-      if (isPair || !stands(offset)) continue
-    }
-    if (text[offset - 1] === "=") opening = offset
+      if (stands(offset)) opening = undefined
+    } else if (canOpenAttribute(text, offset)) opening = offset
   }
 }
 
@@ -77,8 +79,7 @@ interface Edit {
  * (docs/compatibility.md, Strings between `"`): of each pair that holds an
  * added `"`, the respelling of its `="`, or, where that `"` is written, of the
  * other `"`. The text read is the one that the printer writes, as far as quotes
- * go: the respellings, and the space that the printer writes after each mark of
- * the grammar that ends with `=`, so that the printed text gets the same answer.
+ * go: the respellings and the gaps after marks that end with `=`.
  */
 export function keepQuotesOfTags(
   source: Source,
@@ -94,12 +95,28 @@ export function keepQuotesOfTags(
     return respelling === undefined || respellings.has(respelling)
   }
 
-  for (const tag of findTags(printed, body)) {
+  // A text can end one tag and start another. Decide added `="` from the
+  // right, so a later one that loses its quotes supplies no partner to an
+  // earlier one. Any surviving quote to the right suffices. If both quotes
+  // belong to the same respelling and it goes, neither survives.
+  for (const tag of findTags(printed, body).toReversed()) {
+    let lastQuote: number | undefined
+    for (let offset = tag.end - 1; offset >= tag.start; offset--) {
+      if (printed[offset] !== '"' || !stands(offset)) continue
+      const respelling = added.get(offset)
+      if (lastQuote === undefined) lastQuote = offset
+      else if (respelling !== undefined && canOpenAttribute(printed, offset)) {
+        respellings.delete(respelling)
+        if (!stands(lastQuote)) lastQuote = undefined
+      }
+    }
+    // Written openings consume quotes from the left. Removing an added
+    // closing quote leaves the written opening itself as a partner.
     readAttributeQuotes(
       printed,
       tag,
-      (opening, closing) => {
-        const respelling = added.get(opening) ?? added.get(closing)
+      (_opening, closing) => {
+        const respelling = added.get(closing)
         if (respelling !== undefined) respellings.delete(respelling)
       },
       stands,
@@ -108,9 +125,31 @@ export function keepQuotesOfTags(
 }
 
 /**
- * The text with the respellings, and with a space after each mark from `body`
- * that ends with `=` (`=`, `::=`, the `==` of a thick link), and, for each `"`
- * that a respelling adds, the start of that respelling in the source.
+ * The space added after a mark ending in `=`. A railroad rule printed as
+ * written keeps its gap even where `::=` becomes `=` (docs/railroad.md,
+ * Assignment and Semicolons).
+ */
+function gapAfterMark(source: Source, mark: Token): "space" | "none" {
+  const { body } = source.root
+  if (body.type === "RailroadDiagram") {
+    const index = findFirstIndex(
+      body.body,
+      (item) => item.range[1] > mark.range[0],
+    )
+    const rule = body.body[index]
+    if (
+      rule?.type === "RailroadRule" &&
+      railroadRuleLines(source, rule).keptAsWritten
+    )
+      return "none"
+  }
+  return "space"
+}
+
+/**
+ * The text with the respellings and the spaces after marks that end with
+ * `=`, and, for each `"` that a respelling adds, the start of that respelling
+ * in the source.
  */
 function printRespellings(
   source: Source,
@@ -126,7 +165,8 @@ function printRespellings(
   for (const token of source.root.tokens) {
     if (token.type !== "Punctuator" || !token.value.endsWith("=")) continue
     const [, end] = token.range
-    if (end > body) edits.push({ start: end, end, text: " ", addsQuote: false })
+    if (end > body && gapAfterMark(source, token) === "space")
+      edits.push({ start: end, end, text: " ", addsQuote: false })
   }
   // A space stands before a respelling at the same offset.
   edits.sort((a, b) => a.start - b.start || a.end - b.end)

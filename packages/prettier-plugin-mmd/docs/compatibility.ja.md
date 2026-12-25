@@ -14635,11 +14635,12 @@ mermaid.js は、タグの中の `="…"` を `='…'` に書き換えます。
 タグは `<` とそれに続く語から次の `>` までで、複数の文にまたがります。
 詳しくは [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)
 を参照してください。
-印字後のテキストにそのような `="…"` ができ、
-その `"` にプリンターが足すものがある場合は、
-`=` の直後の `"` を持つ文字列かテキストを、書かれたまま残します。
-その `"` が書かれたものであれば、もう一方の `"` を持つほうを残します。
-そのため `title <a` の後のラベルが `'x=' : 1` と `'c>' : 2` の場合は、
+`"` を足すとそのような対ができる場合、文字列の引用符は `'` のまま残し、
+引用符のないテキストには引用符を足しません。
+対象は、`=` の直後に `"` を足すことになる文字列かテキストです。
+その `"` がすでに書かれている場合は、閉じる `"` を足すほうが対象です。
+こうして足さなかった `"` は、それより前の `="` と対になりません。
+例えば、`title <a` の後のラベルが `'x=' : 1` と `'c>' : 2` の場合は、
 `"x="` の `="` と `c>` の前の `"` がそのような対になるので、
 1 つ目のラベルは `'` のまま残り、2 つ目は `"c>": 2` と印字します。
 2 つ目のラベルがなければ、`'x=' : 1` は `"x=": 1` と印字します。
@@ -14660,8 +14661,16 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: agentflow/quotes/title-after-tag-attribute-kept]
 [fixture: agentflow/quotes/title-tag-in-its-own-text-kept]
 [fixture: c4/quotes/tag-closed-before-named-attribute-quoted]
+[fixture: c4/quotes/tag-partner-in-next-tag]
+[fixture: venn/quotes/tag-label-trimmed]
+[fixture: railroad/quotes/ir-tag-spaces-collapsed]
 [fixture: railroad/quotes/ebnf-tag-spaced-equals]
 [fixture: railroad/quotes/ebnf-tag-colon-equals]
+[fixture: railroad/quotes/ebnf-tag-mixed-quotes]
+[fixture: railroad/quotes/ebnf-tag-mixed-quotes-equals]
+[fixture: railroad/quotes/ebnf-tag-open-in-comment]
+[fixture: railroad/quotes/ebnf-tag-comment-kept]
+[fixture: railroad/quotes/ebnf-tag-pair-kept-together]
 [fixture: pie/labels/label-quote-after-pair-in-tag]
 
 ### 最短の形の数

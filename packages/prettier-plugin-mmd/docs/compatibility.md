@@ -14533,15 +14533,17 @@ wardley/flows/flow-forward]
 
 mermaid.js rewrites each `="…"` inside a tag to `='…'`, and a tag, from a `<`
 and a word to the next `>`, can reach over several statements
-([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
-Where the text as printed would so hold a `="…"` with a `"` that the printer
-adds, the printer leaves as written the string or the text that gives the `"`
-after the `=`, or, where that `"` is written, the one that gives the other `"`.
-Thus after `title <a`, with the labels `'x=' : 1` and `'c>' : 2`, the `="` of
-`"x="` and the `"` before `c>` would be such a pair, so the first label stays
-between `'` and the second is printed `"c>": 2`; without the second label,
-`'x=' : 1` is printed `"x=": 1`. A Wardley map keeps more strings between `'`,
-as [Names and quotes](./wardley.md#names-and-quotes) says.
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)). If
+adding a `"` would form such a pair, the printer keeps the single quotes of a
+string or adds no quotes to an unquoted text. This applies to the string or text
+that would supply the `"` immediately after `=`. If that `"` is already written,
+it applies to the one that would supply the closing `"`. A `"` left out this way
+cannot close an earlier pair. For example, after `title <a`, with the labels
+`'x=' : 1` and `'c>' : 2`, the `="` of `"x="` and the `"` before `c>` would be
+such a pair, so the first label stays between `'` and the second is printed
+`"c>": 2`. Without the second label, `'x=' : 1` is printed `"x=": 1`. A Wardley
+map keeps more strings between `'`, as
+[Names and quotes](./wardley.md#names-and-quotes) says.
 
 [fixture: pie/labels/label-quote-equals-without-tag] [fixture:
 pie/labels/label-quote-equals-after-tag-kept] [fixture:
@@ -14557,8 +14559,15 @@ agentflow/quotes/title-equals-after-tag-kept] [fixture:
 agentflow/quotes/title-after-tag-attribute-kept] [fixture:
 agentflow/quotes/title-tag-in-its-own-text-kept] [fixture:
 c4/quotes/tag-closed-before-named-attribute-quoted] [fixture:
+c4/quotes/tag-partner-in-next-tag] [fixture: venn/quotes/tag-label-trimmed]
+[fixture: railroad/quotes/ir-tag-spaces-collapsed] [fixture:
 railroad/quotes/ebnf-tag-spaced-equals] [fixture:
 railroad/quotes/ebnf-tag-colon-equals] [fixture:
+railroad/quotes/ebnf-tag-mixed-quotes] [fixture:
+railroad/quotes/ebnf-tag-mixed-quotes-equals] [fixture:
+railroad/quotes/ebnf-tag-open-in-comment] [fixture:
+railroad/quotes/ebnf-tag-comment-kept] [fixture:
+railroad/quotes/ebnf-tag-pair-kept-together] [fixture:
 pie/labels/label-quote-after-pair-in-tag]
 
 ### Numbers in the shortest form
