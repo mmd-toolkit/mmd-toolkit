@@ -10173,6 +10173,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ただし、mindmap のノードと kanban のカードのアイコン、class、形のテキストは、
   空白 1 つで印字します。
   （[同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)）。
+  id のない kanban の形のラベルは id なので、
+  書かれたまま残します（[ラベル](./kanban.ja.md#ラベル)を参照）。
 
   [fixture: gantt/titles-and-sections/title-blank-kept]
 
@@ -21784,6 +21786,7 @@ id の後ろの空白とタブだけの裸のラベル、アイコン、class �
 として parser が拒否するためです。
 詳しくは [ラベル](./kanban.ja.md#ラベル) と
 [Trailing whitespace](./kanban.ja.md#行末の空白) を参照してください。
+id のない形の、空白とタブだけの裸のラベルは id なので、書かれたまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 角括弧の内側と行末に余白を置きません。
 そのため、アイコンの丸括弧の内側の空白とタブは除きます。

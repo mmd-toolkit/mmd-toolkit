@@ -10074,6 +10074,8 @@ These stay as written:
   class, and the shape text of a mindmap node and a kanban card, which are
   printed as one space (see
   [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
+  The label of a kanban shape without an id is the id, and stays as written too
+  (see [Labels](./kanban.md#labels)).
 
   [fixture: gantt/titles-and-sections/title-blank-kept]
 

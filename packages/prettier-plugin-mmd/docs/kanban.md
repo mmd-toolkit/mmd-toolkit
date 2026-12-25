@@ -344,7 +344,7 @@ and any number of them is drawn the same (see
 `A[" "]` stays. In a shape without an id, the label is also the id of the column
 or the card, so a label of spaces and tabs stays as written: printed with one
 space each, the columns `[   ]` and `[ ]` would have one id, and every version
-that counts draws that board differently (see
+that counts draws a board with a card in each of them differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A quote is the start of a string only right after the opener, so `D[ "x" ]` has
 the bare text `"x"` with its quotes and the spaces around it, and the printer
