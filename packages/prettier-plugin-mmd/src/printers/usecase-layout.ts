@@ -41,6 +41,7 @@ import {
   findTriviaBetween,
   findTokensBetween,
   isInlineWhitespace,
+  skipBlanks,
   isLineSeparator,
   isStructural,
   isWhitespace,
@@ -354,12 +355,25 @@ export function layoutUsecaseStatement(
   const values = collectValueNodes(statement, usecaseValueNodeTypes).filter(
     (value) => value.range[1] <= end,
   )
-  const atoms = protectSemicolonPrefixes(
-    source,
-    start,
-    end,
-    collectAtoms(source, start, end, values, kept),
-  )
+  const parts = collectAtoms(source, start, end, values, kept)
+  // A stereotype is printed as its trimmed text, without a `;` that the line
+  // rule ignores and that ends it. The tree has that `;` in the value or after
+  // it by what follows it, and mermaid.js reads one text, so it is treated as
+  // one after the value is (docs/usecase.md, Stereotypes).
+  for (const { value, range } of stereotypes) {
+    const index = parts.findIndex(
+      (atom) => atom.start === value.range[0] && atom.end === value.range[1],
+    )
+    if (index === -1) continue
+    const [from] = range
+    let [, to] = range
+    if (to - 1 > from && source.ignoredSemicolons.has(to - 1)) {
+      to--
+      while (isWhitespace(source.text[to - 1])) to--
+    }
+    parts[index] = { start: from, end: to }
+  }
+  const atoms = protectSemicolonPrefixes(source, start, end, parts)
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System
   // boundaries).
@@ -369,15 +383,6 @@ export function layoutUsecaseStatement(
     statement.type === "UsecaseStyleStatement"
   )
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
-  for (const stereotype of stereotypes) {
-    const index = atoms.findIndex(
-      (atom) =>
-        atom.start === stereotype.value.range[0] &&
-        atom.end === stereotype.value.range[1],
-    )
-    if (index === -1) continue
-    atoms[index] = { start: stereotype.range[0], end: stereotype.range[1] }
-  }
   replaceInAtoms(source, atoms, stereotypeCommentGapEdits(source, statement))
   return {
     atoms,
@@ -736,18 +741,29 @@ function trimmedLiteralRange(
 }
 
 /**
- * Whether the character at `offset` is a U+2028 or U+2029 that a comment line
- * of a comment region starts after, with only whitespace between them.
+ * Whether the character at `offset` is the last U+2028 or U+2029 before a
+ * comment line of a comment region, with only whitespace and directives between
+ * them: mermaid.js removes the directives before it looks for comment lines,
+ * and takes the whitespace and the line breaks after that character with the
+ * comment line. A character that ends its line is whitespace of the gap before
+ * the comment line, which keeps it, so a line break counts only after a
+ * directive.
  */
 function startsCommentLine(source: Source, offset: number): boolean {
   if (!isLineSeparator(source.text[offset])) return false
-  return source.joiningRegions.some((region) => {
-    const comment = region.comment.range[0]
-    if (comment <= offset) return false
-    for (let at = offset + 1; at < comment; at++)
-      if (!isInlineWhitespace(source.text[at])) return false
-    return true
-  })
+  let at = offset + 1
+  while (isInlineWhitespace(source.text[at])) at++
+  for (;;) {
+    const trivia = findTriviaAt(source, at)
+    if (trivia?.type !== "Directive") break
+    at = skipBlanks(
+      source,
+      trivia.range[1],
+      source.text.length,
+      (character) => isWhitespace(character) && !isLineSeparator(character),
+    )
+  }
+  return source.joiningRegions.some((region) => region.comment.range[0] === at)
 }
 
 /**

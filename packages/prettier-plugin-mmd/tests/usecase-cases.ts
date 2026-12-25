@@ -228,6 +228,20 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: U+2029, a directive, and a comment line at the start of the text of an accTitle line",
+    id: "usecase/comments/comment-region-acc-title-start-directive",
+    input: "usecase-beta\naccTitle :  \u2029%%{x}%% %% c\nfoo\n",
+    output: "usecase-beta\n  accTitle: \u2029%%{x}%% %% c\nfoo\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028, a directive, and a comment line at the start of the text of an accDescr line",
+    id: "usecase/comments/comment-region-acc-descr-start-directive",
+    input: "usecase-beta\naccDescr :  \u2028%%{x}%% %% c\nfoo\n",
+    output: "usecase-beta\n  accDescr: \u2028%%{x}%% %% c\nfoo\n",
+    options: {},
+  },
+  {
     name: "usecase: a comment region in the metadata of an actor, spaces around it",
     id: "usecase/comments/comment-region-08",
     input:
@@ -365,6 +379,27 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/comments/comment-region-stereotype-start-use-case",
     input: "usecase-beta\nA[a] <<   \u2029\n%% c\nlast    >>\n",
     output: "usecase-beta\n  A[a] <<   \u2029\n%% c\nlast>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2029, a directive, and a comment line at the start of the stereotype of an actor",
+    id: "usecase/comments/comment-region-stereotype-start-directive-actor",
+    input: "usecase-beta\nactor A <<  \u2029%%{x}%% %% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<\u2029%%{x}%% %% c\nrole>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028, a directive, and a comment line at the start of the stereotype of a use case",
+    id: "usecase/comments/comment-region-stereotype-start-directive-use-case",
+    input: "usecase-beta\nA[a] <<   \u2028%%{x}%% %% c\nlast    >>\n",
+    output: "usecase-beta\n  A[a] <<\u2028%%{x}%% %% c\nlast>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 and a directive before a line break and a comment line at the start of the stereotype of an actor",
+    id: "usecase/comments/comment-region-stereotype-start-directive-line",
+    input: "usecase-beta\nactor A <<  \u2029  %%{x}%%\n%% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<\u2029  %%{x}%%\n%% c\nrole>>\n",
     options: {},
   },
   {

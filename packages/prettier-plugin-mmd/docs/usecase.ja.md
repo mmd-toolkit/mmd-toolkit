@@ -657,11 +657,21 @@ mermaid.js は
 そのとき空白は、`;` の書かれた側に残します。
 `<< role style:#a > ;>>` は `<<role style:#a > ;>>` に、
 `<< role style:#a >;  >>` は `<<role style:#a >; >>` になります。
-`<< role style:#a > ; >>` のように両側にあるときは、`;` の前の空白が残ります。
+`<< role style:#a > ; >>` や `<< role style:#a >  ;  >>`
+のように両側にあるときは、`;` の前の空白が 1 つ残り、
+どちらも `<<role style:#a > ;>>` になります。
 
 [fixture: stereotypes/final-gt-before-semicolon]
 [fixture: stereotypes/final-gt-after-semicolon]
 [fixture: stereotypes/final-gt-around-semicolon]
+[fixture: stereotypes/final-gt-wide-around-semicolon]
+
+`>` で終わらないテキストの後で、ステレオタイプの終わりにある `;` も同じです。
+後の空白は余白なので取り除き、前のスペースとタブは空白 1 つにします。
+`<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
+`<< x style:#a;  >>` は `<<x style:#a;>>` になります。
+
+[fixture: stereotypes/semicolon-after-text]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
@@ -761,6 +771,12 @@ actor のステレオタイプでも use case のステレオタイプでも同�
 を参照してください。
 2 つ目のコメント行の前の空白、その文字とコメント行の間の改行、
 その間にあるディレクティブは、書かれたまま残します。
+その文字で始まるステレオタイプは、
+その文字とコメント行の間にディレクティブがあっても、その文字を残します。
+mermaid.js はディレクティブを取り除いてからコメント行を探すためです。
+その文字の前の余白は、ほかの所と同じく取り除きます。
+そのため `actor A <<  `、U+2029、`%%{x}%% %% c`、改行、`role >>` は、
+`actor A <<`、U+2029、`%%{x}%% %% c`、改行、`role>>` になります。
 
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
@@ -807,6 +823,9 @@ actor のステレオタイプでも use case のステレオタイプでも同�
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with one space before the text]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with a tab before the text]
 [test: usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text]
+[test: usecase: U+2029, a directive, and a comment line at the start of the stereotype of an actor]
+[test: usecase: U+2028, a directive, and a comment line at the start of the stereotype of a use case]
+[test: usecase: U+2029 and a directive before a line break and a comment line at the start of the stereotype of an actor]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。
@@ -2152,6 +2171,8 @@ U+2028 と U+2029 がないブロックと同じに、コメント行を独立�
 [test: usecase: a comment region as the whole interior of an accDescr block]
 [test: usecase: a comment region in label parentheses that hold only spaces]
 [test: usecase: a comment region after U+2029 in a stereotype, spaces around it]
+[test: usecase: U+2029, a directive, and a comment line at the start of the text of an accTitle line]
+[test: usecase: U+2028, a directive, and a comment line at the start of the text of an accDescr line]
 
 入力（エスケープ表記）: `"usecase-beta\n%%\n%%{}%%\nA"`
 
