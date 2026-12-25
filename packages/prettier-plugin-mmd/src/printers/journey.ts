@@ -1,6 +1,6 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
-import { findJourneyColons } from "./journey-alignment.ts"
+import { findJourneyColons, unalignedColons } from "./journey-alignment.ts"
 import { findJourneyKeptLines } from "./journey-kept-lines.ts"
 import {
   findJourneyPrintedEnd,
@@ -20,7 +20,7 @@ const journeyDiagram: SectionedDiagram<JourneyStatement> = {
   keptLines: findJourneyKeptLines,
   printedEnd: findJourneyPrintedEnd,
   layoutHeader: layoutKeywordHeader,
-  layoutStatement: (source, statement, end, options, stays) =>
+  layoutStatement: (source, statement, end, options, stays, lineOf) =>
     layoutJourneyStatement(
       source,
       statement,
@@ -31,7 +31,15 @@ const journeyDiagram: SectionedDiagram<JourneyStatement> = {
         findJourneyKeptLines(source),
         stays,
         options,
+        lineOf,
       ),
+    ),
+  layoutUnaligned: (source, statement) =>
+    layoutJourneyStatement(
+      source,
+      statement,
+      statement.range[1],
+      unalignedColons(source, statement),
     ),
   readsCommentsByWhitespaceBefore: false,
 }

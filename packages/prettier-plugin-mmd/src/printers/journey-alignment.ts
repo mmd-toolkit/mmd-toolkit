@@ -1,5 +1,5 @@
 import type { JourneyStatement, JourneyTaskStatement } from "@mmd-toolkit/ast"
-import type { ParserOptions } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { ColonRow } from "./colon-columns.ts"
 import {
@@ -8,7 +8,6 @@ import {
   longestName,
   readColonRow,
 } from "./colon-columns.ts"
-import { layoutJourneyStatement } from "./journey-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -53,6 +52,7 @@ export function findJourneyColons(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): JourneyColons {
   const cached = colonsBySource.get(source)
   if (
@@ -61,7 +61,14 @@ export function findJourneyColons(
     cached.tabWidth === options.tabWidth
   )
     return cached
-  const sections = findSections(source, statements, kept, stays, options)
+  const sections = findSections(
+    source,
+    statements,
+    kept,
+    stays,
+    options,
+    lineOf,
+  )
   const declaresWhiteSpace = settingsDeclareWhiteSpace(source) !== "none"
   const spaces = declaresWhiteSpace
     ? new Map<JourneyTaskStatement, number>()
@@ -90,6 +97,24 @@ export function findJourneyColons(
 }
 
 /**
+ * The colons of a statement where no colon is moved: a task with padding before
+ * its colon keeps it as written, as it does where its colon is not lined up.
+ */
+export function unalignedColons(
+  source: Source,
+  statement: JourneyStatement,
+): Pick<JourneyColons, "spaces" | "asWritten"> {
+  return {
+    spaces: new Map(),
+    asWritten: new Set(
+      statement.type === "JourneyTaskStatement" && hasPadding(source, statement)
+        ? [statement]
+        : [],
+    ),
+  }
+}
+
+/**
  * The column of the colons of rows that share one: one space after the longest
  * name, or touching the names where they all have one width.
  */
@@ -109,6 +134,7 @@ function findSections(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: JourneyTaskStatement) => Doc | undefined,
 ): ColonRow<JourneyTaskStatement>[][] {
   const sections: ColonRow<JourneyTaskStatement>[][] = [[]]
   for (const statement of statements) {
@@ -130,11 +156,7 @@ function findSections(
           keywordsThatTakeText.has(
             toAsciiLowerCase(source.text.slice(from, to)),
           ),
-        (spaces) =>
-          layoutJourneyStatement(source, statement, statement.range[1], {
-            spaces,
-            asWritten: new Set(),
-          }),
+        lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)
     }

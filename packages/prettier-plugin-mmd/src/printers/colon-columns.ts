@@ -1,12 +1,11 @@
-import type { ParserOptions } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
 import { doc, util } from "prettier"
 import type { MermaidAst } from "../parser.ts"
-import type { Atom, AtomLayout } from "./atoms.ts"
-import { printAtoms } from "./atoms.ts"
+import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
 import { placeInPrinted } from "./directive-interior.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -244,8 +243,9 @@ function printedName(
  * The row of a task whose line the printer may align, or null. `indentWidth` is
  * the width of the indentation that the first line of the task gets,
  * `isNoName` says whether the diagram reads the text of the name, from `from`
- * to `nameEnd`, as something else once whitespace follows it, and `layOut`
- * lays out the task with the given spaces before its colon.
+ * to `nameEnd`, as something else once whitespace follows it, and `lineOf` is
+ * the line that the block prints for the task where no colon is moved, or
+ * undefined where the task does not start a line of the block.
  */
 export function readColonRow<Statement extends Task>(
   source: Source,
@@ -255,7 +255,7 @@ export function readColonRow<Statement extends Task>(
   indentWidth: number,
   options: ParserOptions<MermaidAst>,
   isNoName: (from: number, nameEnd: number) => boolean,
-  layOut: (colonSpaces: ReadonlyMap<Statement, number>) => AtomLayout,
+  lineOf: (task: Statement) => Doc | undefined,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
   // since its colon would not line up with the others. This also leaves the
@@ -283,72 +283,52 @@ export function readColonRow<Statement extends Task>(
   )
     return null
   if (isNoName(from, nameEnd)) return null
+  const printedLine = lineOf(task)
+  if (printedLine === undefined) return null
   const padding = source.text.slice(nameEnd, colon)
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
   const nameWidth = util.getStringWidth(name[name.length - 1]) - indentWidth
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
-  const dataEnd = findDataEnd(source, task, colon, kept)
   return {
     task,
     nameWidth,
     column: nameWidth + padding.length,
     padded: padding !== "" && padding !== " ",
     holdsTab: name.some((line) => line.includes("\t")),
-    widthFromColon: staysAsWritten
-      ? util.getStringWidth(source.text.slice(colon, dataEnd))
-      : // The task with one space before its colon, less its name and that space,
-        // and the comment or the directive after the data, as written.
-        printedLineWidth(source, layOut(new Map([[task, 1]])), name, options) -
-        nameWidth -
-        1 +
-        util.getStringWidth(source.text.slice(task.range[1], dataEnd)),
+    // The line that the block prints, with whatever it puts after the data,
+    // from the colon on. The line of the last line of the name is indented only
+    // where it is the first one.
+    widthFromColon: widthFromColonOfLine(
+      printedLine,
+      name.length,
+      name.length === 1 ? name[0].slice(indentWidth) : name[name.length - 1],
+      options,
+    ),
     staysAsWritten,
   }
 }
 
 /**
- * Where the text that is printed on the line of a task ends: the statements
- * after it on its line are printed on lines of their own, unless the line is one
- * whose statements stay together.
+ * The width of a line of the block that starts with a task, from the colon of
+ * the task on: the colon is the first one after `lastNameLine`, the text of the
+ * last line of its name, which stands on line `nameLineCount`.
  */
-function findDataEnd(
-  source: Source,
-  task: Task,
-  colon: number,
-  kept: KeptLines,
-): number {
-  let dataEnd = lineEndOf(source, colon)
-  if (!kept.joined.has(lineStartOf(source, task.range[0]))) {
-    const next = findTokensBetween(source, task.range[1], dataEnd).find(
-      (token) => isStructural(source, token),
-    )
-    if (next !== undefined) dataEnd = next.range[0]
-  }
-  while (dataEnd > colon && isSpaceOrTab(source.text[dataEnd - 1])) dataEnd--
-  return Math.max(dataEnd, task.range[1])
-}
-
-/**
- * The width of the printed line of a task that holds its colon, without the
- * indentation of the task: the line at which the last line of the name stands.
- */
-function printedLineWidth(
-  source: Source,
-  layout: AtomLayout,
-  name: readonly string[],
+function widthFromColonOfLine(
+  line: Doc,
+  nameLineCount: number,
+  lastNameLine: string,
   options: ParserOptions<MermaidAst>,
 ): number {
-  const { doc: printed } = printAtoms(source, layout, {
-    statement: "",
-    continuation: " ".repeat(significantIndentationWidth(options.tabWidth)),
-  })
-  const { formatted } = printDocToString(printed, {
+  const { formatted } = printDocToString(line, {
     printWidth: Number.POSITIVE_INFINITY,
     tabWidth: options.tabWidth,
     useTabs: options.useTabs,
   })
-  return util.getStringWidth(formatted.split("\n")[name.length - 1])
+  const colonLine = formatted.split("\n")[nameLineCount - 1]
+  return util.getStringWidth(
+    colonLine.slice(colonLine.indexOf(":", lastNameLine.length)),
+  )
 }
 
 /**

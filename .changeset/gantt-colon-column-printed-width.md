@@ -3,5 +3,5 @@
 ---
 
 Fix `gantt` sections whose colons were lined up although a line then ran past
-`printWidth`. The width of each line is now measured as it is printed, with the
-space that is added after a `,`.
+`printWidth`, or only on a second formatting: `:a1,a2` now counts as `: a1, a2`,
+the text that is printed.

@@ -1883,6 +1883,7 @@ export function printBlock<Statement extends Positioned>(
         ),
         ...(directiveLine === null ? writtenBreak : {}),
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
+        statement,
         blankBefore: directiveLine === null && blankBefore,
         endsWithWhitespace:
           rules.endsWithPrintedSpace?.(statement) === true ||
@@ -1906,6 +1907,7 @@ export function printBlock<Statement extends Positioned>(
     pushLine({
       ...line,
       ...writtenBreak,
+      statement,
       doc: withLeading(gap.leading, line.doc),
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
