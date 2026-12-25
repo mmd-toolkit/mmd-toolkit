@@ -22889,6 +22889,36 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\nPerson(a,"A")  %% c %%{x: 0\n\u2028Person(b,"B")\n',
     'C4Context\n  Person(a,"A")  %% c %%{x: 0\n\u2028Person(b,"B")\n',
   ],
+  [
+    "c4: ls-comment-after-boundary-opener",
+    'C4Context\nBoundary(b,"B")\n{%%{x}%%\u2028%% c\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { %%{x}%%\n    %% c\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-after-description-closer",
+    'C4Context\naccDescr { d }%%{x}%%\u2028%% c\nSystem(a,"A")\n',
+    'C4Context\n  accDescr: d %%{x}%%\n  %% c\n  System(a, "A")\n',
+  ],
+  [
+    "c4: ps-comment-after-boundary-opener",
+    'C4Context\nBoundary(b,"B")\n{%%{x}%%\u2029%% c\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { %%{x}%%\n    %% c\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ps-comment-after-description-closer",
+    'C4Context\naccDescr { d }%%{x}%%\u2029%% c\nSystem(a,"A")\n',
+    'C4Context\n  accDescr: d %%{x}%%\n  %% c\n  System(a, "A")\n',
+  ],
+  [
+    "c4: no-break-space-after-title-directive",
+    'C4Context\naccTitle:%%{x}%%\u00a0\nSystem(a,"A")\n',
+    'C4Context\n  accTitle:%%{x}%%\u00a0\n    System(a,"A")\n',
+  ],
+  [
+    "c4: no-break-space-after-description-directive",
+    'C4Context\naccDescr:%%{x}%%\u00a0\nSystem(a,"A")\n',
+    'C4Context\n  accDescr:%%{x}%%\u00a0\n    System(a,"A")\n',
+  ],
 ]
 
 describe("C4 whitespace and line boundaries", () => {
@@ -50437,5 +50467,22 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
     ],
   ])("puts one space after the `{`: %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a directive and a no-break space before a line break", () => {
+  it.each([
+    ["sequenceDiagram", "A->>B: x"],
+    ["classDiagram", "class A"],
+    ["gantt", "dateFormat X"],
+    ["erDiagram", "A"],
+  ])("keeps the line break after them in %s", async (header, statement) => {
+    const output = await format(
+      `${header}\naccTitle:%%{x}%%\u00a0\n${statement}\n`,
+    )
+    expect(output).toBe(
+      `${header}\n  accTitle:%%{x}%%\u00a0\n    ${statement}\n`,
+    )
+    expect(await format(output)).toBe(output)
   })
 })

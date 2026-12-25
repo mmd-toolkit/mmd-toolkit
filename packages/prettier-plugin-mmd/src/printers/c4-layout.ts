@@ -47,6 +47,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
+  findClosedDirectiveRangeStartingAt,
   isLineSeparator,
   isStructural,
   isWhitespace,
@@ -644,6 +645,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     }
     return { ...keptAsWritten(start, end), atoms }
   }
+  // A directive against the keyword, with only directives and whitespace after
+  // it, leaves no separator to split at.
+  if (findClosedDirectiveRangeStartingAt(source, separator) !== undefined)
+    return keptAsWritten(start, end)
   if (
     source.text[separator] === "\u2028" ||
     source.text[separator] === "\u2029"

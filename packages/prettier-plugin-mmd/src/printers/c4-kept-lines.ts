@@ -20,6 +20,7 @@ import {
   isLineSeparator,
   isWhitespace,
   isStructural,
+  textRead,
 } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
@@ -116,11 +117,41 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
   const kept: KeptLines = {
     joined,
+    unjoined: findLinesEndedAfterBraces(source, nonDirectiveTokens),
     verbatim,
     ownIndentation: new Set(),
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * The lines where a U+2028 or U+2029 stands between a `{` or `}` and a comment
+ * whose removal takes the line feed. The printer ends the line there, and the
+ * brace ends what mermaid.js reads, so the next line joins nothing: the line is
+ * formatted as any other (docs/c4.md, Comments).
+ */
+function findLinesEndedAfterBraces(
+  source: Source,
+  tokens: Source["root"]["tokens"],
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  for (const { comment } of source.joiningRegions) {
+    const after = findFirstIndex(
+      tokens,
+      (token) => token.range[1] > comment.range[0],
+    )
+    const brace = tokens[after - 1]
+    if (
+      (brace?.value === "{" || brace?.value === "}") &&
+      isStructural(source, brace) &&
+      [...textRead(source, brace.range[1], comment.range[0])].some(
+        isLineSeparator,
+      )
+    )
+      lines.add(lineStartOf(source, comment.range[0]))
+  }
+  return lines
 }
 
 /** Where the last of `tokens` before `item` ends, or 0 where none does. */
