@@ -226,8 +226,9 @@ function printStatement(
 ): Doc {
   const printed = printLine(source, options, layout, isDeeper ? 2 : 1)
   // The line breaks inside the statement stand at the level of the statement,
-  // which is one more than the block's under a section; its first line gets
-  // that from the line break before it (see `BlockRules.extraIndentationOf`).
+  // or of the next one (see `indentsLikeNext`), which is one more than the
+  // block's under a section; its first line gets its level from the line break
+  // before it (see `BlockRules.extraIndentationOf`).
   return isDeeper ? indent(printed) : printed
 }
 
