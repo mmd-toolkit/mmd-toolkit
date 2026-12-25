@@ -16,6 +16,7 @@ import {
   c4KeptGapEnd,
   findC4DirectiveEndEdits,
   findC4KeptLines,
+  findC4LinesEndedAfterBraces,
 } from "./c4-kept-lines.ts"
 import {
   lineStartOf,
@@ -187,7 +188,10 @@ function blockRules(
   indents: boolean,
 ): BlockRules<C4Unit> {
   return {
-    kept: findC4KeptLines(source),
+    kept: {
+      ...findC4KeptLines(source),
+      unjoined: findC4LinesEndedAfterBraces(source, indents),
+    },
     printedEnd: (unit) => unit.range[1],
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>

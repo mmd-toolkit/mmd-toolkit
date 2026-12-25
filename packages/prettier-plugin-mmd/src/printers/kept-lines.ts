@@ -2842,11 +2842,6 @@ export function isBraceReadWithComment(
   return next?.type === "Comment" && next.mark === "%%"
 }
 
-/** Whether `character` can stand between a line feed and trivia of its line. */
-function isBesideTrivia(character: string): boolean {
-  return character !== "\n" && isWhitespace(character)
-}
-
 /**
  * Whether only whitespace lies between the line feed at `at` and a comment or
  * a directive of the statement from `start` to `end` that ends before it or
@@ -2860,9 +2855,9 @@ function isNextToTrivia(
 ): boolean {
   const { text } = source
   let before = at - 1
-  while (before >= start && isBesideTrivia(text[before])) before--
+  while (before >= start && isInlineWhitespace(text[before])) before--
   let after = at + 1
-  while (after < end && isBesideTrivia(text[after])) after++
+  while (after < end && isInlineWhitespace(text[after])) after++
   const earlier = before >= start ? findTriviaAt(source, before) : undefined
   const later = after < end ? findTriviaAt(source, after) : undefined
   return (

@@ -9,6 +9,7 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { readGapElement } from "./gap.ts"
 import {
   findFirstIndex,
   findClosedDirectiveRangeStartingAt,
@@ -20,7 +21,6 @@ import {
   isLineSeparator,
   isWhitespace,
   isStructural,
-  textRead,
 } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
@@ -117,7 +117,6 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
   const kept: KeptLines = {
     joined,
-    unjoined: findLinesEndedAfterBraces(source, nonDirectiveTokens),
     verbatim,
     ownIndentation: new Set(),
   }
@@ -126,32 +125,78 @@ export function findC4KeptLines(source: Source): KeptLines {
 }
 
 /**
- * The lines where a U+2028 or U+2029 stands between a `{` or `}` and a comment
- * whose removal takes the line feed. The printer ends the line there, and the
- * brace ends what mermaid.js reads, so the next line joins nothing: the line is
- * formatted as any other (docs/c4.md, Comments).
+ * The lines where the printer ends the line at a U+2028 or U+2029 between the
+ * `{` of a boundary, or the `}` of a description block with a text, and a
+ * comment whose removal takes the line feed. The brace ends what mermaid.js
+ * reads, so the next line joins nothing: the line is formatted as any other
+ * (docs/c4.md, Comments). A gap that is kept as written (see `c4KeptGapEnd`)
+ * keeps the character, and its line stays joined. `indents` is as there.
  */
-function findLinesEndedAfterBraces(
+export function findC4LinesEndedAfterBraces(
   source: Source,
-  tokens: Source["root"]["tokens"],
+  indents: boolean,
 ): ReadonlySet<number> {
+  const diagram = source.root.body
   const lines = new Set<number>()
+  if (diagram.type !== "C4Diagram") return lines
+  const tokens = source.root.tokens.filter(
+    (token) => token.type !== "Directive",
+  )
   for (const { comment } of source.joiningRegions) {
     const after = findFirstIndex(
       tokens,
       (token) => token.range[1] > comment.range[0],
     )
     const brace = tokens[after - 1]
+    if (brace === undefined || !isStructural(source, brace)) continue
     if (
-      (brace?.value === "{" || brace?.value === "}") &&
-      isStructural(source, brace) &&
-      [...textRead(source, brace.range[1], comment.range[0])].some(
-        isLineSeparator,
-      )
+      !(brace.value === "{" && opensBoundary(source, diagram.body, brace)) &&
+      !(brace.value === "}" && endsTextBlock(source, brace.range[1]))
+    )
+      continue
+    const next = findStructuralToken(source, comment.range[1])
+    if (
+      breaksLineBetween(source, brace.range[1], comment.range[0]) &&
+      c4KeptGapEnd(
+        source,
+        brace.range[1],
+        next?.range[0] ?? source.text.length,
+        next !== undefined,
+        indents,
+      ) === undefined
     )
       lines.add(lineStartOf(source, comment.range[0]))
   }
   return lines
+}
+
+/** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */
+function opensBoundary(
+  source: Source,
+  statements: readonly C4Statement[],
+  brace: { readonly range: Range },
+): boolean {
+  return statements.some(
+    (statement) =>
+      statement.type === "C4BoundaryStatement" &&
+      statement.range[0] < brace.range[0] &&
+      brace.range[1] <= statement.range[1] &&
+      (brace.range[1] <= statement.body[0].range[0] ||
+        opensBoundary(source, statement.body, brace)),
+  )
+}
+
+/**
+ * Whether the gap from `from` to `to` holds a U+2028 or U+2029 that the printer
+ * prints as a line break (see `readGapElement`).
+ */
+function breaksLineBetween(source: Source, from: number, to: number): boolean {
+  for (let at = from; at < to;) {
+    const { element, end } = readGapElement(source, at)
+    if (element.kind === "whitespace" && element.breaksLine) return true
+    at = end
+  }
+  return false
 }
 
 /** Where the last of `tokens` before `item` ends, or 0 where none does. */
