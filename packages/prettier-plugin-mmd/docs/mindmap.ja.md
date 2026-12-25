@@ -342,13 +342,36 @@ mindmap
 呼び出しの `(` と添字の `[` の前に空白を置かず、
 Prettier は `f (a)` を `f(a);` と、`x [ 0 ];` を `x[0];` と印字します。
 id と、`(` か `[` で始まる形の間の空白が、これに当たります。
-Db はその空白を id の一部として持ちますが、描かれるノードは同じです。
+Db はその空白を id の一部として持ちますが、下の 2 つの場合を除いて、
+描かれるノードは同じです。
 形がある場所では、
 id を描かないからです（詳しくは
 [同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
 を参照）。
 
 [fixture: node-text/space-before-a-shape-dropped]
+
+id と形をつなげて書くと別の単位が始まるノードは、形の前に空白を 1 つ残します。
+id が `::icon` のノード (大文字小文字は問いません) は、
+`(` で始まる形の前に残します。
+`::icon(` はアイコンの行を始めるので、`::icon (x)` はノードですが、
+`::icon(x)` は上のノードのアイコン `x` になります。
+id が `-` のノードは、`)` で始まる形の前に残します。
+`-)` は開き記号なので、`- )x(` は形 `)x(` を持つノード `-` ですが、
+`-)x(` は id のない別の形になります。
+そこに続く空白とタブは、その 1 つの空白として印字します。
+コメント、ディレクティブ、改行を含む行では、
+id と形の間の空白とタブは書いたままです。
+
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept]
+[fixture: node-text/space-before-a-shape-of-a-root-icon-node-kept]
+[fixture: node-text/space-before-a-shape-of-an-icon-node-on-header-line-kept]
+[fixture: node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept]
+[fixture: node-text/space-before-a-shape-of-a-dash-node-kept]
+[fixture: node-text/space-before-a-shape-of-a-root-dash-node-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-comment-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-directive-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 id と形の間の、mermaid.js の行の規則が無視する `;` は、
 それがないと行の規則が行のほかの `;` を無視する所では、前の空白とともに残し、

@@ -190,11 +190,24 @@ function printMindmapText(
   if (line.type === "MindmapClassStatement")
     return printDecoration(source, line.range, line.cssClass.range)
   const { id, shape } = line
-  return (
-    (id === null
+  const name =
+    id === null
       ? ""
-      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))) +
-    printShapeText(source, shape)
+      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))
+  const text = printShapeText(source, shape)
+  return name + (startsAnotherUnit(name, text) ? " " : "") + text
+}
+
+/**
+ * Whether the text of a node, written against its shape, starts another unit
+ * than a node text: `::icon(` in any case starts an icon line, and `-)` is an
+ * opener, so a node `::icon` keeps one space before a `(`, and a node `-` one
+ * before a `)` (docs/mindmap.md, Node text).
+ */
+function startsAnotherUnit(name: string, shape: string): boolean {
+  const written = (name + shape).toLowerCase()
+  return (
+    name !== "" && (written.startsWith("::icon(") || written.startsWith("-)"))
   )
 }
 
