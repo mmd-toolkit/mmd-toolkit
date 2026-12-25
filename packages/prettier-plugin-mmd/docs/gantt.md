@@ -2415,11 +2415,12 @@ in an axis format, it stays because removing it changes the drawing.
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
 Gantt: a U+2028 at the end of the axis format]
 
-A comment line that starts with `%` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed: with one space between them, also
-where they were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`,
-so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+mermaid.js reads a comment line that starts with `%` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed: with one space between them, also where they
+were written touching. Prettier prints `/*x*/  // c` as `/*x*/ // c`, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
 prints a no-break space, a form feed, a vertical tab, U+3000, U+FEFF, U+1680,

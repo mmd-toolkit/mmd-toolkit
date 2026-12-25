@@ -1388,15 +1388,18 @@ have a label between two arrows (see
 Pipes touch the arrow and their label; split text has one exterior space. Print
 one post-pipe gap. Only sequence/failure support split labels. Keep
 string/markdown kind, bare continuation, and split semicolons, percent text and
-line breaks; do not invent another string or split reference form. A semicolon
-or line break inside split-label text is part of the label value that mermaid.js
-reads before the closing arrow. Removing a semicolon or replacing a line break
-with a space changes the edge text in the Db, so both stay as written.
+line breaks; do not invent another string or split reference form. No space is
+added between a string and the bare text that continues it, since mermaid.js
+joins the two into one label: `A -- "first"second --> B` draws `firstsecond`,
+and `A -- "first" second --> B` draws `first second`. A semicolon or line break
+inside split-label text is part of the label value that mermaid.js reads before
+the closing arrow. Removing a semicolon or replacing a line break with a space
+changes the edge text in the Db, so both stay as written.
 
 [corpus fixture: agentflow/lex-split-edge-semicolon-newline]
 
 [fixture: edge-labels/edge-label-forms] [fixture:
-edge-labels/split-pipe-content]
+edge-labels/split-pipe-content] [fixture: edge-labels/split-string-text-kept]
 
 A string between pipes keeps its text, and the pipes touch the arrow and the
 quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
@@ -1576,13 +1579,13 @@ two vertices `A` and `B` instead of one vertex `A&B` (see
 Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
 holes (including empty ends), comma-bearing single ids, occurrences and order. A
 `class` list has no space after its `,`, also beside an empty item
-(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. In every
-version that counts, the Agentflow grammar rejects whitespace around the `:::`
-that joins an id and its class, so the `:::` stays joined (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A style target, a class suffix, the second id of a `class` statement and a
-vertex id that contain commas are each one Identifier, and only the grammar's
-own id lists split at commas. Their commas stay without a space after them:
+(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The `:::`
+that joins an id and its class stays joined: the class is a part of how the
+statement names one vertex, a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). A style
+target, a class suffix, the second id of a `class` statement and a vertex id
+that contain commas are each one Identifier, and only the grammar's own id lists
+split at commas. Their commas stay without a space after them:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comma one
 space after it, as Prettier prints `f(a,b)` as `f(a, b);`, but every version
 that counts rejects the vertex id `A, B`, the class suffix `A:::c, d` and the
@@ -1991,7 +1994,12 @@ separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line.
+description blocks that start on its line. A `linkStyle` statement that names
+links by number and holds `interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]

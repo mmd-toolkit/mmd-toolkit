@@ -423,15 +423,12 @@ comma has no space before it and one after it. For spaces and tabs, the brackets
 and comma follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints JavaScript `x = [ 1 ,2 ];` as `x = [1, 2];`. The `:::` of a
 class touches the name before it, whatever whitespace was written there, and the
-class name touches the `:::` (`A:::c1: [0.3, 0.6]`): some of the versions that
-count read `A:::c1: [0.3, 0.6]` and reject `A::: c1: [0.3, 0.6]`, with a space
-after the `:::`, so none is written. See
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count).
-`:::` stands between two things, but the form that
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives there,
-`A ::: c1: [0.3, 0.6]`, is rejected. The `:` touches the class name, whatever
-whitespace was written before it, as the following sentences say. The
-coordinates are printed in the shortest form (`0.30` is printed `0.3`, see
+class name touches the `:::` (`A:::c1: [0.3, 0.6]`): the class is a part of how
+the line names one point, a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). The `:`
+touches the class name, whatever whitespace was written before it, as the
+following sentences say. The coordinates are printed in the shortest form
+(`0.30` is printed `0.3`, see
 [Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form)),
 and the whitespace at their ends is dropped. The name before the `:` is a text
 like any other: the whitespace at its ends is dropped, and a run of spaces and
@@ -670,6 +667,14 @@ name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 
 [fixture: quotes/point-with-a-closed-directive] [fixture:
 quotes/point-with-a-directive-at-its-end]
+
+Directives that touch one another at an end of such a text of a point, an axis,
+or a quadrant have one space between them where the end has a space beside it,
+and stay touching where it has none, as the formatter prints them without the
+quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+
+[fixture: quotes/points-and-axes-with-touching-directives]
 
 Any other string and a markdown string are printed as written: their quotes and
 their text, with a run of spaces and tabs inside them printed as one space,

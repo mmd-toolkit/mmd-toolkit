@@ -648,7 +648,9 @@ whitespace-between-tokens/touching-class-kept]
 
 The `:::` of a state reference, in a transition or on a line of its own, touches
 the state before it and the class after it: `A :::c` and `A ::: c` are printed
-`A:::c`. mermaid.js reads every spelling as the same state.
+`A:::c`. The class is a part of how the statement names one state, so the `:::`
+is a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)).
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -2857,21 +2859,34 @@ keeps its written indentation.
 
 [test: a state line starting with a directive before U+2028]
 
-A comment line that starts with `#` ends at a U+2028 or U+2029, and the text
-after the character is a line of its own. A directive and a comment on that line
-are printed as on a line after a line feed, with one space between them, also
-where they were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and
-`%% c` print `# c` and `%%{x}%% %% c` on two lines. A comment line, or a node
-named `End`, on the next line with no empty line between keeps the line as
-written.
+mermaid.js reads a comment line that starts with `#` up to the next line feed,
+so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
+comment that follow the character before it reads that line, so they are printed
+as on a line after a line feed, with one space between them, also where they
+were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
+`# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
+the `%%` comment lines and the directives before them, the next line holds a
+statement, a `#` comment, or a directive, with no empty line between. A
+statement there is a part of the `#` comment, since mermaid.js removes the `%%`
+comment with its line break, so with the line split in two it would be read (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
 and a comment line after it] [test: state: a hash comment line, U+2028, a
 directive, two spaces, a comment, and a node named End] [test: state: a hash
-comment line, U+2028, a directive, two spaces, and a comment] [test: state: a
-hash comment line, U+2028, a directive touching a comment] [test: state: a hash
-comment line, U+2028, a directive, a tab, and a comment] [test: state: a hash
-comment line, U+2029, a directive, two spaces, and a comment]
+comment line, U+2028, a directive, two spaces, a comment, and a statement on the
+next line] [test: state: a hash comment line, U+2028, a directive, two spaces, a
+comment, and only a comment line after it] [test: state: a hash comment line,
+U+2028, a directive, two spaces, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
+and a directive after it] [test: state: a hash comment line, U+2028, a
+directive, two spaces, a comment, and a directive and a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment,
+and a statement after an empty line] [test: state: a hash comment line, U+2028,
+a directive, two spaces, and a comment] [test: state: a hash comment line,
+U+2028, a directive touching a comment] [test: state: a hash comment line,
+U+2028, a directive, a tab, and a comment] [test: state: a hash comment line,
+U+2029, a directive, two spaces, and a comment]
 
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
