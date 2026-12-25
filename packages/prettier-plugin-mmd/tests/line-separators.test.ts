@@ -23055,6 +23055,21 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B") accDescr {} %%{x}%% {\n    %% c\n    Person(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-directive-line-with-line-separator-after-description-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x\u2028}%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n  %%{x\u2028}%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-after-boundary-opener-semicolon",
+    'C4Context\nBoundary(b,"style:#x") {;\u2028%% c\n\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "style:#x") {;\n    %% c\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: directive-after-empty-block-before-brace-on-next-line",
+    'C4Context\naccDescr { d }Boundary(b,"B") accDescr {}%%{x}%%\n{\nPerson(a,"A")\n}\n',
+    'C4Context\n  accDescr: d\n  Boundary(b, "B") accDescr {} %%{x}%% {\n    Person(a, "A")\n  }\n',
+  ],
+  [
     "c4: ls-diagram-comment-after-description-closer",
     'C4Context\naccDescr { d }\u2028%%{!\nSystem(a,"A")\n',
     'C4Context\n  accDescr { d } %%{!\n  System(a, "A")\n',
@@ -23347,6 +23362,22 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
 ]
 
 describe("C4 whitespace and line boundaries", () => {
+  it("c4: ls-comment-after-description-semicolon-zero", async () => {
+    await expectKept(
+      'C4Context\naccDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+      'C4Context\naccDescr { style:#x };\u2028%% c\nPerson(a,"A")\n',
+      { tabWidth: 0 },
+    )
+  })
+
+  it("c4: ls-comment-at-end-after-description-semicolon-zero", async () => {
+    await expectKept(
+      "C4Context\naccDescr { style:#x };\u2028%% c\n",
+      "C4Context\naccDescr: style:#x;\n%% c\n",
+      { tabWidth: 0 },
+    )
+  })
+
   it("c4: ls-directive-line-after-description-semicolon-zero", async () => {
     await expectKept(
       'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\nPerson(a,"A")\n',

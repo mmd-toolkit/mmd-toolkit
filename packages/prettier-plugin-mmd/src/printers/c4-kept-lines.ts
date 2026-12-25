@@ -75,8 +75,13 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
         textLines.add(lineStartOf(source, statement.range[0]))
       if (statement.type !== "C4BoundaryStatement") units.push(statement.range)
       else {
-        const opening = c4BoundaryOpening(source, statement)
-        units.push([statement.range[0], opening.range[1]])
+        // Up to the first structural `{`, which can open an empty description
+        // block before the body: a directive after that brace stands between
+        // statements, not inside one.
+        const brace = findTokensBetween(source, ...statement.range).find(
+          (token) => token.value === "{" && isStructural(source, token),
+        )
+        units.push([statement.range[0], brace?.range[1] ?? statement.range[1]])
         visit(statement.body)
         const last = statement.body.at(-1)
         if (
