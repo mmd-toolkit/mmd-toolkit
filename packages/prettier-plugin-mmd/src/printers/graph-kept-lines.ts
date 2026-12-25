@@ -1,4 +1,4 @@
-import { isEmptyStatementInBlock } from "./accessibility-form.ts"
+import { colonEditsOf, isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -430,7 +430,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
   return lines
 }
 
-/** A graph statement's layout and the spacing proposed for a whole line. */
+/** A graph statement's layout and the spacing printed on a joined line. */
 export interface GraphLayouts<Statement extends GraphStatement> {
   readonly layout: (
     source: Source,
@@ -441,7 +441,7 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   readonly editsOnLine: (source: Source, line: number) => readonly TextEdit[]
 }
 
-/** The proposed spacing of each joined line and the layouts that print it. */
+/** The layouts and the spacing left after protecting each joined line. */
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
@@ -465,7 +465,7 @@ export function graphStatementLayout<
 ): GraphLayouts<Statement> {
   const bySource = new WeakMap<Source, JoinedGraphLines>()
 
-  /** Collect the same spacing proposals for description blocks and for layout. */
+  /** Share the protected spacing between description blocks and layout. */
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
@@ -534,7 +534,18 @@ function protectJoinedLine(
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
   const end = lineEndOf(source, line)
+  // The gaps are judged on the line as it is printed: a block that takes the
+  // colon form is written so, in place of its own layout.
+  const colons: TextEdit[] = []
+  const accessibility = statements.find(isAccessibilityLineStatement)
+  let block: GraphStatement | undefined
   for (const statement of statements) {
+    const colon = colonEditsOf(source, statement, line)
+    if (colon !== undefined) {
+      appendItems(colons, colon)
+      block ??= statement
+      continue
+    }
     const layout = layouts.get(statement)!
     // A gap can also be inside an atom, as between two call arguments.
     for (const atom of layout.atoms) {
@@ -554,15 +565,24 @@ function protectJoinedLine(
   }
   // A block printed with a colon replaces its own layout. Its other
   // statements contribute their ordinary spacing to the same comparison.
-  if (statements.some((item) => item.type.endsWith("AccDescrBlockStatement")))
-    lineEdits.set(line, [...styles, ...gaps])
-  if (styles.length === 0 && gaps.length === 0) return
-  const accessibility = statements.find(isAccessibilityLineStatement)
+  const spacing = [...styles, ...gaps]
+  const holdsBlock = statements.some((item) =>
+    item.type.endsWith("AccDescrBlockStatement"),
+  )
+  if (holdsBlock) lineEdits.set(line, spacing)
+  if (spacing.length === 0) return
 
-  /** Accessibility text reads to the end of the line, past its written range. */
+  /**
+   * Accessibility text reads to the end of the line, past its written range.
+   * A block that is printed with a `:` reads in the same way a `;` that is
+   * ignored as written.
+   */
   function readsAsValue(offset: number): boolean {
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
+      (block !== undefined &&
+        block.range[0] < offset &&
+        source.ignoredSemicolons.has(offset)) ||
       findValueHolder(source, offset) !== undefined
     )
   }
@@ -590,13 +610,13 @@ function protectJoinedLine(
     return editsChangeSemicolons(
       source,
       line,
-      edits,
+      [...edits, ...colons],
       readsAsValue,
       needsTerminator,
     )
   }
 
-  if (!changes([...styles, ...gaps])) return
+  if (!changes(spacing)) return
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -623,6 +643,12 @@ function protectJoinedLine(
     })
     replaceInAtoms(source, atoms, remaining)
     layouts.set(statement, { ...layout, rules, atoms })
+  }
+  if (holdsBlock) {
+    lineEdits.set(
+      line,
+      spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
+    )
   }
 }
 

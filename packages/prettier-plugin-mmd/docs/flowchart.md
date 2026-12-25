@@ -422,10 +422,12 @@ statements-one-per-line/style-and-label-gap]
 An `accTitle:` or `accDescr:` reads to the end of its line. This includes a
 [description block printed with a colon](./compatibility.md#a-description-block-on-one-line).
 In `A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles
-and printing the colon would add the last `;` to the description. The whole line
-stays as written, also in a swimlane, with a space before the last `;`, or with
-a directive before the text. A no-break space after `red` already keeps the
-whole line as written, including the braces.
+and printing the colon would add the last `;` to the description. The formatter
+prints `A --> click;style A fill:#f00,stroke:red;accDescr: d;`, also in a
+swimlane. The `:` in `fill:#f00` still reaches the `#`, so the description is
+`d`. A space before the last `;` drops. With a directive before the text, the
+line ends in `accDescr: %%{init: {}}%% d;`. A no-break space after `red` keeps
+the whole line as written, including the braces.
 
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
@@ -436,17 +438,18 @@ statements-one-per-line/description-block-space-before-ignored-semicolon]
 [test: U+00A0 after a flowchart style before a description block]
 
 In `A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};`, the `:` in the
-label must reach the `#` across the arrow to keep the last `;` ignored. Spacing
-the arrow would break that match, so this line too stays as written.
+label must reach the `#` across the arrow to keep the last `;` ignored. The
+formatter leaves the second arrow without spaces and prints
+`A --> click;style A fill: red;B["a:b"]-->C[#z];accDescr: d;`.
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
 With `subgraph s;` before `accDescr {d};` in either example and `end` on a later
-line, the statements before `subgraph` still stay as written. Spacing the styles
-or the arrow would make the last `;` a member of the subgraph. After
-`accDescr {hasOwnProperty}`, that extra member makes mermaid.js reject the
-diagram. A following line `X-->Y` is still printed `X --> Y` inside the
-subgraph.
+line, the same gaps keep the last `;` out of the description. The header line
+ends in `accDescr: d;` even for a nested subgraph, a titled subgraph on the
+diagram header line, or a subgraph after a `classDef` in a swimlane. With
+`accDescr {hasOwnProperty};`, the line ends in `accDescr: hasOwnProperty;`. The
+no-break space after a style still keeps the header line as written.
 
 [fixture: statements-one-per-line/style-before-subgraph-description-kept]
 [fixture: statements-one-per-line/edge-before-subgraph-description-kept]
@@ -455,6 +458,33 @@ subgraph.
 [fixture: statements-one-per-line/nested-subgraph-description-kept] [fixture:
 statements-one-per-line/swimlane-subgraph-description-kept] [test: U+00A0 after
 a style before a subgraph header with a description block]
+
+The body is indented and `X-->Y` is printed `X --> Y` even when `A-->click;`
+shares the header line and the description follows `X-->Y` on a line with
+`B-->click;style B fill:#f00,stroke:red;`. That line starts with `B --> click;`
+and ends in `accDescr: d;` or, with a directive, `accDescr: %%{init: {}}%% d;`.
+With the description on the header line and `Z;end` after `X-->Y`, `Z` and `end`
+go on separate lines.
+
+[fixture: statements-one-per-line/joined-header-and-body-description] [fixture:
+statements-one-per-line/joined-header-and-body-description-with-directive]
+[fixture: statements-one-per-line/description-on-header-and-joined-end]
+
+Inside a subgraph, both the space in `B:[ #z]` and the spacing of the style
+lists can matter. With `classDef k fill:#f00,stroke:red;style A fill:red;`
+before `B:[ #z];;accDescr {d};` on a line starting with `A-->click;`, printing
+`B:[#z]` would let both the `style` and the `classDef` rules match. They would
+ignore the last `;` and the `;` that counts as a member. With `B:[ #z]` kept,
+spacing the styles would leave neither rule matching. The formatter keeps both
+style lists and prints `B:[ #z];;accDescr: d;`, so the member stays and the
+description is `d`. The same holds with
+`style A fill:#f00,stroke:red;classDef k fill:red;` instead. With another
+description before the member, the line ends in
+`B:[ #z];accDescr { a };;accDescr: d;`.
+
+[fixture: statements-one-per-line/classdef-before-style-and-description]
+[fixture: statements-one-per-line/style-before-classdef-and-description]
+[fixture: statements-one-per-line/member-between-descriptions]
 
 When `A-->click;` keeps `subgraph s;accDescr {d};end` on the line of the
 preceding statements, `end` moves to its own line. The header line then ends in
@@ -487,10 +517,12 @@ on the same kept line keeps the braces, as in
 In `A-->click;style A fill:red;accDescr{# d};`, the `:` of `fill:red` reaches
 the `#` through the opening brace. The space in `accDescr: # d` would break that
 match. The line stays as written, also with a directive before the brace or
-before the text. With `fill:#f00,stroke:red`, spacing the styles would break the
-other match too. In `A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{# d};`,
-printing `B:[#z]` makes another `:` reach a `#`, so the line ends in
-`accDescr: # d;` and the description stays `# d`.
+before the text. With `fill:#f00,stroke:red`, the formatter keeps the styles
+together so that the `:` in `fill:#f00` still reaches the `#`. It can then print
+`A --> click;style A fill:#f00,stroke:red;accDescr: # d;`. In
+`A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{# d};`, printing `B:[#z]`
+makes another `:` reach a `#`, so the line ends in `accDescr: # d;` and the
+description stays `# d`.
 
 [fixture: statements-one-per-line/block-opening-gap] [fixture:
 statements-one-per-line/block-opening-gap-before-brace-directive] [fixture:

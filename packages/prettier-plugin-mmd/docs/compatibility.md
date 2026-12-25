@@ -16032,28 +16032,33 @@ when the statements of `style A fill:red;accDescr{# d};` in a
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 [fixture: flowchart/statements-one-per-line/block-opening-gap-split]
 
-When a block stays on the line of a preceding statement, the formatter checks
-whether the [line rule](#lines-that-hold-a-) would still ignore the same `;`
-after printing the colon and spacing the whole line. If the `;` would enter the
-description, the whole line stays as written apart from its indentation. This
-includes the statements before a `subgraph`, `flow` or `global` on a header line
-that ends in `accDescr {d};` with `end` on a later line. Keeping only the braces
-could leave a separate `;` statement in the block.
+When a block followed by an ignored `;` stays on the line of a preceding
+statement, the formatter checks the line as it will be printed, with the block
+in the colon form. In a
+[flowchart or swimlane](./flowchart.md#statements-one-per-line) or an
+[agentflow diagram](./agentflow.md#kept-lines), it keeps the gaps needed for the
+[line rule](#lines-that-hold-a-) to ignore that `;` without also ignoring a `;`
+that counts as a member. If the last `;` would still enter the description, the
+whole line stays as written apart from its indentation.
+
+[fixture:
+flowchart/statements-one-per-line/classdef-before-style-and-description]
+[fixture: agentflow/kept-lines/classdef-before-style-and-description] [fixture:
+flowchart/statements-one-per-line/block-opening-gap] [fixture:
+agentflow/kept-lines/block-opening-gap]
+
+For example, in
+`A-->click;style A fill:#f00,stroke:red;subgraph s;accDescr {d};`, the formatter
+keeps the styles together. The `:` still reaches the `#`, so the line can end in
+`accDescr: d;` without adding the `;` to the description. This holds on the
+header line of a `subgraph`, `flow` or `global` both when `end` stands on a
+later line and when it moves to its own line from `accDescr {d};end`. The same
+split can occur in the body.
 
 [fixture:
 flowchart/statements-one-per-line/style-before-subgraph-description-kept]
 [fixture: agentflow/kept-lines/style-before-flow-description-kept] [fixture:
-agentflow/kept-lines/style-before-global-description-kept]
-
-The formatter checks the line as it will be printed. On a header or body line of
-a [subgraph](./flowchart.md#statements-one-per-line),
-[`flow` or `global`](./agentflow.md#kept-lines), `end` can move to its own line
-from `accDescr {d};end`. When the preceding `style A fill:#f00,stroke:red` stays
-on the line of the description, the styles keep their spacing. The `:` still
-reaches the `#`, so the line can end in `accDescr: d;` without adding the `;` to
-the description.
-
-[fixture:
+agentflow/kept-lines/style-before-global-description-kept] [fixture:
 flowchart/statements-one-per-line/style-before-subgraph-description-block]
 [fixture: flowchart/statements-one-per-line/description-before-subgraph-end]
 [fixture: agentflow/kept-lines/style-before-flow-description-block] [fixture:
@@ -16079,18 +16084,24 @@ cynefin/description-blocks/block-opening-gap-after-items] [fixture:
 cynefin/description-blocks/directive-between-items]
 
 In a treemap or treeView, a comment touching that `;` stays there, as in
-`accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself does not
-enter the description. In a radar diagram,
-`axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
+`accDescr {style:}accDescr{# d};%% c`. In a treemap, two spaces before `%% c` on
+this line stay there too. They supply the
+[indentation of the next row](./treemap.md#carried-indentation), so the
+[body stays as written](./treemap.md#semicolons) and `"a": 1` starts at the
+first column. Indenting that row again would give it two runs of indentation,
+which mermaid.js rejects.
 
 [fixture: treemap/description-blocks/block-opening-gap-before-comment] [fixture:
 treeview/description-blocks/block-opening-gap-before-comment] [fixture:
-radar/description-blocks/semicolon-in-comment] [fixture:
-agentflow/kept-lines/block-opening-gap]
+treemap/description-blocks/block-opening-gap-before-spaced-comment]
+
+A `;` in the comment itself does not enter the description. In a radar diagram,
+`axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
+
+[fixture: radar/description-blocks/semicolon-in-comment]
 
 [fixture: er/accessibility-statements/block-opening-gap] [fixture:
 journey/accessibility-statements/block-opening-gap-with-directive] [fixture:
-flowchart/statements-one-per-line/block-opening-gap] [fixture:
 gantt/accessibility-statements/block-opening-gap] [fixture:
 quadrant/titles-and-accessibility-statements/block-opening-gap] [fixture:
 radar/description-blocks/block-opening-gap] [fixture:
