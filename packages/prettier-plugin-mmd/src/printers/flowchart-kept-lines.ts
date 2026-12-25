@@ -7,6 +7,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
+import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
   findLinesEndedBySemicolon,
