@@ -15876,7 +15876,31 @@ when the statements of `style A fill:red;accDescr{# d};` in a
 When a block stays on the line of a preceding statement, the formatter checks
 whether the [line rule](#lines-that-hold-a-) would still ignore the same `;`
 after printing the colon and spacing the whole line. If the `;` would enter the
-description, the whole line stays as written apart from its indentation.
+description, the whole line stays as written apart from its indentation. This
+includes the statements before a `subgraph`, `flow` or `global` on a header line
+that ends in `accDescr {d};` with `end` on a later line. Keeping only the braces
+could leave a separate `;` statement in the block.
+
+[fixture:
+flowchart/statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: agentflow/kept-lines/style-before-flow-description-kept] [fixture:
+agentflow/kept-lines/style-before-global-description-kept]
+
+The formatter checks the line as it will be printed. On a header or body line of
+a [subgraph](./flowchart.md#statements-one-per-line),
+[`flow` or `global`](./agentflow.md#kept-lines), `end` can move to its own line
+from `accDescr {d};end`. When the preceding `style A fill:#f00,stroke:red` stays
+on the line of the description, the styles keep their spacing. The `:` still
+reaches the `#`, so the line can end in `accDescr: d;` without adding the `;` to
+the description.
+
+[fixture:
+flowchart/statements-one-per-line/style-before-subgraph-description-block]
+[fixture: flowchart/statements-one-per-line/description-before-subgraph-end]
+[fixture: agentflow/kept-lines/style-before-flow-description-block] [fixture:
+agentflow/kept-lines/style-before-global-description-block] [fixture:
+agentflow/kept-lines/description-before-flow-end] [fixture:
+agentflow/kept-lines/description-before-global-end]
 
 In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
 `#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
@@ -15887,20 +15911,26 @@ removes the directive before applying the line rule.
 In a cynefin diagram, even a space before `accDescr` in
 `complex "style:"accDescr{# d};` or between the quoted items in
 `complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
-reject the line. In a treemap or treeView, a comment touching that `;` stays
-there, as in `accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself
-does not enter the description. In a radar diagram,
+reject the line. In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the
+directive stays against both items. The `:` still reaches the `#` when
+mermaid.js removes the directive, so the line ends in `"#x" accDescr: d;`.
+
+[fixture: cynefin/description-blocks/block-opening-gap] [fixture:
+cynefin/description-blocks/block-opening-gap-after-items] [fixture:
+cynefin/description-blocks/directive-between-items]
+
+In a treemap or treeView, a comment touching that `;` stays there, as in
+`accDescr {style:}accDescr{# d};%% c`. A `;` in the comment itself does not
+enter the description. In a radar diagram,
 `axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
 
-[fixture: cynefin/description-blocks/block-opening-gap-after-items] [fixture:
-treemap/description-blocks/block-opening-gap-before-comment] [fixture:
+[fixture: treemap/description-blocks/block-opening-gap-before-comment] [fixture:
 treeview/description-blocks/block-opening-gap-before-comment] [fixture:
 radar/description-blocks/semicolon-in-comment] [fixture:
 agentflow/kept-lines/block-opening-gap]
 
 [fixture: er/accessibility-statements/block-opening-gap] [fixture:
 journey/accessibility-statements/block-opening-gap-with-directive] [fixture:
-cynefin/description-blocks/block-opening-gap] [fixture:
 flowchart/statements-one-per-line/block-opening-gap] [fixture:
 gantt/accessibility-statements/block-opening-gap] [fixture:
 quadrant/titles-and-accessibility-statements/block-opening-gap] [fixture:

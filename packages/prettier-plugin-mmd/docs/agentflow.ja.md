@@ -2226,11 +2226,41 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 `A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
 または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
-スタイルに空白を入れないので、見出しの行の最後の `;` は無視されたまま、
+`flow` や `global` の本文の行が
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end` のときも同じです。
+どちらの行でもスタイルに空白を入れないので、最後の `;` は無視されたまま、
 行末は `accDescr: d;` になります。
 
 [fixture: kept-lines/style-before-flow-description-block]
 [fixture: kept-lines/style-before-global-description-block]
+[fixture: kept-lines/description-before-flow-end]
+[fixture: kept-lines/description-before-global-end]
+
+最初から `end` が後の行にあるときは、どちらの例の見出しの行も、
+`flow` や `global` の前の文を含めて書かれたままにします。
+フローにタイトルやデータがあるときも同じです。
+スタイルの空白を整えると、mermaid.js が最後の `;` を文として読むためです。
+`flow f;accDescr %%{init: {}}%%{d};`
+のように開き波括弧の前にディレクティブがあるときは、
+ディレクティブをコロンの前に置き、`fill:#f00` に空白を入れません。
+そのため `accDescr %%{init: {}}%%: d;` の説明は `d` のままです。
+
+[fixture: kept-lines/style-before-flow-description-kept]
+[fixture: kept-lines/style-before-global-description-kept]
+[fixture: kept-lines/titled-flow-description-kept]
+[fixture: kept-lines/flow-description-after-data-kept]
+[fixture: kept-lines/flow-description-with-directive]
+
+`A-->click;style A fill:red;flow;accDescr{# d};` では、
+`accDescr: # d` のコロンの後の空白だけで `:` が `#` に届かなくなります。
+この行は書かれたままにします。
+`style A fill:red;global;accDescr{%%{init: {}}%%# d};` も、
+前に `A-->click;` があってもなくても同じです。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+
+[fixture: kept-lines/unnamed-flow-description-kept]
+[fixture: kept-lines/global-description-with-directive-kept]
+[fixture: kept-lines/global-description-keeps-style-on-line]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。

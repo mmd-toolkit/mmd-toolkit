@@ -435,18 +435,37 @@ the arrow would break that match, so this line too stays as written.
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
+With `subgraph s;` before `accDescr {d};` in either example and `end` on a later
+line, the statements before `subgraph` still stay as written. Spacing the styles
+or the arrow would make the last `;` a member of the subgraph. After
+`accDescr {hasOwnProperty}`, that extra member makes mermaid.js reject the
+diagram. A following line `X-->Y` is still printed `X --> Y` inside the
+subgraph.
+
+[fixture: statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: statements-one-per-line/edge-before-subgraph-description-kept]
+[fixture: statements-one-per-line/subgraph-description-has-own-property]
+[fixture: statements-one-per-line/subgraph-description-on-diagram-header]
+[fixture: statements-one-per-line/nested-subgraph-description-kept] [fixture:
+statements-one-per-line/swimlane-subgraph-description-kept] [test: U+00A0 after
+a style before a subgraph header with a description block]
+
 When `A-->click;` keeps `subgraph s;accDescr {d};end` on the line of the
 preceding statements, `end` moves to its own line. The header line then ends in
 `subgraph s;accDescr: d;`, whether the styles or the arrow keep the last `;`
-ignored. A directive before the opening brace stays before the colon, as in
-`subgraph s;accDescr %%{init: {}}%%: d;`. In
+ignored. The same split applies in the body of the subgraph. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end`, the formatter keeps
+`fill:#f00,stroke:red` together, so the line ends in `accDescr: d;` and the
+description is `d`. A directive before the opening brace stays before the colon,
+as in `subgraph s;accDescr %%{init: {}}%%: d;`. In
 `style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` the statements split
 onto separate lines, so `subgraph s` stands alone and `accDescr: d` follows on
 the next line.
 
 [fixture: statements-one-per-line/style-before-subgraph-description-block]
 [fixture: statements-one-per-line/edge-before-subgraph-description-block]
-[fixture: statements-one-per-line/subgraph-description-with-directive] [fixture:
+[fixture: statements-one-per-line/description-before-subgraph-end] [fixture:
+statements-one-per-line/subgraph-description-with-directive] [fixture:
 statements-one-per-line/subgraph-description-block-split]
 
 The styles are spaced as usual where `a:#x` in the description still makes the

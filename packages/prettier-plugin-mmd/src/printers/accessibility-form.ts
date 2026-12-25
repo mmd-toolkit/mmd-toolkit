@@ -11,8 +11,12 @@ import {
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
-import type { GraphLayouts, GraphStatement } from "./graph-kept-lines.ts"
-import { cynefinInlineGapBefore } from "./cynefin-layout.ts"
+import {
+  type GraphLayouts,
+  type GraphStatement,
+  holdsStatements as isGraphContainer,
+} from "./graph-kept-lines.ts"
+import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -372,9 +376,8 @@ function followingOf(
   if (kept?.joined.has(line) && semicolon !== undefined) {
     const [container] = nodesAt(source, semicolon)
     if (
-      (container?.type !== "FlowchartSubgraphStatement" &&
-        container?.type !== "AgentflowFlowStatement" &&
-        container?.type !== "AgentflowGlobalStatement") ||
+      container === undefined ||
+      !isGraphContainer(container) ||
       container.body.at(-1) !== statement
     )
       return undefined
@@ -623,8 +626,7 @@ export function rewriteDescriptionBlocks(
     // individual statement layouts. Collect them as we pass each item.
     if (
       body.type === "CynefinDiagram" &&
-      cynefinInlineGapBefore(node) === "space" &&
-      !isWhitespace(source.text[node.range[0] - 1])
+      addsCynefinSpaceBefore(source, node)
     ) {
       const start = node.range[0]
       const line = lineStartOf(source, start)
@@ -644,7 +646,13 @@ export function rewriteDescriptionBlocks(
     if (!directive && semicolon === undefined) return
     if (semicolon !== undefined) {
       kept ??= graph?.keptLines(source)
-      if (kept?.verbatim.has(line)) return
+      // The block printer needs this decision for the part before a header
+      // even when the graph already keeps the line (for example, a style
+      // ending in a no-break space).
+      if (kept?.verbatim.has(line)) {
+        changesOn(line).semicolon = semicolon
+        return
+      }
       // A block printed alone leaves the preceding statement and its `;`
       // behind. Directives are rewritten before the line can split.
       if (!directive && !(kept?.joined ?? findSemicolonLines(source)).has(line))
@@ -659,8 +667,20 @@ export function rewriteDescriptionBlocks(
       // Only the last block can read the trailing `;`. Its colon replaces
       // its own layout, leaving the other statements' proposed spacing.
       changes.semicolon = semicolon
-      for (const edit of graph?.editsOnLine(source, line) ?? []) {
-        if (edit.range[0] < node.range[0]) changes.spacing.push(edit)
+      // A block with a directive on a joined header takes its colon before
+      // layout. Test the colon itself here. With the colon in the tree,
+      // protectJoinedLine keeps the preceding gaps that the value needs.
+      const rewritesHeader =
+        directive &&
+        following === "trivia" &&
+        kept?.joined.has(line) &&
+        nodesAt(source, semicolon).some(
+          (item) => isGraphContainer(item) && item.range[0] >= line,
+        )
+      if (!rewritesHeader) {
+        for (const edit of graph?.editsOnLine(source, line) ?? []) {
+          if (edit.range[0] < node.range[0]) changes.spacing.push(edit)
+        }
       }
     }
     // Layout prints an ordinary block directly. Read the colon form first
@@ -680,13 +700,14 @@ export function rewriteDescriptionBlocks(
   for (const [line, { spacing, rewrites, semicolon }] of lines) {
     if (
       semicolon !== undefined &&
-      editsChangeSemicolons(
-        source,
-        line,
-        spacing,
-        (offset) => offset === semicolon,
-        () => false,
-      )
+      (kept?.verbatim.has(line) ||
+        editsChangeSemicolons(
+          source,
+          line,
+          spacing,
+          (offset) => offset === semicolon,
+          () => false,
+        ))
     ) {
       verbatim.set(line, text.length + (line - from))
       continue

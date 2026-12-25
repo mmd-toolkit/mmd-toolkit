@@ -149,8 +149,8 @@ const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /** The graph containers whose body is visited by the shared line rules. */
-function holdsStatements(
-  statement: GraphStatement,
+export function holdsStatements(
+  statement: Node,
 ): statement is
   | FlowchartSubgraphStatement
   | AgentflowFlowStatement

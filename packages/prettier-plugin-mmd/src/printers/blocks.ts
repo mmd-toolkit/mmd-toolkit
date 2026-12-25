@@ -1584,14 +1584,16 @@ export function printBlock<Statement extends Positioned>(
     }
     const parts: Doc[] = []
     let position = stretch.start
-    // Where the statements before the block of the stretch stay as written,
-    // they are one part, which ends where the block starts.
+    // The block prints its own opening line. A description can also need
+    // the statements and gaps before the opening to stay as written
+    // (docs/compatibility.md, A description block on one line).
     const block = covered.at(-1)
     const isWrittenBeforeBlock =
       covered.length > 1 &&
       block !== undefined &&
       rules.holdsStatements(block) &&
-      rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true
+      (source.verbatimDescriptionLines?.has(lineStartOf(source, position)) ||
+        rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true)
     if (isWrittenBeforeBlock) {
       parts.push(
         printAsWritten(source, position, printedStartOf(block)),

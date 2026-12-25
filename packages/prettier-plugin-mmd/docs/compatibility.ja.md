@@ -15892,6 +15892,29 @@ ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
 ブロックが前の文と同じ行に残るときは、コロンを使って行全体の空白を整えても、
 [行の規則](#-を含む行)が同じ `;` を無視するかを確かめます。
 `;` が説明に入るときは、字下げを除いて行全体を書かれたままにします。
+見出しの行が `accDescr {d};` で終わり、`end` が後の行にあるときは、`subgraph`、
+`flow`、`global` の前の文も含みます。
+波括弧だけを残すと、ブロックの中で `;` が独立した文になることがあります。
+
+[fixture: flowchart/statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: agentflow/kept-lines/style-before-flow-description-kept]
+[fixture: agentflow/kept-lines/style-before-global-description-kept]
+
+確かめるのは、説明を印字する行です。
+[サブグラフ](./flowchart.ja.md#1-行に-1-文)や
+[`flow`、`global`](./agentflow.ja.md#kept-lines) の見出しや本文で、
+`accDescr {d};end` で終わる行から `end` を移し、
+前の `style A fill:#f00,stroke:red` が同じ行に残るときは、
+スタイルに空白を入れません。
+`:` が `#` に届くので、行末を `accDescr: d;` と印字しても、
+`;` は説明に入りません。
+
+[fixture: flowchart/statements-one-per-line/style-before-subgraph-description-block]
+[fixture: flowchart/statements-one-per-line/description-before-subgraph-end]
+[fixture: agentflow/kept-lines/style-before-flow-description-block]
+[fixture: agentflow/kept-lines/style-before-global-description-block]
+[fixture: agentflow/kept-lines/description-before-flow-end]
+[fixture: agentflow/kept-lines/description-before-global-end]
 
 ER 図の `A["style:"]accDescr{# d};` では、
 `style:` の `:` が空白を挟まずに `#` に届きます。
@@ -15904,13 +15927,21 @@ cynefin 図の `complex "style:"accDescr{# d};` で `accDescr` の前に、
 または `complex "style:""x"accDescr{# d};`
 で引用符で囲んだ項目の間に空白を入れるだけでも、mermaid.js が `;` を読み、
 行を拒否します。
+`complex "style:"%%{init: {}}%%"#x"accDescr{d};` では、
+ディレクティブを両側の項目に付けたままにします。
+mermaid.js がディレクティブを取り除くと `:` が `#` に届くので、
+行末は `"#x" accDescr: d;` になります。
+
+[fixture: cynefin/description-blocks/block-opening-gap]
+[fixture: cynefin/description-blocks/block-opening-gap-after-items]
+[fixture: cynefin/description-blocks/directive-between-items]
+
 treemap や treeView では、`accDescr {style:}accDescr{# d};%% c` のように、
 その `;` に付いたコメントも付けたままにします。
 コメントの中の `;` は説明に入りません。
 radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は
 `accDescr: # d %% note;` になります。
 
-[fixture: cynefin/description-blocks/block-opening-gap-after-items]
 [fixture: treemap/description-blocks/block-opening-gap-before-comment]
 [fixture: treeview/description-blocks/block-opening-gap-before-comment]
 [fixture: radar/description-blocks/semicolon-in-comment]
@@ -15918,7 +15949,6 @@ radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は
 
 [fixture: er/accessibility-statements/block-opening-gap]
 [fixture: journey/accessibility-statements/block-opening-gap-with-directive]
-[fixture: cynefin/description-blocks/block-opening-gap]
 [fixture: flowchart/statements-one-per-line/block-opening-gap]
 [fixture: gantt/accessibility-statements/block-opening-gap]
 [fixture: quadrant/titles-and-accessibility-statements/block-opening-gap]

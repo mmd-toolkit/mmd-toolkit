@@ -466,10 +466,29 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
+どちらの例でも、`accDescr {d};` の前に `subgraph s;` があり、
+`end` が後の行にあるときは、`subgraph` の前の文も書かれたままにします。
+スタイルや矢印の空白を整えると、最後の `;` がサブグラフの要素になります。
+`accDescr {hasOwnProperty}` の後にこの要素が増えると、
+mermaid.js は図を拒否します。
+見出しの次の行の `X-->Y` は通常どおり `X --> Y` と印字します。
+
+[fixture: statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: statements-one-per-line/edge-before-subgraph-description-kept]
+[fixture: statements-one-per-line/subgraph-description-has-own-property]
+[fixture: statements-one-per-line/subgraph-description-on-diagram-header]
+[fixture: statements-one-per-line/nested-subgraph-description-kept]
+[fixture: statements-one-per-line/swimlane-subgraph-description-kept]
+[test: U+00A0 after a style before a subgraph header with a description block]
+
 `A-->click;` のために `subgraph s;accDescr {d};end`
 が前の文と同じ行に残るときは、`end` を自分の行に移します。
 そのため見出しの行の末尾は `subgraph s;accDescr: d;` になります。
 スタイルと矢印のどちらで最後の `;` が無視される場合も同じです。
+サブグラフの本文の行でも同じように `end` を分けます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end` では、
+スタイルに空白を入れないので、行末は `accDescr: d;` になり、
+説明は `d` のままです。
 開き波括弧の前のディレクティブは、
 `subgraph s;accDescr %%{init: {}}%%: d;` のようにコロンの前に残します。
 `style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` では、
@@ -478,6 +497,7 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/style-before-subgraph-description-block]
 [fixture: statements-one-per-line/edge-before-subgraph-description-block]
+[fixture: statements-one-per-line/description-before-subgraph-end]
 [fixture: statements-one-per-line/subgraph-description-with-directive]
 [fixture: statements-one-per-line/subgraph-description-block-split]
 
