@@ -1308,10 +1308,11 @@ descriptions-and-labels/percent-after-colon-and-space] [fixture:
 descriptions-and-labels/percent-after-label-colon-and-directive] [fixture:
 descriptions-and-labels/percent-after-label-colon-and-space] [fixture:
 descriptions-and-labels/percent-after-colon-in-composite] [fixture:
-descriptions-and-labels/percent-after-label-colon-in-composite] [fixture:
-descriptions-and-labels/percent-after-colon-in-nested-composite] [fixture:
-descriptions-and-labels/percent-after-colon-in-concurrency-region] [fixture:
-descriptions-and-labels/percent-after-colon-in-alias-body]
+descriptions-and-labels/percent-after-colon-and-directive-in-composite]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
+[fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count
@@ -1382,10 +1383,12 @@ stateDiagram-v2
 
 On a line that holds a `;`, whether whitespace follows the `:` is kept as
 written, as in a class diagram (see [Labels](./class.md#labels)): the line rule
-of mermaid.js reads a `:` followed directly by text up to a `#`.
+of mermaid.js reads a `:` followed directly by text up to a `#`. This holds in
+the body of a composite state too: `A :%% c;` there is printed `A:%% c;`.
 
 [fixture: descriptions-and-labels/semicolon-line-kept] [fixture:
-descriptions-and-labels/semicolon-line-space-after-colon-kept]
+descriptions-and-labels/semicolon-line-space-after-colon-kept] [fixture:
+descriptions-and-labels/percent-after-colon-on-semicolon-line-kept]
 
 Input
 ([descriptions-and-labels/semicolon-line-kept-input.mmd](../tests/fixtures/state/descriptions-and-labels/semicolon-line-kept-input.mmd)):

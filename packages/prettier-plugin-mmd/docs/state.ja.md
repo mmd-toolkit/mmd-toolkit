@@ -1411,7 +1411,7 @@ stateDiagram-v2
 [test: state accTitle runs beside U+2028, U+2029, and U+00A0]
 
 説明の `:` は、状態の id に接し、後に空白を 1 つ置きます。
-ただし、次の段落の場合は、後に空白を置きません。
+ただし、次の段落のとおり、後に空白を置かない場合があります。
 `A : waiting` は `A: waiting` になります。
 `:` の前の空白は、mermaid.js の文書の例が、
 ほかのどの形よりも 2 倍以上の頻度で書く形です。
@@ -1455,6 +1455,7 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/percent-after-label-colon-and-directive]
 [fixture: descriptions-and-labels/percent-after-label-colon-and-space]
 [fixture: descriptions-and-labels/percent-after-colon-in-composite]
+[fixture: descriptions-and-labels/percent-after-colon-and-directive-in-composite]
 [fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
@@ -1539,9 +1540,11 @@ stateDiagram-v2
 `:` の後に空白が書かれているかどうかを保ちます（[ラベル](./class.ja.md#ラベル)
 を参照）。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
+複合状態の本体の中でも同じで、そこの `A :%% c;` は `A:%% c;` と印字します。
 
 [fixture: descriptions-and-labels/semicolon-line-kept]
 [fixture: descriptions-and-labels/semicolon-line-space-after-colon-kept]
+[fixture: descriptions-and-labels/percent-after-colon-on-semicolon-line-kept]
 
 入力
 ([descriptions-and-labels/semicolon-line-kept-input.mmd](../tests/fixtures/state/descriptions-and-labels/semicolon-line-kept-input.mmd)):
