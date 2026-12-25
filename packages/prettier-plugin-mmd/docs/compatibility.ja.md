@@ -13311,8 +13311,8 @@ parser が拒否する既知の相違
 を参照してください。
 ディレクティブで始まる mindmap の行は、
 そのディレクティブから書かれたままにします。
-複数行にまたがるテキストと、
-行の中か後ろに `%%` やディレクティブがあるほかの行は、書かれたままにします。
+複数行にまたがるテキストと、`%%` やディレクティブが同じ印字行にあるほかの行は、
+書かれたままにします。
 ただし、そのような行でもアイコンと class の語の間の連なりは空白 1 つにし、
 2 つの語の間にディレクティブがあれば、その両側の連なりも空白 1 つにします。
 改行の横の連なりは残します。
@@ -13346,6 +13346,7 @@ parser が拒否する既知の相違
 [fixture: mindmap/decorations/directives-end-blanks-dropped]
 [fixture: mindmap/decorations/blank-icon-and-class-one-space]
 [fixture: kanban/trailing-whitespace/directives-end-blanks-dropped]
+[test: U+2028 between a shape and a comment]
 
 mermaid.js はテキストを Db（`nodeId`、`descr`、`icon`、`class`）に残すので、
 形の前の id、アイコン、class が両端の空白とタブを失うときと、
@@ -19489,7 +19490,7 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 
 ## `%%` だけの行
 
-行に単独で立つ `%%` の後の空白とタブは、
+印字した行に単独で立つ `%%` の後の空白とタブは、
 どのコメントの行末とも同じく [規則 1](./printed-form.ja.md#1-記号の横の空白)
 により落とします。
 空白の付いた `%% ` は `%%` と印字します。
@@ -19541,6 +19542,40 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title]
 [fixture: usecase/comments/percent-line-spaces-dropped-after-acc-title-at-end]
 
+整形器が `%%` の前の U+2028 か U+2029 で改行するときも、同じ規則に従います。
+mindmap の `a  [x]`、U+2028、空白の付いた `%% ` は、
+`a[x]` と次の行の `%%` になります。
+`%%` の前の字下げに U+2028 や U+2029 があるときも、`%%` は単独の行になります。
+それらがいくつか続いても、間に空白があっても同じです。
+`%%` の行の先頭の no-break space は、`%%` の前の何かに数えません。
+
+[test: sequence: U+2028 before a blank comment]
+[test: class: U+2028 before a blank comment]
+[test: state: U+2028 before a blank comment]
+[test: gantt: U+2028 before a blank comment]
+[test: journey: U+2028 before a blank comment]
+[test: mindmap: U+2028 before a blank comment]
+[test: kanban: U+2028 before a blank comment]
+[test: usecase: U+2028 before a blank comment]
+[test: quadrant: U+2028 before a blank comment]
+[test: requirement: U+2028 before a blank comment]
+[test: xychart: U+2028 before a blank comment]
+[test: pie: U+2028 before a blank comment]
+[test: gitgraph: U+2028 before a blank comment]
+[test: packet: U+2028 before a blank comment]
+[test: architecture: U+2028 before a blank comment]
+[test: radar: U+2028 before a blank comment]
+[test: treemap: U+2028 before a blank comment]
+[test: railroad: U+2028 before a blank comment]
+[test: wardley: U+2028 before a blank comment]
+[test: cynefin: U+2028 before a blank comment]
+[test: mindmap: U+2029 and spaces before a blank comment]
+[test: sequence: initial U+2028 before a blank comment]
+[test: sequence: initial U+2029 before a blank comment]
+[test: mindmap: initial U+2028 and U+2029 before a blank comment]
+[test: kanban: spaces between initial separators before a blank comment]
+[test: sequence: a no-break space at the start of a blank comment line]
+
 ツリーマップと treeView 図では、印字する `%%` だけの行を行頭に置きます。
 字下げしたその行は、対象のどの版も拒否するからです。
 
@@ -19548,7 +19583,18 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 テキストを読む前にコメント行を取り除きます。
 そのため、印字した `%%` だけの行は図の文法が読みます。
 次の場合は、空白とタブを書かれたまま残します。
-行の中で何かの後に立つ `%%` の後でも残します。
+同じ印字行で `%%` の前に何かがあるときも、それがディレクティブでも残します。
+書かれたまま残す U+2028 や U+2029 では改行しません。
+
+[test: agentflow: U+2028 before a blank comment]
+[test: eventmodeling: U+2028 before a blank comment]
+[test: er: U+2028 before a blank comment]
+[test: venn: U+2028 before a blank comment]
+[test: ishikawa: U+2028 before a blank comment]
+[test: timeline: U+2028 before a blank comment]
+[test: treeview: U+2028 before a blank comment]
+[test: state: a semicolon keeps U+2028 before a blank comment]
+[test: mindmap: U+2028 and a directive before a blank comment]
 
 | 場所                                                                                                                                                                                                                                                                                                                                                   | `%%` だけの行で起きること                                                                                                                                                                                      | fixture                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -19570,9 +19616,16 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 | railroad 図の、special sequence を閉じない `?` の後で `?` の前                                                                                                                                                                                                                                                                                         | EBNF では、空白がないと 2 つの `?` と行が special sequence になり、対象の全版が別の図を描きます                                                                                                                | [fixture: railroad/comments/percent-line-spaces-kept-between-question-marks]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Venn 図の、行をまたぐ `title` の中                                                                                                                                                                                                                                                                                                                     | 題は書かれたまま印字します。空白がないと、対象の全版が拒否します                                                                                                                                               | [fixture: venn/comments/percent-line-spaces-kept-in-title-over-lines]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
+[test: flowchart: U+2028 before a blank comment]
+[test: swimlane: U+2028 before a blank comment]
+[test: block: U+2028 before a blank comment]
+[test: sankey: U+2028 before a blank comment]
+[test: info: U+2028 before a blank comment]
+
 C4 図では、この `%%` の後の空白とタブは落としません。
 
 [fixture: c4/comments/percent-line-spaces-kept]
+[test: c4: U+2028 before a blank comment]
 
 ## コメントの後の空白だけの行
 
