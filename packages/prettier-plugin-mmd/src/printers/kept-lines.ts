@@ -2236,21 +2236,29 @@ export function editsChangeSemicolons(
 
   /**
    * Does losing this `;` change the reading? Only tokens that the lexer
-   * reads need separating. Comments and directives need no separator.
+   * reads need separating. Comments and directives need no separator, and an
+   * empty statement, as after a description block, separates only two words.
    */
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
-    return (
+    if (
       readsAsValue(offset) ||
       endsEntityName(source, offset) ||
-      needsTerminator(offset) ||
+      needsTerminator(offset)
+    )
+      return true
+    if (
+      nodesAt(source, offset).at(0)?.type.endsWith("EmptyStatement") === true &&
+      !isWordCharacter(source.text[previousRead(source, offset)])
+    )
+      return false
+    return (
       findTokensBetween(source, offset + 1, end).some(
         (token) =>
           token.type !== "Directive" &&
           token.type !== "IgnoredSemicolon" &&
           token.value.trim() !== "",
-      ) ||
-      statementContinuesAfter(source, offset)
+      ) || statementContinuesAfter(source, offset)
     )
   }
 

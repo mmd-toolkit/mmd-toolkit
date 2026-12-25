@@ -309,11 +309,14 @@ A space stays for the same reason where removing it would make the `:` reach the
 `#`: in `B:[ #z];D` and in `subgraph a: [#x];D` after
 `A-->click;style A fill:red;`, the rule would then ignore the `;` before `D`. It
 would ignore the `;` that `click` needs after it in `B:[ #z]-->click;`, and the
-`;` that counts as a member of a subgraph in `B:[ #z];;`. A line that ends in
-`B:[ #z];` is printed `B:[#z];`, since the line break ends the statement. A
-directive after that `;` makes no difference. The line break also ends the
-statement after the vertex `direction` in `N:[ #z]-->direction;` unless a
-[direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context)
+`;` that counts as a member of a subgraph in `B:[ #z];;`. Outside a subgraph, a
+`;` after another `;` or after the `}` of a description block separates nothing,
+so `B:[ #z];;D` is printed `B:[#z];;D`. After the `end` of a subgraph, the `;`
+keeps the next word apart, so the space in `B:[ #z];end;D` stays. A line that
+ends in `B:[ #z];` is printed `B:[#z];`, since the line break ends the
+statement. A directive after that `;` makes no difference. The line break also
+ends the statement after the vertex `direction` in `N:[ #z]-->direction;` unless
+a [direction value](../../spec/docs/diagrams/flowchart.md#the-statement-context)
 is the next text on the lines below. With `TB` there, losing the `;` would turn
 the two lines into a direction statement. An empty line, a comment line, or a
 `;` that the printer drops, on a line of its own or as in `;TB`, makes no
@@ -321,6 +324,9 @@ difference before the value. A `;` that is printed keeps the value apart: one in
 a subgraph, and one that starts a line kept together, as in `;TB-->click;`.
 
 [fixture: statements-one-per-line/label-gap-before-separator] [fixture:
+statements-one-per-line/label-gap-before-second-separator] [fixture:
+statements-one-per-line/label-gap-before-block-separator] [fixture:
+statements-one-per-line/label-gap-before-separator-after-end] [fixture:
 statements-one-per-line/heading-gap] [fixture:
 statements-one-per-line/required-terminator] [fixture:
 statements-one-per-line/empty-statement] [fixture:
