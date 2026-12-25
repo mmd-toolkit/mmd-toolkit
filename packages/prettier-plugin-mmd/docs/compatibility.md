@@ -21255,22 +21255,29 @@ with a `;`, U+2028, a comment, and an empty line] [test: cynefin: a title that
 ends with a `;`, U+2028, and a comment at the end of the text] [test: kanban: a
 section with a `;` in its text, U+2028, a comment, and an empty line] [test:
 kanban: a section with a `;` in its text, U+2028, and a comment at the end of
-the text] [test: treemap: a title that ends with a `;`, U+2028, a comment, and
-an empty line] [test: treemap: a title that ends with a `;`, U+2028, and a
-comment at the end of the text] [test: railroad: a title that ends with a `;`,
-U+2028, and a comment at the end of the text] [test: treemap: a title that ends
-with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty
-line] [test: treemap: a title that ends with a `;`, a space, U+2029, a
-directive, two spaces, a comment, and an empty line] [test: treemap: an accTitle
-that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty
-line] [test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line,
-and a statement] [test: a radar chart: a title, U+2028 or U+2029, a comment, and
-a statement with no empty line between] [test: a radar chart: a title that ends
-with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line
-between] [test: a radar chart: a title that ends with a `;`, U+2029, a comment,
-and an empty line] [test: a radar chart: a title that ends with a `;`, U+2029,
-and a comment at the end of the text] [test: a radar chart: a U+2028 or U+2029
-before a comment at the end of the text, after a title or an accessibility line]
+the text] [test: kanban: a card with a `;` in its text, U+2028, and a comment of
+`%%` and a space at the end of the text] [test: kanban: a section with a `;` in
+its text, U+2029, and a comment of `%%` and a tab at the end of the text] [test:
+kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space,
+and an empty line] [test: kanban: a section with a `;` in its text, U+2028, a
+comment of `%%` and a space, and a comment line] [test: kanban: a section name
+that holds a `;`, U+2028, and a comment of `%%` and a space] [test: treemap: a
+title that ends with a `;`, U+2028, a comment, and an empty line] [test:
+treemap: a title that ends with a `;`, U+2028, and a comment at the end of the
+text] [test: railroad: a title that ends with a `;`, U+2028, and a comment at
+the end of the text] [test: treemap: a title that ends with a `;`, a space,
+U+2028, a directive, two spaces, a comment, and an empty line] [test: treemap: a
+title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment,
+and an empty line] [test: treemap: an accTitle that ends with a `;`, U+2028, a
+directive, two spaces, a comment, and an empty line] [test: a radar chart: a
+title, U+2028 or U+2029, a comment, an empty line, and a statement] [test: a
+radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty
+line between] [test: a radar chart: a title that ends with a `;`, U+2028 or
+U+2029, a comment, and a statement with no empty line between] [test: a radar
+chart: a title that ends with a `;`, U+2029, a comment, and an empty line]
+[test: a radar chart: a title that ends with a `;`, U+2029, and a comment at the
+end of the text] [test: a radar chart: a U+2028 or U+2029 before a comment at
+the end of the text, after a title or an accessibility line]
 
 [test: flowchart: a node, U+2028, a comment line, and a directive line at the
 end of the text: the U+2028 is dropped] [test: flowchart: a node, U+2028, two

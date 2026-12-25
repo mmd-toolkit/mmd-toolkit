@@ -49726,6 +49726,31 @@ const keptLineCommentRegionExamples: readonly (readonly [
     "kanban\n  S[x;]\u2028%% c\n",
   ],
   [
+    "kanban: a card with a `;` in its text, U+2028, and a comment of `%%` and a space at the end of the text",
+    "kanban\n  S\n    A[x;]\u2028%% ",
+    "kanban\n  S\n    A[x;]\u2028%% \n",
+  ],
+  [
+    "kanban: a section with a `;` in its text, U+2029, and a comment of `%%` and a tab at the end of the text",
+    "kanban\n  S[x;]\u2029%%\t\n",
+    "kanban\n  S[x;]\u2029%%\t\n",
+  ],
+  [
+    "kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and an empty line",
+    "kanban\n  S[x;]\u2028%% \n\n",
+    "kanban\n  S[x;]\u2028%% \n",
+  ],
+  [
+    "kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and a comment line",
+    "kanban\n  S[x;]\u2028%% \n%% d\n",
+    "kanban\n  S[x;]\u2028%% \n  %% d\n",
+  ],
+  [
+    "kanban: a section name that holds a `;`, U+2028, and a comment of `%%` and a space",
+    "kanban\n  a;b\u2028%% \n",
+    "kanban\n  a;b\u2028%% \n",
+  ],
+  [
     "treemap: a title that ends with a `;`, U+2028, a comment, and an empty line",
     'treemap\ntitle T;\u2028%% c\n\n"A":1\n',
     'treemap\ntitle T;\u2028%% c\n\n  "A": 1\n',
