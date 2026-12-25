@@ -897,14 +897,10 @@ parentheses of `url(` in CSS as written.
 [fixture: treemap/styles/string-runs-kept]
 
 The style stays as written where printing it could change more than the
-whitespace around the names and the values. An empty style between two commas,
-or after the last one, stays: without it, every version that counts draws the
-statement differently (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A style that holds a `;`, or that has a directive or a comment inside it, stays
-too (a `%%` that starts no directive, after the last style and before any U+2028
-or U+2029, does not keep it: it is part of that style, and the statement is
-formatted as usual, see
+whitespace around the names and the values. A style that holds a `;`, or that
+has a directive or a comment inside it, stays (a `%%` that starts no directive,
+after the last style and before any U+2028 or U+2029, does not keep it: it is
+part of that style, and the statement is formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 So does a style on a line that holds a `#` and a `;` that the formatter keeps:
 the line rule of mermaid.js reads the whitespace between a `:` and a later `#`,
@@ -923,13 +919,17 @@ not part of the style (see [Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
-treemap/styles/written] [fixture: treemap/styles/empty-entry-kept] [fixture:
-treemap/styles/directive-line-formatted] [fixture:
-treemap/styles/directive-trailing-whitespace] [fixture:
+treemap/styles/written] [fixture: treemap/styles/directive-line-formatted]
+[fixture: treemap/styles/directive-trailing-whitespace] [fixture:
 semicolons/protected-class-column] [test: leaves out the whitespace after a
 directive at the end of the classDef of a treemap] [test: keeps the whitespace
 after a directive at the end of the classDef of a treemap where a character that
 CSS does not read as whitespace is among it or before the directive]
+
+The styles of a `classDef` with an empty style between two commas, or after the
+last one, are printed as written.
+
+[fixture: treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
 
 Input (escaped):
 `"treemap\nclassDef zz color:red , fill:blue,stroke:rgb(1\\,2\\,3),;"`.
