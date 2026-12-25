@@ -75,13 +75,14 @@ import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  readStyleList,
   printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
-import { readsStyleAsDescription, readStyles } from "./style-text.ts"
+import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
@@ -1533,11 +1534,10 @@ function statementRules(
 /**
  * Adds the rules of the `,` between the styles of a `classDef` or a `style`
  * statement: none before it and one space after it, as in ER and requirement,
- * except around a `,` that a comment or the parentheses of `url(` holds (see
- * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
- * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
- * as written, as in ER.
+ * except around the commas that `findCommasInKeptRegions` finds.
+ * mermaid.js ignores the whitespace around any other `,` in a state diagram,
+ * so the Db is the same (docs/state.md, Whitespace between tokens).
+ * A statement that `printsStyleCommas` refuses stays as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1569,12 +1569,11 @@ function addStyleCommaRules(
 }
 
 /**
- * The `,` of a `classDef` or `style` statement that a comment or the
- * parentheses of `url(` hold, with the offset where the style after it starts:
- * mermaid.js splits the styles at it, but it is a character of the comment or
- * of the URL, so the whitespace on both sides of it stays as written
- * (docs/state.md, Whitespace between tokens). A gap that holds a line break is
- * no gap of the line, and stays with the rules of the statement.
+ * The commas of a `classDef` or `style` statement inside a comment, a `url(`,
+ * or parentheses kept for an attribute, each with the offset where the
+ * next style starts. The whitespace on both sides stays as written (docs/state.md,
+ * Whitespace between tokens). A gap that holds a line break is no gap of the
+ * line, and stays with the rules of the statement.
  */
 function findCommasInKeptRegions(
   source: Source,
@@ -1588,11 +1587,7 @@ function findCommasInKeptRegions(
   }
   const styles = statement.styles.filter((style) => style !== null)
   if (styles.length !== statement.styles.length || styles.length < 2) return []
-  const readings = readStyles(
-    source,
-    styles[0].range[0],
-    styles[styles.length - 1].range[1],
-  )
+  const readings = readStyleList(source, statement.type, styles)
   if (readings.length !== styles.length) return []
   const found: { comma: Token; styleStart: number }[] = []
   for (let index = 1; index < styles.length; index++) {

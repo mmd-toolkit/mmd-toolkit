@@ -1,0 +1,12 @@
+---
+config:
+  themeCSS: '[fill="#ABC"] { fill: red }'
+---
+flowchart LR
+  A([a]) --> B[b]
+  B --> C
+  style A fill: #ABC, stroke: #def,color: #fed
+  classDef k fill: #ABC, stroke: #DEF, color: #fed
+  class B k
+  linkStyle 0 stroke: #ABC,fill: #def,color: #fed
+  linkStyle default stroke: #ABC, fill: #def
