@@ -11959,6 +11959,16 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n    A\u00a0B[x\ufeff\t\u3000y]\n",
     ],
     [
+      "kanban: spaces and a tab as a card id",
+      "kanban\n S\n   [ \t ]\n",
+      "kanban\n  S\n    [ \t ]\n",
+    ],
+    [
+      "kanban: a blank column id before a trailing U+2028",
+      "kanban\n  [   ]\u2028\n",
+      "kanban\n  [   ]\n",
+    ],
+    [
       "kanban: closed-whitespace-trim",
       "kanban\n S[x]\u00a0\ufeff\t\n",
       "kanban\n  S[x]\n",
