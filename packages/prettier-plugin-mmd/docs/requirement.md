@@ -402,6 +402,16 @@ names/names-read-the-same-without-quotes] [test: a requirement name with a C0
 control character loses its quotes] [test: a requirement name with DEL loses its
 quotes] [test: a requirement name with a C1 control character loses its quotes]
 
+A name keeps its quotes too where a line break that its statement keeps follows
+it with only whitespace, directives, and comments between (see
+[Multi-line statements](#multi-line-statements)): the lexer reads spaces that
+follow a string, and the line breaks after them, together as whitespace, but a
+name without quotes takes the spaces, and every version that counts rejects the
+line break that then follows.
+
+[fixture: names/names-before-kept-line-breaks-in-quotes] [test: requirement: a
+name before a directive line that holds U+2028 keeps its quotes]
+
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
 Two names that differ by a run are two requirements, and are drawn as two in
@@ -636,9 +646,13 @@ class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 [fixture: class-lists/white-space-theme-css-element-class-runs-kept]
 
 A class in quotes that is one plain word is printed without them (see
-[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)). After the
+`:::` of a requirement or of an element, a class keeps its quotes where a line
+break that the statement keeps follows it with only whitespace, directives, and
+comments between, as a name does (see [Names](#names)).
 
-[fixture: class-lists/quoted-names-and-classes]
+[fixture: class-lists/quoted-names-and-classes] [fixture:
+class-lists/classes-before-kept-line-breaks-in-quotes]
 
 A `%%` or a `;` after the first character of an unquoted class is a character of
 the class, as in an unquoted name: the text after a `%%` is no comment, and the
@@ -2281,14 +2295,20 @@ an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
 except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
-is printed `id: 1%%{x}%%`.
+is printed `id: 1%%{x}%%`. Directives that touch one another at such an end have
+one space between them where that end has a space, and stay touching where it
+has none, as the formatter prints them without the quotes:
+`"a%%{x}%%%%{y}%%" - contains -> b` is printed
+`a %%{x}%% %%{y}%% - contains -> b`, and `b - contains -> "a%%{x}%%%%{y}%%"` is
+printed `b - contains -> a%%{x}%%%%{y}%%`.
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
 [fixture: directives/docref-in-quotes] [fixture: directives/inside-values]
 [fixture: directives/at-ends-of-quoted-names] [fixture:
 directives/at-ends-of-classes] [fixture: directives/at-ends-of-style-names]
-[fixture: directives/multiline-and-two-in-quotes]
+[fixture: directives/multiline-and-two-in-quotes] [fixture:
+directives/touching-at-ends-of-quoted-names]
 
 A `;` inside a closed directive keeps no quotes, on that line or in that text:
 mermaid.js removes the directive before it reads the line, so the line holds no

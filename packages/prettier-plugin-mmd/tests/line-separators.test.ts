@@ -5781,6 +5781,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     'requirementDiagram\n  style r fill:red "r"\n:::c;\u2028 %% c\n \t\n  class r c\n  r - satisfies -> b\n',
   ],
   [
+    "requirement: a name before a directive line that holds U+2028 keeps its quotes",
+    'requirementDiagram\nrequirement "a" \u2028%%{x}%%\n{\n}\n',
+    'requirementDiagram\n  requirement "a" \u2028%%{x}%%\n  {\n  }\n',
+  ],
+  [
     "requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line",
     'requirementDiagram\nrequirement \nr {\nid: 1\n}\nelement  \u2028 %%{x}%%  %% c  \n\n"e" \n:::c {\n}\n',
     'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element  \u2028 %%{x}%%  %% c  \n\n"e" \n:::c {\n  }\n',
@@ -49026,6 +49031,36 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n",
     ],
     [
+      "venn title: a U+2028 before a directive and a touching comment, an empty line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a comment line, an empty line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%% z\n\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%% z\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a directive line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%%{y}%%\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%%{y}%%\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, an empty line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, a comment line, an empty line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n%% z\n\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n%% z\n\n  set A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  set A\n",
+    ],
+    [
       "Venn title: two U+2028 before a directive and a touching comment, then two sets",
       "venn-beta\ntitle \u2028\u2028 %%{x}%%%% c\nset A\nset B\n",
       "venn-beta\n  title \u2028\u2028 %%{x}%%%% c\nset A\n  set B\n",
@@ -49034,6 +49069,46 @@ describe("title and composite-head boundaries beside hidden forms", () => {
       "Venn title: two U+2029 before a directive and a touching comment, then two sets",
       "venn-beta\ntitle \u2029\u2029 %%{x}%%%% c\nset A\nset B\n",
       "venn-beta\n  title \u2029\u2029 %%{x}%%%% c\nset A\n  set B\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      "venn-beta\ntitle \u2028 %%{x}%%%% c\n%% z\nset A\n",
+      "venn-beta\n  title \u2028 %%{x}%%%% c\n%% z\nset A\n",
+    ],
+    [
+      "venn title: a U+2029 before a directive and a touching comment, directly before a statement",
+      "venn-beta\ntitle \u2029 %%{x}%%%% c\nset A\n",
+      "venn-beta\n  title \u2029 %%{x}%%%% c\nset A\n",
+    ],
+    [
+      "venn title: a U+2028 before a directive and a touching comment, the end of the text after a set",
+      "venn-beta\nset A\ntitle \u2028 %%{x}%%%% c\n",
+      "venn-beta\n  set A\n  title \u2028 %%{x}%% %% c\n",
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, directly before a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, a comment line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n%% z\nPerson(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, an empty line, and a statement",
+      'C4Context\ntitle \u2028 %%{x}%%%% c\n\nPerson(a, "A")\n',
+      'C4Context\n  title \u2028 %%{x}%%%% c\n\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2029 before a directive and a touching comment, a directive line, and a statement",
+      'C4Context\ntitle \u2029 %%{x}%%%% c\n%%{y}%%\nPerson(a, "A")\n',
+      'C4Context\n  title \u2029 %%{x}%%%% c\n%%{y}%%\n  Person(a, "A")\n',
+    ],
+    [
+      "c4 title: a U+2028 before a directive and a touching comment, the end of the text after a person",
+      'C4Context\nPerson(a, "A")\ntitle \u2028 %%{x}%%%% c\n',
+      'C4Context\n  Person(a, "A")\n  title \u2028 %%{x}%%%% c\n',
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -50575,6 +50650,38 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
       "erDiagram\n  T { %%{x}%%\u2028\tint a } subgraph S accDescr {}\n  end\n",
     ],
   ])("puts one space after the `{`: %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("ishikawa whitespace after the directives of a line with a `;`", () => {
+  it.each([
+    [
+      "ishikawa: collapses the runs before a no-break space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ideographic space and a space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u3000 \n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before two touching directives",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%%%{z}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%%%{z}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before a comment line",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n%% c\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n    %% c\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ignored semicolon",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0;\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%;\n",
+    ],
+  ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })
 })

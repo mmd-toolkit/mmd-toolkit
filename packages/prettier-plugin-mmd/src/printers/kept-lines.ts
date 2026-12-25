@@ -2783,6 +2783,7 @@ export function findKeptBreaks(
   start: number,
   end: number,
   printsColonsSpaced = false,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const kept = new Set<number>()
   if (!spansLines(source, start, end)) return kept
@@ -2793,7 +2794,13 @@ export function findKeptBreaks(
   ) {
     if (
       isNextToTrivia(source, at, start, end) &&
-      !isInGapJoinedAfterDirective(source, at, start, end)
+      !isInGapJoinedAfterDirective(
+        source,
+        at,
+        start,
+        end,
+        dropsEmptyLinesBefore,
+      )
     )
       kept.add(at)
   }
@@ -2906,17 +2913,19 @@ export function linesHoldKeptSemicolon(
 
 /**
  * The line feed between `from` and `to`, two units of a statement, that the
- * directive before it does not keep: the only line feed of the gap, or the
- * first of those before a `}`, after a closed directive on the line of the
- * first unit, in a gap of closed directives and whitespace. A directive within a line is a mark like a block
- * comment, so the line feed after it is joined where it would be joined
- * without the directive (docs/compatibility.md, Line breaks after a
- * directive). Undefined for every other gap: a directive on a line of its own,
- * a `%%` comment, a `;`, or a U+2028 or a U+2029, which is printed as written
- * (but see `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would
- * not read the joined line the same (see `joinsIntoDirectionLine` and
- * `joinsTimelineComment`). `isBlank` says which characters may stand beside
- * the line feed and the directives.
+ * directive before it does not keep, in a gap of closed directives and
+ * whitespace, after a closed directive on the line of the first unit: the only
+ * line feed of the gap, or the first of those before a unit where no empty line
+ * is printed, a `}` or one that `dropsEmptyLinesBefore` holds the start of. A
+ * directive within a line is a mark like a block comment, so the line feed
+ * after it is joined where it would be joined without the directive
+ * (docs/compatibility.md, Line breaks after a directive). Undefined for every
+ * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
+ * U+2028 or a U+2029, which is printed as written (but see
+ * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
+ * the joined line the same (see `joinsIntoDirectionLine` and
+ * `joinsTimelineComment`). `isBlank` says which characters may stand beside the
+ * line feed and the directives.
  */
 export function findLineFeedAfterDirective(
   source: Source,
@@ -2924,7 +2933,10 @@ export function findLineFeedAfterDirective(
   to: number,
   isBlank: (character: string) => boolean = (character) =>
     isSpaceOrTab(character) || character === "\r",
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): number | undefined {
+  const dropsEmptyLines =
+    source.text[to] === "}" || dropsEmptyLinesBefore?.has(to) === true
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
@@ -2934,14 +2946,14 @@ export function findLineFeedAfterDirective(
     for (let offset = position; offset < itemStart; offset++) {
       const character = source.text[offset]
       if (character === "\n") {
-        // Empty lines before a `}` are dropped however the braces are printed,
-        // so their line feeds are joined with the first one.
-        const emptyLineBeforeClosing =
+        // Empty lines that are dropped however the gap is printed have their
+        // line feeds joined with the first one.
+        const droppedEmptyLine =
           lineFeed !== undefined &&
           lineFeed >= position &&
           index === trivia.length &&
-          source.text[to] === "}"
-        if (index === 0 || (lineFeed !== undefined && !emptyLineBeforeClosing))
+          dropsEmptyLines
+        if (index === 0 || (lineFeed !== undefined && !droppedEmptyLine))
           return undefined
         lineFeed ??= offset
       } else if (!isBlank(character)) {
@@ -2969,6 +2981,7 @@ export function isInGapJoinedAfterDirective(
   offset: number,
   start: number,
   end: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   // Every whitespace character is walked over, so that the gap is judged whole.
   const { trivia } = source
@@ -2997,7 +3010,13 @@ export function isInGapJoinedAfterDirective(
   return (
     from > start &&
     to < end &&
-    findLineFeedAfterDirective(source, from, to) !== undefined
+    findLineFeedAfterDirective(
+      source,
+      from,
+      to,
+      undefined,
+      dropsEmptyLinesBefore,
+    ) !== undefined
   )
 }
 
