@@ -463,9 +463,10 @@ function findNeededNameEnd(
     return previous + 1
   }
 
-  const following = isDropped ? findNameTailEnd(source, tailEnd + 1) : tailEnd
-  const next = findTriviaBetween(source, following, following + 1).at(0)
-  if (next?.type === "Comment") {
+  const isBeforeComment = isDropped
+    ? isCommentNext(source, tailEnd + 1)
+    : findTriviaBetween(source, tailEnd, tailEnd + 1).at(0)?.type === "Comment"
+  if (isBeforeComment) {
     // A comment takes the spaces and tabs before it and ends the name, so
     // none of them is read with it: a directive that whitespace keeps apart
     // from the text stands apart, and what else is written stays.
@@ -573,12 +574,14 @@ const findNamesByEnd = readOnce((diagram) => {
 
 /**
  * Whether the `;` at `offset` stays because the name that it follows would be
- * left without a text: the name has no text but whitespace, and that whitespace
- * would go without the `;`, since a comment takes the spaces and tabs before it
- * and the printer removes those at the end of a line and the whitespace at the
- * start of one. Whitespace of any other kind on the line of the text stays
- * without the `;`, so one before the `;` is text enough (docs/agentflow.md,
- * Names and headings).
+ * left without a text: the name has no text but whitespace, and too little of
+ * that whitespace would stay without the `;`. A name needs one whitespace
+ * character as its text, and one more before it to leave a click context that
+ * is pending there (see `readNameNeeds`). Without the `;`, a comment takes the
+ * spaces and tabs before it, and the printer removes those at the end of a line
+ * and at the start of one. What stays are the characters up to the last one
+ * that is neither a space nor a tab, and, where no comment ends the line, those
+ * that a directive follows (docs/agentflow.md, Names and headings).
  */
 export function keepsNameTerminator(source: Source, offset: number): boolean {
   if (
@@ -597,17 +600,28 @@ export function keepsNameTerminator(source: Source, offset: number): boolean {
     name = names.get(end)
   }
   const textEnd = findNameTextEnd(source, name.range[0], name.range[1])
-  if (!readNameNeeds(source, name, textEnd).needsText) return false
+  const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  if (!needsText) return false
+  // The whitespace characters that the name holds, and of them the ones that
+  // stay without the `;`: those up to the last one that is neither a space nor
+  // a tab, or that a directive follows on a line that no comment ends.
+  const takesSpaces = isCommentNext(source, offset + 1)
+  let held = 0
+  let staying = 0
+  let holdsLineBreak = false
   for (let position = textEnd; position < offset; position++) {
+    const directive = findTriviaBetween(source, position, position + 1).at(0)
+    if (!takesSpaces && directive?.type === "Directive") staying = held
     position = skipRemoved(source, position)
     if (position >= offset) break
     const character = source.text[position]
-    // What follows a line break goes with the `;`, as the indentation of its
-    // line.
-    if (character === "\n" || character === "\r") return true
-    if (!isSpaceOrTab(character)) return false
+    // A line break that the name holds is the one that leaves a click context.
+    if (character === "\n" || character === "\r") holdsLineBreak = true
+    held++
+    if (!isSpaceOrTab(character)) staying = held
   }
-  return isCommentNext(source, offset + 1)
+  if (staying >= (endsInClick ? 2 : 1)) return false
+  return holdsLineBreak || takesSpaces
 }
 
 /**
@@ -997,7 +1011,7 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
       name.parts.length < 2 ||
       last?.type !== "AgentflowLabel" ||
       last.kind !== "text" ||
-      last.value.trim() !== "" ||
+      [...last.value].some((character) => !isSpaceOrTab(character)) ||
       name.range[1] === source.text.length
     )
       return name.range[1]

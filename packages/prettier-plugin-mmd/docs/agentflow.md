@@ -345,16 +345,20 @@ names-and-headings/name-heading-multi-part-directive-end] [fixture:
 names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
 A `;` after a name that has no text but whitespace, such as `""` and a space,
-stays where that whitespace would go without it, since mermaid.js rejects the
-name without a text. That is so in two places: where only spaces and tabs stand
-between the name's last other character and the `;`, and a comment that follows
-on the line takes them; and where only spaces and tabs stand between that
-character and a line break that comes before the `;`, since the printer removes
-the whitespace at the end of a printed line and at the start of the next one. So
-`connector "" ;%% c` is printed `connector "" ; %% c`, and a line `  ;` after a
-line `flow click ""` is printed as written. Directives count as neither. Other
-whitespace on the line of that character, such as a no-break space, stays
-without the `;`, which is then dropped. The comment follows past whitespace,
+stays where too little of that whitespace would remain without it, since
+mermaid.js rejects the name without a text. A name needs one whitespace
+character as its text, and a name that ends with a click id, such as `click ""`,
+one more before it. Without the `;`, whitespace can go in two places: where a
+comment follows on the line, which takes the spaces and tabs before it, and
+where a line break comes before the `;`, since the printer removes the
+whitespace at the end of a printed line and at the start of the next one. In
+these places the `;` stays unless the characters that stay without it are as
+many as the name needs. Those are the characters up to the last one that is
+neither a space nor a tab, such as a no-break space, and, where no comment
+follows, the ones that a directive follows; a directive itself is not counted.
+So `connector "" ;%% c` is printed `connector "" ; %% c`, a line `  ;` after a
+line `flow click ""` is printed as written, and `connector ""` with a no-break
+space and `;%% c` loses its `;`. The comment follows past whitespace,
 directives, and more `;`, but not past a `;` that is printed as a statement of
 its own, as the second one of `connector "" ;;%% c` is in a `flow`: there the
 first `;` is dropped, and the whitespace before it stays.
@@ -371,11 +375,20 @@ names-and-headings/name-heading-blank-semicolon-empty-statement-comment]
 [fixture:
 names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
 [fixture:
-names-and-headings/name-heading-blank-kept-semicolon-next-line-comment] [test:
-agentflow: no-break space after an empty string before a semicolon and a
+names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+[fixture:
+names-and-headings/name-heading-blank-semicolon-directive-next-line-connector]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-directive-next-line-comment]
+[fixture:
+names-and-headings/name-heading-blank-kept-semicolon-after-directive-next-line]
+[test: agentflow: no-break space after an empty string before a semicolon and a
 comment] [test: agentflow: no-break space after an empty string before a line
 break and a semicolon] [test: agentflow: no-break space at the start of the line
-of a semicolon after an empty string after click]
+of a semicolon after an empty string after click] [test: agentflow: no-break
+space after an empty string before two semicolons and a comment] [test:
+agentflow: no-break space and a space after an empty string after click before a
+semicolon and a comment]
 
 The rules above and below for a name of several parts, for a name that holds a
 directive, and for the characters that a name needs apply where the text of the

@@ -376,19 +376,23 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-semicolon-in-name-needed-space-in-flow]
 
 `""` と空白 1 つのように、空白のほかに本文がない名前があります。
-その後ろの `;` は、落とすとその空白がなくなる所では残します。
+その後ろの `;` は、落とすと残る空白が足りなくなる所では残します。
 本文がない名前を mermaid.js が拒否するためです。
-1 つは、同じ行にコメントが続き、
-名前の最後のほかの文字と `;` の間がスペースとタブだけの所です。
-コメントは直前のスペースとタブを取ります。
-もう 1 つは、`;` より前に改行があり、
-その文字と改行の間がスペースとタブだけの所です。
-印字する行の末尾の空白と、次の行の先頭の空白は落ちます。
+名前には本文として空白文字が 1 つ要り、
+`click ""` のようにクリックの ID で終わる名前には、その前にもう 1 つ要ります。
+`;` を落とすと空白が消えうる所は 2 つです。
+1 つは、同じ行にコメントが続く所で、コメントは直前のスペースとタブを取ります。
+もう 1 つは、`;` より前に改行がある所で、印字する行の末尾の空白と、
+次の行の先頭の空白は落ちます。
+この 2 つの所では、`;` がなくても残る文字が、
+名前に要る数だけなければ `;` を残します。
+残る文字は、改行しないスペースのような、
+スペースでもタブでもない文字のうち最後のものまでと、コメントが続かないときは、
+後ろにディレクティブがある文字です。
+ディレクティブそのものは数えません。
 そのため `connector "" ;%% c` は `connector "" ; %% c` になり、
 `flow click ""` の行の後ろの `  ;` の行は書かれたままになります。
-ディレクティブはどちらの条件でも数えません。
-その文字と同じ行にある、改行しないスペースなどのほかの空白は、
-`;` がなくても残るので、`;` は落とします。
+`connector ""`、改行しないスペース、`;%% c` と続く形では、`;` を落とします。
 コメントは、空白、ディレクティブ、ほかの `;` を飛び越して数えます。
 ただし、独立した文として印字する `;` は飛び越しません。
 `flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例で、
@@ -403,12 +407,17 @@ click の id を終わらせる文字と、
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-connector]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-next-line-comment]
+[fixture: names-and-headings/name-heading-blank-semicolon-directive-next-line-connector]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-directive-next-line-comment]
+[fixture: names-and-headings/name-heading-blank-kept-semicolon-after-directive-next-line]
 [test: agentflow: no-break space after an empty string before a semicolon and a
 comment]
 [test: agentflow: no-break space after an empty string before a line break and a
 semicolon]
 [test: agentflow: no-break space at the start of the line of a semicolon after an
 empty string after click]
+[test: agentflow: no-break space after an empty string before two semicolons and a comment]
+[test: agentflow: no-break space and a space after an empty string after click before a semicolon and a comment]
 
 複数の部分からなる名前、ディレクティブを持つ名前、
 名前に要る文字についての上と下の決まりは、
