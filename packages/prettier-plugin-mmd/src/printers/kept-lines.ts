@@ -2247,8 +2247,10 @@ export function editsChangeSemicolons(
       needsTerminator(offset)
     )
       return true
+    const [node] = nodesAt(source, offset)
     if (
-      nodesAt(source, offset).at(0)?.type.endsWith("EmptyStatement") === true &&
+      (node?.type === "FlowchartEmptyStatement" ||
+        node?.type === "AgentflowEmptyStatement") &&
       !isWordCharacter(source.text[previousRead(source, offset)])
     )
       return false
