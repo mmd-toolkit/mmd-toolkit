@@ -742,6 +742,24 @@ export function readGapElement(
 }
 
 /**
+ * Whether the `;` at `offset`, one that separates statements, is printed also
+ * where its statements go to lines of their own. `gapStart` is where the gap
+ * that holds it starts; with `offset` itself, a U+2028 or U+2029 anywhere
+ * before the `;` counts.
+ */
+export function staysOnSplitLine(
+  source: Source,
+  gapStart: number,
+  offset: number,
+): boolean {
+  return (
+    isAfterKeptLineSeparator(source, gapStart, offset) ||
+    keepsStyleTerminator(source, offset) ||
+    keepsNameTerminator(source, offset)
+  )
+}
+
+/**
  * Whether a `;` that separates statements follows a U+2028 or U+2029 that
  * lies before the gap, which the thing before the gap prints as written (the
  * text of a box, a title, or a subgraph name ends with it): only whitespace
@@ -837,10 +855,7 @@ function scanLines(
         break
       case "separator": {
         const staysWithPrevious =
-          !keepsSeparators &&
-          (isAfterKeptLineSeparator(source, start, offset) ||
-            keepsStyleTerminator(source, offset) ||
-            keepsNameTerminator(source, offset))
+          !keepsSeparators && staysOnSplitLine(source, start, offset)
         addPart(element.token, !(keepsSeparators || staysWithPrevious))
         // A `;` that stays after a U+2028 or U+2029 ends what stands with
         // the thing before the gap, as a `;` that is dropped does.

@@ -11339,6 +11339,88 @@ describe("a line separator that stays: before a word, a brace, or a style rule, 
   })
 })
 
+describe("a line separator on a line with a semicolon that is not printed", () => {
+  it.each([
+    [
+      "quadrant drops U+2028 at the start of a title before a point",
+      "quadrantChart\ntitle \u2028style:#x;\nA: [0.3, 0.6]\n",
+      "quadrantChart\n  title style:#x\n  A: [0.3, 0.6]\n",
+    ],
+    [
+      "quadrant drops U+2029 at the start of a title before a point",
+      "quadrantChart\ntitle \u2029style:#x;\nA: [0.3, 0.6]\n",
+      "quadrantChart\n  title style:#x\n  A: [0.3, 0.6]\n",
+    ],
+    [
+      "quadrant drops U+2029 at the start of a title",
+      "quadrantChart\ntitle \u2029style:#x;\n",
+      "quadrantChart\n  title style:#x\n",
+    ],
+    [
+      "quadrant drops U+2029 after the colon of accTitle",
+      "quadrantChart\naccTitle: \u2029style:#x;\n",
+      "quadrantChart\n  accTitle: style:#x\n",
+    ],
+    [
+      "quadrant drops U+2029 after the colon of accDescr",
+      "quadrantChart\naccDescr: \u2029style:#x;\n",
+      "quadrantChart\n  accDescr: style:#x\n",
+    ],
+    [
+      "sequence drops U+2029 after the colon of accTitle",
+      "sequenceDiagram\naccTitle: \u2029style:#x;\n",
+      "sequenceDiagram\n  accTitle: style:#x\n",
+    ],
+    [
+      "xychart drops U+2029 after the colon of accDescr",
+      "xychart\naccDescr: \u2029style:#x;\n",
+      "xychart\n  accDescr: style:#x\n",
+    ],
+    [
+      "quadrant drops U+2029 before the colon of a point",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6];\n',
+      'quadrantChart\n  "style:#x": [0.3, 0.6]\n',
+    ],
+    [
+      "quadrant drops U+2029 before the colon of a point with a point after it",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6]; B: [0.1, 0.2]\n',
+      'quadrantChart\n  "style:#x": [0.3, 0.6]\n  B: [0.1, 0.2]\n',
+    ],
+    [
+      "xychart drops U+2029 between an axis title and its categories",
+      'xychart\nx-axis "style:#x"\u2029[a, b];\nline [1, 2]\n',
+      'xychart\n  x-axis "style:#x" [a, b]\n  line [1, 2]\n',
+    ],
+    [
+      "quadrant keeps U+2029 with two semicolons",
+      "quadrantChart\ntitle \u2029style:#x;;\n",
+      "quadrantChart\n  title \u2029style:#x;;\n",
+    ],
+    [
+      "quadrant keeps U+2029 with a statement after the semicolon",
+      "quadrantChart\ntitle \u2029style:#x; accTitle: a\n",
+      "quadrantChart\n  title \u2029style:#x; accTitle: a\n",
+    ],
+    [
+      "quadrant keeps U+2029 with a comment after the semicolon",
+      "quadrantChart\ntitle \u2029style:#x; %% c\n",
+      "quadrantChart\n  title \u2029style:#x; %% c\n",
+    ],
+    [
+      "quadrant keeps U+2029 before a separating semicolon that stays",
+      'quadrantChart\ntitle "style:#y"\u2029; accTitle: a\n',
+      'quadrantChart\n  title "style:#y"\u2029; accTitle: a\n',
+    ],
+    [
+      "class keeps U+2029 and the semicolon of accTitle",
+      "classDiagram\naccTitle: \u2029style:#x;\n",
+      "classDiagram\n  accTitle: \u2029style:#x;\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("a link label beside whitespace", () => {
   it("swimlane link with CR after the closing arrow", async () => {
     await expectKept(

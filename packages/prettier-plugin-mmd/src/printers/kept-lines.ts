@@ -4,6 +4,7 @@ import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { staysOnSplitLine } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
@@ -3358,20 +3359,44 @@ function joinSegments(
 }
 
 /**
- * The segment without the `;` that the printer leaves out before a U+2028 or
- * U+2029 (see `isDroppedBeforeSeparator`).
+ * The segment without the `;` that the printer leaves out: before a U+2028 or
+ * U+2029 (see `isDroppedBeforeSeparator`) and, on a line whose statements it
+ * does not keep together, the `;` that it drops (see `isDroppedSemicolon`) and
+ * the `;` that separate statements, which go with the line breaks that replace
+ * them. A rule that the line has only through such a `;` is not there on a
+ * second formatting (docs/sequence.md, Line separators).
  */
 function withoutDroppedSemicolons(
   source: Source,
-  { text, offsets }: ReadableSegment,
+  segment: ReadableSegment,
+  keepsStatements: boolean,
 ): ReadableSegment {
-  const kept = offsets.flatMap((offset, index) =>
-    isDroppedBeforeSeparator(source, offset) ? [] : [index],
+  const dropped = new Set(
+    segment.offsets.filter(
+      (offset) =>
+        isDroppedBeforeSeparator(source, offset) ||
+        (!keepsStatements &&
+          source.text[offset] === ";" &&
+          (isDroppedSemicolon(source, offset) ||
+            isReplacedByLineBreak(source, offset))),
+    ),
   )
-  return {
-    text: kept.map((index) => text[index]).join(""),
-    offsets: kept.map((index) => offsets[index]),
-  }
+  return dropped.size === 0 ? segment : withoutOffsets(segment, dropped)
+}
+
+/**
+ * Whether the printer prints a line break in place of the `;` at `offset`: a
+ * `;` token that separates statements, so one that the line rule does not
+ * ignore and that is no punctuation of the grammar, and that does not stay on
+ * the split line (see `staysOnSplitLine`).
+ */
+function isReplacedByLineBreak(source: Source, offset: number): boolean {
+  return (
+    !source.ignoredSemicolons.has(offset) &&
+    !grammaticalSemicolonsOf(source).has(offset) &&
+    findTokenStartingAt(source, offset)?.value === ";" &&
+    !staysOnSplitLine(source, offset, offset)
+  )
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */
@@ -3962,14 +3987,18 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
+    const keepsStatements =
+      kept === undefined
+        ? findSemicolonLines(source).has(first)
+        : kept.joined.has(first) || kept.verbatim.has(first)
     const segments = readSegments(source, first, end).map((segment) =>
-      withoutDroppedSemicolons(source, segment),
+      withoutDroppedSemicolons(source, segment, keepsStatements),
     )
     if (kept !== undefined) {
       const text = segments.map((segment) => segment.text).join(" ")
       decides =
         segments.length > 1 &&
-        (kept.joined.has(first) || kept.verbatim.has(first)) &&
+        keepsStatements &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
     } else {
       decides =

@@ -2239,11 +2239,16 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. The `classDef` statement of a state diagram
-  stays as written, like the `classDef` and `style` statements of a class
-  diagram and the `style` statement of a block diagram: a space in place of the
-  character draws another figure in every version that counts that accepts both
-  forms, and for the block diagram in 10.9.8 and 11.7.0 (see
+  `: style x:#f00;` stays as well. A `;` that the formatter does not print there
+  is not read: one that it drops at the end of the line, and one between
+  statements that go to lines of their own. In a quadrant chart, `title`,
+  U+2029, and `style:#x;` is printed `title style:#x`, and `"style:#x"`, U+2029,
+  and `: [0.3, 0.6];` is printed `"style:#x": [0.3, 0.6]`. The `classDef`
+  statement of a state diagram stays as written, like the `classDef` and `style`
+  statements of a class diagram and the `style` statement of a block diagram: a
+  space in place of the character draws another figure in every version that
+  counts that accepts both forms, and for the block diagram in 10.9.8 and 11.7.0
+  (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The `classDef` statement of a block diagram stays as written too. So do the
   gaps of a statement, a member, a padding, or a line that the section of its
@@ -2412,6 +2417,20 @@ characters as escapes too (see
   that ends a participant] [test: sequence: U+2028 before an as that ends an
   actor] [test: timeline: U+2028 before the word of a style line, where the line
   rule cuts the rule]
+
+  [test: quadrant drops U+2028 at the start of a title before a point] [test:
+  quadrant drops U+2029 at the start of a title before a point] [test: quadrant
+  drops U+2029 at the start of a title] [test: quadrant drops U+2029 after the
+  colon of accTitle] [test: quadrant drops U+2029 after the colon of accDescr]
+  [test: sequence drops U+2029 after the colon of accTitle] [test: xychart drops
+  U+2029 after the colon of accDescr] [test: quadrant drops U+2029 before the
+  colon of a point] [test: quadrant drops U+2029 before the colon of a point
+  with a point after it] [test: xychart drops U+2029 between an axis title and
+  its categories] [test: quadrant keeps U+2029 with two semicolons] [test:
+  quadrant keeps U+2029 with a statement after the semicolon] [test: quadrant
+  keeps U+2029 with a comment after the semicolon] [test: quadrant keeps U+2029
+  before a separating semicolon that stays] [test: class keeps U+2029 and the
+  semicolon of accTitle]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so
