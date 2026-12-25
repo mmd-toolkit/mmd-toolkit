@@ -599,7 +599,7 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/swimlane-label-in-subgraph]
 
 ブロックが空のときと、`;` がもう 1 つ続くときは、波括弧を残します。
-どちらでも `B:[#z]` と印字します。
+サブグラフの外では、どちらでも `B:[#z]` と印字します。
 
 [fixture: statements-one-per-line/label-before-empty-description-block]
 [fixture: statements-one-per-line/two-semicolons-after-description-block]

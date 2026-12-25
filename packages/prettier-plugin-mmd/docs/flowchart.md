@@ -554,8 +554,8 @@ statements-one-per-line/label-and-description-before-end] [fixture:
 statements-one-per-line/label-before-subgraph-on-one-line] [fixture:
 statements-one-per-line/swimlane-label-in-subgraph]
 
-A block that is empty, or that a second `;` follows, keeps its braces, and
-`B:[#z]` is printed in both cases.
+A block that is empty, or that a second `;` follows, keeps its braces. Outside a
+subgraph, `B:[#z]` is printed in both cases.
 
 [fixture: statements-one-per-line/label-before-empty-description-block]
 [fixture: statements-one-per-line/two-semicolons-after-description-block]

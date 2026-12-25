@@ -1268,13 +1268,14 @@ semicolons/protected-multiline-domain-item-gap]
 
 Where inserting a space between touching components would make mermaid.js read a
 `;` it ignores, keep the components together. On a single line, only the
-indentation changes. In `complex "style:"accDescr{# x %% y};` the `:` must reach
-the `#` even though `%%` keeps the braces. A space before `accDescr` would make
-mermaid.js reject the `;`, even with a directive after the closing brace. A
-space between the items in `complex "classDef:""#x" accDescr{};` would do the
-same.
+indentation and the quotes of the items change. In
+`complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
+`%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
+the `;`, even with a directive after the closing brace. A space between the
+items in `complex "classDef:""#x" accDescr{};` would do the same.
 
-[fixture: description-blocks/percent-before-ignored-semicolon] [fixture:
+[fixture: semicolons/touching-items-with-single-quotes] [fixture:
+description-blocks/percent-before-ignored-semicolon] [fixture:
 description-blocks/directive-after-percent-block] [fixture:
 description-blocks/touching-items-before-empty-block]
 
@@ -1296,15 +1297,19 @@ match would make mermaid.js reject the line.
 semicolons/match-before-item-separator] [fixture:
 semicolons/match-across-domains]
 
-When a space between items on a later line of a domain statement would break
-this match, keep the whole statement as written. Only its first line takes the
-indentation of the body. For example, `"style:""#line;"` at the first column
-below `complex` stays at the first column. If the items on the next line are
-indented, keep that indentation and the spacing on the first line, as in
-`complex   "plain""next"`.
+When a space between two items on a later line of a domain statement would break
+this match, keep the two items together. If they stand on the last line of the
+statement, its line breaks, indentation and spacing also stay as written, except
+that its first line takes the indentation of the body. For example,
+`"style:""#line;"` at the first column below `complex` stays at the first
+column. If the items on the next line are indented, keep that indentation and
+the spacing on the first line, as in `complex   "plain""next"`. If more items
+follow on a later line, the two items share a line, and each other item stands
+on a line of its own.
 
 [fixture: semicolons/touching-items-on-next-line] [fixture:
-semicolons/touching-items-after-first-line]
+semicolons/touching-items-after-first-line] [fixture:
+semicolons/touching-items-before-later-items]
 
 Print the space before `accDescr` where `"style:#x"` already holds the match or
 the only `;` is in a following comment. A directive touching both the item and

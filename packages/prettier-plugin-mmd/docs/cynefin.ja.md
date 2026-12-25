@@ -1351,13 +1351,14 @@ cynefin-beta
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
 要素を接したままにします。
-1 行に収まるときは、字下げだけを整えます。
+1 行に収まるときは、字下げと項目の引用符だけを整えます。
 `complex "style:"accDescr{# x %% y};` では、
 `%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
 `accDescr` の前に空白を入れると、
 閉じ波括弧の後にディレクティブがあっても mermaid.js が `;` を拒否します。
 `complex "classDef:""#x" accDescr{};` の項目の間に空白を入れても同じです。
 
+[fixture: semicolons/touching-items-with-single-quotes]
 [fixture: description-blocks/percent-before-ignored-semicolon]
 [fixture: description-blocks/directive-after-percent-block]
 [fixture: description-blocks/touching-items-before-empty-block]
@@ -1381,14 +1382,19 @@ cynefin-beta
 [fixture: semicolons/match-before-item-separator]
 [fixture: semicolons/match-across-domains]
 
-ドメインの文の 2 行目以降で、項目の間の空白がこの一致を崩すときは、
-文全体を書かれたままにし、最初の行だけを本文の段に字下げします。
+ドメインの文の 2 行目以降で、2 つの項目の間の空白がこの一致を崩すときは、
+その 2 つを接したままにします。
+2 つが文の最後の行にあれば、文の改行、字下げ、空白も書かれたまま残し、
+最初の行だけを本文の段に字下げします。
 たとえば、`complex` の次の行の行頭にある `"style:""#line;"` は行頭に残します。
 次の行の項目が字下げされているときは、その字下げも、
 最初の行の `complex   "plain""next"` の空白も残します。
+後の行にも項目が続くときは、2 つの項目を同じ行に印字し、
+ほかの項目は 1 つずつ別の行に印字します。
 
 [fixture: semicolons/touching-items-on-next-line]
 [fixture: semicolons/touching-items-after-first-line]
+[fixture: semicolons/touching-items-before-later-items]
 
 `"style:#x"` の中で既に `:` が `#` に届くときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
