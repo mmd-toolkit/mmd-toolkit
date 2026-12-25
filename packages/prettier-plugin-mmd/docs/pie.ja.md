@@ -37,8 +37,9 @@ mermaid.js 10.9.8 がコメントとして読むディレクティブがある�
 `showData` の後に書かれた文をその行に残します。
 10.9.8 は行の残りをコメントとして読み、その文を描きませんが、
 別の行に置くと描くためです。
-10.9.8 は `%%{` の後に語が続くものだけをディレクティブとして読むので、
-`%%{!x}%%` はそのようなコメントで、`%%{x}%%` は違います。
+10.9.8 が `%%{` をディレクティブの始まりとして読むのは、
+その後に（間の空白は数えずに）ASCII の英数字か `_` が続くときだけです。
+そのため `%%{!x}%%` はそのようなコメントで、`%%{x}%%` は違います。
 `pie %%{!x}%% showData title T` は `title T` を見出しの行に残します。
 
 [fixture: pie/header/flag-comment-directive-title-kept]
@@ -46,6 +47,9 @@ mermaid.js 10.9.8 がコメントとして読むディレクティブがある�
 [fixture: pie/header/flag-comment-directive-acc-title-kept]
 [fixture: pie/header/flag-word-directive-title-moved]
 [fixture: pie/header/flag-comment-directive-line-before]
+[fixture: pie/header/flag-comment-directive-spaced-title-kept]
+[fixture: pie/header/flag-spaced-word-directive-title-moved]
+[fixture: pie/header/flag-comment-directive-after-directive-title-kept]
 
 入力（エスケープ表記）: `" \tpie   showData \"Revenue\":8"`
 

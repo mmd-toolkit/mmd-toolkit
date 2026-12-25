@@ -32,15 +32,19 @@ pie/header/header-spare-visible-lf]
 Where a directive before `showData` on the header line is one that mermaid.js
 10.9.8 reads as a comment, the statement written after `showData` stays on that
 line: 10.9.8 reads the rest of the line as the comment and draws no statement of
-it, and would draw one on a line of its own. It reads a directive as one only
-where a word follows the `%%{`, so `%%{!x}%%` is such a comment and `%%{x}%%` is
-none. `pie %%{!x}%% showData title T` keeps `title T` on the line of the header.
+it, and would draw one on a line of its own. It reads `%%{` as the start of a
+directive only where an ASCII letter, a digit, or `_` follows it, after any
+whitespace, so `%%{!x}%%` is such a comment and `%%{x}%%` is none.
+`pie %%{!x}%% showData title T` keeps `title T` on the line of the header.
 
 [fixture: pie/header/flag-comment-directive-title-kept] [fixture:
 pie/header/flag-comment-directive-section-kept] [fixture:
 pie/header/flag-comment-directive-acc-title-kept] [fixture:
 pie/header/flag-word-directive-title-moved] [fixture:
-pie/header/flag-comment-directive-line-before]
+pie/header/flag-comment-directive-line-before] [fixture:
+pie/header/flag-comment-directive-spaced-title-kept] [fixture:
+pie/header/flag-spaced-word-directive-title-moved] [fixture:
+pie/header/flag-comment-directive-after-directive-title-kept]
 
 Input (escaped): `" \tpie   showData \"Revenue\":8"`.
 
