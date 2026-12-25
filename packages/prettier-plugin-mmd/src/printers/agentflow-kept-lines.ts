@@ -60,17 +60,15 @@ export function findAgentflowKeptLines(
   // end/global never take LF, and %% after a separator is a real comment
   // (diagrams/agentflow.md, Shared units and Preserved comments;
   // docs/agentflow.md, Kept lines and Comments).
-  const afterWords = findSeparatorsAfterWords(source, statements, [
-    "accTitle",
-    "accDescr",
-    "click",
-    "call",
-    "href",
-  ])
+  const { wordLines, afterWords } = findSeparatorsAfterWords(
+    source,
+    statements,
+    ["accTitle", "accDescr", "click", "call", "href"],
+  )
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...Array.from(afterWords, (offset) => lineStartOf(source, offset)),
+    ...wordLines,
     ...findLinesAfterEmptyStyle(source, statements),
   ])
   const verbatim = new Set([

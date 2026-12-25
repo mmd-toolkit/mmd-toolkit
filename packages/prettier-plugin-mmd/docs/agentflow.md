@@ -459,11 +459,14 @@ and
 
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
-A U+2028 or U+2029 in the gap is left out as spaces and tabs are, except where
-[Line separators](./sequence.md#line-separators) keeps it.
+A U+2028 or U+2029 in the gap follows the same rule as spaces and tabs, except
+where [Line separators](./sequence.md#line-separators) keeps it. Between
+`flow style:` and `[#x;]`, a U+2028 therefore becomes one space to keep the `;`
+of the entity in the title.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
-U+2029 between a connector name and its title]
+U+2029 between a connector name and its title] [test: agentflow: U+2028 before a
+flow title with an entity]
 
 The `@{` of a data block touches an ordinary single-part name that has no title,
 as the `[` of a title does: `connector github @{ protocol: "mcp" }` is printed
@@ -1992,12 +1995,26 @@ kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
 compares which `;` the line rule ignores before and after spacing a whole kept
-line, and keeps the gaps that would change the reading. In
+line. In each gap where adding or removing whitespace would change the reading,
+the formatter keeps whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, a space on either side of the
 second arrow would make mermaid.js read `#35;` as an entity and reject the line,
-so it is printed `A --> click;style A fill: red;B["a:b"]-->C#35;`.
+so it is printed `A --> click;style A fill: red;B["a:b"]-->C#35;`. In
+`B:[   #z];D` after `A-->click;style A fill:red;`, the three spaces become one
+so that the `;` still separates `D`.
 
-[fixture: kept-lines/edge-before-entity]
+[fixture: kept-lines/edge-before-entity] [fixture:
+kept-lines/spaces-before-separator]
+
+A directive or comment after a final `;` needs no separator. Whether the line
+rule ignores the `;` in `%% #35;` makes no difference either, since it belongs
+to the comment. An extra `;` counts as a member of a `flow`, as in a subgraph,
+but a `global` has no such members.
+
+[fixture: kept-lines/heading-before-directive] [fixture:
+kept-lines/label-before-comment] [fixture: kept-lines/entity-in-comment]
+[fixture: kept-lines/empty-statement-in-flow] [fixture:
+kept-lines/empty-statement-in-global]
 
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other

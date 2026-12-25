@@ -340,6 +340,11 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta TB\n  flow F["T"]\n    A\n  end\n',
   },
   {
+    name: "agentflow: U+2028 before a flow title with an entity",
+    input: "agentflow-beta TB\nflow style:\u2028[#x;]\nA\nend\n",
+    output: "agentflow-beta TB\n  flow style: [#x;]\n    A\n  end\n",
+  },
+  {
     name: "agentflow: a comment and U+2028 between a flow name and its title",
     input: "agentflow-beta TB\nflow F %% c\u2028 [T]\nA\nend",
     output: "agentflow-beta TB\n  flow F %% c\u2028 [T]\n    A\n  end\n",
