@@ -1538,6 +1538,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
   ],
   [
+    "U+00A0 after a style before a subgraph header with a description block",
+    "flowchart TD\nA-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\nend\n",
+    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\n  end\n",
+  ],
+  [
     "U+2029 after the ignored `;` of an agentflow style on a kept line",
     "agentflow-beta TB\nA-->click;style A fill:#f00;\u2029\n",
     "agentflow-beta TB\n  A --> click;style A fill:#f00;\n",

@@ -350,15 +350,21 @@ export function ignoredSemicolonAtCommentEnd(
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
  * as one after it is. With `start`, whether it is still ignored on a line that
- * starts there.
+ * starts there. With edits, use the spacing of the printed line.
  */
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
+  edits?: readonly TextEdit[],
 ): boolean {
   return ignoredSemicolonsIn(
-    readSegments(source, start, lineEndOf(source, offset)),
+    readSegments(
+      source,
+      start,
+      lineEndOf(source, offset),
+      edits?.toSorted(compareEdits),
+    ),
   ).includes(offset)
 }
 

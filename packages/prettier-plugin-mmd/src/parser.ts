@@ -2,7 +2,7 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
-import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
+import { prepareDescriptionBlocksAndCynefinLines } from "./printers/accessibility-form.ts"
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
@@ -92,10 +92,10 @@ export function parseDocument(text: string): FormattedDocument {
     document,
     spaceSeparatorsBeforeJoins(document.source),
   )
-  // Keep the same description lines even when other blocks are rewritten
+  // Keep description and cynefin lines even when other blocks are rewritten
   // before layout (docs/compatibility.md, A description block on one line).
   const { type } = spaced.source.root.body
-  const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
+  const { text: rewritten, verbatim } = prepareDescriptionBlocksAndCynefinLines(
     spaced.source,
     type === "FlowchartDiagram"
       ? flowchartLayouts

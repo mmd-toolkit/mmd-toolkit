@@ -435,42 +435,88 @@ the arrow would break that match, so this line too stays as written.
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
+With `subgraph s;` before `accDescr {d};` in either example and `end` on a later
+line, the statements before `subgraph` still stay as written. Spacing the styles
+or the arrow would make the last `;` a member of the subgraph. After
+`accDescr {hasOwnProperty}`, that extra member makes mermaid.js reject the
+diagram. A following line `X-->Y` is still printed `X --> Y` inside the
+subgraph.
+
+[fixture: statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: statements-one-per-line/edge-before-subgraph-description-kept]
+[fixture: statements-one-per-line/subgraph-description-has-own-property]
+[fixture: statements-one-per-line/subgraph-description-on-diagram-header]
+[fixture: statements-one-per-line/nested-subgraph-description-kept] [fixture:
+statements-one-per-line/swimlane-subgraph-description-kept] [test: U+00A0 after
+a style before a subgraph header with a description block]
+
 When `A-->click;` keeps `subgraph s;accDescr {d};end` on the line of the
 preceding statements, `end` moves to its own line. The header line then ends in
 `subgraph s;accDescr: d;`, whether the styles or the arrow keep the last `;`
-ignored. A directive before the opening brace stays before the colon, as in
-`subgraph s;accDescr %%{init: {}}%%: d;`. In
+ignored. The same split applies in the body of the subgraph. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end`, the formatter keeps
+`fill:#f00,stroke:red` together, so the line ends in `accDescr: d;` and the
+description is `d`. A directive before the opening brace stays before the colon,
+as in `subgraph s;accDescr %%{init: {}}%%: d;`. In
 `style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` the statements split
 onto separate lines, so `subgraph s` stands alone and `accDescr: d` follows on
 the next line.
 
 [fixture: statements-one-per-line/style-before-subgraph-description-block]
 [fixture: statements-one-per-line/edge-before-subgraph-description-block]
-[fixture: statements-one-per-line/subgraph-description-with-directive] [fixture:
+[fixture: statements-one-per-line/description-before-subgraph-end] [fixture:
+statements-one-per-line/subgraph-description-with-directive] [fixture:
 statements-one-per-line/subgraph-description-block-split]
 
 The styles are spaced as usual where `a:#x` in the description still makes the
 rule ignore the `;`, and where a newly read `;` after an empty block adds
-nothing to the description. A `;` that mermaid.js already reads after the block
-on the same kept line keeps the braces, as in
+nothing to the description. If mermaid.js still reads the `;` after the block on
+the printed line, the block keeps its braces, as in
 `style A fill: red;accDescr { d };`.
 
 [fixture: statements-one-per-line/style-before-block-with-colon-and-hash]
 [fixture: statements-one-per-line/style-before-empty-description-block]
 [fixture: statements-one-per-line/description-block-before-read-semicolon]
 
-In `A-->click;style A fill:red;B:[ #z];accDescr {d};`, the last `;` separates
-statements as written, but printing `B:[#z]` makes the line rule ignore it. The
-block takes the colon at once, and the line ends in `accDescr: d;`. The same
-holds with a space before the `;`, a directive after it, the space before `)` in
-`call f(style:x );B[#z]`, or the space before the comma in
-`stroke:red:x ,fill#f00` of a swimlane diagram.
+At the top level, printing `B:[#z]` in
+`A-->click;style A fill:red;B:[ #z];accDescr {d};` makes the line rule ignore
+the last `;`. The formatter prints `accDescr: d;` in the same pass, even with a
+space before the `;` or a directive after it. Removing the space before `)` in
+`call f(style:x );B[#z]` or before the comma in `stroke:red:x ,fill#f00` in a
+swimlane diagram has the same effect.
 
 [fixture: statements-one-per-line/label-before-description-block] [fixture:
 statements-one-per-line/space-before-description-semicolon] [fixture:
 statements-one-per-line/directive-after-description-semicolon] [fixture:
 statements-one-per-line/call-before-description-block] [fixture:
 statements-one-per-line/swimlane-link-style-before-description-block]
+
+When a directive touches the end of the text inside the block, the colon form
+puts one space between them, as in `accDescr: d %%{init: {}}%%;`.
+
+[fixture: statements-one-per-line/directive-touching-description-text]
+
+When both `classDef` and `style` precede `B:[ #z]`, printing `B:[#z]` can make
+the two rules ignore both the final `;` and the one before `accDescr`. In
+`style B stroke: red;accDescr {d};` the description would then become part of
+the style. Keep the space before `#z` and the braces. This choice is made
+separately for each line. On the next line,
+`C-->click;style C fill: red;D:[ #y];accDescr {last};` prints as
+`C --> click;style C fill: red;D:[#y];accDescr: last;`.
+
+[fixture: statements-one-per-line/class-and-style-before-description] [fixture:
+statements-one-per-line/two-lines-with-description-blocks]
+
+In a subgraph, the last `;` is a member. Keep the space before `#z` and print
+`accDescr { d };` both in the body and with `subgraph s;` just before the
+description. In both places `end` stands on the next line, even when written
+right after the `;`. A swimlane subgraph also keeps the member.
+
+[fixture: statements-one-per-line/label-before-description-block-in-subgraph]
+[fixture: statements-one-per-line/label-before-subgraph-description] [fixture:
+statements-one-per-line/label-and-description-before-end] [fixture:
+statements-one-per-line/label-before-subgraph-on-one-line] [fixture:
+statements-one-per-line/swimlane-label-in-subgraph]
 
 A block that is empty, or that a second `;` follows, keeps its braces, and
 `B:[#z]` is printed in both cases.

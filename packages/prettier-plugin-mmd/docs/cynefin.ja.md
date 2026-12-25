@@ -1350,7 +1350,8 @@ cynefin-beta
 [fixture: semicolons/protected-multiline-domain-item-gap]
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
-字下げを除いて行を書かれたままにします。
+要素を接したままにします。
+1 行に収まるときは、字下げだけを整えます。
 `complex "style:"accDescr{# x %% y};` では、
 `%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
 `accDescr` の前に空白を入れると、
@@ -1379,6 +1380,15 @@ cynefin-beta
 [fixture: semicolons/match-across-items]
 [fixture: semicolons/match-before-item-separator]
 [fixture: semicolons/match-across-domains]
+
+ドメインの文の 2 行目以降で、項目の間の空白がこの一致を崩すときは、
+文全体を書かれたままにし、最初の行だけを本文の段に字下げします。
+たとえば、`complex` の次の行の行頭にある `"style:""#line;"` は行頭に残します。
+次の行の項目が字下げされているときは、その字下げも、
+最初の行の `complex   "plain""next"` の空白も残します。
+
+[fixture: semicolons/touching-items-on-next-line]
+[fixture: semicolons/touching-items-after-first-line]
 
 `"style:#x"` の中で既に `:` が `#` に届くときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。

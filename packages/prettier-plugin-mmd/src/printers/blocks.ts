@@ -4,7 +4,10 @@ import { builders, utils } from "prettier/doc"
 import type { Node, Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
-import { printAccessibilityLine } from "./accessibility-form.ts"
+import {
+  printAccessibilityLine,
+  printDescriptionBeforeSemicolon,
+} from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
@@ -114,6 +117,8 @@ export interface BlockRules<Statement extends Positioned> {
    * has them.
    */
   readonly lineEndStatementOf?: (statement: Statement) => Node
+  /** The protected spacing of a joined graph line, for a final `accDescr {d};`. */
+  readonly editsBefore?: (source: Source, offset: number) => readonly TextEdit[]
   /** The statement whose line opens the block, where it is one. */
   readonly openingStatement?: Node
   /**
@@ -1584,21 +1589,36 @@ export function printBlock<Statement extends Positioned>(
     }
     const parts: Doc[] = []
     let position = stretch.start
-    // Where the statements before the block of the stretch stay as written,
-    // they are one part, which ends where the block starts.
-    const block = covered.at(-1)
+    // The block prints its own opening line. A description can also need
+    // the statements and gaps before the opening to stay as written
+    // (docs/compatibility.md, A description block on one line).
+    const last = covered.at(-1)
     const isWrittenBeforeBlock =
       covered.length > 1 &&
-      block !== undefined &&
-      rules.holdsStatements(block) &&
-      rules.writtenBeforeBlock?.(position, printedStartOf(block)) === true
+      last !== undefined &&
+      rules.holdsStatements(last) &&
+      (source.verbatimDescriptionLines?.has(lineStartOf(source, position)) ||
+        rules.writtenBeforeBlock?.(position, printedStartOf(last)) === true)
     if (isWrittenBeforeBlock) {
       parts.push(
-        printAsWritten(source, position, printedStartOf(block)),
+        printAsWritten(source, position, printedStartOf(last)),
         docs[stretch.after - 1],
       )
-      position = rules.printedEnd(block)
+      position = rules.printedEnd(last)
     }
+    // Leave a container's opening line to the ordinary block layout. Its
+    // spacing can change when the closing `end` moves to its own line.
+    // An ignored final `;` stands against the text or its last directive.
+    const beforeSemicolon =
+      rules.editsBefore === undefined ||
+      (!bounds.isTopLevel && stretch.start === bounds.start)
+        ? undefined
+        : printDescriptionBeforeSemicolon(
+            source,
+            covered.at(-2),
+            last,
+            rules.editsBefore,
+          )
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1619,7 +1639,8 @@ export function printBlock<Statement extends Positioned>(
                     position === stretch.start &&
                     (stretch.start !== bounds.start ||
                       rules.keepsOpeningLine === false),
-                  atLineEnd: false,
+                  atLineEnd:
+                    beforeSemicolon !== undefined && statement === last,
                 },
                 keptInlineGapEnd,
                 rules.inlineGapBefore?.(statement),
@@ -1633,11 +1654,12 @@ export function printBlock<Statement extends Positioned>(
               ),
               keepsFollowing: staysAfterStretch(stretch, statement),
             })
-          : undefined) ?? docs[stretch.first + index],
+          : index === covered.length - 2
+            ? beforeSemicolon
+            : undefined) ?? docs[stretch.first + index],
       )
       position = rules.printedEnd(statement)
     }
-    const last = covered.at(-1)
     // A line separator is no whitespace to every rule of mermaid.js: the
     // whitespace after the last statement stays as written where it holds
     // one (docs/state.md, Line separators).

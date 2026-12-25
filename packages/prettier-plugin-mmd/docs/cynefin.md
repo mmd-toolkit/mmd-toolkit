@@ -1267,11 +1267,12 @@ semicolons/no-stretch-formatted] [fixture: semicolons/semi-line-other-value]
 semicolons/protected-multiline-domain-item-gap]
 
 Where inserting a space between touching components would make mermaid.js read a
-`;` it ignores, keep the line as written apart from indentation. In
-`complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
-`%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
-the `;`, even with a directive after the closing brace. A space between the
-items in `complex "classDef:""#x" accDescr{};` would do the same.
+`;` it ignores, keep the components together. On a single line, only the
+indentation changes. In `complex "style:"accDescr{# x %% y};` the `:` must reach
+the `#` even though `%%` keeps the braces. A space before `accDescr` would make
+mermaid.js reject the `;`, even with a directive after the closing brace. A
+space between the items in `complex "classDef:""#x" accDescr{};` would do the
+same.
 
 [fixture: description-blocks/percent-before-ignored-semicolon] [fixture:
 description-blocks/directive-after-percent-block] [fixture:
@@ -1294,6 +1295,16 @@ match would make mermaid.js reject the line.
 [fixture: semicolons/match-across-items] [fixture:
 semicolons/match-before-item-separator] [fixture:
 semicolons/match-across-domains]
+
+When a space between items on a later line of a domain statement would break
+this match, keep the whole statement as written. Only its first line takes the
+indentation of the body. For example, `"style:""#line;"` at the first column
+below `complex` stays at the first column. If the items on the next line are
+indented, keep that indentation and the spacing on the first line, as in
+`complex   "plain""next"`.
+
+[fixture: semicolons/touching-items-on-next-line] [fixture:
+semicolons/touching-items-after-first-line]
 
 Print the space before `accDescr` where `"style:#x"` already holds the match or
 the only `;` is in a following comment. A directive touching both the item and

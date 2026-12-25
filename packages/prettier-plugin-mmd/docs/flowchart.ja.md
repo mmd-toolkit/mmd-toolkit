@@ -466,10 +466,29 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/edge-before-description-block]
 
+どちらの例でも、`accDescr {d};` の前に `subgraph s;` があり、
+`end` が後の行にあるときは、`subgraph` の前の文も書かれたままにします。
+スタイルや矢印の空白を整えると、最後の `;` がサブグラフの要素になります。
+`accDescr {hasOwnProperty}` の後にこの要素が増えると、
+mermaid.js は図を拒否します。
+見出しの次の行の `X-->Y` は通常どおり `X --> Y` と印字します。
+
+[fixture: statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: statements-one-per-line/edge-before-subgraph-description-kept]
+[fixture: statements-one-per-line/subgraph-description-has-own-property]
+[fixture: statements-one-per-line/subgraph-description-on-diagram-header]
+[fixture: statements-one-per-line/nested-subgraph-description-kept]
+[fixture: statements-one-per-line/swimlane-subgraph-description-kept]
+[test: U+00A0 after a style before a subgraph header with a description block]
+
 `A-->click;` のために `subgraph s;accDescr {d};end`
 が前の文と同じ行に残るときは、`end` を自分の行に移します。
 そのため見出しの行の末尾は `subgraph s;accDescr: d;` になります。
 スタイルと矢印のどちらで最後の `;` が無視される場合も同じです。
+サブグラフの本文の行でも同じように `end` を分けます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end` では、
+スタイルに空白を入れないので、行末は `accDescr: d;` になり、
+説明は `d` のままです。
 開き波括弧の前のディレクティブは、
 `subgraph s;accDescr %%{init: {}}%%: d;` のようにコロンの前に残します。
 `style A fill:#f00,stroke:red;subgraph s;accDescr {d};end` では、
@@ -478,33 +497,61 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/style-before-subgraph-description-block]
 [fixture: statements-one-per-line/edge-before-subgraph-description-block]
+[fixture: statements-one-per-line/description-before-subgraph-end]
 [fixture: statements-one-per-line/subgraph-description-with-directive]
 [fixture: statements-one-per-line/subgraph-description-block-split]
 
 説明の中の `a:#x` によって同じ `;` が無視されるときも、
 空のブロックの後で新たに読まれる `;` が説明に入らないときも、
 スタイルは通常どおり整えます。
-文をまとめた行で mermaid.js がもともとブロックの後の `;` を読むときは、
+文をまとめた行の整形後も mermaid.js がブロックの後の `;` を読むときは、
 `style A fill: red;accDescr { d };` のように波括弧を残します。
 
 [fixture: statements-one-per-line/style-before-block-with-colon-and-hash]
 [fixture: statements-one-per-line/style-before-empty-description-block]
 [fixture: statements-one-per-line/description-block-before-read-semicolon]
 
-`A-->click;style A fill:red;B:[ #z];accDescr {d};` の最後の `;` は、
-書かれたままでは文を区切ります。
-`B:[#z]` と印字すると、行の規則がこの `;` を無視します。
-そのため、ブロックは 1 回の整形でコロンの形になり、
-行末は `accDescr: d;` になります。
-`;` の前に空白があるとき、後にディレクティブがあるとき、
-`call f(style:x );B[#z]` の `)` の前に空白があるとき、
-スイムレーンの `stroke:red:x ,fill#f00` のコンマの前に空白があるときも同じです。
+最上位の `A-->click;style A fill:red;B:[ #z];accDescr {d};` では、
+`B:[#z]` と印字すると、行の規則が最後の `;` を無視します。
+このとき、1 回の整形で `accDescr: d;` と印字します。
+`;` の前に空白があるときも、後にディレクティブがあるときも同じです。
+`call f(style:x );B[#z]` の `)` の前や、
+スイムレーンの `stroke:red:x ,fill#f00` のコンマの前の空白を取るときも、
+同じようにコロンの形にします。
 
 [fixture: statements-one-per-line/label-before-description-block]
 [fixture: statements-one-per-line/space-before-description-semicolon]
 [fixture: statements-one-per-line/directive-after-description-semicolon]
 [fixture: statements-one-per-line/call-before-description-block]
 [fixture: statements-one-per-line/swimlane-link-style-before-description-block]
+
+ブロック内の本文の末尾にディレクティブが接するときは、
+コロンの形では `accDescr: d %%{init: {}}%%;` のように間に空白を 1 つ置きます。
+
+[fixture: statements-one-per-line/directive-touching-description-text]
+
+`B:[ #z]` の前に `classDef` と `style` があるとき、`B:[#z]` と印字すると、
+2 つの規則が行末の `;` と `accDescr` の直前の `;` を無視することがあります。
+`style B stroke: red;accDescr {d};` では、説明がスタイルに入ってしまいます。
+そのため、`#z` の前の空白と波括弧を残します。
+この判断は行ごとに行います。
+次の行の `C-->click;style C fill: red;D:[ #y];accDescr {last};` は、
+`C --> click;style C fill: red;D:[#y];accDescr: last;` と印字します。
+
+[fixture: statements-one-per-line/class-and-style-before-description]
+[fixture: statements-one-per-line/two-lines-with-description-blocks]
+
+サブグラフの中では、最後の `;` はサブグラフの要素です。
+本文の行でも、説明の直前に `subgraph s;` がある行でも、`#z` の前の空白を残し、
+`accDescr { d };` と印字します。
+どちらの場合も、`;` の直後に書かれた `end` は次の行に移します。
+スイムレーンのサブグラフでも要素の `;` を残します。
+
+[fixture: statements-one-per-line/label-before-description-block-in-subgraph]
+[fixture: statements-one-per-line/label-before-subgraph-description]
+[fixture: statements-one-per-line/label-and-description-before-end]
+[fixture: statements-one-per-line/label-before-subgraph-on-one-line]
+[fixture: statements-one-per-line/swimlane-label-in-subgraph]
 
 ブロックが空のときと、`;` がもう 1 つ続くときは、波括弧を残します。
 どちらでも `B:[#z]` と印字します。

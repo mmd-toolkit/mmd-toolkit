@@ -2042,15 +2042,24 @@ these lines stays as written.
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
 
-In `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` inside `global`,
-printing `B:[#z]` makes the line rule ignore the last `;`, so the line ends in
-`accDescr: d;`. It does so also with a directive between the closing brace and
-the `;`. With `; %% c` after the block, the comment would become a part of the
-description after the colon, so the block keeps its braces.
+When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
+below the `global` header, printing `B:[#z]` makes the line rule ignore the last
+`;`, so the line ends in `accDescr: d;`. At the top level, after
+`A-->click;style A fill:red;B:[ #z];`, the block takes the colon even with a
+directive between the closing brace and the `;`. With `; %% c` after the block,
+the comment would become part of the description after the colon, so the block
+keeps its braces.
 
 [fixture: kept-lines/label-before-global-description-block] [fixture:
 kept-lines/directive-before-description-semicolon] [fixture:
 kept-lines/comment-after-description-semicolon]
+
+In a `flow`, the last `;` of such a line is a member of the flow. With either
+`style` or `classDef` before the label, the space before `#z` stays and the
+block keeps its braces.
+
+[fixture: kept-lines/label-before-description-block-in-flow] [fixture:
+kept-lines/class-before-description-in-flow]
 
 In `A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{%%{wrap}%%# d};`,
 printing the colon before spacing the label would change `# d` to `# d;`. Keep
@@ -2059,12 +2068,41 @@ the line as written.
 [fixture: kept-lines/label-before-block-with-text-directive]
 
 When `A-->click;style A fill:#f00,stroke:red;` shares its line with
-`flow f;accDescr {d};end` or `global;accDescr {d};end`, the `end` moves to its
-own line. The styles stay together without spaces, so the last `;` on the header
-line stays ignored and the line ends in `accDescr: d;`.
+`flow f;accDescr {d};end` or `global;accDescr {d};end`, `end` moves to its own
+line. The same holds when `A-->click;style A fill:#f00,stroke:red;` and
+`accDescr {d};end` share a line in the body of a `flow` or `global`. In both
+places the formatter keeps `fill:#f00,stroke:red` together, so the last `;`
+stays ignored and the line ends in `accDescr: d;`.
 
 [fixture: kept-lines/style-before-flow-description-block] [fixture:
-kept-lines/style-before-global-description-block]
+kept-lines/style-before-global-description-block] [fixture:
+kept-lines/description-before-flow-end] [fixture:
+kept-lines/description-before-global-end]
+
+With `end` already on a later line, the header line of either example stays as
+written, including the statements before `flow` or `global`. This also holds for
+a flow with a title or data. Spacing the styles would make mermaid.js read the
+last `;` as a statement. With a directive before the opening brace in
+`flow f;accDescr %%{init: {}}%%{d};`, the formatter puts the directive before
+the colon and keeps `fill:#f00` together, so the description in
+`accDescr %%{init: {}}%%: d;` is still `d`.
+
+[fixture: kept-lines/style-before-flow-description-kept] [fixture:
+kept-lines/style-before-global-description-kept] [fixture:
+kept-lines/titled-flow-description-kept] [fixture:
+kept-lines/flow-description-after-data-kept] [fixture:
+kept-lines/flow-description-with-directive]
+
+In `A-->click;style A fill:red;flow;accDescr{# d};`, the space after the colon
+in `accDescr: # d` would itself break the match between `:` and `#`. The line
+stays as written. The same holds for
+`style A fill:red;global;accDescr{%%{init: {}}%%# d};` with or without
+`A-->click;` before it. mermaid.js removes the directive before matching the
+line.
+
+[fixture: kept-lines/unnamed-flow-description-kept] [fixture:
+kept-lines/global-description-with-directive-kept] [fixture:
+kept-lines/global-description-keeps-style-on-line]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a

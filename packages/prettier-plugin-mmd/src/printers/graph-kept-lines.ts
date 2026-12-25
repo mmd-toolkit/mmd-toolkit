@@ -149,8 +149,8 @@ const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /** The graph containers whose body is visited by the shared line rules. */
-function holdsStatements(
-  statement: GraphStatement,
+export function holdsStatements(
+  statement: Node,
 ): statement is
   | FlowchartSubgraphStatement
   | AgentflowFlowStatement
@@ -430,7 +430,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
   return lines
 }
 
-/** A graph statement's layout and the spacing proposed for a whole line. */
+/** A graph statement's layout and the spacing printed on a joined line. */
 export interface GraphLayouts<Statement extends GraphStatement> {
   readonly layout: (
     source: Source,
@@ -438,10 +438,11 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     nested: boolean,
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
-  readonly editsOnLine: (source: Source, line: number) => readonly TextEdit[]
+  /** Printing a block with a colon replaces its own layout. */
+  readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
 }
 
-/** The proposed spacing of each joined line and the layouts that print it. */
+/** The layouts and the spacing left after protecting each joined line. */
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
@@ -465,7 +466,7 @@ export function graphStatementLayout<
 ): GraphLayouts<Statement> {
   const bySource = new WeakMap<Source, JoinedGraphLines>()
 
-  /** Collect the same spacing proposals for description blocks and for layout. */
+  /** Share the protected spacing between description blocks and layout. */
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
@@ -503,7 +504,15 @@ export function graphStatementLayout<
     if (joined.size > 0) collect(statements, false)
     const result = { layouts, edits }
     for (const [line, members] of lines) {
-      protectJoinedLine(source, line, members, result, afterWords)
+      const spacing = protectJoinedLine(
+        source,
+        line,
+        members,
+        layouts,
+        afterWords,
+      )
+      if (members.some((item) => item.type.endsWith("AccDescrBlockStatement")))
+        edits.set(line, spacing)
     }
     bySource.set(source, result)
     return result
@@ -514,7 +523,11 @@ export function graphStatementLayout<
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
-    editsOnLine: (source, line) => joinedLines(source).edits.get(line) ?? [],
+    editsBefore: (source, offset) => {
+      const line = lineStartOf(source, offset)
+      const edits = joinedLines(source).edits.get(line) ?? []
+      return edits.filter((edit) => edit.range[0] < offset)
+    },
   }
 }
 
@@ -528,9 +541,9 @@ function protectJoinedLine(
   source: Source,
   line: number,
   statements: readonly GraphStatement[],
-  { layouts, edits: lineEdits }: JoinedGraphLines,
+  layouts: Map<GraphStatement, AtomLayout>,
   afterWords: ReadonlySet<number>,
-): void {
+): readonly TextEdit[] {
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
   const end = lineEndOf(source, line)
@@ -552,11 +565,8 @@ function protectJoinedLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
-  // A block printed with a colon replaces its own layout. Its other
-  // statements contribute their ordinary spacing to the same comparison.
-  if (statements.some((item) => item.type.endsWith("AccDescrBlockStatement")))
-    lineEdits.set(line, [...styles, ...gaps])
-  if (styles.length === 0 && gaps.length === 0) return
+  const spacing = [...styles, ...gaps]
+  if (spacing.length === 0) return spacing
   const accessibility = statements.find(isAccessibilityLineStatement)
 
   /** Accessibility text reads to the end of the line, past its written range. */
@@ -596,7 +606,7 @@ function protectJoinedLine(
     )
   }
 
-  if (!changes([...styles, ...gaps])) return
+  if (!changes(spacing)) return spacing
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -624,6 +634,7 @@ function protectJoinedLine(
     replaceInAtoms(source, atoms, remaining)
     layouts.set(statement, { ...layout, rules, atoms })
   }
+  return spacing.filter((edit) => !protectedGaps.has(edit.range[1]))
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

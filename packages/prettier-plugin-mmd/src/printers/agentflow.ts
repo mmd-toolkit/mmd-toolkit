@@ -264,6 +264,7 @@ function agentflowBlockRules(
 ): BlockRules<AgentflowStatement> {
   return {
     kept: findAgentflowKeptLines(source),
+    editsBefore: agentflowLayouts.editsBefore,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(

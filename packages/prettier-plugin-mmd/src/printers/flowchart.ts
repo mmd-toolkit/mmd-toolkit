@@ -252,6 +252,7 @@ function flowchartBlockRules(
 ): BlockRules<FlowchartStatement> {
   return {
     kept: findFlowchartKeptLines(source),
+    editsBefore: flowchartLayouts.editsBefore,
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
