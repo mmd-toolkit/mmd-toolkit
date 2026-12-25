@@ -118,6 +118,21 @@ Prettier は、`class A{}` も、`class A`、改行、`{}` も、
 [fixture: multi-line-statements/brace-after-comment-line-kept]
 [fixture: multi-line-statements/brace-after-directive-joined]
 
+名前の行の直後と、`{` の前の最後のコメント行の直後には、空行を印字しません。
+そこに空白とタブだけの行がある場合も同じです。
+mermaid.js はそこの空行を文の終わりと読み、`{` を拒否するからです。
+ディレクティブだけの行は、ディレクティブが取り除かれると同じ空行になるので、
+その最初の行の前にも空行を印字しません。
+コメント行の前の空行は残します。
+ディレクティブが名前の行の終わりにあるときは、`{` までの改行を、
+その行が間にあってもつなぎます。
+
+[fixture: composite-states/whitespace-line-before-body-removed]
+[fixture: composite-states/empty-line-before-directive-before-body-removed]
+[fixture: composite-states/empty-line-after-comment-before-body-removed]
+[fixture: composite-states/empty-line-before-comment-line-before-body-kept]
+[fixture: composite-states/whitespace-line-after-directive-before-body-joined]
+
 `state A { B --> C }` のように 1 行に書かれた本体は行に分け、区切りの `--` は、
 周りの文と同じ段に、行に単独で置きます。
 [requirement](./requirement.ja.md#本体) の本体は、空でない内容と閉じる `}` を、
@@ -672,7 +687,10 @@ flowchart と同じです。
 遷移の中や単独の行にある状態参照の `:::` は、
 前の状態にも後ろのクラスにも接します。
 `A :::c` と `A ::: c` は `A:::c` になります。
-mermaid.js はどの書き方も同じ状態として読みます。
+クラスは文が 1 つの状態を指す仕方の一部で、`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: whitespace-between-tokens/css-class-touches-separator]
 
@@ -3093,17 +3111,30 @@ stateDiagram-v2
 
 [test: a state line starting with a directive before U+2028]
 
-`#` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、接して書かれていても空白 1 つにします。
 `# c`、U+2028、`%%{x}%%`、空白 2 つ、`%% c` は、
 `# c` と `%%{x}%% %% c` の 2 行に印字します。
-空行を挟まずに次の行にコメント行か `End` という名前のノードがあるときは、
-行を書かれたまま残します。
+`%%` コメント行と、その前のディレクティブを飛ばした次の行に、文、`#` コメント、
+ディレクティブのどれかがあり、空行を挟まないときは、行を書かれたまま残します。
+そこが文のとき、mermaid.js は `%%` コメントを改行ごと取り除くので、
+その文は `#` コメントの一部です。
+2 行に分けると、
+mermaid.js が読む文になります（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください）。
 
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a comment line after it]
 [test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a node named End]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement on the next line]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and only a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a hash comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a directive and a comment line after it]
+[test: state: a hash comment line, U+2028, a directive, two spaces, a comment, and a statement after an empty line]
 [test: state: a hash comment line, U+2028, a directive, two spaces, and a comment]
 [test: state: a hash comment line, U+2028, a directive touching a comment]
 [test: state: a hash comment line, U+2028, a directive, a tab, and a comment]

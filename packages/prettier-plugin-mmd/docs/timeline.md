@@ -530,7 +530,9 @@ periods-and-events/continuation-trivia]
 
 A comment after a period stays on its line, with the whitespace written before
 it, which is part of the period. A comment that touches the period has one space
-before it, as other touching comments have (see [Comments](#comments)).
+before it, as other touching comments have, except after a period that is the
+word `title` or `section` alone, where it stays touching (see
+[Comments](#comments)).
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1777,6 +1779,22 @@ comments/after-direction-kept] [fixture:
 comments/after-direction-and-directive-kept] [fixture:
 comments/after-direction-and-open-directive-kept]
 
+A comment that touches a period that is the word `title` or `section`, in any
+case, stays touching, also with directives between the two: a space there would
+make the word the keyword, and the comment the text of a title or a section. In
+`title%%{x}%%#c`, `title` is a period and `#c` a comment, and `title%%{x}%% #c`
+is the title `#c` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: comments/after-title-word-period-kept] [fixture:
+comments/after-title-word-period-directive-kept] [fixture:
+comments/after-section-word-period-kept] [fixture:
+comments/after-section-word-period-two-directives-kept] [fixture:
+comments/header-title-word-period-kept] [fixture:
+comments/title-word-period-before-event-kept] [fixture:
+comments/title-word-period-at-end-kept] [fixture:
+comments/after-description-block-title-word-period-kept]
+
 A description block that a `%%` comment follows on its line stays a block.
 
 [fixture: comments/block-then-percent-comment-kept]
@@ -2116,11 +2134,12 @@ directive line at the end of the text] [test: timeline: an event that a comment
 after U+2028 joins to an empty line and a directive line, with an event after
 it]
 
-A comment line that starts with `#` or `%` ends at a U+2028 or U+2029, and the
-text after the character is a line of its own. A directive and a comment on that
-line are printed as on a line after a line feed: with one space between them
-where the source has whitespace there, and none where it has none. Prettier
-prints `/*x*/  // c` as `/*x*/ // c`, so
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed: with one space between them where the
+source has whitespace there, and none where it has none. Prettier prints
+`/*x*/  // c` as `/*x*/ // c`, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between the directive and the comment where whitespace was written: spaces,
 tabs, or another whitespace character that is no U+2028 or U+2029. Prettier
