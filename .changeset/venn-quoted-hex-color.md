@@ -2,5 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print `style A fill: "#ABC"` as `style A fill: #abc` on the first pass in
-`venn-beta` when CSS does not compare `stroke` by value.
+Fix a quoted hexadecimal color in a `venn-beta` `style` changing again on the
+second formatting: `style A fill: "#ABC"` is now printed `style A fill: #abc` at
+once, instead of `style A fill: #ABC` first.

@@ -2,10 +2,11 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep colors that CSS selects by value in `sequenceDiagram` and `venn-beta`, so
-with `[stroke="#ABC"]`, `style A stroke: #ABC` no longer becomes
-`style A stroke: #abc`. Version 0.9.0 began to print hexadecimal colors in lower
-case and add spaces after commas in color functions to give each color one
-spelling, but either change could stop a selector from matching. A selector
-comparing `fill` now preserves all `rect` and `box` colors, and one comparing
-`stroke` preserves `stroke` and `fill` in every Venn `style`.
+Keep the colors of a sequence `rect` or `box` and of a Venn `style` as written
+where the CSS of the diagram compares their attribute by value: with
+`[stroke="#ABC"]`, `style A stroke: #ABC` no longer becomes
+`style A stroke: #abc`. To give each color one spelling, 0.9.0 began to print
+hexadecimal colors in lower case with a space after each comma of a color
+function, and 0.11.0 to drop the spaces inside its parentheses, but each change
+could stop such a selector from matching. Colors are still printed that way
+where no selector compares `fill`, for `rect` and `box`, or `stroke`, for Venn.

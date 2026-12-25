@@ -424,11 +424,9 @@
   space after each comma, giving each color one form.
   
   > **NOTE:**\
-  > Overturned in the next release: these functions lose spaces and tabs after
-  > the `(` and before a comma or the `)`, except that colors stay as written in
-  > a `box` where not every browser reads them, in `rect` and `box` where CSS
-  > compares `fill` by value, and in the `stroke` and `fill` of a Venn `style`
-  > where CSS compares `stroke` by value.
+  > Overturned in the next release: these color functions are also printed
+  > without spaces or tabs after the `(` and before a comma or the `)`, and in a
+  > `box`, a color that not every browser reads stays as written.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `TB` in the header of a `flowchart` as `TD`: `flowchart TB` becomes
   `flowchart TD`. Before, since 0.6.0, the direction stayed as written, because
@@ -476,10 +474,6 @@
   of a `classDef` in `classDiagram`, and of a `style` with one style in
   `stateDiagram`, keep their case, because mermaid.js 10.9.8 draws those lines as
   text.
-
-  > **NOTE:**\
-  > Overturned in the next release: where CSS compares `stroke` by value in
-  > `venn-beta`, the colors of `stroke` and `fill` in every `style` keep their case.
 
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
   `flowchart`, `swimlane-beta`, `agentflow-beta`, and `quadrantChart`:
