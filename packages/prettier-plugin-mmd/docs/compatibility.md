@@ -16528,13 +16528,14 @@ hexadecimal digits, with one space between them: mermaid.js joins the words of
 such a value with one space, so `"red  blue"` is not the same without quotes,
 and `"1a"` would be read as a number and a name. A label is printed in quotes
 with the text between its brackets, without the spaces, tabs, and no-break
-spaces next to the brackets. A label of whitespace only stays as written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
-space in `set A[ ]`, but every version that counts rejects `set A[]` (see
+spaces next to the brackets. A label of whitespace only keeps whitespace between
+its brackets. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would
+remove the space in `set A[ ]`, but every version that counts rejects `set A[]`
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a `%%`, a directive, or a comment inside also stays as written.
-Between quotes, the directive or the comment would read as a part of the text.
-The targets, the id, and the label of a text with targets take the same forms.
+A label with a `%%`, a directive, or a comment inside stays as written. Between
+quotes, the directive or the comment would read as a part of the text. The
+targets, the id, and the label of a text with targets take the same forms.
 
 [fixture: venn/quotes/names-without-quotes] [fixture:
 venn/quotes/names-that-need-quotes] [fixture:
