@@ -572,6 +572,8 @@ Prettier は、
 [fixture: names-and-headings/heading-word-gap-before-semicolon]
 [fixture: names-and-headings/name-directive-trailing-dropped]
 [fixture: names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dropped]
+[fixture:
+names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
@@ -2138,6 +2140,62 @@ agentflow-beta TB
 [fixture: kept-lines/line-rule-safe-terminal]
 [fixture: kept-lines/line-rule-shift-unsafe]
 [fixture: kept-lines/line-rule-two-passes]
+
+行の規則が無視する `;` が値の中にある行は、
+その値を持つ文から行を始めると mermaid.js がその `;` を読むときに、
+文をまとめて残します。
+そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
+flow の題や名前やデータの文字になります。
+値自身の文字で規則が `;` を無視するときは、
+その `;` のために文をまとめることはしません。
+`B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
+`A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
+まとめたまま残します。
+
+[fixture: kept-lines/ignored-semicolon-in-string-after-click]
+[fixture: kept-lines/ignored-semicolon-in-string]
+[fixture: kept-lines/ignored-semicolon-in-markdown-string]
+[fixture: kept-lines/ignored-semicolon-in-edge-text]
+[fixture: kept-lines/ignored-semicolon-in-flow-title]
+[fixture: kept-lines/ignored-semicolon-in-flow-name]
+[fixture: kept-lines/ignored-semicolon-in-flow-data]
+[fixture: kept-lines/ignored-semicolon-in-flow-data-after-click]
+[fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-split]
+[fixture: kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
+
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、文をまとめた行では、
+`style`、`classDef`、`linkStyle` のスタイルを整形する前と後で、
+行の規則がどの `;` を無視するかを比べます。
+新たに無視される `;` があれば、それらのスタイルの並びの中の空白は、
+書かれたままにします（色の 16 進の数字は、このときも小文字にします）。
+mermaid.js が新たに読む `;` がエンティティ（`#word;`）を閉じたり、
+値の一部になったりするときも同じです。
+書かれた `accTitle:` や `accDescr:` の後の題や説明もそのような値です。
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
+と印字します。
+新たに読まれる `;` が文を区切るだけのときは、
+そのためにスタイルを書かれたままにはしません。
+`A-->click;style A fill:#f00,stroke-width:2px;` は
+`A --> click;style A fill: #f00, stroke-width: 2px;` と印字します。
+
+[fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept]
+[test: U+2029 after the ignored `;` of an agentflow style on a kept line]
+[fixture: kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
+
+`style` の規則が数えるのは `style` より後ろの `:` だけなので、
+`B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
+`fill:red:x,#f00;` では、コンマの後に空白を入れると、
+2 つ目の `:` からも `#` に届かなくなります。
+`x\:y:#f00;` では、最初の `:` がエスケープされているので、
+空白が入るのは 2 つ目の `:` の後です。
+どちらも書かれたままにします。
+`fill:red,x\:#f00;` は、`fill: red, x\:#f00;` と印字しても、
+エスケープされた `:` が `#` に届くので、`;` は無視されたままです。
+
+[fixture: kept-lines/colon-before-style]
+[fixture: kept-lines/style-comma-before-hash]
+[fixture: kept-lines/style-escaped-colon-before-colon]
+[fixture: kept-lines/style-escaped-colon-before-hash]
 
 ディレクティブの前の `;` は、flowchart 図と同じに扱います。
 詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
