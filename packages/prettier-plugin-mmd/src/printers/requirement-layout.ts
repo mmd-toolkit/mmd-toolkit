@@ -379,7 +379,7 @@ export function layoutRequirementStatement(
  * first line break are strings or read as `style-word` units; otherwise it
  * keeps its line break (docs/requirement.md, Styles and classes).
  */
-export function joinsClassStatement(
+function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
 ): boolean {

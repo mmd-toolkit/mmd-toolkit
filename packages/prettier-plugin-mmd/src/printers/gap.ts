@@ -87,8 +87,6 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
-  /** The items that actually print, with the spaces printed between them. */
-  readonly printedParts: readonly Part[]
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -481,80 +479,6 @@ export function readGap(
       semicolonLineRightAfter: false,
     },
   }
-}
-
-/**
- * Read the ordinary printed gap after `title` or `title:` (diagrams/requirement.md,
- * The statement context, rule 1, and diagrams/sequence.md, The statement
- * context, rule 14). Only the first two characters matter. A directive and an
- * ignored semicolon leave the spaces beside them. A comment line takes the
- * preceding whitespace-only lines with it (common.md, Comment lines).
- */
-export function readsTitleInGap(
-  source: Source,
-  gap: Gap,
-  before: string,
-  indentation: string,
-  next: { terminal: boolean; indentation: string; first: string },
-): boolean {
-  /** The spaces and first visible mark, or null for a removed comment line. */
-  function readRun(run: ItemRun, startsLine: boolean): string | null {
-    let text = !startsLine && run.spaceBefore ? " " : ""
-    for (const [index, part] of run.printedParts.entries()) {
-      if (index > 0 && part.spaceBefore) text += " "
-      if (isAbsentItem(part)) continue
-      const { item } = part
-      if (
-        startsLine &&
-        item.type === "Comment" &&
-        isPrintedAsCommentLine(source, item)
-      )
-        return null
-      return text + source.text[item.range[0]]
-    }
-    return text
-  }
-
-  /** A comment also removes the blank and directive lines pending before it. */
-  function afterBreak(): string {
-    let pending = ""
-    for (const line of gap.lines) {
-      const text = readRun(line.run, true)
-      if (text === null) {
-        pending = ""
-        continue
-      }
-      if (line.blankBefore) pending += "\n"
-      pending += `${indentation + text}\n`
-      if (!line.run.printsOnlyAbsentItems) return pending
-    }
-    // A blank before the closing or the end of the text drops out unless
-    // the last run of items takes a line of its own there.
-    if (gap.blankAfter && (!next.terminal || gap.leading !== null))
-      pending += "\n"
-    const following = next.first === "" ? "" : next.indentation + next.first
-    if (gap.leading === null) return pending + following
-    const text = readRun(gap.leading, true)
-    if (text === null) return following
-    if (next.terminal) return `${pending + indentation + text}\n`
-    return (
-      pending +
-      next.indentation +
-      text +
-      (gap.leading.spaceAfter ? " " : "") +
-      next.first
-    )
-  }
-
-  const trailing = gap.trailing === null ? "" : readRun(gap.trailing, false)
-  const text = `${before + (trailing ?? "")}\n${afterBreak()}`
-  return (
-    isWhitespace(text[0]) &&
-    text[1] !== undefined &&
-    text[1] !== "#" &&
-    text[1] !== ";" &&
-    text[1] !== "\n"
-  )
 }
 
 /**
@@ -1071,7 +995,7 @@ function toRun(
   let spaceWithin = false
   let spacePending = false
   let firstPrinted: Part | undefined, printed: Part | undefined
-  const printedParts: Part[] = []
+  let printsOnlyAbsentItems = true
   for (const [index, part] of parts.entries()) {
     const space: boolean =
       spacePending ||
@@ -1112,9 +1036,7 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printedParts.push(
-      space === part.spaceBefore ? part : { ...part, spaceBefore: space },
-    )
+    printsOnlyAbsentItems &&= isAbsentItem(part)
     spacePending = false
   }
   if (printed === undefined) return null
@@ -1140,7 +1062,6 @@ function toRun(
   return {
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
-    printedParts,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:
@@ -1159,7 +1080,7 @@ function toRun(
             !part.item.closed,
         }))
       : null,
-    printsOnlyAbsentItems: printedParts.every(isAbsentItem),
+    printsOnlyAbsentItems,
     tail,
     endsWithWhitespace: tail !== "" || keepsEndWhitespace(source, printed.item),
   }

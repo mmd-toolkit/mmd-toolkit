@@ -129,10 +129,17 @@ mermaid.js は `;` を改行と同じに読むからです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
 がこの削除を与えます。
 [flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とすためです。
-参加者の id `title` とコロンの後の隙間にある `;` は、
-[ディレクティブ](#ディレクティブ)を参照してください。
 
 [fixture: statements-one-per-line/semicolons-dropped]
+
+ただし、[`title:` の後の隙間](#ディレクティブ)に、
+同じ行の 2 文を区切る `;` を残すときは、2 文を 1 行に置きます。
+たとえば `A->>title:;A->>B:x` は `A ->> title:;A ->> B: x` と印字します。
+次の行に別のメッセージが続く `A ->> TiTle:;` のように、
+改行の前の `;` を残すこともあります。
+
+[fixture: statements-one-per-line/title-id-mixed-case]
+[fixture: statements-one-per-line/title-id-two-messages-on-one-line]
 
 [fixture: statements-one-per-line/title-id-directive-semicolon-before-end]
 [fixture: statements-one-per-line/title-id-semicolon-space-before-comment]
@@ -2638,10 +2645,11 @@ Prettier がブロックの中の行をそう印字するためです。
 通常の整形では mermaid.js が `title:` を題として読んで文を拒否する場合に限り、
 コロンの後から次の文、閉じるキーワード、テキストの末尾のいずれかまでの隙間を、
 書かれたまま残します。
-空行、`;`、ディレクティブ、コメント、行末の空白、次の行の字下げを含みます。
-mermaid.js はディレクティブと
-[コメント行](../../spec/docs/common.ja.md#コメント行)を除いた後、
-改行を含む空白 1 文字に `#`、`;`、改行以外の文字が続くと、
+空行、`;`、ディレクティブ、コメント、行末の空白を含みます。
+mermaid.js はディレクティブ、
+[コメント行](../../spec/docs/common.ja.md#コメント行)、
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する `;`
+を除いた後、改行を含む空白 1 文字に `#`、`;`、改行以外の文字が続くと、
 題として読みます
 ([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)の規則 14 を参照)。
 コメント行の直前に続く空行とディレクティブだけの行も一緒に除きます。
@@ -2661,6 +2669,31 @@ mermaid.js はディレクティブと
 [fixture: directives/title-id-link] [fixture: directives/title-links-directive]
 [fixture: directives/title-properties-directive]
 [fixture: directives/title-details-directive]
+
+行末やディレクティブの間に印字する空白やタブも数えます。
+改行の前にその 1 文字だけがあれば、題の本文がありません。
+
+[fixture: directives/title-id-trailing-space]
+[fixture: directives/title-id-trailing-tab]
+[fixture: directives/title-id-trailing-space-before-end]
+[fixture: directives/title-id-note-trailing-space]
+[fixture: directives/title-id-link-trailing-space]
+[fixture: directives/title-id-touching-directives-trailing-space]
+[fixture: directives/title-id-space-between-directives]
+[fixture: directives/title-id-link-space-between-directives]
+[fixture: directives/title-id-space-between-directives-before-end]
+[fixture: colons/title-id-ignored-semicolon-before-space]
+
+次の文や閉じるキーワードの行頭の字下げは隙間に含めません。
+その行の決まりに従って字下げし、複数行の参加者データなら、
+書かれた字下げを使います。
+それでも題と読まれるときは 1 桁目に置きます。
+`tabWidth` が 0 のとき、行頭のディレクティブに `;` が続けば題になりませんが、
+`#35;` のような文字参照は題の本文の先頭になります。
+
+[fixture: indentation/title-id-before-participant-data-use-tabs]
+[fixture: comments/title-id-before-leading-directive-zero-width]
+[fixture: statements-one-per-line/title-id-before-entity-zero-width]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。

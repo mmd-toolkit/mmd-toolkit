@@ -52,10 +52,14 @@ states.
 
 [fixture: indentation/description-block-lines-kept]
 
-The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
-which keeps the first column (see
-[Accessibility statements](#accessibility-statements)), and the indentation in a
-[gap kept after a name or value `title`](#directives).
+An `accTitle` or `accDescr` statement that holds a direction keeps the first
+column (see [Accessibility statements](#accessibility-statements)), even after a
+[gap kept after a name or value `title`](#directives). Otherwise the line after
+such a gap takes its usual indentation unless mermaid.js would still read a
+title, in which case it starts in the first column.
+
+[fixture: accessibility-statements/description-after-title-and-directive]
+[fixture: accessibility-statements/title-after-class-and-space]
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -141,13 +145,14 @@ The space before `{` also stands after an unquoted name, except for `title`.
 
 [fixture: bodies/opening-brace-after-one-space]
 
-The `{` touches an unquoted `title`, as in `element title{` and
-`requirement title{`. With a space, mermaid.js reads `title`, the space and the
-`{` as a title, which the grammar rejects (see
+The `{` touches an unquoted `title` in any letter case, whether it is the name,
+as in `element title{` and `requirement title{`, or the last class, as in
+`element e:::abc, TITLE{`. With a space, mermaid.js reads `title`, the space and
+the `{` as a title, which the grammar rejects (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: bodies/title-as-element-name] [fixture:
-bodies/title-as-requirement-name]
+bodies/title-as-requirement-name] [fixture: bodies/title-as-last-class]
 
 The keyword of a requirement is one of six kinds, printed in the case that the
 examples in the documentation of mermaid.js use (`FUNCTIONALREQUIREMENT` is
@@ -507,11 +512,12 @@ relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
 
 The first mark touches the left name when it is an unquoted `title`, as in
-`title- satisfies -> b`. With a space there, mermaid.js reads the relationship
-as a title and rejects it (see
+`title- satisfies -> b` and `title<- copies - a`. With a space there, mermaid.js
+reads the relationship as a title and rejects it (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
-[fixture: relationship-spacing/title-as-left-name]
+[fixture: relationship-spacing/title-as-left-name] [fixture:
+relationship-spacing/title-as-left-name-reverse]
 
 For the gap after the right name `title`, see [Directives](#directives).
 
@@ -2193,12 +2199,15 @@ Prettier prints the lines inside a block.
 comments/single-mark-lines-kept]
 
 The [gap after an unquoted `title`](#directives) can keep a comment and its
-indentation as written. In `class item title`, the name is on the line of the
-`class` keyword, where the lexer reads it in the style context, so the following
-`# css` takes the usual indentation.
+indentation as written. In `class item title` and `class item %%{x}%% title`,
+the lexer reads the name on the printed line of the `class` keyword in the style
+context, so the following `# css` takes the usual indentation. This also holds
+for a directive on the next line when formatting brings the name onto the line
+of the keyword.
 
-[fixture: comments/title-in-class-before-hash] [fixture:
-comments/title-and-space-as-target-before-hash] [fixture:
+[fixture: comments/title-in-class-with-directive-before-hash] [fixture:
+directives/title-in-joined-class] [fixture: comments/title-in-class-before-hash]
+[fixture: comments/title-and-space-as-target-before-hash] [fixture:
 comments/title-as-target-before-hash] [fixture:
 comments/title-touching-directive-before-hash] [fixture:
 comments/title-with-spaced-directive-before-hash] [fixture:
@@ -2343,13 +2352,14 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-After an unquoted `title` in any letter case, the entire gap up to the next
-statement, field, closing `}` or end of the text stays as written only if the
-usual formatting would make mermaid.js read the name or value as a title and
-reject the diagram. This applies to the right name of a relationship, the last
-class after `:::` or on a continuation line of `class`, and an `id`, `text`,
-`type` or `docRef` value. The gap includes blank lines, directives, comments,
-trailing whitespace and the indentation of the next line. After removing
+After an unquoted `title` in any letter case, the gap up to the next statement,
+field, closing `}` or end of the text stays as written only if the usual
+formatting would make mermaid.js read the name or value as a title and reject
+the diagram. This applies to the right name of a relationship, the last class
+after `:::` or on a continuation line of `class`, and an `id`, `text`, `type` or
+`docRef` value. The gap includes blank lines, directives, comments, trailing
+whitespace and any ignored `;` with the space before it. It stops before the
+[indentation](#indentation) of the next statement, field or `}`. After removing
 directives, [comment lines](../../spec/docs/common.md#comment-lines) and the `;`
 that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
 ignores, mermaid.js reads a title if one whitespace character, including a line
@@ -2358,7 +2368,8 @@ feed, is followed by a character other than `#`, `;` or a line feed (see
 rule 1). Quoted names and values and the names on the line of a `class`,
 `classDef` or `style` keyword are read in other contexts.
 
-[fixture: directives/class-kept-on-lines-title-before-hash] [fixture:
+[fixture: directives/title-space-before-ignored-semicolon] [fixture:
+directives/class-kept-on-lines-title-before-hash] [fixture:
 directives/title-before-ignored-semicolon-and-space] [fixture:
 directives/title-before-ignored-semicolon] [fixture:
 directives/after-relationship-to-title] [fixture:

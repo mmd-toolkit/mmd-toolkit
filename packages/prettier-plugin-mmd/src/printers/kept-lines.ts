@@ -2775,19 +2775,40 @@ export function findPotentialStyleRuleStretches(
 function ignoredSemicolonsIn(segments: readonly ReadableSegment[]): number[] {
   const ignored: number[] = []
   for (const segment of segments) {
-    let { text, offsets } = segment
-    for (const word of ["style", "classDef"]) {
-      const semicolon = findSemicolonIgnoredByWord(text, word)
-      if (semicolon === -1) continue
+    let { offsets } = segment
+    applyLineRule(segment.text, (semicolon) => {
       ignored.push(offsets[semicolon])
-      text = text.slice(0, semicolon) + text.slice(semicolon + 1)
       offsets = [
         ...offsets.slice(0, semicolon),
         ...offsets.slice(semicolon + 1),
       ]
-    }
+    })
   }
   return ignored.sort((a, b) => a - b)
+}
+
+/** The part from `start` on of a printed segment, as the lexer reads it. */
+export function withoutIgnoredSemicolons(text: string, start = 0): string {
+  let readStart = start
+  const read = applyLineRule(text, (semicolon) => {
+    if (semicolon < readStart) readStart--
+  })
+  return read.slice(readStart)
+}
+
+/** The second rule sees the segment without the semicolon that the first one removed. */
+function applyLineRule(
+  segment: string,
+  onIgnored: (semicolon: number) => void,
+): string {
+  let text = segment
+  for (const word of ["style", "classDef"]) {
+    const semicolon = findSemicolonIgnoredByWord(text, word)
+    if (semicolon === -1) continue
+    onIgnored(semicolon)
+    text = text.slice(0, semicolon) + text.slice(semicolon + 1)
+  }
+  return text
 }
 
 /**

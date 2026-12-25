@@ -1429,7 +1429,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+00A0 before end after a message to title, a comment and a semicolon",
     "sequenceDiagram\nloop x\nA->>title:\n%% c\n;\n\u00a0end",
-    "sequenceDiagram\n  loop x\n    A ->> title:\n%% c\n;\n\u00a0end\n",
+    "sequenceDiagram\n  loop x\n    A ->> title:\n%% c\n;\n  end\n",
   ],
   [
     "U+00A0 after a message to title before a directive",
@@ -6297,7 +6297,7 @@ const requirementWhitespaceExamples: readonly (readonly [
   [
     "U+00A0 after the field value title before the closing brace",
     "requirementDiagram\nelement e {\ntype: title\u00a0\n}\n",
-    "requirementDiagram\n  element e {\n    type: title\u00a0\n}\n",
+    "requirementDiagram\n  element e {\n    type: title\u00a0\n  }\n",
   ],
   [
     "U+00A0 around the colon of a field",

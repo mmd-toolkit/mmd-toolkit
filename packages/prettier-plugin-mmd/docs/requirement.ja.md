@@ -50,10 +50,14 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 
 [fixture: indentation/description-block-lines-kept]
 
-例外は 2 つあります。
 方向を含む `accTitle` と `accDescr` の文は、
+[名前か値の `title` の後に残す隙間](#ディレクティブ)の次でも、
 1 桁目を保ちます（[アクセシビリティの文](#アクセシビリティの文)を参照）。
-もう 1 つは、[名前か値の `title` の後に残す隙間](#ディレクティブ)の字下げです。
+ほかの行はその隙間の後でも通常どおり字下げし、
+それでも mermaid.js が題と読むときは 1 桁目に置きます。
+
+[fixture: accessibility-statements/description-after-title-and-directive]
+[fixture: accessibility-statements/title-after-class-and-space]
 
 入力
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -143,15 +147,16 @@ Prettier は、CSS の `a{\ncolor:red;\n}` を、
 
 [fixture: bodies/opening-brace-after-one-space]
 
-引用符のない `title` の後では、
-`element title{` や `requirement title{` のように、
-`{` を `title` に接して置きます。
+引用符のない `title`（大文字小文字は問いません）には `{` を接して置きます。
+`element title{` や `requirement title{` のように名前が `title` の場合も、
+`element e:::abc, TITLE{` のように最後のクラスが `title` の場合も同じです。
 空白を置くと、mermaid.js は `title` と空白と `{` を題として読み、
 文法がこれを拒否するためです
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
 
 [fixture: bodies/title-as-element-name]
 [fixture: bodies/title-as-requirement-name]
+[fixture: bodies/title-as-last-class]
 
 requirement の種類のキーワードは 6 つあり、
 mermaid.js の文書の例が使う大文字小文字で印字します。
@@ -535,13 +540,15 @@ Prettier が `x = a+b` を `x = a + b;` と印字するのと同じく、
 [fixture: relationship-spacing/one-space-between-units]
 [fixture: relationship-spacing/string-names]
 
-左の名前が引用符のない `title` なら、`title- satisfies -> b` のように、
+左の名前が引用符のない `title` なら、
+`title- satisfies -> b` や `title<- copies - a` のように、
 最初の記号を名前に接して置きます。
 空白を置くと、mermaid.js は関係文を題として読み、
 拒否するためです
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
 
 [fixture: relationship-spacing/title-as-left-name]
+[fixture: relationship-spacing/title-as-left-name-reverse]
 
 右の名前が `title` のときの隙間は、
 [ディレクティブ](#ディレクティブ)を参照してください。
@@ -2289,9 +2296,14 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 
 [引用符のない `title` の後の隙間](#ディレクティブ)では、
 コメントと字下げを書かれたまま残すことがあります。
-`class item title` の名前は `class` キーワードの行にあり、
-スタイルの文脈で読むため、次の行の `# css` は通常どおり字下げします。
+`class item title` や `class item %%{x}%% title` の名前は、
+印字した `class` キーワードの行にあり、スタイルの文脈で読むため、
+次の行の `# css` は通常どおり字下げします。
+整形で名前をキーワードの行に移したときも、
+次の行のディレクティブは通常どおり字下げします。
 
+[fixture: comments/title-in-class-with-directive-before-hash]
+[fixture: directives/title-in-joined-class]
 [fixture: comments/title-in-class-before-hash]
 [fixture: comments/title-and-space-as-target-before-hash]
 [fixture: comments/title-as-target-before-hash]
@@ -2449,7 +2461,9 @@ Prettier がブロックの中の行をそう印字するためです。
 書かれたまま残します。
 関係の右の名前、`:::` の後か `class` の続きの行の最後のクラス、`id`、`text`、
 `type`、`docRef` の値が当たります。
-空行、ディレクティブ、コメント、行末の空白、次の行の字下げを含みます。
+空行、ディレクティブ、コメント、行末の空白、
+無視される `;` とその前の空白を含みます。
+次の文、フィールド、閉じる `}` の行頭の[字下げ](#インデント)は含めません。
 mermaid.js はディレクティブ、
 [コメント行](../../spec/docs/common.ja.md#コメント行)、
 [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する `;`
@@ -2459,6 +2473,7 @@ mermaid.js はディレクティブ、
 引用符で囲んだ名前や値と、`class`、`classDef`、
 `style` のキーワードと同じ行にある名前は、別の文脈で読みます。
 
+[fixture: directives/title-space-before-ignored-semicolon]
 [fixture: directives/class-kept-on-lines-title-before-hash] [fixture:
 directives/title-before-ignored-semicolon-and-space]
 [fixture: directives/title-before-ignored-semicolon]

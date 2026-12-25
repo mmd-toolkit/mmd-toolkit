@@ -148,7 +148,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, 1),
   )
   const header = openingLine(
     printAtoms(source, layoutSequenceHeader(source, keyword), {
@@ -265,7 +265,7 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, depth + 1),
   )
   const header = openingLine(
     printAtoms(
@@ -334,11 +334,13 @@ function endsWithTitleColon(statement: SequenceStatement): boolean {
 function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  depth: number,
 ): BlockRules<SequenceStatement> {
   return {
     titleGap: {
       after: endsWithTitleColon,
-      indentation: indentationOf(options, 1),
+      options,
+      depth,
     },
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
