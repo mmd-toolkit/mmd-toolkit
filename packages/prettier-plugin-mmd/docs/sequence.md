@@ -906,12 +906,13 @@ and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 `rect rgb(1, %%{init: {}}%% 2, 3)`.
 
 mermaid.js writes the color of a `rect` and of a `box` into the `fill` attribute
-of an element as it is, so both stay as written where CSS can read that
+of an element as it is, so the color stays as written where CSS can read that
 attribute (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/rect-kept-where-css-reads-fill] [fixture:
 colors/box-kept-where-css-reads-fill] [fixture:
+colors/box-title-spaced-where-css-reads-fill] [fixture:
 colors/rect-kept-where-css-reads-words-of-fill] [fixture:
 colors/rect-spaced-where-css-asks-for-fill]
 

@@ -12,8 +12,8 @@ import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom, GapRule } from "./atoms.ts"
 import {
   canReadClassAttribute,
-  canReadFillAttribute,
-} from "./class-attribute.ts"
+  findAttributeColor,
+} from "./attribute-selectors.ts"
 import type { TextEdit } from "./layout.ts"
 import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
@@ -247,6 +247,7 @@ interface CollapseOptions {
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
   readonly inParts?: ReadParts
+  readonly keptHead?: number
 }
 
 /**
@@ -255,6 +256,14 @@ interface CollapseOptions {
  * the collapse of every run.
  */
 function findCollapse(options: CollapseOptions): (text: string) => string {
+  const { keptHead, ...rest } = options
+  if (keptHead !== undefined) {
+    const collapse = findCollapse(rest)
+    return (text) => {
+      const head = text.slice(0, keptHead)
+      return head + collapse(text).slice(collapse(head).length)
+    }
+  }
   if (options.label === true) return (text) => collapseLabelRuns(text, true)
   if (options.ends === true)
     return (text) => collapseEndRuns(text, options.markdown === true)
@@ -289,7 +298,8 @@ function findCollapse(options: CollapseOptions): (text: string) => string {
  * runs of tabs alone stay (see `collapseRunsKeepingTabs`). `inParts` tells that
  * the text is one that mermaid.js reads, and that the runs inside the name and
  * the URL of a link, or inside the strings of JSON, stay (see
- * `collapseRunsOutsideParts`).
+ * `collapseRunsOutsideParts`). `keptHead` is the length of the start of the
+ * text that stays as written.
  */
 export function collapsedRunsAtom(
   source: Source,
@@ -339,6 +349,7 @@ function collapsedTextOfAtom(
     readonly label?: boolean
     readonly ends?: boolean
     readonly endsDrawnTheSame?: boolean
+    readonly keptHead?: number
   },
 ): Atom {
   const text = source.text.slice(atom.start, textEnd)
@@ -368,7 +379,7 @@ function collapsedTextOfAtom(
       atom.end,
       options.ends !== true,
     ),
-  )
+  ).filter(({ range }) => range[0] >= atom.start + (options.keptHead ?? 0))
   if (collapses.length === 0) return atom
   const all = [...edits, ...collapses].sort((a, b) => a.range[0] - b.range[0])
   return {
@@ -905,21 +916,6 @@ function staysAsWrittenApartFromWhiteSpace(
 }
 
 /**
- * Whether mermaid.js writes a color function of `item`, a child of `node`, into
- * a `fill` attribute as it is: the text of a `rect`, and the text of a `box`
- * that starts with such a function.
- */
-function isFillColorText(source: Source, node: Node, item: Node): boolean {
-  if (node.type === "SequenceRectStatement") {
-    return item === node.color
-  }
-  const candidate = item.type === "SequenceBoxText" ? item.colorCandidate : null
-  return (
-    candidate !== null && source.text.slice(...candidate.range).includes("(")
-  )
-}
-
-/**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
  * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
  * `classDef` closes its rule and declares it in a rule of its own, which reach
@@ -1325,6 +1321,11 @@ interface FoundText {
    */
   readonly keeps?: KeptRuns
   /**
+   * The length of the start of the text that stays as written, a color that
+   * CSS can read in an attribute (see `findAttributeColor`).
+   */
+  readonly keptHead?: number
+  /**
    * Whether the text is a markdown string, whose runs at the ends are those
    * inside its backquotes (see `collapseEndRuns`).
    */
@@ -1369,6 +1370,8 @@ interface Texts {
   readonly tags: ReadonlyMap<number, KeepingTags>
   /** The `keeps` of the texts that keep runs, by the starts of their ranges. */
   readonly keeps: ReadonlyMap<number, KeptRuns>
+  /** The `keptHead` of the texts that have one, by the starts of their ranges. */
+  readonly keptHeads: ReadonlyMap<number, number>
   /** The starts of the ranges of the texts that are markdown strings. */
   readonly markdowns: ReadonlySet<number>
   /** The starts of the ranges of the texts whose ends a `white-space` leaves. */
@@ -1400,6 +1403,7 @@ function findTexts(source: Source): Texts {
     const inheriting = new Set<number>()
     const tags = new Map<number, KeepingTags>()
     const keeps = new Map<number, KeptRuns>()
+    const keptHeads = new Map<number, number>()
     const markdowns = new Set<number>()
     const endsDrawnTheSame = new Set<number>()
     for (const {
@@ -1411,6 +1415,7 @@ function findTexts(source: Source): Texts {
       inheriting: isInheriting,
       tags: keepingTags,
       keeps: kept,
+      keptHead,
       markdown,
       endsDrawnTheSame: isEndsDrawnTheSame,
     } of found) {
@@ -1429,6 +1434,7 @@ function findTexts(source: Source): Texts {
         if (isUnreached === true) unreached.add(range[0])
         if (isInheriting === true) inheriting.add(range[0])
         if (kept !== undefined) keeps.set(range[0], kept)
+        if (keptHead !== undefined) keptHeads.set(range[0], keptHead)
         if (markdown === true) markdowns.add(range[0])
         if (isEndsDrawnTheSame === true) endsDrawnTheSame.add(range[0])
       } else if (
@@ -1451,6 +1457,7 @@ function findTexts(source: Source): Texts {
       inheriting,
       tags,
       keeps,
+      keptHeads,
       markdowns,
       endsDrawnTheSame,
     }
@@ -1700,9 +1707,13 @@ function collectTexts(
       // A class text that the CSS of the diagram can read is no text of the
       // slots: it stays as written, and no declared `white-space` reaches it,
       // since it is the value of an attribute and no text that is drawn.
-      // A color that CSS can read in the `fill` attribute stays as written, with
-      // the texts inside it.
-      if (isFillColorText(source, node, item) && canReadFillAttribute(source)) {
+      // A color that goes into an attribute that CSS can read stays as written,
+      // with the texts inside it. The color of a `box` is the start of its
+      // title, whose other runs are drawn as one space (see `keptHead`).
+      if (
+        node.type !== "SequenceBoxText" &&
+        item === findAttributeColor(source, node)
+      ) {
         found.push({
           range: item.range,
           blank: false,
@@ -1711,6 +1722,12 @@ function collectTexts(
         })
         continue
       }
+      const color =
+        item.type === "SequenceBoxText"
+          ? findAttributeColor(source, item)
+          : null
+      const keptHead =
+        color === null ? undefined : color.range[1] - item.range[0]
       if (classFields.includes(key) && canReadClassAttribute(source))
         found.push({
           range: item.range,
@@ -1729,6 +1746,7 @@ function collectTexts(
           inheriting: inheritingFields.includes(key),
           ...(tags === undefined ? {} : { tags }),
           ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
+          ...(keptHead === undefined ? {} : { keptHead }),
         })
       else if (accessibilityFields.includes(key))
         found.push({ range: item.range, blank: false, unreached: true })
@@ -1839,6 +1857,7 @@ export function collapseTextAtoms(
           tabs: kept === "tabs",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
+          keptHead: texts.keptHeads.get(text[0]),
         })
   })
 }

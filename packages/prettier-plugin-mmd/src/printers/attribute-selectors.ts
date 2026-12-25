@@ -1,6 +1,8 @@
 import type { Node } from "@mmd-toolkit/ast"
-import { walk } from "./layout.ts"
+import { toAsciiLowerCase, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { textRead } from "./source.ts"
+import { answerAboutColor } from "./color-reading.ts"
 import type { CssReading } from "./css-reading.ts"
 import {
   findSelectorBrackets,
@@ -12,7 +14,10 @@ import { readBlockClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
 
 const readsClassBySource = new WeakMap<Source, boolean>()
-const readsFillBySource = new WeakMap<Source, boolean>()
+const readsColorBySource = {
+  fill: new WeakMap<Source, boolean>(),
+  stroke: new WeakMap<Source, boolean>(),
+}
 
 /**
  * Whether the CSS of the diagram can read the value of a `class` attribute as
@@ -42,25 +47,63 @@ export function canReadClassAttribute(source: Source): boolean {
 }
 
 /**
- * Whether a style sheet of the settings has an attribute selector on `fill`
- * that compares the value, so that the spaces of a color written into that
- * attribute are drawn. Every operator counts, `~=` too: a space added after a
- * comma splits a word that it reads. A selector that only asks for the
- * attribute (`[fill]`) does not (docs/compatibility.md, Colors that are drawn
- * the same).
+ * The color of `node` that mermaid.js writes as it is into an attribute that
+ * the CSS of the diagram can read, or null: the color of a `rect` and the color
+ * candidate of a `box`, which go into `fill`, and the value of a `fill` or a
+ * `stroke` of a Venn style, which the hand-drawn look writes into `stroke`. A
+ * color candidate that a browser does not read is the start of the title of its
+ * `box` and goes into no attribute. The look is not read: the host of
+ * mermaid.js can set it too (docs/compatibility.md, Colors that are drawn the
+ * same).
  */
-export function canReadFillAttribute(source: Source): boolean {
-  let can = readsFillBySource.get(source)
+export function findAttributeColor(source: Source, node: Node): Node | null {
+  switch (node.type) {
+    case "SequenceRectStatement":
+      return node.color !== null && canReadColorAttribute(source, "fill")
+        ? node.color
+        : null
+    case "SequenceBoxText": {
+      const candidate = node.colorCandidate
+      return candidate !== null &&
+        canReadColorAttribute(source, "fill") &&
+        answerAboutColor(textRead(source, ...candidate.range)) !== "not a color"
+        ? candidate
+        : null
+    }
+    case "VennStyleProperty": {
+      const key = toAsciiLowerCase(node.key.name)
+      return (key === "fill" || key === "stroke") &&
+        canReadColorAttribute(source, "stroke")
+        ? node.value
+        : null
+    }
+    default:
+      return null
+  }
+}
+
+/**
+ * Whether a style sheet of the settings has an attribute selector on the
+ * attribute `name` that compares the value, so that the spaces of a color
+ * written into it are drawn. Every operator counts, `~=` too: a space added
+ * after a comma splits a word that it reads. A selector that only asks for the
+ * attribute (`[fill]`) does not.
+ */
+function canReadColorAttribute(
+  source: Source,
+  name: "fill" | "stroke",
+): boolean {
+  let can = readsColorBySource[name].get(source)
   if (can === undefined) {
     can = readStyleSheets(source).some(({ css, startsIn }) =>
       holdsAttributeSelector(
         css,
         { startsIn, readsStylisComments: true },
-        "fill",
+        name,
         (index) => css.startsWith("~=", index) || readsWholeValue(css, index),
       ),
     )
-    readsFillBySource.set(source, can)
+    readsColorBySource[name].set(source, can)
   }
   return can
 }
@@ -155,8 +198,9 @@ function readsWholeValue(text: string, index: number): boolean {
 }
 
 /**
- * Where `name` that starts at `from` ends, or -1 where it does not start there. A letter of it may be written as an escape of CSS (`\63 lass`,
- * `c\lass`), which `readCssEscape` reads.
+ * Where `name` that starts at `from` ends, or -1 where it does not start there.
+ * A letter of it may be written as an escape of CSS (`\63 lass`, `c\lass`),
+ * which `readCssEscape` reads.
  */
 function skipName(text: string, from: number, name: string): number {
   let index = from

@@ -568,6 +568,13 @@ units, and after a comma it stands between two spaces (see
 venn/directives/color-function-gaps] [fixture:
 colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
 
+The hand-drawn look writes the value of a `fill` or a `stroke` into the `stroke`
+attribute as it is, so such a value stays as written where CSS can read that
+attribute (see
+[Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
+
+[fixture: colors/function-kept-where-css-reads-stroke]
+
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):
 

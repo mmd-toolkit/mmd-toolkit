@@ -1,5 +1,5 @@
 import type { Node } from "@mmd-toolkit/ast"
-import { canReadFillAttribute } from "./class-attribute.ts"
+import { findAttributeColor } from "./attribute-selectors.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { answerAboutColor, findColorFunctionCommas } from "./color-reading.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
@@ -86,8 +86,9 @@ function colorFunctionOf(node: Node): Node | null {
  * space after each comma, where mermaid.js draws the same figure
  * (docs/compatibility.md, Colors that are drawn the same). A directive in one of
  * these places touches both units, and after a comma it stands between two
- * spaces (docs/compatibility.md, Directives between tokens). The color of a
- * `rect` and of a `box` stays as written where CSS can read the attribute.
+ * spaces (docs/compatibility.md, Directives between tokens). A color that goes
+ * into an attribute that CSS can read stays as written (see
+ * `findAttributeColor`).
  */
 function findColorFunctionRespellings(
   source: Source,
@@ -96,8 +97,7 @@ function findColorFunctionRespellings(
 ): void {
   const target = colorFunctionOf(node)
   if (target === null) return
-  // A `rect` and a `box` write their color into a `fill` attribute as it is.
-  if (node.type !== "VennStyleProperty" && canReadFillAttribute(source)) return
+  if (findAttributeColor(source, node) !== null) return
   const [start, end] = target.range
   const text = textRead(source, start, end)
   // A `box` whose color a browser does not read has its whole text as its
