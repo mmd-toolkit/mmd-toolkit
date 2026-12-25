@@ -9,6 +9,7 @@ import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
+  endsWithTitleWord,
   includesLineSeparator,
   takesSpaceAtLineEnd,
   type LineEndPlace,
@@ -398,6 +399,13 @@ export interface BlockRules<Statement extends Positioned> {
    * statement stands at the level of the block.
    */
   readonly extraIndentationOf?: (statement: Statement) => string
+  /**
+   * The block indentation in diagrams where a line ending in `title` or
+   * `title:` can take the next line as title text. With any extra indentation
+   * of the unit, it decides what a line of directives leaves behind
+   * (docs/compatibility.md, A line of `%%` alone).
+   */
+  readonly indentationAfterTitle?: string
   /**
    * The indentation of a line of only a comment that starts with `%%{`
    * without being a directive, and of a line of a comment with the mark `%`
@@ -1060,6 +1068,34 @@ export function printBlock<Statement extends Positioned>(
     return { ...run, spaceBefore: true }
   }
 
+  /** The items printed after a statement, including any space before them. */
+  function spacedAfterStatement(
+    run: ItemRun | null,
+    statement: Statement,
+  ): ItemRun | null {
+    return spaced(run, rules.printedEnd(statement), {
+      statement: rules.lineEndStatementOf?.(statement),
+      opensBlock: false,
+    })
+  }
+
+  /**
+   * The indentation of a directive line if the preceding statement ends in
+   * a title word. A space or a `;` left after it prevents the line break
+   * from becoming the separator of a title.
+   */
+  function indentationAfterTitle(trailing: ItemRun | null): string | undefined {
+    const previous = statements[next - 1]
+    if (
+      rules.indentationAfterTitle === undefined ||
+      previous === undefined ||
+      !endsWithTitleWord(source, offset) ||
+      !endsLineWithStatement(spacedAfterStatement(trailing, previous))
+    )
+      return undefined
+    return rules.indentationAfterTitle + extra
+  }
+
   /**
    * Adds the items of a gap: those on the line before it to that line, and
    * those on lines of their own as lines. `nextIndex` is the index of the
@@ -1084,14 +1120,7 @@ export function printBlock<Statement extends Positioned>(
         opensBlock: true,
       })
     else if (previous === undefined) appendTrailing(lines, gap.trailing)
-    else
-      appendTrailing(
-        lines,
-        spaced(gap.trailing, rules.printedEnd(previous), {
-          statement: rules.lineEndStatementOf?.(previous),
-          opensBlock: false,
-        }),
-      )
+    else appendTrailing(lines, spacedAfterStatement(gap.trailing, previous))
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
@@ -1877,6 +1906,7 @@ export function printBlock<Statement extends Positioned>(
         : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
     const gap = directivesAsLineAfterRejecting(
       readGap(source, keptEnd === undefined ? offset : start, start, false, {
+        indentationAfterTitle,
         keepsInlineDirectivesWithPrevious:
           rules.keepsInlineDirectivesWithPrevious,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
@@ -1971,6 +2001,7 @@ export function printBlock<Statement extends Positioned>(
   const gap = directivesAsLineAfterRejecting(
     readGap(source, keepsEnd ? bounds.end : offset, bounds.end, false, {
       endsText: bounds.isTopLevel,
+      indentationAfterTitle,
       dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
       relocatedWhitespace: rules.relocatedWhitespace,
       omitted: rules.omittedRanges,

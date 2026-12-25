@@ -9733,6 +9733,27 @@ describe("a sequence diagram with a line separator", () => {
 })
 
 /**
+ * A line of U+00A0 is printed empty. After the `%%`, U+00A0 stays and
+ * makes the line a comment (docs/compatibility.md, A line of `%%` alone).
+ */
+describe("a sequence diagram with U+00A0 after `title:`", () => {
+  it.each([
+    [
+      "sequence whitespace-only line of U+00A0 before a line of `%%`",
+      "sequenceDiagram\nA->>title:\n\u00a0\n%% \n",
+      "sequenceDiagram\n  A ->> title:\n\n  %%\n",
+    ],
+    [
+      "sequence U+00A0 and a space after `%%` on the line after `title:`",
+      "sequenceDiagram\nA->>title:\n%%\u00a0 \n",
+      "sequenceDiagram\n  A ->> title:\n  %%\u00a0\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * mermaid.js removes directive lines, so a comment line after U+2028 that only
  * such lines follow goes to a line of its own (docs/compatibility.md, A comment
  * line after U+2028 or U+2029).
