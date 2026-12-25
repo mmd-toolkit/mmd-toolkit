@@ -2428,6 +2428,47 @@ Prettier は `x = a+b` を `x = a + b;` と印字します。
 [fixture: arrow-spacing/text-between-other-link-kinds]
 [fixture: arrow-spacing/directive-in-text-between-arrows]
 
+太線の矢印の末尾の `=` に接して書かれた `"` は、
+mermaid.js がこの 2 文字を引用符で囲んだ
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符)
+の始まりと読むところでは、接したままにします。
+辺のテキストの前でも、辺の後ろのノードの前でも同じです。
+mermaid.js はタグの中の `="…"` を `='…'` と読みます。
+`A["<a"]` の後ろで、後の `>` がタグを閉じるとき、
+`B =="y"==> C` の辺のテキストは両側の一重引用符を含む `'y'` で、
+`B ==="C"` の辺の後ろのノードは `'C'` です。
+空白を置くと `"` は文字列の始まりになります。
+辺のテキストは `y` に変わり、対象にするどの版も違う図を描きます。
+`B === "C"` は、対象にするどの版も拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+タグの外や、`==` と `"` の間に空白、ディレクティブ、
+コメント行を書いたところでは、
+`==` の最後の `=` からは引用符で囲んだ HTML 属性値が始まりません。
+mermaid.js はディレクティブやコメント行を取り除く前に、
+タグの中の `="` を探します。
+このとき、辺のテキストが文字列なら、ほかと同じように印字します（`B == y ==> C`、
+[Quotes](#quotes) を参照）。
+
+[fixture: arrow-spacing/thick-link-tag]
+[fixture: arrow-spacing/thick-link-tag-arrow]
+[fixture: arrow-spacing/thick-link-tag-circle]
+[fixture: arrow-spacing/thick-link-tag-cross]
+[fixture: arrow-spacing/thick-link-tag-space]
+[fixture: arrow-spacing/thick-link-no-tag]
+[fixture: arrow-spacing/thick-link-tag-id]
+[fixture: arrow-spacing/thick-link-tag-directive]
+[fixture: arrow-spacing/thick-link-tag-comment]
+[fixture: arrow-spacing/thick-link-tag-long]
+[fixture: arrow-spacing/thick-link-tag-both]
+[fixture: arrow-spacing/thick-link-tag-markdown]
+[fixture: arrow-spacing/thick-link-tag-edge-id]
+[fixture: arrow-spacing/thick-link-tag-swimlane]
+[fixture: arrow-spacing/thick-link-tag-swimlane-id]
+[fixture: arrow-spacing/thick-link-tag-comment-opens]
+[fixture: arrow-spacing/thick-link-tag-closing-quote]
+
 `|` で囲んだラベルは矢印とその `|` に接し、辺の id はその `@` と矢印に接します。
 矢印から離すと、ラベルや id は別のものに読めますが、
 mermaid.js はどちらもその矢印の一部として読むので、
@@ -2552,6 +2593,26 @@ flowchart LR
 flowchart LR
   A -- text --> B
   C == thick ==> D
+```
+
+入力
+([arrow-spacing/thick-link-tag-input.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-input.mmd)):
+
+```mmd
+flowchart LR
+A["<a"]
+B =="y"==> C
+D["c>"]
+```
+
+出力
+([arrow-spacing/thick-link-tag-output.mmd](../tests/fixtures/flowchart/arrow-spacing/thick-link-tag-output.mmd)):
+
+```mmd
+flowchart LR
+  A["<a"]
+  B =="y" ==> C
+  D["c>"]
 ```
 
 入力
@@ -3013,6 +3074,18 @@ mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#�
 [fixture: link-label-form/swimlane-unclosed-directive-on-line-as-written-to-pipes]
 [test: swimlane link with one space before an ignored semicolon on a kept line]
 [test: swimlane link with spaces around an ignored semicolon on a kept line]
+
+swimlane 図で、
+閉じる矢印の末尾の `=` と直後の `"` から引用符で囲んだ HTML
+属性値が始まるときは、ラベルを 2 つの矢印の間に残します。
+`B == wide ==="C"` の `wide` を移すと `=` と `"` が離れ、
+mermaid.js はノードの id の位置にある `"C"` を文字列と読みます。
+対象にするどの版も `B ===|wide| "C"` を拒否します（詳しくは
+[表](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形) を参照）。
+
+[fixture: link-label-form/swimlane-thick-link-tag-id]
+[fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
+[fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
