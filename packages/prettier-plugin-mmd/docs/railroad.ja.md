@@ -2424,7 +2424,7 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 [fixture: railroad/semicolons/ebnf-leading-c]
 [fixture: railroad/semicolons/ebnf-style-group-close]
 
-隙間の空白と行の結合は、印字する行の形で決めます。
+隙間の空白と行の結合は、規則と同じ行に印字するものを合わせて読みます。
 EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 `::=` の 2 つの `:` は数えません。
 そのため、`style::='x', 'z> #';` は `style = "x", 'z> #';` と印字し、
@@ -2434,11 +2434,13 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ebnf-comma-gap]
 [fixture: railroad/semicolons/ebnf-style-in-comment]
 [fixture: railroad/semicolons/ebnf-join-after-assignment]
+[fixture: railroad/semicolons/ebnf-join-after-directive]
 
 [別の行](#規則ごとの行)に印字する規則は、前の規則とは分けて読まれます。
 `r='style:';s='z #';` では、`:` と `#` が別々の行に分かれるので、
 2 つ目の規則は通常の空白を置いて `s = 'z #';` と印字します。
-規則の前のコメントは、規則と同じ行に移り、その行で読まれます。
+規則の前のコメントは、間にディレクティブがあっても、規則と同じ行に移り、
+その行で読まれます。
 `a='x';(*style*)b=':' , 'z #';` の 2 行目には、`style`、`:`、`#` があるので、
 カンマの前の隙間は残ります。
 
@@ -2447,6 +2449,7 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-split-rules]
 [fixture: railroad/semicolons/peg-split-rules]
 [fixture: railroad/semicolons/ebnf-comment-before-split-rule]
+[fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
 [hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
 その形と後続の規則は 1 行として読まれます。

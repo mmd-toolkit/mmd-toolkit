@@ -23725,7 +23725,7 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
 EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
-無視される `;` が変わらなければ `=` と印字します。
+コメントの外の `;` が無視されるかどうかが変わらなければ `=` と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
 正規化した Db が同じでも要素が 1 つの call と group は残します。

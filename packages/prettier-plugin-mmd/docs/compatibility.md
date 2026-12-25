@@ -23517,7 +23517,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where that keeps which `;` mermaid.js ignores (see
+as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in

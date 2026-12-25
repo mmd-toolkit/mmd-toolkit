@@ -2310,7 +2310,7 @@ argument lines.
 railroad/semicolons/ebnf-leading-c] [fixture:
 railroad/semicolons/ebnf-style-group-close]
 
-The gaps and the joins are decided on the lines as they are printed. Where EBNF
+The gaps and the joins read a rule with what is printed on its line. Where EBNF
 prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
 count. So `style::='x', 'z> #';` is printed `style = "x", 'z> #';`, and the two
 lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
@@ -2318,20 +2318,23 @@ lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
 [fixture: railroad/semicolons/ebnf-assignment-gap] [fixture:
 railroad/semicolons/ebnf-comma-gap] [fixture:
 railroad/semicolons/ebnf-style-in-comment] [fixture:
-railroad/semicolons/ebnf-join-after-assignment]
+railroad/semicolons/ebnf-join-after-assignment] [fixture:
+railroad/semicolons/ebnf-join-after-directive]
 
 A rule that is printed on a [line of its own](#statements-one-per-line) is read
 apart from the rule before it. In `r='style:';s='z #';` the `:` and the `#` then
 stand on different lines, so the second rule is printed with ordinary spaces as
-`s = 'z #';`. The comments before a rule move to its line with it and are read
-there: in `a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`,
-and a `#`, so the gap before its comma stays.
+`s = 'z #';`. The comments before a rule move to its line with it, also where a
+directive stands between them and the rule, and are read there: in
+`a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`, and a `#`,
+so the gap before its comma stays.
 
 [fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
 railroad/semicolons/ebnf-split-rules] [fixture:
 railroad/semicolons/ir-split-rules] [fixture:
 railroad/semicolons/peg-split-rules] [fixture:
-railroad/semicolons/ebnf-comment-before-split-rule]
+railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
+railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
 the rule after it are read as one line.

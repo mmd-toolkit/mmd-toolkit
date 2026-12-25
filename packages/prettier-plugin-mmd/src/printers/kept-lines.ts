@@ -2390,13 +2390,26 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   return omitted
 }
 
+const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
+
 /**
  * The offsets where the printer starts a new line. In a railroad diagram a
  * rule starts one unless a `;` or a hidden form keeps its line together
  * (docs/railroad.md, Semicolons and Hidden boundaries). The comments before
- * the rule go with it, so the cut follows the token before the rule.
+ * the rule go with it, also where a directive stands between them and the
+ * rule, so the cut follows the last token before the rule that is no
+ * directive.
  */
-function findPrintedLineCuts(source: Source): readonly number[] {
+export function findPrintedLineCuts(source: Source): readonly number[] {
+  const cached = printedLineCutsBySource.get(source)
+  if (cached !== undefined) return cached
+  const cuts = readPrintedLineCuts(source)
+  printedLineCutsBySource.set(source, cuts)
+  return cuts
+}
+
+/** The offsets of `findPrintedLineCuts`, without the cache. */
+function readPrintedLineCuts(source: Source): readonly number[] {
   const { body } = source.root
   if (body.type !== "RailroadDiagram") return findMovedClosingStarts(source)
   const kept = withHiddenFormLines(
@@ -2408,7 +2421,9 @@ function findPrintedLineCuts(source: Source): readonly number[] {
   for (const item of body.body) {
     if (item.type !== "RailroadRule") continue
     const line = lineStartOf(source, item.range[0])
-    const previous = findTokenEndingBefore(source, item.range[0])
+    let previous = findTokenEndingBefore(source, item.range[0])
+    while (previous?.type === "Directive")
+      previous = findTokenEndingBefore(source, previous.range[0])
     if (!kept.has(line) && previous !== undefined && previous.range[1] > line)
       cuts.push(previous.range[1])
   }
