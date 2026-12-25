@@ -11324,6 +11324,146 @@ describe("a line separator that stays: before a word, a brace, or a style rule, 
   })
 })
 
+describe("a link label beside whitespace", () => {
+  it("swimlane link with CR after the closing arrow", async () => {
+    await expectKept(
+      "swimlane-beta TB\nA -- a -->\nB\n",
+      "swimlane-beta TB\r  A -- a -->\r    B\r",
+      { endOfLine: "cr" },
+    )
+  })
+
+  it.each([
+    [
+      "swimlane label between two arrows after U+00A0",
+      "swimlane-beta TB\nA -- \u00a0a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+3000",
+      "swimlane-beta TB\nA -- a\u3000 --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows after U+2028",
+      "swimlane-beta TB\nA -- \u2028a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows that starts with a question mark after U+2029",
+      "swimlane-beta TB\nA -- \u2029? --> B\n",
+      "swimlane-beta TB\n  A -- \u2029? --> B\n",
+    ],
+    [
+      "agentflow label between two arrows that starts with a question mark after U+2028",
+      "agentflow-beta TB\nA -- \u2028? --> B\n",
+      "agentflow-beta TB\n  A -- \u2028? --> B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+2028",
+      "swimlane-beta TB\nA -- a\u2028 --> B\n",
+      "swimlane-beta TB\n  A -- a\u2028 --> B\n",
+    ],
+    [
+      "swimlane label between two arrows with U+2028 after the closing arrow",
+      "swimlane-beta TB\nA -- a -->\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028B\n",
+    ],
+    [
+      "swimlane label between two arrows with U+2029 after the closing arrow",
+      "swimlane-beta TB\nA -- a -->\u2029B\n",
+      "swimlane-beta TB\n  A -- a -->\u2029B\n",
+    ],
+    [
+      "swimlane link before two U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028\u2028B\n",
+    ],
+    [
+      "swimlane link before U+2028 and a space",
+      "swimlane-beta TB\nA -- a -->\u2028 B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028 B\n",
+    ],
+    [
+      "swimlane link with U+2028 inside a closed directive",
+      "swimlane-beta TB\nA -- a -->%%{wrap\u2028foo}%%B\n",
+      "swimlane-beta TB\n  A -- a -->%%{wrap\u2028foo}%%B\n",
+    ],
+    [
+      "swimlane link with U+2028 inside an unclosed directive",
+      "swimlane-beta TB\nA -- a -->  %%{wrap\u2028foo B\n",
+      "swimlane-beta TB\n  A -- a -->  %%{wrap\u2028foo B\n",
+    ],
+    [
+      "swimlane label between two arrows with a directive after U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028%%{init: {}}%%B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%%{init: {}}%%B\n",
+    ],
+    [
+      "swimlane link with a directive before U+2028",
+      "swimlane-beta TB\nA -- a -->%%{init: {}}%%\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->%%{init: {}}%%\u2028B\n",
+    ],
+    [
+      "swimlane label between two arrows with a directive between two U+2028",
+      "swimlane-beta TB\nA -- a -->\u2028%%{init: {}}%%\u2028B\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%%{init: {}}%%\u2028B\n",
+    ],
+    [
+      "swimlane link before U+2028 in a chain on a style line",
+      'swimlane-beta TB\nE["style:"] --> A -- a -->\u2028B --> C["#35;"]\n',
+      'swimlane-beta TB\n  E["style:"] --> A -- a -->\u2028B --> C["#35;"]\n',
+    ],
+    [
+      "swimlane link before U+2028 on a line that loses its semicolons",
+      'swimlane-beta TB\nA["style:#x"] -- a -->\u2028B;;\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a -->\u2028B\n',
+    ],
+    [
+      "swimlane link before an ignored semicolon and U+2028",
+      'swimlane-beta TB\nA["style:#x"] -- a -->;\u2028B\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a -->;\u2028B\n',
+    ],
+    [
+      "swimlane link before U+2028 and a comment line",
+      "swimlane-beta TB\nA -- a -->\u2028%% c\nB\n",
+      "swimlane-beta TB\n  A -- a -->\u2028%% c\nB\n",
+    ],
+    [
+      "swimlane link before U+2028 in a subgraph",
+      "swimlane-beta TB\nsubgraph s\nA -- a -->\u2028B\nend\n",
+      "swimlane-beta TB\n  subgraph s\n    A -- a -->\u2028B\n  end\n",
+    ],
+    [
+      "swimlane link before U+2028 and LF",
+      "swimlane-beta TB\nA -- a -->\u2028\nB\n",
+      "swimlane-beta TB\n  A -- a -->\n    B\n",
+    ],
+    [
+      "swimlane link with one space before an ignored semicolon on a kept line",
+      'swimlane-beta TB\nA["style:#x"] -- a --> ;B\u2028--> C\n',
+      'swimlane-beta TB\n  A["style:#x"] -->|a| ;B\u2028--> C\n',
+    ],
+    [
+      "swimlane link with spaces around an ignored semicolon on a kept line",
+      'swimlane-beta TB\nA["style:#x"] -- a --> ; B\u2028--> C\n',
+      'swimlane-beta TB\n  A["style:#x"] -- a --> ; B\u2028--> C\n',
+    ],
+    [
+      "agentflow label between pipes after U+00A0",
+      "agentflow-beta TB\nA -->|\u00a0a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+    [
+      "agentflow label between pipes with U+00A0 after the arrow",
+      "agentflow-beta TB\nA -->\u00a0|a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+  ] as const)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
