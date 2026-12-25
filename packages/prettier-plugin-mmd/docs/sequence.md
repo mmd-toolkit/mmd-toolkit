@@ -905,16 +905,20 @@ units, and after a comma it stands between two spaces (see
 and `rect rgb(1,%%{init: {}}%%2,3)` is printed
 `rect rgb(1, %%{init: {}}%% 2, 3)`.
 
-mermaid.js writes the color of a `rect`, and of a `box` with a participant, into
-the `fill` attribute of an element as it is, so the color stays as written where
-CSS can read that attribute (see
+For each `rect` and `box` it draws, mermaid.js copies the color it reads into
+the `fill` attribute, so the color stays as written where CSS can read that
+attribute. A `box` whose text contains U+2028 or U+2029 has the fill
+`transparent`, so a selector on `fill` has no effect on how the color function
+is printed (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/rect-kept-where-css-reads-fill] [fixture:
 colors/box-kept-where-css-reads-fill] [fixture:
 colors/box-title-spaced-where-css-reads-fill] [fixture:
 colors/rect-kept-where-css-reads-words-of-fill] [fixture:
-colors/rect-spaced-where-css-asks-for-fill]
+colors/rect-spaced-where-css-asks-for-fill] [test: the title of a box after its
+color and a U+2028 where CSS reads fill] [test: the title of a box after its
+color and a U+2029 where CSS reads fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped] [fixture:

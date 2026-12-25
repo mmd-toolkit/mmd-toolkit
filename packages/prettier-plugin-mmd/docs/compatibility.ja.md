@@ -14005,25 +14005,46 @@ Venn 図には色関数がありません。
 `rect` の後が関数のほかに文字を持つもの（`rgb(1,2,3) extra`）は、
 書かれたままです。
 
-mermaid.js は、`rect` の色と、`participant` か `actor` の文を持つ `box` の色を、
-そのまま要素の `fill` 属性に書きます。
-どちらの文もない `box` は描きません。
-手描きの見た目では、`set` の円の `stroke` 属性に、
-その `set` だけを対象にする `style` の最後の `stroke` の値を、
-`stroke` がなければ最後の `fill` の値を、そのまま書きます。
+mermaid.js は、`rect` や `box` を描くとき、
+読み取った色をそのまま `fill` 属性に書きます。
+`participant` と `actor` の文がどちらもない `box` は描きません。
+`box` のテキストに U+2028 か U+2029 があると、塗りは `transparent` になり、
+色の関数は属性に入りません。
+テキストの前の U+2028 はテキストに含まれず、色は読まれます。
+
+[fixture: sequence/colors/box-respelled-where-no-participant-draws-it]
+[test: the title of a box after its color and a U+2028 where CSS reads fill]
+[test: the title of a box after its color and a U+2029 where CSS reads fill]
+[test: the title of a box after a U+2028 and its color where CSS reads fill]
+
+Venn 図では、mermaid.js は `style` の対象の名前をソートし、`|` でつなぎます。
+つないだ名前が `set` の名前と同じなら、その円に `style` を適用します。
+たとえば、`style A,B` は `set "A|B"` の円に適用します。
+同じ名前に当たる `style` では、同じキーの後の値が、空でも前の値を置き換えます。
+手描きでは、円の `stroke` 属性に、最後の `stroke` の値をそのまま書きます。
+`stroke` がないか空なら、最後の `fill` の値が空でないときに、その値を書きます。
 キーは小文字のものだけを読みます。
-Venn の `style` のほかの値は、書かれたままではどの属性にも入りません。
-複数の `set` や text を対象にする `style` の値、
-`stroke` がある `set` の `fill` の値、後の同じキーが置き換える値、
-大文字のキーの値がこれに当たります。
-そのため、設定のスタイルシートにある、
-その属性の属性セレクターは関数の空白を読みます。
-そのようなセレクターがある場合は、色を書かれたまま残します。
+Venn の `style` のほかの色の関数は、書かれたままではどの属性にも入りません。
+たとえば、つないだ名前の `set` がなければ、色の関数は円に使われません。
+後で同じキーの値が置き換わる場合も同じです。
+
+[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set]
+[fixture: venn/colors/function-kept-in-fill-with-empty-stroke]
+[fixture: venn/colors/function-kept-where-joined-targets-name-a-set]
+[fixture: venn/colors/function-respelled-where-a-later-stroke-replaces-it]
+[fixture: venn/colors/function-respelled-where-no-circle-holds-it]
+
+この `fill` や `stroke` の値を比べる属性セレクターは、関数の空白を読めます。
+そのようなセレクターが設定のスタイルシートにある場合は、
+色を書かれたまま残します。
 `box` で残すのは色だけで、色の後の題名は、
 セレクターがない場合と同じように印字します。
+`participant` か `actor` の文がある `box` なら、
+`hideUnusedParticipants` で隠れても色は残します。
+大きさが 0 の `set` の円が描かれない場合も、色は残します。
 見た目は読みません。
 mermaid.js を組み込む側が指定することもできるためです。
-数えるすべての版が、2 つのテキストを違う形に描きます。
+色が属性に入るときは、数えるすべての版が、2 つのテキストを違う形に描きます。
 シーケンス図では `[fill*="0,   0"]`、
 手描きの Venn 図では `[stroke*="0,  0"]` のときです。
 セレクターは `class` のものと同じように数えます（詳しくは
@@ -14042,11 +14063,7 @@ Venn の `style` の値は `fill` 属性に入らないので、
 [fixture: sequence/colors/rect-spaced-where-css-asks-for-fill]
 [fixture: sequence/colors/rect-kept-where-the-font-family-reads-fill]
 [fixture: sequence/colors/box-title-runs-kept-beside-directive-in-color]
-[fixture: sequence/colors/box-respelled-where-no-participant-draws-it]
-[test: the title of a box after its color and a U+2028 where CSS reads
-fill] [fixture: venn/colors/function-kept-where-css-reads-stroke]
-[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set]
-[fixture: venn/colors/function-respelled-where-no-circle-holds-it]
+[fixture: venn/colors/function-kept-where-css-reads-stroke]
 [fixture: venn/colors/function-spaced-where-css-reads-fill]
 
 [fixture: sequence/colors/functions-spaced]

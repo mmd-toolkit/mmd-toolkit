@@ -568,13 +568,18 @@ units, and after a comma it stands between two spaces (see
 venn/directives/color-function-gaps] [fixture:
 colors/function-directive-touching-comma] [fixture: colors/functions-as-written]
 
-The hand-drawn look writes into the `stroke` attribute, as it is, the value of
-the last `stroke`, or else the last `fill`, of the styles that target one `set`
-alone, so such a value stays as written where CSS can read that attribute (see
+The hand-drawn look uses a `style` for a circle when its target names, sorted
+and joined with `|`, match the name of the `set`. The last `stroke` for that
+name supplies the circle's `stroke` attribute. If `stroke` is absent or empty,
+the last `fill` supplies the color if it is nonempty. Where CSS can read that
+attribute, the color function stays as written (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/function-kept-where-css-reads-stroke] [fixture:
 colors/function-kept-in-the-last-stroke-of-a-set] [fixture:
+colors/function-kept-in-fill-with-empty-stroke] [fixture:
+colors/function-kept-where-joined-targets-name-a-set] [fixture:
+colors/function-respelled-where-a-later-stroke-replaces-it] [fixture:
 colors/function-respelled-where-no-circle-holds-it]
 
 Input

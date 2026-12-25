@@ -13953,20 +13953,42 @@ followed by a whitespace character other than a space and a tab, such as U+00A0
 and U+2028, and a text that has more than the function, such as `rect` followed
 by `rgb(1,2,3) extra`, stay as written.
 
-mermaid.js writes the color of a `rect`, and of a `box` that holds a
-`participant` or `actor` statement, into the `fill` attribute of an element as
-it is; a `box` without one is not drawn. The hand-drawn look writes into the
-`stroke` attribute of the circle of a `set`, as it is, the value of the last
-`stroke` of the styles that target that set alone, or of their last `fill` where
-they have no `stroke`, with the keys in lower case. No other value of a Venn
-`style` goes into an attribute as it is written: not one of a style of several
-sets or of a text, a `fill` of a set that has a `stroke`, a value that a later
-one of its key replaces, or one of a key in capitals. So an attribute selector
-on that attribute in a style sheet of the settings reads the spaces of the
-function, and where a sheet has one, the color stays as written. Of a `box`,
-only the color stays: the title after it is printed as it is without the
-selector. The look is not read, since the host of mermaid.js can set it too.
-Every version that counts draws the two texts differently, under
+For each `rect` and `box` it draws, mermaid.js copies the color it reads into
+the `fill` attribute. It draws no `box` without a `participant` or `actor`
+statement. Where the text of a `box` contains U+2028 or U+2029, the fill is
+`transparent`, so the color function does not go into the attribute. A U+2028
+before the text is no part of it, and the color is read.
+
+[fixture: sequence/colors/box-respelled-where-no-participant-draws-it] [test:
+the title of a box after its color and a U+2028 where CSS reads fill] [test: the
+title of a box after its color and a U+2029 where CSS reads fill] [test: the
+title of a box after a U+2028 and its color where CSS reads fill]
+
+In a Venn diagram, mermaid.js sorts the target names of a `style` and joins them
+with `|`. The style applies to a circle if the result is the name of its `set`.
+For example, `style A,B` applies to the circle of `set "A|B"`. Among the styles
+that match the same name, a later value of the same key replaces the earlier
+one, even if the later value is empty. The hand-drawn look writes the last
+`stroke` into the circle's `stroke` attribute as written. If `stroke` is absent
+or empty, it uses the last `fill` if that value is nonempty. Only the lower-case
+keys count. No other color function in a Venn `style` goes into an attribute as
+written. For example, a function does not reach the circle if no `set` has the
+joined name or a later value of the same key replaces the function.
+
+[fixture: venn/colors/function-kept-in-the-last-stroke-of-a-set] [fixture:
+venn/colors/function-kept-in-fill-with-empty-stroke] [fixture:
+venn/colors/function-kept-where-joined-targets-name-a-set] [fixture:
+venn/colors/function-respelled-where-a-later-stroke-replaces-it] [fixture:
+venn/colors/function-respelled-where-no-circle-holds-it]
+
+An attribute selector that compares the value of such a `fill` or `stroke` can
+read the spaces of the function, so where a style sheet of the settings has one,
+the color stays as written. Of a `box`, only the color stays. The title after it
+is printed as it is without the selector. The formatter keeps the color even
+when `hideUnusedParticipants` hides a `box` with a `participant` or `actor`
+statement or when a `set` of size zero has no circle. The look is not read,
+since the host of mermaid.js can set it too. Where the color goes into the
+attribute, every version that counts draws the two texts differently, under
 `[fill*="0,   0"]` in a sequence diagram and under `[stroke*="0,  0"]` in a
 hand-drawn Venn diagram. A selector counts as one on `class` does (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), and with `~=`
@@ -13983,11 +14005,7 @@ sequence/colors/rect-kept-where-css-reads-words-of-fill] [fixture:
 sequence/colors/rect-spaced-where-css-asks-for-fill] [fixture:
 sequence/colors/rect-kept-where-the-font-family-reads-fill] [fixture:
 sequence/colors/box-title-runs-kept-beside-directive-in-color] [fixture:
-sequence/colors/box-respelled-where-no-participant-draws-it] [test: the title of
-a box after its color and a U+2028 where CSS reads fill] [fixture:
 venn/colors/function-kept-where-css-reads-stroke] [fixture:
-venn/colors/function-kept-in-the-last-stroke-of-a-set] [fixture:
-venn/colors/function-respelled-where-no-circle-holds-it] [fixture:
 venn/colors/function-spaced-where-css-reads-fill]
 
 [fixture: sequence/colors/functions-spaced] [fixture:

@@ -4,6 +4,7 @@ import type {
   StringLiteral,
   VennStyleProperty,
 } from "@mmd-toolkit/ast"
+import { includesLineSeparator } from "./gap.ts"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { textRead } from "./source.ts"
@@ -54,7 +55,7 @@ export function canReadClassAttribute(source: Source): boolean {
 }
 
 /**
- * The color of `node` that mermaid.js writes as it is into an attribute that
+ * The color of `node` that mermaid.js can write as it is into an attribute that
  * the CSS of the diagram can read, or null: the color of a `rect` and the color
  * candidate of a drawn `box`, which go into `fill`, and the value of a Venn style
  * that the hand-drawn look writes into `stroke` (see `findStrokeValues`). A
@@ -89,8 +90,10 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
 }
 
 /**
- * The texts of the boxes that mermaid.js draws: those of a `box` that holds a
- * `participant` or `actor` statement.
+ * A box can supply a color only if it holds a `participant` or `actor`
+ * statement. A U+2028 or U+2029 in the box text makes the fill transparent.
+ * Whitespace before the text is outside its value (diagrams/sequence.md,
+ * The line context, and ast/sequence.md, SequenceBoxText).
  */
 function findDrawnBoxTexts(source: Source): ReadonlySet<Node> {
   let texts = drawnBoxTextsBySource.get(source)
@@ -100,6 +103,7 @@ function findDrawnBoxTexts(source: Source): ReadonlySet<Node> {
     if (
       node.type === "SequenceBoxStatement" &&
       node.text !== null &&
+      !includesLineSeparator(node.text.value) &&
       node.body.some(({ type }) => type === "SequenceParticipantStatement")
     )
       found.add(node.text)
@@ -110,26 +114,27 @@ function findDrawnBoxTexts(source: Source): ReadonlySet<Node> {
 }
 
 /**
- * The Venn style properties whose value the hand-drawn look writes into the
- * `stroke` attribute of a circle: for each `set`, the last `stroke` of the
- * styles that target that set alone, or their last `fill` where they have no
- * `stroke`. mermaid.js reads the keys in this case only, and a style of several
- * sets, of a `union`, or of a text reaches no circle.
+ * The hand-drawn look matches the sorted targets of a Venn style, joined
+ * with `|`, to the name of a `set`. The last value of each key wins, even
+ * an empty string. Store that as null so an empty `stroke` gives way to
+ * `fill` and an empty `fill` supplies no color (docs/compatibility.md,
+ * Colors that are drawn the same).
  */
 function findStrokeValues(source: Source): ReadonlySet<Node> {
   let values = vennStrokeValuesBySource.get(source)
   if (values !== undefined) return values
   const sets = new Set<string>()
-  const strokes = new Map<string, VennStyleProperty>()
-  const fills = new Map<string, VennStyleProperty>()
+  const strokes = new Map<string, VennStyleProperty | null>()
+  const fills = new Map<string, VennStyleProperty | null>()
   walk(source.root, (node) => {
     if (node.type === "VennSubsetStatement" && node.kind === "set")
       sets.add(vennNameOf(node.sets[0]))
-    if (node.type !== "VennStyleStatement" || node.targets.length !== 1) return
-    const target = vennNameOf(node.targets[0])
+    if (node.type !== "VennStyleStatement") return
+    const target = node.targets.map(vennNameOf).sort().join("|")
     for (const property of node.properties) {
-      if (property.key.name === "stroke") strokes.set(target, property)
-      if (property.key.name === "fill") fills.set(target, property)
+      const value = property.value.value === "" ? null : property
+      if (property.key.name === "stroke") strokes.set(target, value)
+      if (property.key.name === "fill") fills.set(target, value)
     }
   })
   values = new Set(

@@ -936,9 +936,11 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `rect rgb(1%%{init: {}}%%, 2, 3)` と印字し、`rect rgb(1,%%{init: {}}%%2,3)` は、
 `rect rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 
-mermaid.js は、`rect` の色と参加者のある `box` の色を、
-そのまま要素の `fill` 属性に書くので、CSS がその属性を読める場合は、
-色を書かれたまま残します（詳しくは
+mermaid.js は、`rect` や `box` を描くとき、
+読み取った色をそのまま `fill` 属性に書きます。
+そのため、CSS がその属性を読める場合は、色を書かれたまま残します。
+`box` のテキストに U+2028 か U+2029 があると、塗りは `transparent` になるので、
+`fill` のセレクターの有無で色の関数の印字は変わりません（詳しくは
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 
 [fixture: colors/rect-kept-where-css-reads-fill]
@@ -946,6 +948,8 @@ mermaid.js は、`rect` の色と参加者のある `box` の色を、
 [fixture: colors/box-title-spaced-where-css-reads-fill]
 [fixture: colors/rect-kept-where-css-reads-words-of-fill]
 [fixture: colors/rect-spaced-where-css-asks-for-fill]
+[test: the title of a box after its color and a U+2028 where CSS reads fill]
+[test: the title of a box after its color and a U+2029 where CSS reads fill]
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]

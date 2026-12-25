@@ -1402,9 +1402,19 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
   ],
   [
+    "the title of a box after a U+2028 and its color where CSS reads fill",
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\nbox \u2028rgb(0,   0, 255) T\nparticipant A\nend\n`,
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\n  box rgb(0,   0, 255) T\n    participant A\n  end\n`,
+  ],
+  [
     "the title of a box after its color and a U+2028 where CSS reads fill",
     `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\nbox rgb(1,   2,3)\u2028My    Title\nparticipant A\nend\n`,
-    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\n  box rgb(1,   2,3)\u2028My    Title\n    participant A\n  end\n`,
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\n  box rgb(1, 2, 3)\u2028My    Title\n    participant A\n  end\n`,
+  ],
+  [
+    "the title of a box after its color and a U+2029 where CSS reads fill",
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\nbox rgb(0,   0, 255)\u2029My    Title\nparticipant A\nend\n`,
+    `---\nconfig:\n  themeCSS: '[fill*="0,   0"] { stroke: red }'\n---\nsequenceDiagram\n  box rgb(0, 0, 255)\u2029My    Title\n    participant A\n  end\n`,
   ],
 ]
 

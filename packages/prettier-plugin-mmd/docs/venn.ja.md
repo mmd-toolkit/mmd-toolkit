@@ -631,15 +631,19 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/functions-as-written]
 
-手描きの見た目では、
-1 つの `set` だけを対象にする `style` の最後の `stroke` の値を、
-それがなければ最後の `fill` の値を、そのまま `stroke` 属性に書きます。
-そのため、CSS がその属性を読める場合は、
-この値を書かれたまま残します（詳しくは
+手描きの見た目では、`style` の対象の名前をソートし、`|` でつなぎます。
+つないだ名前が `set` の名前と同じなら、その円に `style` を適用します。
+円の `stroke` 属性には、その名前に当たる最後の `stroke` の値を書きます。
+`stroke` がないか空なら、最後の `fill` の値が空でないときに、その値を書きます。
+CSS がその属性を読める場合は、
+色の関数を書かれたまま残します（詳しくは
 [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
 
 [fixture: colors/function-kept-where-css-reads-stroke]
 [fixture: colors/function-kept-in-the-last-stroke-of-a-set]
+[fixture: colors/function-kept-in-fill-with-empty-stroke]
+[fixture: colors/function-kept-where-joined-targets-name-a-set]
+[fixture: colors/function-respelled-where-a-later-stroke-replaces-it]
 [fixture: colors/function-respelled-where-no-circle-holds-it]
 
 入力
