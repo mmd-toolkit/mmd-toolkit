@@ -2239,15 +2239,15 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. A `;` that the formatter drops at the end of
-  a line that starts with a title, an `accTitle:`, or an `accDescr:` and holds
-  no other `;` is not read: in a quadrant chart, `title`, U+2029, and
-  `style:#x;` is printed `title style:#x`. The keyword of `title`, `accTitle:`,
-  or `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an
-  info, packet, architecture, Cynefin, Wardley, railroad, or treeView diagram,
-  and of `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
+  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
+  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
+  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
   exception: the gap after it is printed as any other, so `title`, a space,
-  U+2029, and `style:#x;` is printed `title style:#x;`.
+  U+2029, and `style:#x;` is printed `title style:#x;`. A `;` that the formatter
+  drops at the end of a line that starts with a title, an `accTitle:`, or an
+  `accDescr:` and holds no other `;` is not read: in a quadrant chart, `title`,
+  U+2029, and `style:#x;` is printed `title style:#x`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
@@ -2922,7 +2922,7 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs before it.
+spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of

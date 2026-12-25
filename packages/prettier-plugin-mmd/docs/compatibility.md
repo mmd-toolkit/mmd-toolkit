@@ -5837,24 +5837,23 @@ rules of that line instead. The spaces and tabs before a `;` that the line rule
 ignores are printed as the other runs of the text are, except at the end of the
 text, where the rules documents of the diagram types say what is printed. A
 U+2028 or a U+2029 between parts of the text stays as written, with the spaces
-and tabs before it. One between the `{` and the text on the line of the `{`
-stands between two parts of the statement, and is printed as spaces and tabs are
-where [Line separators](./sequence.md#line-separators) prints it so, before a
-mark or a word: `accDescr {`, a U+2028, two spaces, `x`, a line break, and `y}`
-are printed `accDescr { x`, a line break, and an indented `y}`. It also stays
-where that line holds a `;` that the line rule ignores, so `accDescr {`, a
-U+2028, two spaces, and `a style:#x  ; c}` keeps it. A flowchart and a swimlane
-diagram drop it there where the block goes on over another line. A C4 block that
-holds a `;` can stay as written as a whole, as
-[Description blocks](./c4.md#description-blocks) says, so `accDescr {`, a
-U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. A state diagram
-keeps it in further places, such as where `a {b` or `a %%{x}%%` follows it (see
-[Line separators](./state.md#line-separators)). At the end of the text, one on
-the line of the `}` is dropped where the block is printed with the colon, since
-mermaid.js removes it there: `accDescr {x y`, two spaces, a U+2028, and `}` are
-printed `accDescr: x y`. The lines of a description that keeps its columns, in a
-`subgraph`, a `flow`, or the `global` body, stay as written before a directive
-too.
+and tabs between it and the text before it on its line. One between the `{` and
+the text on the line of the `{` stands between two parts of the statement, and
+is printed as spaces and tabs are where
+[Line separators](./sequence.md#line-separators) prints it so, before a mark or
+a word: `accDescr {`, a U+2028, two spaces, `x`, a line break, and `y}` are
+printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
+that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
+spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
+written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
+`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. A
+state diagram keeps it in further places, such as where `a {b` or `a %%{x}%%`
+follows it (see [Line separators](./state.md#line-separators)). Where the block
+is printed with the colon, one before or after the text is dropped, since
+mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
+spaces, a U+2028, and `}` are printed `accDescr: x y`. The lines of a
+description that keeps its columns, in a `subgraph`, a `flow`, or the `global`
+body, stay as written before a directive too.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -5866,14 +5865,9 @@ blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
 accessibility blocks: pie
 line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
-blocks: flowchart
-line-separator-dropped-before-a-further-line-with-an-ignored-semicolon] [test:
-accessibility blocks: swimlane
-line-separator-dropped-before-a-further-line-with-an-ignored-semicolon] [test:
-accessibility blocks: c4
-line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test: accessibility
-blocks: state line-separator-before-a-brace-in-the-text-kept] [test:
-accessibility blocks: state
+blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
+accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
+[test: accessibility blocks: state
 line-separator-before-a-directive-after-the-text-kept] [test: accessibility
 blocks: state line-separators-before-and-inside-the-text-kept] [test:
 accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line]
@@ -19838,8 +19832,8 @@ directive are therefore outside both the directive and the description, so
 spaces and tabs at the end of a line. A directive after the `{` is kept on the
 line of the `{`. Text on the line of the `{` is spaced as any other token. This
 holds in every diagram type that has the block. In a flowchart, the opening line
-of a block over several lines stays as written where a directive stands on it
-before the text and it holds a U+2028 or a U+2029.
+of a block over several lines stays as written where a directive and a U+2028 or
+a U+2029 stand on it before the text.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]

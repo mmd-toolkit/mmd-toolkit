@@ -5893,8 +5893,8 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、図の種類の規則の文書が述べる形になります。
-本文の途中にある U+2028 と U+2029 は、その前の空白とタブとともに、
-書かれたまま残ります。
+本文の途中にある U+2028 と U+2029 は、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 `{` の行で `{` と本文の間にあるものは、文の 2 つの部分の間にあるので、
 [行区切り](./sequence.ja.md#行区切り)が空白やタブと同じに印字するところ、
 つまり記号や語の前では、そのように印字します。
@@ -5902,16 +5902,14 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 字下げした `y}` と印字します。
 その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
 U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
-flowchart と swimlane の図は、ブロックが次の行へ続くところでは、
-そこでは落とします。
 `;` を含む C4 のブロックは、
 [説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
 全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
 改行、`c}` では残ります。
 state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
 ほかの場所でも残します（[行区切り文字](./state.ja.md#行区切り文字) を参照）。
-本文の末尾で `}` の行にあるものは、mermaid.js がそこでは取り除くので、
-ブロックをコロンの形で印字するときに落とします。
+mermaid.js は本文の両端の空白を取り除くので、
+ブロックをコロンの形で印字するときは、本文の前と後ろにあるものを落とします。
 `accDescr {x y`、空白 2 つ、U+2028、`}` は、`accDescr: x y` と印字します。
 `subgraph`、`flow`、`global` の本体にある、列を保つ説明の行は、
 ディレクティブの前も書かれたままです。
@@ -5924,8 +5922,6 @@ state の図は、後ろに `a {b` や `a %%{x}%%` が続くところなど、
 [test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
 [test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
-[test: accessibility blocks: flowchart line-separator-dropped-before-a-further-line-with-an-ignored-semicolon]
-[test: accessibility blocks: swimlane line-separator-dropped-before-a-further-line-with-an-ignored-semicolon]
 [test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
 [test: accessibility blocks: state line-separator-before-a-brace-in-the-text-kept]
 [test: accessibility blocks: state line-separator-before-a-directive-after-the-text-kept]
@@ -19877,7 +19873,7 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 `{` の行にある本文は、ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
 flowchart では、複数行のブロックの開始行のうち、
-テキストより前にディレクティブがあり、U+2028 か U+2029 を含むものは、
+テキストより前にディレクティブと、U+2028 か U+2029 があるものは、
 書かれたまま残します。
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]

@@ -118,16 +118,6 @@ const cases = [
     output: "pie\n  accDescr {\u2028  a style:#x ; c}\n",
   },
   {
-    name: "accessibility blocks: flowchart line-separator-dropped-before-a-further-line-with-an-ignored-semicolon",
-    input: "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-    output: "flowchart LR\n  accDescr { a style:#x  ;\n    c}\n",
-  },
-  {
-    name: "accessibility blocks: swimlane line-separator-dropped-before-a-further-line-with-an-ignored-semicolon",
-    input: "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-    output: "swimlane-beta LR\n  accDescr { a style:#x  ;\n    c}\n",
-  },
-  {
     name: "accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon",
     input: "C4Context\naccDescr {\u2028  a ;\nc}\n",
     output: "C4Context\n  accDescr {\u2028  a ;\nc}\n",

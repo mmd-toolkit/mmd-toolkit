@@ -2304,15 +2304,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
-  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
-  整形が落とす `;` は読みません。
-  quadrant chart の `title`、U+2029、`style:#x;` は、
-  `title style:#x` と印字します。
   ただし、pie、radar、treemap、gitGraph、info、packet、architecture、Cynefin、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
   `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
+  整形が落とす `;` は読みません。
+  quadrant chart の `title`、U+2029、`style:#x;` は、
+  `title style:#x` と印字します。
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
@@ -3053,7 +3053,7 @@ sequenceDiagram
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
-その前の空白とタブとともに、書かれたまま残ります。
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
