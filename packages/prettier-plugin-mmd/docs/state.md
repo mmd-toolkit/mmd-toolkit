@@ -114,13 +114,13 @@ composite-states/directive-before-body] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
 multi-line-statements/brace-after-directive-joined]
 
-No empty line is printed right after the line of the name, or after the last
-comment line before the `{`, also where the text has a line of only spaces and
-tabs there: mermaid.js reads an empty line there as the end of the statement,
-and rejects the `{`. A line that holds only a directive is such an empty line
-once the directive is removed, so none is printed before the first of them
-either, unless a comment line follows it before the `{`. An empty line before a
-comment line stays. All of this holds also where the body is empty.
+An empty line between the line of the name and the `{` stays only where a
+comment line follows it before the `{`. After the last comment line, or after
+the name where there is no comment line, none is printed, also where the text
+has a line of only spaces and tabs there: mermaid.js reads an empty line there
+as the end of the statement, and rejects the `{`. A line that holds only a
+directive does not count as a comment line: once the directive is removed, it is
+such an empty line itself. All of this holds also where the body is empty.
 
 [fixture: composite-states/whitespace-line-before-body-removed] [fixture:
 composite-states/empty-line-before-directive-before-body-removed] [fixture:
