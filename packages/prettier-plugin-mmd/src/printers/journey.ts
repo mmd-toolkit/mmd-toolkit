@@ -20,7 +20,7 @@ const journeyDiagram: SectionedDiagram<JourneyStatement> = {
   keptLines: findJourneyKeptLines,
   printedEnd: findJourneyPrintedEnd,
   layoutHeader: layoutKeywordHeader,
-  layoutStatement: (source, statement, end, options, stays) =>
+  layoutStatement: (source, statement, end, options, stays, lineOf) =>
     layoutJourneyStatement(
       source,
       statement,
@@ -31,8 +31,14 @@ const journeyDiagram: SectionedDiagram<JourneyStatement> = {
         findJourneyKeptLines(source),
         stays,
         options,
+        lineOf,
       ),
     ),
+  layoutUnaligned: (source, statement) =>
+    layoutJourneyStatement(source, statement, statement.range[1], {
+      spaces: new Map(),
+      asWritten: new Set(),
+    }),
   readsCommentsByWhitespaceBefore: false,
 }
 

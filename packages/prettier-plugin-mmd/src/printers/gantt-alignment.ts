@@ -1,5 +1,5 @@
 import type { GanttStatement, GanttTaskStatement } from "@mmd-toolkit/ast"
-import type { ParserOptions } from "prettier"
+import type { Doc, ParserOptions } from "prettier"
 import type { MermaidAst } from "../parser.ts"
 import type { ColonRow } from "./colon-columns.ts"
 import { lineUpColons, longestName, readColonRow } from "./colon-columns.ts"
@@ -55,8 +55,8 @@ const alignmentBySource = new WeakMap<Source, Alignment>()
  * it is: a tab reaches the next tab stop of the editor, so no width that
  * Prettier counts lines the colons up. The width of a name is the width as
  * printed, so a directive in the name counts, as the colons are lined up in the
- * text; the width of the rest of the task, up to the next statement on its
- * line, is the width as written. A
+ * text; the width of the line from the colon on is taken from the line that the
+ * block prints where no colon is moved (see `readColonRow`). A
  * directive in a name can hold line breaks: the width of such a name is that of
  * its last printed line, less the indentation that the first line of a task has
  * (see `readColonRow`).
@@ -74,6 +74,7 @@ export function findColonSpaces(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: GanttTaskStatement) => Doc | undefined,
 ): ReadonlyMap<GanttTaskStatement, number> {
   const cached = alignmentBySource.get(source)
   if (
@@ -85,7 +86,7 @@ export function findColonSpaces(
   const spaces =
     settingsDeclareWhiteSpace(source) === "none"
       ? alignTasks(
-          findSections(source, statements, kept, stays, options),
+          findSections(source, statements, kept, stays, options, lineOf),
           options,
         )
       : new Map<GanttTaskStatement, number>()
@@ -128,6 +129,7 @@ function findSections(
   kept: KeptLines,
   stays: KeptLines,
   options: ParserOptions<MermaidAst>,
+  lineOf: (task: GanttTaskStatement) => Doc | undefined,
 ): ColonRow<GanttTaskStatement>[][] {
   const sections: ColonRow<GanttTaskStatement>[][] = [[]]
   for (const statement of statements) {
@@ -143,6 +145,7 @@ function findSections(
         indentWidth,
         options,
         (from, to) => isKeywordName(source, from, to),
+        lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)
     }

@@ -978,12 +978,7 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 [fixture: treemap/styles/string-runs-kept]
 
 名前と値の前後の空白以外も変わりうる場合は、スタイルを書かれたままにします。
-2 つのコンマの間や最後のコンマの後の空のスタイルは、保ちます。
-これを消すと、
-対象にするどの版もその文を違って描きます（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-`;` を含むスタイルや、内側にディレクティブかコメントがあるスタイルも保ちます。
+`;` を含むスタイルや、内側にディレクティブかコメントがあるスタイルは保ちます。
 最後のスタイルの後ろで U+2028 と U+2029 より前にある、
 ディレクティブを始めない `%%` は別で、それはスタイルの一部であり、
 文は普通に整形します。
@@ -1036,12 +1031,19 @@ CSS が空白として読まない文字があるときは別です。
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced]
-[fixture: treemap/styles/written] [fixture: treemap/styles/empty-entry-kept]
-[fixture: treemap/styles/directive-line-formatted] [fixture:
+[fixture: treemap/styles/written] [fixture:
+treemap/styles/directive-line-formatted] [fixture:
 treemap/styles/directive-trailing-whitespace]
 [fixture: semicolons/protected-class-column]
 [test: leaves out the whitespace after a directive at the end of the classDef of a treemap]
 [test: keeps the whitespace after a directive at the end of the classDef of a treemap where a character that CSS does not read as whitespace is among it or before the directive]
+
+最初のコンマの前、2 つのコンマの間、
+最後のコンマの後のどれかに空のスタイルがある `classDef` のスタイルは、
+書かれたまま印字します。
+
+[fixture: treemap/styles/leading-empty-entry-kept]
+[fixture: treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
 
 入力（エスケープ表記）:
 `"treemap\nclassDef zz color:red , fill:blue,stroke:rgb(1\\,2\\,3),;"`
