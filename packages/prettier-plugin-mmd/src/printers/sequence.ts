@@ -139,6 +139,10 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
+  const header = printAtoms(source, layoutSequenceHeader(source, keyword), {
+    statement: "",
+    continuation: indentationOf(options, 1),
+  }).doc
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -148,17 +152,14 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options, 1),
+    sequenceBlockRules(source, options, 1, header),
   )
-  const header = openingLine(
-    printAtoms(source, layoutSequenceHeader(source, keyword), {
-      statement: "",
-      continuation: indentationOf(options, 1),
-    }).doc,
+  return printDiagramBlock(
+    source,
+    openingLine(header, block, false),
     block,
-    false,
+    options,
   )
-  return printDiagramBlock(source, header, block, options)
 }
 
 /**
@@ -261,25 +262,21 @@ function openBlock(
     "the keyword of a block",
   )
   const headerEnd = opening.text?.range[1] ?? keyword.range[1]
+  const header = printAtoms(
+    source,
+    layoutBlockHeader(source, opening.start, headerEnd, opening.text),
+    {
+      statement: indentationOf(options, depth),
+      continuation: indentationOf(options, depth + 1),
+    },
+  ).doc
   const block = printBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options, depth + 1),
+    sequenceBlockRules(source, options, depth + 1, header),
   )
-  const header = openingLine(
-    printAtoms(
-      source,
-      layoutBlockHeader(source, opening.start, headerEnd, opening.text),
-      {
-        statement: indentationOf(options, depth),
-        continuation: indentationOf(options, depth + 1),
-      },
-    ).doc,
-    block,
-    false,
-  )
-  return { header, block }
+  return { header: openingLine(header, block, false), block }
 }
 
 /** The lists of statements that the node holds, the diagram included. */
@@ -335,12 +332,14 @@ function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
   depth: number,
+  header: Doc,
 ): BlockRules<SequenceStatement> {
   return {
     titleGap: {
       after: endsWithTitleColon,
       options,
       depth,
+      header,
     },
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),

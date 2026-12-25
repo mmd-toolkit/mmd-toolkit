@@ -20,6 +20,7 @@ import {
 } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findCommentAfter,
   holdsJoiningRegion,
   findJoiningRegionEndInLine,
   holdsKeptSemicolon,
@@ -30,6 +31,7 @@ import {
   splitsClosing,
   completeKeptLines,
   isDroppedBeforeSeparator,
+  isSegmentSeparator,
   findLinesWithEndDecidedBySemicolon,
   withoutIgnoredSemicolons,
 } from "./kept-lines.ts"
@@ -123,6 +125,8 @@ export interface BlockRules<Statement extends Positioned> {
     readonly after: (statement: Statement) => boolean
     readonly options: ParserOptions<MermaidAst>
     readonly depth: number
+    /** The printed opening, for a body that starts on the opening line. */
+    readonly header: Doc
   }
   /** The statement whose line opens the block, where it is one. */
   readonly openingStatement?: Node
@@ -594,6 +598,7 @@ export interface PrintedBlock {
 /** A kept line can print part of the gap after its last statement itself. */
 interface BlockLine extends Line {
   readonly beforeTail?: Doc
+  readonly statement?: Positioned
 }
 
 /** Where a possible title ends, before the block adds the items of its gap. */
@@ -602,8 +607,9 @@ interface TitleGap {
   readonly options: ParserOptions<MermaidAst>
   readonly depth: number
   readonly index: number
-  readonly before: Line
-  readonly statement: Positioned
+  readonly before: BlockLine
+  readonly header: Doc
+  readonly lineStart: number
   readonly start: number
   readonly end: number
   readonly nextEnd: number
@@ -1089,6 +1095,7 @@ export function printBlock<Statement extends Positioned>(
       rules.titleGap?.after(statement) !== true
     )
       return undefined
+    const onOpeningLine = continuesOpeningLine && lines.length === 1
     return {
       source,
       options: rules.titleGap.options,
@@ -1098,7 +1105,13 @@ export function printBlock<Statement extends Positioned>(
         line.beforeTail === undefined
           ? line
           : { ...line, doc: line.beforeTail },
-      statement,
+      header: onOpeningLine ? rules.titleGap.header : "",
+      lineStart: lineStartOf(
+        source,
+        onOpeningLine
+          ? bounds.start - 1
+          : (line.statement ?? statement).range[0],
+      ),
       start: rules.printedEnd(statement),
       end,
       nextEnd: statements[index]?.range[1] ?? end,
@@ -2100,13 +2113,13 @@ function keepTitleGap(
   following?: Line,
   endDoc: Doc = "",
 ): { writtenBreakBefore: Doc; writtenIndentation?: string } | undefined {
-  const { source, before, start, end, statement, options, depth } = title
+  const { source, before, start, end, options, depth } = title
   const indentation = indentationOf(options, depth)
   const { printWidth, tabWidth, useTabs } = options
 
   /** Print just these lines at their block depth, with the closing one level out. */
   function render(body: readonly Line[], closing: Doc = ""): string {
-    let doc: Doc = [indent(joinLines(body, indentation)), closing]
+    let doc: Doc = [title.header, indent(joinLines(body, indentation)), closing]
     for (let level = 1; level < depth; level++) doc = indent(doc)
     return printer.printDocToString(doc, { printWidth, tabWidth, useTabs })
       .formatted
@@ -2115,11 +2128,11 @@ function keepTitleGap(
   // Find the end of the name or colon. Any whitespace that the statement
   // itself prints after it is part of the text read below.
   const prefix = render([before]).trimEnd()
-  const left = withoutDirectives(prefix, statement.range[0], start)
-  // On the printed line of `class`, the lexer still reads style words
-  // (diagrams/requirement.md, The style context).
-  if (statement.type === "RequirementClassStatement" && !left.includes("\n"))
-    return undefined
+  const left = withoutDirectives(prefix, title.lineStart, start)
+  let segmentStart = left.length
+  while (segmentStart > 0 && !isSegmentSeparator(left[segmentStart - 1]))
+    segmentStart--
+  const head = left.slice(segmentStart)
   if (!readsTitle(render(lines, endDoc))) return undefined
 
   if (following === undefined) {
@@ -2155,38 +2168,39 @@ function keepTitleGap(
       start,
       title.nextEnd,
     )
-    const lf = right.indexOf("\n")
-    const lastLine = left.slice(left.lastIndexOf("\n") + 1)
-    const tail = lf === -1 ? right : right.slice(0, lf)
-    const text = withoutIgnoredSemicolons(lastLine + tail, lastLine.length)
-    if (text !== "")
-      return isWhitespace(text[0]) && startsTitleText(text.slice(1))
-    if (lf < 0) return false
-    // The line feed is the whitespace character. A comment region takes
-    // all the whitespace-only lines before it (common.md, Comment lines).
-    let from = lf + 1
-    for (;;) {
+    // A separator ends the line rule's segment but is itself a character
+    // of the gap. After it a comment region can take whole blank lines
+    // (common.md, Comment lines and `style` and `classDef` lines).
+    const printedLine = head + right
+    let text = ""
+    let from = 0
+    while (from < printedLine.length) {
       let at = from
-      while (at < right.length && isWhitespace(right[at])) at++
-      if (
-        !right.startsWith("%%", at) ||
-        at + 2 === right.length ||
-        right[at + 2] === "{" ||
-        right[at + 2] === "\n"
+      while (at < printedLine.length && !isSegmentSeparator(printedLine[at]))
+        at++
+      text += withoutIgnoredSemicolons(
+        printedLine.slice(from, at),
+        from === 0 ? head.length : 0,
       )
-        break
-      const next = right.indexOf("\n", at)
-      if (next === -1) return false
-      from = next + 1
+      if (at === printedLine.length) break
+      text += printedLine[at]
+      if (text.length >= 2) break
+      from = at + 1
+      for (;;) {
+        const comment = findCommentAfter(printedLine, from)
+        if (comment === undefined) break
+        const lf = printedLine.indexOf("\n", comment.at)
+        from = lf === -1 ? printedLine.length : lf + 1
+      }
     }
-    const next = right.indexOf("\n", from)
-    const line = right.slice(from, next === -1 ? undefined : next)
-    return startsTitleText(withoutIgnoredSemicolons(line))
+    return (
+      text.length > 1 && isWhitespace(text[0]) && startsTitleText(text.slice(1))
+    )
   }
 
   /** An entity is read as its placeholder, which does not start with # (common.md, Entities). */
   function startsTitleText(text: string): boolean {
-    if (text === "" || text.startsWith(";")) return false
+    if (text.startsWith("\n") || text.startsWith(";")) return false
     if (!text.startsWith("#")) return true
     let at = 1
     while (isWordCharacter(text[at])) at++

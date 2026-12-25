@@ -2620,6 +2620,16 @@ directives/title-links-directive] [fixture:
 directives/title-properties-directive] [fixture:
 directives/title-details-directive]
 
+The line rule includes the block header and earlier statements printed on the
+same line, with their directives removed. A U+2028 or U+2029 outside a directive
+ends the segment that the rule reads. A comment line can start just after it.
+
+[fixture: directives/title-id-after-loop-header] [fixture:
+directives/title-id-after-style-split-by-directive] [fixture:
+directives/title-id-after-style-in-directive] [test: U+2028 between a
+participant with style data and a message to title] [test: U+2028 before a
+comment line after a message to title]
+
 A space or tab already printed at the end of the line or between two directives
 counts toward that reading. A single such character before the line break leaves
 no text for a title.
@@ -2635,14 +2645,16 @@ directives/title-id-link-space-between-directives] [fixture:
 directives/title-id-space-between-directives-before-end] [fixture:
 colons/title-id-ignored-semicolon-before-space]
 
-The gap stops before the indentation of the next statement or closing keyword.
-That line takes its own indentation, including the written indentation of
-participant data on several lines. It starts in the first column if that
-indentation would still make a title. With `tabWidth` set to zero, a `;` after a
-leading directive still prevents a title, while an entity such as `#35;` can
-start the text of one.
+When a directive starts the line of the next statement or closing keyword, the
+kept gap includes the indentation before the directive. When the statement or
+keyword itself starts the line, the gap stops before the indentation. That line
+takes its own indentation, including the written indentation of participant data
+on several lines. It starts in the first column if that indentation would still
+make a title. With `tabWidth` set to zero, a `;` after a leading directive still
+prevents a title, while an entity such as `#35;` can start the text of one.
 
-[fixture: indentation/title-id-before-participant-data-use-tabs] [fixture:
+[fixture: directives/title-id-before-directive-and-else] [fixture:
+indentation/title-id-before-participant-data-use-tabs] [fixture:
 comments/title-id-before-leading-directive-zero-width] [fixture:
 statements-one-per-line/title-id-before-entity-zero-width]
 

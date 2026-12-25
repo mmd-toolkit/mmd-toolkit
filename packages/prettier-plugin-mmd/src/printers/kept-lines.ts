@@ -853,34 +853,41 @@ export function isFirstOnItsLine(source: Source, offset: number): boolean {
  * common.md, Comment lines (a character after it that is not `{` or a line
  * terminator). `crossesLineBreak` says whether a line feed, a U+2028, or a
  * U+2029 lies between: the comment starts right after it, whatever the text
- * before it is.
+ * before it is. A printed string has already had its directives removed.
  */
 export function findCommentAfter(
-  source: Source,
+  source: Source | string,
   offset: number,
 ): { readonly at: number; readonly crossesLineBreak: boolean } | undefined {
+  const text = typeof source === "string" ? source : source.text
   let at = offset
   let crossesLineBreak = false
-  while (at < source.text.length) {
-    const directive = findTriviaBetween(source, at, at + 1).find(
-      (item) => item.type === "Directive",
-    )
+  while (at < text.length) {
+    const directive =
+      typeof source === "string"
+        ? undefined
+        : findTriviaBetween(source, at, at + 1).find(
+            (item) => item.type === "Directive",
+          )
     if (directive !== undefined) at = directive.range[1]
-    else if (isWhitespace(source.text.charAt(at))) {
-      if ("\n\r\u2028\u2029".includes(source.text.charAt(at))) {
-        crossesLineBreak = true
-      }
+    else if (isWhitespace(text.charAt(at))) {
+      if (isSegmentSeparator(text[at])) crossesLineBreak = true
       at++
     } else break
   }
-  const after = source.text.charAt(at + 2)
-  return source.text.startsWith("%%", at) &&
+  const after = text.charAt(at + 2)
+  return text.startsWith("%%", at) &&
     after !== "" &&
     after !== "{" &&
     after !== "\n" &&
     after !== "\r"
     ? { at, crossesLineBreak }
     : undefined
+}
+
+/** A separator of the line rule and a comment start (common.md, Comment lines). */
+export function isSegmentSeparator(character: string): boolean {
+  return character === "\n" || character === "\r" || isLineSeparator(character)
 }
 
 /** Whether a comment starts after `offset` (see `findCommentAfter`). */

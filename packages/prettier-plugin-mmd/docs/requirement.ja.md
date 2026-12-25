@@ -2472,6 +2472,7 @@ mermaid.js はディレクティブ、
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)の規則 1)。
 引用符で囲んだ名前や値と、`class`、`classDef`、
 `style` のキーワードと同じ行にある名前は、別の文脈で読みます。
+文字列やディレクティブの中の改行では、`class` の行は終わりません。
 
 [fixture: directives/title-space-before-ignored-semicolon]
 [fixture: directives/class-kept-on-lines-title-before-hash] [fixture:
@@ -2492,6 +2493,8 @@ directives/title-before-ignored-semicolon-and-space]
 [fixture: directives/after-relationship-to-title-before-end-comment]
 [fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
+[fixture: directives/title-after-multiline-class-name]
+[fixture: directives/title-in-class-after-multiline-directive]
 [fixture: directives/after-class-definition-value-title]
 [fixture: directives/after-style-value-title]
 

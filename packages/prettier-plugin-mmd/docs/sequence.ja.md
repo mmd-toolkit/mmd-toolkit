@@ -2723,6 +2723,17 @@ mermaid.js はディレクティブ、
 [fixture: directives/title-properties-directive]
 [fixture: directives/title-details-directive]
 
+行の規則は、同じ行に印字するブロックの見出しや前の文も、
+ディレクティブを除いて読みます。
+ディレクティブの外の U+2028 と U+2029 は、行の規則が読む範囲を区切ります。
+その直後からコメント行が始まることもあります。
+
+[fixture: directives/title-id-after-loop-header]
+[fixture: directives/title-id-after-style-split-by-directive]
+[fixture: directives/title-id-after-style-in-directive]
+[test: U+2028 between a participant with style data and a message to title]
+[test: U+2028 before a comment line after a message to title]
+
 行末やディレクティブの間に印字する空白やタブも数えます。
 改行の前にその 1 文字だけがあれば、題の本文がありません。
 
@@ -2737,13 +2748,16 @@ mermaid.js はディレクティブ、
 [fixture: directives/title-id-space-between-directives-before-end]
 [fixture: colons/title-id-ignored-semicolon-before-space]
 
-次の文や閉じるキーワードの行頭の字下げは隙間に含めません。
+次の文や閉じるキーワードの行がディレクティブで始まるときは、
+その前の字下げも隙間に含めて残します。
+文やキーワード自体が行頭に来るときは、字下げを隙間に含めません。
 その行の決まりに従って字下げし、複数行の参加者データなら、
 書かれた字下げを使います。
 それでも題と読まれるときは 1 桁目に置きます。
 `tabWidth` が 0 のとき、行頭のディレクティブに `;` が続けば題になりませんが、
 `#35;` のような文字参照は題の本文の先頭になります。
 
+[fixture: directives/title-id-before-directive-and-else]
 [fixture: indentation/title-id-before-participant-data-use-tabs]
 [fixture: comments/title-id-before-leading-directive-zero-width]
 [fixture: statements-one-per-line/title-id-before-entity-zero-width]

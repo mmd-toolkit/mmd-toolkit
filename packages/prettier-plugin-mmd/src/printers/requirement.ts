@@ -22,6 +22,7 @@ import type {
   RequirementBodyItem,
 } from "./requirement-layout.ts"
 import {
+  classContinuesOnNextLine,
   classifyRequirementStatement,
   findBlockBraces,
   isUnquotedTitle,
@@ -126,6 +127,12 @@ function printDiagram(
     findTokenStartingAt(source, diagram.range[0]),
     "the header keyword",
   )
+  const header = printLine(
+    source,
+    options,
+    layoutKeywordHeader(source, keyword),
+    0,
+  )
   const block = printBlock<RequirementStatement>(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -135,14 +142,14 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    statementBlockRules(source, options),
+    statementBlockRules(source, options, header),
   )
-  const header = openingLine(
-    printLine(source, options, layoutKeywordHeader(source, keyword), 0),
+  return printDiagramBlock(
+    source,
+    openingLine(header, block, false),
     block,
-    false,
+    options,
   )
-  return printDiagramBlock(source, header, block, options)
 }
 
 /**
@@ -159,6 +166,12 @@ function printBody(
   statement: RequirementBlockStatement,
 ): Doc {
   const { opening, closing } = findBlockBraces(source, statement)
+  const header = printLine(
+    source,
+    options,
+    layoutBlockOpening(source, statement, opening),
+    statementDepth,
+  )
   const block = printBlock<RequirementBodyItem>(
     narrowPath(path, statement.type).map(print, "body"),
     source,
@@ -168,19 +181,15 @@ function printBody(
       end: closing.range[0],
       isTopLevel: false,
     },
-    bodyBlockRules(source, options),
+    bodyBlockRules(source, options, header),
   )
-  const header = openingLine(
-    printLine(
-      source,
-      options,
-      layoutBlockOpening(source, statement, opening),
-      statementDepth,
-    ),
+  return printClosedBlock(
+    openingLine(header, block, false),
     block,
-    false,
+    closing.value,
+    statementDepth,
+    options,
   )
-  return printClosedBlock(header, block, closing.value, statementDepth, options)
 }
 
 /**
@@ -193,6 +202,7 @@ function printBody(
 function statementBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  header: Doc,
 ): BlockRules<RequirementStatement> {
   /** A direction brought to its colon stands at the first column. */
   function statementIndentation(
@@ -209,7 +219,15 @@ function statementBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    titleGap: { after: endsWithTitle, options, depth: statementDepth },
+    titleGap: {
+      after: (statement) =>
+        endsWithTitle(statement) &&
+        (statement.type !== "RequirementClassStatement" ||
+          classContinuesOnNextLine(source, statement)),
+      options,
+      depth: statementDepth,
+      header,
+    },
     keptIndentationOf: statementIndentation,
     writtenIndentationOf: statementIndentation,
   }
@@ -219,6 +237,7 @@ function statementBlockRules(
 function bodyBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  header: Doc,
 ): BlockRules<RequirementBodyItem> {
   return {
     kept: findRequirementKeptLines(source),
@@ -227,7 +246,7 @@ function bodyBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    titleGap: { after: endsWithTitle, options, depth: itemDepth },
+    titleGap: { after: endsWithTitle, options, depth: itemDepth, header },
   }
 }
 
