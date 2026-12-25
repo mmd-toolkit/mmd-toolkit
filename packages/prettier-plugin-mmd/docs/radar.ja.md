@@ -80,6 +80,9 @@ mermaid.js はディレクティブを読む前に取り除くので、
 前のディレクティブに接します。
 `radar-beta %%{x}%% :%%{!x}%%` と `radar-beta %%{x}%% : %%{!x}%%` は
 `radar-beta %%{x}%%%%{!x}%%` と印字します。
+コロンとこの形の間のディレクティブも同じで、
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
+と印字します。
 
 [fixture: radar/header/colon-after-directive-space-before-comment]
 [fixture: radar/header/colon-after-two-directives-space-before-comment]
@@ -89,6 +92,9 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [fixture: radar/header/colon-spaced-both-sides-before-directive]
 [fixture: radar/header/colon-dropped-before-hidden-form-touching]
 [fixture: radar/header/colon-before-spaced-hidden-form-after-directive-dropped]
+[fixture: radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
+[fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
+[fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
@@ -633,6 +639,10 @@ U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` 
 mermaid.js の文書の例は、`'` で囲んだ文字列も読む図種の文字列 409 件のうち、
 408 件を `"` で囲んで書いています。
 詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)にあります。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 空ラベルを削除すると、代わりに ID を使う処理が変わります。
 固定した mermaid.js は、引用符なしのラベル `[<b>N</b> &amp; #35;]` を、
 先頭の `<` で拒否するため、`["<b>N</b> &amp; #35;"]` の引用符は残します。
@@ -2787,6 +2797,19 @@ Db が字下げを持たないブロックの中の行として、その段を�
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 規則 1 は、テキストの行の間の改行を残します。
@@ -2834,6 +2857,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: radar no-break-space-at-line-ends]
 [test: accessibility blocks: radar whitespace-before-line-separators-kept]
+[test: accessibility blocks: radar whitespace-at-the-end-of-the-text]
 
 [fixture: radar/description-blocks/block-touching-fixed]
 

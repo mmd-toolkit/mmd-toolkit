@@ -503,6 +503,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]
+[fixture: attribute-spacing/backquoted-name-runs-kept]
 
 複数行に書かれた属性は 1 行に印字します。
 属性ブロックは改行に関係なく読まれるからです。
@@ -575,6 +576,12 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 
 [test: er/attribute-spacing/comment-region-continuation-kept]
 [test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
+[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
+[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
+[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
+[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
+[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a comma in a style on a line that a comment line after U+2028 joins with the next line]
 [test: a color before a comma in a class definition on a line that a comment line after U+2029 joins with the next line]
 [test: the last color of a style that the line after a comment line after U+2028 goes on with]
@@ -590,12 +597,6 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it]
 [test: a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written]
-[test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
-[test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]
-[test: ER the quotes of an entity name on a line that a comment line after U+2029 joins]
-[test: ER the words of a relationship on a line that a comment line after U+2028 joins are printed as symbols]
-[test: ER a directive on a line that a comment line after U+2028 joins stays where it is written]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]
@@ -2672,6 +2673,14 @@ accTitle: direction BT
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+書かれたまま残します。
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2686,6 +2695,7 @@ U+2028 か U+2029 を含む行は、書かれたまま残ります。
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: er no-break-space-at-line-ends]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
+[test: accessibility blocks: er whitespace-at-the-end-of-the-text]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -3071,6 +3081,12 @@ ER 図の `style`、`classDef` 文のスタイルの色が対象です。
 
 [fixture: colors/colors-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
+
+設定のセレクターが、色が入りうる属性の値を比べるときは、
+その色の大文字小文字を保ちます（詳しくは
+[同じに描かれる色](./compatibility.ja.md#同じに描かれる色) を参照）。
+
+[fixture: colors/colors-kept-where-css-reads-fill]
 
 色の後ろに空白を挟んで文字が続く場合は、書かれたまま残します。
 `style A fill:#F9F ab` は `style A fill: #F9F ab` と印字します。

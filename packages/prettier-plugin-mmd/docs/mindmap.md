@@ -172,6 +172,61 @@ root-on-header-line/shape-glued-to-the-header] [fixture:
 root-on-header-line/text-after-spaces] [fixture:
 root-on-header-line/after-a-tab]
 
+A `;` or a directive on the line of the header does not keep the root there: the
+keyword `mindmap` holds nothing that the line rule of mermaid.js reads, so the
+root moves with its `;` (`mindmap r;` prints `mindmap` and `  r;`). A directive
+that is not closed is printed as [Directives](#directives) says, and the lines
+that it joins to the root stay as written.
+
+[fixture: root-on-header-line/semicolon] [fixture:
+root-on-header-line/semicolon-touching-the-header] [fixture:
+root-on-header-line/semicolon-ignored-by-the-line-rule] [fixture:
+root-on-header-line/semicolon-and-directive] [fixture:
+root-on-header-line/unclosed-directive-in-the-root] [fixture:
+root-on-header-line/unclosed-directive-before-a-word] [fixture:
+root-on-header-line/unclosed-directive-joining-two-lines] [test: mindmap: U+2028
+after an ignored semicolon of a root on the header line]
+
+A `%%` comment line right after a U+2028 or a U+2029 joins the line of the
+header to the line after it, and a line joined this way is kept as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+also with a `;` or a directive on it. A root on such a line stays there where no
+node stands below it, or where the whitespace between the keyword and the root,
+as mermaid.js reads it with the comment line removed, is already as wide as the
+indentation of the root in the output. Elsewhere it moves to a line of its own
+like any root on the line of the header: where it stayed, the nodes below it
+would not keep their steps beyond it, so that formatting again would indent them
+differently or make a text that mermaid.js rejects. A directive that then stays
+on the line of the header touches the keyword: mermaid.js rejects a header line
+that ends with whitespace once its directives are left out.
+
+[test: mindmap: a root that a comment line joins to the header line, with no
+node below it] [test: mindmap: a root that a comment line joins to the header
+line, at the indentation of the root, with a node below it] [test: mindmap: a
+root that a comment line joins to the header line, at another indentation, with
+a node below it] [test: mindmap: U+2029 and a comment line before a root with a
+`;`] [test: mindmap: a directive on the header line before U+2028, a comment
+line, and the root] [test: mindmap: U+2028 and a comment line inside the text of
+a root on the header line] [test: mindmap: U+2028 and a comment line inside the
+text of a root on the header line, with a node below it] [test: mindmap: a root
+that a comment line joins to the header line, with an icon] [test: mindmap: a
+root that a comment line joins to the header line, at the indentation that a
+line with a directive gives it] [test: mindmap: a directive spaced from the
+header keyword before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive touching the header keyword before U+2028, a comment
+line, and a root with a node below it] [test: mindmap: two spaced directives on
+the header line before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive after U+00A0 on the header line before U+2028, a
+comment line, and a root with a node below it] [test: mindmap: a joined root
+with no indentation and a node below it] [test: mindmap: U+2029 and a comment
+line before a root with a node below it] [test: mindmap: two comment lines
+before a joined root with a node below it] [test: mindmap: a joined root with a
+`;` and a node below it] [test: mindmap: a comment line after a joined root with
+a node below it] [test: mindmap: an unclosed directive in a joined root with a
+node below it] [test: mindmap: an unclosed directive in a joined root with no
+node below it] [test: mindmap: a joined root that starts with a `;`, with no
+node below it]
+
 A `%%` after the text of the root is part of the text, not a comment.
 
 [fixture: root-on-header-line/text-with-percent]
@@ -339,11 +394,31 @@ take the space before the shape with it: `a (x)` is printed `a(x)`.
 for spaces and tabs before the `(` of a call or the `[` of an index, as Prettier
 prints `f (a)` as `f(a);` and `x [ 0 ];` as `x[0];`, which is the gap between an
 id and a shape that opens with `(` or `[`. The Db keeps the whitespace as part
-of the id, but the node is drawn the same: the id is not drawn where a shape
-stands (see
+of the id, but the node is drawn the same, except in the two cases below: the id
+is not drawn where a shape stands (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/space-before-a-shape-dropped]
+
+A node keeps one space before its shape where the id and the shape written
+together start another unit. A node whose id is `::icon`, in any case, keeps it
+before a shape that opens with `(`: `::icon(` starts an icon line, so
+`::icon (x)` is a node, and `::icon(x)` the icon `x` of the node above it. A
+node whose id is `-` keeps it before a shape that opens with `)`: `-)` is an
+opener, so `- )x(` is the node `-` with the shape `)x(`, and `-)x(` is another
+shape with no id. A run of spaces and tabs there is printed as that one space.
+On a line that holds a comment, a directive, or a line break, the spaces and
+tabs between the id and the shape stay as written.
+
+[fixture: node-text/space-before-a-shape-of-an-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-icon-node-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-on-header-line-kept] [fixture:
+node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept] [fixture:
+node-text/space-before-a-shape-of-a-dash-node-kept] [fixture:
+node-text/space-before-a-shape-of-a-root-dash-node-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-comment-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-directive-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of
@@ -997,6 +1072,19 @@ has as many characters of indentation as the level of its step requires.
 
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
+
+A root written after a directive on the line of the header is printed the same
+way: it goes to a line of its own (see
+[Root on header line](#root-on-header-line)), printed as written from the
+directive.
+
+[fixture: directives/root-on-header-line-spaced] [fixture:
+directives/root-on-header-line-touching] [fixture:
+directives/root-on-header-line-wide-space] [fixture:
+directives/root-on-header-line-keyword-touching] [fixture:
+directives/root-on-header-line-two] [fixture:
+directives/root-on-header-line-unclosed] [fixture:
+directives/root-on-header-line-comment]
 
 Input
 ([directives/between-nodes-input.mmd](../tests/fixtures/mindmap/directives/between-nodes-input.mmd)):

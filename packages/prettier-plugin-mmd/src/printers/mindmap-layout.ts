@@ -8,13 +8,13 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout } from "./atoms.ts"
-import { holdsReadableClassText } from "./class-attribute.ts"
+import { holdsReadableClassText } from "./attribute-selectors.ts"
 import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
-import { keptAsWritten } from "./layout.ts"
+import { expectToken, keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
   printShapeText,
@@ -24,7 +24,7 @@ import {
   collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { isWhitespace } from "./source.ts"
+import { findTokenStartingAt, isWhitespace } from "./source.ts"
 import { printedStretch } from "./spelling.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 
@@ -190,11 +190,24 @@ function printMindmapText(
   if (line.type === "MindmapClassStatement")
     return printDecoration(source, line.range, line.cssClass.range)
   const { id, shape } = line
-  return (
-    (id === null
+  const name =
+    id === null
       ? ""
-      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))) +
-    printShapeText(source, shape)
+      : trimBlanksEnd(nodeTextBeforeShape(source, id.range, shape.range))
+  const text = printShapeText(source, shape)
+  return name + (startsAnotherUnit(name, text) ? " " : "") + text
+}
+
+/**
+ * Whether the text of a node, written against its shape, starts another unit
+ * than a node text: `::icon(` in any case starts an icon line, and `-)` is an
+ * opener, so a node `::icon` keeps one space before a `(`, and a node `-` one
+ * before a `)` (docs/mindmap.md, Node text).
+ */
+function startsAnotherUnit(name: string, shape: string): boolean {
+  const written = (name + shape).toLowerCase()
+  return (
+    name !== "" && (written.startsWith("::icon(") || written.startsWith("-)"))
   )
 }
 
@@ -264,7 +277,16 @@ function findLeadingDirectiveRun(
   source: Source,
   line: MindmapLine,
 ): LeadingDirectiveRun | null {
-  let content = findNodeLineTextStart(source, line.range[0])
+  // The root may stand on the line of the header, whose text starts after the
+  // keyword.
+  const keyword = expectToken(
+    findTokenStartingAt(source, mindmapOf(source).range[0]),
+    "the header keyword",
+  )
+  let content = Math.max(
+    findNodeLineTextStart(source, line.range[0]),
+    keyword.range[1],
+  )
   while (content < line.range[0] && isWhitespace(source.text[content])) {
     content++
   }

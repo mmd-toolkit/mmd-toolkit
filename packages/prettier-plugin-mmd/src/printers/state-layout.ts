@@ -75,13 +75,14 @@ import {
   addCssClassRules,
   collectTextEndEdits,
   normalizeStyleList,
+  readStyleList,
   printsEveryColonSpaced,
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
-import { readsStyleAsDescription, readStyles } from "./style-text.ts"
+import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
@@ -267,9 +268,7 @@ export function layoutBodyOpening(
       rules,
       outdented: new Set([opening.range[0]]),
       lineBreaks: "joined",
-      // mermaid.js reads an empty line between the name and the `{` as the end
-      // of the statement, and rejects the `{`.
-      statementEndingGapsBefore: new Set([opening.range[0]]),
+      statementEndingGapsBefore: findOpeningGaps(source, statement),
       keptSeparatorGaps: new Set(
         atoms
           .filter((atom) => verbatim.has(lineStartOf(source, atom.start)))
@@ -278,6 +277,24 @@ export function layoutBodyOpening(
     },
     opening.range[0],
   )
+}
+
+/**
+ * The starts of the `{` before which no empty line is printed: mermaid.js reads
+ * an empty line between the name and the `{` of a body as the end of the
+ * statement, and rejects the `{`, also where the body is empty.
+ */
+function findOpeningGaps(
+  source: Source,
+  statement: StateSimpleStatement | StateBodyStatement,
+): ReadonlySet<number> {
+  const classified = classifyStateStatement(statement)
+  if (classified.kind !== "body" || classified.statement.body === null) {
+    return new Set()
+  }
+  return new Set([
+    findBodyBraces(source, classified.statement).opening.range[0],
+  ])
 }
 
 /**
@@ -298,14 +315,14 @@ function keepsBodyOpening(
 }
 
 /**
- * Where the `{` stands of each body in `statements`, nested ones included,
- * whose opening line stays as written.
+ * The starts of the `{` whose opening line the printer writes anew, including
+ * nested and empty bodies (docs/state.md, Line separators).
  */
-export function findKeptBodyOpenings(
+export function findRewrittenBodyOpenings(
   source: Source,
   statements: readonly StateStatement[],
 ): ReadonlySet<number> {
-  const kept = new Set<number>()
+  const openings = new Set<number>()
   for (const [index, statement] of statements.entries()) {
     const classified = classifyStateStatement(statement)
     if (classified?.kind !== "body" || classified.statement.body === null) {
@@ -314,23 +331,23 @@ export function findKeptBodyOpenings(
     const { opening } = findBodyBraces(source, classified.statement)
     const previous = index > 0 ? statements[index - 1] : null
     if (
-      keepsBodyOpening(
+      !keepsBodyOpening(
         source,
         classified.statement,
         opening,
         isStateNameStatement(previous),
       )
     ) {
-      kept.add(opening.range[0])
+      openings.add(opening.range[0])
     }
-    for (const offset of findKeptBodyOpenings(
+    for (const offset of findRewrittenBodyOpenings(
       source,
       classified.statement.body,
     )) {
-      kept.add(offset)
+      openings.add(offset)
     }
   }
-  return kept
+  return openings
 }
 
 /**
@@ -410,7 +427,8 @@ function holdsBrace(source: Source, start: number, end: number): boolean {
  *   Multi-line values and Notes).
  * - A transition has one space on each side of its arrow (docs/state.md,
  *   Arrow spacing).
- * - The `:` of a description or a label has one space on each side
+ * - The `:` of a description or a label has one space after it, except before
+ *   a `%%` that touches it outside a body, and that of a label has one before it
  *   (docs/state.md, Descriptions and labels).
  * - What follows the id of a note, and the second description of an alias
  *   definition, are kept as written (docs/state.md, Notes and Aliases).
@@ -421,6 +439,7 @@ export function layoutStateStatement(
   end: number,
   followsStateName: boolean,
   noteIndentation: string,
+  inBody: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   if (followsStateName && holdsBrace(source, start, end)) {
@@ -481,7 +500,14 @@ export function layoutStateStatement(
   const printsColonsSpaced =
     printedStyled !== undefined &&
     printsEveryColonSpaced(source, start, readEnd, printedStyled.styles)
-  const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
+  const statementEndingGapsBefore = findOpeningGaps(source, statement)
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    readEnd,
+    printsColonsSpaced,
+    statementEndingGapsBefore,
+  )
   if (
     holdsJoiningRegion(source, start, readEnd) ||
     ((statement.type === "StateCompositeStatement" ||
@@ -559,9 +585,15 @@ export function layoutStateStatement(
   }
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+      gapKeepsLineBreak(
+        source,
+        keptBreaks,
+        from,
+        to,
+        statementEndingGapsBefore,
+      ),
     ),
-    rules: statementRules(source, printed),
+    rules: statementRules(source, printed, inBody),
     writtenGapsBefore: new Set(
       findCommasInKeptRegions(source, printed).flatMap(
         ({ comma, styleStart }) => [comma.range[0], styleStart],
@@ -569,6 +601,7 @@ export function layoutStateStatement(
     ),
     outdented: new Set(),
     spacedSeparatorGaps: findSpacedStyleCommas(source, printed),
+    statementEndingGapsBefore,
     lineBreaks: keepsDirectionValue ? "kept" : "joined",
     printsColonsSpaced,
   }
@@ -1382,10 +1415,14 @@ function isOnlyTriviaOrWhitespace(
   return [...textRead(source, start, end)].every(isWhitespace)
 }
 
-/** The gap rules of a statement. */
+/**
+ * The gap rules of a statement; `inBody` says whether it stands in the body of
+ * a composite state or of an alias definition.
+ */
 function statementRules(
   source: Source,
   statement: StateSimpleStatement | StateBodyStatement,
+  inBody: boolean,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   walk(statement, (node) => {
@@ -1408,7 +1445,14 @@ function statementRules(
         : "space"
       rules.set(arrow.range[0], arrowRule)
       rules.set(statement.to.range[0], arrowRule)
-      addDescriptionRules(source, statement.to, statement.label, "space", rules)
+      addDescriptionRules(
+        source,
+        statement.to,
+        statement.label,
+        "space",
+        inBody,
+        rules,
+      )
       break
     }
     case "StateDefinitionStatement":
@@ -1417,6 +1461,7 @@ function statementRules(
         statement.reference,
         statement.description,
         "none",
+        inBody,
         rules,
       )
       break
@@ -1489,11 +1534,10 @@ function statementRules(
 /**
  * Adds the rules of the `,` between the styles of a `classDef` or a `style`
  * statement: none before it and one space after it, as in ER and requirement,
- * except around a `,` that a comment or the parentheses of `url(` holds (see
- * `findCommasInKeptRegions`). mermaid.js reads the whitespace around any other
- * `,` as nothing in a state diagram, so the Db is the same (docs/state.md,
- * Whitespace between tokens). A statement that `printsStyleCommas` refuses stays
- * as written, as in ER.
+ * except around the commas that `findCommasInKeptRegions` finds.
+ * mermaid.js ignores the whitespace around any other `,` in a state diagram,
+ * so the Db is the same (docs/state.md, Whitespace between tokens).
+ * A statement that `printsStyleCommas` refuses stays as written, as in ER.
  */
 function addStyleCommaRules(
   source: Source,
@@ -1525,12 +1569,11 @@ function addStyleCommaRules(
 }
 
 /**
- * The `,` of a `classDef` or `style` statement that a comment or the
- * parentheses of `url(` hold, with the offset where the style after it starts:
- * mermaid.js splits the styles at it, but it is a character of the comment or
- * of the URL, so the whitespace on both sides of it stays as written
- * (docs/state.md, Whitespace between tokens). A gap that holds a line break is
- * no gap of the line, and stays with the rules of the statement.
+ * The commas of a `classDef` or `style` statement inside a comment, a `url(`,
+ * or parentheses kept for an attribute, each with the offset where the
+ * next style starts. The whitespace on both sides stays as written (docs/state.md,
+ * Whitespace between tokens). A gap that holds a line break is no gap of the
+ * line, and stays with the rules of the statement.
  */
 function findCommasInKeptRegions(
   source: Source,
@@ -1544,11 +1587,7 @@ function findCommasInKeptRegions(
   }
   const styles = statement.styles.filter((style) => style !== null)
   if (styles.length !== statement.styles.length || styles.length < 2) return []
-  const readings = readStyles(
-    source,
-    styles[0].range[0],
-    styles[styles.length - 1].range[1],
-  )
+  const readings = readStyleList(source, statement.type, styles)
   if (readings.length !== styles.length) return []
   const found: { comma: Token; styleStart: number }[] = []
   for (let index = 1; index < styles.length; index++) {
@@ -1638,7 +1677,8 @@ function addClassIdListRules(
 
 /**
  * Adds the rules of the `:` of a description or a label after a state
- * reference: one space after it, and before it the space of `colonRule`, none
+ * reference: one space after it, except before a `%%` that touches it outside
+ * a body (`inBody`), and before it the space of `colonRule`, none
  * for the description of a state and one for the label of a transition
  * (docs/state.md, Descriptions and labels), except before the `:` after a
  * reference that a space would make a keyword (see
@@ -1656,6 +1696,7 @@ function addDescriptionRules(
   reference: StateReference,
   text: Node | null,
   colonRule: GapRule,
+  inBody: boolean,
   rules: Map<number, GapRule>,
 ): void {
   if (text === null) return
@@ -1669,7 +1710,13 @@ function addDescriptionRules(
   ) {
     return
   }
-  rules.set(text.range[0], "space")
+  // Outside the body of a composite state or of an alias definition,
+  // mermaid.js 10.9.8 and 11.7.0 read a `%%` that touches the `:` as the start
+  // of a comment, so no space is added between them there (docs/state.md,
+  // Descriptions and labels).
+  const touchesPercents =
+    !inBody && textRead(source, colon.range[1], text.range[1]).startsWith("%%")
+  rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 
 /**

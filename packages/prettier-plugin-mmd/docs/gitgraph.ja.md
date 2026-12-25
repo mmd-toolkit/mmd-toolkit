@@ -381,6 +381,10 @@ gitGraph
 バッククォート、`&`、`#`、`<` がない限り、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときも、
+`'` のまま残します。
+詳しくは [`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列)
+を参照してください。
 それ以外の再エンコードは行いません。
 
 [fixture: gitgraph/quotes/quotes-one-form]
@@ -699,6 +703,19 @@ Db で LF 後の字下げが取り除かれるためです。
 行末にないので、書かれたまま残ります。
 U+2028 と U+2029 は、テキストの行を終わらせません。
 U+2028 か U+2029 を含む行は、書かれたまま残ります。
+テキストの末尾には例外があります。
+独立した行の `}` まで空白しか続かないところでは、
+U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
+空白 1 つにします。
+その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
+`;` の前の空白を印字しません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+この限りではありません。
+`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
+なければ入れません。
+ただし、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
 最後の行の行末では落とします。
@@ -746,6 +763,7 @@ Prettier は、何も入っていない波括弧を、
 [test: accessibility blocks: gitgraph whitespace-before-line-separators-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-kept]
 [fixture: gitgraph/title-and-common-values/blank-line-run-collapsed]
+[test: accessibility blocks: gitgraph whitespace-at-the-end-of-the-text]
 
 コメントやディレクティブだけのブロックも注釈類を残します。
 フロントマターの代替の扱いを含む反復・空値・出現位置を保持します。

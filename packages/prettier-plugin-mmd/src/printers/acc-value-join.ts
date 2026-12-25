@@ -67,7 +67,7 @@ export function isReadAsAccValueByOlderVersions(
 }
 
 /** Whether an `accTitle:` or `accDescr:` statement has no value, or whitespace only. */
-function hasNoValue(item: BodyItem): boolean {
+export function hasNoValue(item: BodyItem): boolean {
   const { value } = item
   if (value === null || value === undefined) return true
   return (
