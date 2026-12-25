@@ -272,6 +272,21 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
+文をまとめたまま残す行は、行末の `;` も残します。
+`A-->click;` のように改行を読む語がある行や、
+説明ブロックのある subgraph の見出しの行も同じです。
+そのため、行の規則がそのような行の `;` を無視するときは、行の上の `style`、
+`classDef`、`linkStyle` の文のスタイルを書かれたままにします。
+`fill:#f00` の `:` の後に空白を入れると、
+mermaid.js はその `;` を無視しなくなり、`#f00;` をエンティティとして扱って、
+行を拒否するためです。
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;` に印字し、
+末尾に `;` のない `A-->click;style A fill:#f00` は、
+`A --> click;style A fill: #f00` に印字します。
+
+[fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 

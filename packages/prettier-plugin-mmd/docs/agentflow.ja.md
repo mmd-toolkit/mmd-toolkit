@@ -2022,6 +2022,14 @@ agentflow-beta TB
 この末尾の無視セミコロンを落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
+行の規則がこのような行の `;` を無視するときは、フローチャートと同じく、
+行の上の文のスタイルを書かれたままにします。
+`A-->click;style A fill:#f00;` は `A --> click;style A fill:#f00;`
+に印字します。
+
+[fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept]
+[test: U+2029 after the ignored `;` of an agentflow style on a kept line]
+
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal]
 [fixture: kept-lines/line-rule-shift-unsafe]

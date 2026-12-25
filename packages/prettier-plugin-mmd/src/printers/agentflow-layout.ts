@@ -22,6 +22,7 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
 import {
@@ -1383,19 +1384,28 @@ export function layoutStatement(
       const isLinkStyle =
         statement.type === "AgentflowLinkStyleStatement" ||
         statement.type === "AgentflowDefaultLinkStyleStatement"
-      normalizeStyleList(source, atoms, statement, {
-        keepsSpaceBeforeFill: statement.type === "AgentflowLinkStyleStatement",
-        isLinkStyle,
-        joinsStyles: isLinkStyle,
-        keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
-        escapesComma: statement.type === "AgentflowClassDefStatement",
-        collapsesWordGaps: true,
-        trimsStart: true,
-        // The whitespace around a `,` that a string holds stays, except in a
-        // `style`, which every version that counts draws the same without it
-        // (docs/agentflow.md, Single space gaps).
-        keepsStringGaps: statement.type !== "AgentflowStyleStatement",
-      })
+      if (
+        !keepsStylesBeforeIgnoredSemicolon(
+          source,
+          findAgentflowKeptLines(source),
+          statement.range[0],
+        )
+      ) {
+        normalizeStyleList(source, atoms, statement, {
+          keepsSpaceBeforeFill:
+            statement.type === "AgentflowLinkStyleStatement",
+          isLinkStyle,
+          joinsStyles: isLinkStyle,
+          keepsGapAfterStroke: statement.type !== "AgentflowStyleStatement",
+          escapesComma: statement.type === "AgentflowClassDefStatement",
+          collapsesWordGaps: true,
+          trimsStart: true,
+          // The whitespace around a `,` that a string holds stays, except in a
+          // `style`, which every version that counts draws the same without it
+          // (docs/agentflow.md, Single space gaps).
+          keepsStringGaps: statement.type !== "AgentflowStyleStatement",
+        })
+      }
       return { ...keptAsWritten(start, end), atoms, rules }
     }
     case "AgentflowClickUrlStatement":

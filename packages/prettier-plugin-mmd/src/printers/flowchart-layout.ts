@@ -20,6 +20,7 @@ import {
   isSubgraphIdNamedElsewhere,
 } from "./flowchart-clusters.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import { findFillOfLabel } from "./flowchart-link-styles.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -297,10 +298,15 @@ export function layoutStatement(
     ),
   }
   if (
-    statement.type === "FlowchartStyleStatement" ||
-    statement.type === "FlowchartClassDefStatement" ||
-    statement.type === "FlowchartLinkStyleStatement" ||
-    statement.type === "FlowchartDefaultLinkStyleStatement"
+    (statement.type === "FlowchartStyleStatement" ||
+      statement.type === "FlowchartClassDefStatement" ||
+      statement.type === "FlowchartLinkStyleStatement" ||
+      statement.type === "FlowchartDefaultLinkStyleStatement") &&
+    !keepsStylesBeforeIgnoredSemicolon(
+      source,
+      findFlowchartKeptLines(source),
+      statement.range[0],
+    )
   ) {
     // mermaid.js draws the same figure whatever the whitespace around the `:`
     // and the `,` of the styles, except before a style that starts with `fill`

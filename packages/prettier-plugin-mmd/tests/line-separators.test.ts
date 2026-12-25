@@ -1463,6 +1463,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  accDescr {D;} %% c\n  direction TB;\n",
   ],
   [
+    "U+2029 after the ignored `;` of an agentflow style on a kept line",
+    "agentflow-beta TB\nA-->click;style A fill:#f00;\u2029\n",
+    "agentflow-beta TB\n  A --> click;style A fill:#f00;\n",
+  ],
+  [
     "flowchart LS semicolon inside block",
     "flowchart LR\naccDescr {style:#x}; accDescr {\nd;e\u2028f\n} Z\n",
     "flowchart LR\n  accDescr {style:#x}; accDescr {\n    d;e\u2028f\n  }\n  Z\n",

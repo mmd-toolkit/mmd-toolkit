@@ -256,6 +256,26 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
 }
 
 /**
+ * Whether the line that holds `offset` keeps its statements together and the
+ * line rule of mermaid.js ignores a `;` of it. The `;` that ends such a line is
+ * printed, so the styles on it stay as written: a space after a `:` that stands
+ * before a `#` would make mermaid.js read that `;` (docs/flowchart.md,
+ * Statements one per line).
+ */
+export function keepsStylesBeforeIgnoredSemicolon(
+  source: Source,
+  kept: KeptLines,
+  offset: number,
+): boolean {
+  const start = lineStartOf(source, offset)
+  if (!kept.joined.has(start)) return false
+  const end = lineEndOf(source, offset)
+  return [...source.ignoredSemicolons].some(
+    (semicolon) => start <= semicolon && semicolon < end,
+  )
+}
+
+/**
  * The lines of a style, class definition, or link style statement that
  * ends with a style that is all whitespace and is followed by empty
  * description blocks: the whitespace between the last block and the `;`.

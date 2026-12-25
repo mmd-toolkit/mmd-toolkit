@@ -1851,6 +1851,13 @@ diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
+Where the line rule ignores a `;` of such a line, the styles of a statement on
+it stay as written, as in flowchart: `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`.
+
+[fixture: kept-lines/style-before-ignored-semicolon-on-kept-line-kept] [test:
+U+2029 after the ignored `;` of an agentflow style on a kept line]
+
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
 kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]

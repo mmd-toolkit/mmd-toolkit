@@ -258,6 +258,20 @@ in the middle of a line is no comment line, and the rule reads its text (see
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
+A line that keeps its statements together keeps the `;` at its end too, also
+where it does so for a word that reads the line break, as `A-->click;` does, or
+for a description block on a subgraph header line. So where the line rule
+ignores a `;` of such a line, the styles of a `style`, `classDef`, or
+`linkStyle` statement on it stay as written: with a space after the `:` of
+`fill:#f00`, mermaid.js no longer ignores that `;`, takes `#f00;` for an entity,
+and rejects the line. `A-->click;style A fill:#f00;` is printed
+`A --> click;style A fill:#f00;`, while `A-->click;style A fill:#f00`, with no
+`;` at its end, is printed `A --> click;style A fill: #f00`.
+
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture: statements-one-per-line/style-on-kept-line-without-ignored-semicolon]
+
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 
