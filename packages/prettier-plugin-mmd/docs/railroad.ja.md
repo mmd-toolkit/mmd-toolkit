@@ -295,7 +295,8 @@ Prettier は、
 名前に値を与える `=` の両側に空白を 1 つずつ置き（`function f(a=1) {}` は
 `function f(a = 1) {}` と印字します）、2 つのものの間にある別の記号、
 たとえば PEG の `<-` も同じに印字します。
-IR と ABNF の `=`、PEG の `<-` を保ち、EBNF の `::=` は `=` と印字します。
+IR と ABNF の `=`、PEG の `<-` を保ちます。
+EBNF の `::=` は通常 `=` と印字します。
 mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないためです。
 （[キーワードや記号の別の綴り](./compatibility.ja.md#キーワードや記号の別の綴り)
 を参照）。
@@ -309,6 +310,51 @@ mermaid.js の文書の例は `=` を 35 回使い、`::=` は使わないため
 [fixture: railroad/assignment/ir-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
+
+ただし、行の `::=` をすべて `=` と印字すると、
+[行の規則](#セミコロン)がコメントの外の `;` を無視しなくなる場合は、
+その行の `::=` をすべて保ちます。
+`style::='z#';;` では、`:` は `::=` の 2 つだけです。
+これを取り除くと、mermaid.js は 2 つ目の `;` を読み、図を拒否します。
+`style::=':z#';;` では、文字列の中の `:` によって、
+mermaid.js は 2 つ目の `;` を無視するので、`style=':z#';;` と印字します。
+
+[fixture: railroad/assignment/ebnf-colons-needed]
+[fixture: railroad/assignment/ebnf-colon-in-string]
+[fixture: railroad/assignment/ebnf-colons-needed-two-rules]
+
+`style::='x#'; (* ; *)` の最後の `;` は、
+mermaid.js が無視しなくなってもコメントの中に残るので、
+`style = 'x#'; (* ; *)` と印字します。
+
+[fixture: railroad/assignment/ebnf-semicolon-in-comment]
+
+EBNF では、
+`=` または `::=` に接して書かれた `"` が
+[HTML 属性値](../../spec/docs/common.ja.md#html-属性の引用符) の始まりなら、
+`=` の後に空白を置きません。
+ただし、その 2 つの `"` が、`=` で終わらない 1 つの文字列の両端である場合は、
+空白を置きます。
+`title <a` の後の `s ="x', 'b;', "z>';` で `=` の後に空白を置くと、
+mermaid.js は 2 つの `"` を `'` と読まなくなり、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+もその形を拒否します。
+`=` で終わる文字列は、閉じる `"` が `=` の直後にあります。
+そのため、先の `=` の後に空白を置くと、その `"` が次の値を開くことがあります。
+`title <a` の後、`t="c>";` の前の `s="b=";` でその空白を置くと、
+mermaid.js は 2 つの規則を 1 つに読み、
+[railroad 図で対象にするどの版](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+も別の図を描きます。
+そのため `s ="b=";` と印字します。
+
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals]
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals-colons]
+[fixture: railroad/assignment/ebnf-tag-across-strings]
+[fixture: railroad/assignment/ebnf-tag-across-strings-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
+[fixture: railroad/assignment/ebnf-tag-string-with-directive]
+[fixture: railroad/assignment/ebnf-tag-string-with-comment-line]
+[fixture: railroad/assignment/ebnf-tag-space]
 
 入力（エスケープ表記）:
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`。
@@ -2358,7 +2404,7 @@ railroad-peg-beta
 mermaid.js は、`style` か `classDef` を含む行で、
 `:` の後に空白なしで `#` が続くと、行の最後の `;` を無視することがあります。
 railroad では、この `;` が必須の規則終端や ABNF のコメント印になりうるので、
-整形しても、無視される `;` を変えません。
+整形しても、コメントの本文の外にある `;` は、無視されるかどうかを変えません。
 そのような `:` と `#` の間の隙間は、空白の有無を保ちます。
 結合すると無視される `;` が変わる行は、結合しません。
 コメントの前の空白（[コメント](#コメント)を参照）も、間の空白に数えます。
@@ -2377,6 +2423,38 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 [fixture: railroad/semicolons/ir-style-call-not-broken]
 [fixture: railroad/semicolons/ebnf-leading-c]
 [fixture: railroad/semicolons/ebnf-style-group-close]
+
+隙間の空白と行の結合は、規則と同じ行に印字するものを合わせて読みます。
+EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
+`::=` の 2 つの `:` は数えません。
+そのため、`style::='x', 'z> #';` は `style = "x", 'z> #';` と印字し、
+`style::='z#',` と `'y';` の 2 行は、1 行の `style = 'z#', "y";` に印字します。
+
+[fixture: railroad/semicolons/ebnf-assignment-gap]
+[fixture: railroad/semicolons/ebnf-comma-gap]
+[fixture: railroad/semicolons/ebnf-style-in-comment]
+[fixture: railroad/semicolons/ebnf-join-after-assignment]
+[fixture: railroad/semicolons/ebnf-join-after-directive]
+
+[別の行](#規則ごとの行)に印字する規則は、前の規則とは分けて読まれます。
+`r='style:';s='z #';` では、`:` と `#` が別々の行に分かれるので、
+2 つ目の規則は通常の空白を置いて `s = 'z #';` と印字します。
+規則の前のコメントは、間にディレクティブがあっても、規則と同じ行に移り、
+その行で読まれます。
+`a='x';(*style*)b=':' , 'z #';` の 2 行目には、`style`、`:`、`#` があるので、
+カンマの前の隙間は残ります。
+
+[fixture: railroad/semicolons/ebnf-style-in-string]
+[fixture: railroad/semicolons/ebnf-split-rules]
+[fixture: railroad/semicolons/ir-split-rules]
+[fixture: railroad/semicolons/peg-split-rules]
+[fixture: railroad/semicolons/ebnf-comment-before-split-rule]
+[fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+
+[hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
+その形と後続の規則は 1 行として読まれます。
+
+[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/native-terminal-value]
 [fixture: railroad/semicolons/ir-word-unclosed-directive-lines]
@@ -2474,8 +2552,6 @@ PEG では、`r<-("sty%%{wrap}%%le:"` と `)%%{!#}%% ;` の間の改行を保ち
 [fixture: railroad/semicolons/abnf-word-middle-line]
 
 [fixture: railroad/semicolons/peg-word-middle-line]
-
-[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/abnf-comment-marker-value]
 

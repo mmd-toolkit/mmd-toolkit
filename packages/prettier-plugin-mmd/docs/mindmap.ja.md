@@ -1393,3 +1393,34 @@ mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれた�
 [test: U+00A0 and U+3000 after a shape]
 [test: U+00A0 before a comment after a shape]
 [test: mindmap: a no-break space inside the text of a node]
+
+形やアイコンの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+`a (x)` の後ろに U+2028 か no-break space があるものは `a(x)` に、
+`::icon( fa )` の後ろにあるものは `::icon(fa)` になります。
+クラスの後ろの U+2028 と U+2029 も同じように落とします。
+空白とタブは[飾り行](#飾り行)の規則に従います。
+no-break space などのほかの空白文字はクラス名の一部なので、残します。
+U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
+コメント行がないときと同じように整形します。
+`a (x)`、U+2028、`%% c` は、`a(x)` と、次の行の `%% c` になります。
+
+[test: U+2028 after a shape with a space before it]
+[test: U+2029 after a shape with a space before it]
+[test: U+00A0 after a shape with a space before it]
+[test: U+2028 after a shape at the end of the text]
+[test: U+2028 after a shape of an icon node] [test: U+2028 after a padded icon]
+[test: U+2028 after a padded class] [test: U+2028 after a blank shape]
+[test: U+2028 after a directive after a shape]
+[test: U+2028 after an ignored semicolon after a shape]
+[test: U+00A0 at the end of a mindmap class name]
+[test: U+3000 at the end of a mindmap class name]
+[test: U+2028 between a shape and a comment]
+[test: U+2029 between a shape and a comment]
+[test: U+2028 and spaces between a shape and a comment]
+[test: U+2028 between a blank shape and a comment]
+[test: U+2028 between an icon and a comment]
+[test: U+2028 between a class and a comment]
+[test: U+2028 between a shape and a comment that starts with a directive]
+[test: U+2028 between a shape and a directive]
+[test: a shape and a comment without a separator]

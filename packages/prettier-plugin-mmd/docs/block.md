@@ -736,17 +736,18 @@ block-beta
 
 The arrow of an edge has one space before it and one after it, and so has the
 label of a link with one (`A --> B`, `A -- "x" --> B`), also where it was
-written touching (`A-->B`, `I--xJ`) or with more whitespace. mermaid.js reads
-the same edge with or without the whitespace around an arrow, so the form is a
-choice: it is how its documentation writes edges, and a space between an arrow
-and the id after it shows where a marker ends and the id starts (`I --x J`,
-where `I--xJ` hides it); an id that ends in `x` or `o` stays apart from the
-arrow after it in the same way (`A x --x B`, `Ao --> B`). The line of an arrow
-is printed in its shortest form, also after the label of a link: `--->` is
-`-->`, `-----` is `---`, `<--->` is `<-->`, `-..->` is `-.->`, and `====>` is
-`==>`. The length of the line is not in the Db, and the versions that count draw
-the same figure from the shorter line (the versions that do not read a thick
-line reject both; see
+written touching (`A-->B`, `I--xJ`) or with more whitespace. No space is printed
+after a thick line where the `"` immediately after it opens a quoted HTML
+attribute value. Elsewhere, mermaid.js reads the same edge with or without the
+whitespace around an arrow, so the form is a choice. The documentation of
+mermaid.js writes edges this way, and a space between an arrow and the id after
+it shows where a marker ends and the id starts (`I --x J`, where `I--xJ` hides
+it). An id that ends in `x` or `o` stays apart from the arrow after it in the
+same way (`A x --x B`, `Ao --> B`). The line of an arrow is printed in its
+shortest form, also after the label of a link: `--->` is `-->`, `-----` is
+`---`, `<--->` is `<-->`, `-..->` is `-.->`, and `====>` is `==>`. The length of
+the line is not in the Db, and the versions that count draw the same figure from
+the shorter line (the versions that do not read a thick line reject both; see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The documentation of mermaid.js writes the arrow `-->` nine times and `--` once
 (the opening of the label of a link, `A-- "X" -->B`), and never a longer line of
@@ -777,6 +778,16 @@ edges/arrow-length-kept-where-drawn-differently] [fixture: edges/line-kinds]
 [fixture: edges/label-with-other-opening-arrow] [fixture:
 edges/edge-over-lines-joined] [fixture: edges/width-before-the-arrow] [fixture:
 edges/edge-with-shapes]
+
+A `"` written against the last `=` of a thick line stays against it where
+mermaid.js reads the two as the start of a quoted
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes): after
+`A["<a"]`, in a tag that a later `>` closes, the block after the arrow of
+`B ==="C"` is `'C'`, and with a space the `"` would start a string, which every
+version of mermaid.js that counts rejects there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: edges/thick-line-tag-id] [fixture: edges/thick-line-tag-shortened]
 
 A chain of links, `A --> B --> C`, is one statement and is printed on one line:
 splitting it into `A --> B` and `B --> C` changes the drawing. The printer does
