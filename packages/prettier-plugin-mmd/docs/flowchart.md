@@ -2546,14 +2546,30 @@ rejects `I -->|left|right| J` (see
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
 link-label-form/swimlane-percent-labels-to-pipes]
 
-The change drops whitespace beside the label and the arrows, a no-break space or
-an ideographic space too, so the label of a swimlane or an agentflow diagram
-takes its form in one run. Where a line break stands there, the link stays in
-the written form.
+The change drops the whitespace between the arrows and the label, a no-break
+space or an ideographic space too, so the label of a swimlane or an agentflow
+diagram takes its form in one run. Where a line break stands between the parts
+of the link, the link stays in the written form. Between those parts, a U+2028
+or a U+2029 is dropped as a space is, except between a label and the closing
+arrow after it, where the link stays in the written form too.
 
 [test: swimlane label between two arrows after U+00A0] [test: swimlane label
-between two arrows before U+3000] [test: agentflow label between pipes after
-U+00A0] [fixture: link-label-form/swimlane-line-break-kept]
+between two arrows before U+3000] [test: swimlane label between two arrows after
+U+2028] [test: swimlane label between two arrows before U+2028] [test: agentflow
+label between pipes after U+00A0] [test: agentflow label between pipes with
+U+00A0 after the arrow] [fixture: link-label-form/swimlane-line-break-kept]
+[fixture: link-label-form/agentflow-line-break-kept]
+
+A link of a swimlane diagram stays in the written form also where a line break
+or a directive stands between the closing arrow and the next node. After the
+second `|`, mermaid.js reads no line break, and 11.x reads one whitespace
+character there. A directive there is printed with a space on each side (see
+[Directives](#directives)), which are two once mermaid.js has removed the
+directive.
+
+[fixture: link-label-form/swimlane-line-break-after-arrow-kept] [fixture:
+link-label-form/swimlane-directive-after-arrow-kept] [test: swimlane label
+between two arrows with U+2028 after the closing arrow]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):

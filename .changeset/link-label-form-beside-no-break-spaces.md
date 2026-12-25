@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix a second format changing a swimlane or agentflow link label that stands
-beside a no-break space or another such space: `A -- a --> B` in a swimlane
-diagram, written with one before `a`, is now printed `A -->|a| B` at once.
+Keep a swimlane link as written where a line break or a directive follows its
+closing arrow, instead of printing text that mermaid.js rejects. Print a
+swimlane or agentflow link label beside a no-break space in one format too:
+`A -- a --> B` with one before `a` is printed `A -->|a| B` at once.

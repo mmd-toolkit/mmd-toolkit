@@ -93,21 +93,6 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
     "swimlane-beta TB\n  A\n  style A color: #c0ffee\n",
   ],
   [
-    "swimlane label between two arrows after U+00A0",
-    "swimlane-beta TB\nA -- \u00a0a --> B\n",
-    "swimlane-beta TB\n  A -->|a| B\n",
-  ],
-  [
-    "swimlane label between two arrows before U+3000",
-    "swimlane-beta TB\nA -- a\u3000 --> B\n",
-    "swimlane-beta TB\n  A -->|a| B\n",
-  ],
-  [
-    "agentflow label between pipes after U+00A0",
-    "agentflow-beta TB\nA -->|\u00a0a| B\n",
-    "agentflow-beta TB\n  A -- a --> B\n",
-  ],
-  [
     "class color after dropped form feed",
     "classDiagram\nclass A\nstyle A color:#C0FFEE\f",
     "classDiagram\n  class A\n  style A color: #c0ffee\n",
@@ -10885,6 +10870,48 @@ describe("a line separator that is printed as a space", () => {
 
 describe("a line separator that stays: before a word, a brace, or a style rule, and inside a direction", () => {
   it.each(markGapKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a link label beside whitespace", () => {
+  it.each([
+    [
+      "swimlane label between two arrows after U+00A0",
+      "swimlane-beta TB\nA -- \u00a0a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+3000",
+      "swimlane-beta TB\nA -- a\u3000 --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows after U+2028",
+      "swimlane-beta TB\nA -- \u2028a --> B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "swimlane label between two arrows before U+2028",
+      "swimlane-beta TB\nA -- a\u2028 --> B\n",
+      "swimlane-beta TB\n  A -- a\u2028 --> B\n",
+    ],
+    [
+      "swimlane label between two arrows with U+2028 after the closing arrow",
+      "swimlane-beta TB\nA -- a -->\u2028B\n",
+      "swimlane-beta TB\n  A -->|a| B\n",
+    ],
+    [
+      "agentflow label between pipes after U+00A0",
+      "agentflow-beta TB\nA -->|\u00a0a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+    [
+      "agentflow label between pipes with U+00A0 after the arrow",
+      "agentflow-beta TB\nA -->\u00a0|a| B\n",
+      "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+  ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

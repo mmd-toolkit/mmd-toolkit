@@ -68,7 +68,10 @@ type Label = AgentflowLabel | FlowchartLabel
  * a swimlane diagram, the label in the form of the diagram type: the stretch from the arrow to the second `|` becomes the
  * stretch from the opening arrow to the closing arrow, or the other way round,
  * with the arrows that mermaid.js reads the same. Only whitespace lies between
- * the tokens of the stretch.
+ * the tokens of the stretch. A label between `|` is written only where only
+ * such whitespace follows the closing arrow too: after the second `|`,
+ * mermaid.js reads no line break, and 11.x reads one whitespace character,
+ * which a directive among spaces would make two.
  */
 export function findLinkLabelRespellings(
   source: Source,
@@ -167,7 +170,9 @@ export function findLinkLabelRespellings(
         parts.length !== 3 ||
         parts[0].range[0] !== opening.range[0] ||
         parts[2].range[0] !== arrow.range[0] ||
-        !isOnlyBlanksBetween(source, parts)
+        !isOnlyBlanksBetween(source, parts) ||
+        tokens[index + 2].type === "Directive" ||
+        !isOnlyBlanksBetween(source, tokens.slice(index + 1, index + 3))
       ) {
         continue
       }

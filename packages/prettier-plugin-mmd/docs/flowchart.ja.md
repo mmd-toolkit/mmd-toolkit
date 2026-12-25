@@ -2670,15 +2670,34 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
 
-この書き換えでは、ラベルと矢印の脇の空白を落とします。
+この書き換えでは、矢印とラベルの間の空白を落とします。
 改行しない空白や全角空白も落とすので、
 swimlane と agentflow の図のラベルは 1 回の整形でその形になります。
-そこに改行があるときは、リンクは書かれた形のままです。
+リンクの部品の間に改行があるときは、リンクは書かれた形のままです。
+部品の間の U+2028 と U+2029 は空白と同じに落としますが、
+ラベルと後ろの閉じ矢印の間にあるときは、書かれた形のままです。
 
 [test: swimlane label between two arrows after U+00A0]
 [test: swimlane label between two arrows before U+3000]
+[test: swimlane label between two arrows after U+2028]
+[test: swimlane label between two arrows before U+2028]
 [test: agentflow label between pipes after U+00A0]
+[test: agentflow label between pipes with U+00A0 after the arrow]
 [fixture: link-label-form/swimlane-line-break-kept]
+[fixture: link-label-form/agentflow-line-break-kept]
+
+swimlane 図のリンクは、
+閉じ矢印と次のノードの間に改行かディレクティブがあるときも、
+書かれた形のままです。
+mermaid.js は 2 つ目の `|` の後ろの改行を読まず、
+11 系はそこの空白を 1 文字しか読みません。
+そこのディレクティブは、両側に空白を置いて印字します。
+mermaid.js がディレクティブを取り除くと、空白は 2 文字になります。
+詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
+
+[fixture: link-label-form/swimlane-line-break-after-arrow-kept]
+[fixture: link-label-form/swimlane-directive-after-arrow-kept]
+[test: swimlane label between two arrows with U+2028 after the closing arrow]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
