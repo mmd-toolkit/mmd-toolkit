@@ -24,10 +24,11 @@ import {
   endsWithSpaceTakingKeyword,
 } from "./agentflow-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
-import { childrenOf, collectValueNodes } from "./layout.ts"
+import { childrenOf, collectValueNodes, toAsciiLowerCase } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type { Source, Trivia, TriviaDirective } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
+import { timelineKeywordWords } from "./keyword-spellings.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1687,25 +1688,32 @@ function transitionReadsComment(
  * at `offset`, so that a space printed there would be read with the word: a
  * name of an agentflow diagram that ends with `end` or `global`, and the word
  * `title` of a venn diagram, which starts a title line once whitespace follows
- * it (docs/agentflow.md and docs/venn.md, Comments).
+ * it, and a period of a timeline that is the word `title` or `section` alone
+ * (docs/agentflow.md, docs/venn.md, and docs/timeline.md, Comments).
  */
 function followsSpaceTakingWord(source: Source, offset: number): boolean {
   switch (source.root.body.type) {
     case "AgentflowDiagram":
       return followsSpaceTakingName(source, offset)
+    case "TimelineDiagram":
+      return followsKeywordWord(source, offset, timelineKeywordWords)
     case "VennDiagram":
-      return followsVennTitleWord(source, offset)
+      return followsKeywordWord(source, offset, ["title"])
     default:
       return false
   }
 }
 
 /**
- * Whether the unit `title`, in any case, stands before the comment at `offset`
- * with nothing but directives and `;` that the printer drops between them. In a
- * longer name, as `A-title`, the word is no unit of its own.
+ * Whether a unit that is one of `words`, in any case, stands before the comment
+ * at `offset` with nothing but directives and `;` that the printer drops between
+ * them. In a longer name, as `A-title`, the word is no unit of its own.
  */
-function followsVennTitleWord(source: Source, offset: number): boolean {
+function followsKeywordWord(
+  source: Source,
+  offset: number,
+  words: readonly string[],
+): boolean {
   let end = offset
   for (;;) {
     const directive = findDirectiveEndingAt(source, end)
@@ -1720,7 +1728,7 @@ function followsVennTitleWord(source: Source, offset: number): boolean {
   const last = findTokenEndingBefore(source, end)
   return (
     last?.range[1] === end &&
-    source.text.slice(...last.range).toLowerCase() === "title"
+    words.includes(toAsciiLowerCase(source.text.slice(...last.range)))
   )
 }
 
