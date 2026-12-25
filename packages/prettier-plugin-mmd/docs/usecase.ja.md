@@ -1890,7 +1890,6 @@ U+2028 や U+2029 を横の空白とともに落とします。
 `;` の前の空白を印字しません。
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-[test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1905,6 +1904,7 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [fixture: direction-and-accessibility/block-trailing-text-on-brace-line]
 [test: accessibility blocks: usecase no-break-space-at-line-ends]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
+[test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

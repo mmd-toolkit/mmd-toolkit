@@ -1627,7 +1627,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-[test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、それは書かれたまま残ります。
@@ -1654,6 +1653,7 @@ Prettier が関数本体の文を印字する形です。
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: timeline no-break-space-at-line-ends]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
+[test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
 
 ブロック内の `#` コメントはテキストなので、同じ字下げを使います。
 `%%` のコメント行もテキストにそろえます。

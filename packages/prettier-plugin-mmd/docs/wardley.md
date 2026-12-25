@@ -3847,11 +3847,10 @@ whitespace before the `;` is not printed, except after another `;` with only
 whitespace and directives between them. One space stands before the `}` where
 whitespace stood before it, and none where none did, except where the line of
 the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. [test:
-accessibility blocks: wardley whitespace-at-the-end-of-the-text] The formatter
-keeps the other whitespace at the end of a line of text, such as a no-break
-space, as written, and drops it at the end of the last line of text. Rule 1
-keeps the line breaks between the lines of text.
+whitespace and directives between them: the block then stays as written. The
+formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -3900,7 +3899,8 @@ accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 wardley no-break-space-at-line-ends] [test: accessibility blocks: wardley
 whitespace-before-line-separators-kept] [fixture:
-wardley/accessibility/description-directive-line]
+wardley/accessibility/description-directive-line] [test: accessibility blocks:
+wardley whitespace-at-the-end-of-the-text]
 
 Input (escaped): `"wardley-beta\naccTitle \t:  A  B \t\naccDescr\t:  C  D \t"`.
 

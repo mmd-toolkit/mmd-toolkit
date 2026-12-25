@@ -871,8 +871,7 @@ before a `;` that the line rule ignores is printed as one space. Where only
 whitespace follows such a `;` up to a `}` on its line, the whitespace before the
 `;` is not printed, and one space stands before the `}` where whitespace stood
 on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. [test: accessibility blocks: xychart
-whitespace-at-the-end-of-the-text] The formatter drops the other whitespace at
+between them, it stays as written. The formatter drops the other whitespace at
 the end of the last line of text, such as a no-break space; at the end of
 another line of text, a no-break space and a U+3000 change the accessible text,
 so they stay as written.
@@ -885,7 +884,8 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: xychart no-break-space-at-line-ends] [test: accessibility blocks:
-xychart whitespace-before-line-separators-kept]
+xychart whitespace-before-line-separators-kept] [test: accessibility blocks:
+xychart whitespace-at-the-end-of-the-text]
 
 ### Empty description blocks
 

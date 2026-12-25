@@ -2815,7 +2815,6 @@ U+2028 や U+2029 を横の空白とともに落とします。
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-[test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 
@@ -2828,6 +2827,7 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treeview no-break-space-at-line-ends]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
+[test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

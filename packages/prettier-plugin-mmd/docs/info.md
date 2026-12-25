@@ -295,22 +295,21 @@ whitespace before the `;` is not printed, except after another `;` with only
 whitespace and directives between them. One space stands before the `}` where
 whitespace stood before it, and none where none did, except where the line of
 the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. [test:
-accessibility blocks: info whitespace-at-the-end-of-the-text] The formatter
-keeps other whitespace at the end of a line of text, such as a no-break space,
-as written, and drops it at the end of the last line of text. Rule 1 keeps the
-line breaks between the lines of text, as it keeps each line inside a block on a
-line of its own. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the empty lines among the lines of text, as it does for the statements of
-a block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Directives and shared removed comment regions keep
-their complete source. Quotes and backslashes do not protect the first closing
-brace. A directive whose lines after the first start with `*` is the exception:
-the spaces at the start of those lines change, as
-[Directives](./flowchart.md#directives) says.
+whitespace and directives between them: the block then stays as written. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+Rule 1 keeps the line breaks between the lines of text, as it keeps each line
+inside a block on a line of its own.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The whitespace at the end of
+the last line of text is dropped where the closer stands on a line of its own,
+and is printed as one space where the closer follows it on that line. Directives
+and shared removed comment regions keep their complete source. Quotes and
+backslashes do not protect the first closing brace. A directive whose lines
+after the first start with `*` is the exception: the spaces at the start of
+those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
@@ -342,7 +341,8 @@ info/description-blocks/block-trailing-whitespace]
 
 [fixture: info/description-blocks/block-first-close]
 
-[corpus fixture: info/lex-block-directive-only]
+[corpus fixture: info/lex-block-directive-only] [test: accessibility blocks:
+info whitespace-at-the-end-of-the-text]
 
 Input (escaped):
 `"info\naccDescr{D}\naccDescr   {  D  }\naccDescr {D }\naccDescr{ D}\n"`.

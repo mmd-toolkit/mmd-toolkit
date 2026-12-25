@@ -645,13 +645,12 @@ whitespace before the `;` is not printed, except after another `;` with only
 whitespace and directives between them. One space stands before the `}` where
 whitespace stood before it, and none where none did, except where the line of
 the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. [test:
-accessibility blocks: gitgraph whitespace-at-the-end-of-the-text] The formatter
-keeps other whitespace at the end of a line of text, such as a no-break space,
-as written, and drops it at the end of the last line of text. With a space in
-place of a no-break space at the end of a line that is not the last, some of the
-versions that count give the figure another description of the diagram, so the
-character stays (see
+whitespace and directives between them: the block then stays as written. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
+With a space in place of a no-break space at the end of a line that is not the
+last, some of the versions that count give the figure another description of the
+diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -689,7 +688,8 @@ title-and-common-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gitgraph no-break-space-at-line-ends] [test: accessibility blocks:
 gitgraph whitespace-before-line-separators-kept] [fixture:
 gitgraph/title-and-common-values/blank-line-kept] [fixture:
-gitgraph/title-and-common-values/blank-line-run-collapsed]
+gitgraph/title-and-common-values/blank-line-run-collapsed] [test: accessibility
+blocks: gitgraph whitespace-at-the-end-of-the-text]
 
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads

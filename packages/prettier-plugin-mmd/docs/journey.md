@@ -1204,8 +1204,7 @@ before a `;` that the line rule ignores is printed as one space. Where only
 whitespace follows such a `;` up to a `}` on its line, the whitespace before the
 `;` is not printed, and one space stands before the `}` where whitespace stood
 on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. [test: accessibility blocks: journey
-whitespace-at-the-end-of-the-text] The formatter drops other whitespace at the
+between them, it stays as written. The formatter drops other whitespace at the
 end of the last line of text, such as a no-break space; at the end of another
 line of text, a no-break space and a U+3000 change the accessible text, so they
 stay as written.
@@ -1218,7 +1217,8 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: journey no-break-space-at-line-ends] [test: accessibility blocks:
-journey whitespace-before-line-separators-kept]
+journey whitespace-before-line-separators-kept] [test: accessibility blocks:
+journey whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

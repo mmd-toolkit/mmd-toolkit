@@ -3010,7 +3010,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-[test: accessibility blocks: architecture whitespace-at-the-end-of-the-text]
 整形器は、テキストの行末のほかの空白（たとえば no-break space）を、
 書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -3093,6 +3092,7 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: architecture/description-blocks/unicode-empty]
 
 [test: architecture/description-blocks/unicode-opener]
+[test: accessibility blocks: architecture whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"architecture-beta\naccDescr{A }\naccDescr{ B}\naccDescr {C}\naccDescr\n\n{ D }\n"`

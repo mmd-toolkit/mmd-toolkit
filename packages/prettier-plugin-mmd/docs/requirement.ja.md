@@ -1657,7 +1657,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-[test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -1684,6 +1683,7 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
+[test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。

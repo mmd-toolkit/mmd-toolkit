@@ -2705,11 +2705,10 @@ whitespace before a `;` that the line rule ignores is printed as one space.
 Where only whitespace follows such a `;` up to a `}` on its line, the whitespace
 before the `;` is not printed, and one space stands before the `}` where
 whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. [test:
-accessibility blocks: agentflow whitespace-at-the-end-of-the-text] The formatter
-drops the other whitespace at the end of the last line of text, such as a
-no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+whitespace and directives between them, it stays as written. The formatter drops
+the other whitespace at the end of the last line of text, such as a no-break
+space; at the end of another line of text, a no-break space and a U+3000 change
+the accessible text, so they stay as written.
 
 [fixture: accessibility/block-trailing-whitespace] [fixture:
 accessibility/block-trailing-tab] [fixture:
@@ -2719,7 +2718,8 @@ accessibility/block-trailing-before-closed-directive] [fixture:
 accessibility/block-trailing-semicolon] [fixture:
 accessibility/block-trailing-text-on-brace-line] [test: accessibility blocks:
 agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
-whitespace-before-line-separators-kept]
+whitespace-before-line-separators-kept] [test: accessibility blocks: agentflow
+whitespace-at-the-end-of-the-text]
 
 ### Multiline statements and values
 

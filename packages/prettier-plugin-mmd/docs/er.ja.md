@@ -2680,7 +2680,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-[test: accessibility blocks: er whitespace-at-the-end-of-the-text]
 ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
 整形器はそれを落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -2695,6 +2694,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: er no-break-space-at-line-ends]
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
+[test: accessibility blocks: er whitespace-at-the-end-of-the-text]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

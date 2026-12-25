@@ -755,7 +755,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-[test: accessibility blocks: cynefin whitespace-at-the-end-of-the-text]
 ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
 整形器はそれを書かれたまま残し、最後の行の行末では落とします。
 最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
@@ -815,6 +814,7 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [fixture: cynefin/description-blocks/description-native-looking-text]
 
 [fixture: cynefin/description-blocks/opener-directive]
+[test: accessibility blocks: cynefin whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"cynefin-beta\naccDescr { \t\n \n}\nclear \"AfterEmpty\""`

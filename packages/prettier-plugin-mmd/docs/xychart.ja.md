@@ -923,7 +923,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-[test: accessibility blocks: xychart whitespace-at-the-end-of-the-text]
 整形器は、テキストの最後の行の行末にある、
 ほかの空白（たとえば no-break space）を落とします。
 ほかの行の行末では、no-break space と U+3000 は、
@@ -938,6 +937,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: xychart no-break-space-at-line-ends]
 [test: accessibility blocks: xychart whitespace-before-line-separators-kept]
+[test: accessibility blocks: xychart whitespace-at-the-end-of-the-text]
 
 ### 空の説明ブロック
 

@@ -3996,8 +3996,7 @@ whitespace before the `;` is not printed, except after another `;` with only
 whitespace and directives between them. One space stands before the `}` where
 whitespace stood before it, and none where none did, except where the line of
 the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. [test:
-accessibility blocks: architecture whitespace-at-the-end-of-the-text] The
+whitespace and directives between them: the block then stays as written. The
 formatter keeps other whitespace at the end of a line of text, such as a
 no-break space, as written, and drops it at the end of the last line of text.
 The whitespace at the end of the last line of text is dropped where the closer
@@ -4073,7 +4072,8 @@ architecture whitespace-before-line-separators-kept]
 
 [test: architecture/description-blocks/unicode-empty]
 
-[test: architecture/description-blocks/unicode-opener]
+[test: architecture/description-blocks/unicode-opener] [test: accessibility
+blocks: architecture whitespace-at-the-end-of-the-text]
 
 Input (escaped):
 `"architecture-beta\naccDescr{A }\naccDescr{ B}\naccDescr {C}\naccDescr\n\n{ D }\n"`.

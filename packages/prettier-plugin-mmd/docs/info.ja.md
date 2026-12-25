@@ -322,7 +322,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-[test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 整形器は、
 テキストの行末のほかの空白（たとえば no-break space）を書かれたまま残し、
 最後の行の行末では落とします。
@@ -372,6 +371,7 @@ Prettier が関数本体の文を印字する形です。
 [fixture: info/description-blocks/block-first-close]
 
 [corpus fixture: info/lex-block-directive-only]
+[test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 
 入力（エスケープ表記）:
 `"info\naccDescr{D}\naccDescr   {  D  }\naccDescr {D }\naccDescr{ D}\n"`

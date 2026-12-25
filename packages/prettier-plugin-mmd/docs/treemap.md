@@ -1709,10 +1709,9 @@ whitespace before the `;` is not printed, except after another `;` with only
 whitespace and directives between them. One space stands before the `}` where
 whitespace stood before it, and none where none did, except where the line of
 the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. [test:
-accessibility blocks: treemap whitespace-at-the-end-of-the-text] The formatter
-keeps the other whitespace at the end of a line of text, such as a no-break
-space, as written, and drops it at the end of the last line of text.
+whitespace and directives between them: the block then stays as written. The
+formatter keeps the other whitespace at the end of a line of text, such as a
+no-break space, as written, and drops it at the end of the last line of text.
 
 [fixture: description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
@@ -1722,7 +1721,8 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treemap no-break-space-at-line-ends] [test: accessibility blocks:
-treemap whitespace-before-line-separators-kept]
+treemap whitespace-before-line-separators-kept] [test: accessibility blocks:
+treemap whitespace-at-the-end-of-the-text]
 
 ### Long lines
 

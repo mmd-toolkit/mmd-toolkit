@@ -1765,10 +1765,9 @@ it. A directive line or an empty line between the last comment line and the `}`
 keeps it as written. Where only whitespace and directives follow such a `;` up
 to a `}` on its line, the whitespace before the `;` is not printed. One space
 stands before the `}` where whitespace stood before it, and none where none did.
-[test: accessibility blocks: usecase whitespace-at-the-end-of-the-text] The
-formatter drops the other whitespace at the end of the last line of text, such
-as a no-break space; at the end of another line of text, a no-break space and a
-U+3000 change the accessible text, so they stay as written.
+The formatter drops the other whitespace at the end of the last line of text,
+such as a no-break space; at the end of another line of text, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [fixture: direction-and-accessibility/acc-descr-line-trailing-spaces-kept]
 [fixture: direction-and-accessibility/block-trailing-tab] [fixture:
@@ -1778,7 +1777,8 @@ direction-and-accessibility/block-trailing-before-closed-directive] [fixture:
 direction-and-accessibility/block-trailing-semicolon] [fixture:
 direction-and-accessibility/block-trailing-text-on-brace-line] [test:
 accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
-blocks: usecase whitespace-before-line-separators-kept]
+blocks: usecase whitespace-before-line-separators-kept] [test: accessibility
+blocks: usecase whitespace-at-the-end-of-the-text]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
