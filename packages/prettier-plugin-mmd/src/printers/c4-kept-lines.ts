@@ -10,6 +10,7 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  commentWithoutDirectives,
   findFirstIndex,
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
@@ -78,7 +79,8 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
 
   visit(diagram.body)
-  const verbatim = new Set(findLinesEndedBySemicolon(source, textLines))
+  const unjoined = findC4LinesEndedAfterBraces(source)
+  const verbatim = findLinesEndedBySemicolon(source, textLines, unjoined)
   const nonDirectiveTokens = source.root.tokens.filter(
     (token) => token.type !== "Directive",
   )
@@ -116,6 +118,7 @@ export function findC4KeptLines(source: Source): KeptLines {
   }
   const kept: KeptLines = {
     joined,
+    unjoined,
     verbatim,
     ownIndentation: new Set(),
   }
@@ -128,9 +131,7 @@ export function findC4KeptLines(source: Source): KeptLines {
  * `separatorAfterBrace`): none of them is joined to the next one, which is
  * formatted as any other (docs/c4.md, Comments).
  */
-export function findC4LinesEndedAfterBraces(
-  source: Source,
-): ReadonlySet<number> {
+function findC4LinesEndedAfterBraces(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   if (source.root.body.type !== "C4Diagram") return lines
   const tokens = source.root.tokens.filter(
@@ -163,9 +164,10 @@ export function findC4LinesEndedAfterBraces(
  *   to the line of the keyword, where no version that counts reads the comment
  *   after the character before a statement line, and the `}` ends what stands
  *   before the comment.
- * - "keeps-gap": a comment after the `{` holds nothing but its `%%`, and the
- *   parser rejects such a line, so the `{` stays on its written line and the
- *   gap as written (docs/c4.md, Comments).
+ * - "keeps-gap": a comment after the `{` holds only `%%` after directives are
+ *   removed. The parser rejects such a line, so the line of the `{` stays
+ *   together and the gap stays as written. After a `}` the ordinary comment
+ *   rules apply instead (docs/c4.md, Comments).
  */
 export function separatorAfterBrace(
   source: Source,
@@ -189,7 +191,11 @@ export function separatorAfterBrace(
   let holdsBarePercents = false
   while (at < comments.length && comments[at].range[0] < end) {
     const comment = comments[at++]
-    if (comment.mark === "%%" && comment.value === "") holdsBarePercents = true
+    if (
+      comment.mark === "%%" &&
+      commentWithoutDirectives(source.text, source.root, comment) === "%%"
+    )
+      holdsBarePercents = true
   }
   if (at === first) return undefined
   for (

@@ -293,6 +293,24 @@ function isFollowedByCommentOnItsLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the text starts that stays on its written lines with the `{` at
+ * `offset`: the start of the line of the `{`, or of the line where a
+ * description block starts that reaches that line.
+ */
+function findKeptBraceLineStart(
+  source: Source,
+  blocks: readonly C4AccDescrBlockStatement[],
+  offset: number,
+): number {
+  let start = lineStartOf(source, offset)
+  for (const block of blocks.toReversed()) {
+    if (block.range[0] < start && start < block.range[1])
+      start = lineStartOf(source, block.range[0])
+  }
+  return start
+}
+
+/**
  * Lays out a call or boundary head from AST argument units. A bare prefix
  * can select bare rather than string/named lexing; whitespace-only bare
  * units have no node but still occupy a slot. Keep both facts through the
@@ -306,12 +324,18 @@ export function layoutC4Call(
 ): AtomLayout {
   const start = statement.range[0]
   const opening = findTokenEndingBefore(source, end)
-  const keepsBraceLine =
-    statement.type === "C4BoundaryStatement" &&
-    opening?.value === "{" &&
-    (isFollowedByCommentOnItsLine(source, opening.range[1]) ||
-      separatorAfterBrace(source, opening) === "keeps-gap")
+  let keptFrom: number | undefined
+  let hasTrailingComment = false
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
+    // Joining even the first empty block on this line would take the brace
+    // and its comment up to the call's line (docs/c4.md, Comments).
+    if (separatorAfterBrace(source, opening) === "keeps-gap")
+      keptFrom = findKeptBraceLineStart(
+        source,
+        statement.beforeBody,
+        opening.range[0],
+      )
+    hasTrailingComment = isFollowedByCommentOnItsLine(source, opening.range[1])
     const previous = expectToken(
       findTokensBetween(source, start, opening.range[0]).findLast(
         (token) => token.type !== "Directive",
@@ -325,7 +349,8 @@ export function layoutC4Call(
       !gap.includes("\u2028") &&
       !gap.includes("\u2029")
     if (
-      !keepsBraceLine &&
+      keptFrom === undefined &&
+      !hasTrailingComment &&
       (onLaterLine ||
         findLineFeedAfterDirective(
           source,
@@ -440,7 +465,8 @@ export function layoutC4Call(
     }
     if (
       afterCall &&
-      !(text === "{" && keepsBraceLine) &&
+      (keptFrom === undefined || atom.start < keptFrom) &&
+      !(text === "{" && hasTrailingComment) &&
       findTriviaBetween(source, previous.end, atom.start).length === 0
     )
       joinedBefore.add(atom.start)
