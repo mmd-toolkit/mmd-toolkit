@@ -2555,7 +2555,10 @@ Ordinary whitespace-only interiors become `{}`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that for an
 interior of spaces and tabs, as Prettier prints `x = { }` as `x = {}`. A `;`
 that the line rule ignores is no text either; when its written source prevents
-compaction, retain the `;` and use the empty block layout.
+compaction, retain the `;` and use the empty block layout. A description block
+before it on its line stays there: with the two blocks on lines of their own,
+the `;` is description text, and every version that counts then gives the figure
+another accessible description.
 
 [fixture: description-blocks/block-empty] [fixture:
 description-blocks/block-ignored-semicolon-interior]

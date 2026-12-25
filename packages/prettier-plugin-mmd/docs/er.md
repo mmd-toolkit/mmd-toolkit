@@ -830,33 +830,38 @@ statements-one-per-line/subgraph-ignored-semicolon-before-non-ascii-kept] [test:
 er/statements-one-per-line/R44-er-subgraph-LS-c-before] [test:
 er/statements-one-per-line/R44-er-subgraph-PS-c-before]
 
-Some cases keep their statements on one line. The entity `1` followed right
-after by another statement or by the `end` of its subgraph, with no whitespace
-between them or with only directives, stays as it is: `1a` is the entities `1`
-and `a`, while `1` and a letter on two lines, or with whitespace between them,
-are the cardinality `only-one` and a name (diagrams/er.md, The cardinalities,
-numbers, and relationship lines, rule 11). An entity named by a number of two
-digits or more stays on its line with a character that continues a name right
-after it (a letter, `_`, `-`, `*`, or a character outside ASCII): `12a` is the
-entities `12` and `a` to the pinned version, and one name to some versions that
-count, which draw the two lines differently (see
+Some cases keep their statements on one line. The entity `1` stays as it is
+where an ASCII letter or digit, `_`, or a quote follows it right after, or the
+`end` of its subgraph does, with no whitespace between them or with only
+directives: `1a` is the entities `1` and `a`, while `1` and a letter on two
+lines, or with whitespace between them, are the cardinality `only-one` and a
+name (diagrams/er.md, The cardinalities, numbers, and relationship lines, rule
+11). An entity named by another whole number stays on its line with a character
+that continues a name right after it (a letter, `_`, `-`, `*`, or a character
+outside ASCII): `2a` is the entities `2` and `a` to the pinned version, and one
+name to some versions that count, which draw the two lines differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Directives between the number and that character change nothing, since
-mermaid.js removes the directives before it reads the text. Any other number,
-such as `2.5x`, is split from the statement after it. The line of such an entity
-is printed as written, and so is a subgraph that ends on it, from its header to
-its `end`, without the indentation of a level for its lines. The line and the
-subgraph are kept as written.
+mermaid.js removes the directives before it reads the text. Any other number
+that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
+`12"x"`, or the `1` of `1é`, is split from that statement. The line of such a
+kept entity keeps its whitespace as written, and the cardinalities and the line
+of a relationship on it are printed as symbols (see
+[Relationship spacing](#relationship-spacing)). A subgraph that ends on it keeps
+its whitespace so too, from its header to its `end`, without the indentation of
+a level for its lines.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
 statements-one-per-line/number-name-two-digits-kept] [fixture:
-statements-one-per-line/number-name-before-uppercase] [fixture:
+statements-one-per-line/number-name-other-digit-then-relationship-kept]
+[fixture: statements-one-per-line/number-name-before-uppercase] [fixture:
 statements-one-per-line/number-name-before-non-ascii] [fixture:
 statements-one-per-line/number-name-in-subgraph-kept] [fixture:
 statements-one-per-line/number-name-before-end-kept] [fixture:
 statements-one-per-line/number-name-before-directive-kept] [fixture:
-statements-one-per-line/number-name-then-name-split] [corpus fixture:
+statements-one-per-line/number-name-then-name-split] [fixture:
+statements-one-per-line/number-name-one-before-non-ascii-split] [corpus fixture:
 er/lex-name-number-then-letter] [corpus fixture:
 er/lex-name-number2-then-letter]
 
