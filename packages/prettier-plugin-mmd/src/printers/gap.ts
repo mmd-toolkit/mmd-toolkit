@@ -2342,7 +2342,9 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
           node.type.endsWith("AccDescrStatement")) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
-        !isReadAsAccValueByOlderVersions(source, node) &&
+        !isReadAsAccValueByOlderVersions(source, node, {
+          onlyReadLines: true,
+        }) &&
         !isAccLineUnreadByOlderVersions(source, node)
       )
   }

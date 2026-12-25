@@ -718,7 +718,8 @@ gitgraph/title-and-common-values/common-repeats-empty] [fixture:
 gitgraph/title-and-common-values/a11y-fixed] [fixture:
 gitgraph/title-and-common-values/a11y-no-next-line] [fixture:
 gitgraph/title-and-common-values/acc-value-on-next-line-kept] [fixture:
-gitgraph/title-and-common-values/acc-title-percent-gap-kept] [fixture:
+gitgraph/option-colons/statement-after-unread-acc-descr-and-space-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-percent-gap-kept] [fixture:
 gitgraph/title-and-common-values/block-then-comment-kept] [fixture:
 gitgraph/title-and-common-values/common-literal-not-string] [fixture:
 gitgraph/title-and-common-values/common-move-front] [corpus fixture:

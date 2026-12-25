@@ -397,6 +397,7 @@ accessibility-lines/acc-value-with-value-then-row-split] [fixture:
 pie/accessibility-lines/a11y-lines] [fixture:
 pie/accessibility-lines/a11y-empty] [fixture:
 pie/accessibility-lines/a11y-next-section] [fixture:
+accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
 pie/accessibility-lines/a11y-next-join-kept] [fixture:
 pie/accessibility-lines/a11y-colon-braces] [fixture:
 pie/accessibility-lines/a11y-percent] [fixture:
