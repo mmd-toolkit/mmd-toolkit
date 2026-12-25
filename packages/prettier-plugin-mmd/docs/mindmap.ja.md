@@ -360,7 +360,8 @@ id が `-` のノードは、`)` で始まる形の前に残します。
 `-)` は開き記号なので、`- )x(` は形 `)x(` を持つノード `-` ですが、
 `-)x(` は id のない別の形になります。
 そこに続く空白とタブは、その 1 つの空白として印字します。
-コメント、ディレクティブ、改行を含む行は、空白とタブも含めて書かれたままです。
+コメント、ディレクティブ、改行を含む行では、
+id と形の間の空白とタブは書いたままです。
 
 [fixture: node-text/space-before-a-shape-of-an-icon-node-kept]
 [fixture: node-text/space-before-a-shape-of-a-root-icon-node-kept]
@@ -368,6 +369,9 @@ id が `-` のノードは、`)` で始まる形の前に残します。
 [fixture: node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept]
 [fixture: node-text/space-before-a-shape-of-a-dash-node-kept]
 [fixture: node-text/space-before-a-shape-of-a-root-dash-node-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-comment-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-directive-kept]
+[fixture: node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 id と形の間の、mermaid.js の行の規則が無視する `;` は、
 それがないと行の規則が行のほかの `;` を無視する所では、前の空白とともに残し、

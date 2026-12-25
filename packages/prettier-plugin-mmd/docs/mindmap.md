@@ -351,16 +351,19 @@ before a shape that opens with `(`: `::icon(` starts an icon line, so
 `::icon (x)` is a node, and `::icon(x)` the icon `x` of the node above it. A
 node whose id is `-` keeps it before a shape that opens with `)`: `-)` is an
 opener, so `- )x(` is the node `-` with the shape `)x(`, and `-)x(` is another
-shape with no id. A run of spaces and tabs there is printed as that one space. A
-line that holds a comment, a directive, or a line break stays as written, its
-spaces and tabs included.
+shape with no id. A run of spaces and tabs there is printed as that one space.
+On a line that holds a comment, a directive, or a line break, the spaces and
+tabs between the id and the shape stay as written.
 
 [fixture: node-text/space-before-a-shape-of-an-icon-node-kept] [fixture:
 node-text/space-before-a-shape-of-a-root-icon-node-kept] [fixture:
 node-text/space-before-a-shape-of-an-icon-node-on-header-line-kept] [fixture:
 node-text/space-before-a-shape-of-an-icon-node-at-end-of-text-kept] [fixture:
 node-text/space-before-a-shape-of-a-dash-node-kept] [fixture:
-node-text/space-before-a-shape-of-a-root-dash-node-kept]
+node-text/space-before-a-shape-of-a-root-dash-node-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-comment-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-directive-kept] [fixture:
+node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
 stays with the whitespace before it where the rule would ignore another `;` of
