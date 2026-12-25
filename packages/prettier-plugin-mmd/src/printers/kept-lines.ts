@@ -346,7 +346,7 @@ export function ignoredSemicolonAtCommentEnd(
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
-  start = lineStartOf(source, offset),
+  start: number = lineStartOf(source, offset),
 ): boolean {
   return ignoredSemicolonsIn(
     readSegments(source, start, lineEndOf(source, offset)),
