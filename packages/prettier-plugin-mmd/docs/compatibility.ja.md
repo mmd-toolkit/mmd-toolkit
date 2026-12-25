@@ -15202,7 +15202,7 @@ mermaid.js は、`accDescr {text}` と `accDescr: text` を、
 キーワードと `{` の間は、改行を含めてどの空白でもよく、
 本文と波かっこの間も同じです。
 `accDescr {`、`a`、`}` を 3 行に書いたものも、`accDescr: a` になります。
-`}` の後の `;` は、文を区切るほかの `;` と同じく除きます。
+`}` の後の `;` が文を区切るときは、
 文を区切る `;` を[flowchart](./flowchart.ja.md#セミコロン)が除く形を、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がここにも与えます。
 方向のある timeline で、ヘッダーの行から始まるブロックは、
@@ -15717,6 +15717,7 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[test: c4: ls-comment-after-description-semicolon]
 
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。

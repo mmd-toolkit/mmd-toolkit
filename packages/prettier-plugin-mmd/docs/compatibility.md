@@ -15052,8 +15052,7 @@ on a line of its own.
 a description converted to `accDescr:` the same separate line. The keyword and
 the `{` can stand apart in any whitespace, a line break included, and so can the
 text and the braces: `accDescr {`, `a`, and `}` on three lines are `accDescr: a`
-too. A `;` after the `}` is dropped like any `;` that separates statements.
-Where `;` separates statements,
+too. Where a `;` after the `}` separates statements,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 its omission, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
 `;`. A block that starts on the line of the header of a timeline, after a
@@ -15710,7 +15709,8 @@ written source is retained after the description.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
-[fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: er/accessibility-statements/block-trailing-ignored-semicolon] [test:
+c4: ls-comment-after-description-semicolon]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the

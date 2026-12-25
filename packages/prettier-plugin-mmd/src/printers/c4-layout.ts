@@ -11,7 +11,6 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { maxOf } from "./collections.ts"
 import {
   alignBlockOpeningLine,
   collectAtoms,
@@ -36,7 +35,7 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
-import { separatorAfterBrace } from "./c4-kept-lines.ts"
+import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -47,7 +46,6 @@ import {
   hasTriviaBesidesTrailingDirectives,
   findClosedDirectiveRangeStartingAt,
   isLineSeparator,
-  isStructural,
   isWhitespace,
   textRead,
 } from "./source.ts"
@@ -191,7 +189,15 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
           outdented: new Set(),
           lineBreaks: "joined",
         }
-  return indentC4BeforeBody(source, diagram.beforeBody, layout)
+  // A header with a comment is kept whole. In a boundary the same comment
+  // is a gap and the closing brace has its own indentation.
+  return indentC4BeforeBody(
+    source,
+    diagram.beforeBody.filter(
+      (block) => !holdsJoiningRegion(source, ...block.range),
+    ),
+    layout,
+  )
 }
 
 /**
@@ -208,8 +214,7 @@ function indentC4BeforeBody(
   let aligned = layout
   for (const block of blocks) {
     const text = source.text.slice(...block.range)
-    if (text.includes(";") || holdsJoiningRegion(source, ...block.range))
-      continue
+    if (text.includes(";")) continue
     aligned = spaceDescriptionOpening(source, block.range[0], aligned)
     const compacted = compactEmptyInterior(source, block, aligned)
     if (compacted !== null) {
@@ -253,19 +258,7 @@ export function c4BoundaryBraces(
   source: Source,
   statement: C4BoundaryStatement,
 ): { readonly opening: Token; readonly closing: Token } {
-  const lastBeforeBody = statement.beforeBody.at(-1)
-  const afterArguments = Math.max(
-    statement.range[0],
-    maxOf(statement.arguments.map((argument) => argument?.range[1] ?? 0)),
-  )
-  const opening = expectToken(
-    findTokensBetween(
-      source,
-      lastBeforeBody?.range[1] ?? afterArguments,
-      statement.body[0].range[0],
-    ).find((token) => isStructural(source, token) && token.value === "{"),
-    "the opening brace of a C4 boundary",
-  )
+  const opening = c4BoundaryOpening(source, statement)
   const closing = expectToken(
     findTokenEndingBefore(source, statement.range[1]),
     "the closing brace of a C4 boundary",
