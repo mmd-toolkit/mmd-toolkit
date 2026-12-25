@@ -986,6 +986,15 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 `#` があり、整形が残す `;` もある行のスタイルも保ちます。
 mermaid.js の行の規則は `:` と後の `#` の間の空白を読むため、
 2 回目の整形でも同じテキストである必要があります。
+そのような行の終わりにある、行の規則が無視する `;` も残ります。
+`classDef zz a:1 ; classDef yy color:#00f;` は書かれたままに印字します。
+`color` の `:` の後に空白を足すと、
+mermaid.js が `#00f;` を実体参照として読むためです。
+
+[fixture: treemap/styles/class-def-line-end-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-line-end-spaced-semicolon-hash-kept]
+[fixture: treemap/styles/class-def-second-line-end-semicolon-hash-kept]
+
 ほかの行では、ディレクティブや残る `;` があっても、
 スタイルの印字は変わりません。
 `classDef zz fill : #f00` は、

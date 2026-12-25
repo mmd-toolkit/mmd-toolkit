@@ -903,10 +903,19 @@ formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 So does a style on a line that holds a `#` and a `;` that the formatter keeps:
 the line rule of mermaid.js reads the whitespace between a `:` and a later `#`,
-and a second formatting must find the same text. Elsewhere a directive or a kept
-`;` does not change how the style is printed: `classDef zz fill : #f00` with a
-directive after it is printed `classDef zz fill: #f00` with the same directive,
-and `classDef aa fill:red;%%{init: {}}%%` is printed
+and a second formatting must find the same text. The `;` that the line rule
+ignores at the end of such a line stays as well:
+`classDef zz a:1 ; classDef yy color:#00f;` is printed as written, where a space
+after the `:` of `color` would make mermaid.js read `#00f;` as an entity.
+
+[fixture: treemap/styles/class-def-line-end-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-line-end-spaced-semicolon-hash-kept] [fixture:
+treemap/styles/class-def-second-line-end-semicolon-hash-kept]
+
+Elsewhere a directive or a kept `;` does not change how the style is printed:
+`classDef zz fill : #f00` with a directive after it is printed
+`classDef zz fill: #f00` with the same directive, and
+`classDef aa fill:red;%%{init: {}}%%` is printed
 `classDef aa fill: red;%%{init: {}}%%`. A directive at the end of a style is no
 part of it. Spaces, tabs, and form feeds after a directive at the end of that
 line are dropped like the whitespace at the end of other lines, unless a
