@@ -77,6 +77,10 @@ gitgraph/header/header-yaml-colon-on-its-own-line] [corpus fixture:
 gitgraph/header-hidden-before-colon]
 
 Hidden gaps and protected header/body groups retain their source boundaries.
+Where such a form keeps a first statement on the line of the header and the
+colon that is left out touched that statement, one space stands after
+`gitGraph`, as
+[The colon after a header](./compatibility.md#the-colon-after-a-header) says.
 
 A hidden form between `gitGraph` and the direction keeps a line feed after it,
 because mermaid.js rejects the form with the space after the line feed moved to
