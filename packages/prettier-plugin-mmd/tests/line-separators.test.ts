@@ -1427,6 +1427,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:\u00a0\n",
   ],
   [
+    "U+00A0 after a message to title before a directive",
+    "sequenceDiagram\nA->>title:\u00a0\n%%{y}%%",
+    "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",

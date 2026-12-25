@@ -1394,35 +1394,47 @@ export function toAsciiLowerCase(text: string): string {
 }
 
 /**
- * Whether `name`, which ends at `end`, is `title` in any letter case, and
- * mermaid.js reads the whitespace before a directive on a later line as what
- * follows it: at most directives, each touching what precedes it, and then
- * spaces and tabs, which are not printed there, stand between the name and the
- * end of its line, and the line that mermaid.js then reads is not empty. A
- * comment region takes the empty lines and the lines of directives before its
- * comment with it (common.md, Comment lines).
+ * The start of the next line mermaid.js reads if the printed name is followed
+ * immediately by a line feed (diagrams/requirement.md, The statement context,
+ * rule 1, and diagrams/sequence.md, The statement context, rule 14). After
+ * `title`, touching directives disappear and trailing spaces and tabs are
+ * dropped. After `title:`, whitespace stays and a directive gets a space.
+ * Skip comment regions, including the directive lines they take with them,
+ * but keep the position before a directive whose indentation would be read
+ * (common.md, Comment lines).
  */
-export function readsIndentationAfterTitle(
+export function lineStartAfterTitle(
   source: Source,
   name: string,
   end: number,
-): boolean {
-  if (toAsciiLowerCase(name) !== "title") return false
+  form: "title" | "title:" = "title",
+): number | undefined {
+  if (toAsciiLowerCase(name) !== "title") return undefined
   let offset = end
-  for (;;) {
-    const directive = findClosedDirectiveRangeStartingAt(source, offset)
-    if (directive === undefined) break
-    offset = directive[1]
+  if (form === "title") {
+    for (;;) {
+      const directive = findClosedDirectiveRangeStartingAt(source, offset)
+      if (directive === undefined) break
+      offset = directive[1]
+    }
+    while (isSpaceOrTab(source.text[offset] ?? "")) offset++
   }
-  while (isSpaceOrTab(source.text[offset] ?? "")) offset++
-  if (source.text[offset] !== "\n") return false
+  if (source.text[offset] !== "\n") return undefined
   let position = offset + 1
   for (;;) {
     const region = findCoveringRange(source.commentRegions, position)
     if (region === undefined) break
     position = region[1]
   }
-  return position < source.text.length && source.text[position] !== "\n"
+  return position < source.text.length ? position : undefined
+}
+
+/** An empty line keeps the indentation of a later directive out of the title. */
+export function readsIndentationAfterTitle(
+  source: Source,
+  start: number | undefined,
+): boolean {
+  return start !== undefined && source.text[start] !== "\n"
 }
 
 /**

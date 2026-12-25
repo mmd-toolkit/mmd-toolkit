@@ -1422,6 +1422,7 @@ requirementDiagram
 ### 空行
 
 連続する空行は 1 つにし、図の先頭と末尾、本体の先頭と末尾の空行は落とします。
+ただし、閉じる `}` が題の本文と読まれる場合は除きます (下を参照)。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は空行の連なりを 1 つにし、
 ファイルやブロックの初めと終わりの空行を落とします。
@@ -1451,7 +1452,7 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
-フィールドの値が引用符のない `title` で、
+印字したフィールドの値が引用符のない `title` で、その直後が改行のとき、
 mermaid.js が次に読む行が `}` の前の空行なら、空行を 1 行残します。
 空行の前に `%% c` の行があっても同じです。
 mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) を除くので、
@@ -1462,6 +1463,12 @@ mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) �
 [fixture: blank-lines/title-as-final-value]
 [fixture: blank-lines/title-as-final-value-before-comment]
 [fixture: blank-lines/title-and-space-as-final-value]
+
+`title` と同じ行のディレクティブの前に空白があると、
+mermaid.js がディレクティブを除いた後にも空白が残ります。
+このときは改行を題の一部として読まないので、`}` の前の空行を取り除きます。
+
+[fixture: blank-lines/title-with-spaced-directive-before-brace]
 
 入力
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/requirement/blank-lines/collapsed-input.mmd)):
@@ -2284,8 +2291,9 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/single-mark-lines-kept]
 
 `a - satisfies -> title` のように、
-引用符のない `title` の後で mermaid.js が次に読む行が `#`
-のコメントで始まる場合は、そのコメントを 1 桁目に置きます。
+印字した行が引用符のない `title` の直後で終わり、
+mermaid.js が次に読む行が `#` のコメントで始まる場合は、
+そのコメントを 1 桁目に置きます。
 `#` は題の本文の先頭にはなりませんが、その前に字下げがあると、
 mermaid.js は `title` と改行に続く字下げを題の本文として読み、
 拒否します
@@ -2293,6 +2301,13 @@ mermaid.js は `title` と改行に続く字下げを題の本文として読み
 
 [fixture: comments/title-as-target-before-hash]
 [fixture: comments/title-and-space-as-target-before-hash]
+
+`title` とその後のディレクティブの間に空白があると、
+改行を題の一部として読まないので、
+`#` のコメントは通常どおり字下げします
+([ディレクティブ](#ディレクティブ)を参照)。
+
+[fixture: comments/title-with-spaced-directive-before-hash]
 
 ヘッダーの前のコメント行は 1 桁目に置き、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。

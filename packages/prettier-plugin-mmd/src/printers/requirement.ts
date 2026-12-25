@@ -13,6 +13,7 @@ import {
 import {
   expectToken,
   layoutKeywordHeader,
+  lineStartAfterTitle,
   readsIndentationAfterTitle,
 } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
@@ -28,13 +29,12 @@ import type {
 import {
   classifyRequirementStatement,
   findBlockBraces,
-  isUnquotedTitle,
   layoutBlockOpening,
   layoutBodyItem,
   layoutRequirementStatement,
 } from "./requirement-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, isSpaceOrTab, skipRemoved } from "./source.ts"
+import { findTokenStartingAt } from "./source.ts"
 
 /** The level of the lines of the statements, one deeper than the header. */
 const statementDepth = 1
@@ -204,7 +204,7 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
     readsDirectiveLineWhitespaceAfter: (statement) =>
-      readsWhitespaceAfterTitleName(source, statement),
+      readsIndentationAfterTitle(source, lineAfterTitleName(source, statement)),
     lineStartReadAfter: (statement) => lineAfterTitleName(source, statement),
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
@@ -223,62 +223,25 @@ function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
     readsDirectiveLineWhitespaceAfter: (item) =>
-      readsWhitespaceAfterTitleName(source, item),
+      readsIndentationAfterTitle(source, lineAfterTitleName(source, item)),
     lineStartReadAfter: (item) => lineAfterTitleName(source, item),
   }
 }
 
 /**
- * Whether the statement or field ends with the unquoted name or value `title`,
- * and the whitespace before a directive on a later line would follow it. The
- * lexer reads `title`, one whitespace character, a line feed included, and
- * more characters on the next line as a title, which the grammar rejects, so
- * the directive lines after it stand at the first column
- * (docs/requirement.md, Directives). The names of a `class`, `classDef`, or
- * `style` statement are read in another context.
- */
-function readsWhitespaceAfterTitleName(
-  source: Source,
-  statement: RequirementStatement | RequirementBodyItem,
-): boolean {
-  const last = findClosingName(statement)
-  if (last === undefined) return false
-  const text =
-    last.type === "RequirementIdentifier"
-      ? last.name
-      : last.type === "RequirementLiteral"
-        ? last.value
-        : ""
-  return readsIndentationAfterTitle(source, text, last.range[1])
-}
-
-/**
- * The first character the lexer reads after the line feed. Here the
- * directives themselves are absent too: a comment may start at this offset,
- * or a second line feed may keep the closing brace out of the title
- * (diagrams/requirement.md, The statement context, rule 1).
+ * The line read after an unquoted name or value at the end of a statement
+ * or field (docs/requirement.md, Directives, Comments and Blank lines).
+ * A quoted name and the names of a `class`, `classDef`, or `style` statement
+ * are read in another context.
  */
 function lineAfterTitleName(
   source: Source,
   statement: RequirementStatement | RequirementBodyItem,
 ): number | undefined {
-  const last = findClosingTitleName(statement)
-  if (last === undefined) return undefined
-  // Spaces and tabs before the line feed are dropped when printed, so the
-  // line feed is then what the lexer reads right after the name.
-  let end = skipRemoved(source, last.range[1])
-  while (isSpaceOrTab(source.text[end] ?? "")) {
-    end = skipRemoved(source, end + 1)
-  }
-  return source.text[end] === "\n" ? skipRemoved(source, end + 1) : undefined
-}
-
-/** An unquoted `title` at the end of a statement or field. */
-function findClosingTitleName(
-  statement: RequirementStatement | RequirementBodyItem,
-) {
   const last = findClosingName(statement)
-  return last !== undefined && isUnquotedTitle(last) ? last : undefined
+  if (last === undefined || last.type === "StringLiteral") return undefined
+  const name = last.type === "RequirementIdentifier" ? last.name : last.value
+  return lineStartAfterTitle(source, name, last.range[1])
 }
 
 /** The name or value that the statement context reads at the end of the statement or field. */

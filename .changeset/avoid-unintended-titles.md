@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix spacing, indentation and dropped empty lines that made mermaid.js read a
-name `title` as a title in `requirementDiagram` and `sequenceDiagram`, for
-example by printing `element title{` instead of `element title {`.
+Keep `element title{` from becoming `element title {` in `requirementDiagram`,
+keep the empty line before `end` after `A ->> title:` in `sequenceDiagram`, and
+keep a `#` comment on the line after such a `title` at the first column.

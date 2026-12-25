@@ -1358,7 +1358,8 @@ requirementDiagram
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
-end of the diagram and of a body are dropped.
+end of the diagram and of a body are dropped, except where the closing `}` would
+be read as title text (below).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of spaces and tabs only is an empty line
@@ -1385,17 +1386,23 @@ way.
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
-One empty line stays before `}` when it is the next line mermaid.js reads after
-the unquoted field value `title`. This also holds with a `%% c` line before the
-empty line. mermaid.js removes the
-[comment line](../../spec/docs/common.md#comment-lines), so without the empty
-line it would read `title`, the line feed and the line of the `}` as a title and
-reject the field (see
+When a line feed immediately follows the unquoted field value `title` in the
+printed text, one empty line stays before `}` if that empty line is the next
+line mermaid.js reads. This also holds with a `%% c` line before the empty line.
+mermaid.js removes the [comment line](../../spec/docs/common.md#comment-lines),
+so without the empty line it would read `title`, the line feed and the line of
+the `}` as a title and reject the field (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: blank-lines/title-as-final-value] [fixture:
 blank-lines/title-as-final-value-before-comment] [fixture:
 blank-lines/title-and-space-as-final-value]
+
+When a space separates `title` from a directive on the same line, that space
+remains after mermaid.js removes the directive. It no longer reads across the
+line feed, so the empty line before `}` is dropped.
+
+[fixture: blank-lines/title-with-spaced-directive-before-brace]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/requirement/blank-lines/collapsed-input.mmd)):
@@ -2188,14 +2195,21 @@ Prettier prints the lines inside a block.
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/single-mark-lines-kept]
 
-A `#` comment stands at the first column when it starts the next line mermaid.js
-reads after an unquoted `title`, as after `a - satisfies -> title`. The `#`
-cannot start the text of a title. With indentation, mermaid.js would read
-`title`, the line feed and the indentation as a title and reject the line (see
+When the printed line ends immediately after an unquoted `title`, as in
+`a - satisfies -> title`, a `#` comment that starts the next line mermaid.js
+reads stands at the first column. The `#` cannot start the text of a title. With
+indentation, mermaid.js would read `title`, the line feed and the indentation as
+a title and reject the line (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: comments/title-as-target-before-hash] [fixture:
 comments/title-and-space-as-target-before-hash]
+
+With a space between `title` and a directive on the same line, mermaid.js does
+not read across the line feed, so the `#` comment takes the usual indentation
+(see [Directives](#directives)).
+
+[fixture: comments/title-with-spaced-directive-before-hash]
 
 A comment line before the header stands at the first column, and one at the end
 of a body or of the text stays on a line of its own. The first column reads
