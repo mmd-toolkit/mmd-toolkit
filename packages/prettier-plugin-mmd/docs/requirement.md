@@ -54,9 +54,8 @@ states.
 
 The exceptions are an `accTitle` or `accDescr` statement that holds a direction,
 which keeps the first column (see
-[Accessibility statements](#accessibility-statements)), and a `#` comment or
-directive line whose indentation mermaid.js would read with a name or value
-`title` (see [Comments](#comments) and [Directives](#directives)).
+[Accessibility statements](#accessibility-statements)), and the indentation in a
+[gap kept after a name or value `title`](#directives).
 
 Input
 ([indentation/statements-and-bodies-input.mmd](../tests/fixtures/requirement/indentation/statements-and-bodies-input.mmd)):
@@ -175,11 +174,10 @@ no blank lines between its required opening and closing brace lines.
 
 [fixture: bodies/empty-body-on-two-lines]
 
-Empty lines at the start and the end of a body are dropped too, except for the
-line that keeps a closing `}` out of a title (see [Blank lines](#blank-lines)).
-Prettier removes blank lines at block edges under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the same rule
-removes blank lines immediately inside a body's opening and closing braces.
+Empty lines at the start and the end of a body are dropped too, except in a
+[gap kept after `title`](#directives). Prettier removes blank lines at block
+edges under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the same
+rule removes blank lines immediately inside a body's opening and closing braces.
 
 [fixture: bodies/blank-lines-at-edges-dropped]
 
@@ -254,12 +252,18 @@ field.
 fields/colon-touches-keyword] [fixture: fields/spaces-around-colon-and-value]
 [fixture: fields/value-after-one-space]
 
-The field colon is a key colon, and Prettier removes trailing spaces and tabs;
+The field colon is a key colon, and Prettier removes trailing spaces and tabs.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore removes the
-spaces and tabs outside an unquoted value. Quoted and unquoted field values keep
-their runs of spaces and tabs, those at the ends of a value in quotes too: some
-of the versions of mermaid.js that count draw them when a long text wraps, and
-the formatter does not know the width at which it wraps (see
+spaces and tabs outside an unquoted value except in a
+[gap kept after `title`](#directives).
+
+[fixture: fields/title-space-before-brace] [test: U+00A0 after the field value
+title before the closing brace]
+
+Quoted and unquoted field values keep their runs of spaces and tabs, those at
+the ends of a value in quotes too: some of the versions of mermaid.js that count
+draw them when a long text wraps, and the formatter does not know the width at
+which it wraps (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
@@ -423,9 +427,9 @@ line break that then follows.
 name before a directive line that holds U+2028 keeps its quotes]
 
 An unquoted name may hold whitespace between its words, which is part of the
-name and stays as written; the whitespace at its ends is not, and is dropped.
-Two names that differ by a run are two requirements, and are drawn as two in
-every version that counts (see
+name and stays as written. The whitespace at its ends is dropped except in a
+[gap kept after `title`](#directives). Two names that differ by a run are two
+requirements, and are drawn as two in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
@@ -508,6 +512,10 @@ as a title and rejects it (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: relationship-spacing/title-as-left-name]
+
+For the gap after the right name `title`, see [Directives](#directives).
+
+[fixture: relationship-spacing/title-space-before-relationship]
 
 The direction of the arrow is kept: `b <- copies - a` is not printed as
 `a - copies -> b`, the same relationship with the two names in the other order.
@@ -626,16 +634,16 @@ class-lists/shorthand]
 
 A class is a string, or an unquoted text that may hold whitespace between its
 words, which is part of the class. The whitespace at the start and at the end of
-an unquoted class is no part of it, and is dropped. A run of spaces and tabs
-inside a class stays as written, in a requirement, in an element, in a statement
-of a name and its classes, and in a `class` statement, and so does one inside
-the name of a `classDef`, whatever the settings and the styles declare.
-mermaid.js gives a node the style of the `classDef` that has the same characters
-as one of its classes for a name, so `c   d` and `c d` are two classes: the node
-of `element e:::c   d {` takes no style from `classDef "c d" fill:red`, and
-printed `element e:::c d {` it takes it; `classDef "c   d" fill:red` gives no
-style to the node of the class `c d`, and printed `classDef "c d" fill:red` it
-does (see
+an unquoted class is dropped except in a [gap kept after `title`](#directives).
+A run of spaces and tabs inside a class stays as written, in a requirement, in
+an element, in a statement of a name and its classes, and in a `class`
+statement, and so does one inside the name of a `classDef`, whatever the
+settings and the styles declare. mermaid.js gives a node the style of the
+`classDef` that has the same characters as one of its classes for a name, so
+`c   d` and `c d` are two classes: the node of `element e:::c   d {` takes no
+style from `classDef "c d" fill:red`, and printed `element e:::c d {` it takes
+it; `classDef "c   d" fill:red` gives no style to the node of the class `c d`,
+and printed `classDef "c d" fill:red` it does (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: class-lists/requirement-class-runs-kept] [fixture:
@@ -1358,8 +1366,8 @@ requirementDiagram
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
-end of the diagram and of a body are dropped, except where the closing `}` would
-be read as title text (below).
+end of the diagram and of a body are dropped, except in a
+[gap kept after `title`](#directives).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of spaces and tabs only is an empty line
@@ -1386,25 +1394,11 @@ way.
 
 [fixture: blank-lines/around-comment-and-directive-lines]
 
-When nothing, or only a directive that touches it as in `title%%{y}%%`, stands
-between the unquoted field value `title` and the line feed in the printed text,
-one empty line stays before `}` if that empty line is the next line mermaid.js
-reads. This also holds with a `%% c` line before the empty line. mermaid.js
-removes the [comment line](../../spec/docs/common.md#comment-lines), so without
-the empty line it would read `title`, the line feed and the line of the `}` as a
-title and reject the field (see
-[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
-
-[fixture: blank-lines/title-as-final-value] [fixture:
+[fixture: blank-lines/title-and-space-as-final-value] [fixture:
 blank-lines/title-as-final-value-before-comment] [fixture:
-blank-lines/title-and-space-as-final-value] [fixture:
-blank-lines/title-touching-directive-before-brace]
-
-When a space separates `title` from a directive on the same line, that space
-remains after mermaid.js removes the directive. It no longer reads across the
-line feed, so the empty line before `}` is dropped.
-
-[fixture: blank-lines/title-with-spaced-directive-before-brace]
+blank-lines/title-as-final-value] [fixture:
+blank-lines/title-touching-directive-before-brace] [fixture:
+blank-lines/title-with-spaced-directive-before-brace]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/requirement/blank-lines/collapsed-input.mmd)):
@@ -2081,8 +2075,9 @@ giving `accDescr {}`.
 [fixture: whitespace-between-tokens/collapsed] [fixture:
 whitespace-between-tokens/touching-kept]
 
-The whitespace at the end of a line is dropped. Prettier leaves no trailing
-spaces or tabs on lines of JavaScript, CSS, or YAML, so
+The whitespace at the end of a line is dropped except in a
+[gap kept after `title`](#directives). Prettier leaves no trailing spaces or
+tabs on lines of JavaScript, CSS, or YAML, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes spaces and
 tabs at the end of a line here too.
 
@@ -2197,23 +2192,18 @@ Prettier prints the lines inside a block.
 [fixture: comments/lines-at-statement-level] [fixture:
 comments/single-mark-lines-kept]
 
-When nothing, or only a directive that touches it, follows an unquoted `title`
-on the printed line, as in `a - satisfies -> title` and
-`a - satisfies -> title%%{y}%%`, a `#` comment that starts the next line
-mermaid.js reads stands at the first column. The `#` cannot start the text of a
-title. With indentation, mermaid.js would read `title`, the line feed and the
-indentation as a title and reject the line (see
-[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+The [gap after an unquoted `title`](#directives) can keep a comment and its
+indentation as written. In `class item title`, the name is on the line of the
+`class` keyword, where the lexer reads it in the style context, so the following
+`# css` takes the usual indentation.
 
-[fixture: comments/title-as-target-before-hash] [fixture:
+[fixture: comments/title-in-class-before-hash] [fixture:
 comments/title-and-space-as-target-before-hash] [fixture:
-comments/title-touching-directive-before-hash]
-
-With a space between `title` and a directive on the same line, mermaid.js does
-not read across the line feed, so the `#` comment takes the usual indentation
-(see [Directives](#directives)).
-
-[fixture: comments/title-with-spaced-directive-before-hash]
+comments/title-as-target-before-hash] [fixture:
+comments/title-touching-directive-before-hash] [fixture:
+comments/title-with-spaced-directive-before-hash] [fixture:
+comments/title-directive-touching-hash] [fixture:
+comments/title-in-continued-class-before-hash]
 
 A comment line before the header stands at the first column, and one at the end
 of a body or of the text stays on a line of its own. The first column reads
@@ -2229,8 +2219,9 @@ string stays on the line. Where whitespace was written, it becomes one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
-precedes it has one space before it too:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+precedes it has one space before it too, except in a
+[gap kept after `title`](#directives).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`.
 
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
@@ -2340,28 +2331,37 @@ requirementDiagram
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, in a body at the level of the fields, except after a name or value `title`
-(below). [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
-standalone directive line inside a block one level deeper than the line that
-opens it, as Prettier prints the lines inside a block. A directive on the line
-of a statement is placed as in a flowchart: the gap is printed as without the
-directive, and the directive has a space on each side where the gap has a space.
+it, in a body at the level of the fields, except in the gap described below.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+directive line inside a block one level deeper than the line that opens it, as
+Prettier prints the lines inside a block. A directive on the line of a statement
+is placed as in a flowchart: the gap is printed as without the directive, and
+the directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/in-body] [fixture:
 directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-A line of only directives stands at the first column where a line before it ends
-with the unquoted name or value `title`, in any letter case, with nothing after
-it but directives that touch it and then spaces and tabs: the name after a
-relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
-value. mermaid.js removes the directives and the comment lines before it reads
-the text, and reads `title`, the line feed, and the indentation of the directive
-line as a title, which it rejects (see
-[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+After an unquoted `title` in any letter case, the entire gap up to the next
+statement, field, closing `}` or end of the text stays as written only if the
+usual formatting would make mermaid.js read the name or value as a title and
+reject the diagram. This applies to the right name of a relationship, the last
+class after `:::` or on a continuation line of `class`, and an `id`, `text`,
+`type` or `docRef` value. The gap includes blank lines, directives, comments,
+trailing whitespace and the indentation of the next line. After removing
+directives, [comment lines](../../spec/docs/common.md#comment-lines) and the `;`
+that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+ignores, mermaid.js reads a title if one whitespace character, including a line
+feed, is followed by a character other than `#`, `;` or a line feed (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context),
+rule 1). Quoted names and values and the names on the line of a `class`,
+`classDef` or `style` keyword are read in other contexts.
 
-[fixture: directives/after-relationship-to-title] [fixture:
+[fixture: directives/class-kept-on-lines-title-before-hash] [fixture:
+directives/title-before-ignored-semicolon-and-space] [fixture:
+directives/title-before-ignored-semicolon] [fixture:
+directives/after-relationship-to-title] [fixture:
 directives/after-class-shorthand-to-title] [fixture:
 directives/after-field-value-title] [fixture: directives/after-id-value-title]
 [fixture: directives/after-type-value-title] [fixture:
@@ -2369,16 +2369,8 @@ directives/after-docref-value-title] [fixture:
 directives/comment-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-at-end] [fixture:
 directives/after-title-with-trailing-space] [fixture:
-directives/after-title-directive-and-trailing-space]
-
-Such a line is indented as any other directive line where a directive on the
-line of `title` has whitespace before it, or where the line that mermaid.js then
-reads is empty, also after a comment at the end of the text, since the
-indentation is not read with `title` there. It is also indented after `title` in
-quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
-keyword: mermaid.js does not read the next line with either.
-
-[fixture: directives/after-spaced-directive-after-title] [fixture:
+directives/after-title-directive-and-trailing-space] [fixture:
+directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/after-quoted-title] [fixture:

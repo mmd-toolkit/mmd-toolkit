@@ -37,11 +37,9 @@ Prettier が `} else {` を `if` と同じ段に印字する形です。
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-入力に書かれた字下げは保ちません。
-文の行頭の空白は、Mermaid による図の解釈に影響しないためです。
-そのため、文の字下げは構造だけで決めます。
-`title:` の後のディレクティブの行は、
-[ディレクティブ](#ディレクティブ)を参照してください。
+字下げは構造から決めます。
+ただし、[参加者の id `title` とコロンの後に残す隙間](#ディレクティブ)では、
+mermaid.js が字下げを題の本文として読むことがあります。
 
 [fixture: indentation/sections]
 
@@ -131,10 +129,33 @@ mermaid.js は `;` を改行と同じに読むからです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)
 がこの削除を与えます。
 [flowchart](./flowchart.ja.md#セミコロン) が文末の `;` を落とすためです。
-参加者の id `title` とコロンの後に残す `;` だけの行は、
+参加者の id `title` とコロンの後の隙間にある `;` は、
 [ディレクティブ](#ディレクティブ)を参照してください。
 
 [fixture: statements-one-per-line/semicolons-dropped]
+
+[fixture: statements-one-per-line/title-id-directive-semicolon-before-end]
+[fixture: statements-one-per-line/title-id-semicolon-space-before-comment]
+[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
+[test: U+00A0 before end after a message to title, a comment and a semicolon]
+[fixture: statements-one-per-line/title-id-semicolon-on-message-line]
+[fixture: statements-one-per-line/title-id-directive-semicolon-on-message-line]
+[fixture: statements-one-per-line/title-id-comment-before-kept-semicolon]
+[fixture: statements-one-per-line/title-as-message-destination-before-semicolon]
+[fixture: statements-one-per-line/title-id-comment-after-semicolon]
+[fixture: statements-one-per-line/title-id-comment-before-semicolon]
+[fixture: statements-one-per-line/title-id-semicolon-before-else]
+[fixture: statements-one-per-line/title-id-semicolon-before-option]
+[fixture: statements-one-per-line/title-id-space-before-directive-and-message]
+[fixture: statements-one-per-line/title-id-space-before-kept-semicolon]
+[fixture: statements-one-per-line/title-id-space-before-semicolon]
+[fixture: statements-one-per-line/title-id-space-before-two-directives]
+[fixture: statements-one-per-line/title-id-semicolon-before-hash]
+[fixture: statements-one-per-line/title-id-semicolon-before-message]
+[fixture: statements-one-per-line/title-id-separators-link-trailing-space]
+[fixture: statements-one-per-line/title-id-separators-note]
+[fixture: statements-one-per-line/title-id-separators-space-between]
+[fixture: statements-one-per-line/title-id-separators-trailing-space]
 
 ヘッダーの行や、`end` の後に同じ行で書かれた文は、それぞれの行に移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
@@ -294,9 +315,7 @@ sequenceDiagram
 
 flowchart と同じです。
 空行の連続は 1 つにし、ブロックの先頭と末尾の空行は取り除きます。
-ただし、
-ブロックかその節を閉じる行が題の本文と読まれる場合は除きます
-([ディレクティブ](#ディレクティブ)を参照)。
+ただし、[`title:` の後に残す隙間](#ディレクティブ)は除きます。
 Prettier は空白だけの行も、空行として扱います。
 空白とタブだけの行を空にし、文の間の空行を 1 つまでにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -304,6 +323,23 @@ Prettier は空白だけの行も、空行として扱います。
 [fixture: blank-lines/collapsed]
 [fixture: blank-lines/around-comments-and-directives]
 [fixture: blank-lines/block-edges-dropped]
+
+[fixture: blank-lines/title-id-note-semicolon-blank-before-directive]
+[fixture: blank-lines/title-id-semicolon-blank-before-directive-on-end]
+[fixture: blank-lines/title-id-semicolon-comment-blank-before-end]
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: blank-lines/title-as-message-destination-before-end]
+[fixture: blank-lines/title-id-before-and]
+[fixture: blank-lines/title-id-directive-before-end]
+[fixture: blank-lines/title-id-directive-on-and]
+[fixture: blank-lines/title-id-directive-on-else]
+[fixture: blank-lines/title-id-directive-on-end]
+[fixture: blank-lines/title-id-directive-on-option]
+[fixture: blank-lines/title-id-note-directive-on-end]
+[fixture: blank-lines/title-id-note-space-before-end]
+[fixture: blank-lines/title-id-space-before-end]
+[fixture: blank-lines/title-id-space-directive-on-end]
+[fixture: blank-lines/title-id-tab-before-end]
 
 入力
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
@@ -1313,7 +1349,8 @@ mermaid.js の文書の sequence 図の書き方と同じです。
 [fixture: colons/directive-around-colon]
 
 mermaid.js はテキストを両端の空白を除いて読みます。
-テキストが空のときは、`:` の後に何も置きません。
+テキストが空のときは、[`title:` の後に残す隙間](#ディレクティブ)を除き、
+`:` の後に何も置きません。
 ただし、`:` の後に、行末か整形ツールが落とす `;` まで、
 空白とタブだけがあるときは、空白を 1 文字（書かれた最初の文字）残します。
 `A->>B: ` はテキストが空のメッセージですが、
@@ -1610,11 +1647,17 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/text-whitespace-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
+[fixture: comments/title-id-hash-before-directive-and-message]
+[fixture: comments/title-as-message-destination-before-hash]
+[fixture: comments/title-id-directive-before-hash]
+[fixture: comments/title-id-directive-touching-hash]
+
 文の後のコメントはその行に残します。
 前のものに接するコメントの前にも空白 1 つを置きます。
 ただし、`autonumber` の番号の後と、`title` の後の `#` は、
 mermaid.js が前のものと一緒に読むので接したまま残します。
-mermaid.js が読まない 1 文字だけの行の後も、接したまま残します。
+mermaid.js が読まない 1 文字だけの行の後と、
+[`title:` の後に残す隙間](#ディレクティブ)でも、接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2572,6 +2615,7 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 ### ディレクティブ
 
 行に単独のディレクティブは周りの文と同じ段に置きます。
+ただし、以下で述べる `title:` の後に残す隙間は除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 ブロックの中の単独のディレクティブ行は、
 そのブロックを開く行より 1 段深く置きます。
@@ -2589,83 +2633,34 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
 
-印字したメッセージやノートが `A ->> title:` や `Note over title:` のように、
-参加者の id `title` とコロンの直後で改行する場合は、
-mermaid.js が次に読む行に単独で立つディレクティブを 1 桁目に置きます。
-`#` のコメントも同じです。
-mermaid.js はディレクティブを除き、`#` は題の本文の先頭にはなりません。
-字下げがあると、id が必要な所で `title:` と改行と字下げを題として読み、
-メッセージやノートを拒否します
-([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈) の規則 14
-を参照)。
+本文のないメッセージ、ノート、`link`・`links`・`properties`・`details` の文で、
+参加者の id が `title`（大文字小文字は問いません）のとき、
+通常の整形では mermaid.js が `title:` を題として読んで文を拒否する場合に限り、
+コロンの後から次の文、閉じるキーワード、テキストの末尾のいずれかまでの隙間を、
+書かれたまま残します。
+空行、`;`、ディレクティブ、コメント、行末の空白、次の行の字下げを含みます。
+mermaid.js はディレクティブと
+[コメント行](../../spec/docs/common.ja.md#コメント行)を除いた後、
+改行を含む空白 1 文字に `#`、`;`、改行以外の文字が続くと、
+題として読みます
+([文の文脈](../../spec/docs/diagrams/sequence.ja.md#文の文脈)の規則 14 を参照)。
+コメント行の直前に続く空行とディレクティブだけの行も一緒に除きます。
 
+[fixture: directives/title-id-semicolon-blank-before-directive]
+[fixture: directives/title-id-directive-semicolon-before-comment]
+[fixture: directives/title-id-directive-comment-before-final-blank]
+[fixture: directives/title-id-comment-before-directive-and-message]
+[fixture: directives/title-id-comment-before-separated-directives]
 [fixture: directives/title-as-message-destination]
 [fixture: directives/title-as-note-participant]
-[fixture: comments/title-as-message-destination-before-hash]
-
-`%% c` の行の後でも、ディレクティブは 1 桁目に置きます。
-ディレクティブの後に `%% c` の行が来て入力が終わる場合は、
-ディレクティブを字下げします。
-mermaid.js は [コメント行](../../spec/docs/common.ja.md#コメント行) と一緒に、
-その直前のディレクティブだけの行を字下げごと除くためです。
-
-[fixture: directives/title-id-comment-before-directive]
 [fixture: directives/title-id-comment-after-directive]
-
-このような `title:` と、ブロックかその節を閉じる行（`end`、`else`、`and`、
-`option`）の間で mermaid.js が読むのが、空行か `;` だけの行の 1 行なら、
-その行を元の位置に残します。
-取り除くと、mermaid.js が閉じる行を題の本文として読むためです。
-空行の前や `;` だけの行の前後どちらかに `%% c` の行があっても同じです。
-`;` の前の字下げも題の本文になるので、`;` は 1 桁目に置きます。
-
-[fixture: blank-lines/title-as-message-destination-before-end]
-[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
-[fixture: statements-one-per-line/title-as-message-destination-before-semicolon]
-[fixture: statements-one-per-line/title-id-comment-before-semicolon]
-[fixture: statements-one-per-line/title-id-comment-after-semicolon]
-[fixture: blank-lines/title-id-before-and]
-[fixture: statements-one-per-line/title-id-semicolon-before-else]
-[fixture: statements-one-per-line/title-id-semicolon-before-option]
-
-閉じる行のキーワードの前に書かれたディレクティブは、単独の行に移します。
-ディレクティブの前の空行は、ノートの後でも、
-コロンの後に空白があるメッセージの後でも、その位置に残します。
-ディレクティブの行が本体の最後の行になるので、
-その後には空行を置きません ([空行](#空行)を参照)。
-
-[fixture: blank-lines/title-id-directive-on-end]
-[fixture: blank-lines/title-id-note-directive-on-end]
-[fixture: blank-lines/title-id-space-directive-on-end]
-[fixture: blank-lines/title-id-directive-on-else]
-[fixture: blank-lines/title-id-directive-on-and]
-[fixture: blank-lines/title-id-directive-on-option]
-
-コロンの後に空白、タブ、NBSP（U+00A0）が残る場合は、
-mermaid.js は改行を題の一部として読みません（[コロン](#コロン)を参照）。
-同じ行のディレクティブの前に空白を印字する場合も同じです。
-次の行のディレクティブや `#` のコメントは通常どおり字下げし、
-閉じる行の前の空行や `;` だけの行は取り除きます。
-
+[fixture: directives/title-id-comment-before-directive]
+[fixture: directives/title-id-inline-directive]
 [fixture: directives/title-id-space] [fixture: directives/title-id-tab]
 [test: U+00A0 after a message to title before a directive]
-[fixture: directives/title-id-inline-directive]
-[fixture: comments/title-id-directive-before-hash]
-[fixture: blank-lines/title-id-directive-before-end]
-[fixture: blank-lines/title-id-space-before-end]
-[fixture: blank-lines/title-id-tab-before-end]
-[fixture: blank-lines/title-id-note-space-before-end]
-[fixture: statements-one-per-line/title-id-space-before-semicolon]
-
-`A ->> title:` の後に空白が残るときは、
-次の行のディレクティブと `;`
-の後のメッセージやディレクティブを同じ行に置きます。
-`;` は空白 1 つにします。
-`;B ->> A: x # c;` のように、残る `;` で始まる行も通常どおり字下げします。
-
-[fixture: statements-one-per-line/title-id-space-before-directive-and-message]
-[fixture: statements-one-per-line/title-id-space-before-two-directives]
-[fixture: statements-one-per-line/title-id-space-before-kept-semicolon]
+[fixture: directives/title-id-link] [fixture: directives/title-links-directive]
+[fixture: directives/title-properties-directive]
+[fixture: directives/title-details-directive]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。

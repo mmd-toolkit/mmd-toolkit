@@ -10,12 +10,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import {
-  expectToken,
-  layoutKeywordHeader,
-  lineStartAfterTitle,
-  readsIndentationAfterTitle,
-} from "./layout.ts"
+import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import { indentationOf } from "./lines.ts"
 import {
@@ -26,9 +21,12 @@ import type {
   RequirementBlockStatement,
   RequirementBodyItem,
 } from "./requirement-layout.ts"
+import { findKeptBreaks, gapKeepsLineBreak } from "./kept-lines.ts"
 import {
   classifyRequirementStatement,
   findBlockBraces,
+  isUnquotedTitle,
+  joinsClassStatement,
   layoutBlockOpening,
   layoutBodyItem,
   layoutRequirementStatement,
@@ -139,7 +137,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    statementBlockRules(source),
+    statementBlockRules(source, options),
   )
   const header = openingLine(
     printLine(source, options, layoutKeywordHeader(source, keyword), 0),
@@ -172,7 +170,7 @@ function printBody(
       end: closing.range[0],
       isTopLevel: false,
     },
-    bodyBlockRules(source),
+    bodyBlockRules(source, options),
   )
   const header = openingLine(
     printLine(
@@ -194,7 +192,10 @@ function printBody(
  * no line break, so no line of only whitespace is kept after one
  * (docs/requirement.md, Comments).
  */
-function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
+function statementBlockRules(
+  source: Source,
+  options: ParserOptions<MermaidAst>,
+): BlockRules<RequirementStatement> {
   return {
     kept: findRequirementKeptLines(source),
     printedEnd: (statement) => statement.range[1],
@@ -203,9 +204,7 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    readsDirectiveLineWhitespaceAfter: (statement) =>
-      readsIndentationAfterTitle(source, lineAfterTitleName(source, statement)),
-    lineStartReadAfter: (statement) => lineAfterTitleName(source, statement),
+    titleGap: titleGap(source, options),
     keptIndentationOf: (statement) =>
       isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
     writtenIndentationOf: (statement) =>
@@ -214,7 +213,10 @@ function statementBlockRules(source: Source): BlockRules<RequirementStatement> {
 }
 
 /** The block rules of the items of a body: each ends at its last token, and none holds others or is dropped. */
-function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
+function bodyBlockRules(
+  source: Source,
+  options: ParserOptions<MermaidAst>,
+): BlockRules<RequirementBodyItem> {
   return {
     kept: findRequirementKeptLines(source),
     printedEnd: (item) => item.range[1],
@@ -222,35 +224,40 @@ function bodyBlockRules(source: Source): BlockRules<RequirementBodyItem> {
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    readsDirectiveLineWhitespaceAfter: (item) =>
-      readsIndentationAfterTitle(source, lineAfterTitleName(source, item)),
-    lineStartReadAfter: (item) => lineAfterTitleName(source, item),
+    titleGap: titleGap(source, options),
   }
 }
 
-/**
- * The line read after an unquoted name or value at the end of a statement
- * or field (docs/requirement.md, Directives, Comments and Blank lines).
- * A quoted name and the names of a `class`, `classDef`, or `style` statement
- * are read in another context.
- */
-function lineAfterTitleName(
-  source: Source,
-  statement: RequirementStatement | RequirementBodyItem,
-): number | undefined {
-  const last = findClosingName(statement)
-  if (last === undefined || last.type === "StringLiteral") return undefined
-  const name = last.type === "RequirementIdentifier" ? last.name : last.value
-  return lineStartAfterTitle(source, name, last.range[1])
+/** Only a continuation of `class` that stays on another line leaves the style context. */
+function titleGap(source: Source, options: ParserOptions<MermaidAst>) {
+  return {
+    after(statement: RequirementStatement | RequirementBodyItem) {
+      const name = findClosingName(source, statement)
+      return name !== undefined && isUnquotedTitle(name)
+    },
+    indentation: indentationOf(options, 1),
+  }
 }
 
-/** The name or value that the statement context reads at the end of the statement or field. */
+/** The name or value read in the statement context at the end of a statement or field. */
 function findClosingName(
+  source: Source,
   statement: RequirementStatement | RequirementBodyItem,
 ) {
   switch (statement.type) {
     case "RequirementRelationshipStatement":
       return statement.right
+    case "RequirementClassStatement":
+      if (
+        joinsClassStatement(source, statement) &&
+        !gapKeepsLineBreak(
+          source,
+          findKeptBreaks(source, ...statement.range),
+          ...statement.range,
+        )
+      )
+        return undefined
+      return statement.cssClasses.at(-1)
     case "RequirementClassShorthandStatement":
       return statement.cssClasses.at(-1)
     case "RequirementValueField":

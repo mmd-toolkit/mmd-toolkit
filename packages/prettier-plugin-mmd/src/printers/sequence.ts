@@ -17,11 +17,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import {
-  expectToken,
-  lineStartAfterTitle,
-  readsIndentationAfterTitle,
-} from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
@@ -310,6 +306,27 @@ function holdsStatements(node: MermaidAst): boolean {
   return statementListsOf(node).length > 0
 }
 
+/** Whether an empty text follows the participant id `title` and its colon. */
+function endsWithTitleColon(statement: SequenceStatement): boolean {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement" &&
+      statement.type !== "SequenceLinkStatement" &&
+      statement.type !== "SequenceLinksStatement" &&
+      statement.type !== "SequencePropertiesStatement" &&
+      statement.type !== "SequenceDetailsStatement") ||
+    statement.text !== null
+  )
+    return false
+  const id =
+    statement.type === "SequenceMessageStatement"
+      ? statement.to
+      : statement.type === "SequenceNoteStatement"
+        ? statement.ids.at(-1)
+        : statement.id
+  return id !== undefined && toAsciiLowerCase(id.name) === "title"
+}
+
 /**
  * The block rules of a sequence diagram (see `BlockRules`): the blocks and
  * boxes hold statements, and no statement is dropped.
@@ -318,26 +335,11 @@ function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
 ): BlockRules<SequenceStatement> {
-  /** A message or note needs an id where the lexer would read a title (docs/sequence.md, Directives). */
-  function lineStartReadAfter(
-    statement: SequenceStatement,
-  ): number | undefined {
-    if (
-      (statement.type !== "SequenceMessageStatement" &&
-        statement.type !== "SequenceNoteStatement") ||
-      statement.text !== null
-    )
-      return undefined
-    const id =
-      statement.type === "SequenceMessageStatement"
-        ? statement.to
-        : statement.ids.at(-1)
-    return id === undefined
-      ? undefined
-      : lineStartAfterTitle(source, id.name, statement.range[1], "title:")
-  }
-
   return {
+    titleGap: {
+      after: endsWithTitleColon,
+      indentation: indentationOf(options, 1),
+    },
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
@@ -351,11 +353,6 @@ function sequenceBlockRules(
     dropsTrailingLineSeparators: true,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    rejectsLineRightAfter: (statement) =>
-      lineStartReadAfter(statement) !== undefined,
-    readsDirectiveLineWhitespaceAfter: (statement) =>
-      readsIndentationAfterTitle(source, lineStartReadAfter(statement)),
-    lineStartReadAfter,
   }
 }
 
