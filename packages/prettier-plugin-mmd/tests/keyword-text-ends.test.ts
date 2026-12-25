@@ -2809,6 +2809,21 @@ describe("a whitespace character that is no space or tab beside the text of a ti
     }
   })
 
+  it("a no-break space between a directive and a comment after the text of a title, in a pie chart, a user journey, a timeline, and a sequence diagram", async () => {
+    for (const { input, output } of titleTypesNamed([
+      "a pie chart",
+      "a user journey",
+      "a timeline",
+      "a sequence diagram",
+    ])) {
+      const written = "T %%{x}%%\u00a0%% c"
+      await expectKept(
+        input.replace("{title}", written),
+        output.replace("{title}", written),
+      )
+    }
+  })
+
   it("a whitespace character that is no space or tab before a comment after the text of an accessibility line, in each group", async () => {
     for (const line of accessibilityLines) {
       for (const name of [

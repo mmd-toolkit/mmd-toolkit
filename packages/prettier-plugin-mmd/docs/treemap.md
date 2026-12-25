@@ -277,13 +277,11 @@ treemap
 Print `"section":::class` and `"leaf": value:::class`: putting the marker and
 class name on lines of their own at column one separates the selector from the
 indented section or leaf it modifies. Join trivia-free marker/name newlines and
-add no spaces around `:::`:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one space
-on each side for spaces and tabs, but every version that counts rejects a space
-before or after the marker, so the leaf `"Leaf": 2:::zz` keeps it touching (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep selector spelling and presence, including one-character and keyword-like
-identifiers.
+add no spaces around `:::`: the class is a part of how the line names its
+section or leaf, a colon inside a name
+([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)), so the leaf
+`"Leaf": 2:::zz` keeps it touching. Keep selector spelling and presence,
+including one-character and keyword-like identifiers.
 
 [corpus fixture: treemap/lex-selector-single-letter]
 
@@ -323,12 +321,19 @@ underscores, a second dot, and more than 15 digits stay. A large number such as
 `9007199254740993` is already in the form that
 [rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
 zero at its start and no separator, so its digits stay. Do not reprint its
-numeric value. mermaid.js does not read a second dot and the digits after it;
-dropping them would take a mistake out of the text before its author saw it (see
+numeric value. mermaid.js reads a number only up to a second dot or an
+underscore, so it reads `1.2.3` as 1.2 and `1_000` as 1. Writing the number that
+it reads in place of such a spelling would take a mistake out of the text before
+its author saw it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Mermaid reads `1_000` as 1; other spellings can round, become NaN, overflow or
-underflow. A spelling whose value is NaN or overflows stays because every
-version that counts rejects `NaN` and `Infinity` as a value (see
+`1000`, the digits without the separator that
+[rule 3](./printed-form.md#3-a-spelling) gives, is no other way to write
+`1_000`: every version that counts draws `1` for `1_000` and `1,000` for `1000`
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Other spellings can round, become NaN, overflow or underflow. A spelling whose
+value is NaN or overflows stays because every version that counts rejects `NaN`
+and `Infinity` as a value (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
 an underflowing spelling stays as written.
 

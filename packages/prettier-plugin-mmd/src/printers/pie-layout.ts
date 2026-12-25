@@ -21,7 +21,8 @@ import {
 import { layoutCommonLine, layoutCommonDescription } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken } from "./source.ts"
+import { findStructuralToken, isWhitespace, isWordCharacter } from "./source.ts"
+import { lineStartOf } from "./kept-lines.ts"
 
 /** Authored leaves; common line edges alone are compacted (docs/pie.md). */
 export const pieValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -72,6 +73,30 @@ export function layoutPieHeader(
     },
     diagram.textBeforeShowData,
   )
+}
+
+/**
+ * Whether the statement written after `showData` stays on the line of the
+ * header: a directive before `showData` on that line is one that mermaid.js
+ * 10.9.8 reads as a comment, so that it draws no statement of that line
+ * (docs/pie.md, Header). It reads a directive as one only where a word follows
+ * the `%%{`.
+ */
+export function keepsPieHeaderLine(
+  source: Source,
+  diagram: PieDiagram,
+): boolean {
+  if (!diagram.showData) return false
+  const { start } = layoutPieHeader(source, diagram).atoms.at(-1)!
+  return diagram.textBeforeShowData.some((form) => {
+    let offset = form.range[0] + "%%{".length
+    while (isWhitespace(source.text[offset])) offset++
+    return (
+      source.text.startsWith("%%{", form.range[0]) &&
+      !isWordCharacter(source.text[offset]) &&
+      lineStartOf(source, form.range[1]) === lineStartOf(source, start)
+    )
+  })
 }
 
 /**

@@ -1610,14 +1610,15 @@ inside the comment, and the comment is printed with it.
 [fixture: comments/semicolon-inside-comment-kept]
 
 Dropping it in one case and keeping it in the other would make a second
-formatting differ from the first. Where only whitespace follows the `;` up to
-the end of the line, the whitespace is not printed, and the line is decided as
-it is without the whitespace: the `;` is then the last `;` of the line, which
-does not keep the statements of the line together, so `accDescr {}` and a
-message `A->>B: x #style:#x;` followed by a space are printed on two lines, as
-they are without the space, and not on one line at the first formatting and on
-two at the second. A comment on a line of its own keeps the whitespace after its
-`;` with the rest of its text.
+formatting differ from the first. Where only spaces and tabs follow the `;` up
+to the end of the line, they are not printed, and the line is decided as it is
+without them: the `;` is then the last `;` of the line, which does not keep the
+statements of the line together, so `accDescr {}` and a message
+`A->>B: x #style:#x;` followed by a space are printed on two lines, as they are
+without the space, and not on one line at the first formatting and on two at the
+second. A comment on a line of its own keeps the whitespace between its `;` and
+the text after it, with the rest of its text. The spaces and tabs at the end of
+its line are not printed.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trailing-whitespace]
@@ -1627,7 +1628,8 @@ statements-one-per-line/loop-comment-ignored-semicolon-trailing-whitespace]
 statements-one-per-line/autonumber-comment-ignored-semicolon-trailing-whitespace]
 [test: an ignored `;` at a message comment end before U+2029 and a directive]
 [test: an ignored `;` at an autonumber comment end before U+2029 and a
-directive]
+directive] [fixture:
+statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 A `;` that the line rule does not ignore stays in the comment, and the line
 stays together.
@@ -1638,7 +1640,14 @@ statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 Where the trigger of the line rule stands in another statement of the line, as
 `style:#x` does in `accDescr {style:#x} A->>B: x #a;`, and the comment ends in
 an entity, the line stays together, with the `;`, whether or not whitespace
-follows it. The same holds for a `loop` header.
+follows it. The same holds for a `loop` header. On a line of its own, what
+follows the `accDescr {…}` block has no `style:#` on its line, so mermaid.js
+reads `#a;` as an entity and not as the end of a comment: `end` is then
+rejected, and a message, a `loop` header, a divider, a `links` line, and a
+`participant` with a data block and `as` are drawn otherwise. So are a `details`
+line, where the page holds the element that it reads, and a `properties` line
+that holds `class` or `icon`. No `details` or `properties` line is split off,
+nor any of the others.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
@@ -1917,6 +1926,10 @@ statements-one-per-line/links-comment-entity-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/properties-comment-entity-trigger-in-other-statement]
 [fixture:
+statements-one-per-line/properties-class-comment-entity-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/properties-icon-comment-entity-trigger-in-other-statement]
+[fixture:
 statements-one-per-line/participant-data-as-comment-entity-split-by-directive-trigger-in-other-statement]
 
 Input
@@ -2081,7 +2094,8 @@ characters as escapes too (see
   [test: a standalone open directive before U+2029 and a semicolon]
 
 - As the whitespace character that follows `title`: `title`, U+2028, and ` ;`
-  stays as written, with the `;`.
+  stays as written, with the `;`. Every version that counts rejects `title ;`,
+  `title`, U+2028, and `;`, and `title` that ends with U+2028.
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
   [test: U+2029 as the whitespace character after `title`]
@@ -2415,11 +2429,13 @@ fixture: sequence/ignored-semicolon-then-separator-line-15c6520f] [fixture:
 statements-one-per-line/unclosed-directive-semicolon-kept] [fixture:
 statements-one-per-line/ignored-semicolon-next-to-semicolon-kept]
 
-A comment line that starts with `#` or `%`, and a line of only a `;`, end at a
-U+2028 or U+2029, and the text after the character is a line of its own. A
-directive and a comment on that line are printed as on a line after a line feed,
-with one space between them, also where they were written touching. For spaces
-and tabs, the one space follows
+mermaid.js reads a comment line that starts with `#` or `%` up to the next line
+feed, so a U+2028 or U+2029 does not end it. It removes the directives and a
+`%%` comment that follow the character before it reads that line, so they are
+printed as on a line after a line feed, with one space between them, also where
+they were written touching. A line of only a `;` ends at a U+2028 or U+2029, and
+what follows the character is a line of its own, printed in the same way. For
+spaces and tabs, the one space follows
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as under
 [Comments](#comments). The `;` is dropped, as on a line of its own:
 [Statements one per line](#statements-one-per-line) gives this removal by

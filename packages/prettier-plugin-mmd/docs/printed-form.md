@@ -366,19 +366,21 @@ of ISO 14977.
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 railroad/comments/ebnf-positions]
 
-The lines between two `---` lines in the body of a diagram, which mermaid.js
-leaves out without reading them as YAML (see [Hidden yaml](./pie.md#hidden-yaml)
-of a pie chart), are printed as the lines of a comment are: each keeps its
-column and the runs of whitespace in it, the empty lines among them stay, and
-nothing in them is formatted, also where they could be read as YAML. The closing
-`---` stays in the first column too, since mermaid.js ends these lines only at a
-`---` that nothing precedes on its line. The lines between the two need not be
-YAML (`x: [`), and Prettier does not format what a comment holds:
-`/* a:   [1,2] */` is printed as written in JavaScript and CSS.
+The lines that mermaid.js leaves out without reading them as YAML, between two
+`---` lines before a header or in the body of a diagram (see
+[Hidden yaml](./pie.md#hidden-yaml) of a pie chart), are printed as the lines of
+a comment are: each keeps its column and the runs of whitespace in it, the empty
+lines among them stay, and nothing in them is formatted, also where they could
+be read as YAML. The closing `---` stays in the first column too, since
+mermaid.js ends these lines only at a `---` that nothing precedes on its line.
+The lines between the two need not be YAML (`x: [`), and Prettier does not
+format what a comment holds: `/* a:   [1,2] */` is printed as written in
+JavaScript and CSS.
 
 [fixture: pie/hidden-yaml/yaml-lines-kept] [fixture:
 info/hidden-yaml/yaml-later-qualifying-closer] [fixture:
-pie/hidden-yaml/yaml-closer-indent-kept]
+pie/hidden-yaml/yaml-closer-indent-kept] [fixture:
+pie/frontmatter-yaml/preheader-columns-kept]
 
 The frontmatter is printed as Prettier prints the front matter of Markdown and
 CSS: formatted where Prettier reads it as YAML (`title:   [a,b]` is printed
@@ -529,21 +531,22 @@ and its line is added to the table below.
 In the table below, the examples are those of the documentation of the pinned
 mermaid.js.
 
-| Line                                           | Step | Printed                          | Why                                                                                                                                                        |
-| ---------------------------------------------- | ---- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| An end of an edge of an architecture diagram   | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                                                 |
-| The value of a slice of a pie chart            | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                                                           |
-| The title and the description of a diagram     | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                                                   |
-| The description of a state                     | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.                                     |
-| The label of a transition between states       | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none.                             |
-| The label of a relationship of an ER diagram   | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                                                       |
-| The label of a relation between classes        | 3    | `A --> B : label`                | As for a transition.                                                                                                                                       |
-| A member that a line adds to a class           | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                                                      |
-| The text of a message of a sequence diagram    | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                                             |
-| The data of a task of a Gantt chart            | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                                                |
-| The events of a period of a timeline           | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                                                       |
-| The size of a set or a union of a Venn diagram | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                                            |
-| The colon after a gitGraph direction           | 4    | `gitGraph LR:`                   | The header is written once and no text follows the colon, so neither case of step 3 holds; touching the direction, it reads as the end of the header word. |
+| Line                                                            | Step | Printed                          | Why                                                                                                                                                        |
+| --------------------------------------------------------------- | ---- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| An end of an edge of an architecture diagram                    | 1    | `a:R -- L:b`                     | The side is a part of the end of the edge.                                                                                                                 |
+| The class after `:::`, but for an annotation of a treeView line | 1    | `A:::c1`                         | The class is a part of how the statement names one node, as `hover` is of the selector `a:hover`.                                                          |
+| The value of a slice of a pie chart                             | 2    | `"Dogs": 386`                    | A second line with the same label adds no slice.                                                                                                           |
+| The title and the description of a diagram                      | 2    | `accTitle: text`                 | The line gives the diagram its one title or description.                                                                                                   |
+| The description of a state                                      | 3    | `s2: a description`              | A second line adds a line of description; the examples write no space before the colon at least twice as often as one.                                     |
+| The label of a transition between states                        | 3    | `s1 --> s2 : go`                 | The label belongs to the transition, not to `s2`; the examples write a space before the colon at least twice as often as none.                             |
+| The label of a relationship of an ER diagram                    | 3    | `A \|\|--o{ B : has`             | As for a transition.                                                                                                                                       |
+| The label of a relation between classes                         | 3    | `A --> B : label`                | As for a transition.                                                                                                                                       |
+| A member that a line adds to a class                            | 3    | `Animal : +int age`              | Each line adds a member; the examples write a space before the colon at least twice as often as none.                                                      |
+| The text of a message of a sequence diagram                     | 3    | `A ->> B: text`                  | The text belongs to the message; the examples write no space before the colon.                                                                             |
+| The data of a task of a Gantt chart                             | 3    | `Task one : a1, 2024-01-01, 30d` | Each line is a task, also where two tasks have one name; the examples write a space before.                                                                |
+| The events of a period of a timeline                            | 3    | `2004 : Facebook : Google`       | The colons separate a period and its events; the examples write a space before them.                                                                       |
+| The size of a set or a union of a Venn diagram                  | 3    | `set A["Alpha"] : 20`            | Each line adds a set or a union, and no example writes a space after the colon.                                                                            |
+| The colon after a gitGraph direction                            | 4    | `gitGraph LR:`                   | The header is written once and no text follows the colon, so neither case of step 3 holds; touching the direction, it reads as the end of the header word. |
 
 How the examples are counted, and their counts for every line that step 3
 decides, are in

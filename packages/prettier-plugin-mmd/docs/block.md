@@ -1587,10 +1587,16 @@ form names (see
 A `;` that the line rule ignores and that ends the statement right before the
 U+2028 or U+2029 is dropped where no comment line follows the character (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
-there is printed as written.
+there is printed as written. So is the `;` after the character in
+`style A fill:#f00;`, U+2028 or U+2029, and `;`: with it, the character stands
+inside the value of `fill`, which is then no color, and the node keeps its
+default fill; without it the character ends the value, where mermaid.js drops
+it, and every version that counts fills the node `#f00` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[test: style semicolons: block before U+2028] [test: style semicolons: block
-before U+2029]
+[test: style semicolons: block, a `;` after a `;` and U+2028 or U+2029] [test:
+style semicolons: block before U+2028] [test: style semicolons: block before
+U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.

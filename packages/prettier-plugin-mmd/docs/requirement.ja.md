@@ -622,6 +622,12 @@ requirement、element、名前とクラスだけの文で、`:::` の後に書�
 ER 図のクラスの間の `,` と同じく、前のクラスに接して、
 後ろに空白を 1 つ置きます。
 `requirement r ::: a , b {` は `requirement r:::a, b {` と印字します。
+`:::` は前の名前にも接します。
+クラスは文が 1 つの requirement か element を指す仕方の一部で、
+`:::` は名前の中のコロンだからです。
+詳しくは
+[コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
+を参照してください。
 
 [fixture: class-lists/in-requirement-and-element]
 [fixture: class-lists/shorthand]
@@ -2731,9 +2737,10 @@ mermaid.js がそのテキストを拒否するからです。
 [test: requirement: U+2028, two comments, and an empty line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a comment, and a line of whitespace inside the line of an element, with its name in quotes on a later line]
 
-`#` か `%` で始まるコメント行は U+2028 か U+2029 で終わり、
-その文字の後ろの文字列は独立した行になります。
-その行のディレクティブとコメントは、改行の後の行と同じに印字します。
+mermaid.js は `#` か `%` で始まるコメント行を次の改行まで読むので、
+U+2028 と U+2029 はその行を終えません。
+その文字の後ろのディレクティブと `%%` コメントは、
+mermaid.js がその行を読む前に取り除くので、改行の後の行と同じに印字します。
 ディレクティブとコメントの間は、書かれた形に空白があれば空白 1 つにし、
 なければ空白を置きません。
 空白かタブが書かれていたときの空白 1 つは、[コメント](#コメント)と同じく、
