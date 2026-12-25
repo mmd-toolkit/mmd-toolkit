@@ -815,7 +815,7 @@ export function isUnreadBeforeComment(
  * Whether the line that holds `offset` is kept: printed as written, or with
  * its statements together (see `findAgentflowKeptLines`).
  */
-function isOnKeptLine(source: Source, offset: number): boolean {
+export function isOnKeptLine(source: Source, offset: number): boolean {
   const kept = findAgentflowKeptLines(source)
   const line = lineStartOf(source, offset)
   return kept.verbatim.has(line) || kept.joined.has(line)
@@ -853,7 +853,10 @@ export function agentflowStatements(source: Source): DiagramStatements {
  * line would read it as a `;` that separates statements. Elsewhere it is the
  * run of the rest of the line (see `readRunOnItsLine`).
  */
-function readPrintedRunAfter(source: Source, offset: number): ItemRun | null {
+export function readPrintedRunAfter(
+  source: Source,
+  offset: number,
+): ItemRun | null {
   const options = {
     dropsSeparatorsBeforeComments: agentflowDropsSeparatorsBeforeComments,
   }

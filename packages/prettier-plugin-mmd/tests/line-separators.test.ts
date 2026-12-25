@@ -11436,6 +11436,136 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "classDiagram\naccTitle: \u2029style:#x;\n",
       "classDiagram\n  accTitle: \u2029style:#x;\n",
     ],
+    [
+      "quadrant drops U+2029 before the colon of a point",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6];\n',
+      'quadrantChart\n  "style:#x": [0.3, 0.6]\n',
+    ],
+    [
+      "quadrant drops U+2029 in a title split from the header",
+      "quadrantChart title \u2029style:#x;\n",
+      "quadrantChart\n  title style:#x\n",
+    ],
+    [
+      "xychart prints a space for U+2029 before the categories of the x-axis",
+      'xychart\nx-axis "style:#x"\u2029[a, b];\nline [1, 2]\n',
+      'xychart\n  x-axis "style:#x" [a, b]\n  line [1, 2]\n',
+    ],
+    [
+      "xychart drops U+2029 before the title of the y-axis",
+      'xychart\ny-axis \u2029"style:#x" 0 --> 2;\nline [1]\n',
+      'xychart\n  y-axis "style:#x" 0 --> 2\n  line [1]\n',
+    ],
+    [
+      "xychart drops U+2028 before the title of a plot",
+      'xychart\nline \u2028"style:#x" [1, 2];\n',
+      'xychart\n  line "style:#x" [1, 2]\n',
+    ],
+    [
+      "sequence drops U+2028 before a colon when the next message moves with its comment",
+      "sequenceDiagram\nA->>B\u2028: foo; C->>D: style x:#f00;\n",
+      "sequenceDiagram\n  A ->> B: foo\n  C ->> D: style x:#f00;\n",
+    ],
+    [
+      "sequence drops U+2029 in an accTitle split from a message",
+      "sequenceDiagram\nA->>B: x; accTitle: \u2029style:#x;\n",
+      "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
+    ],
+    [
+      "sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together",
+      "sequenceDiagram\nA->>B\u2028: foo; accTitle: a;style:#x;\n",
+      "sequenceDiagram\n  A ->> B\u2028: foo; accTitle: a;style:#x;\n",
+    ],
+    [
+      "sequence prints a space for U+2028 before an alias when the accTitle moves to another line",
+      "sequenceDiagram\nparticipant A\u2028 as Alice; accTitle: style:#x;\n",
+      "sequenceDiagram\n  participant A as Alice\n  accTitle: style:#x\n",
+    ],
+    [
+      "sequence prints a space for U+2028 after the comma of a note when the accDescr moves to another line",
+      "sequenceDiagram\nNote over A,\u2028B: x; accDescr: style:#x;\n",
+      "sequenceDiagram\n  Note over A, B: x\n  accDescr: style:#x\n",
+    ],
+    [
+      "sequence prints a space for U+2028 in a loop header split from its body",
+      "sequenceDiagram\nloop\u2028x; accTitle: style:#x;\nend\n",
+      "sequenceDiagram\n  loop x\n    accTitle: style:#x\n  end\n",
+    ],
+    [
+      "sequence prints a space for U+2029 in a section header split from its body",
+      "sequenceDiagram\npar\u2029x; accDescr: style:#x;\nend\n",
+      "sequenceDiagram\n  par x\n    accDescr: style:#x\n  end\n",
+    ],
+    [
+      "sequence keeps U+2029 in a box header with a semicolon after a comment",
+      "sequenceDiagram\nbox\u2029style:#x;\nparticipant A\nend\n",
+      "sequenceDiagram\n  box\u2029style:#x;\n    participant A\n  end\n",
+    ],
+    [
+      "agentflow prints a space for U+2029 after the arrow of a link",
+      'agentflow-beta\nA-->\u2029B["style:#x"];\n',
+      'agentflow-beta\n  A --> B["style:#x"]\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of a flow",
+      'agentflow-beta\nflow A\u2028["style:#x"];\nend\n',
+      'agentflow-beta\n  flow A["style:#x"]\n  end\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 after connector",
+      'agentflow-beta\nconnector\u2029A["style:#x"];\n',
+      'agentflow-beta\n  connector A["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 before the tooltip of a callback",
+      'agentflow-beta\nA\nclick A call f(1)\u2028"style:#x";\n',
+      'agentflow-beta\n  A\n  click A call f(1) "style:#x"\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 before the tooltip of a URL",
+      'agentflow-beta\nA\nclick A href "u"\u2029"style:#x";\n',
+      'agentflow-beta\n  A\n  click A href "u" "style:#x"\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 before the direction value",
+      "agentflow-beta\ndirection\u2028TB style:#x;\n",
+      "agentflow-beta\n  direction TB style:#x\n",
+    ],
+    [
+      "class prints a space for U+2028 after style",
+      "classDiagram\nclass A\nstyle\u2028A style:#x;\n",
+      "classDiagram\n  class A\n  style A style: #x\n",
+    ],
+    [
+      "class prints a space for U+2029 between class names",
+      "classDiagram\nclassDef c,\u2029d style:#x;\n",
+      "classDiagram\n  classDef c, d style: #x\n",
+    ],
+    [
+      "er drops U+2029 before the first style",
+      "erDiagram\nA\nstyle A \u2029style:#x;\n",
+      "erDiagram\n  A\n  style A style: #x\n",
+    ],
+    [
+      "er prints a space for U+2028 after classDef",
+      "erDiagram\nclassDef\u2028c style:#x;\n",
+      "erDiagram\n  classDef c style: #x\n",
+    ],
+    [
+      "block prints a space for U+2029 after style",
+      "block\nA\nstyle\u2029A style:#x;\n",
+      "block\n  A\n  style A style: #x\n",
+    ],
+    [
+      "block prints a space for U+2028 before the first style of a classDef",
+      "block\nclassDef c\u2028style:#x;\n",
+      "block\n  classDef c style: #x\n",
+    ],
+    [
+      "state keeps U+2028 on a style line printed as written",
+      "stateDiagram-v2\nstyle\u2028A style:#x;\n",
+      "stateDiagram-v2\n  style\u2028A style:#x;\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })

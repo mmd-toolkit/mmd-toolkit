@@ -2239,10 +2239,13 @@ characters as escapes too (see
   written on a line where the line rule ignores a `;`, as the line is written or
   with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
   `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
-  `: style x:#f00;` stays as well. A `;` that the formatter drops at the end of
-  a line that starts with a title, an `accTitle:`, or an `accDescr:` and holds
-  no other `;` is not read: in a quadrant chart, `title`, U+2029, and
-  `style:#x;` is printed `title style:#x`. The `classDef` statement of a state
+  `: style x:#f00;` stays as well. The line that is looked at is the line as the
+  formatter prints it: without a `;` that it drops, and, where it prints the
+  statements of a written line on lines of their own, with only the statement
+  that holds the gap. So in a quadrant chart, `title`, U+2029, and `style:#x;`
+  is printed `title style:#x`, and `A->>B`, U+2028, and
+  `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
+  `C ->> D: style x:#f00;` on two lines. The `classDef` statement of a state
   diagram stays as written, like the `classDef` and `style` statements of a
   class diagram and the `style` statement of a block diagram: a space in place
   of the character draws another figure in every version that counts that
@@ -2431,7 +2434,31 @@ characters as escapes too (see
   separating semicolon that stays] [test: xychart keeps U+2029 before a title
   that ends on a later line] [test: agentflow keeps U+2029 in a link before a
   semicolon of a string] [test: agentflow keeps U+2029 in a link after a click
-  word] [test: class keeps U+2029 and the semicolon of accTitle]
+  word] [test: class keeps U+2029 and the semicolon of accTitle] [test: quadrant
+  drops U+2029 before the colon of a point] [test: quadrant drops U+2029 in a
+  title split from the header] [test: xychart prints a space for U+2029 before
+  the categories of the x-axis] [test: xychart drops U+2029 before the title of
+  the y-axis] [test: xychart drops U+2028 before the title of a plot] [test:
+  sequence drops U+2028 before a colon when the next message moves with its
+  comment] [test: sequence drops U+2029 in an accTitle split from a message]
+  [test: sequence keeps U+2028 when a semicolon in the accTitle keeps the
+  statements together] [test: sequence prints a space for U+2028 before an alias
+  when the accTitle moves to another line] [test: sequence prints a space for
+  U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its
+  body] [test: sequence prints a space for U+2029 in a section header split from
+  its body] [test: sequence keeps U+2029 in a box header with a semicolon after
+  a comment] [test: agentflow prints a space for U+2029 after the arrow of a
+  link] [test: agentflow drops U+2028 before the title of a flow] [test:
+  agentflow prints a space for U+2029 after connector] [test: agentflow prints a
+  space for U+2028 before the tooltip of a callback] [test: agentflow prints a
+  space for U+2029 before the tooltip of a URL] [test: agentflow prints a space
+  for U+2028 before the direction value] [test: class prints a space for U+2028
+  after style] [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style] [test: er prints a space for
+  U+2028 after classDef] [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so

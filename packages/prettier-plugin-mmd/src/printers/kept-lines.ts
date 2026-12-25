@@ -1,18 +1,29 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import {
+  agentflowStatements,
+  isOnKeptLine as isOnKeptAgentflowLine,
+  readPrintedRunAfter as readAgentflowRunAfter,
+} from "./agentflow-layout.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import { findLineStartBetween } from "./data-blocks.ts"
 import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { readRunOnItsLine } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
-import { classifySequenceStatement } from "./sequence-statements.ts"
+import {
+  classifySequenceStatement,
+  sequenceStatements,
+} from "./sequence-statements.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
   findFirstIndex,
   findTriviaAt,
+  findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findTokenStartingAt,
   diagramBodiesWithSeparatingSemicolons,
@@ -3357,53 +3368,18 @@ function joinSegments(
   return { text, offsets }
 }
 
-/**
- * The segment without the `;` that the printer leaves out: before a U+2028 or
- * U+2029 (see `isDroppedBeforeSeparator`), and the one that it drops at the
- * end of a title or accessibility line (see `endsTextLine`).
- */
+/** The segment without the `;` dropped right before a U+2028 or U+2029. */
 function withoutDroppedSemicolons(
   source: Source,
   { text, offsets }: ReadableSegment,
 ): ReadableSegment {
   const kept = offsets.flatMap((offset, index) =>
-    isDroppedBeforeSeparator(source, offset) || endsTextLine(source, offset)
-      ? []
-      : [index],
+    isDroppedBeforeSeparator(source, offset) ? [] : [index],
   )
   return {
     text: kept.map((index) => text[index]).join(""),
     offsets: kept.map((index) => offsets[index]),
   }
-}
-
-/**
- * Whether the `;` at `offset` is one that the line rule ignores and the printer
- * drops (see `isDroppedSemicolon`) at the end of a line that starts with a
- * title, an `accTitle:`, or an `accDescr:`. Another `;` before it would keep
- * the line together, and this one with it. Without one, a second formatting
- * reads the line without the `;` (docs/sequence.md, Line separators).
- */
-function endsTextLine(source: Source, offset: number): boolean {
-  if (
-    !source.ignoredSemicolons.has(offset) ||
-    !isDroppedSemicolon(source, offset)
-  )
-    return false
-  const line = lineStartOf(source, offset)
-  const first = findTokensBetween(source, line, offset).find((token) =>
-    isStructural(source, token),
-  )
-  if (first === undefined) return false
-  const statement = findHoldingStatement(source, first.range[0])
-  return (
-    statement !== undefined &&
-    !textRead(source, line, offset).includes(";") &&
-    (statement.type.endsWith("TitleStatement") ||
-      statement.type.endsWith("AccDescrStatement")) &&
-    statement.range[0] === first.range[0] &&
-    statement.range[1] <= lineEndOf(source, offset)
-  )
 }
 
 /** The characters of a line-rule segment, with their offsets in the source. */
@@ -3945,8 +3921,55 @@ function findDirectionValueEnd(
 }
 
 /**
- * The line of `offset` for the separator rule. Each subgraph closing that
- * the block printer moves ends the preceding line and starts the next,
+ * The part of a line printed with the statement at `offset`. A block or a
+ * section holds its body in its range, so its header ends before the next
+ * line start. The gap after the statement can leave a comment and its `;`
+ * on the line. A `;` inside a value that continues on another line is part
+ * of the statement itself, even where the line rule ignores it.
+ */
+function statementLineOf(
+  source: Source,
+  offset: number,
+  first: number,
+  end: number,
+): Range {
+  const { type } = source.root.body
+  if (
+    type === "AgentflowDiagram"
+      ? isOnKeptAgentflowLine(source, offset)
+      : findSemicolonLines(source).has(first)
+  )
+    return [first, end]
+
+  const item = nodesAt(source, offset).find(
+    (node) => isLineItem(node) || node.type.endsWith("Header"),
+  )
+  if (item === undefined) return [first, end]
+  const start = Math.max(first, item.range[0])
+  let stop = item.range[1]
+  const statements =
+    type === "SequenceDiagram"
+      ? sequenceStatements
+      : type === "AgentflowDiagram"
+        ? agentflowStatements(source)
+        : undefined
+  if (statements !== undefined && "body" in item) {
+    const next = findLineStartBetween(source, statements, offset + 1, stop)
+    if (next !== undefined)
+      stop = findStructuralTokenEndingBefore(source, next)?.range[1] ?? stop
+  }
+  if (stop >= end) return [start, end]
+  const run =
+    type === "AgentflowDiagram"
+      ? readAgentflowRunAfter(source, stop)
+      : readRunOnItsLine(source, stop)
+  return [start, Math.min(end, run?.range[1] ?? stop)]
+}
+
+/**
+ * The line of `offset` for the separator rule. Where statements separate,
+ * read just the line of the statement. In a flowchart, each subgraph closing
+ * that the block printer moves ends the preceding line and starts the next,
  * including a `;` that is a statement of the enclosing subgraph
  * (docs/flowchart.md, Semicolons).
  */
@@ -3957,7 +3980,10 @@ function printedLineOf(
 ): Range {
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  if (splitClosings === undefined) return [first, end]
+  if (splitClosings === undefined)
+    return semicolonRulesOf(source).kind === "separators"
+      ? statementLineOf(source, offset, first, end)
+      : [first, end]
   const next = findFirstIndex(splitClosings, (start) => start > offset)
   return [
     Math.max(first, splitClosings[next - 1] ?? first),
@@ -3994,6 +4020,17 @@ export function separatorsDecideLineRule(
   }
   let decides = found.get(first)
   if (decides === undefined) {
+    // Where a `;` is text, the whole line stays together. As in
+    // printInlineGap, a `;` that stays keeps the others with it. State
+    // asks about the written line to decide whether to print it as written.
+    if (
+      semicolonRulesOf(source).kind === "text" &&
+      source.root.body.type !== "StateDiagram" &&
+      !holdsKeptSemicolon(source, first, end)
+    ) {
+      found.set(first, false)
+      return false
+    }
     const segments = readSegments(source, first, end).map((segment) =>
       withoutDroppedSemicolons(source, segment),
     )

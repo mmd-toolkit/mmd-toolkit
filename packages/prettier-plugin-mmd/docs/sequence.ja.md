@@ -2304,10 +2304,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
   `A->>B`、U+2028、`: style x:#f00;` も残します。
-  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
-  整形が落とす `;` は読みません。
-  quadrant chart の `title`、U+2029、`style:#x;` は、
-  `title style:#x` と印字します。
+  ここで見る行は、整形が印字する行です。
+  整形が落とす `;` は含みません。
+  書かれた 1 行の文をそれぞれの行に印字するときは、その文の行だけです。
+  quadrant chart の `title`、U+2029、`style:#x;` は `title style:#x` と印字し、
+  `A->>B`、U+2028、`: foo; C->>D: style x:#f00;` は、
+  `A ->> B: foo` と `C ->> D: style x:#f00;` の 2 行に印字します。
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。
   state 図では、行の U+2028 と U+2029 のどれかが、行のトークンの後で `"`、`[`、
@@ -2521,6 +2523,32 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: agentflow keeps U+2029 in a link before a semicolon of a string]
   [test: agentflow keeps U+2029 in a link after a click word]
   [test: class keeps U+2029 and the semicolon of accTitle]
+  [test: quadrant drops U+2029 before the colon of a point]
+  [test: quadrant drops U+2029 in a title split from the header]
+  [test: xychart prints a space for U+2029 before the categories of the x-axis]
+  [test: xychart drops U+2029 before the title of the y-axis]
+  [test: xychart drops U+2028 before the title of a plot]
+  [test: sequence drops U+2028 before a colon when the next message moves with its comment]
+  [test: sequence drops U+2029 in an accTitle split from a message]
+  [test: sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together]
+  [test: sequence prints a space for U+2028 before an alias when the accTitle moves to another line]
+  [test: sequence prints a space for U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its body]
+  [test: sequence prints a space for U+2029 in a section header split from its body]
+  [test: sequence keeps U+2029 in a box header with a semicolon after a comment]
+  [test: agentflow prints a space for U+2029 after the arrow of a link]
+  [test: agentflow drops U+2028 before the title of a flow]
+  [test: agentflow prints a space for U+2029 after connector]
+  [test: agentflow prints a space for U+2028 before the tooltip of a callback]
+  [test: agentflow prints a space for U+2029 before the tooltip of a URL]
+  [test: agentflow prints a space for U+2028 before the direction value]
+  [test: class prints a space for U+2028 after style]
+  [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style]
+  [test: er prints a space for U+2028 after classDef]
+  [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。
