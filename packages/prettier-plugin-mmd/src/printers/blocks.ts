@@ -1712,6 +1712,19 @@ export function printBlock<Statement extends Positioned>(
     // takes (the one after the `:` of a task, say).
     const endsTheLine =
       position === stretch.end || [...written].every(isSpaceOrTab)
+    // The space or tab after a `%%` alone is what makes it a comment line.
+    // Without it, the region no longer joins the lines, and the next
+    // formatting prints another text (docs/compatibility.md, A comment line
+    // after U+2028 or U+2029).
+    const keepsTriviaWhitespace =
+      rules.keepsTrailingWhitespaceInKeptTrivia === true ||
+      (rules.joiningRegionsPrintedAsWritten === true &&
+        holdsJoiningRegion(
+          source,
+          position,
+          stretch.end,
+          ({ comment }) => comment.range[1] === stretch.end,
+        ))
     return {
       doc: [...parts, commentSpace, trailing],
       blankBefore: false,
@@ -1719,7 +1732,7 @@ export function printBlock<Statement extends Positioned>(
         (endsTheLine &&
           last !== undefined &&
           endsWithSpaceOrTab(source.text.slice(last.range[0], position))) ||
-        (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
+        (keepsTriviaWhitespace &&
           source.trivia.some(
             (item) =>
               item.range[1] === stretch.end && keepsEndWhitespace(source, item),
