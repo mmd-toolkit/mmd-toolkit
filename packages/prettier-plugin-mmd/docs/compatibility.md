@@ -15870,6 +15870,34 @@ written source is retained after the description.
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 
+A block that stays on the line of a preceding statement keeps its braces if the
+space after `accDescr:` alone would make the `;` after the block part of the
+accessible description. In the ER diagram `A["style:"]accDescr{# d};`, the
+[line rule](#lines-that-hold-a-) ignores the `;` because no whitespace separates
+the `:` of `style:` from the `#`. Printing `A["style:"]accDescr: # d;` would
+change the description from `# d` to `# d;`. The same holds with a directive
+before the text, as in `accDescr {style:}accDescr{%%{init: {}}%%# d};` in a user
+journey. mermaid.js removes the directive before applying the line rule. In
+`complex "style:"accDescr{# d};` in a cynefin diagram, a space before `accDescr`
+would also make mermaid.js read the `;` and reject the line, so the block still
+touches the quoted text.
+
+[fixture: er/accessibility-statements/block-opening-gap] [fixture:
+journey/accessibility-statements/block-opening-gap-with-directive] [fixture:
+cynefin/description-blocks/block-opening-gap] [fixture:
+flowchart/statements-one-per-line/block-opening-gap] [fixture:
+gantt/accessibility-statements/block-opening-gap] [fixture:
+quadrant/titles-and-accessibility-statements/block-opening-gap] [fixture:
+radar/description-blocks/block-opening-gap] [fixture:
+railroad/description-blocks/block-opening-gap] [fixture:
+requirement/accessibility-statements/block-opening-gap] [fixture:
+sequence/multi-line-values/block-opening-gap] [fixture:
+state/multi-line-values/block-opening-gap] [fixture:
+timeline/accessibility-statements/block-opening-gap] [fixture:
+treemap/description-blocks/block-opening-gap] [fixture:
+treeview/description-blocks/block-opening-gap] [fixture:
+xychart/accessibility-statements/block-opening-gap]
+
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
 list below says. In an architecture, cynefin, info, packet, radar, railroad,

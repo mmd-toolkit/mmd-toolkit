@@ -281,10 +281,9 @@ or for a description block on a subgraph header line. The formatter compares
 which `;` the line rule ignores before and after spacing the whole line. The
 spacing changes the reading where mermaid.js would start ignoring a `;` that it
 needs after a statement, or would start reading a `;` that completes an entity
-(`#word;`) or becomes part of a value, including the title or description that a
-written `accTitle:` or `accDescr:` reads to the end of the line. A `;` that is
-newly read and only separates statements changes nothing, and neither does a
-newly ignored `;` that ends the line and that no statement needs.
+(`#word;`) or becomes part of a value. A `;` that is newly read and only
+separates statements changes nothing, and neither does a newly ignored `;` that
+ends the line and that no statement needs.
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -389,6 +388,56 @@ spaces. With `B["a: b"]`, the only `:` that reaches a `#` is the one in
 [fixture: statements-one-per-line/style-and-edge] [fixture:
 statements-one-per-line/style-with-blank-in-label] [fixture:
 statements-one-per-line/style-and-label-gap]
+
+An `accTitle:` or `accDescr:` reads to the end of its line. This includes a
+[description block printed with a colon](./compatibility.md#a-description-block-on-one-line).
+In `A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles
+would make the last `;` part of the description, changing `d` to `d;`. The line
+is printed `A --> click;style A fill:#f00,stroke:red;accDescr: d;`, also in a
+swimlane. A space between the `}` and the ignored `;` drops, and a directive
+before the text leaves the same `;` ignored.
+
+[fixture:
+statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture: statements-one-per-line/style-before-description-block] [fixture:
+statements-one-per-line/swimlane-style-before-description-block] [fixture:
+statements-one-per-line/description-block-space-before-ignored-semicolon]
+[fixture: statements-one-per-line/style-before-description-block-with-directive]
+
+In `A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};`, the `:` in the
+label must reach the `#` across the arrow to keep the last `;` ignored. The
+arrow stays without spaces and the styles are spaced as usual. A line ending in
+`subgraph s;accDescr {d};end` is printed with `end` on a line of its own, so its
+header line ends in `subgraph s;accDescr: d;`, whether the styles or the arrow
+keep the last `;` ignored. A directive before the opening brace stays before the
+colon, as in `subgraph s;accDescr %%{init: {}}%%: d;`.
+
+[fixture: statements-one-per-line/edge-before-description-block] [fixture:
+statements-one-per-line/style-before-subgraph-description-block] [fixture:
+statements-one-per-line/edge-before-subgraph-description-block] [fixture:
+statements-one-per-line/subgraph-description-with-directive]
+
+The styles are spaced as usual where `a:#x` in the description still makes the
+rule ignore the `;`, and where a newly read `;` after an empty block adds
+nothing to the description. A `;` that mermaid.js already reads after the block
+on the same kept line keeps the braces, as in
+`style A fill: red;accDescr { d };`.
+
+[fixture: statements-one-per-line/style-before-block-with-colon-and-hash]
+[fixture: statements-one-per-line/style-before-empty-description-block]
+[fixture: statements-one-per-line/description-block-before-read-semicolon]
+
+In `A-->click;style A fill:red;accDescr{# d};`, the `:` of `fill:red` reaches
+the `#` through the opening brace. The space in `accDescr: # d` would break that
+match and add the `;` to the description, so the block is printed
+`accDescr { # d };`. With `fill:#f00,stroke:red` the first `:` still reaches its
+`#` when the styles stay as written, so the line ends in `accDescr: # d;`. Where
+the statements split onto separate lines, the `;` drops and the description is
+printed `accDescr: # d`.
+
+[fixture: statements-one-per-line/block-opening-gap] [fixture:
+statements-one-per-line/block-opening-gap-with-style] [fixture:
+statements-one-per-line/block-opening-gap-split]
 
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

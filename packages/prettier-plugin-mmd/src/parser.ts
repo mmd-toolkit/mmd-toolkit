@@ -2,7 +2,7 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
-import { rewriteDirectiveBlocks } from "./printers/accessibility-form.ts"
+import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -90,10 +90,9 @@ export function parseDocument(text: string): FormattedDocument {
     document,
     spaceSeparatorsBeforeJoins(document.source),
   )
-  // A description block with a directive beside its braces is printed as the
-  // text written with the `:` is, so the document is read again with the block
-  // written so (docs/compatibility.md, A description block on one line).
-  return readAgain(spaced, rewriteDirectiveBlocks(spaced.source))
+  // Lay out directives and kept graph lines with the colon form they will
+  // print (docs/compatibility.md, A description block on one line).
+  return readAgain(spaced, rewriteDescriptionBlocks(spaced.source))
 }
 
 /**

@@ -2189,6 +2189,14 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: U+2029 after the ignored `;` of an agentflow style on a kept line]
 [fixture: kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
+コロンで印字する `accDescr` ブロックは行末まで読みます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
+スタイルの空白を整えると説明が `d` から `d;` に変わるので、
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+
+[fixture: kept-lines/style-before-description-block]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、

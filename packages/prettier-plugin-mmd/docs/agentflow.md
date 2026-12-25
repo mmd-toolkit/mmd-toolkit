@@ -2010,6 +2010,14 @@ is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
 kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
+As in [a flowchart](./flowchart.md#statements-one-per-line), an `accDescr` block
+printed with a colon reads to the end of its line. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};`, spacing the styles would
+change the description from `d` to `d;`, so the line is printed
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;`.
+
+[fixture: kept-lines/style-before-description-block]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In

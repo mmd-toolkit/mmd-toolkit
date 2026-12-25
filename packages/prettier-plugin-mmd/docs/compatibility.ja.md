@@ -15885,6 +15885,36 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: flowchart description block before a removed comment after U+2029]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 
+前の文と同じ行に残るブロックは、
+`accDescr:` の後の空白 1 つでブロックの後の `;` が説明の一部になるとき、
+波かっこを残します。
+ER 図の `A["style:"]accDescr{# d};` では、
+`style:` の `:` と `#` の間に空白がないため、
+[行の規則](#-を含む行)が `;` を無視します。
+`A["style:"]accDescr: # d;` と書くと、説明が `# d` から `# d;` に変わります。
+ユーザージャーニーの `accDescr {style:}accDescr{%%{init: {}}%%# d};` のように、
+本文の前にディレクティブがあるときも同じです。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+cynefin 図の `complex "style:"accDescr{# d};` では、
+`accDescr` の前に空白を入れても mermaid.js が `;` を読み、行を拒否します。
+そのため、ブロックは引用符で囲んだテキストに付けたままにします。
+
+[fixture: er/accessibility-statements/block-opening-gap]
+[fixture: journey/accessibility-statements/block-opening-gap-with-directive]
+[fixture: cynefin/description-blocks/block-opening-gap]
+[fixture: flowchart/statements-one-per-line/block-opening-gap]
+[fixture: gantt/accessibility-statements/block-opening-gap]
+[fixture: quadrant/titles-and-accessibility-statements/block-opening-gap]
+[fixture: radar/description-blocks/block-opening-gap]
+[fixture: railroad/description-blocks/block-opening-gap]
+[fixture: requirement/accessibility-statements/block-opening-gap]
+[fixture: sequence/multi-line-values/block-opening-gap]
+[fixture: state/multi-line-values/block-opening-gap]
+[fixture: timeline/accessibility-statements/block-opening-gap]
+[fixture: treemap/description-blocks/block-opening-gap]
+[fixture: treeview/description-blocks/block-opening-gap]
+[fixture: xychart/accessibility-statements/block-opening-gap]
+
 後の箇条書きで述べるとおり、コロンの形の本文を `%%` の前で終える図種では、
 `}` の後の `%%` で始まるコメントは本文の後に残します。
 architecture、cynefin、info、packet、radar、railroad、treemap、treeView、

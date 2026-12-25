@@ -1,14 +1,25 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
+  editsChangeSemicolons,
+  nodesAt,
+  splitsClosing,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
+import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { findGraphEndKeyword } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
-import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
+import {
+  findTokensBetween,
+  findTriviaBetween,
+  isWhitespace,
+  textRead,
+} from "./source.ts"
 import {
   findStatementAfter,
   holdsStatementAfter,
@@ -160,6 +171,7 @@ function readDescriptionBlock(
       }
     | undefined,
   omitted: readonly Range[],
+  printedFrom?: number,
 ): DescriptionBlockParts | undefined {
   if (
     !isDescriptionBlock(statement) ||
@@ -167,7 +179,60 @@ function readDescriptionBlock(
   ) {
     return undefined
   }
-  return readBlockText(source, statement, omitted)
+  const block = readBlockText(source, statement, omitted)
+  // The rewrite before layout sees the whole line. A block printed alone
+  // leaves the preceding colon behind.
+  if (
+    block !== undefined &&
+    (printedFrom === undefined || printedFrom < statement.range[0]) &&
+    openingSpaceExposesSemicolon(source, block)
+  )
+    return undefined
+  return block
+}
+
+/** The ignored `;` immediately after the block, past any directives. */
+function ignoredAfterBlock(source: Source, end: number): number | undefined {
+  if (source.ignoredSemicolons.size === 0) return undefined
+  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+    (token) => token.type !== "Directive",
+  )
+  return next?.type === "IgnoredSemicolon" ? next.range[0] : undefined
+}
+
+/**
+ * The space of `accDescr: text` breaks a match from a preceding colon to a
+ * hash in the text. The new colon cannot reach a hash across that space,
+ * so the line rule needs only the space in place of the opening brace
+ * (common.md, `style` and `classDef` lines).
+ */
+function openingSpaceExposesSemicolon(
+  source: Source,
+  block: DescriptionBlockParts,
+): boolean {
+  if (!block.text.includes("#")) return false
+  const semicolon = ignoredAfterBlock(source, block.close.range[1])
+  return (
+    semicolon !== undefined &&
+    editsChangeSemicolons(
+      source,
+      lineStartOf(source, block.open.range[0]),
+      [{ range: block.open.range, replacement: " " }],
+      (offset) => offset === semicolon,
+      () => false,
+    )
+  )
+}
+
+/**
+ * A space before the keyword breaks the same run as the space after the
+ * colon. Keep the gap before a block that needs that run, too.
+ */
+export function keepsDescriptionGap(source: Source, item: Node): boolean {
+  if (!isDescriptionBlock(item) || source.ignoredSemicolons.size === 0)
+    return false
+  const block = readBlockText(source, item, [])
+  return block !== undefined && openingSpaceExposesSemicolon(source, block)
 }
 
 /**
@@ -328,27 +393,59 @@ export function isHeldByColonForm(
 }
 
 /**
- * What a block on one line may be followed by on its line, so that it is
- * written with the `:` first, as "trivia" (whitespace, directives, and, in a
- * diagram type that ends the text of the form with the `:` before a `%%`,
- * comments) or as "statements" (another statement follows, and the printer
- * moves it to a line of its own): the line must then be one that does not keep
- * its statements together, and the diagram type is no C4 diagram, which keeps
- * the statements next to an empty block on their line. The result is undefined
- * where the block stays as written.
+ * Where to break the line after a block rewritten before layout, "trivia"
+ * if nothing else is read on the line, or undefined to leave it for layout.
+ * A graph needs the colon form before spacing the styles and gaps of a
+ * joined line: the description will read any newly exposed `;` to its end
+ * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
+ * Kept lines). Where `end` moves, the ignored `;` stays with the description.
  */
 function followingOf(
   source: Source,
-  end: number,
-): "trivia" | "statements" | undefined {
+  statement: Node,
+  block: DescriptionBlockParts,
+): number | "trivia" | undefined {
+  const end = statement.range[1]
+  const line = lineStartOf(source, end - 1)
+  const semicolon = ignoredAfterBlock(source, end)
+  const kept =
+    semicolon === undefined
+      ? undefined
+      : statement.type === "FlowchartAccDescrBlockStatement"
+        ? findFlowchartKeptLines(source)
+        : statement.type === "AgentflowAccDescrBlockStatement"
+          ? findAgentflowKeptLines(source)
+          : undefined
+  const joined =
+    kept !== undefined && kept.joined.has(line) && !kept.verbatim.has(line)
+  const hasDirective =
+    block.beforeBrace.length > 0 || block.beforeText.length > 0
+  if (!joined && !hasDirective) return undefined
   if (!holdsStatementAfter(source, end)) {
     return commentsAfterAllowed(source, end) ? "trivia" : undefined
   }
-  const line = lineStartOf(source, end - 1)
+  if (joined && semicolon !== undefined) {
+    const [container] = nodesAt(source, semicolon)
+    if (
+      (container?.type !== "FlowchartSubgraphStatement" &&
+        container?.type !== "AgentflowFlowStatement" &&
+        container?.type !== "AgentflowGlobalStatement") ||
+      container.body.at(-1) !== statement
+    )
+      return undefined
+    const closing = findGraphEndKeyword(source, container).range[0]
+    return closing < lineEndOf(source, end) &&
+      textRead(source, end, closing).trim() === "" &&
+      commentsAfterAllowed(source, end) &&
+      splitsClosing(source, kept, closing)
+      ? closing
+      : undefined
+  }
+  // A C4 diagram keeps the statements next to an empty block on their line.
   return source.root.diagramType !== "c4" &&
     !findLinesWithOwnSemicolons(source).has(line) &&
     !findLinesEndedBySemicolon(source).has(line)
-    ? "statements"
+    ? end
     : undefined
 }
 
@@ -359,7 +456,7 @@ function followingOf(
  * the two forms the same, and the examples in its documentation use the form
  * with the `:` for a text of one line and never the block on one line. The
  * block is read by `readDescriptionBlock`. A directive before the `{` or
- * between the `{` and the text is not printed here: `rewriteDirectiveBlocks`
+ * between the `{` and the text is not printed here: `rewriteDescriptionBlocks`
  * writes such a block with the `:` before the text is read, so that the rules
  * of the diagram type print the whitespace next to the directive. The caller
  * prints the statement on a line of its own, where no statement stays with it
@@ -383,7 +480,7 @@ export function printAccessibilityLine(
   keepsFollowingOnItsLine = false,
   omitted: readonly Range[] = [],
 ): string | undefined {
-  const block = readDescriptionBlock(source, statement, omitted)
+  const block = readDescriptionBlock(source, statement, omitted, printedFrom)
   if (
     block === undefined ||
     statement === undefined ||
@@ -518,41 +615,34 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
 }
 
 /**
- * The text of the document with every description block that has a directive
- * before its text, or before its `{`, written with the `:` as the author would
- * write it: `keyword: text`, with the directives where they stand, no
- * whitespace before the `:`, one space after it, and no `}`. The form with the `:` is then printed by the rules
- * of the diagram type, so that the whitespace next to the directive is the one
- * that the same text written with the `:` gets (docs/compatibility.md, A
- * description block on one line). The result is undefined where there is no
- * such block. A block is rewritten where it stands on one line and what
- * follows it is allowed by `followingOf`: then the `}` is left out, or becomes
- * a line break before the statements that follow it.
+ * Write the colon form before layout where the diagram's own rules need
+ * to see it: a directive precedes the opening brace or the text, or a
+ * joined graph line holds an ignored `;` after the block. The same rules
+ * then apply as for a written `accDescr:` (docs/compatibility.md, A
+ * description block on one line). Where a statement moves to its own
+ * line, break before it, leaving an ignored `;` with the description.
  */
-export function rewriteDirectiveBlocks(source: Source): string | undefined {
+export function rewriteDescriptionBlocks(source: Source): string | undefined {
   const edits: [number, number, string][] = []
   forEachNode(source.root.body, (node) => {
     const block = readDescriptionBlock(source, node, [])
     if (
       block === undefined ||
-      (block.beforeBrace.length === 0 && block.beforeText.length === 0) ||
       holdsLineBreak(readOnOneLine(source, block, node.range)) ||
       staysOnTimelineHeaderLine(source, node)
     ) {
       return
     }
-    const following = followingOf(source, node.range[1])
+    const following = followingOf(source, node, block)
     if (following === undefined) return
+    if (typeof following === "number") edits.push([following, following, "\n"])
     let gapStart = block.open.range[0]
     while (isWhitespace(source.text[gapStart - 1])) gapStart--
     let textStart = block.open.range[1]
     while (isWhitespace(source.text[textStart])) textStart++
     let textEnd = block.close.range[0]
     while (isWhitespace(source.text[textEnd - 1])) textEnd--
-    edits.push(
-      [gapStart, textStart, ": "],
-      [textEnd, block.close.range[1], following === "trivia" ? "" : "\n"],
-    )
+    edits.push([gapStart, textStart, ": "], [textEnd, block.close.range[1], ""])
   })
   if (edits.length === 0) return undefined
   let text = source.text

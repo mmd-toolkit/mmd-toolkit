@@ -297,7 +297,6 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 読み方が変わるのは、文の後に要る `;` を mermaid.js が新たに無視するときと、
 新たに読む `;` がエンティティ（`#word;`）を閉じたり、
 値の一部になったりするときです。
-書かれた `accTitle:` や `accDescr:` が行末まで読む題や説明もそのような値です。
 新たに読まれる `;` が文を区切るだけのときと、
 新たに無視される `;` が行末にあってどの文にも要らないときは、何も変わりません。
 
@@ -414,6 +413,60 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/style-and-edge]
 [fixture: statements-one-per-line/style-with-blank-in-label]
 [fixture: statements-one-per-line/style-and-label-gap]
+
+`accTitle:` や `accDescr:` は行末まで読みます。
+[コロンで印字する説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
+も同じです。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` では、
+スタイルの空白を整えると、最後の `;` が説明に入り、`d` が `d;` に変わります。
+そこで、スイムレーンでも同じく、
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+`}` と無視される `;` の間の空白は落とします。
+本文の前にディレクティブがあっても、同じ `;` が無視されます。
+
+[fixture: statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
+[fixture: statements-one-per-line/style-before-description-block]
+[fixture: statements-one-per-line/swimlane-style-before-description-block]
+[fixture: statements-one-per-line/description-block-space-before-ignored-semicolon]
+[fixture: statements-one-per-line/style-before-description-block-with-directive]
+
+`A-->click;style A fill:red;B["a:b"]-->C[#z];accDescr {d};` では、
+最後の `;` が無視されるには、
+ラベルの `:` が矢印を越えて `#` に届く必要があります。
+そこで矢印の両側に空白を入れず、スタイルは通常どおり整えます。
+`subgraph s;accDescr {d};end` で終わる行は、`end` を自分の行に移します。
+そのため見出しの行の末尾は `subgraph s;accDescr: d;` になります。
+スタイルと矢印のどちらで最後の `;` が無視される場合も同じです。
+開き波括弧の前のディレクティブは、
+`subgraph s;accDescr %%{init: {}}%%: d;` のようにコロンの前に残します。
+
+[fixture: statements-one-per-line/edge-before-description-block]
+[fixture: statements-one-per-line/style-before-subgraph-description-block]
+[fixture: statements-one-per-line/edge-before-subgraph-description-block]
+[fixture: statements-one-per-line/subgraph-description-with-directive]
+
+説明の中の `a:#x` によって同じ `;` が無視されるときも、
+空のブロックの後で新たに読まれる `;` が説明に入らないときも、
+スタイルは通常どおり整えます。
+文をまとめた行で mermaid.js がもともとブロックの後の `;` を読むときは、
+`style A fill: red;accDescr { d };` のように波括弧を残します。
+
+[fixture: statements-one-per-line/style-before-block-with-colon-and-hash]
+[fixture: statements-one-per-line/style-before-empty-description-block]
+[fixture: statements-one-per-line/description-block-before-read-semicolon]
+
+`A-->click;style A fill:red;accDescr{# d};` では、
+`fill:red` の `:` が開き波括弧を越えて `#` に届きます。
+`accDescr: # d` の空白を入れると届かなくなり、説明に `;` が入るので、
+`accDescr { # d };` と印字します。
+`fill:#f00,stroke:red` なら、
+スタイルを書かれたままにすると最初の `:` が `#` に届くので、
+行末は `accDescr: # d;` になります。
+文を別々の行に分けるときは、`;` を落とし、説明を `accDescr: # d` と印字します。
+
+[fixture: statements-one-per-line/block-opening-gap]
+[fixture: statements-one-per-line/block-opening-gap-with-style]
+[fixture: statements-one-per-line/block-opening-gap-split]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

@@ -1,3 +1,4 @@
+import { keepsDescriptionGap } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { Node, Range } from "@mmd-toolkit/ast"
@@ -233,6 +234,8 @@ export function createFlatHiddenDiagramPrinter<
     function inlineGapBefore(item: Node): GapRule | undefined {
       if (needsSpaceBefore(source, item)) return "space"
       const rule = layouts.inlineGapBefore?.(item)
+      if (rule === "space" && keepsDescriptionGap(source, item))
+        return undefined
       if (rule !== undefined) return rule
       return item === firstItem && colon?.followsDirective === true
         ? "none"
