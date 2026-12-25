@@ -19408,19 +19408,18 @@ column one, since every version that counts rejects it indented.
 mermaid.js removes a comment line before it reads the text only where something
 follows the `%%`, so the printed line of `%%` alone goes to the grammar of the
 diagram. The spaces and tabs stay as written in the cases below. They also stay
-after a `%%` that stands after something on its printed line, except on a line
-that stays together or as it is for a `;` on it (see
+after a `%%` that stands after something on its printed line. Of the lines that
+stay together or as they are for a `;` on them (see
 [Lines that hold a `;`](#lines-that-hold-a-) and
-[A line that a `;` ends](#a-line-that-a--ends)).
+[A line that a `;` ends](#a-line-that-a--ends)), some keep them and some do not:
+the `;` line after a `classDef` line of a treemap keeps them, and the same line
+of a state diagram and a `title "a;b"` line of an XY chart do not.
 
 [fixture: sequence/comments/percent-line-spaces-kept-after-inline-semicolon]
+[fixture: treemap/comments/percent-line-spaces-kept-after-class-def-terminator]
+[fixture: state/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
 [fixture:
 xychart/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
-[fixture: state/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
-
-A treemap keeps them on such a line too.
-
-[fixture: treemap/comments/percent-line-spaces-kept-after-class-def-terminator]
 
 A `;` that formatting drops is not on the printed line, so a `%%` that only such
 `;` precede has a line to itself.

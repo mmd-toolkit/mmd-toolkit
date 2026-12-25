@@ -19439,17 +19439,17 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 そのため、印字した `%%` だけの行は図の文法が読みます。
 次の場合は、空白とタブを書かれたまま残します。
 印字した行の中で何かの後に立つ `%%` の後でも残します。
-ただし、行にある `;` のために、行がまとまったまま、
-または書かれたままになる場合は除きます（[`;` を含む行](#-を含む行)と、
-[`;` が終わらせる行](#-が終わらせる行)を参照）。
+行にある `;` のために、まとまったまま、
+または書かれたままになる行（[`;` を含む行](#-を含む行)と、
+[`;` が終わらせる行](#-が終わらせる行)を参照）には、
+残す行と残さない行があります。
+ツリーマップの `classDef` の行の次の、`;` の行では残します。
+state 図の同じ行と、XY チャートの `title "a;b"` の行では残しません。
 
 [fixture: sequence/comments/percent-line-spaces-kept-after-inline-semicolon]
-[fixture: xychart/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
-[fixture: state/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
-
-ツリーマップは、そういう行でも残します。
-
 [fixture: treemap/comments/percent-line-spaces-kept-after-class-def-terminator]
+[fixture: state/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
+[fixture: xychart/comments/percent-line-spaces-dropped-on-line-kept-for-semicolon]
 
 整形ツールが落とす `;` は印字した行にないので、
 そういう `;` だけが前にある `%%` は、行に単独で立ちます。
