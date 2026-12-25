@@ -1893,6 +1893,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  B --> C\n  %% c\n\n  D --> E\n",
   ],
   [
+    "U+2028 after the `;` of an empty description block after a flow title, before `end`",
+    'agentflow-beta TB\nflow T["t"]accDescr {};\u2028end\n',
+    'agentflow-beta TB\n  flow T["t"]\n    accDescr {}\n  end\n',
+  ],
+  [
+    "U+2029 after the `;` of an empty description block after a global keyword, before a statement",
+    "agentflow-beta TB\nglobal accDescr {};\u2029A\nend\n",
+    "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
+  ],
+  [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "agentflow-beta TB\nA --> B\u2028%% c\n\n;\n",
     "agentflow-beta TB\n  A --> B %% c\n",
