@@ -1029,9 +1029,9 @@ function collapsesBeforeEnd(runs: TextRuns, skipsDirective: boolean): boolean {
 
 /**
  * What a layout tells of the line that `collectLineEndEdits` reads. `isBlank`
- * says which characters are blanks to the line, which the layout of the line
- * drops after its last directive: spaces and tabs by default, every whitespace
- * character for a text that is trimmed of whitespace as a usecase value is.
+ * says which characters are blanks to the line: spaces and tabs by default,
+ * every whitespace character for a text that is trimmed of whitespace as a
+ * usecase value is.
  * `isDroppedAtLineEnd` says which characters the layout drops after the range,
  * where they are more than the blanks: the line ends where only they follow.
  * `runs` tells what the layout prints of the runs of spaces and tabs in the

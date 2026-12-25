@@ -737,6 +737,8 @@ Prettier は行末の空白とタブを除きます。
 [test: ishikawa: collapses the runs before a no-break space]
 [test: ishikawa: collapses the runs before an ideographic space and a space]
 [test: ishikawa: collapses the runs before two touching directives]
+[test: ishikawa: collapses the runs before a comment line]
+[test: ishikawa: collapses the runs before an ignored semicolon]
 
 前にテキストのあるディレクティブの隣の、空白でもタブでもない空白文字（U+000B、
 U+000C、改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、

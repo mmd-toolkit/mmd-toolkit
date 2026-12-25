@@ -50461,26 +50461,33 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
 })
 
 describe("ishikawa whitespace after the directives of a line with a `;`", () => {
-  const head = "ishikawa-beta\nP\n  A   b style:#x ;\u00a0"
   it.each([
-    ["a no-break space", "%%{y}%%\u00a0", "%%{y}%%"],
-    ["an ideographic space and a space", "%%{y}%%\u3000 ", "%%{y}%%"],
-    ["two touching directives", "%%{y}%%%%{z}%%\u00a0", "%%{y}%%%%{z}%%"],
-  ])(
-    "ishikawa: collapses the runs before %s",
-    async (_title, written, printed) => {
-      const output = await format(`${head}${written}\n`)
-      expect(output).toBe(`ishikawa\n  P\n    A b style:#x ;\u00a0${printed}\n`)
-      expect(await format(output)).toBe(output)
-      const dbBefore = dbOfText(`${head}${written}\n`, defaultEmbedded())
-      expect(
-        dbForFormattingComparison(
-          dbBefore,
-          dbOfText(output, defaultEmbedded()),
-          `${head}${written}\n`,
-          output,
-        ),
-      ).toEqual(dbBefore)
-    },
-  )
+    [
+      "ishikawa: collapses the runs before a no-break space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ideographic space and a space",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u3000 \n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before two touching directives",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%%%{z}%%\u00a0\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%%%{z}%%\n",
+    ],
+    [
+      "ishikawa: collapses the runs before a comment line",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0\n%% c\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%\n    %% c\n",
+    ],
+    [
+      "ishikawa: collapses the runs before an ignored semicolon",
+      "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0;\n",
+      "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%;\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
 })

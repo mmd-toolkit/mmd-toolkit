@@ -709,7 +709,9 @@ ishikawa/trailing-whitespace/trailing-directive-continuation] [fixture:
 ishikawa/inline-directives/directive-text-between-then-end-runs-collapsed]
 [test: ishikawa: collapses the runs before a no-break space] [test: ishikawa:
 collapses the runs before an ideographic space and a space] [test: ishikawa:
-collapses the runs before two touching directives]
+collapses the runs before two touching directives] [test: ishikawa: collapses
+the runs before a comment line] [test: ishikawa: collapses the runs before an
+ignored semicolon]
 
 A whitespace character that is no space or tab (U+000B, U+000C, a no-break
 space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or
