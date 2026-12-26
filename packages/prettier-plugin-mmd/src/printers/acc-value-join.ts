@@ -28,7 +28,7 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
-  readonly label?: { readonly range: readonly [number, number] }
+  readonly label?: { readonly range: readonly [number, number] } | null
 }
 
 /**
@@ -83,6 +83,7 @@ export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
     joinedOf(source).paired.has(statement) ||
     (statement.type === "PieSectionStatement" &&
       statement.label !== undefined &&
+      statement.label !== null &&
       source.text
         .slice(...statement.label.range)
         .split("\n")
