@@ -357,11 +357,11 @@ assignments and percent comment attachment remain. The pinned grammar never
 joins next-line values, including after blank/comment/directive gaps, because
 its composite line forms stop at physical EOL, but the oldest version that
 counts does: its lexer takes the whitespace after the `:` of an empty
-`accTitle:` or `accDescr:` for the line breaks too, and reads the next
-statement, after the blank lines and the comments and directives that mermaid.js
-removes first, as the value. That statement stays as written (`"A":1` is not
-printed `"A": 1`), as does the whitespace before a `%%` that follows an
-`accTitle` value, which that version reads as part of the title
+`accTitle:` or `accDescr:` for the line breaks too, and reads the next line that
+holds more than whitespace, once mermaid.js has removed the comment lines and
+the directives, as the value. That line of the statement stays as written
+(`"A":1` is not printed `"A": 1`), as does the whitespace before a `%%` that
+follows an `accTitle` value, which that version reads as part of the title
 (`accTitle: Value   %% note`), and before a `%%{` that no word character follows
 after its whitespace, such as `%%{}%%`, which it reads as text too
 (`accTitle: Value   %%{}%%`), and the whitespace on both sides of a `;` that the
@@ -468,6 +468,17 @@ spaces before a comment after the accDescr line of a pie chart] [test: a
 no-break space before a comment after the accDescr line, with no line break at
 the end of a pie chart] [corpus fixture: pie/review-common-quotes-backslashes]
 [corpus fixture: pie/review-block-brace-colon-priority]
+
+In `pie accDescr: %% note`, 10.9.8 reads `%% note` as the description. An
+`accTitle:` on the next line therefore starts a title, and the row after it
+stays `"a":1`. A hidden `%%{}%%` supplies a value in the same way. A directive
+such as `%%{init: {}}%%` alone leaves the description empty, so the next
+`accTitle:` is the description and the row gets its usual spacing.
+
+[fixture: accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: accessibility-lines/acc-title-after-hidden-form-keeps-row] [fixture:
+accessibility-lines/acc-title-after-directive-is-value] [fixture:
+accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
@@ -1013,7 +1024,15 @@ start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 A hidden boundary or semicolon protection can keep a statement on the header's
 line; the gap after that statement's hidden suffix still lies between
-statements.
+statements. This includes a suffix followed by a `;` that the line rule ignores.
+In `pie accTitle: %%{! style:#x}%%;`, the hidden form takes the first line feed,
+so the blank line before `"a":1` stays (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+
+[fixture: blank-lines/header-statement-hidden-then-semicolon] [fixture:
+blank-lines/header-row-hidden-then-two-semicolons] [fixture:
+blank-lines/header-hidden-then-semicolon-and-directive] [fixture:
+blank-lines/header-hidden-then-semicolon-and-space]
 
 [fixture: pie/blank-lines/hidden-following-blanks]
 
