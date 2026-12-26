@@ -1101,27 +1101,42 @@ diagram] [test: requirement: U+2028 in a direction line before a `direction`
 whose value stands after a line break, in a requirement diagram]
 
 The value of a direction line is taken where no other direction line follows it
-in the diagram. Elsewhere this does not apply.
+in the diagram. A direction line that starts with `%%` and is printed on a line
+of its own, where it is a comment (see
+[Statements one per line](#statements-one-per-line)), is not counted. Elsewhere
+this does not apply.
 
 [test: requirement: U+2028 in a direction line that another follows, in a
 requirement diagram] [test: requirement: U+2028 in a direction line that follows
 another, in a requirement diagram] [test: requirement: two direction lines with
 a U+2028 that a third follows, in a requirement diagram] [test: requirement:
 U+2028 in a direction line that another with a U+2028 follows, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a `%%` line that
+is printed as a comment, in a requirement diagram] [test: requirement: U+2028 in
+a direction line before a `%%` line that stays on its line, in a requirement
 diagram]
 
-It does not apply either where a U+2028 or U+2029 that stays, or a comment line,
-stands between `direction` and the value: what starts at the first `direction`
-cannot reach the later one across it. A line break there without a comment line
-is printed as a space, with the U+2028 and U+2029 beside it, so it does not stop
-the line.
+It does not apply either where the gap between `direction` and the value is not
+printed on one line, as where a comment line stands there, or a directive with a
+line break beside it, or where a U+2028 or U+2029 stays there: what starts at
+the first `direction` cannot reach the later one across it. A line break inside
+a directive does not count, since mermaid.js removes the directive before it
+reads the line. Any other line break there is printed as a space, with the
+U+2028 and U+2029 beside it, so it does not stop the line.
 
 [test: requirement: U+2028 in a direction line after a kept U+2028 before its
 value, in a requirement diagram] [test: requirement: U+2028 in a direction line
 after a comment line before its value, in a requirement diagram] [test:
 requirement: U+2028 in a direction line after a U+2028 and a line break before
 its value, in a requirement diagram] [test: requirement: U+2028 in a direction
-line after a line break before its value, in a requirement diagram]
+line after a line break before its value, in a requirement diagram] [test:
+requirement: U+2028 in a direction line after a directive and a line break
+before its value, in a requirement diagram] [test: requirement: U+2028 in a
+direction line after a U+2029, a directive, and a line break before its value,
+in a requirement diagram] [test: requirement: U+2028 in a direction line after a
+directive before its value, in a requirement diagram] [test: requirement: U+2028
+in a direction line after a directive that holds a line break before its value,
+in a requirement diagram]
 
 A value written on a later line is printed after `direction` on one line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for

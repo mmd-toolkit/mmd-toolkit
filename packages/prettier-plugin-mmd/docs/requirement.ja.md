@@ -1171,24 +1171,35 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 [test: requirement: U+2028 in a direction line before a `direction` whose value stands after a line break, in a requirement diagram]
 
 向きの指定の行の値が使われるのは、図の中で後に別の向きの指定の行がない場合です。
+`%%` で始まり、それだけの行に印字してコメントになる向きの指定の行も、
+数えません（[1 行に 1 文](#1-行に-1-文)を参照）。
 ほかの行には当たりません。
 
 [test: requirement: U+2028 in a direction line that another follows, in a requirement diagram]
 [test: requirement: U+2028 in a direction line that follows another, in a requirement diagram]
 [test: requirement: two direction lines with a U+2028 that a third follows, in a requirement diagram]
 [test: requirement: U+2028 in a direction line that another with a U+2028 follows, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `%%` line that is printed as a comment, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before a `%%` line that stays on its line, in a requirement diagram]
 
-`direction` と値の間に、残る U+2028 か U+2029、
-またはコメント行がある場合も当たりません。
+`direction` と値の間が 1 行に印字されない場合も当たりません。
+コメント行がある場合や、ディレクティブの横に改行がある場合です。
+残る U+2028 か U+2029 がある場合も当たりません。
 最初の `direction` から読む行は、
 それを越えて後の `direction` に届かないためです。
-コメント行のない改行は、横の U+2028、U+2029 とともに空白で印字するので、
+ディレクティブの中の改行は数えません。
+mermaid.js は行を読む前にディレクティブを取り除くためです。
+そのほかの改行は、横の U+2028、U+2029 とともに空白で印字するので、
 行を止めません。
 
 [test: requirement: U+2028 in a direction line after a kept U+2028 before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a comment line before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a U+2028 and a line break before its value, in a requirement diagram]
 [test: requirement: U+2028 in a direction line after a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive before its value, in a requirement diagram]
+[test: requirement: U+2028 in a direction line after a directive that holds a line break before its value, in a requirement diagram]
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

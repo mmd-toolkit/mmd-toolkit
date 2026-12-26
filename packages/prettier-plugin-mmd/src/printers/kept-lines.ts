@@ -20,7 +20,7 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { erStatementLines } from "./er-kept-lines.ts"
+import { erStatementLines, isErLineKept } from "./er-kept-lines.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -39,7 +39,10 @@ import {
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
-import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
+import {
+  findRequirementKeptLines,
+  isRequirementLineKept,
+} from "./requirement-kept-lines.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
 import {
   classifySequenceStatement,
@@ -5239,9 +5242,13 @@ const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
  * The offsets of the last direction statement of an ER or a requirement
- * diagram, and of each subgraph of an ER diagram: the statements whose value
- * mermaid.js takes (db-from-tree/er.md, Direction and Subgraphs;
- * db-from-tree/requirement.md).
+ * diagram, and of each subgraph of an ER diagram, that the printed text holds
+ * as a statement: the statements whose value mermaid.js takes (db-from-tree/er.md,
+ * Direction and Subgraphs; db-from-tree/requirement.md). Which statements
+ * become comment lines is decided first, from the values as written
+ * (`findPercentDirectionLines`): that decision takes the values before them to
+ * be read as written, which the separators of the statements found here are
+ * then kept for.
  */
 function lastDirections(source: Source): ReadonlySet<number> {
   const cached = lastDirectionsBySource.get(source)
@@ -5258,8 +5265,9 @@ function lastDirections(source: Source): ReadonlySet<number> {
       node.body
     const last = statements.findLast(
       (statement) =>
-        statement.type === "ErDirectionStatement" ||
-        statement.type === "RequirementDirectionStatement",
+        (statement.type === "ErDirectionStatement" ||
+          statement.type === "RequirementDirectionStatement") &&
+        !isPrintedAsComment(source, statement),
     )
     if (last !== undefined) found.add(last.range[0])
   }
@@ -5268,15 +5276,35 @@ function lastDirections(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * Whether the printer puts a direction statement on a line of its own where it
+ * is a comment: its text before `direction` starts with `%%`, and its line is
+ * not one that stays.
+ */
+function isPrintedAsComment(
+  source: Source,
+  statement: ErDirectionStatement | RequirementDirectionStatement,
+): boolean {
+  const isLineKept =
+    statement.type === "ErDirectionStatement"
+      ? isErLineKept
+      : isRequirementLineKept
+  return (
+    startsWithPercents(source, statement) &&
+    !isLineKept(source, statement.range[0])
+  )
+}
+
+/**
  * Whether what stands between `direction` and the value, from `from` to `to`,
  * keeps the line from being read across it: a line break, a U+2028, or a U+2029
  * that stays. A flowchart and an agentflow diagram print a line break as
- * written. An ER and a requirement diagram print a space for it, with the
- * U+2028 and U+2029 beside it, except where a comment line keeps the lines
- * apart. Without a line break, the gap answers for itself.
+ * written. An ER and a requirement diagram print the statement that holds the
+ * two on one line, save where the line break stays (`gapKeepsLineBreak`).
+ * Without a line break, the gap answers for itself.
  */
 function staysBeforeValue(
   source: Source,
+  statement: Range,
   from: number,
   to: number,
   isGraph: boolean,
@@ -5285,9 +5313,7 @@ function staysBeforeValue(
   if (read.includes("\n") || read.includes("\r")) {
     return (
       isGraph ||
-      findTriviaBetween(source, from, to).some(
-        (item) => item.type === "Comment",
-      )
+      gapKeepsLineBreak(source, findKeptBreaks(source, ...statement), from, to)
     )
   }
   return (
@@ -5331,7 +5357,13 @@ function changesDirectionValue(
   )
   if (
     from >= value.range[1] &&
-    staysBeforeValue(source, keyword.range[1], value.range[0], isGraph)
+    staysBeforeValue(
+      source,
+      statement.range,
+      keyword.range[1],
+      value.range[0],
+      isGraph,
+    )
   )
     return false
   const { values } = directionRuleOf(source)!

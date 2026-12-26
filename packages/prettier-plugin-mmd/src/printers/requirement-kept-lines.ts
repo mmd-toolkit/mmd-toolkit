@@ -327,3 +327,20 @@ export function isDirectionBroughtToTheColon(
     )
   )
 }
+
+/** The kept lines of each source as `printBlock` takes them, found once. */
+const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * Whether the line that holds `offset` is a kept line of the requirement
+ * diagram.
+ */
+export function isRequirementLineKept(source: Source, offset: number): boolean {
+  let kept = completeKeptLinesBySource.get(source)
+  if (kept === undefined) {
+    kept = completeKeptLines(source, findRequirementKeptLines(source))
+    completeKeptLinesBySource.set(source, kept)
+  }
+  const line = lineStartOf(source, offset)
+  return kept.joined.has(line) || kept.verbatim.has(line)
+}

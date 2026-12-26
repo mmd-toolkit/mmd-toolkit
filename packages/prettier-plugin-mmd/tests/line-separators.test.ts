@@ -6052,6 +6052,36 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\nC\nend\nsubgraph S\ndirection BT\nD\nend\nA ||--o{ B : x\n",
     "erDiagram\n  subgraph S\n    direction LR\u2028[direction TB]\n    C\n  end\n  subgraph S\n    direction BT\n    D\n  end\n  A ||--o{ B : x\n",
   ],
+  [
+    "U+2028 in a direction line after a directive and a line break before its value, in an ER diagram",
+    "erDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in an ER diagram",
+    "erDiagram\ndirection\u2029%%{x}%%\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction\u2029%%{x}%%\n    LR [direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a directive before its value, in an ER diagram",
+    "erDiagram\ndirection %%{x}%% LR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction %%{x}%% LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line after a directive that holds a line break before its value, in an ER diagram",
+    "erDiagram\ndirection %%{x\n}%%LR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction %%{x\n  }%% LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a `%%` line that is printed as a comment, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a `%%` line that stays on its line, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  A ||--o{ B : x\n",
+  ],
 ]
 
 /**
@@ -6993,6 +7023,36 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2028 in a direction line before a `direction` whose value stands after a line break, in a requirement diagram",
     "requirementDiagram\ndirection LR\u2028[x direction\nTB - satisfies -> a\nelement a {\n}\n",
     "requirementDiagram\n  direction LR\u2028[x direction\n  TB - satisfies -> a\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a directive and a line break before its value, in a requirement diagram",
+    "requirementDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in a requirement diagram",
+    "requirementDiagram\ndirection\u2029%%{x}%%\nLR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction\u2029%%{x}%%\n    LR [direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a directive before its value, in a requirement diagram",
+    "requirementDiagram\ndirection %%{x}%% LR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction %%{x}%% LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line after a directive that holds a line break before its value, in a requirement diagram",
+    "requirementDiagram\ndirection %%{x\n}%%LR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction %%{x\n  }%% LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `%%` line that is printed as a comment, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction LR\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direction TB]\n  accDescr: a\n  %% direction LR\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `%%` line that stays on its line, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {a} %% direction LR\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
   ],
 ]
 
