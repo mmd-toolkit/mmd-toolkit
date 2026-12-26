@@ -9,6 +9,7 @@ import type {
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
+  namesObjectProperty,
   namesSubgraphId,
   findSubgraphMembers,
   isMemberLeftOut,
@@ -322,7 +323,11 @@ export function keptHeaderSpace(
       // The headers are collected on the way down.
     },
   })
-  if (headers.size > 0 && !namesSubgraphId(source, body, headers.keys()))
+  if (
+    headers.size > 0 &&
+    !namesSubgraphId(source, body, headers.keys()) &&
+    !namesObjectProperty(source, headers.keys())
+  )
     headers.clear()
   keptHeaderSpaces.set(source, headers)
   return headers.get(subgraph)

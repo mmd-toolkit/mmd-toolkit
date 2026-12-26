@@ -793,6 +793,16 @@ function protectJoinedLine(
       const wordEnd = findWordEnd(source, [start, before])
       if (wordEnd === start) return true
       const [previous] = nodesAt(source, wordEnd - 1)
+      // A subgraph that ends before the blocks leaves the `;` to start a
+      // statement too. The versions that draw a swimlane diagram draw it the
+      // same with that member, so its lines are spaced.
+      if (
+        before !== offset &&
+        previous !== container &&
+        previous?.type === "FlowchartSubgraphStatement" &&
+        source.root.diagramType !== "swimlane"
+      )
+        return true
       // A separator belongs to the container. A `;` already counted as a
       // member has an empty statement of its own.
       if (previous === container)

@@ -264,7 +264,9 @@ interface QuoteRule {
    * Whether the text before and after the field on its line, which the printer
    * does not separate from it, would join a text without quotes into a longer
    * name, or make the field another unit in the form that it would be given.
-   * `end` is where the field ends.
+   * `end` is where the field ends. `"as-written"` where they would join only
+   * in text that is printed as written, so that the form is given only where
+   * the text is formatted.
    */
   readonly joins?: (
     before: string,
@@ -273,7 +275,7 @@ interface QuoteRule {
     start: number,
     end: number,
     node: Node,
-  ) => boolean
+  ) => boolean | "as-written"
   /**
    * The characters that stand at the two ends of the range of the field and
    * are no part of its text, such as the brackets of a label. The quotes go
@@ -1246,7 +1248,7 @@ function joinsHeadingName(
 
 /**
  * `joinsHeadingName` for the name of a subgraph: the description blocks that
- * move to lines of their own join nothing.
+ * move to lines of their own join nothing. Lines printed as written move none.
  */
 function joinsSubgraphName(
   before: string,
@@ -1255,11 +1257,11 @@ function joinsSubgraphName(
   start: number,
   end: number,
   node: Node,
-): boolean {
-  return (
-    joinsHeadingName(before, after, source, start, end) &&
-    !movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
-  )
+): boolean | "as-written" {
+  if (!joinsHeadingName(before, after, source, start, end)) return false
+  return movesHeaderBlocks(source, node as FlowchartSubgraphStatement)
+    ? "as-written"
+    : true
 }
 
 /**
@@ -2204,6 +2206,23 @@ function respell(
     isFollowedByComment(source, textEnd)
   )
     return
+  // Whether the text in its other form would join what stands round it.
+  const joins =
+    printed !== undefined &&
+    (rule.joins?.(
+      textBeforeAsPrinted(
+        source,
+        line,
+        start,
+        isString ? printed.charAt(0) : '"',
+      ),
+      textRead(source, textEnd, lineEndOf(source, textEnd)),
+      source,
+      start,
+      stringEnd,
+      node,
+    ) ??
+      false)
   if (
     printed !== undefined &&
     (rule.form === "quoted"
@@ -2218,19 +2237,7 @@ function respell(
               isSeparatedComment(source, next)) &&
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
-    rule.joins?.(
-      textBeforeAsPrinted(
-        source,
-        line,
-        start,
-        isString ? printed.charAt(0) : '"',
-      ),
-      textRead(source, textEnd, lineEndOf(source, textEnd)),
-      source,
-      start,
-      stringEnd,
-      node,
-    ) !== true &&
+    joins !== true &&
     !isKept(source, start) &&
     !(
       rule.form === "bare" &&
@@ -2245,12 +2252,14 @@ function respell(
       text: `${open}${isString ? printed : `"${printed}"`}${close}`,
       // A statement printed as written puts no space between a label and
       // an arrow that touches it. Without the quotes, `box-->` is `bo` and
-      // `x-->` in a flowchart (docs/flowchart.md, Quotes).
+      // `x-->` in a flowchart (docs/flowchart.md, Quotes). Nor does it move
+      // the blocks after a name.
       formattedOnly:
-        (node.type === "FlowchartLink" || node.type === "AgentflowLink") &&
-        node.opening !== null &&
-        (skipRemoved(source, node.opening.range[1]) === start ||
-          skipRemoved(source, stringEnd) === node.arrow.range[0]),
+        joins === "as-written" ||
+        ((node.type === "FlowchartLink" || node.type === "AgentflowLink") &&
+          node.opening !== null &&
+          (skipRemoved(source, node.opening.range[1]) === start ||
+            skipRemoved(source, stringEnd) === node.arrow.range[0])),
     })
   }
 }

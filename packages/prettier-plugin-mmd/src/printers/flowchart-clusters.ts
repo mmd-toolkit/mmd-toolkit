@@ -14,6 +14,14 @@ import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
+/**
+ * The id that a version that counts gives a subgraph whose one-word name,
+ * written without a title, stands after more than one whitespace character:
+ * through 11.17.2 a generated one, in 12.x the name (docs/flowchart.md,
+ * Subgraph header).
+ */
+type SpacedNameId = "generated" | "name"
+
 /** A subgraph or a flow as the dagre layout meets it: its id and its members. */
 interface Cluster {
   readonly id: string
@@ -91,7 +99,15 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
   const found = new Set<number>()
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
-  const facts = factsOf(source, body)
+  // 12.x reads a name after spaces as the id, and the other versions a
+  // generated one: keep what either reading needs.
+  addDirectionsKeptAsTD(factsOf(source, body, "generated"), found)
+  addDirectionsKeptAsTD(factsOf(source, body, "name"), found)
+  return found
+}
+
+/** Adds the offsets that `directionsKeptAsTD` finds with the ids of `facts`. */
+function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const insides = new Map(
@@ -122,7 +138,6 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
     if (!isUnlinked(cluster.id)) continue
     for (const offset of cluster.directions) found.add(offset)
   }
-  return found
 }
 
 /**
@@ -139,8 +154,11 @@ function figureClusters(facts: Facts): Cluster[] {
   }))
 }
 
-/** The facts of each diagram, found once per source. */
-const factsBySource = new WeakMap<Source, Facts>()
+/** The facts of each diagram with either id, found once per source. */
+const factsBySource: Record<SpacedNameId, WeakMap<Source, Facts>> = {
+  generated: new WeakMap(),
+  name: new WeakMap(),
+}
 
 /** The facts before any statement is recorded. */
 function emptyFacts(): Facts {
@@ -157,12 +175,13 @@ function emptyFacts(): Facts {
 function factsOf(
   source: Source,
   diagram: FlowchartDiagram | AgentflowDiagram,
+  spacedNameId: SpacedNameId = "generated",
 ): Facts {
-  const cached = factsBySource.get(source)
+  const cached = factsBySource[spacedNameId].get(source)
   if (cached !== undefined) return cached
   const facts = emptyFacts()
   if (diagram.type === "FlowchartDiagram") {
-    collectMembers(source, diagram.body, false, facts)
+    collectMembers(source, diagram.body, false, facts, spacedNameId)
   } else {
     const global = new Set<string>()
     collectFlowMembers(diagram.body, facts, global)
@@ -174,7 +193,7 @@ function factsOf(
       }
     }
   }
-  factsBySource.set(source, facts)
+  factsBySource[spacedNameId].set(source, facts)
   return facts
 }
 
@@ -239,6 +258,24 @@ export function hasSpaceBeforeOneWordName(
 }
 
 /**
+ * Whether a header of a flowchart has for its name a property that every
+ * JavaScript object has, such as `constructor`. Where that name becomes the
+ * id, some versions that count draw no diagram. The versions that draw a
+ * swimlane diagram draw it the same with that id (docs/flowchart.md, Subgraph
+ * header).
+ */
+export function namesObjectProperty(
+  source: Source,
+  headers: Iterable<FlowchartSubgraphStatement>,
+): boolean {
+  if (source.root.diagramType === "swimlane") return false
+  for (const { name } of headers) {
+    if (Object.hasOwn(Object.prototype, name.value.trim())) return true
+  }
+  return false
+}
+
+/**
  * The members that statements of a subgraph give it, in the order of the
  * specification, without the blank ones (diagrams/flowchart.md, Subgraph
  * members).
@@ -247,7 +284,13 @@ export function findSubgraphMembers(
   source: Source,
   statements: readonly FlowchartStatement[],
 ): string[] {
-  const members = collectMembers(source, statements, true, emptyFacts())
+  const members = collectMembers(
+    source,
+    statements,
+    true,
+    emptyFacts(),
+    "generated",
+  )
   return members.filter((member) => member.trim() !== "")
 }
 
@@ -369,6 +412,7 @@ function collectMembers(
   statements: readonly FlowchartStatement[],
   inSubgraph: boolean,
   facts: Facts,
+  spacedNameId: SpacedNameId,
 ): string[] {
   const members: string[] = []
   for (const statement of statements) {
@@ -392,7 +436,7 @@ function collectMembers(
         break
       }
       case "FlowchartSubgraphStatement":
-        members.push(collectSubgraph(source, statement, facts))
+        members.push(collectSubgraph(source, statement, facts, spacedNameId))
         break
       case "FlowchartStyleStatement":
         facts.vertices.add(statement.id.name)
@@ -544,9 +588,16 @@ function collectSubgraph(
   source: Source,
   statement: FlowchartSubgraphStatement,
   facts: Facts,
+  spacedNameId: SpacedNameId,
 ): string {
-  const members = collectMembers(source, statement.body, true, facts)
-  const id = subgraphId(source, statement, facts.clusters.length)
+  const members = collectMembers(
+    source,
+    statement.body,
+    true,
+    facts,
+    spacedNameId,
+  )
+  const id = subgraphId(source, statement, facts.clusters.length, spacedNameId)
   const name = statement.name.value.trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
@@ -563,18 +614,21 @@ function collectSubgraph(
 /**
  * The id of a subgraph: its name text without the whitespace at its ends, or
  * `subGraph` and the number of the subgraphs closed before it where there is
- * no title and the name text holds whitespace, also at its ends, or whitespace
- * stands before a name of one word (see `hasSpaceBeforeOneWordName`).
+ * no title and the name text holds whitespace, also at its ends. Whitespace
+ * before a name of one word (see `hasSpaceBeforeOneWordName`) is part of that
+ * text where `spacedNameId` is `generated`.
  */
 function subgraphId(
   source: Source,
   statement: FlowchartSubgraphStatement,
   closed: number,
+  spacedNameId: SpacedNameId,
 ): string {
   const text = statement.name.value
   return statement.title === null &&
     ([...text].some(isWhitespace) ||
-      hasSpaceBeforeOneWordName(source, statement) ||
+      (spacedNameId === "generated" &&
+        hasSpaceBeforeOneWordName(source, statement)) ||
       hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
     : text.trim()
