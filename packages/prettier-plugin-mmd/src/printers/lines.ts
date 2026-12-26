@@ -49,6 +49,30 @@ export interface Line {
    * written indentation has none.
    */
   readonly extraIndentation?: string
+  /**
+   * Whether the printed line ends with a word after which mermaid.js reads a
+   * title (see `endsWithTitleWord`), with nothing after it that mermaid.js
+   * reads.
+   */
+  readonly endsAtTitleWord?: boolean
+  /**
+   * What a line of items is: a comment line, which mermaid.js removes with the
+   * empty lines and the lines of directives before it, or a line of
+   * directives.
+   */
+  readonly itemLine?: "comment" | "directives"
+  /**
+   * Whether the line holds only directives and takes the first column where it
+   * is the line that mermaid.js reads after a word that starts a title (see
+   * `findBreaksAfterTitle` in blocks.ts).
+   */
+  readonly firstColumnAfterTitle?: boolean
+  /**
+   * Whether the line, at the first column, is not read as the title of a word
+   * on the line before it: it starts with a `#` comment or a `;`, or holds
+   * only directives that touch each other.
+   */
+  readonly stopsTitle?: boolean
 }
 
 /**

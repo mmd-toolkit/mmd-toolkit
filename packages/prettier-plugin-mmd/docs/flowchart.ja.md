@@ -724,15 +724,19 @@ flowchart LR
 文を行にまとめ、`;` をその位置に残します。
 id が `A-->call;` のようにリンクの末尾にあるときも同じです。
 数の後の語も同じです。
-`A-->1click` の数字はそれだけで数になるので、
+`A-->1click` と `A--x1click` の id `1click` の数字はそれだけで数になるので、
 改行の前の `click` はキーワードです。
+`A-->a&1click`、`A-->a-click`、`A-->_click` の語は 1 つの id の一部なので、
+行を分けます。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
 [fixture: statements-one-per-line/semicolon-after-word-after-a-number-kept]
+[fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 [fixture: semicolons/end-kept-after-a-word-after-a-number]
+[fixture: semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。
 `accTitle ; :` は頂点 `accTitle` と `:` ですが、
@@ -1047,11 +1051,20 @@ mermaid.js が代わりの改行を読まないときも、`end` は行に残り
 `x["style:#x"]-->click; end; end` がその例です。
 もう 1 つは、`}` の後の空白が文のスタイルである所です。
 `classDef c accDescr {} ; end; end` がその例です。
+さらに、改行の前に空白を取らない文の後で、
+ディレクティブがその空白を残す所もそうです。
+`x["style:#x;"];class x c; %%{init: {}}%% end;` がその例です。
+そうした文は、class 文、click 文、
+`interpolate` の後の名前で終わるリンクスタイルです。
+ほかの文の後では、`}` の後でも改行が読まれるので、
+`x["style:#x;"]-->b{b} %%{init: {}}%%; end;` の `end` は自分の行に移ります。
 `accTitle` と `accDescr` が改行を読み込むのは、`:` か `{` の前だけなので、
 `x["style:#x;"]-->accTitle;` の後の `end` は自分の行に移ります。
 
 [fixture: semicolons/end-kept-after-a-word-that-takes-the-line-break]
 [fixture: semicolons/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive]
+[fixture: semicolons/end-moved-before-a-directive-after-a-statement-that-takes-whitespace]
 [fixture: semicolons/end-moved-after-an-acc-title-node-id]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
@@ -3241,7 +3254,7 @@ swimlane 図の辺のラベルは、`|` の間に印字します。
 mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は使わず、
 例で 2 倍以上使う綴りを選ぶ[規則 3](./printed-form.ja.md#3-綴り)が、
 この形を与えるためです。
-通常のテキスト（文字、数字、空白、`_`、`,`、`?`、`!`、`%%`）のラベルと、
+通常のテキスト（ASCII の英数字、空白、`_`、`,`、`?`、`!`、`%%`）のラベルと、
 8 つの矢印 `-->`、`---`、`--o`、`--x`、`-.->`、`-.-`、`==>`、`===` が対象です。
 `A -- text --> B` は `A -->|text| B` と印字します。
 `|` を含むラベル、文字列、
@@ -3259,6 +3272,7 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: link-label-form/swimlane-non-ascii-label-kept]
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]

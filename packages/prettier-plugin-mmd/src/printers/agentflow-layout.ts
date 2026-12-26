@@ -23,9 +23,12 @@ import {
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
-import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import {
+  findAgentflowCompleteKeptLines,
+  findAgentflowKeptLines,
+} from "./agentflow-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
-import { readPrintedRunAfter } from "./data-blocks.ts"
+import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -42,6 +45,7 @@ import {
   endsEntityName,
   holdsJoiningRegion,
   isDroppedSemicolon,
+  isIgnoredByLineRule,
   keepsStyleTerminator,
   lineEndOf,
   lineStartOf,
@@ -111,6 +115,7 @@ export function layoutContainerHeader(
     | AgentflowGlobalStatement
     | AgentflowConnectorStatement,
   end: number,
+  read: ReadonlySet<number> = new Set(),
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
@@ -124,6 +129,8 @@ export function layoutContainerHeader(
   let endingDirectives: readonly Atom[] = []
   // The `;` that the line rule ignores after the name and that stay.
   const keptSemicolons: Atom[] = []
+  // The directives of the name that stand after those `;`.
+  let trailingDirectives: readonly Atom[] = []
   // Where this is false, the heading is printed without the rules for the
   // whitespace after its name (see `keepsNameEndOnItsLine`).
   const endsOnItsLine = keepsNameEndOnItsLine(source, name)
@@ -163,16 +170,11 @@ export function layoutContainerHeader(
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
       // U+2029 are characters of the text there.
-      // A `;` that the line rule ignores is removed like the whitespace
-      // around it, unless it is one that stays (see `keepsIgnoredSemicolon`).
-      while (nameEnd > nameStart) {
-        if (source.ignoredSemicolons.has(nameEnd - 1)) {
-          if (keepsIgnoredSemicolon(source, nameEnd - 1))
-            keptSemicolons.unshift({ start: nameEnd - 1, end: nameEnd })
-        } else if (!isSpaceOrTab(source.text[nameEnd - 1])) break
-        nameEnd--
-      }
-      for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
+      // An ignored `;` goes with the spaces and tabs around it, unless it
+      // stays.
+      const before = readNameBeforeIgnoredSemicolons(source, nameStart, nameEnd)
+      nameEnd = before.end
+      appendItems(keptSemicolons, before.kept)
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -182,7 +184,7 @@ export function layoutContainerHeader(
       const semicolon = skipDirectivesAt(source, name.range[1])
       if (
         source.text[semicolon] === ";" &&
-        (findAgentflowKeptLines(source).verbatim.has(
+        (findAgentflowCompleteKeptLines(source).verbatim.has(
           lineStartOf(source, name.range[0]),
         ) ||
           keepsSemicolon(source, name.range[1], semicolon)) &&
@@ -193,9 +195,31 @@ export function layoutContainerHeader(
       // A name that holds a directive or a comment keeps its text as written,
       // but a `;` that the printer drops is no text of the name, nor are the
       // spaces and tabs around it (see `readNameBeforeDroppedSemicolon`), and
-      // neither are the directives at its end.
-      const before = readNameBeforeDroppedSemicolon(source, name, nameStart)
-      if (before !== undefined) {
+      // neither are the directives at its end. An ignored `;` that stays is
+      // no text of it either, and stands against it, as after any name. Here
+      // one that the printed line reads (see `graphStatementLayout`) goes,
+      // since directives beside it can leave an entity against it.
+      const ignored = readNameAroundIgnoredSemicolons(
+        source,
+        name,
+        nameStart,
+        end,
+        read,
+      )
+      trailingDirectives = ignored.trailingDirectives
+      const ending = findEndingDirectives(source, nameStart, ignored.end)
+      const textEnd = findTextEndBefore(source, nameStart, ignored.end, ending)
+      const keeps = ignored.kept.length > 0
+      const before = keeps
+        ? undefined
+        : readNameBeforeDroppedSemicolon(source, name, nameStart)
+      if (keeps) {
+        // The directives at the end of the name stand as they do before a `;`
+        // that is dropped, so that a second formatting finds them the same.
+        endingDirectives = endsOnItsLine ? ending : []
+        nameEnd = endsOnItsLine ? textEnd : ignored.end
+        appendItems(keptSemicolons, ignored.kept)
+      } else if (before !== undefined) {
         nameEnd = before.end
         endingDirectives = before.endingDirectives
         const first = endingDirectives.at(0)
@@ -259,9 +283,15 @@ export function layoutContainerHeader(
       }
     }
   }
+  for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
   if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
   const nameAtom = { start: nameStart, end: nameEnd }
-  const headingAtoms = [nameAtom, ...keptSemicolons, ...endingDirectives]
+  const headingAtoms = [
+    nameAtom,
+    ...endingDirectives,
+    ...keptSemicolons,
+    ...trailingDirectives,
+  ]
   const values: Node[] = [
     ...node.data,
     ...(node.title === null ? [] : [node.title]),
@@ -286,10 +316,105 @@ export function layoutContainerHeader(
 }
 
 /**
- * Whether a `;` that the line rule ignores stays: a `;` that mermaid.js reads
- * and that the printer keeps comes before it on its line, and without this one
- * the line rule would ignore that one (docs/agentflow.md, Names and headings).
- * A `;` of a directive is none that mermaid.js reads.
+ * `readNameBeforeIgnoredSemicolons` for a name that holds a directive or a
+ * comment, with the directives of the name that the heading prints after the
+ * `;` that stay.
+ */
+function readNameAroundIgnoredSemicolons(
+  source: Source,
+  name: AgentflowName,
+  start: number,
+  end: number,
+  read: ReadonlySet<number>,
+): {
+  readonly end: number
+  readonly kept: readonly Atom[]
+  readonly trailingDirectives: readonly Atom[]
+} {
+  const closing = findDirectivesClosingLine(source, name, start)
+  const position = closing.at(0)?.start
+  if (position !== undefined) {
+    const before = readNameBeforeIgnoredSemicolons(
+      source,
+      start,
+      position,
+      read,
+    )
+    if (before.kept.length > 0)
+      return { ...before, trailingDirectives: closing }
+  }
+  // The `;` of `keepsSemicolonAgainstKeyword` lies after the range.
+  const whole = readNameBeforeIgnoredSemicolons(
+    source,
+    start,
+    Math.max(name.range[1], end),
+    read,
+  )
+  return { ...whole, trailingDirectives: [] }
+}
+
+/**
+ * The directives, touching one another, that end the range of `name` where
+ * only spaces and tabs follow them up to the end of the line, and a space or
+ * tab stands before them. The range takes them and that whitespace in only
+ * because of the whitespace at the end of the line, so the name is read as
+ * without them (docs/agentflow.md, Names and headings). None for a name that
+ * holds no directive after its first character.
+ */
+function findDirectivesClosingLine(
+  source: Source,
+  name: AgentflowName,
+  start: number,
+): readonly Atom[] {
+  const end = name.range[1]
+  if (lineEndOf(source, end) !== end || !isSpaceOrTab(source.text[end - 1]))
+    return []
+  const directives = findEndingDirectives(source, start, end)
+  let first = directives.length - 1
+  while (first > 0 && directives[first - 1].end === directives[first].start)
+    first--
+  const closing = directives.slice(first)
+  const position = closing.at(0)?.start
+  return position !== undefined &&
+    isSpaceOrTab(source.text[position - 1]) &&
+    findTriviaBetween(source, start, position).length > 0
+    ? closing
+    : []
+}
+
+/**
+ * The end of a name before the `;` that the line rule ignores at the end of it,
+ * and the spaces and tabs around them, and those of the `;` that stay. Only on
+ * a kept line can removing one make the line rule ignore an earlier `;`
+ * instead (see `keepsIgnoredSemicolon`). One in `read` is not kept.
+ */
+function readNameBeforeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  end: number,
+  read: ReadonlySet<number> = new Set(),
+): { readonly end: number; readonly kept: readonly Atom[] } {
+  const kept: Atom[] = []
+  let position = end
+  while (position > start) {
+    if (source.ignoredSemicolons.has(position - 1)) {
+      if (
+        !read.has(position - 1) &&
+        isOnKeptLine(source, position - 1) &&
+        keepsIgnoredSemicolon(source, position - 1)
+      )
+        kept.unshift({ start: position - 1, end: position })
+    } else if (!isSpaceOrTab(source.text[position - 1])) break
+    position--
+  }
+  return { end: position, kept }
+}
+
+/**
+ * Whether the same line holds an earlier `;` that mermaid.js reads and the
+ * printer would keep if the statements stayed together. Dropping the ignored
+ * `;` at `offset` could then make the line rule ignore the earlier one instead
+ * (docs/agentflow.md, Names and headings). A `;` in a directive does not count.
  */
 export function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
   for (let before = lineStartOf(source, offset); before < offset; before++) {
@@ -413,14 +538,25 @@ export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
 ): number {
-  const end = findNamePrintedEnd(source, name)
-  if (!keepsNameEndOnItsLine(source, name)) return end
-  const neededEnd = findNeededNameEnd(source, name, end)
+  const printedEnd = findNamePrintedEnd(source, name)
+  if (!keepsNameEndOnItsLine(source, name)) return printedEnd
+  const neededEnd = findNeededNameEnd(source, name, printedEnd)
   if (neededEnd !== undefined) return neededEnd
+  const end = trimReadSemicolons(source, name.range[0], printedEnd)
   const next = skipBlanks(source, end, source.text.length)
+  if (keepsSemicolonAgainstKeyword(source, name, next)) return next + 1
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
+  // An ignored `;` that stays is printed against the name, and the whitespace
+  // after it stands before the comment that follows, not in the name.
+  if (
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Comment" &&
+    source.ignoredSemicolons.has(textEnd - 1) &&
+    isOnKeptLine(source, textEnd - 1) &&
+    keepsIgnoredSemicolon(source, textEnd - 1)
+  )
+    return textEnd
   const semicolon = skipDirectivesAt(source, next)
   const isBesideDirective =
     isBeforeDirective ||
@@ -432,6 +568,36 @@ export function findHeadingNameEnd(
   )
     return end
   return textEnd
+}
+
+/**
+ * Whether the `;` at `offset`, after the range of a name that holds a directive
+ * or a comment and ends with `end` or `global`, is an ignored one that stays
+ * before a comment. The name takes it and the whitespace after it into its
+ * range only where whitespace follows the `;`; without it, the `;` stands
+ * against the name all the same, so that a second formatting, which finds that
+ * whitespace, changes nothing (docs/agentflow.md, Names and headings).
+ */
+function keepsSemicolonAgainstKeyword(
+  source: Source,
+  name: AgentflowName,
+  offset: number,
+): boolean {
+  return (
+    source.ignoredSemicolons.has(offset) &&
+    findTriviaBetween(source, ...name.range).length > 0 &&
+    findTriviaBetween(source, offset + 1, offset + 2).at(0)?.type ===
+      "Comment" &&
+    isOnKeptLine(source, offset) &&
+    keepsIgnoredSemicolon(source, offset) &&
+    endsWithSpaceTakingKeyword(
+      textRead(
+        source,
+        name.range[0],
+        findNameTextEnd(source, name.range[0], name.range[1]),
+      ),
+    )
+  )
 }
 
 /**
@@ -826,12 +992,49 @@ export function isUnreadBeforeComment(
 
 /**
  * Whether the line that holds `offset` is kept: printed as written, or with
- * its statements together (see `findAgentflowKeptLines`).
+ * its statements together (see `findAgentflowCompleteKeptLines`).
  */
 export function isOnKeptLine(source: Source, offset: number): boolean {
-  const kept = findAgentflowKeptLines(source)
+  const kept = findAgentflowCompleteKeptLines(source)
   const line = lineStartOf(source, offset)
   return kept.verbatim.has(line) || kept.joined.has(line)
+}
+
+/**
+ * Whether the printed line reads the `;` at `offset`, which the line rule
+ * ignores as written: its line is split into its statements, and the rule
+ * does not ignore it on the line that starts with its statement. Such a `;`
+ * is dropped, and nothing about a heading is decided from it (docs/agentflow.md,
+ * Names and headings).
+ */
+export function isReadOnSplitLine(source: Source, offset: number): boolean {
+  if (!source.ignoredSemicolons.has(offset) || isOnKeptLine(source, offset))
+    return false
+  const { starts } = statementStretchesOf(source, agentflowStatements(source))
+  const after = findFirstIndex(starts, (start) => start > offset)
+  const from = Math.max(lineStartOf(source, offset), starts[after - 1] ?? 0)
+  return !isIgnoredByLineRule(source, offset, from)
+}
+
+/**
+ * `end` moved back over the `;` that `isReadOnSplitLine` finds at the end of
+ * the text from `start`, and the spaces and tabs around them; `end` where no
+ * such `;` ends the text.
+ */
+function trimReadSemicolons(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let position = end
+  for (;;) {
+    const before = trimSpacesAndTabsBefore(source, start, position)
+    if (before === start || !isReadOnSplitLine(source, before - 1)) break
+    position = before - 1
+  }
+  return position === end
+    ? end
+    : trimSpacesAndTabsBefore(source, start, position)
 }
 
 /** The lists of statements that the node holds, the diagram included. */
@@ -1483,11 +1686,12 @@ export function layoutStatement(
   written: SimpleStatement,
   end: number,
   preservesDescriptionColumns: boolean,
+  read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
   const start = statement.range[0]
   if (statement.type === "AgentflowConnectorStatement")
-    return layoutContainerHeader(source, statement, end)
+    return layoutContainerHeader(source, statement, end, read)
   const accessibility = layoutGraphAccessibility(
     source,
     statement,

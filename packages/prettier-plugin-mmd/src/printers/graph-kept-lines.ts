@@ -26,6 +26,7 @@ import {
   nodesAt,
   completeKeptLines,
   editsChangeSemicolons,
+  findSemicolonsReadAfterEdits,
   findDirectionValueEnd,
   gapsInMatchingRuns,
   isDroppedBeforeSeparator,
@@ -42,7 +43,6 @@ import type { AtomLayout } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
-  keepsIgnoredSemicolon,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
@@ -244,36 +244,40 @@ export function endsWithWordReadWithLineBreaks(
 }
 
 /**
- * The characters beside letters and digits that only an id run holds, and no
- * unit starts with (diagrams/flowchart.md, rules 17 and 21).
+ * The characters beside letters and digits that an id run holds; a `-` is one
+ * too where no `>`, `-`, or `.` follows it (diagrams/flowchart.md, The
+ * statement context, rule 21).
  */
-const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"$%'+.`?\\_/")
+const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
 
 /**
- * Whether a word can start a unit at `start` of `text`: after no letter or
- * digit, and after a number, which is a unit of its own unless an id run holds
- * its digits (`-->1click` is the number `1` and `click`, `a1click` an id).
+ * The characters of an id run that are a unit of their own where a unit starts:
+ * the digits of a number, `#`, `&`, and `*` (rules 16 and 17).
+ */
+const UNITS_BEFORE_ID_RUN: ReadonlySet<string> = new Set("0123456789#&*")
+
+/**
+ * Whether a word can start a unit at `start` of `text`, which begins where a
+ * unit starts: no id run holds it. `-->1click` is the number `1` and `click`,
+ * `a1click` and `a-click` are ids.
  */
 function startsUnit(text: string, start: number): boolean {
-  let digits = start
-  while (digits > 0 && isDigit(text[digits - 1])) digits--
-  const before = digits === 0 ? undefined : text[digits - 1]
-  if (before === undefined) return true
-  if (digits < start && ID_RUN_MARKS.has(before)) return false
-  return !isLetter(before)
+  let run = start
+  while (run > 0 && isIdRunCharacter(text, run - 1)) run--
+  while (run < start && UNITS_BEFORE_ID_RUN.has(text[run])) run++
+  return run === start
 }
 
-/** Whether a character is an ASCII letter. */
-function isLetter(character: string): boolean {
+/** Whether an id run holds the character at `index`. */
+function isIdRunCharacter(text: string, index: number): boolean {
+  const character = text[index]
+  if (character === "-") return !">-.".includes(text[index + 1])
   return (
     (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z")
+    (character >= "A" && character <= "Z") ||
+    (character >= "0" && character <= "9") ||
+    ID_RUN_MARKS.has(character)
   )
-}
-
-/** Whether a character is an ASCII digit. */
-function isDigit(character: string): boolean {
-  return character >= "0" && character <= "9"
 }
 
 /**
@@ -295,9 +299,17 @@ export function findWordEnd(source: Source, range: Range): number {
   return end
 }
 
-/** The text of a range up to the end of its last word (see `findWordEnd`). */
-export function textUpToLastWord(source: Source, range: Range): string {
-  return textRead(source, range[0], findWordEnd(source, range))
+/**
+ * The text of the node that holds the last word of a range, the innermost one,
+ * up to the end of that word (see `findWordEnd`), as mermaid.js reads it. A
+ * unit starts where the node does: in `--x1click` the arrow `--x` ends before
+ * the id `1click`. A node also holds a word that a directive cuts in two.
+ */
+export function textOfLastNode(source: Source, range: Range): string {
+  const end = findWordEnd(source, range)
+  const node = nodesAt(source, end - 1).at(0)
+  const start = Math.max(node?.range[0] ?? range[0], range[0])
+  return textRead(source, start, end)
 }
 
 /** The `;` after a word that keeps its line together. */
@@ -324,7 +336,7 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textUpToLastWord(source, range)
+    const text = textOfLastNode(source, range)
     if (!endsWithWordReadWithLineBreaks(text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
@@ -436,10 +448,10 @@ function collectLineRanges(statements: readonly GraphStatement[]): Range[] {
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. A `;` at the end
- * of an agentflow name is in the range of the name also where the printer
- * drops it, and then is none of its text (docs/agentflow.md, Names and
- * headings).
+ * flow heading too, and a `;` of a block body is in no value. Spaces after an
+ * ignored `;` at the end of an agentflow name can put it in the name's range.
+ * It is no part of the name's text, so it does not keep the statements
+ * together (docs/agentflow.md, Kept lines).
  */
 function findValueHolder(source: Source, offset: number): Node | undefined {
   const nodes = nodesAt(source, offset)
@@ -454,8 +466,7 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
     return undefined
   if (
     parent?.type === "AgentflowName" &&
-    findSemicolonTail(source, value.range)?.semicolon === offset &&
-    !keepsIgnoredSemicolon(source, offset)
+    findSemicolonTail(source, value.range)?.semicolon === offset
   )
     return undefined
   return nodes.find((node) => node.type.endsWith("Statement"))
@@ -514,6 +525,7 @@ export function graphStatementLayout<
     source: Source,
     statement: Statement,
     nested: boolean,
+    read?: ReadonlySet<number>,
   ) => AtomLayout,
 ): GraphLayouts<Statement> {
   const bySource = new WeakMap<Source, JoinedGraphLines>()
@@ -527,6 +539,10 @@ export function graphStatementLayout<
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
+    const collected: {
+      readonly item: Statement
+      readonly inside: boolean
+    }[] = []
 
     /**
      * A container contributes its header. A multiline statement can end
@@ -538,6 +554,7 @@ export function graphStatementLayout<
         if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
           const layout = layoutOf(source, item, inside)
           layouts.set(item, layout)
+          collected.push({ item, inside })
           const end = layout.atoms.at(-1)?.end ?? first
           for (
             let line = first;
@@ -556,8 +573,42 @@ export function graphStatementLayout<
 
     if (joined.size > 0) collect(statements, false)
     const result = { layouts, edits }
+    const protectedGaps = new Set<number>()
+    const read = new Set<number>()
     for (const [line, members] of lines) {
-      protectJoinedLine(source, line, members, result, kept)
+      for (const gap of protectJoinedLine(
+        source,
+        line,
+        members,
+        result,
+        kept,
+      )) {
+        protectedGaps.add(gap)
+      }
+      const { styles, gaps, colons } = findEditsOnLine(
+        source,
+        line,
+        members,
+        layouts,
+        kept,
+      )
+      for (const offset of findSemicolonsReadAfterEdits(source, line, [
+        ...styles,
+        ...gaps,
+        ...colons,
+      ])) {
+        read.add(offset)
+      }
+    }
+    // The styles are decided first, from the `;` as written. A statement is
+    // then laid out again where the printed line reads a `;` of it that the
+    // line rule ignored as written, as when a style of the line is spaced
+    // (docs/agentflow.md, Names and headings).
+    for (const { item, inside } of collected) {
+      const [from, to] = item.range
+      if (![...read].some((offset) => from <= offset && offset < to)) continue
+      const layout = layoutOf(source, item, inside, read)
+      layouts.set(item, protect(source, layout, protectedGaps))
     }
     bySource.set(source, result)
     return result
@@ -572,26 +623,32 @@ export function graphStatementLayout<
   }
 }
 
-/**
- * Compare all the changes together first. One gap can let a different colon
- * reach a hash when another gap would break the only written match. Where the
- * styles alone are safe, print them and keep the gaps needed for that reading.
- * Otherwise the style lists stay as written and the gaps are judged with them.
- */
-function protectJoinedLine(
+/** The changes that a joined line gets when it is printed. */
+interface EditsOnLine {
+  /** Those of the style statements. */
+  readonly styles: TextEdit[]
+  /** The whitespace that the other statements add or drop. */
+  readonly gaps: TextEdit[]
+  /** Those of the description blocks that take the colon form. */
+  readonly colons: TextEdit[]
+  /** The last of these blocks, whose text reads to the end of the line. */
+  readonly block: GraphStatement | undefined
+}
+
+/** The changes that the layouts make on the line from `line`. */
+function findEditsOnLine(
   source: Source,
   line: number,
   statements: readonly GraphStatement[],
-  { layouts, edits: lineEdits }: JoinedGraphLines,
+  layouts: ReadonlyMap<GraphStatement, AtomLayout>,
   kept: GraphKeptLines<GraphStatement>,
-): void {
+): EditsOnLine {
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
   const end = lineEndOf(source, line)
   // The gaps are judged on the line as it is printed: a block that takes the
   // colon form is written so, in place of its own layout.
   const colons: TextEdit[] = []
-  const accessibility = statements.find(isAccessibilityLineStatement)
   let printedStart = line
   let block: GraphStatement | undefined
   for (const statement of statements) {
@@ -619,6 +676,55 @@ function protectJoinedLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
+  return { styles, gaps, colons, block }
+}
+
+/** The layout with the gaps at `protectedGaps` printed as written. */
+function protect(
+  source: Source,
+  layout: AtomLayout,
+  protectedGaps: ReadonlySet<number>,
+): AtomLayout {
+  const rules = new Map(layout.rules)
+  // Without a rule, the gap keeps whether whitespace was written there.
+  for (const start of rules.keys()) {
+    if (protectedGaps.has(start)) rules.delete(start)
+  }
+  const remaining: TextEdit[] = []
+  const atoms = layout.atoms.map((atom) => {
+    if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
+      return atom
+    for (const edit of atom.edits) {
+      if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
+    }
+    return { ...atom, doc: undefined, edits: undefined }
+  })
+  replaceInAtoms(source, atoms, remaining)
+  return { ...layout, rules, atoms }
+}
+
+/**
+ * Compare all the changes together first. One gap can let a different colon
+ * reach a hash when another gap would break the only written match. Where the
+ * styles alone are safe, print them and keep the gaps needed for that reading.
+ * Otherwise the style lists stay as written and the gaps are judged with them.
+ * The gaps that are printed as written are returned.
+ */
+function protectJoinedLine(
+  source: Source,
+  line: number,
+  statements: readonly GraphStatement[],
+  { layouts, edits: lineEdits }: JoinedGraphLines,
+  kept: GraphKeptLines<GraphStatement>,
+): ReadonlySet<number> {
+  const { styles, gaps, colons, block } = findEditsOnLine(
+    source,
+    line,
+    statements,
+    layouts,
+    kept,
+  )
+  const accessibility = statements.find(isAccessibilityLineStatement)
   // A block printed with a colon replaces its own layout. Its other
   // statements contribute their ordinary spacing to the same comparison.
   const spacing = [...styles, ...gaps]
@@ -626,7 +732,7 @@ function protectJoinedLine(
     item.type.endsWith("AccDescrBlockStatement"),
   )
   if (holdsBlock) lineEdits.set(line, spacing)
-  if (spacing.length === 0) return
+  if (spacing.length === 0) return new Set()
 
   /**
    * Accessibility text reads to the end of the line, past its written range.
@@ -654,7 +760,7 @@ function protectJoinedLine(
     )
   }
 
-  if (!changes(spacing)) return
+  if (!changes(spacing)) return new Set()
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -664,23 +770,10 @@ function protectJoinedLine(
     for (const edit of styles) protectedGaps.add(edit.range[1])
   }
   for (const statement of statements) {
-    const layout = layouts.get(statement)!
-    const rules = new Map(layout.rules)
-    // Without a rule, the gap keeps whether whitespace was written there.
-    for (const start of rules.keys()) {
-      if (protectedGaps.has(start)) rules.delete(start)
-    }
-    const remaining: TextEdit[] = []
-    const atoms = layout.atoms.map((atom) => {
-      if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
-        return atom
-      for (const edit of atom.edits) {
-        if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
-      }
-      return { ...atom, doc: undefined, edits: undefined }
-    })
-    replaceInAtoms(source, atoms, remaining)
-    layouts.set(statement, { ...layout, rules, atoms })
+    layouts.set(
+      statement,
+      protect(source, layouts.get(statement)!, protectedGaps),
+    )
   }
   if (holdsBlock) {
     lineEdits.set(
@@ -688,21 +781,33 @@ function protectJoinedLine(
       spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
     )
   }
+  return protectedGaps
 }
 
 /**
  * Whether the `;` at `offset` of a graph must stay a terminator: a word can
  * take the line break, and a comment the whitespace that an agentflow name
- * needs. Only subgraphs and flows count empty statements as members
- * (diagrams/flowchart.md and diagrams/agentflow.md, Rejections outside the
- * grammar). `afterWords` holds the separators after the words.
+ * needs, and an empty statement can be a member (see `isMemberSemicolon`).
+ * `afterWords` holds the separators after the words.
  */
-export function needsGraphTerminator(
+function needsGraphTerminator(
   source: Source,
   offset: number,
   afterWords: ReadonlySet<number>,
 ): boolean {
-  if (afterWords.has(offset) || keepsNameTerminator(source, offset)) return true
+  return (
+    afterWords.has(offset) ||
+    keepsNameTerminator(source, offset) ||
+    isMemberSemicolon(source, offset)
+  )
+}
+
+/**
+ * Whether the `;` at `offset` is an empty statement that counts as a member.
+ * Only subgraphs and flows count them (diagrams/flowchart.md and
+ * diagrams/agentflow.md, Rejections outside the grammar).
+ */
+export function isMemberSemicolon(source: Source, offset: number): boolean {
   const [node, parent] = nodesAt(source, offset)
   return (
     (node?.type === "FlowchartEmptyStatement" ||
