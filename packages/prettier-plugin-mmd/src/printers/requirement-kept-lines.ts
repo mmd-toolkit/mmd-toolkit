@@ -75,16 +75,13 @@ export function findRequirementPercentDirectionLines(
 ): ReadonlySet<number> {
   // The lines that stay whatever the direction statements say, with those
   // that a comment joins to them (see `completeKeptLines`).
-  const { joined, verbatim } = completeKeptLines(source, {
+  const kept = completeKeptLines(source, {
     joined: findRequirementJoinedLines(source),
     verbatim: findRequirementVerbatimLines(source),
     ownIndentation: new Set(),
   })
   return new Set(
-    findPercentDirectionLines(source, diagramOf(source).body, {
-      joined,
-      verbatim,
-    }),
+    findPercentDirectionLines(source, diagramOf(source).body, kept),
   )
 }
 
