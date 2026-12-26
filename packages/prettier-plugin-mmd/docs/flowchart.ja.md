@@ -1034,6 +1034,7 @@ subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る�
 次の文が `:` で始まらないので、行を分けます。
 subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
 2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
+ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
 
@@ -1051,6 +1052,7 @@ subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
 [fixture: statements-one-per-line/semicolon-before-directive-and-colon-kept]
 [fixture: statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
 [fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。

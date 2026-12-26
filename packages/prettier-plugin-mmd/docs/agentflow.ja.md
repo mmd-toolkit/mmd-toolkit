@@ -1029,6 +1029,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture: names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
 [test: agentflow: end and a directive in a name of several parts]
 [fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
@@ -2996,6 +2997,10 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 そこで行を分けます。
 `flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
 2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
+ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+`click` を含む名前は、その後の id を、空白か `,` までを、
+数字も含めて丸ごと読みます。
+`flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -3013,6 +3018,9 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-split]
 [fixture: kept-lines/separator-before-empty-statement-and-colon-split]
 [fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-after-click-context-id-split]
+[fixture: kept-lines/separator-after-click-context-word-kept]
 [fixture: kept-lines/name-ending-in-a-word-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 

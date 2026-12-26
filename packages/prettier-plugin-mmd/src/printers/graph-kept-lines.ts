@@ -48,8 +48,14 @@ import type { AtomLayout } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
+  endsWithClickFragment,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
+import {
+  AGENTFLOW_KEYWORDS,
+  endsWithUnit,
+  FLOWCHART_KEYWORDS,
+} from "./graph-units.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
@@ -63,7 +69,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
-  isWordCharacter,
+  isDigit,
 } from "./source.ts"
 
 export type GraphStatement = FlowchartStatement | AgentflowStatement
@@ -245,47 +251,6 @@ function holdsOtherSemicolon(
 }
 
 /**
- * The keywords of both graph diagrams that are a unit where no word character
- * follows them (diagrams/flowchart.md, The statement context, rules 7, 12, and
- * 13).
- */
-const SHARED_KEYWORDS: readonly string[] = [
-  "style",
-  "default",
-  "linkStyle",
-  "interpolate",
-  "classDef",
-  "class",
-  "end",
-  "_self",
-  "_blank",
-  "_parent",
-  "_top",
-]
-
-/** The shared keywords and those of rules 10 and 11, in their order. */
-const FLOWCHART_KEYWORDS: readonly string[] = [
-  ...SHARED_KEYWORDS,
-  "flowchart-elk",
-  "swimlane-beta",
-  "graph",
-  "flowchart",
-  "subgraph",
-]
-
-/**
- * The shared keywords and those that take the place of rules 10 and 11
- * (diagrams/agentflow.md, Shared units and ordered contexts).
- */
-const AGENTFLOW_KEYWORDS: readonly string[] = [
-  ...SHARED_KEYWORDS,
-  "agentflow-beta",
-  "flow",
-  "connector",
-  "global",
-]
-
-/**
  * Whether a text, which begins where a unit starts, ends with one of `words`
  * as a unit of its own, or with `direction`: the direction line takes
  * `direction` after any run of characters (diagrams/flowchart.md, The
@@ -299,116 +264,68 @@ const AGENTFLOW_KEYWORDS: readonly string[] = [
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
-  text: string,
+  last: LastText,
   words: readonly string[],
   end: number,
 ): boolean {
-  if (text.endsWith(DIRECTION)) return true
+  if (last.text.endsWith(DIRECTION)) return true
   return words.some((word) => {
-    if (!endsWithUnit(source, text, word)) return false
+    if (!endsWithLastUnit(source, last, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(text[text.length - word.length - 1]) ||
+      !isDigit(last.text[last.text.length - word.length - 1]) ||
       isFollowedByColon(source, end)
     )
   })
 }
 
-/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
-function endsWithUnit(source: Source, text: string, word: string): boolean {
+/**
+ * The text that the last node of a range ends with (see `textOfLastNode`), and
+ * whether it is a click id, which the click context reads as one unit
+ * (diagrams/flowchart.md, Click and callbacks).
+ */
+export interface LastText {
+  readonly text: string
+  readonly isClickId: boolean
+}
+
+/** Whether the last text of a range ends with a `word` unit. */
+function endsWithLastUnit(
+  source: Source,
+  { text, isClickId }: LastText,
+  word: string,
+): boolean {
+  if (isClickId) return text === word
   const keywords =
     source.root.body.type === "AgentflowDiagram"
       ? AGENTFLOW_KEYWORDS
       : FLOWCHART_KEYWORDS
-  return (
-    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
-  )
+  return endsWithUnit(text, word, keywords)
 }
 
 /**
  * Whether the first token from `offset` that is no `;` and no directive begins
  * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token. Nor does a `:` follow where a directive stands between
- * two `;`: it stays on the printed line, with the `;` before it.
+ * is that first token. Nor does a `:` follow where a directive on the line of a
+ * `;` comes before another `;`: it stays on the printed line with the first.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
-  let last: "none" | "semicolon" | "directive after a semicolon" = "none"
+  let semicolon: number | undefined
+  let followsSemicolonOnItsLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   for (; index < tokens.length; index++) {
     const { type, value, range } = tokens[index]
     if (type === "Directive") {
-      if (last === "semicolon") last = "directive after a semicolon"
+      followsSemicolonOnItsLine ||=
+        semicolon !== undefined &&
+        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
     } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
-      if (last === "directive after a semicolon") return false
-      last = "semicolon"
+      if (followsSemicolonOnItsLine) return false
+      semicolon = range[0]
     } else return source.text[range[0]] === ":"
   }
   return false
-}
-
-/** The characters that are a unit of their own (rule 17). */
-const PUNCTUATION_UNITS: ReadonlySet<string> = new Set("#:&;,*")
-
-/**
- * The characters beside letters and digits that an id run holds; a `-` is one
- * too where no `>`, `-`, or `.` follows it (rule 21).
- */
-const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
-
-/**
- * Whether a unit starts at `offset` of `text`, which begins where a unit
- * starts: the lexer reads each unit by the first rule that matches
- * (diagrams/flowchart.md, The statement context). `-->1click` is the number `1`
- * and `click`, `a1click` and `a-click` are ids.
- */
-function startsUnit(
-  text: string,
-  offset: number,
-  keywords: readonly string[],
-): boolean {
-  let at = 0
-  while (at < offset) at = findLexicalUnitEnd(text, at, keywords)
-  return at === offset
-}
-
-/**
- * Where the unit that starts at `start` ends, by the rules that can read the
- * characters of a name or a value; any other character is a unit of its own.
- */
-function findLexicalUnitEnd(
-  text: string,
-  start: number,
-  keywords: readonly string[],
-): number {
-  const keyword = keywords.find(
-    (candidate) =>
-      text.startsWith(candidate, start) &&
-      !isWordCharacter(text[start + candidate.length]),
-  )
-  if (keyword !== undefined) return start + keyword.length
-  let end = start
-  // Rule 16: a number.
-  while (isDigit(text[end])) end++
-  if (end > start) return end
-  if (PUNCTUATION_UNITS.has(text[start])) return start + 1
-  // Rule 20: `v` that no word character follows.
-  if (text[start] === "v" && !isWordCharacter(text[start + 1])) return start + 1
-  // Rule 21: an id run, as many characters as possible.
-  while (end < text.length && isIdRunCharacter(text, end)) end++
-  return Math.max(end, start + 1)
-}
-
-/** Whether a character is an ASCII digit. */
-function isDigit(character: string | undefined): boolean {
-  return character !== undefined && character >= "0" && character <= "9"
-}
-
-/** Whether an id run holds the character at `index`. */
-function isIdRunCharacter(text: string, index: number): boolean {
-  const character = text[index]
-  if (character === "-") return !">-.".includes(text[index + 1])
-  return isWordCharacter(character) || ID_RUN_MARKS.has(character)
 }
 
 /**
@@ -436,13 +353,37 @@ export function findWordEnd(source: Source, range: Range): number {
  * without the strings at its start: it begins where a unit starts. A node
  * does, so in `--x1click` the arrow `--x` ends before the id `1click`, and so
  * does what follows a string, which is one unit: `end` in the name `"a"end`.
- * A node also holds a word that a directive cuts in two.
+ * A node also holds a word that a directive cuts in two. Where a name of
+ * agentflow ends in the click context, the text is its last click id, which
+ * begins after a `,` of that context (see `endsInClickContext`).
  */
-export function textOfLastNode(source: Source, range: Range): string {
+export function textOfLastNode(source: Source, range: Range): LastText {
   const end = findWordEnd(source, range)
-  const node = nodesAt(source, end - 1).at(0)
+  const nodes = nodesAt(source, end - 1)
+  const node = nodes.at(0)
   const start = Math.max(node?.range[0] ?? range[0], range[0])
-  return textRead(source, findStringsEnd(source, start, end), end)
+  const text = textRead(source, findStringsEnd(source, start, end), end)
+  const isClickId = endsInClickContext(source, nodes, end)
+  return {
+    text: isClickId ? text.slice(text.lastIndexOf(",") + 1) : text,
+    isClickId,
+  }
+}
+
+/**
+ * Whether the part of an agentflow name that ends at `end` is read by the
+ * click context, `nodes` being those that hold its last character.
+ */
+function endsInClickContext(
+  source: Source,
+  nodes: readonly Node[],
+  end: number,
+): boolean {
+  const name = nodes.find((node) => node.type === "AgentflowName")
+  if (name === undefined) return false
+  const { parts } = name
+  const last = parts.findIndex((part) => part.range[1] >= end)
+  return endsWithClickFragment(source, parts.slice(0, last + 1))
 }
 
 /** Where the last string between `start` and `end` ends; `start` without one. */
@@ -480,9 +421,9 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textOfLastNode(source, range)
+    const lastText = textOfLastNode(source, range)
     const end = findWordEnd(source, range)
-    if (!endsWithWordReadWithLineBreaks(source, text, words, end)) continue
+    if (!endsWithWordReadWithLineBreaks(source, lastText, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -496,7 +437,7 @@ export function findSeparatorsAfterWords(
     if (separator?.value === ";")
       separators.push({
         range: separator.range,
-        followsDirection: text.endsWith(DIRECTION),
+        followsDirection: lastText.text.endsWith(DIRECTION),
       })
   }
   return separators
@@ -666,8 +607,12 @@ function endsBeforeEmptyBlock(
   if ([...textRead(source, to, block)].some(isWhitespace))
     return !readsOnPastSpace(source, to - 1)
   // Touching, the keyword of the block has to stay a unit of its own.
-  const text = `${textOfLastNode(source, word)}accDescr`
-  return endsWithUnit(source, text, "accDescr")
+  const last = textOfLastNode(source, word)
+  return endsWithLastUnit(
+    source,
+    { ...last, text: `${last.text}accDescr` },
+    "accDescr",
+  )
 }
 
 /**
@@ -748,11 +693,11 @@ function readsWordBefore(
   offset: number,
   { words, afterWords }: GraphKeptLines<GraphStatement>,
 ): boolean {
-  const text = textOfLastNode(source, findLastWordBefore(source, offset))
-  if (text.endsWith(DIRECTION)) return afterWords.has(offset)
+  const last = textOfLastNode(source, findLastWordBefore(source, offset))
+  if (last.text.endsWith(DIRECTION)) return afterWords.has(offset)
   return endsWithWordReadWithLineBreaks(
     source,
-    text,
+    last,
     words.filter((word) => !ACCESSIBILITY_WORDS.has(word)),
     offset,
   )

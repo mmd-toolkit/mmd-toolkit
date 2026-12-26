@@ -24,6 +24,7 @@ import {
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
+import { endsWithUnit } from "./graph-units.ts"
 import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
@@ -1548,6 +1549,23 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
 }
 
 /**
+ * The keywords that cut the text of a name into units. `default` and the link
+ * targets are not among them, so that a click id as `default"` is not cut
+ * before its `"`.
+ */
+const NAME_KEYWORDS: readonly string[] = [
+  "agentflow-beta",
+  "connector",
+  "classDef",
+  "linkStyle",
+  "global",
+  "class",
+  "style",
+  "flow",
+  "end",
+]
+
+/**
  * Whether the text of a name ends with the keyword `end` or `global` as a unit
  * of its own: those two keywords take the spaces and tabs after them, so that
  * the whitespace belongs to the name when a comment follows (diagrams/
@@ -1557,72 +1575,13 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
  * cannot say it: the text of a name before a `;` ends with its whitespace
  * whatever its last unit is.
  *
- * The text is cut into units from its start, by the lexical rules of the
- * statement context that agentflow reuses from flowchart, in the order of that
- * context and restarting at every position (the same section; flowchart.md,
- * rules 6, 10 to 12, 16, 17, 20, and 21): a string, a keyword that no word
- * character follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*`
- * (`:::` is three of them for the boundaries that this finds), an id run as
- * long as it goes, and any other single character: a `-`, a letter, a `^`, or
- * one whitespace character (agentflow reads one space unit for each). The text
- * ends with the keyword as a unit when the units before it end where it starts.
+ * The text ends with the keyword as a unit when the units before it end where
+ * it starts (see `endsWithUnit`).
  */
 export function endsWithSpaceTakingKeyword(text: string): boolean {
-  const spaceTakingKeyword = ["end", "global"].find((word) =>
-    text.endsWith(word),
+  return ["end", "global"].some((word) =>
+    endsWithUnit(text, word, NAME_KEYWORDS),
   )
-  if (spaceTakingKeyword === undefined) return false
-  const target = text.length - spaceTakingKeyword.length
-  // The keywords of the pieces of a name; the longer of two with the same
-  // start comes first.
-  const keywords = [
-    "agentflow-beta",
-    "connector",
-    "classDef",
-    "linkStyle",
-    "global",
-    "class",
-    "style",
-    "flow",
-    "end",
-    "v",
-  ]
-
-  /**
-   * Whether the character at `position` belongs to an id run: an ASCII letter
-   * or digit, one of `!"#$%&'*+./?\_` and the backquote, or a `-` followed by
-   * a character other than `>`, `-`, and `.` (rule 21).
-   */
-  function isIdRunCharacter(position: number): boolean {
-    const character = text[position]
-    if (character === "-") return !">-.".includes(text[position + 1] ?? ">")
-    return isWordCharacter(character) || "!\"#$%&'*+./?\\`".includes(character)
-  }
-
-  let offset = 0
-  while (offset < target) {
-    let end = offset + 1
-    const character = text[offset]
-    let keyword: string | undefined
-    for (const word of keywords) {
-      if (
-        text.startsWith(word, offset) &&
-        !isWordCharacter(text[offset + word.length])
-      ) {
-        keyword = word
-        break
-      }
-    }
-    if (character === '"') end = text.indexOf('"', end) + 1 || text.length
-    else if (keyword !== undefined) end = offset + keyword.length
-    else if (character >= "0" && character <= "9") {
-      while (text[end] >= "0" && text[end] <= "9") end++
-    } else if (!"#:&,*".includes(character) && isIdRunCharacter(offset)) {
-      while (end < text.length && isIdRunCharacter(end)) end++
-    }
-    offset = end
-  }
-  return offset === target
 }
 
 /**
@@ -1696,7 +1655,7 @@ function endsTheInput(source: Source, offset: number): boolean {
  * kinds the AST already recognizes (diagrams/agentflow.md, Names, strings, and
  * click text).
  */
-function endsWithClickFragment(
+export function endsWithClickFragment(
   source: Source,
   parts: AgentflowName["parts"],
 ): boolean {

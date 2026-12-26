@@ -1,4 +1,4 @@
-import { isSpaceOrTab } from "./source.ts"
+import { isDigit, isSpaceOrTab } from "./source.ts"
 
 /**
  * The color functions of the older syntax, by name in lower case: whether the
@@ -26,11 +26,6 @@ function isCssWhitespace(character: string): boolean {
     character === "\f" ||
     character === "\r"
   )
-}
-
-/** Whether a character is one of the ASCII digits; false past the end. */
-function isDigit(character: string | undefined): boolean {
-  return character !== undefined && character >= "0" && character <= "9"
 }
 
 /**

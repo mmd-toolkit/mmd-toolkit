@@ -956,8 +956,10 @@ names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
-names-and-headings/heading-end-keyword-directive-semicolon-comment-kept] [test:
-agentflow: end and a directive in a name of several parts] [fixture:
+names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture:
+names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
+[test: agentflow: end and a directive in a name of several parts] [fixture:
 names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture:
@@ -2786,13 +2788,16 @@ next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
 `A --> 1accDescr;;:` is an empty statement, which stays printed, so the line is
 split there. Outside a `flow`, `A --> 1accDescr;%%{x}%%;:` is split too: the
 directive between the two `;` stays on the line, and so does the `;` before it.
-Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line. A `linkStyle` statement that names
-links by number and holds `interpolate` and no other style, as in
-`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
-drawn: mermaid.js reads the space after the block as a style of whitespace only
-and adds `fill:none` to the link, and with the block on a line of its own the
-link takes the fill that `themeCSS` gives the links.
+With the directive on a later line than the first `;`, that `;` stays. A name
+that holds `click` reads the id after it whole, up to a space or a `,`, digits
+included: the line of `flow click 1click ;A` is split, and that of
+`flow click click ;A` is kept. Keep a style statement whose final style is empty
+together with following empty description blocks that start on its line. A
+`linkStyle` statement that names links by number and holds `interpolate` and no
+other style, as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one
+line for what is drawn: mermaid.js reads the space after the block as a style of
+whitespace only and adds `fill:none` to the link, and with the block on a line
+of its own the link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
@@ -2802,7 +2807,10 @@ kept-lines/accessibility-word-after-a-number-separator-kept] [fixture:
 kept-lines/accessibility-word-after-a-number-separator-split] [fixture:
 kept-lines/separator-before-empty-statement-and-colon-split] [fixture:
 kept-lines/separator-before-directive-between-semicolons-and-colon-split]
-[fixture: kept-lines/name-ending-in-a-word-split] [corpus fixture:
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept] [fixture:
+kept-lines/separator-after-click-context-id-split] [fixture:
+kept-lines/separator-after-click-context-word-kept] [fixture:
+kept-lines/name-ending-in-a-word-split] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep

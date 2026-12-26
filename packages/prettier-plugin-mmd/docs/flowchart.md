@@ -990,8 +990,9 @@ statement starts with `{`: `A-->1accDescr;:` stays on one line, and
 is an empty statement, which stays printed, so the next statement does not start
 with `:` and the line is split. So is `A-->1accDescr;%%{x}%%;:` outside a
 subgraph: the directive between the two `;` stays on the line, and so does the
-`;` before it. In `A-->a&1click`, `A-->a-click`, `A-->_click`, and
-`A-->xv*click` the word is part of one id, and the line is split.
+`;` before it. With the directive on a later line than the first `;`, that `;`
+stays. In `A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the
+word is part of one id, and the line is split.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
@@ -1013,6 +1014,8 @@ statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
 [fixture:
 statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
