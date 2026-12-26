@@ -679,22 +679,7 @@ function inlineAtomGap(
   }
 
   const written = source.text.slice(previous.end, atom.start)
-  // U+2028 and U+2029 can end a segment of the line rule or a direction
-  // line. Keep them unless mermaid.js reads the gap as it reads spaces.
-  if (
-    includesLineSeparator(written) &&
-    layout.joinedBefore?.has(atom.start) !== true &&
-    (layout.keptSeparatorGaps?.has(atom.start) === true ||
-      (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
-        !printsSeparatorGapAsSpaces(
-          source,
-          previous.end,
-          atom.start,
-          atom.doc === undefined
-            ? writtenWithRespellings(source, atom.start, atom.end).charAt(0)
-            : source.text.charAt(atom.start),
-        )))
-  )
+  if (keepsSeparatorGap(source, layout, previous.end, atom))
     return { doc: written }
   // Inside a stretch of the line rule, keep whether whitespace was written.
   const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
@@ -703,6 +688,34 @@ function inlineAtomGap(
       : " "
     : spaceFor(rule, previous, atom)
   return { doc: whitespace, spaced: whitespace !== "" }
+}
+
+/**
+ * Whether the gap from `from` to `atom` is printed as written for a U+2028 or
+ * U+2029 in it: these characters can end a segment of the line rule or a
+ * direction line, so they are kept unless mermaid.js reads the gap as it reads
+ * spaces.
+ */
+export function keepsSeparatorGap(
+  source: Source,
+  layout: AtomLayout,
+  from: number,
+  atom: Atom,
+): boolean {
+  return (
+    includesLineSeparator(source.text.slice(from, atom.start)) &&
+    layout.joinedBefore?.has(atom.start) !== true &&
+    (layout.keptSeparatorGaps?.has(atom.start) === true ||
+      (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
+        !printsSeparatorGapAsSpaces(
+          source,
+          from,
+          atom.start,
+          atom.doc === undefined
+            ? writtenWithRespellings(source, atom.start, atom.end).charAt(0)
+            : source.text.charAt(atom.start),
+        )))
+  )
 }
 
 /**

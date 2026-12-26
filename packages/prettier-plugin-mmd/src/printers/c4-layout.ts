@@ -214,7 +214,7 @@ function indentC4BeforeBody(
   let aligned = layout
   for (const block of blocks) {
     const text = source.text.slice(...block.range)
-    if (text.includes(";")) continue
+    if (keepsC4NullBlock(source, block)) continue
     aligned = spaceDescriptionOpening(source, block.range[0], aligned)
     const compacted = compactEmptyInterior(source, block, aligned)
     if (compacted !== null) {
@@ -517,6 +517,14 @@ function breaksLineOutsideDirectives(
   return source.text.slice(at, to).includes("\n")
 }
 
+/** The layout keeps a whole empty block where it holds a semicolon. */
+export function keepsC4NullBlock(
+  source: Source,
+  block: C4AccDescrBlockStatement,
+): boolean {
+  return source.text.slice(...block.range).includes(";")
+}
+
 /**
  * Preserve semicolon-bearing null blocks. The text of the line is protected
  * where formatting it could change which `;` the line rule ignores (common.md,
@@ -526,7 +534,7 @@ function breaksLineOutsideDirectives(
 function findC4NullBlocks(source: Source, statement: C4Call): Atom[] {
   if (statement.type !== "C4BoundaryStatement") return []
   return statement.beforeBody
-    .filter((block) => source.text.slice(...block.range).includes(";"))
+    .filter((block) => keepsC4NullBlock(source, block))
     .map((block) => ({ start: block.range[0], end: block.range[1] }))
 }
 

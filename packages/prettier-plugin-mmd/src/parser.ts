@@ -4,6 +4,7 @@ import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
 import { agentflowLayouts } from "./printers/agentflow.ts"
+import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
@@ -69,7 +70,10 @@ export class NotFormattedError extends Error {
  * for its code frame. Any other error, such as a bug in the parser, is
  * rethrown unchanged.
  */
-export function parseDocument(text: string): FormattedDocument {
+export function parseDocument(
+  text: string,
+  options?: ParserOptions<MermaidAst>,
+): FormattedDocument {
   const written = parseText(text)
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
@@ -92,20 +96,26 @@ export function parseDocument(text: string): FormattedDocument {
     document,
     spaceSeparatorsBeforeJoins(document.source),
   )
+  // Read the line ends that C4 prints before deciding which descriptions
+  // end their line, including those rewritten before layout.
+  const broken = readAgain(
+    spaced,
+    breakC4DescriptionLines(spaced.source, options),
+  )
   // Keep the same description lines even when other blocks are rewritten
   // before layout (docs/compatibility.md, A description block on one line).
-  const { type } = spaced.source.root.body
+  const { type } = broken.source.root.body
   const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
-    spaced.source,
+    broken.source,
     type === "FlowchartDiagram"
       ? flowchartLayouts
       : type === "AgentflowDiagram"
         ? agentflowLayouts
         : undefined,
   )
-  const result = readAgain(spaced, rewritten)
+  const result = readAgain(broken, rewritten)
   if (verbatim.size === 0) return result
-  const lines = result === spaced ? verbatim.keys() : verbatim.values()
+  const lines = result === broken ? verbatim.keys() : verbatim.values()
   return {
     ...result,
     source: { ...result.source, verbatimDescriptionLines: new Set(lines) },
@@ -158,7 +168,7 @@ function parseForHost(
   text: string,
   options: ParserOptions<MermaidAst>,
 ): FormattedDocument {
-  const document = parseDocument(text)
+  const document = parseDocument(text, options)
   if (
     document.textRules?.printsAsWritten &&
     options.parentParser !== undefined
