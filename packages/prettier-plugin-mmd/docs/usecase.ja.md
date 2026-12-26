@@ -780,13 +780,19 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/directive-apart-from-closer]
 [test: usecase: stereotype with U+2029 between a semicolon and a directive]
 
-先頭の無視される `;` の前の余白を取ると、
-`;` とそれに接するディレクティブは値の外になるので、その後の空白も余白です。
+先頭の無視される `;` の前の余白を取ると、その `;` は、
+空白を挟まずに続く無視される `;` やディレクティブと一緒に値の外になるので、
+その後の空白も余白です。
 この空白は取り、後ろにディレクティブが続くときは、
-`;` の後に空白を 1 つ残します。
+ディレクティブの前に空白を 1 つ残します。
 `A[style:#a] << ; x>>` は `A[style:#a] <<;x>>` になり、
 同じ文の `<< ; %%{y}%%x>>` は `<<; %%{y}%%x>>` になります。
 この空白の中の U+2028 と U+2029 には、上の行の規則を適用します。
+最初の `;` の前の余白を行の規則が保つときは、`;` は値の中に残り、
+その後の空白は書かれたままです。
+`A[style:#a classDef:#b] << ;  x#c;>>` はこのまま印字します。
+詳しくは [Statements and semicolons](#statements-and-semicolons)
+を参照してください。
 
 [fixture: stereotypes/semicolon-first]
 [fixture: stereotypes/semicolon-first-after-directive]
@@ -800,6 +806,11 @@ mermaid.js が読む `;` も含めません。
 [test: usecase: stereotype separator kept after a leading semicolon]
 [test: usecase: stereotype separators after two leading semicolons]
 [test: usecase: stereotype comment line after a leading semicolon]
+[test: usecase: stereotype padding kept before a leading semicolon]
+[test: usecase: stereotype separator after two touching leading semicolons]
+[test: usecase: stereotype directive between two leading semicolons]
+[test: usecase: stereotype directive apart from two leading semicolons]
+[test: usecase: stereotype semicolon before a directive and another semicolon]
 
 行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -879,7 +890,7 @@ mermaid.js は行を読む前にディレクティブを取り除くので、
 その行の `>>` の前にディレクティブが立つこともあります。
 `>>` が最後のディレクティブに接するときと、
 間にあるのが閉じていないディレクティブの取り込む空白だけのときは、
-ディレクティブとその前の空白は書かれたままにします。
+最初のディレクティブの前の空白は書かれたままにします。
 `actor A <<x`、U+2028、`%% c`、改行、空白 1 つと `%%{y}%%>>` は空白を保ち、
 空白がなければ、コメントは値の外のままです。
 
@@ -889,6 +900,7 @@ mermaid.js は行を読む前にディレクティブを取り除くので、
 [test: usecase: a space after a directive before the closer after a comment line]
 [test: usecase: a no-break space before a directive against the closer after a comment line]
 [test: usecase: an unclosed directive that takes a no-break space before the closer]
+[test: usecase: stereotype two directives against the closer after a comment line]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
 `>>` の前の余白の取り除き方は変わりません。

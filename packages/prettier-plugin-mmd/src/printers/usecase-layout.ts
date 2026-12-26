@@ -1002,7 +1002,12 @@ function addElementRules(
     if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
       rules.set(trimmed[0], "space")
     else if (!edgeDirective) rules.set(trimmed[0], "none")
-    const semicolonGaps = gapsAfterLeadingSemicolons(source, trimmed, rules)
+    const semicolonGaps = gapsAfterLeadingSemicolons(
+      source,
+      stereotype.range[0],
+      trimmed,
+      rules,
+    )
     for (const [, start] of semicolonGaps) joinedBefore.add(start)
     // A text that ends in `>` keeps its whitespace before the closer: without
     // it the first `>>` would start at that `>`, since mermaid.js removes
@@ -1013,8 +1018,6 @@ function addElementRules(
     if (trimsEnd) rules.set(closing.range[0], "none")
     // Only inline whitespace disappears before a trailing directive
     // (printAbsentItems). Follow directives only if they will touch the text.
-    // One that is not closed reaches the closer also past the whitespace that
-    // it takes.
     let after = stereotype.range[1]
     if (
       after < closing.range[0] &&
@@ -1024,7 +1027,7 @@ function addElementRules(
         after < closing.range[0] &&
         findDirectiveRangeStartingAt(source, after) !== undefined
       )
-        after = skipRemoved(source, after)
+        after = skipDirective(source, after)
     }
     stereotypes.push({
       value: stereotype,
@@ -1048,26 +1051,32 @@ function addElementRules(
  * The whitespace after each ignored `;` that starts the stereotype text, where
  * the padding before the `;` is removed. The `;` then stands against what comes
  * before the value, which leaves it outside the value on the next parse, and so
- * do the directives that touch it. The whitespace after them is then padding
- * (docs/usecase.md, Stereotypes). Sets the rule of each of these gaps.
+ * do the `;` and the directives that touch it. The whitespace after them is
+ * then padding (docs/usecase.md, Stereotypes). Sets the rule of each of these
+ * gaps.
  */
 function gapsAfterLeadingSemicolons(
   source: Source,
+  valueStart: number,
   [start, end]: Range,
   rules: Map<number, GapRule>,
 ): Range[] {
   const gaps: Range[] = []
+  // Padding that the line rule keeps leaves the `;` after it inside the value.
+  if (isInsideStyleRuleStretch(source, valueStart, start)) return gaps
   let position = start
   while (
     rules.get(position) === "none" &&
     source.ignoredSemicolons.has(position)
   ) {
     let after = position
-    while (
-      source.ignoredSemicolons.has(after) ||
-      findDirectiveRangeStartingAt(source, after) !== undefined
-    )
-      after = skipRemoved(source, after)
+    let semicolonsEnd = position
+    for (;;) {
+      if (source.ignoredSemicolons.has(after)) semicolonsEnd = ++after
+      else if (findDirectiveRangeStartingAt(source, after) !== undefined)
+        after = skipDirective(source, after)
+      else break
+    }
     let next = after
     while (
       next < end &&
@@ -1076,9 +1085,9 @@ function gapsAfterLeadingSemicolons(
     )
       next++
     if (next === after || next === end) break
-    // The gap starts at the `;`, as on the next parse, where the directives
-    // that touch it are items of the gap.
-    gaps.push([position + 1, next])
+    // The gap starts after the last of those `;`, as on the next parse, where
+    // the directives after it are items of the gap.
+    gaps.push([semicolonsEnd, next])
     // A directive here is the start of the text, whose side keeps its written
     // whitespace.
     if (findDirectiveRangeStartingAt(source, next) === undefined)
@@ -1086,6 +1095,18 @@ function gapsAfterLeadingSemicolons(
     position = next
   }
   return gaps
+}
+
+/**
+ * Where the directive that starts at `offset` ends, after the whitespace that
+ * one that is not closed takes. A `;` that follows is not passed.
+ */
+function skipDirective(source: Source, offset: number): number {
+  const [, directiveEnd] = findDirectiveRangeStartingAt(source, offset)!
+  const removedEnd = skipRemoved(source, offset)
+  let end = directiveEnd
+  while (end < removedEnd && isWhitespace(source.text[end])) end++
+  return end
 }
 
 /**

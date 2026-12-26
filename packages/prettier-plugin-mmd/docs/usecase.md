@@ -696,11 +696,16 @@ stereotypes/directive-apart-from-closer] [test: usecase: stereotype with U+2029
 between a semicolon and a directive]
 
 Removing the padding before an ignored `;` at the start of the text puts the `;`
-and the directives that touch it outside the value, so the whitespace after them
-is padding too. It is removed, and where a directive follows it, one space stays
-after the `;`. Thus `A[style:#a] << ; x>>` becomes `A[style:#a] <<;x>>`, and
+outside the value, with the ignored `;` and the directives that follow it
+without whitespace between them, so the whitespace after these is padding too.
+It is removed, and where a directive follows it, one space stays before the
+directive. Thus `A[style:#a] << ; x>>` becomes `A[style:#a] <<;x>>`, and
 `<< ; %%{y}%%x>>` in such a statement becomes `<<; %%{y}%%x>>`. The line rule
-above applies to a U+2028 or U+2029 in this whitespace.
+above applies to a U+2028 or U+2029 in this whitespace. Where the line rule
+keeps the padding before the first `;` (see
+[Statements and semicolons](#statements-and-semicolons)), the `;` stays in the
+value and the whitespace after it stays as written, so
+`A[style:#a classDef:#b] << ;  x#c;>>` is printed as it is.
 
 [fixture: stereotypes/semicolon-first] [fixture:
 stereotypes/semicolon-first-after-directive] [fixture:
@@ -712,7 +717,12 @@ stereotypes/semicolon-first-directive-and-semicolon] [fixture:
 stereotypes/semicolon-first-final-gt] [test: usecase: stereotype separator after
 a leading semicolon] [test: usecase: stereotype separator kept after a leading
 semicolon] [test: usecase: stereotype separators after two leading semicolons]
-[test: usecase: stereotype comment line after a leading semicolon]
+[test: usecase: stereotype comment line after a leading semicolon] [test:
+usecase: stereotype padding kept before a leading semicolon] [test: usecase:
+stereotype separator after two touching leading semicolons] [test: usecase:
+stereotype directive between two leading semicolons] [test: usecase: stereotype
+directive apart from two leading semicolons] [test: usecase: stereotype
+semicolon before a directive and another semicolon]
 
 Where the line rule keeps the gap before `>>` (see
 [Statements and semicolons](#statements-and-semicolons)), one space stays there.
@@ -783,10 +793,10 @@ closer]
 
 Directives can stand before the `>>` on that line, since mermaid.js removes them
 before it reads the line. Where the `>>` touches the last of them, or only
-whitespace that a directive that is not closed takes stands between them, they
-and the whitespace before them stay as written. Thus `actor A <<x`, U+2028,
-`%% c`, a line break, a space, and `%%{y}%%>>` keeps the space, and without the
-space the comment stays outside the value.
+whitespace that a directive that is not closed takes stands between them, the
+whitespace before the first of them stays as written. Thus `actor A <<x`,
+U+2028, `%% c`, a line break, a space, and `%%{y}%%>>` keeps the space, and
+without the space the comment stays outside the value.
 
 [test: usecase: a directive against the closer after a comment line] [test:
 usecase: a space and a directive against the closer after a comment line] [test:
@@ -794,7 +804,8 @@ usecase: an unclosed directive against the closer after a comment line] [test:
 usecase: a space after a directive before the closer after a comment line]
 [test: usecase: a no-break space before a directive against the closer after a
 comment line] [test: usecase: an unclosed directive that takes a no-break space
-before the closer]
+before the closer] [test: usecase: stereotype two directives against the closer
+after a comment line]
 
 A comment line that stands at the start of the text, after a U+2028 or U+2029
 and a line break, changes nothing in how the padding before the `>>` is removed:
