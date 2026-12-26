@@ -2531,7 +2531,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 after a `;` that follows the styles of a line in a flow",
     "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
     "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
-
+  ],
+  [
     "U+2028 after a `;` before a direction line, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028direction LR\nend\n",
     "flowchart TD\n  subgraph S\n    B --> click;\u2028direction LR\n  end\n",
