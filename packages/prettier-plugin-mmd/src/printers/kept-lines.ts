@@ -7,6 +7,8 @@ import type {
   RequirementStatement,
   Root,
   Token,
+  StateDirectionStatement,
+  StateStatement,
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
@@ -4214,30 +4216,33 @@ interface DirectionLineRule {
 const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
 
 /**
- * The lines of the direction statements among `statements`, and in their
- * subgraphs, that the printer keeps as written because the text before them
- * starts with `%%`: moved to a line of its own, such a statement is a comment.
- * A statement over several lines is kept, since only its first line would be
- * the comment, and so is the last direction statement of a diagram or subgraph
- * where the direction would change without it (docs/er.md, Statements one per
- * line, and docs/requirement.md, Statements one per line). Without a direction
- * statement the direction is `unset`, and `kept` holds the lines that stay
- * whatever these statements say. A `%%{` starts a directive.
+ * The lines of the direction statements among `statements`, and in the bodies
+ * that have a direction of their own (see `findDirectionBodies`), that the
+ * printer keeps as written because the text before them starts with `%%`:
+ * moved to a line of its own, such a statement is a comment. A statement over
+ * several lines is kept, since only its first line would be the comment, and
+ * so is the last direction statement of a diagram or a body where the
+ * direction would change without it (docs/er.md, Statements one per line,
+ * docs/requirement.md, Statements one per line, and docs/state.md, Statements
+ * one per line). Without a direction statement the direction is `unset`, and
+ * `kept` holds the lines that stay whatever these statements say. A `%%{`
+ * starts a directive.
  */
 export function findPercentDirectionLines(
   source: Source,
-  statements: readonly (ErStatement | RequirementStatement)[],
+  statements: readonly DirectionHolder[],
   kept: ReadonlySet<number>,
   unset: string | null = "TB",
 ): number[] {
   const lines = statements.flatMap((statement) =>
-    statement.type === "ErSubgraphStatement"
-      ? findPercentDirectionLines(source, statement.body, kept, null)
-      : [],
+    findDirectionBodies(statement).flatMap((body) =>
+      findPercentDirectionLines(source, body.statements, kept, body.unset),
+    ),
   )
   const directions = statements.flatMap((statement) =>
     statement.type === "ErDirectionStatement" ||
-    statement.type === "RequirementDirectionStatement"
+    statement.type === "RequirementDirectionStatement" ||
+    statement.type === "StateDirectionStatement"
       ? [statement]
       : [],
   )
@@ -4250,8 +4255,8 @@ export function findPercentDirectionLines(
   /**
    * Whether the value would stay behind where the first line of the printed
    * statement is a comment. A line break between the words is printed as a
-   * space, so the printed statement takes more than one line only where a
-   * comment line or a directive with a line break stands between them.
+   * space, and mermaid.js removes a directive before the comment lines, so
+   * only a comment line between the words leaves the value behind.
    */
   function isSplitByItsComment(
     direction: (typeof directions)[number],
@@ -4259,9 +4264,7 @@ export function findPercentDirectionLines(
     return (
       startsWithPercents(source, direction) &&
       findTriviaBetween(source, ...direction.range).some(
-        (item) =>
-          item.type === "Comment" ||
-          source.text.slice(...item.range).includes("\n"),
+        (item) => item.type === "Comment",
       )
     )
   }
@@ -4283,10 +4286,43 @@ export function findPercentDirectionLines(
   return lines
 }
 
+/** A statement of a diagram type whose direction lines can start with `%%`. */
+type DirectionHolder = ErStatement | RequirementStatement | StateStatement
+
+/**
+ * The bodies in `statement` that have a direction of their own, each with the
+ * direction that it has without a direction statement: the body of an ER
+ * subgraph, which has none, and the body of a state, or each of its concurrent
+ * regions, which have `TB` (docs/db-from-tree/state.md in the tests package).
+ */
+function findDirectionBodies(
+  statement: DirectionHolder,
+): { statements: readonly DirectionHolder[]; unset: string | null }[] {
+  if (statement.type === "ErSubgraphStatement")
+    return [{ statements: statement.body, unset: null }]
+  if (
+    statement.type !== "StateCompositeStatement" &&
+    statement.type !== "StateAliasDefinitionStatement"
+  )
+    return []
+  let region: StateStatement[] = []
+  const regions = [region]
+  for (const inner of statement.body ?? []) {
+    if (inner.type === "StateDividerStatement") regions.push((region = []))
+    else region.push(inner)
+  }
+  return regions.map((statements) => ({ statements, unset: "TB" }))
+}
+
 /** Whether the text before `direction` starts with `%%` and no directive. */
 function startsWithPercents(
   source: Source,
-  { textBefore }: ErDirectionStatement | RequirementDirectionStatement,
+  {
+    textBefore,
+  }:
+    | ErDirectionStatement
+    | RequirementDirectionStatement
+    | StateDirectionStatement,
 ): boolean {
   if (textBefore === null) return false
   const text = textRead(source, ...textBefore.range).trimStart()
@@ -4392,17 +4428,47 @@ function findStyleLinesStart(source: Source, offset: number): number {
 }
 
 /**
- * Whether the spacing of styles drops the separator at `offset`: it stands in
- * whitespace right after a `,`, and no comment or directive follows it there.
+ * Whether the spacing of styles drops the separator at `offset`, in the lines
+ * that start at `from`: it stands in whitespace right after a `,`, or in the
+ * whitespace before the first style of an ER `style` or `classDef` statement
+ * with no comment or directive before it there, and no comment or directive
+ * follows it there.
  */
 function isDroppedByStyleSpacing(
   source: Source,
   from: number,
   offset: number,
 ): boolean {
+  if (source.text.slice(offset).trimStart().startsWith("%%")) return false
+  const before = source.text.slice(from, offset).trimEnd()
   return (
-    source.text.slice(from, offset).trimEnd().endsWith(",") &&
-    !source.text.slice(offset).trimStart().startsWith("%%")
+    before.endsWith(",") ||
+    (!before.endsWith("%%") && standsBeforeFirstStyle(source, from, offset))
+  )
+}
+
+/**
+ * Whether `offset` stands before the first style of the ER `style` or
+ * `classDef` statement that starts at `from`, outside its names.
+ */
+function standsBeforeFirstStyle(
+  source: Source,
+  from: number,
+  offset: number,
+): boolean {
+  const statement = findHoldingStatement(source, from)
+  if (
+    statement?.type !== "ErStyleStatement" &&
+    statement?.type !== "ErClassDefStatement"
+  )
+    return false
+  const names =
+    statement.type === "ErStyleStatement"
+      ? statement.entities
+      : statement.cssClasses
+  return (
+    offset < statement.styles[0].range[0] &&
+    !names.some(({ range }) => range[0] <= offset && offset < range[1])
   )
 }
 

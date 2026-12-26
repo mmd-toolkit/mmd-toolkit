@@ -1225,14 +1225,14 @@ erDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは印字の形が 2 行以上になるときで、
-語の間にコメント行や改行を持つディレクティブがある場合がその例です。
-このとき値はコメント行の後に取り残されます。
+1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 その文の前で、ディレクティブを含む説明ブロックを `:` で印字する場合を除き、
 描きは変わりません。
+語の間のディレクティブは、改行があってもなくても、何も変えません。
+mermaid.js がディレクティブをコメント行より先に取り除くからです。
 コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
 この判断に数えます。
 `:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
@@ -1259,6 +1259,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line with TB that starts with %% on its line in a subgraph]
 [test: ER: keeps a direction line over lines that starts with %% before a later direction]
 [test: ER: keeps the last direction line where an earlier one stays at the first column]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 
 ### 空行
 
@@ -3495,6 +3496,8 @@ mermaid.js は `style A x:y,:direction;`、改行、
 そのため、書かれたとおりに印字する行を除き、そこでは `;` を削除します。
 `,` の直後の空白にあり、後にコメントもディレクティブも続かないその文字は、
 スタイルの空白の整形が落とすので、数えません。
+最初のスタイルの前の空白にある文字も、
+その空白にコメントもディレクティブもなければ、同じく落とすので、数えません。
 ディレクティブやコメントの中の文字も、mermaid.js が行を読む前に取り除くので、
 数えません。
 コメントやディレクティブのそばで印字に残る文の改行も、その範囲をそこで切ります。
@@ -3525,6 +3528,11 @@ mermaid.js はそこで方向の行を読まないからです。
 [test: ER: drops the `;` of a classDef where a comment line keeps the line break before the direction]
 [test: ER: drops the `;` of a style where a directive line keeps the line break before the direction]
 [test: ER: keeps the `;` of a style after U+2028 on a line printed as written]
+[test: ER: keeps the `;` of a style with U+2028 before the first style]
+[test: ER: keeps the `;` of a classDef with U+2028 before the first style]
+[test: ER: keeps the `;` of a style with U+2028 after style]
+[test: ER: keeps the `;` of a style with U+2028 before the first style on a line that a quoted `;` keeps together]
+[test: ER: drops the `;` of a style where a directive before U+2028 before the first style stays]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)

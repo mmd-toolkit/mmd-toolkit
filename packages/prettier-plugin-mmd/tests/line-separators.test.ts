@@ -53500,6 +53500,31 @@ describe("a state statement that joining would turn into a direction line", () =
       "stateDiagram-v2\n  classDef c\n    direction\n  LR\n",
     ],
     [
+      "state: keeps a direction line that starts with %% on the line of an empty block with U+2028",
+      "stateDiagram-v2\naccDescr {\u2028} %% direction LR\n",
+      "stateDiagram-v2\n  accDescr {} %% direction LR\n",
+    ],
+    [
+      "state: keeps U+2028 inside an empty description block after a statement on a line with a `;`",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  A : x; accDescr {\u2028} direction LR\n",
+    ],
+    [
+      "state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} %% direction LR\n",
+      "stateDiagram-v2\n  A : x; accDescr {\u2028} %% direction LR\n",
+    ],
+    [
+      "state: prints {} for an empty description block with U+2028 after a transition",
+      "stateDiagram-v2\nA --> B accDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  A --> B\n  accDescr {}\n  direction LR\n",
+    ],
+    [
+      "state: prints {} for an empty description block with U+2028 on a `;` line without a direction",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} B\n",
+      "stateDiagram-v2\n  A: x; accDescr {} B\n",
+    ],
+    [
       "state: joins a classDef of a composite state on the line that opens its body with a `;`",
       "stateDiagram-v2\nstate Parent {\nstate Child; { classDef c\ndirection LR\n}\n}\n",
       "stateDiagram-v2\n  state Parent {\n    state Child; { classDef c direction LR\n    }\n  }\n",
@@ -53563,6 +53588,68 @@ describe("a state statement that joining would turn into a direction line", () =
       "state: joins a floating note whose second line holds a direction",
       'stateDiagram-v2\nnote\n"x\ndirection LR" as N\n',
       'stateDiagram-v2\n  note "x\ndirection LR" as N\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a description block before a U+2028 or a U+2029 and a comment line", () => {
+  it.each([
+    [
+      "ER: keeps the braces of a description block before a directive, U+2028, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}%%{init: {}}%%\u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}%%{init: {}}%%\u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before U+2028 and a comment line on the next line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028\n%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2028\n%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before U+2028, an empty line, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028\n\n%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2028\n\n%% c\nB\n",
+    ],
+    [
+      "ER: writes a description block with the `:` before U+2028 and a name",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028B\n",
+      "erDiagram\n  accDescr: %%{init: {}}%% alpha\n  \u2028B\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before a name that starts with U+2028 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%alpha}\u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before a U+2029 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2029%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2029%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before spaces, U+2028, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a} \u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a} \u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps a description before a direction line where a name starts with U+2028",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028%% c\n%% direction LR\naccDescr {%%{init: {}}%%beta} %% direction LR\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%alpha}\u2028%% c\n%% direction LR\naccDescr {%%{init: {}}%%beta} %% direction LR\n",
+    ],
+    [
+      "treeView: keeps the braces of a description block before a node name that starts with U+2028 and a comment line",
+      'treeView-beta\naccDescr {%%{init: {}}%%a}\u2028%% c\n"a"\n',
+      'treeView-beta\naccDescr {%%{init: {}}%%a}\u2028%% c\n"a"\n',
+    ],
+    [
+      "Gantt: writes a description block with the `:` before U+2028 and a comment line that is no name",
+      "gantt\naccDescr {%%{init: {}}%%a}\u2028%% c\ntitle t\n",
+      "gantt\n  accDescr: %%{init: {}}%% a\n  %% c\n  title t\n",
+    ],
+    [
+      "ER: writes a description block with the `:` before a name between two U+2028 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028B\u2028%% c\nC\n",
+      "erDiagram\n  accDescr: %%{init: {}}%% a\n  \u2028B\u2028%% c\nC\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -53720,6 +53807,31 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "ER: keeps the `;` of a style after U+2028 on a line printed as written",
       "erDiagram\n2A style B x:y,\u2028:direction;\nLR\n",
       "erDiagram\n  2A style B x:y,\u2028:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 before the first style",
+      "erDiagram\nstyle A \u2028x:direction;\nLR\n",
+      "erDiagram\n  style A x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a classDef with U+2028 before the first style",
+      "erDiagram\nclassDef c \u2028x:direction;\nLR\n",
+      "erDiagram\n  classDef c x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 after style",
+      "erDiagram\nstyle\u2028A x:direction;\nLR\n",
+      "erDiagram\n  style A x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 before the first style on a line that a quoted `;` keeps together",
+      'erDiagram\n"n;m" style n \u2028x:direction;\nLR\n',
+      'erDiagram\n  "n;m" style n x:direction;\n  LR\n',
+    ],
+    [
+      "ER: drops the `;` of a style where a directive before U+2028 before the first style stays",
+      "erDiagram\nstyle A %%{x}%%\u2028x:direction;\nLR\n",
+      "erDiagram\n  style A %%{x}%%\u2028x: direction\n  LR\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

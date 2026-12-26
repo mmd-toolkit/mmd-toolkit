@@ -1274,20 +1274,21 @@ A direction statement whose text before `direction` starts with `%%`, as the
 `%% direction LR` after a description block does, is a comment at the start of a
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
-where its printed form takes more than one line, as where a comment line or a
-directive with a line break stands between its words, since the value would stay
-behind the comment line, and where it is the last direction statement of a
-diagram or a subgraph and the direction would change without it. Elsewhere this
-rule keeps nothing, and a statement that no other rule keeps goes to a line of
-its own, which draws the same. A direction statement on a line that a comment or
-a directive joins to another line stays there, and counts for that question. A
-direction statement that follows a description block that is printed with the
-`:` goes to a line of its own instead, and does not count for it. mermaid.js
-removes no comment line that starts with `%%{`, so a text that still starts so
-once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
-line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
-U+2029 is printed as written where `{}` would join the line with a direction
-line (see [Line separators](./sequence.md#line-separators)).
+where a comment line stands between its words, since the value would stay behind
+that line, and where it is the last direction statement of a diagram or a
+subgraph and the direction would change without it. Elsewhere this rule keeps
+nothing, and a statement that no other rule keeps goes to a line of its own,
+which draws the same. A directive between its words, with or without a line
+break, changes none of this, since mermaid.js removes directives before comment
+lines. A direction statement on a line that a comment or a directive joins to
+another line stays there, and counts for that question. A direction statement
+that follows a description block that is printed with the `:` goes to a line of
+its own instead, and does not count for it. mermaid.js removes no comment line
+that starts with `%%{`, so a text that still starts so once its directives are
+removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
+way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
+written where `{}` would join the line with a direction line (see
+[Line separators](./sequence.md#line-separators)).
 
 [test: ER: keeps the second of two direction lines where the first block is
 written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
@@ -1306,7 +1307,8 @@ direction line that starts with %% on a line of its own where it gives the
 direction that the diagram has] [test: ER: keeps a direction line with TB that
 starts with %% on its line in a subgraph] [test: ER: keeps a direction line over
 lines that starts with %% before a later direction] [test: ER: keeps the last
-direction line where an earlier one stays at the first column]
+direction line where an earlier one stays at the first column] [fixture:
+statements-one-per-line/percent-direction-directive-over-lines-split]
 
 ### Blank lines
 
@@ -3488,12 +3490,14 @@ or a U+2029 before `direction` that stays in print ends what a direction line
 can reach, also on an earlier line of the statement, so the `;` is dropped
 there, except on a line that is printed as written. The spacing of styles drops
 such a character from the whitespace right after a `,` where no comment or
-directive follows it, and there it does not count, and neither does one inside a
-directive or a comment, which mermaid.js removes before it reads the line. A
-line break of the statement that stays in print beside a comment or a directive
-ends that reach too, since the line after it goes on in the style context, where
-mermaid.js reads no direction line: `style A x:y,`, a space, a line break, a
-comment line, `:direction;`, a line break, and `LR` are printed without the `;`.
+directive follows it, and from the whitespace before the first style where no
+comment or directive stands in it, and there it does not count, and neither does
+one inside a directive or a comment, which mermaid.js removes before it reads
+the line. A line break of the statement that stays in print beside a comment or
+a directive ends that reach too, since the line after it goes on in the style
+context, where mermaid.js reads no direction line: `style A x:y,`, a space, a
+line break, a comment line, `:direction;`, a line break, and `LR` are printed
+without the `;`.
 
 [test: ER: keeps the `;` of a style between a direction and its value] [test:
 ER: keeps the `;` of a style before a lower case direction value] [test: ER:
@@ -3518,7 +3522,13 @@ the `;` of a style where U+2028 after a directive stays] [test: ER: keeps the
 keeps the line break] [test: ER: drops the `;` of a classDef where a comment
 line keeps the line break before the direction] [test: ER: drops the `;` of a
 style where a directive line keeps the line break before the direction] [test:
-ER: keeps the `;` of a style after U+2028 on a line printed as written]
+ER: keeps the `;` of a style after U+2028 on a line printed as written] [test:
+ER: keeps the `;` of a style with U+2028 before the first style] [test: ER:
+keeps the `;` of a classDef with U+2028 before the first style] [test: ER: keeps
+the `;` of a style with U+2028 after style] [test: ER: keeps the `;` of a style
+with U+2028 before the first style on a line that a quoted `;` keeps together]
+[test: ER: drops the `;` of a style where a directive before U+2028 before the
+first style stays]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
