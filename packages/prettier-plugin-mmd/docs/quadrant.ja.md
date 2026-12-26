@@ -1100,10 +1100,9 @@ Mermaid が LF 後の字下げを除くためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-`accDescr` ブロックの途中の行の行末の空白とタブは落とします。
-詳しくは
+`accDescr` ブロックの途中の行の行末の空白とタブは落とします（詳しくは
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
-を参照してください。
+を参照）。
 
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/string-with-line-breaks-kept]
