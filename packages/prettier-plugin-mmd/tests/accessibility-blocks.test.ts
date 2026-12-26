@@ -1610,6 +1610,13 @@ const cases = [
     output: "classDiagram\n  accDescr { a b } %% c\n",
   },
   {
+    name: "accessibility blocks: c4 ls-before-direction-converted-before-a-statement-with-a-direction-line",
+    input:
+      'C4Context\naccDescr {\u2028direction} Person(a,"x\u2029direction LR")\n',
+    output:
+      'C4Context\n  accDescr: direction\n  Person(a, "x\u2029direction LR")\n',
+  },
+  {
     name: "C4 one-line block padded at once after a U+2028",
     input: "C4Context\naccDescr {\u2028a b} %% c\n",
     output: "C4Context\n  accDescr { a b } %% c\n",
