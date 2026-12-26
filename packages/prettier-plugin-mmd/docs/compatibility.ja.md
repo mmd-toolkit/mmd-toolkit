@@ -15474,22 +15474,31 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
-ヘッダーの行を書かれたまま残す場合は、次の 2 つのときもコロンを残します。
-行を残すのは、説明ブロックのためか、
-ヘッダーの行からの文章を後の行のために書かれたまま印字するときです。
-後の行は、説明ブロックのため、
-または空白を入れると行の規則がその `;` を読むために残す行です。
+次の 2 つのときもコロンを残します。
 1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
-2 つ目は、コロンの前に閉じていないディレクティブがあり、
-その間に空白とほかのディレクティブしかないときです。
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`
+も変えません。
+2 つ目は、閉じていないディレクティブがコロンの前にあるときです。
+ヘッダーの行を書かれたまま残すときは、
+その間に空白とほかのディレクティブしかないとき（行を残すのは、
+説明ブロックのためか、
+ヘッダーの行からの文章を後の行のために書かれたまま印字するときです。後の行は、
+説明ブロックのため、
+または空白を入れると行の規則がその `;` を読むために残す行です）、
+`style` か `classDef`、`:`、`#`、`;` がこの順に並ぶ行では、
+閉じたディレクティブがコロンの反対側に接するときです。
 mermaid.js はディレクティブをすべて取り除き、
 閉じていないものは後ろの空白も一緒に取り除きます。
 そのため、コロンを除くと、後の文が見出しにつながることがあります。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
-行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"`
+行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` と、
+`%%{%%{wrap}%%style:#k}%% cynefin-beta%%{wrap:x:%%{wrap}%%complex "#x;"`
 も変えません。
+コロンを除く場合、行の規則が読むかもしれない空白は、コロンのない行で判断します。
+`%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
+`cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
 [fixture: cynefin/header/colon-kept-before-statements-sharing-lines]
 [fixture: cynefin/header/colon-removed-before-statements-split-before-kept-line]
@@ -15502,9 +15511,16 @@ mermaid.js はディレクティブをすべて取り除き、
 [fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-between-unclosed-directives-kept]
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
+[fixture: cynefin/header/colon-between-directives-on-style-line-kept]
+[fixture: cynefin/header/colon-read-by-line-rule-removed]
 [fixture: radar/header/colon-kept-for-ignored-semicolon]
 [fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: radar/header/colon-between-directives-on-style-line-kept]
+[fixture: radar/header/colon-after-directive-with-space-removed]
+[fixture: radar/header/colon-before-word-without-semicolon-removed]
+[fixture: radar/header/spaced-colon-on-style-line-removed]
 
 ヘッダーの行に残る文の前でコロンを除くときは、2 つを離して印字します。
 cynefin のヘッダーは [ヘッダー](./cynefin.md#header) のとおりで、

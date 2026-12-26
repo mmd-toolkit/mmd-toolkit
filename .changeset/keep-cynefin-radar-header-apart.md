@@ -2,8 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep a `radar` or `cynefin` header apart from the statement on its line where
-removing its colon joined them: after
-`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
-`radar-beta%%{wrap}%%:axis a["#x;"]` is now printed with a space before `axis`,
-instead of a text that mermaid.js rejects.
+Keep a `cynefin` or `radar` header readable where removing its colon joined it
+to the statement on its line: after a directive that holds `style`,
+`cynefin-beta:%%{wrap}%%complex "#x;"` is now printed with a space before
+`%%{wrap}%%` or keeps its colon, instead of no longer naming the diagram.

@@ -21,6 +21,7 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
+import { findRespellings } from "./spelling.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
@@ -2575,6 +2576,24 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   return omitted
 }
 
+/**
+ * The colons that the printer leaves out of the lines it prints: those of a
+ * `::=` (see `omittedEbnfColonsOf`) and the one of a radar or cynefin header.
+ */
+function printedOmittedColonsOf(source: Source): ReadonlySet<number> {
+  const omitted = omittedEbnfColonsOf(source)
+  const { type } = source.root.body
+  if (type !== "CynefinDiagram" && type !== "RadarDiagram") return omitted
+  const respellings = findRespellings(source)
+  const headerColons = source.root.tokens
+    .filter(
+      (token) =>
+        token.value === ":" && respellings.get(token.range[0])?.text === "",
+    )
+    .map((token) => token.range[0])
+  return new Set([...omitted, ...headerColons])
+}
+
 const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
 
 /**
@@ -2630,7 +2649,7 @@ function findStyleRuleStretches(
     source,
     findPrintedLineCuts(source),
     printedIgnoredSemicolonsOf(source),
-    omittedEbnfColonsOf(source),
+    printedOmittedColonsOf(source),
   )
   styleRuleStretchesBySource.set(source, stretches)
   return stretches
@@ -2961,7 +2980,10 @@ function findStyleWord(text: string): number {
  * The first colon after `style` or `classDef` and the last hash before
  * `semicolon`, in that order, regardless of the whitespace between them.
  */
-function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+export function styleRuleStretch(
+  text: string,
+  semicolon: number,
+): Range | undefined {
   if (semicolon < 0) return undefined
   const word = findStyleWord(text)
   if (word === -1) return undefined

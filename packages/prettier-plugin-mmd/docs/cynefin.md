@@ -21,20 +21,24 @@ the directive then ends the line, one space after the word:
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
 a `;`, the `---` of a hidden YAML block, or a directive that is not closed
 touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
-`cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays before an
-unclosed directive too: `cynefin-beta:%%{x y`, a line break, and `complex "A"`
-stay as written. The colon after a directive that is not closed also stays where
-a statement is what comes first after it, as in `cynefin-beta%%{x y:` before a
-`complex` line, since without it the directive would take the line break, and
-where the whitespace before it holds a character other than a space or a tab
-(see [The colon after a header](./compatibility.md#the-colon-after-a-header)).
+`cynefin-beta:;complex 'Kept colon'` keeps its colon. The colon stays too where
+the line rule would read a `;` that it ignores without it, as in
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. The
+colon stays before an unclosed directive too: `cynefin-beta:%%{x y`, a line
+break, and `complex "A"` stay as written. The colon after a directive that is
+not closed also stays where a statement is what comes first after it, as in
+`cynefin-beta%%{x y:` before a `complex` line, since without it the directive
+would take the line break, and where the whitespace before it holds a character
+other than a space or a tab (see
+[The colon after a header](./compatibility.md#the-colon-after-a-header)).
 
 [fixture: cynefin/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-removed] [fixture:
 cynefin/header/colon-after-directive-removed] [fixture:
 cynefin/header/colon-semicolon-kept] [fixture:
 cynefin/header/colon-unclosed-directive-kept] [fixture:
-cynefin/header/colon-directive-before-hidden-yaml-kept]
+cynefin/header/colon-directive-before-hidden-yaml-kept] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
 
 Where no statement follows on the line, a colon that is left out changes nothing
 around it: the directives and comments beside it are printed as on the line that
@@ -170,7 +174,12 @@ one level deeper than the header and domain items one level deeper than their
 domain line, as Prettier prints the lines inside a block. Columns do not define
 parents: the authored item lists do. tabWidth zero adds no spaces; useTabs adds
 one tab per step even at width zero. Other value continuations and protected
-interiors retain their written columns.
+interiors retain their written columns. A statement written on the line of the
+header that goes to a line of its own takes that step also where it runs over
+several lines: for `cynefin-beta:complex "A"` followed by the line
+`"B" %%{!x}%%`, `complex` is indented one step.
+
+[fixture: cynefin/indentation/statement-over-lines-after-header]
 
 [fixture: cynefin/indentation/indent-two]
 

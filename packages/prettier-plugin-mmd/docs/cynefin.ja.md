@@ -25,6 +25,10 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 コロンを保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後では、
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
+コロンを除くと行の規則が無視していた `;` を読むようになる場合も、
+コロンを保ちます。
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`
+がその形です。
 閉じていないディレクティブの前でも、コロンを保ちます。
 `cynefin-beta:%%{x y`、改行、`complex "A"` は書かれたまま残します。
 閉じていないディレクティブの後のコロンは、
@@ -41,6 +45,7 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [fixture: cynefin/header/colon-semicolon-kept]
 [fixture: cynefin/header/colon-unclosed-directive-kept]
 [fixture: cynefin/header/colon-directive-before-hidden-yaml-kept]
+[fixture: cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
 
 行に文が続かないとき、除いたコロンは、まわりを何も変えません。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
@@ -180,6 +185,12 @@ Prettier がブロックの中の行を印字する形です。
 `tabWidth` が 0 なら空白は加えず、
 `useTabs` は幅が 0 でも 1 段に 1 タブを使います。
 説明本文以外の値の継続行と保護された内部は元の列を保ちます。
+ヘッダーの行に書いた文が自分の行に移る場合は、その文が複数の行にわたっても、
+この 1 段になります。
+`cynefin-beta:complex "A"` の次が `"B" %%{!x}%%` の行なら、
+`complex` は 1 段だけ字下げします。
+
+[fixture: cynefin/indentation/statement-over-lines-after-header]
 
 [fixture: cynefin/indentation/indent-two]
 

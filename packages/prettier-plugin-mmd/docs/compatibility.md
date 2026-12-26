@@ -15323,19 +15323,28 @@ with whitespace before the directive, before the colon, or on both sides
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
-two cases where the header line is kept as written. It is kept for a description
-block, or where the text from it is printed as written for a later line of that
-text which is kept for a description block or because the line rule would read
-its `;` once the line is spaced. In the first, without the colon the line rule
-would read a `;` that it ignores:
+two cases. In the first, without the colon the line rule would read a `;` that
+it ignores:
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
-changed. In the second, a directive that is not closed stands before the colon,
-with at most whitespace and other directives between them. mermaid.js removes
+changed, and neither is
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. In the
+second, a directive that is not closed stands before the colon: with at most
+whitespace and other directives between them where the header line is kept as
+written, for a description block, or where the text from it is printed as
+written for a later line of that text which is kept for a description block or
+because the line rule would read its `;` once the line is spaced, and with a
+closed directive touching the other side of the colon on a line where `style` or
+`classDef`, a `:`, a `#`, and a `;` stand in this order. mermaid.js removes
 every directive, and with one that is not closed the whitespace after it, so
 without the colon a statement could join the header:
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
-and neither is `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
-`"style:""#x;"`.
+and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
+`"style:""#x;"` and
+`%%{%%{wrap}%%style:#k}%% cynefin-beta%%{wrap:x:%%{wrap}%%complex "#x;"`. Where
+the colon is left out, the whitespace that the line rule may read is judged on
+the line without it: after `%%{%%{wrap}%%style}%%`,
+`cynefin-beta:%%{wrap}%%complex "#x;"` is printed
+`cynefin-beta %%{wrap}%% complex "#x;"`.
 
 [fixture: cynefin/header/colon-kept-before-statements-sharing-lines] [fixture:
 cynefin/header/colon-removed-before-statements-split-before-kept-line] [fixture:
@@ -15344,13 +15353,21 @@ radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
 cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
 radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
 cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
+cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
+cynefin/header/colon-read-by-line-rule-removed] [fixture:
 radar/header/colon-kept-for-ignored-semicolon] [fixture:
 radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-radar/header/colon-after-unclosed-and-closed-directives-kept]
+radar/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+radar/header/colon-between-directives-on-style-line-kept] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
 
 A colon that is left out before a statement which stays on the line of the
 header leaves the two apart, as [Header](./cynefin.md#header) says for a cynefin

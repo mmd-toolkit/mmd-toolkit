@@ -1592,9 +1592,10 @@ export function printBlock<Statement extends Positioned>(
    * as formatted, with what lies between them (see `printInlineGap`). After
    * its last statement, the whitespace that the planned indentation of the
    * next statement supplies (`relocatedWhitespace`) is not printed in either
-   * case.
+   * case. `followsOpening` says that the stretch is printed after the opening
+   * of the block, on its line.
    */
-  function printStretch(stretch: Stretch): Line {
+  function printStretch(stretch: Stretch, followsOpening = false): Line {
     const covered = statements.slice(stretch.first, stretch.after)
     if (printsAsWritten(stretch, covered)) {
       if (stretch.start === bounds.start)
@@ -1720,10 +1721,7 @@ export function printBlock<Statement extends Positioned>(
                 position,
                 printedStartOf(statement),
                 {
-                  atLineStart:
-                    position === stretch.start &&
-                    (stretch.start !== bounds.start ||
-                      rules.keepsOpeningLine === false),
+                  atLineStart: position === stretch.start && !followsOpening,
                   atLineEnd:
                     beforeSemicolon !== undefined && statement === last,
                 },
@@ -1861,7 +1859,7 @@ export function printBlock<Statement extends Positioned>(
   if (rules.keepsOpeningLine !== false && isKept(bounds.start - 1)) {
     const stretch = findStretch(bounds.start, 0, 0, bounds.start)
     if (stretch.end > bounds.start) {
-      pushLine(printStretch(stretch))
+      pushLine(printStretch(stretch, true))
       stretchEndsWithComment = endsWithComment(stretch.end)
       continuesOpeningLine = true
       next = nextAfter(stretch)
@@ -1884,7 +1882,14 @@ export function printBlock<Statement extends Positioned>(
       const stretch = startsStretch
         ? findStretch(printedStartOf(statement), index, index + 1, end)
         : undefined
-      const printed = stretch === undefined ? undefined : printStretch(stretch)
+      const printed =
+        stretch === undefined
+          ? undefined
+          : printStretch(
+              stretch,
+              stretch.start === bounds.start &&
+                rules.keepsOpeningLine !== false,
+            )
       pushLine({
         ...(previous ?? { blankBefore: false }),
         doc: [
