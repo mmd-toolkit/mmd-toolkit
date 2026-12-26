@@ -2714,6 +2714,12 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
+通常の配置がラベルの両側に足す `"` は、印字計画の長さに数えます。
+500 個のラベルにそれぞれ 2 つの `"` が付く 47500 単位の図は、
+印字した文が 50000 未満に収まるので、通常の配置で印字します。
+
+[fixture: default-size-branches/size-below-with-added-quotes]
+
 ホストが戻す BOM がある場合は、テキスト全体と末尾を書かれたまま残します。
 字下げでテキストが増える場合も、対象にするすべての版で、
 どちらの配置でも図が変わるため、書かれたまま残します。
