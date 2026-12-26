@@ -3898,6 +3898,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  direction\u2028%% c\n\n   LR\n",
   ],
   [
+    "an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line",
+    "erDiagram\ndirection\u2029%% c\n\n   LR\n",
+    "erDiagram\n  direction\u2029%% c\n\n   LR\n",
+  ],
+  [
     "a directive line after a comment line after U+2028 after direction, and the rest of the statement on the next line",
     "erDiagram\ndirection\u2028%% c\n%%{init: {}}%%\n   LR\n",
     "erDiagram\n  direction\u2028%% c\n%%{init: {}}%%\n   LR\n",
@@ -4041,6 +4046,31 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph",
     "erDiagram\nsubgraph G\nT { int a List~int~ b } B {\u2028\n} subgraph S accDescr {}\nend\nend\n",
     "erDiagram\n  subgraph G\n    T { int a List~int~ b } B {\u2028\n    } subgraph S accDescr {}\n    end\n  end\n",
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2028\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2028\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2029 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2029\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2029\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block and U+00A0",
+    'erDiagram\n"Alpha" { int x "style:#x" }\u00a0;\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" }\u00a0;\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2028 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2028\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2028\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2029 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2029\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2029\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2028",
@@ -5793,6 +5823,66 @@ const ganttLineSeparatorExamples: readonly (readonly [
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
     [
+      "U+00A0 before a list with U+FEFF between its items",
+      "gantt\nincludes\u00a0a\ufeffb\n",
+      "gantt\n  includes\u00a0a\ufeffb\n",
+    ],
+    [
+      "spaces before a list with U+FEFF between its items",
+      "gantt\nincludes   a\ufeffb  \n",
+      "gantt\n  includes   a\ufeffb\n",
+    ],
+    [
+      "a comma list with U+FEFF between its items",
+      "gantt\nexcludes a ,b\ufeffc\n",
+      "gantt\n  excludes a ,b\ufeffc\n",
+    ],
+    [
+      "U+FEFF before a comma that ends a list",
+      "gantt\nincludes   a\ufeff,\n",
+      "gantt\n  includes   a\ufeff,\n",
+    ],
+    [
+      "U+FEFF in a directive inside a list",
+      'gantt\nincludes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
+      'gantt\n  includes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
+    ],
+    [
+      "U+FEFF in a directive before the first item of a list",
+      'gantt\nincludes   %%{init: {"x":"\ufeff"}}%%   a   b\n',
+      'gantt\n  includes %%{init: {"x":"\ufeff"}}%% a b\n',
+    ],
+    [
+      "U+FEFF before the first item of a list",
+      "gantt\nincludes   \ufeffa  b\n",
+      "gantt\n  includes a b\n",
+    ],
+    [
+      "U+FEFF before a directive that follows a list",
+      "gantt\nincludes   a\ufeff %%{init: {}}%%\n",
+      "gantt\n  includes a %%{init: {}}%%\n",
+    ],
+    [
+      "U+FEFF in a directive that follows a list",
+      'gantt\nincludes   a %%{init: {"x":"\ufeff"}}%%\n',
+      'gantt\n  includes a %%{init: {"x":"\ufeff"}}%%\n',
+    ],
+    [
+      "U+FEFF at the end of a list's line",
+      "gantt\nincludes   a,\ufeff\n",
+      "gantt\n  includes a,\n",
+    ],
+    [
+      "U+00A0 between a keyword and a directive that ends its line",
+      "gantt\naccDescr:\u00a0%%{init: {}}%%\nD\n",
+      "gantt\n  accDescr:\u00a0%%{init: {}}%%\n    D\n",
+    ],
+    [
+      "U+00A0 after a directive that ends a line",
+      "gantt\nweekday %%{init: {}}%%\u00a0\nmonday\n",
+      "gantt\n  weekday %%{init: {}}%%\u00a0\n    monday\n",
+    ],
+    [
       "U+00A0 before a list of whitespace only",
       "gantt\nincludes\u00a0%%{x}%% \n",
       "gantt\n  includes\u00a0%%{x}%% \n",
@@ -6188,6 +6278,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2028 between direction and its value",
     "requirementDiagram\ndirection\u2028LR\n",
     "requirementDiagram\n  direction\u2028LR\n",
+  ],
+  [
+    "U+2029 and a comment line between direction and its value",
+    "requirementDiagram\ndirection\u2029%% c\n LR\n",
+    "requirementDiagram\n  direction\u2029%% c\n LR\n",
+  ],
+  [
+    "U+2028 and a comment line between direction and its value",
+    "requirementDiagram\ndirection\u2028%% c\n LR\n",
+    "requirementDiagram\n  direction\u2028%% c\n LR\n",
   ],
   [
     "U+2028 inside an accessibility text",
@@ -7029,6 +7129,20 @@ it("blanks after the blocks of a subgraph line that a click names", async () => 
       `flowchart LR\n  subgraph "S"accDescr {}${blank}\n    A\n  end\n  click S href "u"\n`,
     )
   }
+})
+
+it("flowchart: keeps the ; after 1accDescr with U+2028 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA-->1accDescr;\u2028\n;%%{x}%%;:\n",
+    "flowchart LR\n  A --> 1accDescr;\n  %%{x}%% :\n",
+  )
+})
+
+it("flowchart: keeps the ; after 1accDescr with U+2029 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA-->1accDescr;\u2029\n;%%{x}%%;:\n",
+    "flowchart LR\n  A --> 1accDescr;\n  %%{x}%% :\n",
+  )
 })
 
 it("flowchart description block before a removed comment after U+2029", async () => {
@@ -53216,6 +53330,21 @@ describe("a no-break space beside a line break after a directive", () => {
       "sequenceDiagram\n  title%%{x}%%\n\u00a0hi\n",
     ],
     [
+      "an accDescr block, U+2028 and a line break between directives",
+      "architecture-beta\naccDescr %%{x}%%\u2028\n %%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
+      "an accDescr block, a no-break space at the start of the line of a second directive",
+      "architecture-beta\naccDescr %%{x}%%\n\u00a0%%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
+      "an accDescr block after a style line, a no-break space between directives",
+      'radar-beta\naxis a["style:#x;"] accDescr %%{x}%%\u00a0%%{y}%%\n{ D; }\n',
+      'radar-beta\n  axis a["style:#x;"]\n  accDescr%%{x}%%%%{y}%%: D;\n',
+    ],
+    [
       "a gantt accDescr line keeps the no-break space and the line break",
       "gantt\naccDescr:\u00a0%%{x}%%\nT\n",
       "gantt\n  accDescr:\u00a0%%{x}%%\n    T\n",
@@ -54360,6 +54489,64 @@ describe("a line separator on an agentflow line with semicolons", () => {
       'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
     ],
   ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+const blockOpenings: readonly (readonly [string, string, string])[] = [
+  [
+    "class: a block opening before a comment region",
+    "classDiagram\nclass   A {\u2028%% c\n   +x\n}\n",
+    "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
+  ],
+  [
+    "class: a namespace opening before a comment region",
+    "classDiagram\nnamespace   N {\u2029%% c\nclass B\n}\n",
+    "classDiagram\n  namespace N {\u2029%% c\nclass B\n  }\n",
+  ],
+  [
+    "state: a composite state opening before a comment region",
+    'stateDiagram-v2\nstate   "s"   as   A {\u2028%% c\nb\n}\n',
+    'stateDiagram-v2\n  state "s" as A {\u2028%% c\nb\n  }\n',
+  ],
+  [
+    "er: an entity opening before a comment region",
+    "erDiagram\nE   {\u2029%% c\nstring a\n}\n",
+    "erDiagram\n  E {\u2029%% c\nstring a\n  }\n",
+  ],
+  [
+    "class: a block closed on the line that the comment region joins",
+    "classDiagram\nclass   A {\u2028%% c\n   +x}\n",
+    "classDiagram\n  class   A {\u2028%% c\n   +x}\n",
+  ],
+  [
+    "class: a closing brace right after the comment region",
+    "classDiagram\nclass   A {\u2028%% c\n}\n",
+    "classDiagram\n  class   A {\u2028%% c\n}\n",
+  ],
+]
+
+describe("a block that a comment region follows", () => {
+  it.each(blockOpenings)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+const boundaryBraces: readonly (readonly [string, string, string])[] = [
+  [
+    "c4: a U+2028 between a call and its brace",
+    'C4Context\nBoundary(b,"B")\u2028{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: a U+2029 between a call and its brace",
+    'C4Context\nBoundary(b,"B")\u2029{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  }\n',
+  ],
+]
+
+describe("a C4 boundary with a Unicode separator before its brace", () => {
+  it.each(boundaryBraces)("joins %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

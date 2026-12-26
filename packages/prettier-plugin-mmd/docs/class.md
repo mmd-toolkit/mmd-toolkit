@@ -2263,7 +2263,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2319,7 +2323,10 @@ accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class
 directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept] [test:
 accessibility blocks: class
-directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
+directive-after-an-ignored-semicolon-with-text-on-the-brace-line] [test:
+accessibility blocks: class line joined by a comment line keeps its spaces]
+[test: accessibility blocks: class line joined by a comment line before the
+brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2534,7 +2541,7 @@ multi-line-statements/empty-line-inside-joined] [corpus fixture:
 class/lex-direction-line-value-next-line]
 
 A line break next to a comment or a directive stays, except a line break after a
-directive that ends a line (see
+directive that ends a line, other than on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
 
@@ -2546,16 +2553,19 @@ no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
 (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The
 whitespace before the first line break of each gap is retained; joining regions
-keep the whole statement as written. A `;` does not keep a statement over
-several lines from being joined: no `;` separates statements in a class diagram,
-and the first line of such a statement holds only its keyword, so joining its
-lines cannot change which `;` the line rule ignores. The colon after `accTitle`
-or `accDescr` gives a key its value, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
-next-line value with one space after that colon. A `;` inside the value remains
-part of it.
+keep the whole statement as written, apart from the part of a block's opening
+line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it. A `;` does not keep a statement over several lines from being
+joined: no `;` separates statements in a class diagram, and the first line of
+such a statement holds only its keyword, so joining its lines cannot change
+which `;` the line rule ignores. The colon after `accTitle` or `accDescr` gives
+a key its value, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+joins an ordinary next-line value with one space after that colon. A `;` inside
+the value remains part of it.
 
-[fixture: multi-line-statements/semicolon-value-joined] [fixture:
+[test: class: a block opening before a comment region] [fixture:
+multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/comment-inside-title-kept] [corpus fixture:
@@ -2566,10 +2576,11 @@ region: mermaid.js removes the comment line and reads the text on both sides as
 one line (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 so the statement is kept as written, with the spacing of its parts and the
-indentation of its later lines. With a line break in place of the character,
-every version that counts reads `class A`, U+2028, a comment line, and `B` as
-the class `A` instead of `AB`, and rejects a relation whose label stands on the
-next line (see
+indentation of its later lines, apart from the part of a block's opening line
+that the section linked here formats. With a line break in place of the
+character, every version that counts reads `class A`, U+2028, a comment line,
+and `B` as the class `A` instead of `AB`, and rejects a relation whose label
+stands on the next line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 With a space in place of the U+2029 in `A --> B`, U+2029, `%% keep`, a line
 break, and `: x`, every version that counts draws the same, but the comment
@@ -2893,7 +2904,10 @@ spaces at the start of those lines change, as
 
 - the text of a direction line before `direction` and after its value;
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region, apart
+  from the part of a block's opening line that
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+  formats;
 
 - the whitespace before the first line break of a gap containing trivia;
 
