@@ -3,6 +3,7 @@ import type { AtomLayout } from "./atoms.ts"
 import { minOf } from "./collections.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
+import { shortestNumber } from "./number-form.ts"
 import type { Source } from "./source.ts"
 import {
   createSource,
@@ -386,10 +387,12 @@ function meetsAtLaterLine(isGitgraph: boolean, text: string): boolean {
   }
   if (isGitgraph) return rest === ""
   // The value as the formatter prints it, which it then leaves as it is.
+  const value = rest.slice(2)
   return (
     rest.startsWith(": ") &&
     skipDigits(rest, 2) > 2 &&
-    readAfterValue(rest) === ""
+    readAfterValue(rest) === "" &&
+    (shortestNumber(value) ?? value) === value
   )
 }
 

@@ -708,10 +708,12 @@ pie
 [fixture: pie/escaped-quotes/title-line-after-accessibility-line-spaced]
 [fixture: pie/escaped-quotes/title-line-after-block-spaced]
 
-値が整形後の形でなければ残します。
+値が `:2` や `: 2.00` のように整形後の形でなければ残します。
 整形がその行を変えるためです。
 
 [fixture: pie/escaped-quotes/title-line-value-unspaced-kept]
+[fixture: pie/escaped-quotes/title-line-value-with-zeros-kept]
+[fixture: pie/escaped-quotes/later-title-line-value-with-zeros-kept]
 
 `"` の前に `%%` がある場合は、整形後も同じ図でも残します。
 

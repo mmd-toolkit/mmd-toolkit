@@ -682,9 +682,12 @@ pie/escaped-quotes/title-line-after-empty-line-spaced] [fixture:
 pie/escaped-quotes/title-line-after-accessibility-line-spaced] [fixture:
 pie/escaped-quotes/title-line-after-block-spaced]
 
-A value in another form is kept, since formatting would change that line.
+A value in another form, such as `:2` or `: 2.00`, is kept, since formatting
+would change that line.
 
-[fixture: pie/escaped-quotes/title-line-value-unspaced-kept]
+[fixture: pie/escaped-quotes/title-line-value-unspaced-kept] [fixture:
+pie/escaped-quotes/title-line-value-with-zeros-kept] [fixture:
+pie/escaped-quotes/later-title-line-value-with-zeros-kept]
 
 Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
 same after formatting.
