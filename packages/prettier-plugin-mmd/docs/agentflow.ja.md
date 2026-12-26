@@ -2007,6 +2007,8 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 コメントの前の空白文字の連なりは、空白、タブ、
 仕様が空白と定めるほかの文字（改行しない空白、U+3000、U+2003、U+2028、
 U+2029 を含みます）が 1 種類でも混ざっていても、空白 1 つにします。
+その空白でコメントが方向の行になる場合は、
+U+2028 と U+2029 を残します（[Direction](#direction)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2087,6 +2089,8 @@ Db で `x` です。空白の代わりに仕様が空白と定めるほかの文
 U+3000、U+2003、U+2028、U+2029 などがあっても同じです）。
 コメントの前の空白文字の連なりは、1 種類の文字でも複数の文字でも、
 空白 1 つにします。
+その空白でコメントが方向の行になる場合は、
+U+2028 と U+2029 を残します（[Direction](#direction)）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -3469,6 +3473,50 @@ agentflow-beta TB
     A
   end
 ```
+
+`A[x`、U+2028、`%% direction LR`、改行、`]` のように、
+ラベルに含まれないコメントが U+2028 や U+2029 に続くとき、
+その前の文字を空白として印字すると、コメントは同じ行で文字の後に続きます。
+コメントに `direction`、空白、方向の値があり（値は次の行でもかまいません）、
+コメントの中の `direction` より前に U+2028 も U+2029 もないと、
+その行は方向の行になり、mermaid.js はテキストを拒否するか、
+そこから方向を読みます。
+そのため、そのコメントが文の最初の行にあるときは、
+その行を書かれたまま印字します。
+そのようなコメントを持つ `flow` や `connector` の見出しも同じで、
+`flow` の見出しには、その段の字下げを付けます。
+コメントが後の行にあるときは、文を書かれたまま印字します。
+ただし、その前にある複数の行にわたる裸のラベルには、
+ほかの場所と同じく引用符を付けます。
+詳しくは [同じに描かれるラベル](./compatibility.ja.md#同じに描かれるラベル)
+を参照してください。
+ラベルの中では方向の行は読まれません。
+そのため、コメントを持つ形、リンク、見出しが、
+コメントより前の最後の改行より前から始まるとき、
+またはコメントの行にある引用符付きの文字の U+2028 や U+2029
+より前から始まるときは、整形します。
+
+[test: agentflow: formats a label whose comment after U+2028 holds direction without a value]
+[test: agentflow: formats a heading whose comment holds direction without a value]
+[test: agentflow: formats a label whose comment follows a U+2028 of a quoted label]
+[test: agentflow: formats a heading whose comment follows a U+2028 of a quoted title]
+[test: agentflow: formats a label whose comment stands after a line break in the brackets]
+[test: agentflow: formats a link label whose comment stands after a line break after the |]
+[test: agentflow: formats a label whose comment with a directive follows a line break in a quoted label]
+[test: agentflow: keeps a link label where the brackets of an earlier label close before the comment]
+[test: agentflow: keeps a label as written where only the later direction in the comment has a value]
+[test: agentflow: quotes a bare label before a link label that stays as written]
+[test: agentflow: keeps a label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a quoted label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a label as written where the direction after U+2029 has its value on the next line]
+[test: agentflow: keeps a label as written where a directive stands before the comment with a direction]
+[test: agentflow: keeps a link label as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a flow heading as written where a comment after U+2028 holds a direction]
+[test: agentflow: keeps a connector as written where a comment after U+2029 holds a direction]
+[test: agentflow: formats a label with a comment after U+2028 that holds no direction]
+[test: agentflow: keeps as written a statement whose second line holds a comment with a direction]
+[test: agentflow: keeps as written a link label on a later line with a comment with a direction]
+[test: agentflow: formats a label with a comment whose direction follows another U+2029]
 
 ### Accessibility
 

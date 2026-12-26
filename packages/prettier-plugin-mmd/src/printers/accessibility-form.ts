@@ -19,6 +19,8 @@ import {
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
 } from "./kept-lines.ts"
+import { findErPercentDirectionLines } from "./er-kept-lines.ts"
+import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
@@ -439,12 +441,27 @@ function followingOf(
     losesSeparatorBefore(source, [start, limit], statement.range)
   )
     return undefined
+  // A direction statement that stays on its line would be a comment on the
+  // next one (docs/er.md and docs/requirement.md, Statements one per line).
+  if (findPercentLines(source).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
   // rewriteDescriptionBlocks checks the line rule on the resulting lines.
   return closingMoves && !holdsOwnSemicolonIn(source, start, limit)
     ? end
     : undefined
+}
+
+/** The lines of the direction statements of the diagram that stay as written. */
+function findPercentLines(source: Source): ReadonlySet<number> {
+  switch (source.root.body.type) {
+    case "ErDiagram":
+      return findErPercentDirectionLines(source)
+    case "RequirementDiagram":
+      return findRequirementPercentDirectionLines(source)
+    default:
+      return new Set()
+  }
 }
 
 /**
