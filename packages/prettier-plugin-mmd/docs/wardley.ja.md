@@ -3288,6 +3288,8 @@ pipeline の開始記号と子文にも可視 LF を保ちます。
 
 [fixture: wardley/hidden-boundaries/hidden-pipeline-child]
 
+[fixture: wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms]
+
 [fixture: wardley/hidden-boundaries/hidden-eof-space]
 
 [fixture: wardley/hidden-boundaries/yaml-suffix-space]

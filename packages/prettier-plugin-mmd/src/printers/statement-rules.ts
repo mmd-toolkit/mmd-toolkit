@@ -1664,7 +1664,7 @@ export function titleGapRule(source: Source, title: Node): GapRule {
  * or tab stays the first character of the text, and nothing is put before it.
  * `firstBlank` is what the spaces and tabs before the first directive become.
  */
-function leadingBlankEdits(
+export function leadingBlankEdits(
   source: Source,
   { blanks, directiveEnds, followsDirective, end }: TextStart,
   firstBlank = "",

@@ -4072,6 +4072,8 @@ too.
 
 [fixture: wardley/hidden-boundaries/hidden-pipeline-child]
 
+[fixture: wardley/hidden-boundaries/pipeline-closing-spaces-two-hidden-forms]
+
 [fixture: wardley/hidden-boundaries/hidden-eof-space]
 
 [fixture: wardley/hidden-boundaries/yaml-suffix-space]
