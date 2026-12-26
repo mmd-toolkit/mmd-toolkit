@@ -7,6 +7,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
+import type { QuoteMarks } from "./tag-attributes.ts"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -49,6 +50,10 @@ export type Trivia = TriviaComment | TriviaDirective
 export interface Source {
   readonly text: string
   readonly root: Root
+  /** Print the diagram without moving or removing its written double quotes. */
+  readonly keepsWrittenQuotes: boolean
+  /** The marks of the printed quotes, where mermaid.js can pair them in a tag. */
+  readonly quoteMarks?: QuoteMarks
   /**
    * `Root.comments` and the `Directive` tokens of `Root.tokens`, merged in
    * source order. The directives are taken from the tokens, not from
@@ -846,6 +851,16 @@ export function isCommentLine(
   comment: Pick<Comment, "mark" | "range">,
 ): boolean {
   if (comment.mark !== "%%") return false
+  const next = commentWithoutDirectives(text, root, comment)[2]
+  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
+}
+
+/** The comment, including its mark, after directive removal (common.md, Comment lines). */
+export function commentWithoutDirectives(
+  text: string,
+  root: Root,
+  comment: Pick<Comment, "range">,
+): string {
   const [start, end] = comment.range
   let withoutDirectives = ""
   let position = start
@@ -868,9 +883,7 @@ export function isCommentLine(
       findTakenWhitespace(text, directive)?.end ?? directive.range[1],
     )
   }
-  withoutDirectives += text.slice(position, end)
-  const next = withoutDirectives[2]
-  return next !== undefined && next !== "{" && next !== "\r" && next !== "\n"
+  return withoutDirectives + text.slice(position, end)
 }
 
 /** The comment regions of a text: all of them, and those that join lines. */
@@ -1303,6 +1316,8 @@ export function createSource(
   text: string,
   root: Root,
   keepsCommentLines = false,
+  keepsWrittenQuotes = false,
+  quoteMarks?: QuoteMarks,
 ): Source {
   const directiveTokens = root.tokens.filter(
     (token) => token.type === "Directive",
@@ -1348,6 +1363,8 @@ export function createSource(
   return {
     text,
     root,
+    keepsWrittenQuotes,
+    quoteMarks,
     trivia,
     ignoredSemicolons,
     removed: removed.all,

@@ -13,10 +13,13 @@ import {
   trimLineEndsAfterDirectives,
   trimLineEndsAfterWordArguments,
 } from "./printers/source.ts"
+import { respellingsOf } from "./printers/spelling.ts"
+import { chooseQuoteMarks } from "./printers/tag-attributes.ts"
 
 /**
  * A document whose diagram type has a printer. Prettier walks from this node
- * into `root`, the tree the parser returned.
+ * into `root`, the tree the parser returned, and into `keptQuotes` when
+ * there are two layouts to compare.
  *
  * This departs from Prettier's usual shape, where the parser's tree is the
  * top node, for two reasons:
@@ -36,6 +39,8 @@ export interface FormattedDocument {
   readonly type: "FormattedDocument"
   readonly range: Range
   readonly root: Root
+  /** The same text printed without moving or removing double quotes. */
+  readonly keptQuotes?: FormattedDocument
   /** The printer of the diagram type, chosen once while parsing. */
   readonly printDiagram: DiagramPrinter
   /** The source text with the tree, for the printers. */
@@ -62,7 +67,7 @@ export class NotFormattedError extends Error {
 }
 
 /**
- * Parses Mermaid text and chooses, once, the printer of its diagram type.
+ * Parses Mermaid text and prepares the layouts for its diagram type.
  *
  * A `ParseError` is rethrown with its position in the shape Prettier uses
  * for its code frame. Any other error, such as a bug in the parser, is
@@ -103,7 +108,16 @@ export function parseDocument(
   // A description block with a directive beside its braces is printed as the
   // text written with the `:` is, so the document is read again with the block
   // written so (docs/compatibility.md, A description block on one line).
-  return readAgain(lines, rewriteDirectiveBlocks(lines.source))
+  const final = readAgain(lines, rewriteDirectiveBlocks(lines.source))
+  const { source } = final
+  if (
+    source.quoteMarks === undefined ||
+    !respellingsOf(source).movesOrRemovesQuotes
+  )
+    return final
+  // Prettier caches the Doc of each node, so the two layouts need separate
+  // trees of the same text (docs/compatibility.md, Strings between `"`).
+  return { ...final, keptQuotes: parseText(source.text, true) }
 }
 
 /**
@@ -123,7 +137,10 @@ function readAgain(
 }
 
 /** Parses the text and chooses the printer of its diagram type. */
-function parseText(text: string): FormattedDocument {
+function parseText(
+  text: string,
+  keepsWrittenQuotes = false,
+): FormattedDocument {
   const range: Range = [0, text.length]
   let root: Root
   try {
@@ -139,7 +156,13 @@ function parseText(text: string): FormattedDocument {
     range,
     root,
     printDiagram,
-    source: createSource(text, root, textRules?.keepsCommentLines),
+    source: createSource(
+      text,
+      root,
+      textRules?.keepsCommentLines,
+      keepsWrittenQuotes,
+      chooseQuoteMarks(text),
+    ),
     textRules,
   }
 }
