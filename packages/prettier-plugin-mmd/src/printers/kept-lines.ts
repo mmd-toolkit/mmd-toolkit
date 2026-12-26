@@ -870,41 +870,34 @@ export function isFirstOnItsLine(source: Source, offset: number): boolean {
  * common.md, Comment lines (a character after it that is not `{` or a line
  * terminator). `crossesLineBreak` says whether a line feed, a U+2028, or a
  * U+2029 lies between: the comment starts right after it, whatever the text
- * before it is. A printed string has already had its directives removed.
+ * before it is.
  */
 export function findCommentAfter(
-  source: Source | string,
+  source: Source,
   offset: number,
 ): { readonly at: number; readonly crossesLineBreak: boolean } | undefined {
-  const text = typeof source === "string" ? source : source.text
   let at = offset
   let crossesLineBreak = false
-  while (at < text.length) {
-    const directive =
-      typeof source === "string"
-        ? undefined
-        : findTriviaBetween(source, at, at + 1).find(
-            (item) => item.type === "Directive",
-          )
+  while (at < source.text.length) {
+    const directive = findTriviaBetween(source, at, at + 1).find(
+      (item) => item.type === "Directive",
+    )
     if (directive !== undefined) at = directive.range[1]
-    else if (isWhitespace(text.charAt(at))) {
-      if (isSegmentSeparator(text[at])) crossesLineBreak = true
+    else if (isWhitespace(source.text.charAt(at))) {
+      if ("\n\r\u2028\u2029".includes(source.text.charAt(at))) {
+        crossesLineBreak = true
+      }
       at++
     } else break
   }
-  const after = text.charAt(at + 2)
-  return text.startsWith("%%", at) &&
+  const after = source.text.charAt(at + 2)
+  return source.text.startsWith("%%", at) &&
     after !== "" &&
     after !== "{" &&
     after !== "\n" &&
     after !== "\r"
     ? { at, crossesLineBreak }
     : undefined
-}
-
-/** A separator of the line rule and a comment start (common.md, Comment lines). */
-export function isSegmentSeparator(character: string): boolean {
-  return character === "\n" || character === "\r" || isLineSeparator(character)
 }
 
 /** Whether a comment starts after `offset` (see `findCommentAfter`). */
@@ -2981,40 +2974,19 @@ export function findPotentialStyleRuleStretches(
 function ignoredSemicolonsIn(segments: readonly ReadableSegment[]): number[] {
   const ignored: number[] = []
   for (const segment of segments) {
-    let { offsets } = segment
-    applyLineRule(segment.text, (semicolon) => {
+    let { text, offsets } = segment
+    for (const word of ["style", "classDef"]) {
+      const semicolon = findSemicolonIgnoredByWord(text, word)
+      if (semicolon === -1) continue
       ignored.push(offsets[semicolon])
+      text = text.slice(0, semicolon) + text.slice(semicolon + 1)
       offsets = [
         ...offsets.slice(0, semicolon),
         ...offsets.slice(semicolon + 1),
       ]
-    })
+    }
   }
   return ignored.sort((a, b) => a - b)
-}
-
-/** The part from `start` on of a printed segment, as the lexer reads it. */
-export function withoutIgnoredSemicolons(text: string, start = 0): string {
-  let readStart = start
-  const read = applyLineRule(text, (semicolon) => {
-    if (semicolon < readStart) readStart--
-  })
-  return read.slice(readStart)
-}
-
-/** The second rule sees the segment without the semicolon that the first one removed. */
-function applyLineRule(
-  segment: string,
-  onIgnored: (semicolon: number) => void,
-): string {
-  let text = segment
-  for (const word of ["style", "classDef"]) {
-    const semicolon = findSemicolonIgnoredByWord(text, word)
-    if (semicolon === -1) continue
-    onIgnored(semicolon)
-    text = text.slice(0, semicolon) + text.slice(semicolon + 1)
-  }
-  return text
 }
 
 /**

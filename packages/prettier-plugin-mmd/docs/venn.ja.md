@@ -559,13 +559,15 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: venn/labels/labels-empty-kept]
 [fixture: venn/labels/blank-label-run-collapsed]
 
-`text` 文のラベルでは、字下げで選ぶ暗黙の形でも、
+`text` 文のテキスト（引用符つきの id かラベル）では、字下げで選ぶ暗黙の形でも、
 空白とタブの連なりを書かれたまま残します。
 
 [fixture: venn/labels/text-label-runs-kept]
 [fixture: venn/labels/text-label-tabs-kept]
 [fixture: venn/labels/implicit-text-label-runs-kept]
 [fixture: venn/labels/implicit-text-label-tabs-kept]
+[fixture: venn/labels/text-bracket-label-runs-kept]
+[fixture: venn/labels/implicit-text-bracket-label-tabs-kept]
 
 内部の項目はラベル内に保ち、ラベルやサイズの `:` の横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
@@ -645,7 +647,7 @@ CSS は図全体に当たり、整形はセレクターを書かないので、
 [fixture: colors/quoted-color-in-lower-case]
 [fixture: colors/words-that-are-not-colors-as-written]
 
-同じ例外を除き、プロパティの値として単独で立つ色関数は、
+同じ例外を除き、引用符のないプロパティの値として単独で立つ色関数は、
 小文字の `rgb(`（数 3 個）か `rgba(`（数 4 個）のとき、
 コンマごとの後ろに空白を 1 つ置いて印字します。
 `style A fill:rgb(1,2,3)` は `style A fill: rgb(1, 2, 3)` と印字します。
@@ -669,12 +671,16 @@ Prettier は `f( a , b )` を `f(a, b);` と印字します。
 `style A fill:rgb(1,%%{init: {}}%%2,3)` は、
 `style A fill: rgb(1, %%{init: {}}%% 2, 3)` と印字します。
 大文字の関数（`RGB(1,2,3)`）と、複数行にわたる関数は、書かれたままです。
+引用符つきの値の中の関数も同じです。
+`style A fill:"rgba(0,  0,255,50%)"` は `style A fill: "rgba(0,  0,255,50%)"`
+と印字します。
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
 [fixture: colors/function-padding-runs-dropped]
 [fixture: venn/directives/color-function-gaps]
 [fixture: colors/function-directive-touching-comma]
 [fixture: colors/functions-as-written]
+[fixture: colors/quoted-color-function-as-written]
 
 入力
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/venn/colors/colors-in-lower-case-input.mmd)):

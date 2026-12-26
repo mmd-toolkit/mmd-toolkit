@@ -1149,8 +1149,9 @@ requirementDiagram
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
 値の `lr` は `LR` と印字します。
-例が `LR` だけを使うので、ほかの値は書かれた大文字小文字のまま残します。
-（[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+ほかの値は書かれた大文字小文字のまま残します。
+詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
+を参照してください。
 
 [fixture: direction/spacing] [fixture: direction/spaces-around]
 [fixture: direction/text-kept] [fixture: direction/text-inner-whitespace-kept]
@@ -1716,10 +1717,14 @@ Prettier が関数本体の文を印字する形です。
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1728,11 +1733,13 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの最後の行の行末にあるとき、
-整形器はそれを落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は、`{` のある行と同じ段に置きます。
 この深さは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -1741,6 +1748,14 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: accessibility blocks: requirement runs before an ignored semicolon that text follows]
+[test: accessibility blocks: requirement runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: requirement runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: requirement no-break space before a comment line stays]
+[test: accessibility blocks: requirement no-break space before a directive line after text stays]
+[test: accessibility blocks: requirement no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: requirement no-break space on the line of the brace before a comment line]
+[fixture: accessibility-statements/block-run-before-ignored-semicolon]
 [fixture: accessibility-statements/block-lines-kept]
 [fixture: accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace]
@@ -1752,6 +1767,9 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/block-trailing-semicolon]
 [fixture: accessibility-statements/block-trailing-text-on-brace-line]
 [test: accessibility blocks: requirement no-break-space-at-line-ends]
+[test: accessibility blocks: requirement no-break-space-before-brace-one-space]
+[test: accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: requirement line-separator-after-the-opening-brace]
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
 [test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
@@ -2311,6 +2329,15 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [fixture: comments/title-with-spaced-directive-before-hash]
 [fixture: comments/title-directive-touching-hash]
 [fixture: comments/title-in-continued-class-before-hash]
+
+`class` の単位の間の改行が名前 `title` より前に残ると、
+字句解析器はその名前を文の文脈で読みます。
+例えば、`class a` と `c,` は同じ行に詰めても、
+コメント行 `%% c` の前の改行は残します。
+その次の行の `title` が題の始まりになり得るため、
+後に続く `# css` は 1 桁目に残します。
+
+[fixture: comments/title-in-class-after-joined-and-kept-breaks]
 
 ヘッダーの前のコメント行は 1 桁目に置き、ヘッダーより前の行は、
 書かれた字下げより 1 列目のほうが読みやすい形です。

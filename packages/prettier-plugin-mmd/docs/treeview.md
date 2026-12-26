@@ -2773,22 +2773,37 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it. Where only
-whitespace and directives follow a `;` that the line rule ignores up to a `}` on
-its line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps the other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it.
+Where only whitespace and directives follow a `;` that the line rule ignores up
+to a `}` on its line, the whitespace before the `;` is not printed, except after
+another `;` with only whitespace and directives between them. One space stands
+before the `}` where whitespace stood before it, and none where none did, except
+where the line of the `}` holds a `;` that the line rule ignores after another
+`;` with only whitespace and directives between them: the block then stays as
+written. The formatter keeps other whitespace at the end of a line of text, such
+as a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere it prints it as it
+prints spaces and tabs there.
 
-[fixture: description-blocks/block-trailing-whitespace] [fixture:
+[test: accessibility blocks: treeview runs before an ignored semicolon that text
+follows] [test: accessibility blocks: treeview runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: treeview runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+treeview no-break space before a comment line stays] [test: accessibility
+blocks: treeview no-break space before a directive line after text stays] [test:
+accessibility blocks: treeview no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: treeview no-break space on the line of
+the brace before a comment line] [fixture:
+description-blocks/block-run-before-ignored-semicolon] [fixture:
+description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
 description-blocks/block-trailing-before-comment-line] [fixture:
 description-blocks/block-trailing-before-directive-line] [fixture:
@@ -2796,8 +2811,11 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: treeview no-break-space-at-line-ends] [test: accessibility blocks:
-treeview whitespace-before-line-separators-kept] [test: accessibility blocks:
-treeview whitespace-at-the-end-of-the-text]
+treeview line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: treeview line-separator-after-the-opening-brace] [test: accessibility
+blocks: treeview no-break-space-before-brace-one-space] [test: accessibility
+blocks: treeview whitespace-before-line-separators-kept] [test: accessibility
+blocks: treeview whitespace-at-the-end-of-the-text]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them

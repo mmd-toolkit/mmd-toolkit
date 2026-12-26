@@ -1075,7 +1075,7 @@ between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes; the value `lr` is printed `LR`; the other values keep
-the case in which they are written, since the examples use only `LR` (see
+the case in which they are written (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1628,30 +1628,46 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written. The whitespace at the end of the last line of text is dropped
-where the closer stands on a line of its own, and is printed as one space where
-the closer follows it on that line. A separate `}` stands at the level of the
-line that holds the `{`.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written. The spaces and tabs at the end of the
+last line of text are dropped where the closer stands on a line of its own and
+printed as one space where the closer follows on that same line. A separate `}`
+stands at the level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block. A directive whose lines after the first start with `*`
 is the exception: the spaces at the start of those lines change, as
 [Directives](./flowchart.md#directives) says.
 
-[fixture: accessibility-statements/block-lines-kept] [fixture:
+[test: accessibility blocks: requirement runs before an ignored semicolon that
+text follows] [test: accessibility blocks: requirement runs before an ignored
+semicolon in a text of two lines] [test: accessibility blocks: requirement runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: requirement no-break space before a comment line stays] [test:
+accessibility blocks: requirement no-break space before a directive line after
+text stays] [test: accessibility blocks: requirement no-break space in a block
+printed with the colon is left out] [test: accessibility blocks: requirement
+no-break space on the line of the brace before a comment line] [fixture:
+accessibility-statements/block-run-before-ignored-semicolon] [fixture:
+accessibility-statements/block-lines-kept] [fixture:
 accessibility-statements/block-comment-and-empty-lines-at-the-ends-dropped]
 [fixture: accessibility-statements/block-trailing-whitespace] [fixture:
 accessibility-statements/block-trailing-whitespace-closer-on-the-text-line]
@@ -1662,9 +1678,12 @@ accessibility-statements/block-trailing-before-closed-directive] [fixture:
 accessibility-statements/block-trailing-semicolon] [fixture:
 accessibility-statements/block-trailing-text-on-brace-line] [test: accessibility
 blocks: requirement no-break-space-at-line-ends] [test: accessibility blocks:
-requirement whitespace-before-line-separators-kept] [fixture:
-accessibility-statements/blank-line-run-collapsed] [test: accessibility blocks:
-requirement whitespace-at-the-end-of-the-text]
+requirement no-break-space-before-brace-one-space] [test: accessibility blocks:
+requirement line-separator-at-the-end-of-a-block-on-one-line] [test:
+accessibility blocks: requirement line-separator-after-the-opening-brace] [test:
+accessibility blocks: requirement whitespace-before-line-separators-kept]
+[fixture: accessibility-statements/blank-line-run-collapsed] [test:
+accessibility blocks: requirement whitespace-at-the-end-of-the-text]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2213,6 +2232,14 @@ comments/title-touching-directive-before-hash] [fixture:
 comments/title-with-spaced-directive-before-hash] [fixture:
 comments/title-directive-touching-hash] [fixture:
 comments/title-in-continued-class-before-hash]
+
+If a line break between units of `class` remains before the name `title`, the
+lexer reads the name in the statement context. For example, formatting joins
+`class a` and `c,` but keeps the break before the comment line `%% c`. The name
+`title` on the next line can then start a title, so the following `# css` stays
+in the first column.
+
+[fixture: comments/title-in-class-after-joined-and-kept-breaks]
 
 A comment line before the header stands at the first column, and one at the end
 of a body or of the text stays on a line of its own. The first column reads
