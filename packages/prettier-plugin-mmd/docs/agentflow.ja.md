@@ -2675,6 +2675,19 @@ mermaid.js は空の説明ブロックからトークンを読みません。
 
 [fixture: kept-lines/ignored-semicolon-after-body-block]
 
+入れ子の flow か `global` の `end` に続く空の説明ブロックの後の `;` も、
+外側の flow がメンバーとして読みます。
+`A-->click;style A fill:#f00,stroke:red;end accDescr {};` で、
+その `end` が 2 つの flow の内側を閉じるとき、
+スタイルの並びの中の空白を残します。
+外の flow の別の行がそのとき `;` を失う場合は、並びに空白を入れます。
+`A[style:#x];; accDescr {%%{b}%%d} B;` が後に続き、
+その行を分ける場合がその例です。
+
+[fixture: kept-lines/ignored-semicolon-after-nested-end-block]
+[fixture: kept-lines/ignored-semicolon-after-nested-global-end-block]
+[fixture: kept-lines/ignored-semicolon-after-nested-end-before-split-line]
+
 `accDescr {} end;` のように内側の flow の `end` の後にある無視される `;` は、
 `end` が独立した行に移ると印字しません。
 この `;` はメンバーを増やさないので、

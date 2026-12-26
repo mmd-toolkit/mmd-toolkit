@@ -2472,6 +2472,17 @@ of the flow, so the style list keeps its spacing.
 
 [fixture: kept-lines/ignored-semicolon-after-body-block]
 
+The flow around a nested flow or `global` reads a `;` after the empty
+description blocks that follow the nested `end` as a member too. In
+`A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
+closes the inner of two flows, the style list keeps its spacing. The list is
+spaced where another line of the outer flow then loses a `;`, as where
+`A[style:#x];; accDescr {%%{b}%%d} B;` follows it and is split.
+
+[fixture: kept-lines/ignored-semicolon-after-nested-end-block] [fixture:
+kept-lines/ignored-semicolon-after-nested-global-end-block] [fixture:
+kept-lines/ignored-semicolon-after-nested-end-before-split-line]
+
 The ignored `;` after the `end` of a nested flow, as in `accDescr {} end;`, is
 not printed once `end` stands on a line of its own. It adds no member, so the
 style list is spaced as usual.
