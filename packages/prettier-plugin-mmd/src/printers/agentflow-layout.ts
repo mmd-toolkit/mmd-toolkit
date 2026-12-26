@@ -1305,28 +1305,30 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
 
 /**
  * The `;` from `start` to `end` that the line rule ignores as written and reads
- * where the printed line starts at `from`, as where a statement moves to a line
- * of its own, and that then change what the text before them is: one that ends
+ * where the printed line runs from `from` to `lineEnd`, as where a statement
+ * moves to a line of its own or a line is split after a description block, and
+ * that then change what the text before them is: one that ends
  * an entity (common.md, Entities), or that a name ending in a click reads as
  * its own text (diagrams/agentflow.md, Names, strings, and click text). A `;`
  * of a comment is not among them, since a comment holds it either way. Only the
- * line of `from` starts elsewhere than as written, so none of a later line is
- * among them.
+ * line of `from` is printed otherwise than as written, so none of a later line
+ * is among them.
  */
 export function findSemicolonsReadFrom(
   source: Source,
   from: number,
   start: number,
   end: number,
+  lineEnd: number = lineEndOf(source, from),
 ): number[] {
-  const lineEnd = Math.min(end, lineEndOf(source, from))
+  const last = Math.min(end, lineEnd)
   return [...source.ignoredSemicolons].filter(
     (offset) =>
       start <= offset &&
-      offset < lineEnd &&
+      offset < last &&
       (endsEntityName(source, offset) || joinsClickName(source, offset)) &&
       findTriviaAt(source, offset)?.type !== "Comment" &&
-      !isIgnoredByLineRule(source, offset, from),
+      !isIgnoredByLineRule(source, offset, from, lineEnd),
   )
 }
 
@@ -1347,18 +1349,19 @@ function joinsClickName(source: Source, offset: number): boolean {
 }
 
 /**
- * The `;` from `start` to `block` that separate statements and that the line
- * rule ignores once the line ends at `end`. A `;` of a statement or of a
- * comment separates none.
+ * The `;` from `from` to `to` that separate statements and that the line rule
+ * ignores on a line that starts at `lineStart` and ends at `lineEnd`. A `;` of
+ * a statement or of a comment separates none.
  */
 export function findSemicolonsIgnoredUpTo(
   source: Source,
-  start: number,
-  block: number,
-  end: number,
+  lineStart: number,
+  from: number,
+  to: number,
+  lineEnd: number,
 ): number[] {
   const found: number[] = []
-  for (let offset = start; offset < block; offset++) {
+  for (let offset = from; offset < to; offset++) {
     if (
       source.text[offset] !== ";" ||
       source.ignoredSemicolons.has(offset) ||
@@ -1371,7 +1374,7 @@ export function findSemicolonsIgnoredUpTo(
         holder === "AgentflowDiagram" ||
         holder === "AgentflowFlowStatement" ||
         holder === "AgentflowGlobalStatement") &&
-      isIgnoredByLineRule(source, offset, lineStartOf(source, offset), end)
+      isIgnoredByLineRule(source, offset, lineStart, lineEnd)
     )
       found.push(offset)
   }

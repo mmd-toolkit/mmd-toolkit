@@ -2632,8 +2632,10 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 `;` を残します（[Names and headings](#names-and-headings)）。
 `%% #35;` の `;` もコメントの一部なので、
 行の規則が無視するかどうかで読み方は変わりません。
-余分な `;` は、subgraph と同じく `flow` ではメンバーに数えますが、
-`global` では数えません。
+余分な `;` は、subgraph と同じく `flow` ではメンバーに数えます。
+`global` はメンバーを持たず、その `;` は flow から `;` を外すだけなので、
+ある flow が `;` を持ち、
+`global` のほかの文が `;` を与えていない場合に数えます。
 
 [fixture: kept-lines/heading-before-directive]
 [fixture: kept-lines/label-before-comment]
@@ -2645,17 +2647,51 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 説明ブロックの後の無視される `;` は文ではありませんが、
 行の規則が読むと空の文になります。
 `flow` ではメンバーになり、
-`global` ではそれを持つ flow からそのメンバーを外します。
-残す行の空白を整えるとそのような `;` が読まれる場合で、
-それが `flow` の中にあるか、`global` の中にあって `;` を持つ flow があるときは、
+`global` ではすべての flow からそのメンバーを外します。
+`flow` は、`;` であるアクセシビリティの値、connector の名前、
+入れ子の flow の名前でも、`;` をメンバーに持ちます。
+残す行の空白を整えるとそのような `;` が読まれ、メンバーが変わる場合は、
 その行の空白を書かれたままにします。
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
-`flow` の中ではスタイルの並びを詰めたまま印字し、
+
+- `flow` の中では、その `flow` が `;` を受け取らない（`global` か、
+  先に閉じる flow が持っているか、`;` がその id である）、
+  `;` より前の文が `;` を与えている、
+  または次に受け取るメンバーが `;` である場合を除きます。
+  メンバー `hasOwnProperty` の後では、
+  mermaid.js がその後のメンバーを拒否するので、どの場合も残します。
+- `global` の中では、ある flow が `;` を持ち、
+  `global` のどの文も `;` を与えていない場合です。
+
+そのため `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+図にただ 1 つの `flow` の最後の行では、スタイルの並びを詰めたままにし、
+その `flow` の `;` の行の後や、
 `;` を持つ flow がない図の `global` の中では空白を入れます。
+数える `global` の `;` を行の規則が無視するようになる空白の調整も、
+書かれたままにします。
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
+では `#z` の前の空白が残ります。
 
 [test: agentflow: spacing kept where a read semicolon would take a member from a flow]
 [test: agentflow: spacing kept where a read semicolon would add a member to a flow]
 [test: agentflow: spacing where a read semicolon after a description block changes no member]
+[test: agentflow: spacing after the empty statement that gives a flow its semicolon]
+[test: agentflow: spacing before the semicolon that a flow gets next]
+[test: agentflow: spacing kept where a flow gets another member before its semicolon]
+[test: agentflow: spacing where a flow that closes first holds the semicolon]
+[test: agentflow: spacing where a global holds the semicolon]
+[test: agentflow: spacing in a flow whose id is a semicolon]
+[test: agentflow: spacing kept after the member hasOwnProperty]
+[test: agentflow: spacing kept where an accDescr value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accTitle value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accDescr block gives a flow a semicolon]
+[test: agentflow: spacing kept where a connector name gives a flow a semicolon]
+[test: agentflow: spacing kept where a nested flow name gives a flow a semicolon]
+[test: agentflow: a global keeps the empty statement that takes a semicolon from a flow]
+[test: agentflow: a global drops the empty statement where no flow lists a semicolon]
+[test: agentflow: a global drops the empty statement beside another that gives a semicolon]
+[test: agentflow: spacing where a flow already lists the vertex that stands before its semicolon]
+[test: agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon]
+[test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、
 印字では行頭になることがあります。

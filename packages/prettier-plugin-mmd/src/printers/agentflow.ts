@@ -69,14 +69,15 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
   // line rule would ignore once the line ends after the block separates its
   // statements by a line break, and one that it ignored as written and reads
   // on the split line is left out (docs/agentflow.md, Names and headings).
-  editsAtSplit: (source, start, block, split) => ({
-    before: findSemicolonsIgnoredUpTo(source, start, block, split).map(
-      (offset) => ({ range: [offset, offset + 1], replacement: "\n" }),
-    ),
-    after: findSemicolonsReadFrom(source, split, split, source.text.length).map(
-      (offset) => ({ range: [offset, offset + 1], replacement: "" }),
-    ),
-  }),
+  editsOnSplitLine: (source, lineStart, from, to, lineEnd) =>
+    [
+      ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
+        (offset) => ({ range: [offset, offset + 1], replacement: "\n" }),
+      ),
+      ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
+        (offset) => ({ range: [offset, offset + 1], replacement: "" }),
+      ),
+    ].toSorted((a, b) => a.range[0] - b.range[0]),
   ...graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
     (source, statement, nested, read) => {

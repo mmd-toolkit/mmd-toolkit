@@ -2436,8 +2436,10 @@ A directive or comment after a final `;` needs no separator, except where the
 comment would take the space that the name `""` needs, as in `connector "" ;`
 (see [Names and headings](#names-and-headings)). Whether the line rule ignores
 the `;` in `%% #35;` makes no difference either, since it belongs to the
-comment. An extra `;` counts as a member of a `flow`, as in a subgraph, but a
-`global` has no such members.
+comment. An extra `;` counts as a member of a `flow`, as in a subgraph. A
+`global` lists no members and its `;` only takes `;` out of the flows, so there
+it counts where a flow lists a `;` and no other statement of a `global` gives
+one.
 
 [fixture: kept-lines/heading-before-directive] [fixture:
 kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
@@ -2447,17 +2449,48 @@ kept-lines/empty-statement-in-global]
 
 An ignored `;` after a description block is no statement, but once the line rule
 reads it, it is an empty statement: a member of a `flow`, and in a `global` it
-takes that member out of a flow that lists it. Where spacing a kept line would
-let such a `;` be read, in a `flow`, or in a `global` while a flow lists a `;`,
+takes that member out of every flow. A `flow` also lists `;` as a member for an
+accessibility value, a connector name, or a nested flow name that is `;`. Where
+spacing a kept line would let such a `;` be read and the members would change,
 the spacing of the line stays as written:
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` in a `flow` keeps its
-style list tight, while in a `global` beside no flow that lists a `;` it is
-spaced.
+
+- in a `flow`, unless it gets no `;` (a `global` or a flow that closes before it
+  has one, or `;` is its id), a statement before the `;` gives it one, or the
+  next member that it gets is a `;`. After a member `hasOwnProperty` the line
+  stays in every case, since mermaid.js rejects a member after it.
+- in a `global`, where a flow lists a `;` and no statement of a `global` gives
+  one.
+
+So `A-->click;style A fill:#f00,stroke:red;accDescr {};` keeps its style list
+tight as the last line of the only `flow` of a diagram, and is spaced after a
+line `;` of that `flow`, and in a `global` where no flow lists a `;`. Spacing
+also stays as written where it would let the line rule ignore a `;` of a
+`global` that counts: in
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
+the space before `#z` stays.
 
 [test: agentflow: spacing kept where a read semicolon would take a member from a
 flow] [test: agentflow: spacing kept where a read semicolon would add a member
 to a flow] [test: agentflow: spacing where a read semicolon after a description
-block changes no member]
+block changes no member] [test: agentflow: spacing after the empty statement
+that gives a flow its semicolon] [test: agentflow: spacing before the semicolon
+that a flow gets next] [test: agentflow: spacing kept where a flow gets another
+member before its semicolon] [test: agentflow: spacing where a flow that closes
+first holds the semicolon] [test: agentflow: spacing where a global holds the
+semicolon] [test: agentflow: spacing in a flow whose id is a semicolon] [test:
+agentflow: spacing kept after the member hasOwnProperty] [test: agentflow:
+spacing kept where an accDescr value gives a flow a semicolon] [test: agentflow:
+spacing kept where an accTitle value gives a flow a semicolon] [test: agentflow:
+spacing kept where an accDescr block gives a flow a semicolon] [test: agentflow:
+spacing kept where a connector name gives a flow a semicolon] [test: agentflow:
+spacing kept where a nested flow name gives a flow a semicolon] [test:
+agentflow: a global keeps the empty statement that takes a semicolon from a
+flow] [test: agentflow: a global drops the empty statement where no flow lists a
+semicolon] [test: agentflow: a global drops the empty statement beside another
+that gives a semicolon] [test: agentflow: spacing where a flow already lists the
+vertex that stands before its semicolon] [test: agentflow: spacing where an
+earlier flow holds the vertex that stands before a semicolon] [test: agentflow:
+spacing where a blank connector name stands before the semicolon of a flow]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written

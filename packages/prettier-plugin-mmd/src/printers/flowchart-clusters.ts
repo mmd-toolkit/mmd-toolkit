@@ -392,7 +392,7 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-function nameText(name: AgentflowName): string {
+export function nameText(name: AgentflowName): string {
   return name.parts
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
