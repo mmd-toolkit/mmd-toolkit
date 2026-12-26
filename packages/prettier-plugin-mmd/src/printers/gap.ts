@@ -687,14 +687,13 @@ function printsAsCommentLine(
   parts: readonly Part[],
   run: ItemRun | null,
 ): boolean {
-  return (
-    run !== null &&
-    holdsCommentLinesOnly(
-      source,
-      parts.filter((part) => !part.separates),
-      run,
-    )
+  if (run === null) return false
+  // mermaid.js removes the line from the comment to its end, also an ignored
+  // `;` that stays after it.
+  const first = parts.find(
+    (part) => !part.separates && part.item.type !== "Directive",
   )
+  return first !== undefined && isPrintedAsCommentLine(source, first, run)
 }
 
 /** Whether `parts` are comment lines and, besides them, only directives. */

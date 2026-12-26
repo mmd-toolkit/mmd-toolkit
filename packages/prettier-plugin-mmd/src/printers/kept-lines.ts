@@ -2771,6 +2771,7 @@ export function printedIgnoredSemicolonsOf(
  * Whether the line rule ignores the `;` at `offset` on a printed line that ends
  * at `end`: as `printedIgnoredSemicolonsOf`, also where the printer starts a new
  * line at `end` for another reason than a closing, as before a section keyword.
+ * The rule reads the line with every `;` that it holds, once.
  */
 export function isIgnoredOnPrintedLineEndingAt(
   source: Source,
@@ -2779,9 +2780,7 @@ export function isIgnoredOnPrintedLineEndingAt(
 ): boolean {
   if (printedIgnoredSemicolonsOf(source).has(offset)) return true
   const first = lineStartOf(source, offset)
-  const segments = readSegments(source, first, lineEndOf(source, first)).map(
-    (segment) => withoutOffsets(segment, source.ignoredSemicolons),
-  )
+  const segments = readSegments(source, first, lineEndOf(source, first))
   const cuts = [...findMovedClosingStarts(source), end].sort((a, b) => a - b)
   return ignoredSemicolonsIn(cutSegments(segments, cuts)).includes(offset)
 }

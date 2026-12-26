@@ -1465,9 +1465,6 @@ mermaid.js は、`title`、空白文字 1 つ（改行も含みます）、`#`�
 空行があると、最初の改行の次の文字は改行になります。
 次の行は、文、フィールド、`#` コメント、ディレクティブの行、
 本体の `}` のどれでもかまいません。
-mermaid.js は `%%` のコメント行を、
-その前の空行とディレクティブだけの行ごと取り除くので、
-そうしたコメント行が続くときは、最後のコメント行の後に空行を置きます。
 
 [fixture: comments/title-as-target-before-hash]
 [fixture: accessibility-statements/title-after-class-and-space]
@@ -1479,7 +1476,16 @@ mermaid.js は `%%` のコメント行を、
 [fixture: blank-lines/title-in-mixed-case]
 [fixture: directives/title-before-ignored-semicolon-and-space]
 [fixture: blank-lines/title-before-directive-line]
+
+mermaid.js は `%% c` のようなコメント行を、
+直前の空行やディレクティブだけの行と一緒に取り除きます。
+こうしたコメント行が続くときは、必要な空行を最後のコメント行の後に置きます。
+`%%` だけの行は mermaid.js が取り除かないので、その前に空行を置きます。
+
 [fixture: blank-lines/title-as-final-value-before-comment]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: blank-lines/title-before-bare-percents]
 
 空行がなくても mermaid.js が題と読まない所には、空行を足しません。
 `title` の後の同じ行に空白が残る所、次の行が 1 桁目から `#` コメントで始まる所、
@@ -2513,6 +2519,10 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/spaced-directives-after-title-before-brace]
+[fixture: directives/spaced-directives-after-title-before-relationship]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
 [fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
 [fixture: directives/after-class-definition-value-title]

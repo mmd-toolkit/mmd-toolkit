@@ -1391,9 +1391,7 @@ other than `#`, `;`, or a line feed as a title (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context),
 rule 1); with the empty line, the character after the first line feed is a line
 feed. The line that follows may be a statement, a field, a `#` comment, a line
-of directives, or the `}` of a body. mermaid.js removes a `%%` comment line
-together with the empty lines and the lines of directives before it, so where
-such comment lines follow, the empty line stands after the last of them.
+of directives, or the `}` of a body.
 
 [fixture: comments/title-as-target-before-hash] [fixture:
 accessibility-statements/title-after-class-and-space] [fixture:
@@ -1402,8 +1400,17 @@ blank-lines/title-as-id-value] [fixture: blank-lines/title-as-text-value]
 [fixture: blank-lines/title-as-final-value] [fixture:
 blank-lines/title-as-docref-value] [fixture: blank-lines/title-in-mixed-case]
 [fixture: directives/title-before-ignored-semicolon-and-space] [fixture:
-blank-lines/title-before-directive-line] [fixture:
-blank-lines/title-as-final-value-before-comment]
+blank-lines/title-before-directive-line]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-final-value-before-comment] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
+blank-lines/title-before-bare-percents]
 
 No empty line is added where mermaid.js reads no title without one: where
 whitespace stays after `title` on its line, where the line that would follow
@@ -2401,6 +2408,10 @@ keyword: mermaid.js does not read the next line with either.
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
+directives/spaced-directives-after-title-before-brace] [fixture:
+directives/spaced-directives-after-title-before-relationship] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
 directives/after-quoted-title] [fixture:
 directives/after-class-statement-with-title] [fixture:
 directives/after-class-definition-value-title] [fixture:
