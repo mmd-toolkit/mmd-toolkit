@@ -6088,7 +6088,21 @@ eventmodeling の図の `title` と `accTitle:` の行のように、
 radar の図の `axis` のように次の文を同じ行に続けて印字できる文の後では、
 空行を残しません。
 隠れた形と `;` の間に空白があると、改行が文を終えます。
+そうした `;` とそれに続くディレクティブの後の空白とタブも同じです。
+隠れた形がその行の文の後にあり、
+次の文の前に mermaid.js に届く改行がほかになければ残します。
+`pie` で、行 `"a":1%%{! style:#x}%%; ` は、行 `"b":2` の前で空白を残します。
+間にコメント行があっても同じで、空行かディレクティブの行の前では空白を除きます。
 
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]
+[fixture: pie/blank-lines/hidden-own-line-then-semicolon-and-space]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-end-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-directive-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-tabs]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-blank]
+[fixture: gitgraph/blank-lines/commit-hidden-then-semicolon-and-space]
 [fixture: pie/blank-lines/header-statement-hidden-then-semicolon]
 [fixture: architecture/blank-lines/header-service-hidden-then-semicolon]
 [fixture: cynefin/blank-lines/header-transition-hidden-then-semicolon]
@@ -19427,6 +19441,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   行は 2 回目の除去で残る文章の行です。
   `%%{%%{x}%%y z %% c}%% accDescr:` の `accDescr:` のように、
   2 回目の除去でキーワードが消える文は、読まれません。
+  その上の空の `accTitle:` は、除去で消える部分を越えた行を値にするので、
+  そこにある空白を伴う `%%` の行は、空白を残します。
   1 回の除去で残る文章が構文解析できないときは、2 回目の除去をせず、
   その文章から決めます。
   `%%{%%{x}%%y: !`、U+2028、`Z}%%` では、残るディレクティブが U+2028 で終わり、
@@ -19466,6 +19482,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/comments/percent-line-after-header-hidden-block-kept]
   [fixture: gitgraph/comments/percent-line-after-header-hidden-block-kept]
   [fixture: pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
+  [fixture: pie/accessibility-lines/percent-line-space-after-nested-directive]
+  [fixture: pie/accessibility-lines/value-past-a-removed-statement]
   [fixture: pie/accessibility-lines/row-after-nested-directive-and-comment-kept]
   [fixture: pie/accessibility-lines/row-after-nested-directive-after-colon-kept]
   [fixture: pie/accessibility-lines/label-end-after-value-line-spaced]

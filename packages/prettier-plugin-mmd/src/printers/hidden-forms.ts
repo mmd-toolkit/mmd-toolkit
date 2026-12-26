@@ -145,18 +145,8 @@ function endsStatement(
   headerEnd: number,
   forms: HiddenForms,
 ): boolean {
-  let offset = start
-  while (offset > headerEnd) {
-    const before =
-      forms.byEnd.get(offset)?.range[0] ?? findTriviaEndingAt(source, offset)
-    if (before !== undefined) offset = before
-    else if (isSpacesAndTabs(source.text[offset - 1])) offset--
-    else if (source.text[offset - 1] !== "\n") break
-    else if (survives(source, offset - 1, forms.byEnd)) return false
-    else offset--
-  }
-  if (offset <= headerEnd) return false
-  offset = lineFeed
+  if (!followsOpenStatement(source, start, headerEnd, forms)) return false
+  let offset = lineFeed
   while (offset < source.text.length) {
     const after =
       forms.byStart.get(offset)?.range[1] ??
@@ -171,6 +161,52 @@ function endsStatement(
       if (!isPadded && survives(source, offset, forms.byEnd)) return false
       offset++
     }
+  }
+  return false
+}
+
+/**
+ * Whether a statement stands before `start` that no line feed has ended yet.
+ * Lines of hidden forms, comments, and directives are read through.
+ */
+function followsOpenStatement(
+  source: Source,
+  start: number,
+  headerEnd: number,
+  forms: HiddenForms,
+): boolean {
+  let offset = start
+  while (offset > headerEnd) {
+    const before =
+      forms.byEnd.get(offset)?.range[0] ?? findTriviaEndingAt(source, offset)
+    if (before !== undefined) offset = before
+    else if (isSpacesAndTabs(source.text[offset - 1])) offset--
+    else if (source.text[offset - 1] !== "\n") break
+    else if (survives(source, offset - 1, forms.byEnd)) return false
+    else offset--
+  }
+  return offset > headerEnd
+}
+
+/**
+ * Whether a line feed after the one at `start` and before the next statement
+ * reaches mermaid.js.
+ */
+function holdsSurvivingLineFeed(
+  source: Source,
+  start: number,
+  forms: HiddenForms,
+): boolean {
+  let offset = start + 1
+  while (offset < source.text.length) {
+    const after =
+      forms.byStart.get(offset)?.range[1] ??
+      findTriviaStartingAt(source, offset)
+    if (after !== undefined) offset = after
+    else if (isSpacesAndTabs(source.text[offset])) offset++
+    else if (source.text[offset] !== "\n") break
+    else if (survives(source, offset, forms.byEnd)) return true
+    else offset++
   }
   return false
 }
@@ -290,11 +326,22 @@ export function hiddenBlockRules<Statement extends Node>(
           !hiddenEnds.has(formEnd) ||
           headerHiddenEnds.has(formEnd) ||
           freeEnds.has(formEnd) ||
-          !hasOrdinaryHiddenBreak(start, end) ||
-          !readGap(source, start, end, false).blankAfter
+          !hasOrdinaryHiddenBreak(start, end)
         )
           return undefined
-        return [builders.trim, literalline, literalline]
+        const { blankAfter } = readGap(source, start, end, false)
+        // With no other line feed to end the statement, spaces or tabs after
+        // the marks keep this one from the form, so they stay
+        // (docs/compatibility.md, Spaces and tabs after a hidden form).
+        if (
+          tail < start &&
+          followsOpenStatement(source, formEnd, headerEnd, forms) &&
+          !holdsSurvivingLineFeed(source, start, forms)
+        )
+          return blankAfter ? [literalline, literalline] : [literalline]
+        return blankAfter
+          ? [builders.trim, literalline, literalline]
+          : undefined
       }
       if (!hasOrdinaryHiddenBreak(start, stop))
         return dropsPadding(start, source.text.slice(start, stop))

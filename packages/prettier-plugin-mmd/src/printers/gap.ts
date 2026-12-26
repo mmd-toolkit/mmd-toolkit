@@ -23,6 +23,7 @@ import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
   isReadAsAccValueByOlderVersions,
+  leavesOnlyWhitespace,
   takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
@@ -2535,7 +2536,9 @@ function statementTakingValueAt(
     statements = found
     statementsTakingValues.set(source, found)
   }
-  const statement = statements.get(findReadEnd(source, offset))
+  const statement =
+    statements.get(findReadEnd(source, offset)) ??
+    findAccStatementBeforeSecondRemoval(source, statements, offset)
   // A diagram comment, unlike a removed comment line, ends an alias id
   // even when the id is empty (diagrams/state.md, The alias id context).
   if (
@@ -2544,6 +2547,29 @@ function statementTakingValueAt(
   )
     return undefined
   return statement
+}
+
+/**
+ * The accessibility statement before `offset` that takes a value from there
+ * once 10.9.8 has removed what one removal leaves (see
+ * `leavesOnlyWhitespace`).
+ */
+function findAccStatementBeforeSecondRemoval(
+  source: Source,
+  statements: ReadonlyMap<number, Node>,
+  offset: number,
+): Node | undefined {
+  let found: Node | undefined
+  for (const statement of statements.values()) {
+    if (statement.range[1] > offset) break
+    found = statement
+  }
+  return found !== undefined &&
+    (found.type.endsWith("AccTitleStatement") ||
+      found.type.endsWith("AccDescrStatement")) &&
+    leavesOnlyWhitespace(source, found.range[1], offset)
+    ? found
+    : undefined
 }
 
 /** The statement list of a diagram, block, or section, even when empty. */

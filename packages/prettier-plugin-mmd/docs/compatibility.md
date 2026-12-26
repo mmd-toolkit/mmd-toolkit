@@ -6021,9 +6021,26 @@ two statements does elsewhere, also where mermaid.js accepts the text without
 it, as after the `title` and `accTitle:` lines of an eventmodeling diagram. It
 is left out after the header itself and after a statement that the formatter
 lets the next one follow on its line, such as the `axis` of a radar chart. A
-space between the form and the `;` leaves the line feed for the statement.
+space between the form and the `;` leaves the line feed for the statement. So do
+spaces and tabs after such a `;` and the directives that follow it, which stay
+where the form stands after a statement on its line and no other line feed that
+reaches mermaid.js stands before the next statement. In `pie`, the line
+`"a":1%%{! style:#x}%%; ` keeps its space before a row `"b":2`, also with a
+comment line between them, and loses it before a blank line or a directive line.
 
-[fixture: pie/blank-lines/header-statement-hidden-then-semicolon] [fixture:
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]
+[fixture: pie/blank-lines/hidden-own-line-then-semicolon-and-space] [fixture:
+pie/blank-lines/header-hidden-then-semicolon-and-end-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-directive-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-tabs] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-blank] [fixture:
+gitgraph/blank-lines/commit-hidden-then-semicolon-and-space] [fixture:
+pie/blank-lines/header-statement-hidden-then-semicolon] [fixture:
 architecture/blank-lines/header-service-hidden-then-semicolon] [fixture:
 cynefin/blank-lines/header-transition-hidden-then-semicolon] [fixture:
 gitgraph/blank-lines/header-commit-hidden-then-semicolon] [fixture:
@@ -19369,12 +19386,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the `style:#` in it that makes a `;` of the line ignored, so that the `;` is
   read. Lines are those of what the second removal leaves, and a statement whose
   keyword that removal takes, as the `accDescr:` of
-  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read. Where what one removal leaves
-  does not parse, the formatter decides from that text, without the second
-  removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a
-  directive that ends at the U+2028, and the `Z}%%` after it does not parse. A
-  statement after a value on the same line is no such statement. A `%%` left on
-  the line after mermaid.js removes directives can itself start the value. In
+  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
+  it takes its value from a line past what the removal takes, so a `%%` line
+  with spaces there keeps them. Where what one removal leaves does not parse,
+  the formatter decides from that text, without the second removal: of
+  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a directive that ends
+  at the U+2028, and the `Z}%%` after it does not parse. A statement after a
+  value on the same line is no such statement. A `%%` left on the line after
+  mermaid.js removes directives can itself start the value. In
   `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
   reads the next line as its title. A line taken as a value starts no statement.
   A line is the value whether the tree has a statement on it or not: a line of
@@ -19406,9 +19425,11 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/comments/percent-line-after-header-hidden-block-kept] [fixture:
   gitgraph/comments/percent-line-after-header-hidden-block-kept] [fixture:
   pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
-  [fixture: pie/accessibility-lines/row-after-nested-directive-and-comment-kept]
-  [fixture: pie/accessibility-lines/row-after-nested-directive-after-colon-kept]
-  [fixture: pie/accessibility-lines/label-end-after-value-line-spaced] [fixture:
+  [fixture: pie/accessibility-lines/percent-line-space-after-nested-directive]
+  [fixture: pie/accessibility-lines/value-past-a-removed-statement] [fixture:
+  pie/accessibility-lines/row-after-nested-directive-and-comment-kept] [fixture:
+  pie/accessibility-lines/row-after-nested-directive-after-colon-kept] [fixture:
+  pie/accessibility-lines/label-end-after-value-line-spaced] [fixture:
   gitgraph/title-and-common-values/option-gap-after-value-line-spaced] [fixture:
   pie/accessibility-lines/label-after-empty-kept-to-its-end] [fixture:
   pie/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
