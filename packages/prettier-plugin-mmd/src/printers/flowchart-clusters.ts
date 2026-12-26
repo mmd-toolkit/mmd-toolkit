@@ -86,6 +86,8 @@ export function hasSubgraphWithoutOuterLink(
   })
 }
 
+const keptDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * The offsets of the direction statements of the subgraphs and the flows whose
  * `TD` is drawn otherwise than `TB` by some versions that count: those of a
@@ -95,8 +97,11 @@ export function hasSubgraphWithoutOuterLink(
  * joins it to the outside (docs/flowchart.md, Direction).
  */
 export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
+  const cached = keptDirectionsBySource.get(source)
+  if (cached !== undefined) return cached
   const { body } = source.root
   const found = new Set<number>()
+  keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
   const facts = factsOf(source, body)
@@ -348,7 +353,7 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
       (node) =>
         node.type === "AgentflowFlowStatement" ||
         node.type === "AgentflowGlobalStatement",
-    ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
+    )
     for (const container of containers) {
       const members = findFlowMembers(source, container.body)
       if (container.type === "AgentflowGlobalStatement") claim(members, 0)
@@ -425,8 +430,13 @@ interface WrittenMembers {
    * that they hold.
    */
   readonly given: ReadonlyMap<MemberBlock, readonly GivenMembers[]>
-  /** The lists that `writeMemberLists` writes. */
-  readonly lists: string
+  /** The innermost block around each offset that was looked up. */
+  readonly blocksByOffset: Map<number, MemberBlock | undefined>
+  /**
+   * The lists that `writeMemberLists` writes with each effect that lines were
+   * compared with. The one that changes nothing gives the lists as written.
+   */
+  readonly lists: Map<MemberEffect, string>
 }
 
 const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
@@ -459,57 +469,75 @@ function writtenMembersOf(source: Source): WrittenMembers {
           })),
     ]),
   )
-  const lists = writeMemberLists(source, given, new Set(), new Set())
-  const written = { given, lists }
+  const written: WrittenMembers = {
+    given,
+    blocksByOffset: new Map(),
+    lists: new Map(),
+  }
   writtenMembersBySource.set(source, written)
   return written
 }
+
+/** The effect of a line that changes no member. */
+const noEffect: MemberEffect = { lost: [], gained: [] }
 
 /**
  * Whether mermaid.js lists other members in the subgraphs or the flows once the
  * `;` of all `effects` are lost and gained together (docs/flowchart.md,
  * Semicolons, and docs/agentflow.md, Kept lines). One `;` can hide or show
  * another, as a `;` of a `global` takes the `;` from every flow, so they are
- * compared at once.
+ * compared at once. `unavoidable` is what the printed text changes whatever is
+ * decided: the lists with it alone are then what is compared with, so that a
+ * second formatting, which reads it as written, decides alike.
  */
 export function changesMemberLists(
   source: Source,
   effects: readonly MemberEffect[],
+  unavoidable: MemberEffect = noEffect,
 ): boolean {
-  const lost = new Set(effects.flatMap((effect) => effect.lost))
-  const gained = new Set(effects.flatMap((effect) => effect.gained))
-  if (lost.size === 0 && gained.size === 0) return false
-  const { given, lists } = writtenMembersOf(source)
-  return writeMemberLists(source, given, lost, gained) !== lists
+  if (effects.every(({ lost, gained }) => lost.length + gained.length === 0))
+    return false
+  // Many lines are compared with the same lists.
+  const { lists } = writtenMembersOf(source)
+  let expected = lists.get(unavoidable)
+  if (expected === undefined) {
+    expected = writeMemberLists(source, [unavoidable])
+    lists.set(unavoidable, expected)
+  }
+  return writeMemberLists(source, [unavoidable, ...effects]) !== expected
 }
 
 /**
  * The members that mermaid.js lists in each subgraph or flow, written out as
- * one text, as they are without the statements that start at the offsets in
- * `lost` and with an empty statement at each offset in `gained`. It takes the
- * members of a `global` block out of every flow, a subgraph or a flow does not
- * list its own id or a member that one closed before it has, and the statements
- * of one id give their members to one subgraph or flow (db-from-tree/
- * flowchart.md and db-from-tree/agentflow.md, Building the summary from the
- * tree). It rejects a diagram with a member after `hasOwnProperty`, which the
- * text says in place of the members. The ids are those of the pinned version,
- * which reads a name after spaces as the id (`SpacedNameId`).
+ * one text, as they are without the statements that the `effects` lose and with
+ * an empty statement for each `;` that they gain. It takes the members of a
+ * `global` block out of every flow, a subgraph or a flow does not list its own
+ * id or a member that one closed before it has, and the statements of one id
+ * give their members to one subgraph or flow (db-from-tree/flowchart.md and
+ * db-from-tree/agentflow.md, Building the summary from the tree). It rejects a
+ * diagram with a member after `hasOwnProperty`, which the text says in place of
+ * the members. The ids are those of the pinned version, which reads a name
+ * after spaces as the id (`SpacedNameId`).
  */
 function writeMemberLists(
   source: Source,
-  given: ReadonlyMap<MemberBlock, readonly GivenMembers[]>,
-  lost: ReadonlySet<number>,
-  gained: ReadonlySet<number>,
+  effects: readonly MemberEffect[],
 ): string {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return ""
+  const lost = new Set(effects.flatMap((effect) => effect.lost))
+  const gained = new Set(effects.flatMap((effect) => effect.gained))
+  const { given, blocksByOffset } = writtenMembersOf(source)
   const blocks = [...given.keys()]
   const gainedByBlock = new Map<MemberBlock | undefined, GivenMembers[]>()
   for (const start of gained) {
-    const block = blocks.findLast(
-      ({ range }) => range[0] <= start && start < range[1],
-    )
+    if (!blocksByOffset.has(start))
+      blocksByOffset.set(
+        start,
+        blocks.findLast(({ range }) => range[0] <= start && start < range[1]),
+      )
+    const block = blocksByOffset.get(start)
     const added = { start, members: [";"] }
     const others = gainedByBlock.get(block)
     if (others === undefined) gainedByBlock.set(block, [added])
@@ -519,12 +547,15 @@ function writeMemberLists(
 
   /** The members that the statements of a block give it. */
   function membersOf(block: MemberBlock): string[] {
-    const added = gainedByBlock.get(block) ?? []
+    const written = given.get(block)!
+    const added = gainedByBlock.get(block)
+    const items =
+      added === undefined
+        ? written
+        : [...written, ...added].toSorted((a, b) => a.start - b.start)
     const members: string[] = []
     let isClosed = false
-    for (const item of [...given.get(block)!, ...added].toSorted(
-      (a, b) => a.start - b.start,
-    )) {
+    for (const item of items) {
       if (lost.has(item.start)) continue
       // `addGlobal` puts a string in a set and refuses nothing.
       rejected ||=
