@@ -398,9 +398,9 @@ U+2028 を半角空白に変えると、行の規則が `;` を無視します�
 [test: agentflow: U+2028 ending a click id before a separator and a comment]
 [test: agentflow: no-break space before a kept separator after a click id and a directive]
 
-`flow` や `connector` の名前に、空白のほかの本文がないときは、後ろに改行、
-テキストの末尾、文の区切り、ディレクティブのどれが来ても、
-名前を書かれたまま残します。
+`flow` や `connector` の名前が、文字列も click もなく、
+空白だけで書かれているときは、後ろに改行、テキストの末尾、文の区切り、
+ディレクティブのどれが来ても、名前を書かれたまま残します。
 U+2028 や U+2029 も、その後の空白も残ります。
 キーワードと名前の間にディレクティブがあるときも同じです。
 `connector    ;B` の空白は、`B` が次の行に移るときも、
@@ -755,8 +755,8 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `;` を名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
 ただし、名前に空白が要るときと、
 上に述べたディレクティブの空白が残るときは除きます。
-`;` の後ろに、ディレクティブだけを挟んでコメントが続くときにこの形になるのは、
-名前が `end` か `global` で終わるときだけです。
+`;` の後ろにコメントが続くとき（間にディレクティブがあっても同じです）、
+この形になるのは、名前が `end` か `global` で終わるときだけです。
 ほかの名前の後では、空白が書かれていれば、その `;` の前に空白が 1 つ残ります。
 そのため `A[style:#x]; flow Front x ; %% c` は書かれたまま印字します。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`

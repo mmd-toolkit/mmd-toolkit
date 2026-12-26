@@ -369,12 +369,13 @@ directive] [test: agentflow: U+2028 ending a click id before a separator and a
 comment] [test: agentflow: no-break space before a kept separator after a click
 id and a directive]
 
-A name of `flow` or `connector` that has no text but whitespace stays as
-written, whatever comes after it: a line break, the end of the text, a statement
-separator, or a directive. This includes U+2028 and U+2029 and the spaces after
-them, also where a directive stands between the keyword and the name. All four
-spaces in `connector    ;B` stay, whether `B` moves to the next line or `;B`
-stays on the line, and so do the four in `connector    %%{x}%%`.
+A name of `flow` or `connector` that is written as whitespace alone, with no
+string or click in it, stays as written, whatever comes after it: a line break,
+the end of the text, a statement separator, or a directive. This includes U+2028
+and U+2029 and the spaces after them, also where a directive stands between the
+keyword and the name. All four spaces in `connector    ;B` stay, whether `B`
+moves to the next line or `;B` stays on the line, and so do the four in
+`connector    %%{x}%%`.
 
 [test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: whitespace-only flow name before a dropped separator] [test:
