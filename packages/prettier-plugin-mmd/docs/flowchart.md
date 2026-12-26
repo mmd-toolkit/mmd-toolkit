@@ -323,9 +323,10 @@ another, has one. A subgraph name of one word after more than one whitespace
 character is its id here, as 12.x reads it. Where another new member comes
 first, as from a line of `B` between the two, the list keeps its spacing, since
 the `;` that the space adds would come before `B`. In a subgraph whose own id is
-`;`, a list keeps its spacing where no `subgraph` statement of that id gives a
-`;`, since spacing it would add the first one, and some of the versions that
-count then reject the diagram (see
+`;`, a list keeps its spacing where no `subgraph` statement of that id adds a
+`;` to it and no subgraph that closes before it has one, since spacing it would
+add the first one, and some of the versions that count then reject the diagram
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a list in a later subgraph, since that id is no member of the earlier
 one, and a list where the last member before the `;` is `hasOwnProperty`, which
@@ -414,6 +415,8 @@ statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-own-
 statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-before-own-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice-claimed]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-closed-member-semicolon]
 [test: U+2028 after a `;` that follows the styles of a line in a subgraph, in a
 flowchart] [test: U+2028 before a `;` that follows the styles of a line in a
 subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
