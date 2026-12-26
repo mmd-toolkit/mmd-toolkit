@@ -2409,9 +2409,12 @@ Such a line is indented as any other directive line where a directive on the
 line of `title` has whitespace before it, or where the line that mermaid.js then
 reads is empty, also after a comment at the end of the text, since the
 indentation is not read with `title` there. A line of directives before a
-comment line is indented too, as mermaid.js removes it with the comment. A line
-with whitespace between its directives gets an empty line before it (see
-[Blank lines](#blank-lines)) and is indented. It is also indented after `title`
+comment line that mermaid.js removes, such as `%% c`, is indented too, as it
+goes with the comment. Where the first line that mermaid.js reads after `title`
+holds directives with whitespace between them, an empty line is printed before
+it (see [Blank lines](#blank-lines)) and it is indented. Below a line of
+directives at the first column, such a line stands there too, so that the
+directives keep one level. A line of directives is also indented after `title`
 in quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
 keyword: mermaid.js does not read the next line with either.
 
@@ -2422,6 +2425,8 @@ directives/spaced-directives-after-title-before-brace] [fixture:
 directives/spaced-directives-after-title-before-relationship] [fixture:
 directives/directive-after-title-before-comment] [fixture:
 directives/directives-after-title-around-comment] [fixture:
+directives/directive-after-title-before-hash-comment] [fixture:
+directives/spaced-directives-below-first-column] [fixture:
 directives/spaced-directives-after-title-and-comment] [fixture:
 directives/title-blank-and-directive-before-brace] [fixture:
 directives/title-blank-and-directive-at-end] [fixture:
