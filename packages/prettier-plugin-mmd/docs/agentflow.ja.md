@@ -2519,6 +2519,61 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/empty-statement-in-flow]
 [fixture: kept-lines/empty-statement-in-global]
 
+mermaid.js は空の説明ブロックからトークンを読みません。
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};` では、
+`f` の後の `;` がヘッダーを終えています。
+`fill:` の後に空白を入れると最後の `;` が flow のメンバーになるので、
+スタイルの並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+`accDescr {} end;` のように内側の flow の `end` の後にある無視される `;` は、
+`end` が独立した行に移ると印字しません。
+この `;` はメンバーを増やさないので、
+スタイルの並びには通常どおり空白を入れます。
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+`;` だけの行などで、flow がすでに `;` をメンバーに持つときも、
+その後の `;` は何も増やしません。
+mermaid.js は、
+先に閉じた flow や `global` ブロックが持つメンバーを flow から外すので、
+そのどちらかが `;` を持つときも、後の `;` は何も増やしません。
+そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+スタイルの並びに空白を入れます。
+並びより後の文が flow に足す最初の新しいメンバーが `;` のときも、
+空白を入れます。
+`;` だけの行が後に続く場合がその例です。
+flow がすでに持つメンバーと、自身の名前や、先に閉じた flow、
+`global` ブロックのメンバーのように mermaid.js が flow から外すメンバーは、
+新しいメンバーではありません。
+ただし `__proto__` は mermaid.js が毎回残すので、
+すでに持っていても新しいメンバーです。
+2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
+並びの中の空白を残します。
+自身の id が `;` の flow は、`;` をメンバーに持ちません。
+その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
+その `;` の直前のメンバーが `hasOwnProperty` のときも、
+後にどのメンバーも置けないので、並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-has-own-property]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-closed-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-global-semicolon]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
+
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、
 スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、
@@ -4749,6 +4804,14 @@ mermaid.js は、click 文の直後の `end` を拒否し、
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-end]
 [test: agentflow: a CRLF empty line after an erased click statement, before the end of a flow]
 [test: agentflow: a no-break space at the end of an erased click statement, then an empty line, before the end of a flow]
+
+`end` の前のディレクティブが独立した行に移るときは、その前に空行を残します。
+`click A href click "/go"`、`;` だけの行、空行の後の `%%{wrap}%% end` は、
+`%%{wrap}%%` の前に空行を残し、そのすぐ次の行に `end` を印字します。
+ディレクティブの行が click 文と `end` を隔てるので、
+[Blank lines](#blank-lines) のとおり、ブロックの終わりに空行を残しません。
+
+[fixture: click-statements/erased-click-in-flow-then-blank-before-directive-and-end]
 
 消された空の説明ブロック、空の文字列、空の markdown 文字列、空の呼び出しは、
 次の行をこのようには読ませません。

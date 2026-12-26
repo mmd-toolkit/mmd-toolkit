@@ -46,12 +46,15 @@ import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
+import { holdsSemicolonMember } from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findFirstIndex,
+  findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
   isWordCharacter,
@@ -84,16 +87,11 @@ type StyleStatement =
   | AgentflowDefaultLinkStyleStatement
 
 /**
- * The `;` after an empty description block and any directives on the line
- * where the block ends, where mermaid.js reads it as no member of the container
- * that holds the block, and only `end`, directives, comments, and `;` that the
- * line rule ignores follow it on the line; otherwise undefined. A block that
- * moves to a line of its own leaves such a `;` behind: after the block it would
- * be a statement of the container, and a `;` that the line rule ignores before
- * an `end` would keep the line only until the `end` has moved to a line of its
- * own. Comments are not tokens.
+ * The token index of the `;` after an empty description block and any
+ * directives on its last line. A `;` that is already a member of the
+ * container belongs to the body and does not end the header.
  */
-export function findSemicolonLeftByBlock(
+export function findHeaderSemicolonIndex(
   source: Source,
   block: { readonly range: Range },
   members: readonly GraphStatement[],
@@ -116,7 +114,30 @@ export function findSemicolonLeftByBlock(
     )
   )
     return undefined
-  for (at++; at < tokens.length && tokens[at].range[0] < lineEnd; at++) {
+  return at
+}
+
+/**
+ * A block that moves to a line of its own leaves the header's `;` behind
+ * where only `end`, directives, comments, and ignored `;` follow it on the
+ * line. Otherwise it would be a statement of the container. An ignored `;`
+ * before an `end` would keep the line only until the `end` moves to a line
+ * of its own. Comments are not tokens.
+ */
+export function findSemicolonLeftByBlock(
+  source: Source,
+  block: { readonly range: Range },
+  members: readonly GraphStatement[],
+): number | undefined {
+  const index = findHeaderSemicolonIndex(source, block, members)
+  if (index === undefined) return undefined
+  const { tokens } = source.root
+  const lineEnd = lineEndOf(source, block.range[1] - 1)
+  for (
+    let at = index + 1;
+    at < tokens.length && tokens[at].range[0] < lineEnd;
+    at++
+  ) {
     const { type, value, range } = tokens[at]
     if (
       type !== "Directive" &&
@@ -125,7 +146,7 @@ export function findSemicolonLeftByBlock(
     )
       return undefined
   }
-  return offset
+  return tokens[index].range[0]
 }
 
 /** The style-bearing family shared by both graph line rules. */
@@ -856,18 +877,82 @@ function protectJoinedLine(
   if (spacing.length === 0) return new Set()
 
   /**
+   * A subgraph or flow counts an empty statement as a member. For an ignored
+   * `;` the tree has no such statement. Look past empty description blocks,
+   * which give no unit. A separator and a completed block both leave the
+   * next `;` to start a statement. An empty statement before it already
+   * contributes that same member, so a second one changes nothing, except
+   * after the member `hasOwnProperty`, which no member may follow
+   * (diagrams/flowchart.md, Empty description blocks before a separator;
+   * diagrams/agentflow.md, Rejections outside the grammar).
+   */
+  function affectsNameOrMembers(offset: number): boolean {
+    const [node, parent] = nodesAt(source, offset)
+    const empty =
+      node?.type === "FlowchartEmptyStatement" ||
+      node?.type === "AgentflowEmptyStatement"
+    const container = empty ? parent : node
+    if (
+      container?.type !== "FlowchartSubgraphStatement" &&
+      container?.type !== "AgentflowFlowStatement"
+    )
+      return false
+    if (empty) return true
+    if (!source.ignoredSemicolons.has(offset)) return false
+    if (holdsSemicolonMember(source, container, offset)) return false
+    // A block can start on an earlier line. Only a line break outside
+    // the blocks separates statements.
+    let before = offset
+    for (;;) {
+      const start = lineStartOf(source, before)
+      const wordEnd = findWordEnd(source, [start, before])
+      if (wordEnd === start) return true
+      const [previous] = nodesAt(source, wordEnd - 1)
+      // A separator belongs to the container. A `;` already counted as a
+      // member has an empty statement of its own.
+      if (previous === container)
+        return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
+      // After the name and its empty blocks, reading the ignored `;` ends
+      // the header there: the blanks before it stay in the name and those
+      // after it leave it, and some version reads another id either way
+      // (docs/flowchart.md, Subgraph header).
+      if (
+        container.type === "FlowchartSubgraphStatement" &&
+        previous === container.name
+      )
+        return keptHeaderSpace(source, container) === "after-blocks"
+      if (
+        previous?.type !== "FlowchartAccDescrBlockStatement" &&
+        previous?.type !== "AgentflowAccDescrBlockStatement"
+      )
+        return false
+      if (previous.value !== null) return true
+      before = previous.range[0]
+    }
+  }
+
+  /**
    * Accessibility text reads to the end of the line, past its written range.
    * A block that is printed with a `:` reads in the same way a `;` that is
    * ignored as written.
    */
-  function readsAsValue(offset: number): boolean {
+  function readsAsContent(offset: number): boolean {
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       (block !== undefined &&
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
-      findValueHolder(source, offset) !== undefined
+      findValueHolder(source, offset) !== undefined ||
+      affectsNameOrMembers(offset)
     )
+  }
+
+  /**
+   * A word can take the line break, and a comment the whitespace that an
+   * agentflow name needs.
+   */
+  function needsTerminator(offset: number): boolean {
+    return kept.afterWords.has(offset) || keepsNameTerminator(source, offset)
   }
 
   /** Would the proposed spacing change the reading of the line? */
@@ -876,8 +961,8 @@ function protectJoinedLine(
       source,
       line,
       [...edits, ...colons],
-      readsAsValue,
-      (offset) => needsGraphTerminator(source, offset, kept.afterWords),
+      readsAsContent,
+      needsTerminator,
     )
   }
 
@@ -903,39 +988,6 @@ function protectJoinedLine(
     )
   }
   return protectedGaps
-}
-
-/**
- * Whether the `;` at `offset` of a graph must stay a terminator: a word can
- * take the line break, and a comment the whitespace that an agentflow name
- * needs, and an empty statement can be a member (see `isMemberSemicolon`).
- * `afterWords` holds the separators after the words.
- */
-function needsGraphTerminator(
-  source: Source,
-  offset: number,
-  afterWords: ReadonlySet<number>,
-): boolean {
-  return (
-    afterWords.has(offset) ||
-    keepsNameTerminator(source, offset) ||
-    isMemberSemicolon(source, offset)
-  )
-}
-
-/**
- * Whether the `;` at `offset` is an empty statement that counts as a member.
- * Only subgraphs and flows count them (diagrams/flowchart.md and
- * diagrams/agentflow.md, Rejections outside the grammar).
- */
-export function isMemberSemicolon(source: Source, offset: number): boolean {
-  const [node, parent] = nodesAt(source, offset)
-  return (
-    (node?.type === "FlowchartEmptyStatement" ||
-      node?.type === "AgentflowEmptyStatement") &&
-    (parent?.type === "FlowchartSubgraphStatement" ||
-      parent?.type === "AgentflowFlowStatement")
-  )
 }
 
 /** The offset that `givesMemberSemicolon` found in each source. */

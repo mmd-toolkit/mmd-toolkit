@@ -2443,10 +2443,11 @@ export function touchesStyleRuleStretch(
 /**
  * Whether the edits change the reading by changing which `;` the line rule
  * ignores (common.md, The `style` and `classDef` lines). A newly read separator
- * is harmless unless it completes an entity or becomes part of a value. A gap
- * can lose a U+2028 or U+2029 and join two segments. Compare the remaining text
- * with the same proposed spacing before checking the source offsets: ignoring
- * another `;` changes nothing when both omissions leave the same text.
+ * is harmless unless it completes an entity, enters a value, or becomes a
+ * member. A gap can lose a U+2028 or U+2029 and join two segments. Compare the
+ * remaining text with the same proposed spacing before checking the source
+ * offsets: ignoring another `;` changes nothing when both omissions leave the
+ * same text.
  * The printed text starts a new line at each offset in `lineBreaks`: a
  * separator that is newly ignored before one of them is harmless where the line
  * break ends the statement in its place, which `needsTerminator` denies.
@@ -2455,7 +2456,7 @@ export function editsChangeSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
-  readsAsValue: (offset: number) => boolean,
+  readsAsContent: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
   lineBreaks: readonly number[] = [],
 ): boolean {
@@ -2507,7 +2508,7 @@ export function editsChangeSemicolons(
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
     if (
-      readsAsValue(offset) ||
+      readsAsContent(offset) ||
       endsEntityName(source, offset) ||
       needsTerminator(offset)
     )
@@ -2544,7 +2545,7 @@ export function editsChangeSemicolons(
     for (const [index, offset] of segment.offsets.entries()) {
       if (!before.has(offset) || after.includes(offset) || inComment(offset))
         continue
-      if (readsAsValue(offset)) return true
+      if (readsAsContent(offset)) return true
       // Whitespace alone before a kept `;` can disappear, leaving `#word;`
       // (common.md, Entities). Whitespace beside a directive there stays.
       const text = segment.text.slice(0, index)
