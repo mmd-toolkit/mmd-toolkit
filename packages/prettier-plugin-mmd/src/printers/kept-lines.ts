@@ -42,6 +42,7 @@ import {
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
   findFirstIndex,
+  findTextEndBefore,
   findTriviaAt,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
@@ -4352,22 +4353,6 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
- * Where the text before `offset` ends, without the whitespace, line breaks,
- * comments, directives, and `;` that stand after it.
- */
-function findEndOfTextBefore(source: Source, offset: number): number {
-  let end = offset
-  while (end > 0) {
-    const trivia = findTriviaAt(source, end - 1)
-    if (trivia !== undefined) end = trivia.range[0]
-    else if (source.text[end - 1] === ";" || isWhitespace(source.text[end - 1]))
-      end--
-    else break
-  }
-  return end
-}
-
-/**
  * Whether the `;` at `offset` is all that keeps a `direction` before it and a
  * direction value after it from being read as a direction line, which takes
  * the whole line (docs/er.md, Semicolons at the end of a style statement). The
@@ -4389,7 +4374,7 @@ function separatesDirectionFromValue(source: Source, offset: number): boolean {
     (at) => source.text[at] === ";",
   )
   if (value === undefined) return false
-  const end = findEndOfTextBefore(source, offset)
+  const end = findTextEndBefore(source, offset, (at) => source.text[at] === ";")
   const read = textRead(source, lineStartOf(source, end), end).trimEnd()
   if (!(rule.ignoresCase ? toAsciiLowerCase(read) : read).endsWith("direction"))
     return false
