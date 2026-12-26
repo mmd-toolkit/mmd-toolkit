@@ -136,7 +136,7 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: composites/end-on-a-line-of-its-own]
 [fixture: composites/head-over-lines-joined]
 
-`end` の後の、行の規則が無視する `;` は、その行の唯一の `;` で、
+`end` の後の、間が空白だけの、行の規則が無視する `;` は、その行の唯一の `;` で、
 空白だけを挟んで外側の複合の `end` が続き、
 その `end` が自分の行に移るときは落とします。
 `x["style:#x"] end; end` は、`end` をそれぞれ単独の行に置いて、

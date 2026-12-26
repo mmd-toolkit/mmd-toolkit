@@ -4,6 +4,7 @@ import {
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
+  writtenReadingOf,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
   isNextToSemicolon,
@@ -770,7 +771,8 @@ export function rewriteDescriptionBlocks(
         offset: form.semicolon,
         mustStayIgnored:
           form.print !== "defer" ||
-          (changes.start !== line && findSemicolonLines(source).has(line)),
+          (changes.start !== line &&
+            findSemicolonLines(source, writtenReadingOf(source)).has(line)),
       }
       if (form.print === "defer" || kept?.verbatim.has(line)) return
       for (const edit of graph?.editsOnLine(source, changes.start) ?? []) {

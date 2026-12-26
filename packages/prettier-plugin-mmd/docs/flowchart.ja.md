@@ -723,11 +723,16 @@ flowchart LR
 または `direction` で終わる id で終わり、次の文との間を `;` が区切るときも、
 文を行にまとめ、`;` をその位置に残します。
 id が `A-->call;` のようにリンクの末尾にあるときも同じです。
+数の後の語も同じです。
+`A-->1click` の数字はそれだけで数になるので、
+改行の前の `click` はキーワードです。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
+[fixture: statements-one-per-line/semicolon-after-word-after-a-number-kept]
+[fixture: semicolons/end-kept-after-a-word-after-a-number]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。
 `accTitle ; :` は頂点 `accTitle` と `:` ですが、
@@ -1035,6 +1040,19 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then the end of the text, in a flowchart]
+
+`end` を自分の行に置くと、行の規則が無視することになる `;` の所で、
+mermaid.js が代わりの改行を読まないときも、`end` は行に残ります。
+改行を語に含める語の後が、その 1 つです。
+`x["style:#x"]-->click; end; end` がその例です。
+もう 1 つは、`}` の後の空白が文のスタイルである所です。
+`classDef c accDescr {} ; end; end` がその例です。
+`accTitle` と `accDescr` が改行を読み込むのは、`:` か `{` の前だけなので、
+`x["style:#x;"]-->accTitle;` の後の `end` は自分の行に移ります。
+
+[fixture: semicolons/end-kept-after-a-word-that-takes-the-line-break]
+[fixture: semicolons/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-moved-after-an-acc-title-node-id]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。

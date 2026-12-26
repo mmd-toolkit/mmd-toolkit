@@ -123,11 +123,11 @@ composites/composite-between-rows] [fixture:
 composites/end-on-a-line-of-its-own] [fixture:
 composites/head-over-lines-joined]
 
-A `;` that the line rule ignores after an `end`, where it is the only `;` of its
-line, is dropped where the `end` of the composite around it follows it, with
-only whitespace between the two, and goes to a line of its own:
-`x["style:#x"] end; end` is printed with each `end` on a line of its own and
-without the `;`, while `x["style:#x;z"] end; end` keeps it.
+A `;` that the line rule ignores after an `end`, with only whitespace between
+the two, where it is the only `;` of its line, is dropped where the `end` of the
+composite around it follows it, with only whitespace between the two, and goes
+to a line of its own: `x["style:#x"] end; end` is printed with each `end` on a
+line of its own and without the `;`, while `x["style:#x;z"] end; end` keeps it.
 
 [fixture:
 composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]

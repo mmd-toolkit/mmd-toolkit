@@ -2364,7 +2364,8 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`: in every version that counts, a line break in place of the
+`direction`, also where only the digits of a number stand before the word, as in
+`A --> 1click`: in every version that counts, a line break in place of the
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -2376,7 +2377,8 @@ drawn: mermaid.js reads the space after the block as a style of whitespace only
 and adds `fill:none` to the link, and with the block on a line of its own the
 link takes the fill that `themeCSS` gives the links.
 
-[fixture: kept-lines/word-separator-kept] [corpus fixture:
+[fixture: kept-lines/word-separator-kept] [fixture:
+kept-lines/word-after-a-number-separator-kept] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep

@@ -673,12 +673,15 @@ A line also keeps its statements together and its `;` in place when a statement
 on it ends with one of the ids `accTitle`, `accDescr`, `direction`, `click`,
 `call`, or `href`, or with an id that ends with `direction`, and a `;` separates
 it from the next statement, also where the id is the end of a link, as in
-`A-->call;`.
+`A-->call;`. A word after a number counts too: in `A-->1click` the digits are a
+number of their own, so `click` before a line break is the keyword.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
 statements-one-per-line/semicolon-after-word-not-at-end-split] [fixture:
-statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
+statements-one-per-line/semicolon-after-word-before-a-moved-end-kept] [fixture:
+statements-one-per-line/semicolon-after-word-after-a-number-kept] [fixture:
+semicolons/end-kept-after-a-word-after-a-number]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
@@ -988,6 +991,18 @@ semicolons/closing-semicolons-after-ignored-semicolon-before-empty-line-kept-as-
 semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-written]
 [test: U+2028 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 [test: U+2029 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
+
+The `end` also stays on its line where a line of its own would leave a `;` that
+the line rule then ignores at a place where mermaid.js does not read the line
+break in its place: after a word that takes a line break, as in
+`x["style:#x"]-->click; end; end`, and after whitespace that follows a `}` as
+the style of a statement, as in `classDef c accDescr {} ; end; end`. `accTitle`
+and `accDescr` take a line break only before their `:` or `{`, so the `end`
+after `x["style:#x;"]-->accTitle;` goes to a line of its own.
+
+[fixture: semicolons/end-kept-after-a-word-that-takes-the-line-break] [fixture:
+semicolons/end-kept-after-whitespace-after-an-empty-description-block] [fixture:
+semicolons/end-moved-after-an-acc-title-node-id]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the

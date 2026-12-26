@@ -237,20 +237,43 @@ export function endsWithWordReadWithLineBreaks(
   words: readonly string[],
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
-  return words.some((word) => {
-    if (!text.endsWith(word)) return false
-    const before = text.at(-word.length - 1)
-    return before === undefined || !isLetterOrDigit(before)
-  })
+  return words.some(
+    (word) =>
+      text.endsWith(word) && startsUnit(text, text.length - word.length),
+  )
 }
 
-/** Whether a character is an ASCII letter or digit. */
-function isLetterOrDigit(character: string): boolean {
+/**
+ * The characters beside letters and digits that only an id run holds, and no
+ * unit starts with (diagrams/flowchart.md, rules 17 and 21).
+ */
+const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"$%'+.`?\\_/")
+
+/**
+ * Whether a word can start a unit at `start` of `text`: after no letter or
+ * digit, and after a number, which is a unit of its own unless an id run holds
+ * its digits (`-->1click` is the number `1` and `click`, `a1click` an id).
+ */
+function startsUnit(text: string, start: number): boolean {
+  let digits = start
+  while (digits > 0 && isDigit(text[digits - 1])) digits--
+  const before = digits === 0 ? undefined : text[digits - 1]
+  if (before === undefined) return true
+  if (digits < start && ID_RUN_MARKS.has(before)) return false
+  return !isLetter(before)
+}
+
+/** Whether a character is an ASCII letter. */
+function isLetter(character: string): boolean {
   return (
     (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    (character >= "0" && character <= "9")
+    (character >= "A" && character <= "Z")
   )
+}
+
+/** Whether a character is an ASCII digit. */
+function isDigit(character: string): boolean {
+  return character >= "0" && character <= "9"
 }
 
 /**
@@ -620,24 +643,6 @@ function protectJoinedLine(
     )
   }
 
-  /**
-   * A word can take the line break, and a comment the whitespace that an
-   * agentflow name needs. Only subgraphs and flows count empty statements as
-   * members (diagrams/flowchart.md and diagrams/agentflow.md, Rejections
-   * outside the grammar).
-   */
-  function needsTerminator(offset: number): boolean {
-    if (kept.afterWords.has(offset) || keepsNameTerminator(source, offset))
-      return true
-    const [node, parent] = nodesAt(source, offset)
-    return (
-      (node?.type === "FlowchartEmptyStatement" ||
-        node?.type === "AgentflowEmptyStatement") &&
-      (parent?.type === "FlowchartSubgraphStatement" ||
-        parent?.type === "AgentflowFlowStatement")
-    )
-  }
-
   /** Would the proposed spacing change the reading of the line? */
   function changes(edits: readonly TextEdit[]): boolean {
     return editsChangeSemicolons(
@@ -645,7 +650,7 @@ function protectJoinedLine(
       line,
       [...edits, ...colons],
       readsAsValue,
-      needsTerminator,
+      (offset) => needsGraphTerminator(source, offset, kept.afterWords),
     )
   }
 
@@ -683,6 +688,28 @@ function protectJoinedLine(
       spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
     )
   }
+}
+
+/**
+ * Whether the `;` at `offset` of a graph must stay a terminator: a word can
+ * take the line break, and a comment the whitespace that an agentflow name
+ * needs. Only subgraphs and flows count empty statements as members
+ * (diagrams/flowchart.md and diagrams/agentflow.md, Rejections outside the
+ * grammar). `afterWords` holds the separators after the words.
+ */
+export function needsGraphTerminator(
+  source: Source,
+  offset: number,
+  afterWords: ReadonlySet<number>,
+): boolean {
+  if (afterWords.has(offset) || keepsNameTerminator(source, offset)) return true
+  const [node, parent] = nodesAt(source, offset)
+  return (
+    (node?.type === "FlowchartEmptyStatement" ||
+      node?.type === "AgentflowEmptyStatement") &&
+    (parent?.type === "FlowchartSubgraphStatement" ||
+      parent?.type === "AgentflowFlowStatement")
+  )
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

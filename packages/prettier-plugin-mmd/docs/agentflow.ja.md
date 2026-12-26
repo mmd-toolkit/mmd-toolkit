@@ -2550,6 +2550,7 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
+`A --> 1click` のように、語の前に数の数字だけがある場合も同じです。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
 `A --> direction; TB` と `accTitle ; :` は図が変わり、
 `call` と `B` を別々の行に置いた形は拒否されるためです。
@@ -2566,6 +2567,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
+[fixture: kept-lines/word-after-a-number-separator-kept]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。

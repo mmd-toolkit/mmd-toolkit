@@ -157,9 +157,8 @@ mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart 
 実体参照 `#x;` の `;` が失われるからです。
 前の文の `style:#x` は数えません。
 その文は自分の行に移るためです。
-値の後ろに、行の中で文も分かれ目も `end` も続かないときは、
-その `;` は行を残しません。
-行を分けても、値の後ろから何も離れないためです。
+その `;` が行を残すのは、値の後ろに、
+行の中で文か分かれ目か `end` が続くときだけです。
 
 [fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
 [fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
@@ -1950,11 +1949,15 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `A->>B: x;end #;` は `A ->> B: x; end #;` と印字します。
 コメントがないと、`x` の後の `;` は 2 回目の整形で落ち、
 行の文も別の行に印字するからです。
+ディレクティブで残りの値から切り離された値の `;` は、
+`end` の前のテキストを残す `;` に数えません。
+`A->>B: style:#35%%{a}%%;; end %% c; d;` は 1 行のままです。
 
 [fixture: statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-space-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
+[fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
 
 そうした `end` の後ろの、間が空白だけの、文を区切る `;` も、
 `;` の後にコメントもディレクティブも続かなければ落とします。
@@ -1973,6 +1976,26 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
 [fixture: statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
 [fixture: statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
+
+`end` や分かれ目が自分の行に移るのは、印字する行でも、
+どの `;` も書かれた行と同じに読まれるときだけです。
+値の `;` はどれも読まれ、どの区切りの前の文も終わります。
+行の規則が無視する区切りの代わりを改行がするのは、
+mermaid.js がその改行を読むときだけです。
+`autonumber` 文や `}` の後で、ディレクティブの脇などに空白が残ると、
+改行は読まれません。
+そのため、値の `;` が失われる `accDescr {style:#35%%{a}%%;} end # c; x` も、
+`autonumber` の後の改行が失われる
+`A->>B: style:#x;;autonumber %%{b}%%; end %% c;` も、`end` を行に残します。
+`;` の前の空白は印字しないので、
+`A->>B: style:#x;;autonumber ; end %% c;` は `end` を残しません。
+
+[fixture: statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
+[fixture: statements-one-per-line/end-kept-where-a-block-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
+[fixture: statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
+[fixture: statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。

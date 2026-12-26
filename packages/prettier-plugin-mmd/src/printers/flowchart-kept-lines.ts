@@ -61,7 +61,7 @@ const keptLinesBySource = new WeakMap<
  * a style: `subgraph Front end ;` has members, and `subgraph Front end` and
  * `A` on two lines has the name `Front end`, a line feed, and `A`.
  */
-const wordsReadWithLineBreaks: readonly string[] = [
+export const wordsReadWithLineBreaks: readonly string[] = [
   "accTitle",
   "accDescr",
   "click",

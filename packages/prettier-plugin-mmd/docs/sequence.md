@@ -154,8 +154,8 @@ that held the statement of the value and ended after the `;`:
 `loop style:#x%%{a}%%;;A->>B:hi;` stays one line, since on a line of its own
 `loop style:#x%%{a}%%;` would lose the `;` of the entity `#x;`. A `style:#x` of
 a statement before it does not count, since that statement goes to a line of its
-own. Where no statement, divider, or `end` follows the value on its line, the
-line is not kept for it, since splitting the line takes nothing from behind it.
+own. The line is kept for it only where a statement, a divider, or an `end`
+follows the value on its line.
 
 [fixture:
 statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
@@ -1911,7 +1911,10 @@ this form. A line that stays together because of a `;` in the comment after the
 `end`, where the text before the `end` holds only a `;` that separates
 statements, keeps the `end`: `A->>B: x;end #;` is printed `A ->> B: x; end #;`,
 since without the comment the `;` after `x` would be dropped by a second
-formatting, and the statements of the line printed on lines of their own.
+formatting, and the statements of the line printed on lines of their own. A `;`
+of a value that a directive parts from the rest of the value is no `;` that
+keeps the text before the `end`: `A->>B: style:#35%%{a}%%;; end %% c; d;` stays
+one line.
 
 [fixture:
 statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]
@@ -1921,6 +1924,7 @@ statements-one-per-line/end-space-semicolon-dropped-where-the-end-goes-to-its-ow
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture:
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
+[fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
 
 A `;` that separates statements after such an `end`, with only whitespace
 between the two, is dropped too, unless a comment or a directive follows the
@@ -1944,6 +1948,30 @@ statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
 statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
 [fixture:
 statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
+
+An `end` or a divider goes to a line of its own only where the printed lines
+read every `;` as the written line does: each `;` of a value is read, and the
+statement before each separator still ends. A line break takes the place of a
+separator that the line rule ignores only where mermaid.js reads that line
+break, which it does not where the printed line keeps whitespace after an
+`autonumber` statement or a `}`, as beside a directive. So
+`accDescr {style:#35%%{a}%%;} end # c; x`, where the value would lose its `;`,
+and `A->>B: style:#x;;autonumber %%{b}%%; end %% c;`, where the line break after
+`autonumber` would be lost, keep their `end`. The whitespace before a `;` is not
+printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not keep it.
+
+[fixture:
+statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
+[fixture:
+statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
+[fixture:
+statements-one-per-line/end-kept-where-a-block-value-would-lose-its-semicolon]
+[fixture:
+statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
+[fixture:
+statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
+[fixture:
+statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
 
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that
