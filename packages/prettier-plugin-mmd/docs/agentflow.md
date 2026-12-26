@@ -174,8 +174,8 @@ mermaid.js moves under `agentflow`). A diagram whose frontmatter or directives
 declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 also keeps the runs between the words of every title, and so does a flow that a
-`classDef` or a `style` that names the property reaches, by its class or by its
-id (see
+`classDef` naming `white-space` or `white-space-collapse`, or a `style` naming
+`white-space` in lowercase, reaches, by its class or by its id (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).

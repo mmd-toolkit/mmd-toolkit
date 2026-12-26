@@ -1153,7 +1153,8 @@ described in [Accessibility statements](#accessibility-statements).
 these lines, since mermaid.js reads them without their indentation. Spaces
 before an internal LF in an `accDescr` block remain in the Db, while mermaid.js
 discards indentation after LF. The formatter drops those spaces and tabs (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block),
+which also says where they stay).
 
 [corpus fixture: journey/db-acc-descr-block-spaces-before-line-feed] [fixture:
 multi-line-values/description-block-inner-line-trailing-spaces-kept]
@@ -1199,7 +1200,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1246,7 +1251,9 @@ journey no-break-space-before-brace-one-space] [test: accessibility blocks:
 journey line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
 blocks: journey line-separator-after-the-opening-brace] [test: accessibility
 blocks: journey whitespace-before-line-separators-kept] [test: accessibility
-blocks: journey whitespace-at-the-end-of-the-text]
+blocks: journey whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+journey line joined by a comment line keeps its spaces] [test: accessibility
+blocks: journey line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the

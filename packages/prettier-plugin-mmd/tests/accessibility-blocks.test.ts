@@ -697,6 +697,34 @@ const cases = [
       "stateDiagram-v2\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
+    name: "accessibility blocks: flowchart line joined by a comment line keeps its spaces",
+    input:
+      "flowchart TB\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\nA-->B\n",
+    output:
+      "flowchart TD\n  accDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\n  A --> B\n",
+  },
+  {
+    name: "accessibility blocks: flowchart line joined by a comment line before the brace",
+    input:
+      "flowchart TB\naccDescr {\n A\u2028%% c\n   B  \n}\naccDescr {\n A\u2029%% c\n   B  \n}\nA-->B\n",
+    output:
+      "flowchart TD\n  accDescr {\n A\u2028%% c\n   B  \n}\n  accDescr {\n A\u2029%% c\n   B  \n}\n  A --> B\n",
+  },
+  {
+    name: "accessibility blocks: swimlane line joined by a comment line keeps its spaces",
+    input:
+      "swimlane-beta TB\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\nA-->B\n",
+    output:
+      "swimlane-beta TB\n  accDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\n  A --> B\n",
+  },
+  {
+    name: "accessibility blocks: swimlane line joined by a comment line before the brace",
+    input:
+      "swimlane-beta TB\naccDescr {\n A\u2028%% c\n   B  \n}\naccDescr {\n A\u2029%% c\n   B  \n}\nA-->B\n",
+    output:
+      "swimlane-beta TB\n  accDescr {\n A\u2028%% c\n   B  \n}\n  accDescr {\n A\u2029%% c\n   B  \n}\n  A --> B\n",
+  },
+  {
     name: "accessibility blocks: swimlane no-break-space-at-line-ends",
     input: "swimlane-beta TB\naccDescr {\nx\u00a0\ny\u00a0\n}\nA-->B\n",
     output:
@@ -2025,6 +2053,37 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
       await expectFormatted(
         `${header}\naccDescr {x\u00a0\n%% c\n}\n`,
         `${header}\n${indent}accDescr {x${space}\n${indent}  %% c\n${indent}}\n`,
+      )
+    },
+  )
+  // An agentflow diagram of this size keeps its comment lines, and a flowchart
+  // and a swimlane diagram keep the whole block: the named cases hold those.
+  const joinedLineTypes = lineEndTypes.filter(
+    ([diagram]) => !["agentflow", "flowchart", "swimlane"].includes(diagram),
+  )
+  it.each(joinedLineTypes)(
+    "accessibility blocks: %s line joined by a comment line keeps its spaces",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      await expectFormatted(
+        `${header}\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\n`,
+        `${header}\n${indent}accDescr {\n${indent}  A\u2028%% c\n   B  \n${indent}  C\u2029%% d\n   D  \n${indent}  E\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(joinedLineTypes)(
+    "accessibility blocks: %s line joined by a comment line before the brace",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+
+      /** The printed block whose comment line follows `separator`. */
+      function block(separator: string): string {
+        return `${indent}accDescr {\n${indent}  A${separator}%% c\n   B\n${indent}}`
+      }
+
+      await expectFormatted(
+        `${header}\naccDescr {\n A\u2028%% c\n   B  \n}\naccDescr {\n A\u2029%% c\n   B  \n}\n`,
+        `${header}\n${block("\u2028")}\n${block("\u2029")}\n`,
       )
     },
   )

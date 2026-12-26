@@ -1788,7 +1788,8 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 複数行の `accDescr` ブロックのテキスト行の末尾の空白とタブは落とします。
-詳しくは
+詳しくは、
+それらが残る所も述べる
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 を参照してください。
 空と空白だけの行は、値のないコロン形式にします。
@@ -2147,6 +2148,12 @@ usecase-beta
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2209,6 +2216,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
+[test: accessibility blocks: usecase line joined by a comment line keeps its spaces]
+[test: accessibility blocks: usecase line joined by a comment line before the brace]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

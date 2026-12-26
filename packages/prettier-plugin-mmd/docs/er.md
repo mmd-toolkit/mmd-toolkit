@@ -1992,16 +1992,21 @@ A value written on a later line is printed after `direction` on one line. Rules
 er/lex-direction-value-next-line]
 
 A direction line with a comment, or a directive that starts a line, keeps its
-line breaks and indents structural continuations one level deeper (a line break
-after a directive that ends a line is joined, see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
-as [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives a gap of a kind that Prettier does not have the form that the other
-diagram types print for it: [sequence](./sequence.md#multi-line-statements)
-keeps such line breaks.
+line breaks and indents structural continuations one level deeper, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+a gap of a kind that Prettier does not have the form that the other diagram
+types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
+line breaks. A line break after a directive that ends a line stays too (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Lines that a comment line after U+2028 or U+2029 joins stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
-direction/comment-and-empty-line-kept]
+direction/comment-and-empty-line-kept] [fixture:
+direction/directive-at-line-end-kept] [test: an empty line after a comment line
+after U+2028 after direction, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2029 after direction, and the
+rest of the statement on the next line]
 
 Input
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2306,8 +2311,8 @@ a `subgraph` (the Db of the pinned version holds them: `x`, two spaces, a line
 break, and `y` give another accDescr than `x`, a line break, and `y`, which is
 an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines). A line of whitespace only becomes an empty line. Rule 1 keeps the line
-breaks between the lines of text.
+defines). That section also says where they stay. A line of whitespace only
+becomes an empty line. Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, except where the node of a subgraph holds them, as said
@@ -2628,6 +2633,10 @@ before a comment after something on its line. In a description block in a
 `subgraph` that keeps its braces, the run stays as written. A U+2028 or a U+2029
 does not end a line of the text, so one between parts of the text stays as
 written, with the spaces and tabs between it and the text before it on its line.
+A line of text that a comment line after U+2028 or U+2029 joins to the line
+before it keeps the spaces and tabs at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2674,7 +2683,9 @@ line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 er line-separator-after-the-opening-brace] [test: accessibility blocks: er
 whitespace-before-line-separators-kept] [test: accessibility blocks: er
 whitespace-at-the-end-of-the-text] [test: accessibility blocks: er
-run-before-a-directive-in-a-subgraph-kept]
+run-before-a-directive-in-a-subgraph-kept] [test: accessibility blocks: er line
+joined by a comment line keeps its spaces] [test: accessibility blocks: er line
+joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -3794,7 +3805,8 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
 A statement with a comment, or a directive that starts a line, keeps its line
-breaks, and a line break after a directive that ends a line is joined (see
+breaks, and a line break after a directive that ends a line is joined, except on
+a direction line (see [Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper. The
 whitespace before the first line break of each gap stays unchanged, and the
@@ -3817,20 +3829,24 @@ layout as written (where moving a line changes what mermaid.js draws, where it
 makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
 and only the Db holds the text with its whitespace, the layout is kept as
 written unless a kind of exception covers the change. A joining region keeps the
-line that it joins as written (see below). A line break stays where joining it,
-with one space or with nothing, could change which `;` the line rule ignores,
-and where a `;` ends the last line; any other line break is joined as usual,
-also in a statement that holds a `;`. Where every `:` of a `classDef` or a
-`style` statement is the `:` of one of its styles, the joined line is read as it
-is printed, with a space after each of those `:`. The line rule ignores no `;`
-of it, so lines of which the rule ignores none as written are joined, and the
-figure is the same. The styles of a statement so joined are formatted as those
-of a statement of one line that holds no `;`, except that a color that the `;`
-touches stays as written (see [Colors](#colors)).
+line that it joins as written (see below), apart from the part of an entity's
+opening line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it. A line break stays where joining it, with one space or with nothing,
+could change which `;` the line rule ignores, and where a `;` ends the last
+line; any other line break is joined as usual, also in a statement that holds a
+`;`. Where every `:` of a `classDef` or a `style` statement is the `:` of one of
+its styles, the joined line is read as it is printed, with a space after each of
+those `:`. The line rule ignores no `;` of it, so lines of which the rule
+ignores none as written are joined, and the figure is the same. The styles of a
+statement so joined are formatted as those of a statement of one line that holds
+no `;`, except that a color that the `;` touches stays as written (see
+[Colors](#colors)).
 
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/colon-in-value-kept] [fixture:
-multi-line-statements/semicolon-joined-styles-formatted]
+multi-line-statements/semicolon-joined-styles-formatted] [test: er: an entity
+opening before a comment region]
 
 A statement that keeps a line break prints a run of spaces, tabs, no-break
 spaces, and U+3000 after a comma between two styles, and a run of spaces and

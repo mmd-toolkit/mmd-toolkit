@@ -2420,7 +2420,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2465,7 +2469,9 @@ multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: state no-break-space-at-line-ends] [test: accessibility blocks: state
 line-separator-after-the-opening-brace] [test: accessibility blocks: state
 whitespace-before-line-separators-kept] [test: accessibility blocks: state
-whitespace-at-the-end-of-the-text]
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: state line
+joined by a comment line keeps its spaces] [test: accessibility blocks: state
+line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2792,7 +2798,8 @@ is a style of `a`, not a transition, and the printed text shows it.
 multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment, or a directive that starts a line, keeps its line
-breaks, while a line break after a directive that ends a line is joined (see
+breaks, while a line break after a directive that ends a line is joined, except
+on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
@@ -2838,9 +2845,13 @@ multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 [fixture: notes/payment-prose]
 
 The first gap-line tails are retained; joining regions and the composite-state
-exceptions above keep the whole statement as written.
+exceptions above keep the whole statement as written, apart from the part of a
+composite state's opening line up to its `{` where
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+formats it.
 
-[fixture: multi-line-statements/declaration-trivia-continuations] [fixture:
+[test: state: a composite state opening before a comment region] [fixture:
+multi-line-statements/declaration-trivia-continuations] [fixture:
 multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/brace-after-comment-line-kept] [fixture:
@@ -3360,7 +3371,10 @@ diagram or the input would be rejected:
   spaces and tabs are and the inside of an empty description block that is
   printed `{}` (see [Line separators](#line-separators));
 
-- a statement protected by a semicolon line or a joining comment region;
+- a statement protected by a semicolon line or a joining comment region, apart
+  from the part of a block's opening line that
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+  formats;
 
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

@@ -1999,18 +1999,25 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/value-on-next-line-joined]
 [corpus fixture: er/lex-direction-value-next-line]
 
-コメント行か、行の始めのディレクティブがある方向の行は改行を残し、
+コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
-[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
+行の終わりのディレクティブの後の改行も残します。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 
 [fixture: direction/directive-and-comment-line-kept]
 [fixture: direction/comment-and-empty-line-kept]
+[fixture: direction/directive-at-line-end-kept]
+[test: an empty line after a comment line after U+2028 after direction, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
 入力
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -2341,6 +2348,10 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
+`subgraph` の外では、
+テキストの各行の末尾の空白とタブを落とします（残る所は
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます）。
 固定した版の Db は行末の空白とタブを持ちます。
 `x`、空白 2 つ、改行、`y` は、`x`、改行、`y` と accDescr が違います。
 規則 1 は、テキストの行の間の改行を残します。
@@ -2674,6 +2685,12 @@ accTitle: direction BT
 その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2723,6 +2740,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: er whitespace-before-line-separators-kept]
 [test: accessibility blocks: er whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: er run-before-a-directive-in-a-subgraph-kept]
+[test: accessibility blocks: er line joined by a comment line keeps its spaces]
+[test: accessibility blocks: er line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -3764,8 +3783,8 @@ mermaid.js が複数行にわたって読む文は、改行が、
 
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 各隙間の最初の改行の前の空白は保ちます。
@@ -3791,6 +3810,10 @@ mermaid.js が複数行にわたって読む文は、改行が、
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
 コメントで結合される領域は、それがつなぐ行を原文のまま残します（下を参照）。
+ただし、
+エンティティの開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -3805,6 +3828,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/semicolon-spaced-colon-joined]
 [fixture: multi-line-statements/colon-in-value-kept]
 [fixture: multi-line-statements/semicolon-joined-styles-formatted]
+[test: er: an entity opening before a comment region]
 
 改行が残る文は、2 つのスタイルの間のコンマの後ろにある空白、タブ、
 ノーブレークスペース、U+3000 の連なりと、コンマの前にある空白とタブの連なりを、

@@ -2805,6 +2805,12 @@ treeview/description-blocks/box-directive-and-comment-line-aligned]
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2859,6 +2865,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept]
 [test: accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: treeview line joined by a comment line keeps its spaces]
+[test: accessibility blocks: treeview line joined by a comment line before the brace]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。

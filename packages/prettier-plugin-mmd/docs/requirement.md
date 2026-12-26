@@ -1078,14 +1078,19 @@ spaces and tabs between `direction` and its value, as Prettier prints
 
 [fixture: direction/value-on-next-line-joined]
 
-A direction line with a comment, or a directive that starts a line, keeps its
-line breaks and indents structural continuations one level deeper; a line break
-after a directive that ends a line is joined (see
+A direction line with a comment or a directive keeps its line breaks and indents
+structural continuations one level deeper; a line break after a directive that
+ends a line stays too (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Lines that a comment line after U+2028 or U+2029 joins stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A directive between two units has a space on each side where the ordinary gap
 has a space, as under [flowchart](./flowchart.md#directives).
 
-[fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/directive-and-comment-line-kept] [fixture:
+direction/directive-at-line-end-kept] [test: U+2028 and a comment line between
+direction and its value] [test: U+2029 and a comment line between direction and
+its value]
 
 The rule of the lexer for a direction line takes the whole line, so a
 relationship that ends with `direction LR` is a direction line with the text
@@ -1656,7 +1661,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -1715,7 +1724,10 @@ requirement line-separator-at-the-end-of-a-block-on-one-line] [test:
 accessibility blocks: requirement line-separator-after-the-opening-brace] [test:
 accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed] [test:
-accessibility blocks: requirement whitespace-at-the-end-of-the-text]
+accessibility blocks: requirement whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: requirement line joined by a comment line keeps its
+spaces] [test: accessibility blocks: requirement line joined by a comment line
+before the brace]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
@@ -2018,7 +2030,8 @@ multi-line-statements/accessibility-joined] [fixture:
 multi-line-statements/string-continued-joined]
 
 Comments, and directives that start a line, keep line breaks (a line break after
-a directive that ends a line is joined, see
+a directive that ends a line is joined, except on a direction line, see
+[Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
 without freezing structural columns: continuations and intervening trivia stand
 one level deeper. This applies to block headers, fields, relationships and other

@@ -1640,14 +1640,15 @@ title text for `accTitle: first last` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The spaces and tabs at the end of each text line in a multiline `accDescr` block
 are dropped (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
-Empty and whitespace-only lines print the colon form without a value. An empty
-accessibility line ends at its colon, so a following space would be trailing
-whitespace; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-for spaces and tabs, the form with nothing after the colon. The next physical
-line remains a separate statement; the siblings' next-line joining does not
-apply. In particular, direction text after an empty colon line remains a
-separate direction statement, rather than becoming accessibility value text.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block),
+which also says where they stay). Empty and whitespace-only lines print the
+colon form without a value. An empty accessibility line ends at its colon, so a
+following space would be trailing whitespace;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
+tabs, the form with nothing after the colon. The next physical line remains a
+separate statement; the siblings' next-line joining does not apply. In
+particular, direction text after an empty colon line remains a separate
+direction statement, rather than becoming accessibility value text.
 
 [fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:
@@ -1998,7 +1999,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2060,7 +2065,9 @@ accessibility blocks: usecase
 ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept] [test:
 accessibility blocks: usecase
 U+2029-after-an-ignored-semicolon-before-the-brace] [test: accessibility blocks:
-usecase spaces-after-a-U+2028-before-the-brace-kept]
+usecase spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
+blocks: usecase line joined by a comment line keeps its spaces] [test:
+accessibility blocks: usecase line joined by a comment line before the brace]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
