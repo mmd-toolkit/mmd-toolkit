@@ -42948,6 +42948,29 @@ describe("the accDescr line of a railroad diagram, after a U+2029", () => {
   })
 })
 
+describe("the assignment after a separator in a railroad comment", () => {
+  it("railroad/semicolons/ebnf-assignment-after-ls-in-c-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n/*style:#\u2028*/style::="#";;\n',
+      'railroad-ebnf-beta\n  /*style:#\u2028*/style::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-assignment-after-ps-in-iso-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n(*classDef:#\u2029*)classDef::="#";;\n',
+      'railroad-ebnf-beta\n  (*classDef:#\u2029*)classDef::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-directive-takes-ls-in-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n/*style:#%%{init: {}\u2028*/r::="x";;\n',
+      'railroad-ebnf-beta\n  /*style:#%%{init: {}\u2028*/r="x";;\n',
+    )
+  })
+})
+
 /** Style terminators retain Unicode line-rule and directive boundaries. */
 describe("style semicolons", () => {
   it.each([

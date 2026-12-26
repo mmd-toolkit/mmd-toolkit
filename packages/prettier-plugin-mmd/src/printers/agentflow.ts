@@ -23,6 +23,7 @@ import {
   agentflowDropsSeparatorsBeforeComments,
   agentflowStatements,
   classifyAgentflowStatement,
+  endsWithBlankName,
   findHeadingNameEnd,
   isDroppedAtTopLevel,
   layoutStatement,
@@ -250,7 +251,8 @@ function printContainer(
   const header = openingLine(
     headerDoc,
     block,
-    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)),
+    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)) ||
+      endsWithBlankName(source, container),
   )
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
@@ -268,6 +270,7 @@ function agentflowBlockRules(
     kept: findAgentflowKeptLines(source),
     editsBefore: agentflowLayouts.editsBefore,
     printedEnd: (statement) => findPrintedEnd(source, statement),
+    endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,

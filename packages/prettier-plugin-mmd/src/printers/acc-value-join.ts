@@ -94,11 +94,19 @@ function joinedOf(source: Source) {
     let valueFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
+      // A statement that the second removal takes is none in the reading of
+      // 10.9.8, while the pinned grammar still pairs it.
+      const isRemoved = leavesOnlyWhitespace(
+        source,
+        item.range[0],
+        item.range[1],
+      )
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value
       // too (docs/compatibility.md, Accessibility lines that the oldest
       // version reads to the end).
       const isValue =
+        !isRemoved &&
         valueFrom !== undefined &&
         !readByOldestVersion(source, valueFrom, item.range[0])
           .trimStart()
@@ -114,6 +122,7 @@ function joinedOf(source: Source) {
       afterEmptyAcc = !afterEmptyAcc && empty
       // A value that stands on the line of the `:` ends before any later
       // line, so `isValue` needs no test of its own for it.
+      if (isRemoved) continue
       valueFrom =
         !isValue && empty && !isUnreadStatement(source, item)
           ? findColonEnd(source, item)
@@ -204,6 +213,22 @@ function readByOldestVersion(source: Source, from: number, to: number): string {
     again,
     textReadBeforeLineRule(source, 0, from).length,
     textReadBeforeLineRule(source, 0, to).length,
+  )
+}
+
+/**
+ * Whether the second removal of 10.9.8 leaves only whitespace from `from` to
+ * `to` (see `readByOldestVersion`), so that a value taken at `from` can stand
+ * at `to`.
+ */
+export function leavesOnlyWhitespace(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return (
+    readOnceMore(source) !== undefined &&
+    readByOldestVersion(source, from, to).trim() === ""
   )
 }
 
