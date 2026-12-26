@@ -1038,6 +1038,14 @@ Comments keep their original breaks because mermaid.js rejects the changed form
 when they are joined; directives, hidden boundaries and semicolon protection
 keep their original breaks.
 
+The ordinary spaces between EBNF sequence members and after IR call commas count
+when deciding whether joining changes which `;` the line rule ignores. A global
+directive between those EBNF members does not remove their separating space.
+
+[fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/ir-style-call-closing-line] [fixture:
+railroad/component-newlines/ebnf-style-directive-closing-line]
+
 [fixture: railroad/component-newlines/abnf-components]
 
 [fixture: railroad/component-newlines/ebnf-components]
@@ -1405,11 +1413,14 @@ railroad-peg-beta
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 In a block that keeps its braces, put one space between `accDescr` and `{` and
-join a plain keyword-to-opener gap. Whitespace-only interiors become `{}`
-because no content needs surrounding padding, as rule 1 prints braces that hold
-nothing (`x = { }` is printed `x = {};`), for an interior of spaces and tabs.
-The one space between the keyword and the brace and the joined plain gap are the
-form that [pie](./pie.md#description-blocks),
+join a plain keyword-to-opener gap unless the printed text would fail to parse
+or read differently. Such a gap stays as written, keeping the rules and comments
+on its two sides readable. A change to the ignored `;` inside a comment or a
+hidden directive alone does not keep the gap. Whitespace-only interiors become
+`{}` because no content needs surrounding padding, as rule 1 prints braces that
+hold nothing (`x = { }` is printed `x = {};`), for an interior of spaces and
+tabs. The one space between the keyword and the brace and the joined plain gap
+are the form that [pie](./pie.md#description-blocks),
 [info](./info.md#description-blocks), and [radar](./radar.md#description-blocks)
 print, which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
@@ -1418,6 +1429,26 @@ print, which
 railroad/description-blocks/ebnf-edges] [fixture:
 railroad/description-blocks/ir-edges] [fixture:
 railroad/description-blocks/peg-edges]
+
+[fixture: railroad/description-blocks/ir-opening-gap-before-comment] [fixture:
+railroad/description-blocks/ir-opening-gap-before-rule] [test:
+railroad/description-blocks/abnf-opening-gap-ls] [test:
+railroad/description-blocks/ebnf-opening-gap-ls] [fixture:
+railroad/description-blocks/ir-inline-opening-multiline-style]
+
+[fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
+[fixture:
+railroad/description-blocks/ir-opening-gap-before-shortened-description]
+[fixture:
+railroad/description-blocks/ir-opening-gap-comment-after-shortened-description]
+
+Decide whether a U+2028 or U+2029 before the text becomes a space from the
+block's printed line, excluding a preceding description block that moves to
+another line. Its `style` text is no part of the next block's line rule.
+
+[test: railroad/description-blocks/ir-separated-style-description] [test:
+railroad/description-blocks/ir-separated-style-description-ps]
 
 In a block with a text over several lines, ordinary description body and
 standalone comment lines align one level inside the line that holds the `{`: the
@@ -2415,23 +2446,33 @@ railroad/semicolons/ir-relayout-reaches-third-rule-through-directive] [fixture:
 railroad/semicolons/ir-relayout-keeps-string-semicolon] [fixture:
 railroad/semicolons/ir-value-call-with-comment-in-stretch]
 
-After spacing and line breaks are set, compare each `;` on its written and
-printed lines. If the line rule ignores it on only one of them, parse the
-printed text and compare its tokens with those of the written text. The `;` that
-the line rule ignores, comments, the content of
-[native hidden directives](#hidden-forms), the kind of a quote, and `::=`
-against `=` are not compared. If the printed text does not parse or its tokens
-differ, keep the rules on both lines as written; otherwise print them. Keeping a
-rule can change what a neighboring line reads, so repeat until no more rules are
-kept. Then take the kept rules in order, and print each where the text still
-reads as written with it printed. For example,
-`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
-`style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
-line of its own mermaid.js would read the last `;` and reject the diagram. A
-`::=` is [shortened](#assignment) by the same comparison: where the text without
-the colons reads differently, keep the `::=` of the lines with such a `;`, then
-take these lines in order and shorten each where the text still reads as
-written.
+After spacing and line breaks are set, parse the printed text and compare its
+reading with that of the written text. The `;` that the line rule ignores,
+comments, the content of [native hidden directives](#hidden-forms), the kind of
+a quote, and `::=` against `=` are not compared. Compare text with its ordinary
+spacing, and the block and colon forms of a description by their accessible
+text. If the printed text does not parse or reads differently, keep the rules
+and the [description blocks' opening gaps](#description-blocks) as written that
+stand on lines that hold `style` or `classDef`, later a `:`, later a `#`, and
+later a `;`: only there can the line rule ignore a `;`. Then take these rules
+and gaps in tree order and print each one where the text still reads as written
+with it printed. After one that is printed, try the next two together, then
+four, and so on, and go back to a single one where the text would read
+differently. For example, `style=sequence(terminal("v"),terminal("w"));/*:#*/;`
+is printed `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with
+`);` on a line of its own mermaid.js would read the last `;` and reject the
+diagram. A `::=` is [shortened](#assignment) by the same comparison: where the
+text without the colons reads differently, keep the `::=` of the lines with such
+a `;`, then shorten these lines in the same order.
+
+[fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
+railroad/semicolons/ir-kept-rule-before-printed-rules] [fixture:
+railroad/description-blocks/block-trailing-semicolon] [fixture:
+railroad/semicolons/block-ignored-semicolon-line-kept] [fixture:
+railroad/semicolons/word-line-text-runs-collapsed] [fixture:
+railroad/semicolons/text-runs-collapsed-on-a-line-with-hash] [fixture:
+railroad/semicolons/rules-with-respelled-quotes-spaced] [fixture:
+railroad/semicolons/description-gap-with-respelled-quotes]
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break] [fixture:
 railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:

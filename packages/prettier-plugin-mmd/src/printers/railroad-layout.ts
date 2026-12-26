@@ -18,6 +18,7 @@ import {
   findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
+  isInsideStyleRuleStretch,
   lineStartOf,
   joiningChangesIgnoredSemicolon,
   lineEndOf,
@@ -128,6 +129,7 @@ export function layoutRailroadStatement(
         source,
         statement,
         railroadValueNodeTypes,
+        { keepsOpeningGap: asWritten },
       )
       break
     case "RailroadRule": {
@@ -191,10 +193,28 @@ export function railroadRuleLines(
   const separatedComments = findTriviaBetween(source, ...printedRange)
     .map((item) => item.range[0])
     .filter((offset) => isSeparatedComment(source, offset))
+  const spaced = new Set(separatedComments)
+  // The join uses the spaces that sequence members and call commas print,
+  // rather than their touching source tokens (docs/railroad.md, Component
+  // newlines). A protected stretch keeps its authored gaps instead.
+  walk(statement, (node) => {
+    const members =
+      node.type === "RailroadSequenceExpression" &&
+      source.root.diagramType === "railroadEbnf"
+        ? node.elements
+        : node.type === "RailroadSequenceCall" ||
+            node.type === "RailroadChoiceCall"
+          ? node.arguments
+          : []
+    for (const member of members.slice(1)) {
+      const offset = member.expression.range[0]
+      if (!isInsideStyleRuleStretch(source, offset, offset)) spaced.add(offset)
+    }
+  })
   const joiningChanges = joiningChangesIgnoredSemicolon(
     source,
     ...printedRange,
-    new Set(separatedComments),
+    spaced,
   )
   // The calls on arguments lines take no account of the gaps and the line
   // breaks that decide which `;` the line rule ignores.

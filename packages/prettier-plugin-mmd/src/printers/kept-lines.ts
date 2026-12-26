@@ -57,6 +57,7 @@ import {
   startsMark,
   textRead,
 } from "./source.ts"
+import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -2637,13 +2638,11 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
         return readsAsWritten(source, text + source.text.slice(from))
       }
 
-      if (!reads(new Set())) {
-        const changedLines = written.filter(({ offsets }) =>
-          offsets.some((at) => changed.has(at)),
-        )
-        for (const { offsets } of neededKeeps(changedLines, reads)) {
-          for (const at of offsets) omitted.delete(at)
-        }
+      const changedLines = written.filter(({ offsets }) =>
+        offsets.some((at) => changed.has(at)),
+      )
+      for (const { offsets } of neededKeeps(changedLines, reads)) {
+        for (const at of offsets) omitted.delete(at)
       }
     }
   }
@@ -2670,17 +2669,29 @@ function printedOmittedColonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The units of `kept` that have to stay as written: each, in order, is given up
- * where the text then still reads as written (docs/railroad.md, Semicolons).
+ * The units of `kept` that have to stay as written: in order, those are given
+ * up that the text still reads as written without (docs/railroad.md,
+ * Semicolons). `reads` prints the whole diagram, so units are given up
+ * together: all at first, and then one, and twice as many after each time that
+ * none of them has to stay.
  */
 export function neededKeeps<T>(
   kept: readonly T[],
   reads: (kept: ReadonlySet<T>) => boolean,
 ): Set<T> {
-  const needed = new Set(kept)
-  for (const unit of kept) {
-    needed.delete(unit)
-    if (!reads(needed)) needed.add(unit)
+  let needed = new Set(kept)
+  let size = kept.length
+  for (let start = 0; start < kept.length;) {
+    const rest = new Set(needed)
+    for (const unit of kept.slice(start, start + size)) rest.delete(unit)
+    if (reads(rest)) {
+      needed = rest
+      start += size
+      size *= 2
+    } else {
+      if (size === 1) start++
+      size = 1
+    }
   }
   return needed
 }
@@ -2719,10 +2730,9 @@ function changedRailroadSemicolons(
 }
 
 /**
- * Whether `printed` parses to the tokens of the source. Comments are no tokens,
- * and the `;` that the line rule ignores, the content of a hidden directive,
- * the kind of a quote, and `::=` for `=` are not compared
- * (docs/railroad.md, Semicolons).
+ * Whether `printed` parses to the same reading. Comments, ignored `;`, hidden
+ * directive contents, description delimiters, quote kinds, `::=` for `=`, and
+ * the ordinary spacing of texts are not compared (docs/railroad.md, Semicolons).
  */
 function readsAsWritten(source: Source, printed: string): boolean {
   let root: Root
@@ -2742,20 +2752,37 @@ function readsAsWritten(source: Source, printed: string): boolean {
 
 /** The tokens of `root` that `readsAsWritten` compares, one string each. */
 function comparedTokens(root: Root): string[] {
-  const hidden = findNodes(
+  const units = findNodes(
     root,
-    (node) => node.type === "RailroadIgnoredText" && node.kind === "directive",
-  ).map((node) => node.range)
+    (node) =>
+      (node.type === "RailroadIgnoredText" && node.kind === "directive") ||
+      node.type === "RailroadAccDescrStatement" ||
+      node.type === "RailroadAccDescrBlockStatement",
+  ).map((node) => ({
+    range: node.range,
+    reading:
+      node.type === "RailroadAccDescrStatement" ||
+      node.type === "RailroadAccDescrBlockStatement"
+        ? `description ${collapseRuns(
+            (node.value?.value ?? "")
+              .split("\n")
+              .map((line) => line.trim())
+              .join(" "),
+          ).trim()}`
+        : "hidden directive",
+  }))
   let next = 0
   const found: string[] = []
   for (const { type, value, range } of root.tokens) {
     if (type === "IgnoredSemicolon") continue
-    while (next < hidden.length && hidden[next][1] <= range[0]) next++
-    if (next < hidden.length && hidden[next][0] <= range[0]) {
-      // The first token of a hidden directive stands for all of them.
-      if (hidden[next][0] === range[0]) found.push("hidden directive")
+    while (next < units.length && units[next].range[1] <= range[0]) next++
+    if (next < units.length && units[next].range[0] <= range[0]) {
+      // Compare each hidden directive or description once, in tree order.
+      if (units[next].range[0] === range[0]) found.push(units[next].reading)
     } else if (type === "String") {
-      found.push(`String ${value.slice(1, -1)}`)
+      found.push(`String ${collapseRuns(value.slice(1, -1))}`)
+    } else if (type === "RawText") {
+      found.push(`RawText ${collapseRuns(value.trim())}`)
     } else {
       found.push(`${type} ${value === "::=" ? "=" : value}`)
     }
@@ -2763,125 +2790,15 @@ function comparedTokens(root: Root): string[] {
   return found
 }
 
-/**
- * The source offsets of the non-whitespace characters of the printed rules,
- * at their positions in `printed`, and -1 for the others. Quotes can change
- * and the two colons of `::=` can go. Counted from the end, because a
- * description block before the rules can become an `accDescr:` line
- * (ast/railroad.md, RailroadDiagram; docs/railroad.md, Assignment).
- */
-function printedRuleOffsets(
-  source: Source,
-  start: number,
-  printed: string,
-): number[] {
-  const omitted = omittedEbnfColonsOf(source)
-  const offsets = new Array<number>(printed.length).fill(-1)
-  let offset = source.text.length
-  for (let index = printed.length - 1; index >= 0; index--) {
-    if (isWhitespace(printed[index])) continue
-    do {
-      offset--
-    } while (
-      offset >= start &&
-      (isWhitespace(source.text[offset]) || omitted.has(offset))
-    )
-    if (offset < start) break
-    offsets[index] = offset
-  }
-  return offsets
-}
-
-/**
- * Read the printed rules, which start at the offset `start` of the source, as
- * the line rule does. Where it then ignores other `;` than as written, and the
- * printed text does not read as written, for each such `;` give the source range that holds what stands on its printed line
- * and on its line as written (common.md, The `style` and `classDef` lines;
- * docs/railroad.md, Semicolons).
- */
-export function findRereadRanges(
-  source: Source,
-  start: number,
-  printed: string,
-): Range[] {
-  const offsetsOfPrinted = printedRuleOffsets(source, start, printed)
-  const lines: ReadableSegment[] = []
-  let text = ""
-  let offsets: number[] = []
-  const ranges = source.removedBeforeLineRule
-  let removed = 0
-  let skipWhitespace = false
-
-  /** Finish the printed line collected so far and start the next one. */
-  function endLine(): void {
-    lines.push({ text, offsets })
-    text = ""
-    offsets = []
-  }
-
-  const first = offsetsOfPrinted.findIndex((offset) => offset >= 0)
-  if (first === -1) return []
-  for (let index = first; index < printed.length; index++) {
-    const offset = offsetsOfPrinted[index]
-    if (offset >= 0) {
-      while (removed < ranges.length && ranges[removed][1] <= offset) removed++
-      const range = ranges[removed]
-      if (range !== undefined && range[0] <= offset) {
-        // Where a rule spaces touching directives, printAbsentItems also
-        // puts a space before the first, so one boundary remains.
-        skipWhitespace = offset + 1 < range[1]
-        continue
-      }
-      skipWhitespace = false
-    } else if (skipWhitespace) continue
-    const character = printed[index]
-    if (character === "\n" || isLineSeparator(character)) endLine()
-    else {
-      text += character
-      offsets.push(offset)
-    }
-  }
-  endLine()
-
-  const written = readSegments(source, start, source.text.length, {
-    asLineRule: true,
-  }).filter((segment) => segment.offsets.length > 0)
-  const changed = changedRailroadSemicolons(written, lines)
-  if (changed.size === 0 || printedBodyReadsAsWritten(source, printed)) {
-    return []
-  }
-  return lines.flatMap((line) => {
-    const inSource = line.offsets.filter((offset) => offset >= 0)
-    return inSource
-      .filter((at) => changed.has(at))
-      .map((at): Range => {
-        const { offsets: ofWritten } =
-          written[
-            findFirstIndex(
-              written,
-              (other) => other.offsets[other.offsets.length - 1] >= at,
-            )
-          ]
-        return [
-          Math.min(inSource[0], ofWritten[0]),
-          Math.max(
-            inSource[inSource.length - 1],
-            ofWritten[ofWritten.length - 1],
-          ) + 1,
-        ]
-      })
-  })
-}
-
 const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
 
 /**
  * The offsets where the printer starts a new line. In a railroad diagram a
- * rule starts one unless a `;` or a hidden form keeps its line together
- * (docs/railroad.md, Semicolons and Hidden boundaries). The comments before
- * the rule go with it, also where a directive stands between them and the
- * rule, so the cut follows the last token before the rule that is no
- * directive.
+ * rule or description block starts one unless a `;` or a hidden form keeps
+ * its line together (docs/railroad.md, Semicolons and Hidden boundaries).
+ * The comments before the statement go with it, also where a directive stands
+ * between them and the statement, so the cut follows its last preceding token
+ * that is no directive.
  */
 export function findPrintedLineCuts(source: Source): readonly number[] {
   const cached = printedLineCutsBySource.get(source)
@@ -2902,7 +2819,11 @@ function readPrintedLineCuts(source: Source): readonly number[] {
   )
   const cuts: number[] = []
   for (const item of body.body) {
-    if (item.type !== "RailroadRule") continue
+    if (
+      item.type !== "RailroadRule" &&
+      item.type !== "RailroadAccDescrBlockStatement"
+    )
+      continue
     const line = lineStartOf(source, item.range[0])
     let previous = findTokenEndingBefore(source, item.range[0])
     while (previous?.type === "Directive")
@@ -3284,6 +3205,20 @@ function styleRuleStretch(text: string, semicolon: number): Range | undefined {
   const colon = text.indexOf(":", word)
   const hash = text.lastIndexOf("#", semicolon)
   return colon !== -1 && colon < hash ? [colon, hash] : undefined
+}
+
+/**
+ * Whether the line rule can ignore a `;` of the text from `start` to `end`,
+ * wherever its lines are broken and its gaps are spaced: the text holds `style`
+ * or `classDef`, later a `:`, later a `#`, and later a `;`.
+ */
+export function canIgnoreSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { text } = joinSegments(readSegments(source, start, end), " ")
+  return styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
 }
 
 /**
@@ -4934,6 +4869,15 @@ export function printedLineOf(
   const { kept, statements } = rules
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
+  if (source.root.body.type === "RailroadDiagram") {
+    const cuts = findPrintedLineCuts(source)
+    const next = findFirstIndex(cuts, (cut) => cut > offset)
+    return {
+      first: Math.max(first, cuts[next - 1] ?? first),
+      end: Math.min(end, cuts[next] ?? end),
+      semicolons: "written",
+    }
+  }
   let splitClosings = statements === undefined ? kept?.splitClosings : undefined
   let semicolons: PrintedLine["semicolons"] = "written"
   if (splitClosings === undefined) {
