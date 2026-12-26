@@ -54,7 +54,8 @@ import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
  * flowchart: the `;` that separate statements are dropped, comments and
  * directives on lines of their own stand at the level of the statements
  * around them, runs of empty lines become one, and empty lines at the start
- * and the end of a block are dropped (see `printBlock`).
+ * and the end of a block are dropped, except where mermaid.js would read a
+ * title without one (see `printBlock`).
  */
 export function printSequence(
   path: AstPath<MermaidAst>,
@@ -133,10 +134,6 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
-  const header = printAtoms(source, layoutSequenceHeader(source, keyword), {
-    statement: "",
-    continuation: indentationOf(options, 1),
-  }).doc
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -148,12 +145,15 @@ function printDiagram(
     },
     sequenceBlockRules(source, options, 1),
   )
-  return printDiagramBlock(
-    source,
-    openingLine(header, block, false),
+  const header = openingLine(
+    printAtoms(source, layoutSequenceHeader(source, keyword), {
+      statement: "",
+      continuation: indentationOf(options, 1),
+    }).doc,
     block,
-    options,
+    false,
   )
+  return printDiagramBlock(source, header, block, options)
 }
 
 /**
@@ -256,21 +256,25 @@ function openBlock(
     "the keyword of a block",
   )
   const headerEnd = opening.text?.range[1] ?? keyword.range[1]
-  const header = printAtoms(
-    source,
-    layoutBlockHeader(source, opening.start, headerEnd, opening.text),
-    {
-      statement: indentationOf(options, depth),
-      continuation: indentationOf(options, depth + 1),
-    },
-  ).doc
   const block = printBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
     sequenceBlockRules(source, options, depth + 1),
   )
-  return { header: openingLine(header, block, false), block }
+  const header = openingLine(
+    printAtoms(
+      source,
+      layoutBlockHeader(source, opening.start, headerEnd, opening.text),
+      {
+        statement: indentationOf(options, depth),
+        continuation: indentationOf(options, depth + 1),
+      },
+    ).doc,
+    block,
+    false,
+  )
+  return { header, block }
 }
 
 /** Whether the node holds statements of its own. */

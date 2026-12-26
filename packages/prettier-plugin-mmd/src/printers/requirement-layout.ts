@@ -413,14 +413,19 @@ function joinsClassStatement(
     )
 }
 
-/** Whether the break that leaves the style context stays in the printed statement. */
+/**
+ * Whether the break that leaves the style context stays in the printed
+ * statement; `asWritten` says that the statement is printed as written, which
+ * keeps every break.
+ */
 export function classContinuesOnNextLine(
   source: Source,
   statement: RequirementClassStatement,
+  asWritten: boolean,
 ): boolean {
   const gaps = classBreaks(source, statement)
   if (gaps.length === 0) return false
-  if (!joinsClassStatement(source, statement, gaps[0])) return true
+  if (asWritten || !joinsClassStatement(source, statement, gaps[0])) return true
   const kept = findKeptBreaks(source, ...statement.range)
   return gaps.some(([from, to]) => gapKeepsLineBreak(source, kept, from, to))
 }

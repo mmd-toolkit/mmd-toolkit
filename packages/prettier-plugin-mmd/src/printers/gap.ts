@@ -209,6 +209,12 @@ export interface ItemLine {
    */
   readonly commentLinesOnly: boolean
   /**
+   * Whether mermaid.js removes the printed line as a comment line: as
+   * `commentLinesOnly`, also where the source has a `;` on the line that the
+   * printer drops.
+   */
+  readonly printsCommentLine: boolean
+  /**
    * Whether the first item of the line is a comment that mermaid.js reads as a
    * comment line (see `isCommentLine`), the one kind of line that it reads
    * after the whitespace of any indentation (see
@@ -228,16 +234,12 @@ export interface Gap {
   readonly trailing: ItemRun | null
   /** Items on lines of their own, in source order. */
   readonly lines: readonly ItemLine[]
-  /**
-   * The first item line left after removing comment lines and the blank
-   * and directive lines before them (common.md, Comment lines). At the end
-   * of the text this includes a last line without a line feed.
-   */
-  readonly firstAfterComments?: ItemLine
   /** Items on the line of the thing after the gap; null when there are none. */
   readonly leading: ItemRun | null
   /** Whether `leading` prints nothing but directives (see `ItemLine.directivesOnly`). */
   readonly leadingDirectivesOnly: boolean
+  /** Whether `leading` is printed as a comment line (see `ItemLine.printsCommentLine`). */
+  readonly leadingPrintsCommentLine: boolean
   /** Whether the first item of `leading` is a comment line (see `ItemLine.startsWithCommentLine`). */
   readonly leadingStartsWithCommentLine: boolean
   /** The `percentBraceGaps` of the line of `leading`. */
@@ -402,19 +404,20 @@ export function readGap(
     dropsSeparatorsBeforeComments,
   })
   const ownLines: ItemLine[] = []
+  let ownLineRightAfter: ItemLine | undefined,
+    firstDirectiveLine: ItemLine | undefined
+  let emptyLineSeen = false
+  let whitespaceLineSeen = false
   // A removed comment line takes all preceding blank and directive lines
   // with it. Otherwise only the first line left after the title word matters
   // (common.md, Comment lines; docs/compatibility.md, A line of `%%` alone).
-  let ownLineRightAfter: ItemLine | undefined,
-    firstAfterComments: ItemLine | undefined
-  let emptyLineSeen = false
-  let whitespaceLineSeen = false
+  let canFollowTitle = true
 
   /** Whether dropping the spaces and tabs would expose a line of title text. */
   function readsPercentAsTitle(line: ScannedLine): boolean {
     const item = line.parts[0]?.item
     if (
-      firstAfterComments?.directivesOnly === false ||
+      !canFollowTitle ||
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
       !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
@@ -423,10 +426,10 @@ export function readGap(
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
     if (indentation === undefined) return false
-    if (firstAfterComments === undefined) return !emptyLineSeen
+    if (firstDirectiveLine === undefined) return !emptyLineSeen
     return (
-      !firstAfterComments.blankBefore &&
-      (indentation !== "" || firstAfterComments.run.spaceWithin)
+      !firstDirectiveLine.blankBefore &&
+      (indentation !== "" || firstDirectiveLine.run.spaceWithin)
     )
   }
 
@@ -435,12 +438,6 @@ export function readGap(
     return toRun(source, line.parts, line.spaceAfter, {
       keepEndWhitespace: readsPercentAsTitle(line),
     })
-  }
-
-  /** A comment line takes the directive lines immediately before it. */
-  function recordLine(line: ItemLine): void {
-    if (!line.commentLinesOnly) firstAfterComments ??= line
-    else if (firstAfterComments?.directivesOnly) firstAfterComments = undefined
   }
 
   for (const line of rest) {
@@ -459,23 +456,21 @@ export function readGap(
     )
     ownLines.push(printed)
     if (line === lineRightAfter) ownLineRightAfter = printed
-    recordLine(printed)
+    if (printed.commentLinesOnly) firstDirectiveLine = undefined
+    else if (printed.directivesOnly) firstDirectiveLine ??= printed
+    else canFollowTitle = false
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
   const leading = readLine(last)
-  if (endsText && leading !== null)
-    recordLine(
-      toItemLine(source, last, leading, emptyLineSeen, whitespaceLineSeen),
-    )
   const gap: Gap = {
     trailing,
     lines: ownLines,
-    ...(firstAfterComments === undefined ? {} : { firstAfterComments }),
     leading,
     leadingDirectivesOnly: printsOnlyDirectives(last.parts),
     leadingIndentation: indentationBefore(source, last),
     leadingStartsWithCommentLine: startsWithCommentLine(source, last.parts),
+    leadingPrintsCommentLine: printsAsCommentLine(source, last.parts, leading),
     leadingPercentBraceGaps: countGapsBeforePercentBrace(source, last.parts),
     blankAfter: emptyLineSeen,
     breaksLine: true,
@@ -502,17 +497,23 @@ export function readGap(
     false,
   )
   if (lineRightAfter === last) {
+    const leadingAfterSemicolon = toRun(source, afterSemicolon, last.spaceAfter)
     return {
       ...gap,
       withDirectivesAsLine: {
         ...gap,
         lines: [...ownLines, directiveLine],
-        leading: toRun(source, afterSemicolon, last.spaceAfter),
+        leading: leadingAfterSemicolon,
         leadingDirectivesOnly: printsOnlyDirectives(afterSemicolon),
         leadingIndentation: "",
         leadingStartsWithCommentLine: startsWithCommentLine(
           source,
           afterSemicolon,
+        ),
+        leadingPrintsCommentLine: printsAsCommentLine(
+          source,
+          afterSemicolon,
+          leadingAfterSemicolon,
         ),
         leadingPercentBraceGaps: countGapsBeforePercentBrace(
           source,
@@ -671,14 +672,41 @@ function toItemLine(
       (part) => part.item.type === "Comment" && part.item.mark === "%",
     ),
     startsWithCommentLine: startsWithCommentLine(source, line.parts),
-    commentLinesOnly:
-      line.parts.some((part) => part.item.type === "Comment") &&
-      line.parts.every(
-        (part) =>
-          part.item.type === "Directive" ||
-          isPrintedAsCommentLine(source, part, run),
-      ),
+    commentLinesOnly: holdsCommentLinesOnly(source, line.parts, run),
+    printsCommentLine: printsAsCommentLine(source, line.parts, run),
   }
+}
+
+/** Whether the printed `run` of `parts` is a comment line (see `ItemLine.printsCommentLine`). */
+function printsAsCommentLine(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun | null,
+): boolean {
+  return (
+    run !== null &&
+    holdsCommentLinesOnly(
+      source,
+      parts.filter((part) => !part.separates),
+      run,
+    )
+  )
+}
+
+/** Whether `parts` are comment lines and, besides them, only directives. */
+function holdsCommentLinesOnly(
+  source: Source,
+  parts: readonly Part[],
+  run: ItemRun,
+): boolean {
+  return (
+    parts.some((part) => part.item.type === "Comment") &&
+    parts.every(
+      (part) =>
+        part.item.type === "Directive" ||
+        isPrintedAsCommentLine(source, part, run),
+    )
+  )
 }
 
 /** The spaces and tabs before the first item of a line, as written. */
@@ -724,6 +752,7 @@ function readSingleLine(
     leading: toRun(source, after, line.spaceAfter),
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
+    leadingPrintsCommentLine: false,
     leadingPercentBraceGaps: null,
     leadingIndentation: "",
     blankAfter: false,
@@ -1084,7 +1113,7 @@ function toRun(
   let spaceWithin = false
   let spacePending = false
   let firstPrinted: Part | undefined, printed: Part | undefined
-  let printsOnlyAbsentItems = true
+  const printedParts: Part[] = []
   for (const [index, part] of parts.entries()) {
     const space: boolean =
       spacePending ||
@@ -1125,7 +1154,7 @@ function toRun(
     doc.push(printItem(source, part.item))
     docWithSemicolonsAgainstItems.push(printItem(source, part.item))
     printed = part
-    printsOnlyAbsentItems &&= isAbsentItem(part)
+    printedParts.push(part)
     spacePending = false
   }
   if (printed === undefined) return null
@@ -1170,7 +1199,7 @@ function toRun(
             !part.item.closed,
         }))
       : null,
-    printsOnlyAbsentItems,
+    printsOnlyAbsentItems: printedParts.every(isAbsentItem),
     tail,
     endsWithWhitespace,
   }
@@ -2364,8 +2393,12 @@ function keepsWhitespaceAfterPercent(
  * lexer tries the title rule (diagrams/sequence.md and diagrams/requirement.md,
  * The statement context, and diagrams/venn.md, Units and contexts).
  */
-export function endsWithTitleWord(source: Source, end: number): boolean {
-  const word = titleCandidateBefore(source, end)
+export function endsWithTitleWord(
+  source: Source,
+  end: number,
+  asWritten = false,
+): boolean {
+  const word = titleCandidateBefore(source, end, asWritten)
   return word !== undefined && toAsciiLowerCase(word) === "title"
 }
 
@@ -2373,6 +2406,7 @@ export function endsWithTitleWord(source: Source, end: number): boolean {
 function titleCandidateBefore(
   source: Source,
   printedEnd: number,
+  asWritten: boolean,
 ): string | undefined {
   const { body } = source.root
   const last = findStructuralTokenEndingBefore(source, printedEnd)
@@ -2384,7 +2418,11 @@ function titleCandidateBefore(
   // (docs/sequence.md, Colons).
   if (body.type === "SequenceDiagram") {
     if (last.type !== "Punctuator" || last.value !== ":") return undefined
-    const id = findTextNodeAt(source, findReadEnd(source, last.range[0]) - 1)
+    let idEnd = findReadEnd(source, last.range[0])
+    // A `;` that the line rule ignores can stand between the id and the colon.
+    while (printedIgnoredSemicolonsOf(source).has(idEnd - 1))
+      idEnd = findReadEnd(source, idEnd - 1)
+    const id = findTextNodeAt(source, idEnd - 1)
     return id?.type === "SequenceIdentifier" ? id.name : undefined
   }
 
@@ -2406,7 +2444,7 @@ function titleCandidateBefore(
   // (diagrams/requirement.md, The style context).
   if (
     statement?.type === "RequirementClassStatement" &&
-    !classContinuesOnNextLine(source, statement)
+    !classContinuesOnNextLine(source, statement, asWritten)
   )
     return undefined
   return word.name

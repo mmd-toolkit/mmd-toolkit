@@ -1429,7 +1429,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+00A0 before end after a message to title, a comment and a semicolon",
     "sequenceDiagram\nloop x\nA->>title:\n%% c\n;\n\u00a0end",
-    "sequenceDiagram\n  loop x\n    A ->> title:\n%% c\n;\n  end\n",
+    "sequenceDiagram\n  loop x\n    A ->> title:\n    %% c\n\n  end\n",
   ],
   [
     "U+2028 between a participant with style data and a message to title",
@@ -1439,7 +1439,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2029 taken by an unclosed directive before a message to title",
     "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
-    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\n  B ->> A: y\n",
+    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n\n  # h\n  B ->> A: y\n",
   ],
   [
     "U+2028 before a comment line after a message to title",
@@ -6090,6 +6090,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  requirement a\u2028b {\n  }\n",
   ],
   [
+    "U+2028 and a comment in a quoted name before the class title and a hash comment",
+    'requirementDiagram\nclass "a\u2028%% note\nb"\ntitle\n# hash',
+    'requirementDiagram\n  class "a\u2028%% note\nb"\ntitle\n\n  # hash\n',
+  ],
+  [
     "U+2028 inside a class",
     "requirementDiagram\nrequirement r:::a\u2028b {\n}\n",
     "requirementDiagram\n  requirement r:::a\u2028b {\n  }\n",
@@ -6343,9 +6348,9 @@ const requirementLineSeparatorExamples: readonly (readonly [
 
 /**
  * Each example is a requirement diagram with a whitespace character other
- * than a space and a tab, which no file of this package may hold: U+00A0 and
- * U+FEFF. Where the lexer reads whitespace between units, a space stands for
- * it; in a name or a value they are characters of the text, and stay
+ * than a space and a tab (U+000C, U+00A0, or U+FEFF). Where the lexer reads
+ * whitespace between units, a space stands for it. In a name or a value these
+ * characters are part of the text and stay
  * (docs/requirement.md, Whitespace characters).
  */
 const requirementWhitespaceExamples: readonly (readonly [
@@ -6366,7 +6371,7 @@ const requirementWhitespaceExamples: readonly (readonly [
   [
     "U+00A0 after the field value title before the closing brace",
     "requirementDiagram\nelement e {\ntype: title\u00a0\n}\n",
-    "requirementDiagram\n  element e {\n    type: title\u00a0\n  }\n",
+    "requirementDiagram\n  element e {\n    type: title\n\n  }\n",
   ],
   [
     "U+00A0 around the colon of a field",
@@ -6377,6 +6382,21 @@ const requirementWhitespaceExamples: readonly (readonly [
     "U+00A0 around the units of a relationship",
     "requirementDiagram\na\u00a0-\u00a0satisfies\u00a0->\u00a0b\n",
     "requirementDiagram\n  a - satisfies -> b\n",
+  ],
+  [
+    "U+00A0 after the target title before another relationship",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\n\n  b - copies -> c\n',
+  ],
+  [
+    "U+00A0 between the target title and a semicolon",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0;\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\u00a0;\n  b - copies -> c\n',
+  ],
+  [
+    "a form feed after the semicolon following the target title",
+    'requirementDiagram\n"a;b" - copies -> title;\f\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title;\n  b - copies -> c\n',
   ],
   [
     "U+00A0 around the comma of a list of classes",
