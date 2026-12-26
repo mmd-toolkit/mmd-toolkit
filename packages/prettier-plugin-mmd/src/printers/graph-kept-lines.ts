@@ -809,15 +809,20 @@ function isDescriptionBlockNode(
 
 /**
  * The innermost node before the `;` at `offset` on its line, past the empty
- * description blocks, which give no unit, and the offset where it ends; null
- * where nothing stands before the `;`. A block can start on an earlier line.
+ * description blocks, which give no unit, the offset where it ends, and
+ * whether such a block stands between; null where nothing stands before the
+ * `;`. A block can start on an earlier line.
  * Only a line break outside the blocks separates statements
  * (diagrams/flowchart.md, Empty description blocks before a separator).
  */
 function findUnitBefore(
   source: Source,
   offset: number,
-): { readonly node: Node | undefined; readonly end: number } | null {
+): {
+  readonly node: Node | undefined
+  readonly end: number
+  readonly beforeBlock: boolean
+} | null {
   let before = offset
   for (;;) {
     const start = lineStartOf(source, before)
@@ -825,7 +830,7 @@ function findUnitBefore(
     if (end === start) return null
     const [node] = nodesAt(source, end - 1)
     if (!isDescriptionBlockNode(node) || node.value !== null)
-      return { node, end }
+      return { node, end, beforeBlock: before !== offset }
     before = node.range[0]
   }
 }
@@ -848,6 +853,14 @@ function readsAsEmptyStatement(source: Source, offset: number): boolean {
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
+  // A subgraph or a flow that ends before a block leaves the `;` after the
+  // block to start a statement too.
+  if (
+    before.node?.type === "FlowchartSubgraphStatement" ||
+    before.node?.type === "AgentflowFlowStatement" ||
+    before.node?.type === "AgentflowGlobalStatement"
+  )
+    return before.beforeBlock
   return isDescriptionBlockNode(before.node)
 }
 
