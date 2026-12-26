@@ -45,6 +45,24 @@ treemap
     "HeadingChild": 3
 ```
 
+A `;` can keep the line of the header one line (see [Semicolons](#semicolons)).
+A section that stands on that line moves to a line of its own where a row after
+it would otherwise not be read as the tree has it: it stands after at most one
+space there, so mermaid.js reads a row printed deeper than that as its child,
+also a row that was written as a root. Thus `treemap-beta "A;"`, a line break,
+and `"B": 1` is printed `treemap`, then `"A;"` and `"B": 1` one step in.
+Directives before such a section then start its line (see
+[Directives](#directives)).
+
+[fixture: treemap/header/section-moved-before-a-root] [fixture:
+treemap/header/touching-section-moved] [fixture:
+treemap/header/section-moved-before-a-title] [fixture:
+treemap/header/section-moved-before-comment-and-empty-lines] [fixture:
+treemap/header/directive-before-a-moved-section] [fixture:
+treemap/header/section-kept-with-its-children] [fixture:
+treemap/header/section-kept-with-a-one-column-step] [fixture:
+treemap/header/leaf-kept]
+
 ### Indentation
 
 Read parents from AST children in source order. Only sections have children; a

@@ -257,6 +257,64 @@ export function treemapLines(
 }
 
 /**
+ * Whether the section that stands on the line of the header moves to a line of
+ * its own: that line is kept, where the section stands after at most one space,
+ * and a row printed at `columnOf` would then be read as a child of the section
+ * without being one, or as none while being one (docs/treemap.md, Header).
+ */
+export function movesOffHeaderLine(
+  source: Source,
+  lines: readonly TreemapLine[],
+  headerEnd: number,
+  kept: KeptLines,
+  columnOf: (line: TreemapLine) => string,
+): boolean {
+  const [first, ...rest] = lines
+  const section = first?.statements[0]
+  const headerLine = lineStartOf(source, headerEnd)
+  if (
+    section?.type !== "TreemapSection" ||
+    !(kept.joined.has(headerLine) || kept.verbatim.has(headerLine))
+  )
+    return false
+  const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
+  if (gap.includes("\n")) return false
+  const sectionColumns = gap === "" ? 0 : 1
+  for (const line of rest) {
+    if (
+      !line.statements.some(
+        (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",
+      )
+    )
+      continue
+    const isChild = line.depth > first.depth
+    if (isChild !== columnOf(line).length > sectionColumns) return true
+    // The first row after the children closes the section.
+    if (!isChild) return false
+  }
+  return false
+}
+
+/**
+ * The line with the directives that stand before its row from `from` on, as a
+ * line that starts with them has them.
+ */
+export function withLeadingDirectives(
+  source: Source,
+  line: TreemapLine,
+  from: number,
+): TreemapLine {
+  const start = treemapStatementRange(line.statements[0])[0]
+  if (findTriviaBetween(source, from, start).length === 0) return line
+  const leading = findLeadingDirectives(source, from, start)
+  return {
+    ...line,
+    range: [leading?.directives[0]?.[0] ?? start, line.range[1]],
+    leading,
+  }
+}
+
+/**
  * Where a style ends without the whitespace and the final `;` that the printer
  * drops, or undefined where it drops neither (docs/treemap.md, Styles and
  * Semicolons; docs/compatibility.md, Whitespace at the end of a style). Both

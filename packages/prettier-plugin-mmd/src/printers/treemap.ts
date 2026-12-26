@@ -22,6 +22,8 @@ import {
   treemapPrintedDepth,
   treemapRelocatedWhitespaceStart,
   treemapStatementRange,
+  movesOffHeaderLine,
+  withLeadingDirectives,
 } from "./treemap-layout.ts"
 
 /** Prints the nested section forest and named gaps in source order. */
@@ -40,7 +42,7 @@ export function printTreemap(
     findTokenStartingAt(source, diagram.range[0]),
     "the treemap header",
   )
-  const lines = treemapLines(source, diagram, keyword.range[1])
+  let lines = treemapLines(source, diagram, keyword.range[1])
   const kept = {
     joined: findLinesWithOwnSemicolons(source),
     verbatim: findLinesEndedBySemicolon(source),
@@ -103,6 +105,19 @@ export function printTreemap(
   )
   if (protectedRows || keptIndentation)
     return printAsWritten(source, diagram.range[0], source.text.length)
+  const movesFirstSection = movesOffHeaderLine(
+    source,
+    lines,
+    keyword.range[1],
+    keptWithJoinedLines,
+    (line) =>
+      significantIndentationOf(options, treemapPrintedDepth(source, line)),
+  )
+  if (movesFirstSection)
+    lines = [
+      withLeadingDirectives(source, lines[0], keyword.range[1]),
+      ...lines.slice(1),
+    ]
   const placements = new Map(
     lines.map((line) => {
       const column = significantIndentationOf(
@@ -179,6 +194,7 @@ export function printTreemap(
     },
     {
       kept,
+      keepsOpeningLine: !movesFirstSection,
       relocatedWhitespace,
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,

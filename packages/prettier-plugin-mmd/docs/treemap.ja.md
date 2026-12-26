@@ -53,6 +53,28 @@ treemap
     "HeadingChild": 3
 ```
 
+`;` があると、
+ヘッダーの行は 1 行のまま残ることがあります（[Semicolons](#semicolons)
+を参照）。
+その行にあるセクションは、後の行が木の通りに読まれなくなる場合は、
+自分の行へ移します。
+その行でのセクションの前の空白は多くても 1 つなので、それより深く印字した行を、
+mermaid.js は子として読むためです。
+根として書いた行も同じです。
+したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
+`"A;"` と `"B": 1` を 1 段下げて印字します。
+そのセクションの前のディレクティブは、
+行の先頭に来ます（[Directives](#directives) を参照）。
+
+[fixture: treemap/header/section-moved-before-a-root]
+[fixture: treemap/header/touching-section-moved]
+[fixture: treemap/header/section-moved-before-a-title]
+[fixture: treemap/header/section-moved-before-comment-and-empty-lines]
+[fixture: treemap/header/directive-before-a-moved-section]
+[fixture: treemap/header/section-kept-with-its-children]
+[fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/leaf-kept]
+
 ### Indentation
 
 AST の `children` から、書かれた順に親を読みます。
