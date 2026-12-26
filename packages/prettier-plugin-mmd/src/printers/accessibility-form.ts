@@ -18,6 +18,7 @@ import {
   printsBlockAtFirstColumn,
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
+  compareEdits,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
@@ -29,9 +30,8 @@ import {
   isStyleStatement,
   decideByMembers,
   findMemberEffect,
-  type MemberDecision,
 } from "./graph-kept-lines.ts"
-import { changesMemberLists, type MemberEffect } from "./flowchart-clusters.ts"
+import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -868,22 +868,23 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
  *
  * Return the starts of the verbatim lines in both texts: a rewrite earlier
  * in the diagram moves them, and the parser can decline the rewritten text.
+ *
+ * The members are judged on `source` as it is, so the parser calls this again
+ * on the rewritten text while a line stays unsplit for them.
  */
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
     | Pick<
         GraphLayouts<GraphStatement>,
-        | "keptLines"
-        | "editsBefore"
-        | "editsOnSplitLine"
-        | "blockKeptLines"
-        | "memberSpacing"
+        "keptLines" | "editsBefore" | "editsOnSplitLine" | "blockKeptLines"
       >
     | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
+  /** Whether the members keep a line from being split. */
+  keptByMembers: boolean
 } {
   const { body } = source.root
   const checkCynefinGaps =
@@ -1012,85 +1013,33 @@ export function prepareDescriptionBlocksAndCynefinLines(
     ? graph?.blockKeptLines(source)
     : undefined
 
-  /**
-   * What the rewrites of a line add to or take from the members. A line that no
-   * block splits is left to the layouts, which judge its closings together
-   * with its spacing.
-   */
-  function findRewritesEffect(line: number): MemberEffect {
-    const { rewrites } = lines.get(line)!
-    return rewrites.length === 0 || changesSemicolonReading(line)
-      ? { lost: [], gained: [] }
-      : findMemberEffect(source, line, rewrites, closings)
-  }
-
-  /**
-   * Splitting a line after a block can also leave an empty statement to the
-   * line rule, or let it read one, where mermaid.js would then list other
-   * members. Such a line stays as written. `spaced` are the changes of the
-   * spacing of other lines to the members.
-   */
-  function decideLines(spaced: readonly MemberEffect[]) {
-    return decideByMembers([...lines.keys()], (line, others) => {
-      const effect = findRewritesEffect(line)
-      const blocked = changesMemberLists(source, [...spaced, ...others, effect])
-      return { effect: blocked ? { lost: [], gained: [] } : effect, blocked }
-    })
-  }
-
-  let members = graph === undefined ? undefined : decideLines([])
-  const spacingEdits = new Map<number, readonly TextEdit[]>()
-
-  // The spacing of another line can keep the members where the rewrites alone
-  // would not. It is then written here with them, so that the text that is
-  // parsed again has the members of the written one.
-  if ([...(members?.values() ?? [])].some(({ blocked }) => blocked)) {
-    const spaced = [...graph!.memberSpacing(source)].filter(([line]) => {
-      const changes = lines.get(line)
-      return (
-        changes === undefined ||
-        (changes.rewrites.length === 0 && !changesSemicolonReading(line))
-      )
-    })
-    const effects = spaced.map(([, { effect }]) => effect)
-    if (effects.length > 0) {
-      // All lines together first: deciding them one by one compares the whole
-      // diagram for each. A line that no spacing balances needs that.
-      const rewritten = [...lines.keys()].map(findRewritesEffect)
-      let decided = new Map<number, MemberDecision>()
-      let keeps = !changesMemberLists(source, [...effects, ...rewritten])
-      if (!keeps) {
-        decided = new Map(decideLines(effects))
-        keeps = !changesMemberLists(source, [
-          ...effects,
-          ...[...decided.values()].map(({ effect }) => effect),
-        ])
-      }
-      if (keeps) {
-        members = decided
-        for (const [line, { edits }] of spaced) spacingEdits.set(line, edits)
-      }
-    }
-  }
+  // A break after a block can also leave an empty statement to the line rule,
+  // or let it read one, where mermaid.js would then list other members. Such a
+  // line stays as written.
+  const members =
+    graph === undefined
+      ? undefined
+      : decideByMembers([...lines.keys()], (line, others) => {
+          const none = { lost: [], gained: [] }
+          const { rewrites } = lines.get(line)!
+          // A line that no block splits is left to the layouts, which judge its
+          // closings together with its spacing.
+          if (rewrites.length === 0 || changesSemicolonReading(line))
+            return { effect: none, blocked: false }
+          const effect = findMemberEffect(source, line, rewrites, closings)
+          const blocked = changesMemberLists(source, [...others, effect])
+          return { effect: blocked ? none : effect, blocked }
+        })
 
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
-  for (const line of [
-    ...new Set([...lines.keys(), ...spacingEdits.keys()]),
-  ].sort((a, b) => a - b)) {
-    let edits = spacingEdits.get(line)
-    if (edits === undefined) {
-      if (
-        members?.get(line)?.blocked === true ||
-        changesSemicolonReading(line)
-      ) {
-        verbatim.set(line, text.length + (line - from))
-        continue
-      }
-      edits = lines.get(line)!.rewrites
+  for (const [line, changes] of lines) {
+    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
+      verbatim.set(line, text.length + (line - from))
+      continue
     }
-    for (const { range, replacement } of edits) {
+    for (const { range, replacement } of changes.rewrites) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }
@@ -1098,7 +1047,33 @@ export function prepareDescriptionBlocksAndCynefinLines(
   return {
     text: from === 0 ? undefined : text + source.text.slice(from),
     verbatim,
+    keptByMembers: [...(members?.values() ?? [])].some(
+      ({ blocked }) => blocked,
+    ),
   }
+}
+
+/**
+ * The text with what the layouts write on the joined lines whose spacing
+ * changes the members, or `undefined` where they write nothing there. A line
+ * that the members keep from being split can be split once this is read
+ * (docs/flowchart.md, Statements one per line).
+ */
+export function writeMemberSpacing(
+  source: Source,
+  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing">,
+): string | undefined {
+  const edits = [...graph.memberSpacing(source).values()]
+    .flatMap((spacing) => spacing.edits)
+    .toSorted(compareEdits)
+  if (edits.length === 0) return undefined
+  let text = ""
+  let from = 0
+  for (const { range, replacement } of edits) {
+    text += source.text.slice(from, range[0]) + replacement
+    from = range[1]
+  }
+  return text + source.text.slice(from)
 }
 
 /**

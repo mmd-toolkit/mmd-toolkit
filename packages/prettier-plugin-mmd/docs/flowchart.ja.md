@@ -428,6 +428,10 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 どちらの行も整形します。
 上の行の空白を整えると、mermaid.js がブロックの後の `;` を読むようになり、
 下の行を分けて失われるメンバーが保たれるためです。
+もう一方の行に、分けるブロックがある場合も同じです。
+上の行の文の前に `accDescr {%%{b}%%d2} C;` があると、そのブロックの後で分け、
+後ろの文の空白を整えてから、下の行を分けます。
+メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
 メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
@@ -438,6 +442,7 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 も同じです。
 
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept]
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]

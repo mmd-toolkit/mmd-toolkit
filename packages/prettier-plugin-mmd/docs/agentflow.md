@@ -2495,7 +2495,8 @@ from a line of `B` between the two, the list keeps its spacing. A flow whose own
 id is `;` never has it as a member: a list in it is spaced too, and one in a
 later flow keeps its spacing. So does a list where the last member before that
 `;` is `hasOwnProperty`, which no member may follow. A `global` block takes
-every member, so a list after `hasOwnProperty` in one is spaced.
+every member, so a list after `hasOwnProperty` in one is spaced where no flow
+lists a `;`.
 
 [fixture: kept-lines/global-has-own-property-spaced] [fixture:
 kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
@@ -2591,7 +2592,13 @@ changes of another line keep the members. With
 above a `global` that holds
 `C-->click;style C fill:#0f0,stroke:blue;accDescr {};`, both lines are
 formatted, since the `;` that spacing the `global` line adds takes the one that
-splitting the other line adds. In
+splitting the other line adds. The other line can have a block that is split
+too: in a `flow` with `A-->click;style A fill:#f00,stroke:red;accDescr {};`
+above `B["style:#x"]; accDescr {%%{b}%%d} C;accDescr {};`, and a `global` below
+it with
+`accDescr {%%{q}%%e} G-->click;style G fill:#0f0,stroke:blue;accDescr {};`, the
+line of the `global` is split after its block, both style lists are spaced, and
+then the second line of the `flow` is split. In
 `A-->click;style A fill:#f00,stroke:red;accDescr {};`, written in a `global` and
 again in a `flow` below it, both lines are spaced, since the `;` that the
 `global` gets takes the one of the `flow`. With
@@ -2605,6 +2612,7 @@ semicolon] [test: agentflow: a global is spaced where another global gives the
 semicolon] [test: agentflow: spacing kept where a later flow of the same id
 gives another member and then a semicolon] [fixture:
 kept-lines/split-after-block-balanced-by-global-spacing] [fixture:
+kept-lines/split-after-block-balanced-by-split-global-line] [fixture:
 kept-lines/split-after-block-balanced-by-line-of-same-flow]
 
 In `flow f;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to its
@@ -2670,14 +2678,15 @@ split description block in a flow becomes a line break] [test: agentflow: a
 semicolon that a click id would take after a description block]
 
 Splitting a line at a description block can take or add such a `;` too, and a
-line where the members would change is printed as written. In a `flow`,
-`A[style:#x];; accDescr {%%{b}%%d} connector #x;` is kept, since splitting after
-the block would make the line rule ignore the second `;`, a member. With
-`accDescr {d}` it is split, since the `;` stays on a line of its own, and so it
-is where the flow already has a `;` as a member.
-`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` is kept, since
-the split would let the rule read the last `;`. So is such a line that also
-closes its flow, as `A["style:#x"];;accDescr {%%{b}%%d} B;end;`.
+line where the members would change is printed as written. Where no other line
+keeps the members, `A[style:#x];; accDescr {%%{b}%%d} connector #x;` in a `flow`
+is kept, since splitting after the block would make the line rule ignore the
+second `;`, a member. With `accDescr {d}` it is split, since the `;` stays on a
+line of its own, and so it is where the flow already has a `;` as a member.
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` is kept too
+where no other line keeps the members, since the split would let the rule read
+the last `;`. So is such a line that also closes its flow, as
+`A["style:#x"];;accDescr {%%{b}%%d} B;end;`.
 
 [fixture: kept-lines/member-semicolon-before-split-description-and-end]
 

@@ -2708,7 +2708,7 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
 その `;` の直前のメンバーが `hasOwnProperty` のときも、
 後にどのメンバーも置けないので、並びの中の空白を残します。
-`global` はどのメンバーも受け付けるので、
+`global` はどのメンバーも受け付けるので、`;` を持つ flow がなければ、
 その中の `hasOwnProperty` の後の並びには空白を入れます。
 
 [fixture: kept-lines/global-has-own-property-spaced]
@@ -2796,6 +2796,13 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 があるときは、どちらの行も整形します。
 `global` の行の空白を整えて増える `;` が、
 もう一方の行を分けて増える `;` を外すためです。
+もう一方の行に、分けるブロックがある場合も同じです。
+`flow` に `A-->click;style A fill:#f00,stroke:red;accDescr {};` と
+`B["style:#x"]; accDescr {%%{b}%%d} C;accDescr {};` を順に書き、
+その下の `global` に
+`accDescr {%%{q}%%e} G-->click;style G fill:#0f0,stroke:blue;accDescr {};`
+があるときは、`global` の行をブロックの後で分け、
+2 つのスタイルの並びに空白を入れてから、`flow` の 2 行目を分けます。
 `A-->click;style A fill:#f00,stroke:red;accDescr {};` を `global` に書き、
 その下の `flow` にもう一度書くと、どちらの行にも空白を入れます。
 `global` が得る `;` が、`flow` の `;` を外すためです。
@@ -2809,6 +2816,7 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 [test: agentflow: a global is spaced where another global gives the semicolon]
 [test: agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon]
 [fixture: kept-lines/split-after-block-balanced-by-global-spacing]
+[fixture: kept-lines/split-after-block-balanced-by-split-global-line]
 [fixture: kept-lines/split-after-block-balanced-by-line-of-same-flow]
 
 `flow f;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
@@ -2877,14 +2885,16 @@ click で終わる名前が読むことになる所では印字しません。
 
 説明ブロックで行を分けることでも、このような `;` が外れたり増えたりします。
 メンバーが変わる行は、書かれたままにします。
+メンバーを保つ行がほかになければ、
 `flow` の中の `A[style:#x];; accDescr {%%{b}%%d} connector #x;` は、
 ブロックの後で分けると、
 メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
 書かれたままにします。
 `accDescr {d}` なら、`;` が単独の行に残るので分けます。
 flow がすでに `;` のメンバーを持つ場合も分けます。
-`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` は、
-分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
+メンバーを保つ行がほかになければ書かれたままにします。
+分けると行の規則が最後の `;` を読むようになるためです。
 そのような行で flow も閉じる `A["style:#x"];;accDescr {%%{b}%%d} B;end;`
 も同じです。
 
