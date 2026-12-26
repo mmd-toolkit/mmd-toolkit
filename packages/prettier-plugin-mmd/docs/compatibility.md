@@ -15334,11 +15334,11 @@ whitespace and other directives between them, the colon stays where the header
 line is kept as written for a description block, or where the text from it is
 printed as written for a later line kept for a description block or because
 spacing would expose its ignored `;`. Where only whitespace separates the
-unclosed directive from the colon, and a closed directive touches the other
-side, the colon stays if, on the line printed without it, no space, tab, or line
-break remains between the header word and the following statement after
-mermaid.js removes the directives. Text inside a directive does not count as a
-gap. mermaid.js also removes the whitespace after an unclosed directive.
+unclosed directive from the colon, the colon stays if, on the line printed
+without it, no space, tab, or line break remains between the header word and the
+following statement after mermaid.js removes the directives. Text inside a
+directive does not count as a gap. mermaid.js also removes the whitespace after
+an unclosed directive.
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
 and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
 `"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
@@ -15351,6 +15351,16 @@ is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
 `cynefin-beta:%%{wrap}%%complex "#x;"` is printed
 `cynefin-beta %%{wrap}%% complex "#x;"`.
 
+[fixture:
+radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture:
 radar/header/colon-with-separating-space-before-unclosed-directive-removed]

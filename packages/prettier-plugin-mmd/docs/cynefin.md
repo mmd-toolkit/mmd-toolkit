@@ -67,7 +67,10 @@ before the line `"style:""#x;"` is printed with
 and the colon is printed the same way, so
 `cynefin-beta%%{nowrap}%%:%%{wrap}%%complex "#x;"` after
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` is printed
-`cynefin-beta%%{nowrap}%% %%{wrap}%%complex "#x;"`.
+`cynefin-beta%%{nowrap}%% %%{wrap}%%complex "#x;"`. Where only whitespace
+separates the colon from a directive that is not closed before it, no space
+takes its place: the colon is kept or left out there as
+[The colon after a header](./compatibility.md#the-colon-after-a-header) says.
 
 [fixture: cynefin/header/colon-after-directive-on-kept-line] [fixture:
 cynefin/header/colon-after-directive-before-touching-value] [fixture:

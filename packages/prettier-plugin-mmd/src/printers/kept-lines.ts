@@ -3023,10 +3023,7 @@ function findStyleWord(text: string): number {
  * The first colon after `style` or `classDef` and the last hash before
  * `semicolon`, in that order, regardless of the whitespace between them.
  */
-export function styleRuleStretch(
-  text: string,
-  semicolon: number,
-): Range | undefined {
+function styleRuleStretch(text: string, semicolon: number): Range | undefined {
   if (semicolon < 0) return undefined
   const word = findStyleWord(text)
   if (word === -1) return undefined

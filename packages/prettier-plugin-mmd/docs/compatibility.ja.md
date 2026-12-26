@@ -15488,8 +15488,7 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 ヘッダーから始まる文章を後の行のために書かれたまま印字する場合も同じです。
 後の行は、説明ブロックのためか、
 空白を入れると無視した `;` が読まれるために残す行です。
-閉じていないディレクティブとコロンの間に空白しかなく、
-コロンの反対側に閉じたディレクティブが接するときは、
+閉じていないディレクティブとコロンの間に空白しかないときは、
 コロンを除いて印字する行から、
 mermaid.js と同じようにディレクティブを取り除いて判断します。
 ヘッダーの語と次の文の間に空白、タブ、改行が残らない場合は、コロンを残します。
@@ -15508,6 +15507,11 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 `%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
 `cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
+[fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
 [fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
 [fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]

@@ -75,6 +75,11 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後の
 `cynefin-beta%%{nowrap}%%:%%{wrap}%%complex "#x;"` は
 `cynefin-beta%%{nowrap}%% %%{wrap}%%complex "#x;"` と印字します。
+閉じていないディレクティブと、その後のコロンの間に空白しかないときは、
+コロンの代わりの空白は置きません。
+コロンを残すか除くかは、
+[ヘッダーの後のコロン](./compatibility.ja.md#ヘッダーの後のコロン)
+のとおりです。
 
 [fixture: cynefin/header/colon-after-directive-on-kept-line]
 [fixture: cynefin/header/colon-after-directive-before-touching-value]

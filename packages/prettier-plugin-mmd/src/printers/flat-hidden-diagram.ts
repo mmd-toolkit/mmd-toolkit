@@ -24,7 +24,6 @@ import { findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
-  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findFirstIndex,
   isHiddenForm,
@@ -237,8 +236,6 @@ export function createFlatHiddenDiagramPrinter<
       block.continuesOpeningLine &&
       printedColon !== undefined &&
       isAfterUnclosedDirective(source, printedColon.offset) &&
-      findClosedDirectiveRangeStartingAt(source, printedColon.offset + 1) !==
-        undefined &&
       !staysApart(opening.doc, block.lines[0].doc)
     )
       return print(
