@@ -1773,12 +1773,11 @@ multi-line-statements/blank-lines-between-keyword-and-day] [fixture:
 lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
-accessibility line statements, except that a line break after a directive that
-ends a line is joined (see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
-Indent later structural parts and any standalone comments or directives before
-them one level inside the statement, also under a section; the comments and
-directives before a list of whitespace only stand as [Lists](#lists) says.
+accessibility line statements, except those that
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+joins. Indent later structural parts and any standalone comments or directives
+before them one level inside the statement, also under a section; the comments
+and directives before a list of whitespace only stand as [Lists](#lists) says.
 Preserve each gap's first line tail and complete directive interiors; quoted
 strings, call names and arguments remain whole. A directive whose lines after
 the first start with `*` is the exception: the spaces at the start of those

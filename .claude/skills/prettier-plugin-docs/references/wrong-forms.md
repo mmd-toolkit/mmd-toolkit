@@ -1006,7 +1006,7 @@ Contents:
   two statements on the same line. A reference about the `;` alone did not say
   so.
 - A swimlane label converted to `|text|` described as plain text of "letters",
-  when only ASCII letters and digits are converted: `A -- é --> B` stays.
+  when its letters and digits have to be ASCII ones: `A -- é --> B` stays.
 - "The keyword and the `{` can stand apart in any whitespace, a line break
   included", of every diagram type, when a use case diagram accepts only spaces
   and tabs there.
@@ -1014,10 +1014,9 @@ Contents:
   braces of a block, when the pinned version reads no whole line there and the
   braces stay only where a line terminator follows the keyword or precedes the
   `}`.
-- The condition under which a `%%` with a space after an `accTitle:` or
-  `accDescr:` without a value keeps the space, "is not itself the value of the
-  line before", when the space also stays where an earlier line of `%%` alone is
-  the value.
+- The reason for keeping the space of a `%%` after an `accTitle:` or `accDescr:`
+  without a value, stated also where the line takes an earlier line as its
+  value, when both forms then draw the same in 10.9.8.
 - "C4 keeps every semicolon and every Unicode segment boundary", when a boundary
   beside a directive or on a line of only whitespace is not kept.
 - Sentences of a Gantt chart stated for every line: that the accessibility line
