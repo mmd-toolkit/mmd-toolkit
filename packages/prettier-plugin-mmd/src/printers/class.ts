@@ -18,7 +18,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { findClassKeptLines } from "./class-kept-lines.ts"
+import { classStatementLines, findClassKeptLines } from "./class-kept-lines.ts"
 import {
   classifyClassStatement,
   findClassPrintedEnd,
@@ -324,16 +324,8 @@ function findClosingBrace(
  */
 function classBlockRules(source: Source): BlockRules<ClassStatement> {
   return {
-    kept: findClassKeptLines(source),
+    ...classStatementLines(source),
     printedEnd: (statement) => findClassPrintedEnd(source, statement),
-    holdsStatements: (statement) => {
-      const classified = classifyClassStatement(statement)
-      return (
-        classified.kind === "namespace" ||
-        (classified.kind === "declaration" &&
-          hasMemberBlock(source, classified.statement))
-      )
-    },
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: true,
     keepsDirectiveLinesUnindented: true,
