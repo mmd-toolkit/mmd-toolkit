@@ -2531,6 +2531,125 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 after a `;` that follows the styles of a line in a flow",
     "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
     "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+
+    "U+2028 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2029direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2029direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a direction line at the end of the text, in a flowchart",
+    "flowchart TB\nB-->click;\u2028direction LR",
+    "flowchart TD\n  B --> click;\u2028direction LR\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {d} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr { d } direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block and a direction line, in a swimlane diagram",
+    "swimlane-beta LR\nsubgraph S\nB-->click;\u2028accDescr {d} direction TB\nend\n",
+    "swimlane-beta LR\n  subgraph S\nB --> click;\u2028accDescr { d } direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before an empty description block and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028accDescr {} direction TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a label that holds a direction, in a flowchart",
+    'flowchart TB\nsubgraph S\nB-->click;\u2028A["direction TB"]\nend\n',
+    'flowchart TD\n  subgraph S\n    B --> click;\u2028A["direction TB"]\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` and a directive before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;%%{x}%%\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;%%{x}%%\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a directive and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028%%{x}%%direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028%%{x}%%direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a direction line and a comment, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction LR %% c\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction LR %% c\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `end` and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028end;direction LR\n",
+    "flowchart TB\n  subgraph S\n    B --> click;\u2028end;direction LR\n",
+  ],
+  [
+    "a U+2028 before a statement and one before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028C-->click;\u2028direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click; C --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a statement with a direction in a directive, in a flowchart",
+    'flowchart TB\nsubgraph S\nB-->click;\u2028C%%{x: "direction LR"}%%\nend\n',
+    'flowchart TB\n  subgraph S\n    B --> click; C%%{x: "direction LR"}%%\n  end\n',
+  ],
+  [
+    "U+2028 after a `;` before a direction line, in an agentflow diagram",
+    "agentflow-beta TB\nflow f\nB-->click;\u2028direction LR\nend\n",
+    "agentflow-beta TB\n  flow f\n    B --> click;\u2028direction LR\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` before a description block and a direction line, in an agentflow diagram",
+    "agentflow-beta TB\nflow f\nB-->click;\u2029accDescr {d} direction LR\nend\n",
+    "agentflow-beta TB\n  flow f\nB --> click;\u2029accDescr { d } direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value on the next line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2028TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2028TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with its value after a U+2029, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\u2029TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\u2029TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with a directive before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction %%{x}%%TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction %%{x}%% TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with a comment line before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\n%% c\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n      %% c\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028direction\n\nTB\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028direction\n\n      TB\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a comment line and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028\n%% c\ndirection TB\nend\n",
+    "flowchart TD\n  subgraph S\n    B-->click;\u2028\n%% c\ndirection TB\n  end\n",
+  ],
+  [
+    "U+2028 and U+2029 after a `;` before a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028\u2029direction LR\nend\n",
+    "flowchart TD\n  subgraph S\n    B --> click;\u2028\u2029direction LR\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart",
+    "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {style:#x;} direction TB\nend\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr {style:#x;} direction TB\n  end\n",
   ],
 ]
 

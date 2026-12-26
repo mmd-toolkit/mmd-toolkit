@@ -8,7 +8,11 @@ import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { lineEndOf, separatorsDecideLineRule } from "./kept-lines.ts"
+import {
+  lineEndOf,
+  separatorsDecideLineRule,
+  startsDirectionSegment,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -254,11 +258,12 @@ function flowchartBlockRules(
       },
     },
     dropsTrailingLineSeparators: true,
-    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Use the same rules as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
     keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      separatorsDecideLineRule(source, start)
+      (separatorsDecideLineRule(source, start) ||
+        startsDirectionSegment(source, end))
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,
