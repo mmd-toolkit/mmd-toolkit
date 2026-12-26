@@ -2846,10 +2846,10 @@ Turning one form into the other would need rules for labels that hold a `|`:
 The label of a link of a swimlane diagram is printed between `|`, since
 [rule 3](./printed-form.md#3-a-spelling) takes the spelling used at least twice
 as often in the examples in the documentation of mermaid.js, which use that form
-12 times and the other none. This holds for a label of plain text (letters,
-digits, spaces, `_`, `,`, `?`, `!`, and `%%`) and for the eight arrows `-->`,
-`---`, `--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B` is
-printed `A -->|text| B`. A label that holds a `|`, a string, and a Markdown
+12 times and the other none. This holds for a label of plain text (ASCII letters
+and digits, spaces, `_`, `,`, `?`, `!`, and `%%`) and for the eight arrows
+`-->`, `---`, `--o`, `--x`, `-.->`, `-.-`, `==>`, and `===`: `A -- text --> B`
+is printed `A -->|text| B`. A label that holds a `|`, a string, and a Markdown
 label stay in the written link form in a flowchart. A swimlane label with a `%%`
 is printed between `|` too, since a `%%` in a label starts no comment
 (`A -- a%%b --> B` is printed `A -->|a%%b| B`), and so is a swimlane Markdown
@@ -2860,7 +2860,8 @@ label whose quotes can be removed is printed between `|` by the same rule 3:
 rejects `I -->|left|right| J` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: link-label-form/swimlane-arrows-to-pipes] [fixture:
+[fixture: link-label-form/swimlane-non-ascii-label-kept] [fixture:
+link-label-form/swimlane-arrows-to-pipes] [fixture:
 link-label-form/swimlane-markdown-label-to-pipes] [fixture:
 link-label-form/swimlane-percent-labels-to-pipes]
 

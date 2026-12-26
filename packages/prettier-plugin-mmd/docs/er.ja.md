@@ -467,10 +467,10 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 空白とタブについては、mermaid.js が一覧を同じに読む所では、
 Prettier がコンマをそう印字するからです。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-キーは、大文字小文字を変えると図が変わるため、書かれた大文字小文字を保ちます。
-詳しくは
+キーは、大文字小文字を変えると図が変わるため、
+書かれた大文字小文字を保ちます（詳しくは
 [大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)
-を参照してください。
+を参照）。
 
 [fixture: attribute-spacing/keys-comma-space]
 [fixture: attribute-spacing/keys-case-kept]
@@ -495,11 +495,12 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 名前は、バッククォートで囲んだものも、書かれたまま残します。
+コメントのテキストも、書かれたまま残します。
 バッククォートで囲んだ名前は、内側の連なりも含めて描かれます。
-連なりを空白 1 つにすると、名前を読む対象の版は、別の図を描きます。
-詳しくは次の節を参照してください。
+連なりを空白 1 つにすると、名前を読む対象の版は、
+別の図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-コメントのテキストは書かれたまま残します。
+を参照）。
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]

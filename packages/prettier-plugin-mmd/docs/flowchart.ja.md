@@ -2987,7 +2987,7 @@ swimlane 図の辺のラベルは、`|` の間に印字します。
 mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は使わず、
 例で 2 倍以上使う綴りを選ぶ[規則 3](./printed-form.ja.md#3-綴り)が、
 この形を与えるためです。
-通常のテキスト（文字、数字、空白、`_`、`,`、`?`、`!`、`%%`）のラベルと、
+通常のテキスト（ASCII の英数字、空白、`_`、`,`、`?`、`!`、`%%`）のラベルと、
 8 つの矢印 `-->`、`---`、`--o`、`--x`、`-.->`、`-.-`、`==>`、`===` が対象です。
 `A -- text --> B` は `A -->|text| B` と印字します。
 `|` を含むラベル、文字列、
@@ -3005,6 +3005,7 @@ swimlane 図の `I -- left|right --> J` は、そのまま残します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: link-label-form/swimlane-non-ascii-label-kept]
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]

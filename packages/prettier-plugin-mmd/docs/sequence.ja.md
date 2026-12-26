@@ -2572,9 +2572,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: quadrant drops U+2029 after the colon of accDescr]
   [test: sequence drops U+2029 after the colon of accTitle]
   [test: xychart drops U+2029 after the colon of accDescr]
+  [test: quadrant keeps U+2029 with two semicolons]
   [test: xychart drops U+2029 at the start of a title before a plot]
   [test: quadrant drops U+2029 at the start of a title after a form feed]
-  [test: quadrant keeps U+2029 with two semicolons]
   [test: quadrant keeps U+2029 with a semicolon in the title]
   [test: quadrant keeps U+2029 with a statement after the semicolon]
   [test: quadrant keeps U+2029 with a comment after the semicolon]
@@ -2591,10 +2591,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   文字の後の改行に続く次の行の `;` も、書かれたまま残します。
   `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、続く文は、
   対象にする版の一部が受理し、その版は、
-  続く文があって 2 つ目の `;` がない同じテキストを拒否します。
-  詳しくは
+  続く文があって 2 つ目の `;` がない同じテキストを拒否します（詳しくは
   [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
+  を参照）。
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line]
   [test: a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line]

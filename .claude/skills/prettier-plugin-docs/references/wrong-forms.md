@@ -1001,6 +1001,31 @@ Contents:
 - A row of the table of forms kept for versions that count, for that
   `direction TD`, without the condition of the sentence that the inner subgraph
   has a member: an empty one is drawn the same with `TD` and with `TB`.
+- A swimlane label converted to `|text|` described as plain text of "letters",
+  when only ASCII letters and digits are converted: `A -- é --> B` stays.
+- "The keyword and the `{` can stand apart in any whitespace, a line break
+  included", of every diagram type, when a use case diagram accepts only spaces
+  and tabs there.
+- A use case diagram listed among the types whose `direction` line keeps the
+  braces of a block, when the pinned version reads no whole line there and the
+  braces stay only where a line terminator follows the keyword or precedes the
+  `}`.
+- The condition under which a `%%` with a space after an `accTitle:` or
+  `accDescr:` without a value keeps the space, "is not itself the value of the
+  line before", when the space also stays where an earlier line of `%%` alone is
+  the value.
+- "C4 keeps every semicolon and every Unicode segment boundary", when a boundary
+  beside a directive or on a line of only whitespace is not kept.
+- Sentences of a Gantt chart stated for every line: that the accessibility line
+  statements keep the line breaks of their trivia, that a joining comment region
+  keeps the layout, that a directive and a comment line stand at the level
+  around them, and that a space stands for U+00A0 or U+FEFF after a keyword,
+  when another sentence of the compatibility document or of the same document
+  excepts a line break after a directive that ends a line, a region that no text
+  follows, a line kept as written, and the separator before a list of whitespace
+  only.
+- An English sentence without an exception that its Japanese version states (the
+  line break after a directive that ends a line).
 
 ## 3. How a sentence is backed
 

@@ -5572,6 +5572,16 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  includes\u2028%% c\n   \n  title T\n",
   ],
   [
+    "a gantt statement after a list on a joined line",
+    "gantt\nincludes\u2028%% c\n #a : 2024-01-01, 1d\n",
+    "gantt\n  includes\u2028%% c\n #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "a gantt directive line in a joined line",
+    "gantt\nincludes\u2028\n%% c\n   %%{x}%%\ntitle T\n",
+    "gantt\n  includes\u2028\n%% c\n   %%{x}%%\n  title T\n",
+  ],
+  [
     "a blank Gantt list starting with U+2029 before the comment",
     "gantt\nexcludes \u2029%% c\n ",
     "gantt\n  excludes \u2029%% c\n",
@@ -5707,6 +5717,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
  */
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
+    [
+      "U+00A0 before a list of whitespace only",
+      "gantt\nincludes\u00a0%%{x}%% \n",
+      "gantt\n  includes\u00a0%%{x}%% \n",
+    ],
     [
       "U+00A0 after a title keyword",
       "gantt\ntitle\u00a0T\n",
