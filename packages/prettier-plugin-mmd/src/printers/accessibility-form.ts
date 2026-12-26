@@ -26,7 +26,10 @@ import {
   type GraphLayouts,
   type GraphStatement,
   isStyleStatement,
+  decideByMembers,
+  findMemberEffect,
 } from "./graph-kept-lines.ts"
+import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -999,10 +1002,13 @@ export function prepareDescriptionBlocksAndCynefinLines(
     decideSemicolons(changes, end, end)
   }
 
-  const verbatim = new Map<number, number>()
-  let text = ""
-  let from = 0
-  for (const [line, { spacing, rewrites, semicolon }] of lines) {
+  /**
+   * Whether the line is printed as written since its rewrites would change how
+   * its `;` are read.
+   */
+  function changesSemicolonReading(line: number): boolean {
+    const { spacing, rewrites, semicolon } = lines.get(line)!
+
     /**
      * Cynefin has no statement separators. Even where no block takes a
      * colon, a space can expose a `;` in a value or after a closing brace
@@ -1022,14 +1028,38 @@ export function prepareDescriptionBlocksAndCynefinLines(
 
     // A graph reads an early rewrite before its layouts close any gaps.
     // A match that depends on closing one cannot protect the `;` yet.
-    if (
+    return (
       (checkCynefinGaps || semicolon !== undefined) &&
-      (kept?.verbatim.has(line) ||
+      (kept?.verbatim.has(line) === true ||
         changesReading(spacing) ||
         (graph !== undefined &&
           rewrites.length > 0 &&
           changesReading(rewrites)))
-    ) {
+    )
+  }
+
+  // Splitting a line after a block can also leave an empty statement to the
+  // line rule, or let it read one, where mermaid.js would then list other
+  // members. Such a line stays as written.
+  const members =
+    graph === undefined
+      ? undefined
+      : decideByMembers([...lines.keys()], (line, others) => {
+          const none = { lost: [], gained: [] }
+          if (changesSemicolonReading(line))
+            return { effect: none, blocked: false }
+          const effect = findMemberEffect(source, line, [
+            ...lines.get(line)!.rewrites,
+          ])
+          const blocked = changesMemberLists(source, [...others, effect])
+          return { effect: blocked ? none : effect, blocked }
+        })
+
+  const verbatim = new Map<number, number>()
+  let text = ""
+  let from = 0
+  for (const [line, { rewrites }] of lines) {
+    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
       verbatim.set(line, text.length + (line - from))
       continue
     }

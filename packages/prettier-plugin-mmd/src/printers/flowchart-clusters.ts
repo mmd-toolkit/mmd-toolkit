@@ -1,6 +1,7 @@
 import type {
   AgentflowDiagram,
   AgentflowFlowStatement,
+  AgentflowGlobalStatement,
   AgentflowName,
   AgentflowStatement,
   FlowchartDiagram,
@@ -8,14 +9,25 @@ import type {
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
+import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
+
+/**
+ * The id that a version that counts gives a subgraph whose one-word name,
+ * written without a title, stands after more than one whitespace character:
+ * through 11.17.2 a generated one, in 12.x the name (docs/flowchart.md,
+ * Subgraph header).
+ */
+type SpacedNameId = "generated" | "name"
 
 /** A subgraph or a flow as the dagre layout meets it: its id and its members. */
 interface Cluster {
   readonly id: string
   readonly members: string[]
+  /** The offset at which its `end` closes it. */
+  readonly end: number
   /** The offsets at which its own direction statements start. */
   readonly directions: number[]
 }
@@ -28,7 +40,7 @@ interface Facts {
   readonly links: [string, string][]
   /** The ids counted as vertices by `figureClusters`, including those named by `class`. */
   readonly vertices: Set<string>
-  /** Click targets, explicit edge ids and the ids an inline class names separately. */
+  /** Other ids named by statements, including accessibility values in subgraphs. */
   readonly otherIds: Set<string>
   /** How many subgraphs have each name text, by the text without the whitespace at its ends. */
   readonly names: Map<string, number>
@@ -135,25 +147,34 @@ function figureClusters(facts: Facts): Cluster[] {
   }))
 }
 
-/** The facts of each diagram, found once per source. */
-const factsBySource = new WeakMap<Source, Facts>()
+/** The facts of each diagram with either id, found once per source. */
+const factsBySource: Record<SpacedNameId, WeakMap<Source, Facts>> = {
+  generated: new WeakMap(),
+  name: new WeakMap(),
+}
 
-/** The facts of a diagram, which its statements give. */
-function factsOf(
-  source: Source,
-  diagram: FlowchartDiagram | AgentflowDiagram,
-): Facts {
-  const cached = factsBySource.get(source)
-  if (cached !== undefined) return cached
-  const facts: Facts = {
+/** The facts before any statement is recorded. */
+function emptyFacts(): Facts {
+  return {
     clusters: [],
     links: [],
     vertices: new Set(),
     otherIds: new Set(),
     names: new Map(),
   }
+}
+
+/** The facts of a diagram, which its statements give. */
+function factsOf(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+  spacedNameId: SpacedNameId = "generated",
+): Facts {
+  const cached = factsBySource[spacedNameId].get(source)
+  if (cached !== undefined) return cached
+  const facts = emptyFacts()
   if (diagram.type === "FlowchartDiagram") {
-    collectMembers(source, diagram.body, facts)
+    collectMembers(source, diagram.body, false, facts, spacedNameId)
   } else {
     const global = new Set<string>()
     collectFlowMembers(diagram.body, facts, global)
@@ -165,7 +186,7 @@ function factsOf(
       }
     }
   }
-  factsBySource.set(source, facts)
+  factsBySource[spacedNameId].set(source, facts)
   return facts
 }
 
@@ -230,6 +251,332 @@ export function hasSpaceBeforeOneWordName(
 }
 
 /**
+ * Facts that hold the subgraphs and the flows closed before `offset`, so that
+ * `collectMembers` and `collectFlowMembers` number the generated ids of the
+ * statements from there as mermaid.js numbers them in the diagram.
+ */
+function factsBefore(source: Source, offset: number): Facts {
+  const facts = emptyFacts()
+  const { body } = source.root
+  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
+    appendItems(
+      facts.clusters,
+      factsOf(source, body, "name").clusters.filter(
+        (cluster) => cluster.end <= offset,
+      ),
+    )
+  }
+  return facts
+}
+
+/**
+ * The members that statements of a subgraph give it, in the order of the
+ * specification, without the blank ones (diagrams/flowchart.md, Subgraph
+ * members).
+ */
+function findSubgraphMembers(
+  source: Source,
+  statements: readonly FlowchartStatement[],
+): string[] {
+  const [first] = statements
+  if (first === undefined) return []
+  const facts = factsBefore(source, first.range[0])
+  const members = collectMembers(source, statements, true, facts, "name")
+  return members.filter((member) => member.trim() !== "")
+}
+
+/**
+ * The members that statements of a flow give it, without the blank ones
+ * (diagrams/agentflow.md, Rejections outside the grammar).
+ * `collectFlowMembers` lists those that the decisions on the figure read; the
+ * accessibility values and `;` are added here.
+ */
+function findFlowMembers(
+  source: Source,
+  statements: readonly AgentflowStatement[],
+): string[] {
+  const [first] = statements
+  if (first === undefined) return []
+  const facts = factsBefore(source, first.range[0])
+  const members = statements.flatMap((statement) => {
+    switch (statement.type) {
+      case "AgentflowAccTitleStatement":
+      case "AgentflowAccDescrStatement":
+      case "AgentflowAccDescrBlockStatement":
+        return statement.value === null ? [] : [statement.value.value]
+      case "AgentflowEmptyStatement":
+        return [";"]
+      default:
+        return collectFlowMembers([statement], facts, new Set())
+    }
+  })
+  return members.filter((member) => member.trim() !== "")
+}
+
+const claimsBySource = new WeakMap<Source, ReadonlyMap<string, number>>()
+
+/**
+ * For each member, the offset from which it is taken: where the first subgraph
+ * or flow that has it closes, or 0 for a member of a `global` block. A subgraph
+ * or a flow does not have its own id as a member, so it takes that from no
+ * other.
+ */
+function claimsOf(source: Source): ReadonlyMap<string, number> {
+  const cached = claimsBySource.get(source)
+  if (cached !== undefined) return cached
+  const claims = new Map<string, number>()
+
+  /** Keeps the smallest offset from which each member is taken. */
+  function claim(members: readonly string[], offset: number): void {
+    for (const member of members) {
+      if (offset < (claims.get(member) ?? Infinity)) claims.set(member, offset)
+    }
+  }
+
+  const { body } = source.root
+  if (body.type === "FlowchartDiagram") {
+    const { clusters } = factsOf(source, body, "name")
+    for (const { id, members, end } of clusters) {
+      claim(
+        members.filter((member) => member !== id),
+        end,
+      )
+    }
+  } else {
+    const containers = findNodes(
+      body,
+      (node) =>
+        node.type === "AgentflowFlowStatement" ||
+        node.type === "AgentflowGlobalStatement",
+    ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
+    for (const container of containers) {
+      const members = findFlowMembers(source, container.body)
+      if (container.type === "AgentflowGlobalStatement") claim(members, 0)
+      else {
+        claim(
+          members.filter((member) => !isIdOfFlow(source, container, member)),
+          container.range[1],
+        )
+      }
+    }
+  }
+  claimsBySource.set(source, claims)
+  return claims
+}
+
+/**
+ * The subgraphs or the flows that the statements with the id of `container`
+ * give, in the order in which they close: mermaid.js gives the members of all
+ * of them to one subgraph or flow.
+ */
+function clustersOfId(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+): readonly Cluster[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return []
+  const { clusters } = factsOf(source, body, "name")
+  const id = clusters.find((item) => item.end === container.range[1])?.id
+  return clusters.filter((item) => item.id === id)
+}
+
+/**
+ * Whether `container` is a subgraph with the id `;` to which one of the
+ * statements of that id gives a `;`. The versions before 12.3.0 reject such a
+ * diagram, and 12.3.0 leaves the `;` out, so one more changes nothing.
+ */
+function hasOwnSemicolon(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+): boolean {
+  if (container.type !== "FlowchartSubgraphStatement") return false
+  const taken = claimsOf(source).get(";") ?? Infinity
+  return clustersOfId(source, container).some(
+    ({ id, members, end }) =>
+      id === ";" && members.includes(";") && taken >= end,
+  )
+}
+
+/** The statements whose statements give members to a subgraph or a flow. */
+type MemberBlock =
+  FlowchartSubgraphStatement | AgentflowFlowStatement | AgentflowGlobalStatement
+
+/**
+ * The `;` that printing a line takes from the members or adds to them: the
+ * offsets of the empty statements that it loses, and those of the `;` that the
+ * line rule ignores as written and that it reads as empty statements.
+ */
+export interface MemberEffect {
+  readonly lost: readonly number[]
+  readonly gained: readonly number[]
+}
+
+/** The members that a statement gives to the block that holds it. */
+interface GivenMembers {
+  readonly start: number
+  readonly members: readonly string[]
+}
+
+/** The members of a diagram as it is written. */
+interface WrittenMembers {
+  /**
+   * What the statements of each block give it. The blocks come before the ones
+   * that they hold.
+   */
+  readonly given: ReadonlyMap<MemberBlock, readonly GivenMembers[]>
+  /** The lists that `writeMemberLists` writes. */
+  readonly lists: string
+}
+
+const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
+
+/**
+ * The members as they are written, found once per source: many lines are
+ * compared with them.
+ */
+function writtenMembersOf(source: Source): WrittenMembers {
+  const cached = writtenMembersBySource.get(source)
+  if (cached !== undefined) return cached
+  const blocks = findNodes(
+    source.root.body,
+    (node) =>
+      node.type === "FlowchartSubgraphStatement" ||
+      node.type === "AgentflowFlowStatement" ||
+      node.type === "AgentflowGlobalStatement",
+  ) as MemberBlock[]
+  const given = new Map(
+    blocks.map((block) => [
+      block,
+      block.type === "FlowchartSubgraphStatement"
+        ? block.body.map((statement) => ({
+            start: statement.range[0],
+            members: findSubgraphMembers(source, [statement]),
+          }))
+        : block.body.map((statement) => ({
+            start: statement.range[0],
+            members: findFlowMembers(source, [statement]),
+          })),
+    ]),
+  )
+  const lists = writeMemberLists(source, given, new Set(), new Set())
+  const written = { given, lists }
+  writtenMembersBySource.set(source, written)
+  return written
+}
+
+/**
+ * Whether mermaid.js lists other members in the subgraphs or the flows once the
+ * `;` of all `effects` are lost and gained together (docs/flowchart.md,
+ * Semicolons, and docs/agentflow.md, Kept lines). One `;` can hide or show
+ * another, as a `;` of a `global` takes the `;` from every flow, so they are
+ * compared at once.
+ */
+export function changesMemberLists(
+  source: Source,
+  effects: readonly MemberEffect[],
+): boolean {
+  const lost = new Set(effects.flatMap((effect) => effect.lost))
+  const gained = new Set(effects.flatMap((effect) => effect.gained))
+  if (lost.size === 0 && gained.size === 0) return false
+  const { given, lists } = writtenMembersOf(source)
+  return writeMemberLists(source, given, lost, gained) !== lists
+}
+
+/**
+ * The members that mermaid.js lists in each subgraph or flow, written out as
+ * one text, as they are without the statements that start at the offsets in
+ * `lost` and with an empty statement at each offset in `gained`. It takes the
+ * members of a `global` block out of every flow, a subgraph or a flow does not
+ * list its own id or a member that one closed before it has, and the statements
+ * of one id give their members to one subgraph or flow (db-from-tree/
+ * flowchart.md and db-from-tree/agentflow.md, Building the summary from the
+ * tree). It rejects a diagram with a member after `hasOwnProperty`, which the
+ * text says in place of the members. The ids are those of the pinned version,
+ * which reads a name after spaces as the id (`SpacedNameId`).
+ */
+function writeMemberLists(
+  source: Source,
+  given: ReadonlyMap<MemberBlock, readonly GivenMembers[]>,
+  lost: ReadonlySet<number>,
+  gained: ReadonlySet<number>,
+): string {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return ""
+  const blocks = [...given.keys()]
+  const gainedByBlock = new Map<MemberBlock | undefined, GivenMembers[]>()
+  for (const start of gained) {
+    const block = blocks.findLast(
+      ({ range }) => range[0] <= start && start < range[1],
+    )
+    const added = { start, members: [";"] }
+    const others = gainedByBlock.get(block)
+    if (others === undefined) gainedByBlock.set(block, [added])
+    else others.push(added)
+  }
+  let rejected = false
+
+  /** The members that the statements of a block give it. */
+  function membersOf(block: MemberBlock): string[] {
+    const added = gainedByBlock.get(block) ?? []
+    const members: string[] = []
+    let isClosed = false
+    for (const item of [...given.get(block)!, ...added].toSorted(
+      (a, b) => a.start - b.start,
+    )) {
+      if (lost.has(item.start)) continue
+      rejected ||= isClosed && gained.has(item.start)
+      isClosed ||= item.members.some(
+        (member) => member.trim() === "hasOwnProperty",
+      )
+      appendItems(members, item.members)
+    }
+    return members
+  }
+
+  const blocksByEnd = new Map(blocks.map((block) => [block.range[1], block]))
+  const taken = new Set(
+    blocks
+      .filter((block) => block.type === "AgentflowGlobalStatement")
+      .flatMap(membersOf),
+  )
+  const lists = new Map<string, string[]>()
+  for (const { id, end } of factsOf(source, body, "name").clusters) {
+    const block = blocksByEnd.get(end)!
+    const members = membersOf(block)
+    // agentflow adds no member twice from a later statement of an id, not even
+    // `__proto__`.
+    const repeatsProto = body.type === "FlowchartDiagram" || !lists.has(id)
+    // Before 12.3.0, a subgraph with the id `;` takes a `;` that is added to
+    // its body for itself, so its id leaves no `;` out (docs/flowchart.md,
+    // Statements one per line).
+    const own = body.type === "FlowchartDiagram" && id === ";" ? undefined : id
+    const leavesSemicolon =
+      id === ";" &&
+      block.type === "FlowchartSubgraphStatement" &&
+      hasOwnSemicolon(source, block)
+    const listed = new Set<string>()
+    const kept = members.filter((member) => {
+      const isRepeated =
+        listed.has(member) && !(repeatsProto && member === "__proto__")
+      listed.add(member)
+      return (
+        !isRepeated &&
+        member !== own &&
+        !taken.has(member) &&
+        !(leavesSemicolon && member === ";")
+      )
+    })
+    for (const member of kept) if (member !== id) taken.add(member)
+    const earlier = lists.get(id)
+    if (earlier === undefined) lists.set(id, kept)
+    else appendItems(earlier, kept)
+  }
+  return rejected ? "rejected" : JSON.stringify([...lists])
+}
+
+/**
  * Records the links and the subgraphs of the statements and returns their
  * members, in the order of the specification: for a vertex statement, the
  * vertices of its last group, then those of the group before it, back to the
@@ -240,7 +587,9 @@ export function hasSpaceBeforeOneWordName(
 function collectMembers(
   source: Source,
   statements: readonly FlowchartStatement[],
+  inSubgraph: boolean,
   facts: Facts,
+  spacedNameId: SpacedNameId,
 ): string[] {
   const members: string[] = []
   for (const statement of statements) {
@@ -264,7 +613,7 @@ function collectMembers(
         break
       }
       case "FlowchartSubgraphStatement":
-        members.push(collectSubgraph(source, statement, facts))
+        members.push(collectSubgraph(source, statement, facts, spacedNameId))
         break
       case "FlowchartStyleStatement":
         facts.vertices.add(statement.id.name)
@@ -283,7 +632,13 @@ function collectMembers(
       case "FlowchartAccTitleStatement":
       case "FlowchartAccDescrStatement":
       case "FlowchartAccDescrBlockStatement":
-        if (statement.value !== null) members.push(statement.value.value)
+        if (statement.value !== null) {
+          const value = statement.value.value
+          members.push(value)
+          // Only a subgraph takes the value as a member. It can name a
+          // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
+          if (inSubgraph) facts.otherIds.add(value)
+        }
         break
       case "FlowchartEmptyStatement":
         members.push(";")
@@ -384,6 +739,7 @@ function collectFlow(
   facts.clusters.push({
     id,
     members,
+    end: statement.range[1],
     directions: statement.body
       .filter((item) => item.type === "AgentflowDirectionStatement")
       .map((item) => item.range[0]),
@@ -392,11 +748,26 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-export function nameText(name: AgentflowName): string {
+function nameText(name: AgentflowName): string {
   return name.parts
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
     .trim()
+}
+
+/** Whether `member` is the id of the flow, from its name or generated. */
+function isIdOfFlow(
+  source: Source,
+  flow: AgentflowFlowStatement,
+  member: string,
+): boolean {
+  const { body } = source.root
+  return (
+    body.type === "AgentflowDiagram" &&
+    factsOf(source, body).clusters.some(
+      (cluster) => cluster.end === flow.range[1] && cluster.id === member,
+    )
+  )
 }
 
 /** Records a subgraph after its body, and returns its id. */
@@ -404,14 +775,22 @@ function collectSubgraph(
   source: Source,
   statement: FlowchartSubgraphStatement,
   facts: Facts,
+  spacedNameId: SpacedNameId,
 ): string {
-  const members = collectMembers(source, statement.body, facts)
-  const id = subgraphId(source, statement, facts.clusters.length)
+  const members = collectMembers(
+    source,
+    statement.body,
+    true,
+    facts,
+    spacedNameId,
+  )
+  const id = subgraphId(source, statement, facts.clusters.length, spacedNameId)
   const name = statement.name.value.trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
     id,
     members,
+    end: statement.range[1],
     directions: statement.body
       .filter((item) => item.type === "FlowchartDirectionStatement")
       .map((item) => item.range[0]),
@@ -422,18 +801,22 @@ function collectSubgraph(
 /**
  * The id of a subgraph: its name text without the whitespace at its ends, or
  * `subGraph` and the number of the subgraphs closed before it where there is
- * no title and the name text holds whitespace, also at its ends, or whitespace
- * stands before a name of one word (see `hasSpaceBeforeOneWordName`).
+ * no title and the name text holds whitespace, also at its ends. Whitespace
+ * before a name of one word (see `hasSpaceBeforeOneWordName`) is part of that
+ * text where `spacedNameId` is `generated`.
  */
 function subgraphId(
   source: Source,
   statement: FlowchartSubgraphStatement,
   closed: number,
+  spacedNameId: SpacedNameId,
 ): string {
   const text = statement.name.value
   return statement.title === null &&
     ([...text].some(isWhitespace) ||
-      hasSpaceBeforeOneWordName(source, statement))
+      (spacedNameId === "generated" &&
+        hasSpaceBeforeOneWordName(source, statement)) ||
+      hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
     : text.trim()
 }
