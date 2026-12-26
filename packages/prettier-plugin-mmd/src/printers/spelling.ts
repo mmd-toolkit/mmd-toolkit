@@ -792,19 +792,16 @@ function findRightOfRespellings(
  * line is kept as written for a description block, and without the colon that
  * line would read otherwise: the line rule would read a `;` that it ignores
  * (common.md, The `style` and `classDef` lines), which neither diagram type
- * accepts, or a directive that is not closed before the colon would meet a
- * closed one after it (docs/compatibility.md, The colon after a header). A line
+ * accepts, or a directive that is not closed before the colon would read on
+ * past it (docs/compatibility.md, The colon after a header). A line
  * that the layouts space is judged with its spaces, so it does not keep the
  * colon.
  */
 function keepsColonOnKeptLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
   if (source.verbatimDescriptionLines?.has(line) !== true) return false
-  const next = findTriviaAt(source, offset + 1)
   return (
-    (isAfterUnclosedDirective(source, offset) &&
-      next?.type === "Directive" &&
-      next.closed) ||
+    isAfterUnclosedDirective(source, offset) ||
     editsChangeSemicolons(
       source,
       line,

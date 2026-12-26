@@ -360,10 +360,10 @@ export function isHeldByColonForm(
  * Whether ending the line at `end` makes the line rule ignore a `;` before the
  * block that ends a statement without styles, as after `B["style:#x"]` or
  * `click A "/u" "style:#x"`, and that it does not ignore on the whole line.
- * The line rule ignores `;` from the end of a run, so the separator is lost
- * only if it ignores the first. After a `style` statement the check of the
- * rewritten line keeps the line as written instead (common.md, Style and
- * classDef lines, and docs/flowchart.md, Statements one per line).
+ * The line rule ignores `;` from the end of a run, so one of a run stays read
+ * unless it ignores the first. A `;` after a `style` statement is left to the
+ * check of the rewritten line (common.md, Style and classDef lines, and
+ * docs/flowchart.md, Statements one per line).
  */
 function losesSeparatorBefore(
   source: Source,

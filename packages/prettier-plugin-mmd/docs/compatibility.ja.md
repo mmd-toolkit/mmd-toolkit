@@ -15433,13 +15433,18 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
-2 つ目は、コロンが、閉じていないディレクティブと、
-コロンに接する閉じたディレクティブの間にあるときです。
+2 つ目は、コロンの前に閉じていないディレクティブがあり、
+その間に空白のほかは何もないときです。
+コロンを除くと、そのディレクティブが後ろの閉じたディレクティブの終わりまで続き、
+閉じたほうに接する文が見出しにつながります。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
 
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
-[fixture: cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
-radar/header/colon-kept-for-ignored-semicolon]
+[fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
+[fixture: cynefin/header/colon-between-unclosed-directives-kept]
+[fixture: radar/header/colon-kept-for-ignored-semicolon]
+[fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
