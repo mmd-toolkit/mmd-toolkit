@@ -276,6 +276,7 @@ function agentflowBlockRules(
 ): BlockRules<AgentflowStatement> {
   return {
     kept: findAgentflowKeptLines(source),
+    editsBefore: agentflowLayouts.editsBefore,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
     holdsStatements,
