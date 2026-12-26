@@ -395,9 +395,9 @@ C4 の[アクセシビリティの行](./c4.ja.md#アクセシビリティの行
 しかし、対象にする版のうち最も古い版は結合します。
 その字句解析器は、
 空の `accTitle:` または `accDescr:` の `:` の後の空白に改行も含めます。
-mermaid.js が先に取り除く空行・コメント・ディレクティブの後の次の文を、
-値として読みます。
-その文は書かれたまま残します（`"A":1` を `"A": 1` と印字しません）。
+mermaid.js がコメント行とディレクティブを取り除いた後で、
+空白のほかに何かがある次の行を、値として読みます。
+文のその行の部分は書かれたまま残します（`"A":1` を `"A": 1` と印字しません）。
 `accTitle` の値の後の `%%` の前の空白も、その版が title の一部として読むので、
 書かれたまま残します（`accTitle: Value   %% note`）。
 `%%{` の後ろに、空白を除いて語の文字が続かないもの（`%%{}%%` など）も、
@@ -492,6 +492,17 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [test: a no-break space before a comment after the accDescr line, with no line break at the end of a pie chart]
 [corpus fixture: pie/review-common-quotes-backslashes]
 [corpus fixture: pie/review-block-brace-colon-priority]
+
+10.9.8 は `pie accDescr: %% note` の `%% note` を説明として読みます。
+そのため次の行の `accTitle:` は題を始め、その次の行は `"a":1` のままです。
+隠れた `%%{}%%` も同じように値になります。
+`%%{init: {}}%%` のようなディレクティブだけなら、説明は空です。
+次の `accTitle:` が説明になり、その次の行には通常どおり空白を置きます。
+
+[fixture: accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: accessibility-lines/acc-title-after-hidden-form-keeps-row]
+[fixture: accessibility-lines/acc-title-after-directive-is-value]
+[fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、
@@ -611,15 +622,22 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
 `;` の前の空白を印字しません。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-この限りではありません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-ただし、`}` の行に、行の規則が無視する `;` があり、
-その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
@@ -662,6 +680,9 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: pie/description-blocks/brace-on-a-later-line]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
+[test: accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept]
+[test: accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept]
+[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [fixture: pie/description-blocks/block-runs]
 [fixture: pie/description-blocks/blank-line-run-collapsed]
@@ -1070,6 +1091,16 @@ Unicode だけの不正な本文行はコーパスの解析失敗です。
 
 隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。
+隠れた形に、行の規則が無視する `;` が続くときも同じです。
+`pie accTitle: %%{! style:#x}%%;` では、隠れた形が最初の改行を取り込むため、
+`"a":1` の前の空行を残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
+
+[fixture: blank-lines/header-statement-hidden-then-semicolon]
+[fixture: blank-lines/header-row-hidden-then-two-semicolons]
+[fixture: blank-lines/header-hidden-then-semicolon-and-directive]
+[fixture: blank-lines/header-hidden-then-semicolon-and-space]
 
 [fixture: pie/blank-lines/hidden-following-blanks]
 
