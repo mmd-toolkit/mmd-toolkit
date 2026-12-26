@@ -250,6 +250,16 @@ function layoutTimelineStatementUnits(
     cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
     [],
   )
+  const rules = textStatementRules(source, statement)
+  // Start the gap after an ignored `;`, so that a directive there gets the same
+  // spacing on a joined line as on one line (docs/timeline.md, Titles and
+  // sections).
+  const keyword = atoms[0]
+  if (!formatsTriviaLines)
+    atoms[0] = {
+      ...keyword,
+      end: skipIgnoredSemicolons(source, keyword.end),
+    }
   trimTextAfterKeyword(
     source,
     atoms,
@@ -271,7 +281,6 @@ function layoutTimelineStatementUnits(
       statement.value.range[0],
       textEnd,
     )
-  const rules = textStatementRules(source, statement)
   if (tail !== null) appendSemicolonTail(source, atoms, rules, tail)
   return {
     atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
@@ -479,7 +488,8 @@ function layoutEvents(
 /**
  * Whether the lexer would read the indentation of a line after the word `title`
  * or `section` that ends at `end` as the text of a title or a section: nothing
- * but directives follows the word on its line, and the line that mermaid.js
+ * but directives and `;` that the line rule ignores, which mermaid.js removes,
+ * follows the word on its line, and the line that mermaid.js
  * reads after it is not empty. That line holds the `:` of an event or a
  * directive. A comment region takes the empty lines and the lines of
  * directives before its comment with it, so the line that follows the word is
@@ -487,10 +497,16 @@ function layoutEvents(
  * Keywords and what follows them; common.md, Comment lines).
  */
 function readsIndentationAfterWord(source: Source, end: number): boolean {
+  const trivia = findTriviaBetween(source, end, lineEndOf(source, end))
   let offset = end
-  for (const item of findTriviaBetween(source, end, lineEndOf(source, end))) {
-    if (item.type !== "Directive" || item.range[0] !== offset) break
-    offset = item.range[1]
+  let next = 0
+  for (;;) {
+    const item = trivia.at(next)
+    if (source.ignoredSemicolons.has(offset)) offset++
+    else if (item?.type === "Directive" && item.range[0] === offset) {
+      offset = item.range[1]
+      next++
+    } else break
   }
   if (source.text[offset] !== "\n") return false
   let position = offset + 1

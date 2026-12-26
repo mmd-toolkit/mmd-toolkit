@@ -493,9 +493,9 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-そこで、`flow style:` と `[#x;]` の間の U+2028 は、
-タイトルのエンティティの `;` を残すために空白 1 つにします。
+ただし、`flow style:` と `[#x;]` の間のように、
+[Semicolons](#semicolons) の規則が残す所と、ディレクティブの横のように、
+[行区切り](./sequence.ja.md#行区切り)の規則が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
@@ -1144,10 +1144,9 @@ agentflow-beta TB
 これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 flowchart は同じ隙間に空白を 1 つ印字します。
 数える版はすべて、どちらの文字でも同じ図、同じリンク、
-同じツールチップを描きます。
-詳しくは
+同じツールチップを描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/classdef-first-tab]
 [fixture: single-space-gaps/tab-gaps-spaced]
@@ -1162,10 +1161,9 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
 数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
 `linkStyle 0  stroke:red` は、
-見た目が `handDrawn` のときに違う図に描くからです。
-詳しくは
+見た目が `handDrawn` のときに違う図に描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/linkstyle-first-spaces]
@@ -1237,9 +1235,10 @@ Prettier は、
 単一引用符で始まる閉じていない文字列を持つ `linkStyle` と、
 キーの `:` の直後にある単一引用符で始まる閉じていない文字列を持つ `classDef`
 は、文字列の `:` をキーのコロンとして印字した形（`linkStyle 0 'a: b`、
-`classDef k font-family:'a: b`）と、対象にするどの版でも違って描かれます。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
-を参照してください。
+`classDef k font-family:'a: b`）と、
+対象にするどの版でも違って描かれます（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 
 [fixture: single-space-gaps/class-def-colon-escaped-kept]
 [fixture: single-space-gaps/class-def-colon-in-comment-kept]
@@ -1372,10 +1371,9 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
 look が `handDrawn` のとき、その前に空白を足すと、
-対象にするどの版でも SVG が変わるからです。
-詳しくは
+対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-kept]
 
@@ -1475,9 +1473,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
 行に保つ `;` がある文は、スタイルを書かれたままにします。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
-文は普通に整形します。
-詳しくは [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
-を参照してください。
+文は普通に整形します（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
 
 [fixture: single-space-gaps/classdef-first-tab]
 [fixture: single-space-gaps/style-comment-and-directive-after-last-style-formatted]
@@ -1545,9 +1543,9 @@ linkStyleの後とinterpolate名の前のタブは、それぞれ文法が要求
 `classDef` の名前の間の `,` の後ろに空白を置くと、
 その後ろの名前がスタイルに移ります。
 たとえば `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付けます。
-そのため、この名前も書かれたまま残します。
-詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)
-を参照してください。
+そのため、
+この名前も書かれたまま残します（詳しくは
+[コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧) を参照）。
 
 [fixture: single-space-gaps/comma-lists-without-space-kept]
 
@@ -1641,17 +1639,18 @@ agentflow-beta TB
 
 [辺のラベルの書き方](./flowchart.ja.md#辺のラベルの書き方)と
 [矢印の前後の空白](./flowchart.ja.md#矢印の前後の空白)を同じ理由で再利用します。
-矢印 `-->` または `--x` の通常のテキスト（文字、数字、空白、`_`、`,`、`?`、
-`!`）のラベルは、2 つの矢印の間に印字します。
+矢印 `-->` または `--x` の通常のテキスト（ASCII の英字、数字、空白、`_`、`,`、
+`?`、`!`、`%%`）のラベルは、引用符を外す文字列として書いたものも含め、
+2 つの矢印の間に印字します。
 mermaid.js の文書の例はこの形を 2 回使い、パイプの間の形は使わないためです。
 （[リンクのラベル](./compatibility.ja.md#リンクのラベル)を参照）。
 `A -->|x| B` は `A -- x --> B` と印字します。
 
 [fixture: edge-labels/pipes-to-arrows]
+[fixture: quotes/edge-labels-with-percent]
 
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
-分割形式のテキストはパイプを含められますが、`|` や `%%` を含むラベル、文字列、
-Markdown ラベルは矢印の間には印字できず、空白だけのラベルは、
+分割形式のテキストはパイプを含められ、空白だけのラベルは、
 対象にするどの版でも矢印の間では拒否され、
 2 つの矢印の間にラベルを置ける矢印は `-->` と `--x` だけだからです。
 詳しくは
@@ -2169,6 +2168,42 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
+文が同じ行に残るとき、文の中と文の間、
+その行に残る `end` の前にある U+2028 と U+2029 には、
+[フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
+その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
+U+2028 と U+2029 を残します。
+`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
+行の規則が `C` のラベルの `;` を無視するからです。
+`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+4 つの順序だけを見ます。
+自分の行に移る `end` の手前で、その行は終わります。
+`accDescr: テキスト` の形で印字する説明ブロックでは、
+波かっこの横の空白の中のものを、その空白と一緒に除きます。
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
+[test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its braces]
+[test: agentflow: drops U+2028 at the end of a description that loses its braces]
+[test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
+[test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`]
+[test: agentflow: keeps U+2028 after an arrow when a label holds `: #`]
+[test: agentflow: keeps U+2028 before the `;` of a style]
+[test: agentflow: prints a space for U+2028 without `style` or `classDef`]
+[test: agentflow: prints a space for U+2028 when `:` precedes `style`]
+[test: agentflow: drops U+2028 when the statements move to separate lines]
+[test: agentflow: reads only up to an `end` that moves with the `#`]
+
+agentflow では、行を書かれたまま読んだときか、
+U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
+行の規則が `;` を無視する場合も、
+区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
+[test: agentflow: keeps U+2028 when only a space would hide a `;`]
+
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 
 [fixture: semicolons/semicolons-top]
@@ -2269,6 +2304,113 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: U+2029 after the ignored `;` of an agentflow style on a kept line]
 [fixture: kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
+コロンで印字する `accDescr` ブロックは行末まで読みます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` は
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;` と印字します。
+スタイルの空白を整えると説明が `d` から `d;` に変わるためです。
+`A-->click;style A fill:red;accDescr{# d};` では、スタイルを保っても、
+`accDescr:` の後の空白で説明が `# d` から `# d;` に変わります。
+この行は書かれたままにします。
+開き波括弧の前にディレクティブがあっても同じです。
+
+[fixture: kept-lines/style-before-description-block]
+[fixture: kept-lines/block-opening-gap]
+[fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+`flow` の中で `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`
+で始まる行の `B:[ #z];;accDescr {d};` は `B:[ #z];;accDescr: d;` と印字します。
+`#z` の前の空白を落とすと、`style` と `classDef` の両方の規則が当たり、
+フローの要素になる `;` が消えます。
+この空白を残し、`fill:#f00` によって最後の `;` が説明に入らないように、
+スタイルの並びの空白も保ちます。
+
+[fixture: kept-lines/classdef-before-style-and-description]
+
+`A-->click;style A fill:#f00,stroke:red;` と同じ行に `flow f;accDescr {d};end`
+または `global;accDescr {d};end` が続くときは、`end` を自分の行に移します。
+`flow` や `global` の本文の行が
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};end` のときも同じです。
+どちらの行でもスタイルに空白を入れないので、最後の `;` は無視されたまま、
+行末は `accDescr: d;` になります。
+
+[fixture: kept-lines/style-before-flow-description-block]
+[fixture: kept-lines/style-before-global-description-block]
+[fixture: kept-lines/description-before-flow-end]
+[fixture: kept-lines/description-before-global-end]
+
+最初から `end` が後の行にあるときも、
+どちらの例の見出しの行も `A --> click;` で始まり、`accDescr: d;` で終わります。
+フローにタイトルやデータがあるときも同じです。
+`flow f;accDescr %%{init: {}}%%{d};`
+のように開き波括弧の前にディレクティブがあるときは、
+ディレクティブをコロンの前に置き、`fill:#f00` に空白を入れません。
+そのため `accDescr %%{init: {}}%%: d;` の説明は `d` のままです。
+
+[fixture: kept-lines/style-before-flow-description-kept]
+[fixture: kept-lines/style-before-global-description-kept]
+[fixture: kept-lines/titled-flow-description-kept]
+[fixture: kept-lines/flow-description-after-data-kept]
+[fixture: kept-lines/flow-description-with-directive]
+
+`A-->click;flow f` でフローが始まるときも、本文を字下げし、
+`X-->Y` を `X --> Y` と印字します。
+次の行が `B-->click;style B fill:#f00,stroke:red;accDescr {d};` のときは、
+`B-->click;` があるので、スタイルと説明が同じ行に残ります。
+`B --> click;style B fill:#f00,stroke:red;accDescr: d;` と印字します。
+`B-->click;` がないときは、
+`style B fill: #f00, stroke: red` と `accDescr: d` を別々の行に印字します。
+
+[fixture: kept-lines/joined-header-and-body-description]
+[fixture: kept-lines/joined-header-and-split-body-description]
+
+`A-->click;style A fill:red;flow;accDescr{# d};` では、
+`accDescr: # d` のコロンの後の空白だけで `:` が `#` に届かなくなります。
+この行は書かれたままにします。
+`style A fill:red;global;accDescr{%%{init: {}}%%# d};` も、
+前に `A-->click;` があってもなくても同じです。
+mermaid.js は行の規則を適用する前にディレクティブを取り除きます。
+
+[fixture: kept-lines/unnamed-flow-description-kept]
+[fixture: kept-lines/global-description-with-directive-kept]
+[fixture: kept-lines/global-description-keeps-style-on-line]
+
+`flow` や `global` の本文では、
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end`
+の行を書かれたままにします。
+`a` の後で行を分けると、後のブロックが `style` のない行に移り、
+mermaid.js が `end` の前で無視していた `;` を読みます。
+`flow` ではメンバーが増えます。
+`global` でブロックの間に `;` があるときも、行全体を書かれたままにします。
+
+[fixture: kept-lines/adjacent-descriptions-before-flow-end]
+[fixture: kept-lines/adjacent-descriptions-before-global-end]
+[fixture: kept-lines/two-descriptions-before-global-end]
+
+出力
+([kept-lines/two-descriptions-before-global-end-output.mmd](../tests/fixtures/agentflow/kept-lines/two-descriptions-before-global-end-output.mmd)):
+
+```mmd
+agentflow-beta TB
+  global
+A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
+```
+
+この `global` の末尾が `end ;  %% c` のときは、
+行の規則はコメントの前の `;` を無視します。
+`end` を移すと、この `;` が `style` と別の行になります。
+矢印の前後に空白を置き、`end ; %% c` は 2 つの説明と同じ行に残します。
+
+[fixture: kept-lines/two-descriptions-before-global-end-with-comment]
+
+`flow` の本文で `A-->click;style A fill:#f00,stroke:red;` に
+`accDescr {%%{init: {}}%%a};accDescr {d};end` が続くときに、
+`a` の後で行を分けると、行の規則が `stroke:red` の後の `;` を無視します。
+すると、前の説明がスタイルに入ります。
+
+[fixture: kept-lines/two-descriptions-before-flow-end]
+[fixture: kept-lines/two-descriptions-after-style-in-flow]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、
@@ -2289,10 +2431,8 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 
 [fixture: semicolons/touching-directive-dropped]
 
-`flow` の `end` と `global` の `end` が、そのような行にあり、
-後ろに `;` と空白とコメントとディレクティブしか続かないときは、
-`end` を自分の行に移します。
-その後ろの、最上位でそれだけで置かれた `;` は、
+`flow` や `global` の `end` を独立した行に移すときは、その後ろの、
+最上位でそれだけで置かれた `;` は、
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく落とします。
 `flow F[x;]; A --> B; end ;  %% c` は、
 `flow F[x;]; A --> B;` と `end %% c` に印字します。
@@ -3180,6 +3320,8 @@ agentflow-beta TB
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+`flow` か `global` の本体の説明ブロックが波括弧を残すときは、
+その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 テキストの先頭や末尾のものを落とす場合は、
@@ -3193,10 +3335,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -3225,6 +3374,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: agentflow line-separator-after-the-opening-brace]
 [test: accessibility blocks: agentflow whitespace-before-line-separators-kept]
 [test: accessibility blocks: agentflow whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept]
 
 ### Multiline statements and values
 

@@ -137,10 +137,18 @@ and indents other structural continuations one level inside the keyword.
 
 [fixture: multi-line-statements/header-directive-continuation]
 
-The `{` stands after one space also where the name is unquoted, since a space is
-needed there anyway, so the statement has one form.
+The space before `{` also stands after an unquoted name, except for `title`.
 
 [fixture: bodies/opening-brace-after-one-space]
+
+The `{` touches an unquoted `title` in any letter case, whether it is the name,
+as in `element title{` and `requirement title{`, or the last class, as in
+`element e:::abc, TITLE{`. With a space, mermaid.js reads `title`, the space and
+the `{` as a title, which the grammar rejects (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: bodies/title-as-element-name] [fixture:
+bodies/title-as-requirement-name] [fixture: bodies/title-as-last-class]
 
 The keyword of a requirement is one of six kinds, printed in the case that the
 examples in the documentation of mermaid.js use (`FUNCTIONALREQUIREMENT` is
@@ -167,7 +175,8 @@ no blank lines between its required opening and closing brace lines.
 
 [fixture: bodies/empty-body-on-two-lines]
 
-Empty lines at the start and the end of a body are dropped too (see
+Empty lines at the start and the end of a body are dropped too, except the one
+that keeps the line after a `title` from being read as a title (see
 [Blank lines](#blank-lines)). Prettier removes blank lines at block edges under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark); the same rule
 removes blank lines immediately inside a body's opening and closing braces.
@@ -420,8 +429,8 @@ every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
 tabs, one space between a keyword and its name in requirement and element
-headers, as Prettier prints `return  x` as `return x;`, and the space before
-their opening brace.
+headers, as Prettier prints `return  x` as `return x;`. For the space before the
+opening brace, see [Bodies](#bodies).
 
 [fixture: names/inner-whitespace-kept] [fixture: names/outer-whitespace-dropped]
 
@@ -482,16 +491,24 @@ requirementDiagram
 ### Relationship spacing
 
 A relationship has one space between its units: the left name, the `-` or `<-`,
-the relation, the `->` or `-`, and the right name, however it was written.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs on each side of another mark between two things, as Prettier
-prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js writes the
-units apart, and an unquoted name ends before the `-`, so the space does not
-change the name.
+the relation, the `->` or `-`, and the right name, except after an unquoted
+`title`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
+space for spaces and tabs on each side of another mark between two things, as
+Prettier prints `x = a+b` as `x = a + b;`. The documentation of mermaid.js
+writes the units apart, and an unquoted name ends before the `-`, so the space
+does not change the name.
 
 [fixture: relationship-spacing/spaces-and-touching] [fixture:
 relationship-spacing/one-space-between-units] [fixture:
 relationship-spacing/string-names]
+
+The first mark touches the left name when it is an unquoted `title`, as in
+`title- satisfies -> b` and `title<- copies - a`. With a space there, mermaid.js
+reads the relationship as a title and rejects it (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+
+[fixture: relationship-spacing/title-as-left-name] [fixture:
+relationship-spacing/title-as-left-name-reverse]
 
 The direction of the arrow is kept: `b <- copies - a` is not printed as
 `a - copies -> b`, the same relationship with the two names in the other order.
@@ -1342,7 +1359,7 @@ requirementDiagram
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
-end of the diagram and of a body are dropped.
+end of the diagram and of a body are dropped, except as the next paragraphs say.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
 prints a run of empty lines as one and drops the empty lines at the start and
 the end of a file or of a block. A line of spaces and tabs only is an empty line
@@ -1363,6 +1380,52 @@ line of a form feed] [test: requirement whitespace-only line of a vertical tab]
 [test: requirement whitespace-only line of U+00A0] [test: requirement
 whitespace-only line of U+3000] [test: requirement whitespace-only line of
 U+2028] [test: requirement whitespace-only line of U+2029]
+
+An empty line is printed after a line that mermaid.js reads as ending with an
+unquoted `title`, in any letter case, where it would otherwise read the next
+line as a title and reject the diagram. The word can be the right name of a
+relationship, the last class after `:::` or of a `class` statement after a line
+break that stays, or an `id`, `text`, `type`, or `docRef` value. mermaid.js
+reads `title`, one whitespace character, a line feed included, and a character
+other than `#`, `;`, or a line feed as a title (see
+[The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context),
+rule 1); with the empty line, the character after the first line feed is a line
+feed. The line that follows may be a statement, a field, a `#` comment, a line
+of directives, or the `}` of a body.
+
+[fixture: comments/title-as-target-before-hash] [fixture:
+accessibility-statements/title-after-class-and-space] [fixture:
+directives/class-kept-on-lines-title-before-hash] [fixture:
+blank-lines/title-as-id-value] [fixture: blank-lines/title-as-text-value]
+[fixture: blank-lines/title-as-final-value] [fixture:
+blank-lines/title-as-docref-value] [fixture: blank-lines/title-in-mixed-case]
+[fixture: directives/title-before-ignored-semicolon-and-space] [fixture:
+blank-lines/title-before-directive-line]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-final-value-before-comment] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
+blank-lines/title-before-bare-percents]
+
+No empty line is added where mermaid.js reads no title without one: where
+whitespace stays after `title` on its line, where the line that would follow
+starts at the first column with a `#` comment, where that line starts at the
+first column and holds only directives with no whitespace between them, and at
+the end of the diagram. A quoted name or value, and a name on the line of a
+`class`, `classDef`, or `style` keyword, are read in other contexts.
+
+[fixture: directives/after-spaced-directive-after-title] [fixture:
+blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
+directives/comment-line-after-relationship-to-title] [fixture:
+blank-lines/title-at-end-of-diagram] [fixture: directives/after-quoted-title]
+[fixture: comments/title-in-class-before-hash] [fixture:
+directives/after-class-definition-value-title] [fixture:
+directives/after-style-value-title]
 
 The empty lines around comment lines and directive lines are handled in the same
 way.
@@ -1601,19 +1664,25 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written. The spaces and tabs at the end of the
-last line of text are dropped where the closer stands on a line of its own and
-printed as one space where the closer follows on that same line. A separate `}`
-stands at the level of the line that holds the `{`.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written. The spaces and tabs at the end of the last line of text
+are dropped where the closer stands on a line of its own and printed as one
+space where the closer follows on that same line. A separate `}` stands at the
+level of the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the opening line, as Prettier prints the
 closing line of a block. A directive whose lines after the first start with `*`
@@ -2316,13 +2385,14 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-A line of only directives stands at the first column where a line before it ends
-with the unquoted name or value `title`, in any letter case, with nothing after
-it but directives that touch it and then spaces and tabs: the name after a
-relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
-value. mermaid.js removes the directives and the comment lines before it reads
-the text, and reads `title`, the line feed, and the indentation of the directive
-line as a title, which it rejects (see
+A line that holds only directives, with no whitespace between them, stands at
+the first column where a line before it ends with the unquoted name or value
+`title`, in any letter case, with nothing after it but directives that touch it
+and then spaces and tabs: the name after a relationship, a class after `:::`, or
+an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
+and the comment lines before it reads the text, and reads `title`, the line
+feed, and the indentation of the directive line as a title, which it rejects
+(see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: directives/after-relationship-to-title] [fixture:
@@ -2338,13 +2408,32 @@ directives/after-title-directive-and-trailing-space]
 Such a line is indented as any other directive line where a directive on the
 line of `title` has whitespace before it, or where the line that mermaid.js then
 reads is empty, also after a comment at the end of the text, since the
-indentation is not read with `title` there. It is also indented after `title` in
-quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
-keyword: mermaid.js does not read the next line with either.
+indentation is not read with `title` there. A line of directives before a
+comment line that mermaid.js removes, such as `%% c`, is indented too, as it
+goes with the comment. Where no whitespace stays after `title` on its line and
+the first line that mermaid.js reads after it holds directives with whitespace
+between them, an empty line is printed before it (see
+[Blank lines](#blank-lines)) and it is indented. Below a line of directives at
+the first column, a line that holds only directives stands there too, also with
+whitespace between them, so that the directives keep one level. A line of
+directives is also indented after `title` in quotes, and after a `title` on the
+line of a `class`, `classDef`, or `style` keyword: mermaid.js does not read the
+next line with either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
+directives/spaced-directives-after-title-before-brace] [fixture:
+directives/spaced-directives-after-title-before-relationship] [fixture:
+directives/directive-after-title-before-comment] [fixture:
+directives/directives-after-title-around-comment] [fixture:
+directives/directive-after-title-before-hash-comment] [fixture:
+directives/spaced-directives-below-first-column] [fixture:
+directives/spaced-directives-after-title-and-comment] [fixture:
+directives/title-blank-and-directive-before-brace] [fixture:
+directives/title-blank-and-directive-at-end] [fixture:
+directives/title-comment-blank-and-directive-before-brace] [fixture:
+directives/title-directive-comment-blank-and-directive-at-end] [fixture:
 directives/after-quoted-title] [fixture:
 directives/after-class-statement-with-title] [fixture:
 directives/after-class-definition-value-title] [fixture:

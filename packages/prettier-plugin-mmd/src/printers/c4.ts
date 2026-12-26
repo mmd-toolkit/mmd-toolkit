@@ -229,12 +229,14 @@ function printStatements(
         // before it (`accDescr {}accDescr {D}`) is printed with the colon too.
         const line =
           unit.statements.length > 1 && index === unit.statements.length - 1
-            ? printAccessibilityLine(
-                source,
-                statement,
-                unit.range[0],
-                keepsFollowingOnC4Line(source, rules.kept, statement),
-              )
+            ? printAccessibilityLine(source, statement, [], {
+                start: unit.range[0],
+                keepsFollowing: keepsFollowingOnC4Line(
+                  source,
+                  rules.kept,
+                  statement,
+                ),
+              })
             : undefined
         if (line !== undefined) return [before, line]
         if (classified.kind !== "boundary")

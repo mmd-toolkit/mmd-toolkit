@@ -69,6 +69,8 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /** Lines whose description would change if the line were formatted. */
+  readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
@@ -1807,6 +1809,18 @@ export function findTriviaAt(
   const index = findFirstIndex(source.trivia, (item) => item.range[1] > offset)
   const item = source.trivia[index]
   return item !== undefined && item.range[0] <= offset ? item : undefined
+}
+
+/** Skips whitespace, comments and directives forward from `offset`. */
+export function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (isWhitespace(source.text[start])) start++
+    else break
+  }
+  return start
 }
 
 /** The first item of the requested kind ending at `offset`. */

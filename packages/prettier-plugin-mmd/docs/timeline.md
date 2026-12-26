@@ -587,7 +587,8 @@ word is not empty, that line holds the `:` of an event or a directive, and
 whitespace before it would be read the same way, so the lines of the period that
 hold a `:` or a directive, and the comment lines between them, stand at the
 first column. Where that line is empty, they are indented as those of any other
-period.
+period. A `;` after the word that the line rule ignores is not in the text that
+mermaid.js reads, so the same holds where one stands there.
 
 [fixture: periods-and-events/section-word-then-event-lines] [fixture:
 periods-and-events/title-word-then-directive-line-then-event-line] [fixture:
@@ -605,6 +606,11 @@ periods-and-events/section-word-then-comment-lines-around-whitespace-line]
 periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
 [fixture:
 periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 Input
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -921,6 +927,36 @@ A directive between the keyword and the value stays where it is (see
 [Directives](#directives)).
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
+
+Where the line rule ignores a `;` touching `title` or `section`, the gap after
+the keyword starts after the `;`, so a directive there gets the whitespace that
+it gets on one line. With `accDescr {style:#x} title;%%{init: {}}%%` and `: e`
+on the next line, the directive gets a space on each side, and the line break
+becomes the one after it. The title then starts with a space, which is drawn the
+same (see
+[Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+Before a section name, and before a title reached by `white-space`, there is one
+space, before the directive.
+
+[fixture: titles-and-sections/title-semicolon-directive-before-line-break]
+[fixture: titles-and-sections/title-semicolon-directive-before-colon] [fixture:
+titles-and-sections/title-semicolon-directive-before-comment] [fixture:
+titles-and-sections/title-semicolon-two-directives-before-text] [fixture:
+titles-and-sections/title-semicolon-touching-directives] [fixture:
+titles-and-sections/title-semicolon-directive-before-two-spaces] [fixture:
+titles-and-sections/title-semicolon-space-before-directive] [fixture:
+titles-and-sections/title-white-space-semicolon-before-directive] [fixture:
+titles-and-sections/section-semicolon-directive-before-line-break] [fixture:
+titles-and-sections/section-semicolon-directive-before-space]
+
+Without the directive, `title;` and `T` on the next line join as `title; T`
+where the line rule ignores the `;`. Without the `;`, the directive gets a space
+on each side. Where the ignored `;` follows the directive and ends the line, the
+line break stays.
+
+[fixture: titles-and-sections/title-semicolon-before-line-break] [fixture:
+titles-and-sections/title-directive-before-line-break] [fixture:
+titles-and-sections/title-directive-semicolon-before-line-break]
 
 Input
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/timeline/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1435,8 +1471,8 @@ interior of a directive stays as written under
 interior of a block comment as written, except where the interior has several
 lines and every line after the first, the line of the closing mark included,
 starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
-says. A line break next to a comment or a directive stays, and so does the
-whitespace before it, as
+says. Except where a line break after a directive is joined, a line break beside
+a comment or directive stays, together with the whitespace before it, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -1451,7 +1487,9 @@ original layout; semicolon protection follows the joining decision below.
 timeline/multi-line-statements/directive-star-interior-moved]
 
 Titles and sections, and event-text continuations, keep their original multiline
-trivia layout.
+trivia layout except where the line break after a directive is joined (see
+[Titles and sections](#titles-and-sections) and
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
@@ -1606,15 +1644,21 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. Rule 1
-keeps the line breaks between the lines of text.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -1919,7 +1963,8 @@ timeline
 A directive on a line of its own stands at the level of the statement after it,
 and a directive within a printed line is placed as in a flowchart: the gap is
 printed as without the directive, and the directive has a space on each side
-where the gap has a space.
+where the gap has a space, with the exceptions in
+[Titles and sections](#titles-and-sections).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block.

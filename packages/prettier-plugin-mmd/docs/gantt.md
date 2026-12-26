@@ -159,6 +159,12 @@ statements-one-per-line/list-then-task-at-hash] [fixture:
 statements-one-per-line/today-marker-takes-hash] [fixture:
 statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
 
+A line that is kept as written, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says, keeps the statements that stand on it on that line.
+
+[test: a gantt statement after a list on a joined line]
+
 A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the task `-x ` after the header in
 `gantt-x : 1d`, a statement after the `{` of `inclusiveEndDates{ : 1d`, after
@@ -1767,13 +1773,15 @@ multi-line-statements/blank-lines-between-keyword-and-day] [fixture:
 lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
-accessibility line statements. Indent later structural parts and any standalone
-comments or directives before them one level inside the statement, also under a
-section; the comments and directives before a list of whitespace only stand as
-[Lists](#lists) says. Preserve each gap's first line tail and complete directive
-interiors; quoted strings, call names and arguments remain whole. A directive
-whose lines after the first start with `*` is the exception: the spaces at the
-start of those lines change, as [Directives](./flowchart.md#directives) says.
+accessibility line statements, except those that
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+joins. Indent later structural parts and any standalone comments or directives
+before them one level inside the statement, also under a section; the comments
+and directives before a list of whitespace only stand as [Lists](#lists) says.
+Preserve each gap's first line tail and complete directive interiors; quoted
+strings, call names and arguments remain whole. A directive whose lines after
+the first start with `*` is the exception: the spaces at the start of those
+lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]
@@ -1789,10 +1797,10 @@ while the statement on one line links it to `x:#y#z`, in every version that
 counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
-joining comment region or a U+FEFF list separator also keeps the original
-layout. In a joining comment region, mermaid.js accepts `accDescr`, U+2028,
-`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
-place of U+2028 (see
+joining comment region that text follows on its line also keeps the original
+layout, and so does a U+FEFF list separator. In a joining comment region,
+mermaid.js accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but
+rejects the same text with a space in place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
@@ -1961,16 +1969,22 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: gantt runs before an ignored semicolon that text
 follows] [test: accessibility blocks: gantt runs before an ignored semicolon in
@@ -2124,6 +2138,13 @@ directives/levels-around-sections] [fixture:
 lists/blank-next-line-after-comment] [fixture:
 lists/blank-next-line-after-empty-lines-and-comment]
 
+A comment line or a directive line inside a line that is kept as written, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+and [Lists](#lists) say, keeps its written column.
+
+[test: a blank Gantt list between a comment and the next statement] [test: a
+gantt directive line in a joined line]
+
 A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. The first
 column reads better than the written indentation, for the reasons that
@@ -2260,7 +2281,8 @@ gantt
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, and a directive within a printed line is placed as under
+it, except in a line that is kept as written (see [Comments](#comments)), and a
+directive within a printed line is placed as under
 [Directives](./flowchart.md#directives) of a flowchart: the gap is printed as
 without the directive, and the directive has a space on each side where the gap
 has a space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a
@@ -2570,14 +2592,16 @@ comment line, U+2028, a directive, U+205F, and a comment]
 
 U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 text. Where the lexer reads one whitespace character, such as the separator
-after a keyword, a space stands for it; around the items of task data they are
-dropped like spaces; before the colon of a task, the description keeps them; and
-a list keeps a U+FEFF between its items as written (see [Lists](#lists)). The
-examples are written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is
-U+FEFF.
+after a keyword, a space stands for it, except before a list of whitespace only,
+where the written character stays (see [Lists](#lists)); around the items of
+task data they are dropped like spaces; before the colon of a task, the
+description keeps them; and a list keeps a U+FEFF between its items as written
+(see [Lists](#lists)). The examples are written as strings, in which `\u00a0` is
+U+00A0 and `\ufeff` is U+FEFF.
 
 [test: U+00A0 after a title keyword] [test: U+00A0 between weekday and its day]
 [test: U+00A0 between two statements] [test: U+00A0 around an item of task data]
 [test: U+00A0 between the items of task data] [test: U+00A0 before the colon of
 a task] [test: U+00A0 between the items of a list] [test: U+FEFF before a task]
-[test: U+FEFF between the items of a list]
+[test: U+FEFF between the items of a list] [test: U+00A0 before a list of
+whitespace only]
