@@ -19357,10 +19357,9 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   `%%{%%{x}%%y z %% c}%% accDescr:`, is not read. Where what one removal leaves
   does not parse, the formatter decides from that text, without the second
   removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a
-  directive that ends at the U+2028, and the `Z}%%` after it does not parse, so
-  the row after an `accDescr:` below it stays as written. A statement after a
-  value on the same line is no such statement. A `%%` left on the line after
-  mermaid.js removes directives can itself start the value. In
+  directive that ends at the U+2028, and the `Z}%%` after it does not parse. A
+  statement after a value on the same line is no such statement. A `%%` left on
+  the line after mermaid.js removes directives can itself start the value. In
   `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
   reads the next line as its title. A line taken as a value starts no statement.
   A line is the value whether the tree has a statement on it or not: a line of
