@@ -69,6 +69,8 @@ export interface Source {
    * comment.
    */
   readonly ignoredSemicolons: ReadonlySet<number>
+  /** Lines whose description would change if the line were formatted. */
+  readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
