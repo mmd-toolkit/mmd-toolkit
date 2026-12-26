@@ -11711,6 +11711,21 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  A ->> B: foo\n  C ->> D: style x:#f00;\n",
     ],
     [
+      "sequence drops U+2028 before a colon when end moves with its comment",
+      "sequenceDiagram\nloop x\nA->>B\u2028: #35;; end # style:#x;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end # style:#x;\n",
+    ],
+    [
+      "sequence drops U+2029 before a colon when else moves with its comment",
+      "sequenceDiagram\nalt x\nA->>B\u2029: #35;; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt x\n    A ->> B: #35;;\n  else # style:#x;\n  end\n",
+    ],
+    [
+      "sequence keeps U+2028 before a colon when the comment keeps end on the message line",
+      "sequenceDiagram\nloop x\nA->>B\u2028: style:#x;; end #a;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B\u2028: style:#x;; end #a;\n",
+    ],
+    [
       "sequence drops U+2029 in an accTitle split from a message",
       "sequenceDiagram\nA->>B: x; accTitle: \u2029style:#x;\n",
       "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
@@ -11764,6 +11779,16 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "agentflow prints a space for U+2029 after the arrow of a link",
       'agentflow-beta\nA-->\u2029B["style:#x"];\n',
       'agentflow-beta\n  A --> B["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 after the arrow when end moves with its comment",
+      'agentflow-beta\nflow F\nA-->\u2028B["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F\n    A --> B["x;y"];\n  end %% style:#x;\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of an empty flow when end moves",
+      'agentflow-beta\nflow F\u2028["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F["x;y"];\n  end %% style:#x;\n',
     ],
     [
       "agentflow drops U+2028 before the title of a flow",
@@ -52847,4 +52872,51 @@ it("does not count a quote in a comment line after U+2028", async () => {
     'swimlane-beta TB\nA -- "`<a`" --> B\nC\u2028%% flag="x">\n --> D\n',
     'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\u2028%% flag="x">\n --> D\n',
   )
+})
+
+describe("a line separator after the `{` of a flowchart description block", () => {
+  it.each([
+    [
+      "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "swimlane-beta LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2029  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
+      "flowchart LR\n  accDescr { a  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that is not split",
+      'flowchart TD\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'flowchart TD\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` before spaces around an arrow",
+      'flowchart TD\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'flowchart TD\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "flowchart: reads the line of the `{` only up to an `end` that moves",
+      "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
+      "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
 })

@@ -2061,6 +2061,8 @@ classDiagram
 そのような行の後、またはそのような行と、
 mermaid.js が取り除くコメント行の後のディレクティブだけの行は、字下げせず、
 書かれたまま残します。
+`%% %%{x}%%` のように `%%` の後に空白がある行は、
+`%%` だけの行ではなくコメント行です。
 
 [fixture: directives/bare-marker]
 [fixture: directives/bare-marker-then-comment-line]
@@ -2069,6 +2071,7 @@ mermaid.js が取り除くコメント行の後のディレクティブだけの
 [fixture: directives/bare-marker-then-empty-line]
 [fixture: directives/bare-marker-with-braces]
 [fixture: directives/bare-marker-at-end-of-text]
+[fixture: directives/after-comment-of-a-directive]
 [corpus fixture: class/lex-bare-percent-line-between-statements]
 
 ディレクティブは空白ではないので、mermaid.js にとって、

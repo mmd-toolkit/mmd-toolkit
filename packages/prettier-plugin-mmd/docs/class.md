@@ -1837,7 +1837,8 @@ accepted between statements, but a line of only whitespace after it is a unit of
 its own, and the text is rejected (see [Comments](#comments)). A line of
 directives after such a line, or after such a line and comment lines, which
 mermaid.js removes, is not indented, so that it does not become one, and stays
-as written.
+as written. A line such as `%% %%{x}%%`, with a space after its `%%`, is a
+comment line and not a line of only `%%`.
 
 [fixture: directives/bare-marker] [fixture:
 directives/bare-marker-then-comment-line] [fixture:
@@ -1845,7 +1846,8 @@ directives/bare-marker-then-comment-lines-and-directives] [fixture:
 directives/bare-marker-several-directive-lines-unindented] [fixture:
 directives/bare-marker-then-empty-line] [fixture:
 directives/bare-marker-with-braces] [fixture:
-directives/bare-marker-at-end-of-text] [corpus fixture:
+directives/bare-marker-at-end-of-text] [fixture:
+directives/after-comment-of-a-directive] [corpus fixture:
 class/lex-bare-percent-line-between-statements]
 
 A directive is not whitespace, so the line is no line of only whitespace for
