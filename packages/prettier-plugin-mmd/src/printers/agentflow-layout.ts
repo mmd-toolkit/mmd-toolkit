@@ -45,7 +45,7 @@ import {
   endsEntityName,
   holdsJoiningRegion,
   isDroppedSemicolon,
-  isIgnoredOnLineFrom,
+  isIgnoredByLineRule,
   keepsStyleTerminator,
   lineEndOf,
   lineStartOf,
@@ -200,7 +200,8 @@ export function layoutContainerHeader(
       const ignored = readNameBeforeIgnoredSemicolons(
         source,
         nameStart,
-        name.range[1],
+        // The `;` of `keepsSemicolonAgainstKeyword` lies after the range.
+        Math.max(name.range[1], end),
         read,
       )
       const ending = findEndingDirectives(source, nameStart, ignored.end)
@@ -468,6 +469,7 @@ export function findHeadingNameEnd(
   if (neededEnd !== undefined) return neededEnd
   const end = trimReadSemicolons(source, name.range[0], printedEnd)
   const next = skipBlanks(source, end, source.text.length)
+  if (keepsSemicolonAgainstKeyword(source, name, next)) return next + 1
   const isBeforeDirective =
     findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
@@ -491,6 +493,36 @@ export function findHeadingNameEnd(
   )
     return end
   return textEnd
+}
+
+/**
+ * Whether the `;` at `offset`, after the range of a name that holds a directive
+ * or a comment and ends with `end` or `global`, is an ignored one that stays
+ * before a comment. The name takes it and the whitespace after it into its
+ * range only where whitespace follows the `;`; without it, the `;` stands
+ * against the name all the same, so that a second formatting, which finds that
+ * whitespace, changes nothing (docs/agentflow.md, Names and headings).
+ */
+function keepsSemicolonAgainstKeyword(
+  source: Source,
+  name: AgentflowName,
+  offset: number,
+): boolean {
+  return (
+    source.ignoredSemicolons.has(offset) &&
+    findTriviaBetween(source, ...name.range).length > 0 &&
+    findTriviaBetween(source, offset + 1, offset + 2).at(0)?.type ===
+      "Comment" &&
+    isOnKeptLine(source, offset) &&
+    keepsIgnoredSemicolon(source, offset) &&
+    endsWithSpaceTakingKeyword(
+      textRead(
+        source,
+        name.range[0],
+        findNameTextEnd(source, name.range[0], name.range[1]),
+      ),
+    )
+  )
 }
 
 /**
@@ -906,7 +938,27 @@ export function isReadOnSplitLine(source: Source, offset: number): boolean {
   const { starts } = statementStretchesOf(source, agentflowStatements(source))
   const after = findFirstIndex(starts, (start) => start > offset)
   const from = Math.max(lineStartOf(source, offset), starts[after - 1] ?? 0)
-  return !isIgnoredOnLineFrom(source, from, offset)
+  return !isIgnoredByLineRule(source, offset, from)
+}
+
+/**
+ * The `;` from `start` to `end` that the line rule ignores as written and reads
+ * where the printed line starts at `from`. Only the line of `from` starts
+ * elsewhere than as written, so none of a later line is among them.
+ */
+export function findSemicolonsReadFrom(
+  source: Source,
+  from: number,
+  start: number,
+  end: number,
+): number[] {
+  const lineEnd = Math.min(end, lineEndOf(source, from))
+  return [...source.ignoredSemicolons].filter(
+    (offset) =>
+      start <= offset &&
+      offset < lineEnd &&
+      !isIgnoredByLineRule(source, offset, from),
+  )
 }
 
 /**

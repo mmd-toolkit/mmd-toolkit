@@ -688,6 +688,11 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+[test: agentflow: an ignored semicolon apart from a flow name that a directive
+splits, before a comment] [test: agentflow: an ignored semicolon apart from a
+connector name that a directive splits, before a comment] [test: agentflow: an
+ignored semicolon after a directive that follows a split keyword name, before a
+comment]
 
 ブロックを開く `global` と閉じる `end` は名前ではないので、
 `global%% c` は `global %% c` と印字します。
@@ -836,10 +841,15 @@ id の連なりの中（`Front-end`、`Front9end`、
 行の規則が無視する `;` です（上を参照）。
 `A[style:#x]-->direction; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
 `A[style:#x] --> direction; connector I %%{x}%% end;` と印字します。
-このような名前の後の `;` を落とすときは、その前のスペースとタブを残し、
+このような名前の後で、書かれたまま文を区切る `;` を落とすときは、
+その前のスペースとタブを残し、
 後にコメントがあれば `;` の分のスペースを 1 つ置きます。
 `connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end   %% c` と印字し、
 行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
+印字する行で読まれる、行の規則が無視していた `;` は、
+前のスペースとタブと一緒に落とします。
+`A[style:#x]; connector I %%{x}%% end  ;` の後に空白が 2 つ続き、
+次の行が `B` なら、`connector I %%{x}%% end` と印字します。
 ディレクティブがキーワードに接する名前では、落とす `;` の後のコメントと、
 キーワードに接するコメントの前に、スペースを 1 つ置きます。
 `connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
@@ -2311,6 +2321,21 @@ flow の題や名前やデータの文字になります。
 `A[style:#x]; connector x%%{y}%%;` の後に空白が 2 つ続くときは、
 最初の `;` が改行に変わるので、最後の `;` も落とせます。
 `A["style:#x"]` と `connector x%%{y}%%` の 2 行に印字します。
+
+書かれたまま印字する文が、文ごとに分かれる行から始まることがあります。
+`end` が書かれたまま印字する行にある `flow` がその例です。
+その最初の行に、印字する行で読まれる `;` があれば抜き、
+文のほかの部分は変えません。
+後の行は書かれた位置から始まるので、その `;` は残します。
+`A[style:#x]; flow #x;` の後に空白が 2 つ続き、
+次の行が `end;C[style:#z];;` のとき、
+見出しは 2 つの空白を付けた `flow #x` と印字します。
+mermaid.js の読みは入力と同じです。
+
+[test: agentflow: a semicolon that a flow statement printed as written would
+read] [test: agentflow: a semicolon after a directive that a flow statement
+printed as written would read] [test: agentflow: a semicolon on a later line of
+a flow statement printed as written]
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-connector-name]

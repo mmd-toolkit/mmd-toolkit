@@ -639,6 +639,11 @@ names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
+[test: agentflow: an ignored semicolon apart from a flow name that a directive
+splits, before a comment] [test: agentflow: an ignored semicolon apart from a
+connector name that a directive splits, before a comment] [test: agentflow: an
+ignored semicolon after a directive that follows a split keyword name, before a
+comment]
 
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after
@@ -786,15 +791,18 @@ line, the whitespace after such a name is printed as written:
 and `connector style:#%%{x}%% end; %% c`. The exception is an ignored `;` that
 the printer puts against the name so that an earlier `;` stays read (see above):
 `A[style:#x]-->direction; connector I %%{x}%% end  ;` followed by two spaces is
-printed `A[style:#x] --> direction; connector I %%{x}%% end;`. Where the `;`
-after such a name is dropped, the spaces and tabs before it stay, and one space
-for it stands before a comment that follows: `connector I %%{x}%% end  ;%% c` is
-printed `connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at
-the end of a line keeps its two spaces. Where the directive touches the keyword,
-a comment after a dropped `;`, or one that touches the keyword, has one space
-before it: `connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are
-printed `connector I %%{x}%%end %% c`. At the end of a line, the spaces before
-that `;` go with it.
+printed `A[style:#x] --> direction; connector I %%{x}%% end;`. Where a `;` that
+separates statements as written is dropped after such a name, the spaces and
+tabs before it stay, and one space for it stands before a comment that follows:
+`connector I %%{x}%% end  ;%% c` is printed `connector I %%{x}%% end   %% c`,
+and `connector I %%{x}%% end  ;` at the end of a line keeps its two spaces. An
+ignored `;` that the printed line reads goes with the spaces and tabs before it:
+`A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
+next line, `B` is printed `connector I %%{x}%% end`. Where the directive touches
+the keyword, a comment after a dropped `;`, or one that touches the keyword, has
+one space before it: `connector I %%{x}%%end ;  %% c` and
+`connector I %%{x}%%end%% c` are printed `connector I %%{x}%%end %% c`. At the
+end of a line, the spaces before that `;` go with it.
 
 [test: agentflow: a directive between I and end, a semicolon and a comment]
 [test: agentflow: a directive between I and global in a flow name] [test:
@@ -2126,6 +2134,19 @@ range of the name, it adds no character to the name. In
 `A[style:#x]; connector x%%{y}%%;` followed by two spaces, the line break
 replaces the first `;`, so the last `;` can go too. The two lines are
 `A["style:#x"]` and `connector x%%{y}%%`.
+
+A statement that is printed as written can start on a line whose statements move
+apart, as a `flow` whose `end` stands on a line that stays as written. A `;` on
+that first line that the printed line reads is left out, and nothing else of the
+statement changes: its later lines start where they are written, so their `;`
+stay. After `A[style:#x]; flow #x;` and two spaces, with `end;C[style:#z];;` on
+the next line, the header is printed `flow #x` with its two spaces, and
+mermaid.js reads it as it read the input.
+
+[test: agentflow: a semicolon that a flow statement printed as written would
+read] [test: agentflow: a semicolon after a directive that a flow statement
+printed as written would read] [test: agentflow: a semicolon on a later line of
+a flow statement printed as written]
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-connector-name] [fixture:

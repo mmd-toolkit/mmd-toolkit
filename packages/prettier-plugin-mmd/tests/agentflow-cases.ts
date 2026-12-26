@@ -63,6 +63,45 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd; %% c\n  end\n",
   },
   {
+    name: "agentflow: an ignored semicolon apart from a flow name that a directive splits, before a comment",
+    input: "agentflow-beta\nA[style:#x]; flow Front e%%{x}%%nd ;%% c\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd; %% c\n  end\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon apart from a connector name that a directive splits, before a comment",
+    input: "agentflow-beta\nA[style:#x]; connector glo%%{x}%%bal ;%% c\nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; connector glo%%{x}%%bal; %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an ignored semicolon after a directive that follows a split keyword name, before a comment",
+    input:
+      "agentflow-beta\nA[style:#x]; flow Front e%%{x}%%nd %%{y}%% ;%% c\nend\n",
+    output:
+      "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd %%{y}%%; %% c\n  end\n",
+  },
+  {
+    name: "agentflow: a semicolon that a flow statement printed as written would read",
+    input: "agentflow-beta TB\nA[style:#x]; flow #x;  \nend;C[style:#z];;\n",
+    output:
+      'agentflow-beta TB\n  A["style:#x"]\n  flow #x  \nend;C[style:#z];;\n',
+  },
+  {
+    name: "agentflow: a semicolon after a directive that a flow statement printed as written would read",
+    input:
+      'agentflow-beta TB\nA[style:#x]; flow I "" J %%{y}%%;  \nend;C[style:#z];;\n',
+    output:
+      'agentflow-beta TB\n  A["style:#x"]\n  flow I "" J %%{y}%%  \nend;C[style:#z];;\n',
+  },
+  {
+    name: "agentflow: a semicolon on a later line of a flow statement printed as written",
+    input:
+      "agentflow-beta TB\nflow F\nA[style:#x]; connector #x;  \nend;C[style:#z];;\n",
+    output:
+      'agentflow-beta TB\n  flow F\nA["style:#x"]; connector #x;  \nend;C[style:#z];;\n',
+  },
+  {
     name: "agentflow: a directive and a semicolon that the split line reads after a connector name",
     input: 'agentflow-beta TB\nA[style:#x]; connector I "" J %%{y}%%;  \nB\n',
     output:
