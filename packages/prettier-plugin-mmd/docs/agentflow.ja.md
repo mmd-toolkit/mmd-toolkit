@@ -2552,6 +2552,35 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/block-opening-gap]
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
 
+`global` の開始行より後の行に
+`A-->click;classDef k fill:red;B:[ #z];accDescr {d};` があるときは、
+`B:[#z]` と印字すると行の規則が最後の `;` を無視するので、
+行末は `accDescr: d;` になります。
+最上位の `A-->click;style A fill:red;B:[ #z];` の後では、
+閉じ波括弧と `;` の間にディレクティブがあってもコロンの形にします。
+本文の前にディレクティブがないブロックの後に `; %% c` があるときは、
+コロンの形にするとコメントが説明の一部になるので、波括弧を残します。
+そこが `accDescr{%%{wrap}%%d}; %% c` のときは、コロンの形にし、
+`%% c` は次の行に移ります。
+
+[fixture: kept-lines/label-before-global-description-block]
+[fixture: kept-lines/directive-before-description-semicolon]
+[fixture: kept-lines/comment-after-description-semicolon]
+[fixture: kept-lines/comment-after-directive-block-semicolon]
+
+`flow` の中では、そのような行の最後の `;` はフローの要素です。
+ラベルの前にあるのが `style` でも `classDef` でも、`#z` の前の空白を残し、
+ブロックの波括弧も残します。
+
+[fixture: kept-lines/label-before-description-block-in-flow]
+[fixture: kept-lines/class-before-description-in-flow]
+
+`A-->click;style A fill:red;B:[ #z];C["q:"];accDescr{%%{wrap}%%# d};` では、
+ラベルの空白を整える前にコロンに書き換えると `# d` が `# d;` に変わります。
+行を書かれたままにします。
+
+[fixture: kept-lines/label-before-block-with-text-directive]
+
 `flow` の中で `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`
 で始まる行の `B:[ #z];;accDescr {d};` は `B:[ #z];;accDescr: d;` と印字します。
 `#z` の前の空白を落とすと、`style` と `classDef` の両方の規則が当たり、

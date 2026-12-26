@@ -15554,26 +15554,78 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 コロンのない `cynefin-beta %%{x}%%` は変えません。
-説明ブロックのためにヘッダーの行を書かれたまま残す場合は、
 次の 2 つのときもコロンを残します。
 1 つ目は、コロンを除くと、行の規則が無視していた `;` を読むようになるときです。
+ただし、コメント内の `;` はこの判断の対象にしません。
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
-2 つ目は、コロンの前に閉じていないディレクティブがあり、
-その間に空白とほかのディレクティブしかないときです。
-mermaid.js はディレクティブをすべて取り除き、
-閉じていないものは後ろの空白も一緒に取り除きます。
-そのため、コロンを除くと、後の文が見出しにつながることがあります。
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`
+も変えません。
+2 つ目は、閉じていないディレクティブがコロンの前にあるときです。
+間に空白とほかのディレクティブしかない場合、
+ヘッダーの行を説明ブロックのために書かれたまま残すときは、コロンを残します。
+ヘッダーから始まる文章を後の行のために書かれたまま印字する場合も同じです。
+後の行は、説明ブロックのためか、
+空白を入れると無視した `;` が読まれるために残す行です。
+閉じていないディレクティブとコロンの間に空白しかないときは、
+コロンを除いて印字する行から、
+mermaid.js と同じようにディレクティブを取り除いて判断します。
+ヘッダーの語と次の文の間に空白、タブ、改行が残らない場合は、コロンを残します。
+ディレクティブ内の文字は、間の空白として数えません。
+mermaid.js は、閉じていないディレクティブの後ろの空白も取り除きます。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
+行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` と、
+`radar-beta%%{x y:%%{wrap}%%axis a["b;"]` も変えません。
+閉じていないディレクティブの前に空白やタブが残れば、語は離れます。
+そのため、
+`radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` のコロンは除きます。
+次の行に移るディレクティブは、語の間に改行を残します。
+`cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"`
+のコロンも除きます。
+コロンを除く場合、行の規則が読むかもしれない空白は、コロンのない行で判断します。
+`%%{%%{wrap}%%style}%%` の後の `cynefin-beta:%%{wrap}%%complex "#x;"` は
+`cynefin-beta %%{wrap}%% complex "#x;"` と印字します。
 
+[fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture: radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture: radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
+[fixture: radar/header/colon-with-separating-space-before-unclosed-directive-removed]
+[fixture: cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed]
+[test: radar header colon after a tab before an unclosed directive]
+[fixture: cynefin/header/colon-kept-before-statements-sharing-lines]
+[fixture: cynefin/header/colon-removed-before-statements-split-before-kept-line]
+[fixture: radar/header/colon-removed-before-statements-split-before-kept-line]
+[fixture: radar/header/one-space-kept-where-whitespace-follows-directive]
+[fixture: cynefin/header/colon-kept-before-statement-kept-for-later-line]
+[fixture: radar/header/colon-kept-before-statement-kept-for-later-line]
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
 [fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-between-unclosed-directives-kept]
 [fixture: cynefin/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
+[fixture: cynefin/header/colon-between-directives-on-style-line-kept]
+[fixture: cynefin/header/colon-read-by-line-rule-removed]
 [fixture: radar/header/colon-kept-for-ignored-semicolon]
 [fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
+[fixture: radar/header/colon-between-directives-without-gap-kept]
+[fixture: radar/header/colon-after-directive-with-space-removed]
+[fixture: radar/header/colon-before-word-without-semicolon-removed]
+[fixture: radar/header/spaced-colon-on-style-line-removed]
+
+ヘッダーの行に残る文の前で除いたコロンの代わりに印字する空白は、
+cynefin のヘッダーの [Header](./cynefin.ja.md#header) に従います。
+radar のヘッダーも同じです。
+
+[fixture: radar/header/colon-after-directive-touching-keyword-removed]
+[fixture: radar/header/colon-after-directive-with-space-removed]
+[fixture: radar/header/colon-before-word-without-semicolon-removed]
+[fixture: radar/header/spaced-colon-on-style-line-removed]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
@@ -16486,11 +16538,14 @@ cynefin 図の `complex "style:"accDescr{# d};` で `accDescr` の前に、
 または `complex "style:""x"accDescr{# d};`
 で引用符で囲んだ項目の間に空白を入れるだけでも、mermaid.js が `;` を読み、
 行を拒否します。
+`complex "style:"accDescr{# x %% y};` で `%%` のために波括弧を残すときも、
+同じです（[cynefin 図](./cynefin.ja.md#semicolons)を参照）。
 `complex "style:"%%{init: {}}%%"#x"accDescr{d};` では、
 ディレクティブを両側の項目に付けたままにします。
 mermaid.js がディレクティブを取り除くと `:` が `#` に届くので、
 行末は `"#x" accDescr: d;` になります。
 
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon]
 [fixture: cynefin/description-blocks/block-opening-gap]
 [fixture: cynefin/description-blocks/block-opening-gap-after-items]
 [fixture: cynefin/description-blocks/directive-between-items]
