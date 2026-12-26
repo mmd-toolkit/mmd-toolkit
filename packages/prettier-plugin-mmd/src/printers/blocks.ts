@@ -60,6 +60,7 @@ import {
   findTokenEndingBefore,
   findTriviaBetween,
   findTriviaAt,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -1971,14 +1972,14 @@ export function printBlock<Statement extends Positioned>(
     // where the closing is split off. It stands with no space before it, as at
     // the end of a written line, where the line rule ignores it after the
     // printed text and mermaid.js needs no space before it.
-    const semicolon = skipSpacesAndTabs(source, position)
+    const semicolon = skipInlineWhitespace(source, position)
     const endsSplitLine =
       // Only the kept lines of a flowchart or an agentflow diagram.
       kept.splitClosings !== undefined &&
       !bounds.isTopLevel &&
       stretch.end === bounds.end &&
       source.text[semicolon] === ";" &&
-      skipSpacesAndTabs(source, semicolon + 1) === stretch.end &&
+      skipInlineWhitespace(source, semicolon + 1) === stretch.end &&
       last !== undefined &&
       rules.needsSpaceBeforeSemicolon?.(last) !== true &&
       isIgnoredAfterPrintedText(
@@ -2737,6 +2738,16 @@ export function holdsVerbatimLine(
  */
 function holdsTouchingDirectivesOnly(line: ItemLine): boolean {
   return line.directivesOnly && !line.run.spaceWithin
+}
+
+/**
+ * The offset of the first character from `offset` on that is no whitespace that
+ * ends no line (see `isInlineWhitespace`).
+ */
+function skipInlineWhitespace(source: Source, offset: number): number {
+  let position = offset
+  while (isInlineWhitespace(source.text[position])) position++
+  return position
 }
 
 /** The offset of the first character from `offset` on that is no space or tab. */

@@ -1228,8 +1228,10 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then the end of the text, in a flowchart]
 
-`;` の後ろに、行で空白、タブ、そのような `end` だけが続き、文と `;` の間に空白、
-タブ、ディレクティブしかないとき、`;` は印字した行を終えます。
+`;` の後ろに、行で改行にならない空白文字 (空白、タブ、
+改ページなど) とそのような `end` だけが続き、
+文と `;` の間にそのような空白文字とディレクティブしかないとき、
+`;` は印字した行を終えます。
 行の規則は、印字した文字の最後の行から、ディレクティブを除いたものに当てます。
 `fill:#f00` と書いたスタイルは `fill: #f00` と印字するからです。
 ブロックを開く部分が同じ行にあるときは、それも含めます。
@@ -1263,6 +1265,8 @@ semicolons/before-split-closing-swimlane-without-space]
 [fixture: semicolons/before-split-closing-string-over-lines-space-kept]
 [fixture: semicolons/before-split-closing-string-last-line-without-space]
 [fixture: semicolons/before-split-closing-after-nested-block-space-kept]
+[test: a form feed after the `;` before an `end` that leaves its line, in a flowchart]
+[test: a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
