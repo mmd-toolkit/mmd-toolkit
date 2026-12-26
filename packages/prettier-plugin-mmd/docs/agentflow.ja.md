@@ -558,8 +558,9 @@ Prettier は、
 行末の空白とタブを除くからです。
 `flow F   %%{init: {}}%%` の後に空白が 2 つ続くときは、
 `flow F %%{init: {}}%%` に印字します。
-[行を保つ](#kept-lines)場合を除き、1 つの部分からなる名前の末尾にある、
-行の規則が無視する `;` は、前後の空白とタブとともに落とします。
+[行を保つ](#kept-lines)場合を除き、空白とディレクティブ以外の文字を持つ、
+1 つの部分からなる名前の末尾にある、行の規則が無視する `;` は、
+前後の空白とタブとともに落とします。
 名前にディレクティブがあってもなくても同じです。
 `accDescr {style:#x} flow F #%%{init: {}}%%;` の後に空白が 2 つ続くときは、
 `accDescr: style:#x` と `flow F #%%{init: {}}%%` に印字します。
@@ -642,11 +643,14 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 無視される `;` を落とすと、行の規則が代わりに手前の `;` を無視し、
 文の区切りがなくなることがあるためです。
 名前の後のそのような `;` はすべて残します。
-名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
+行を整形し、名前が空白とディレクティブ以外の文字を持つ 1 つの部分のときは、
+`;` を名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
+[fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive-kept-for-click]
+[fixture: kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
@@ -857,6 +861,7 @@ connector の見出しのときも同じです。
 `accDescr {style:#x} flow F %%{init: {}}%% %%{a}%%;;` も同じです。
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-kept-semicolons-trailing]
