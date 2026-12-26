@@ -1758,6 +1758,36 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  accDescr: a\n  A\n",
   ],
   [
+    "U+2028 before the text of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028 :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2029 before the text of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2029a :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2029a :#x;}\n',
+  ],
+  [
+    "U+2028 between the keyword and the brace of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr\u2028{ :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr\u2028{ :#x;}\n',
+  ],
+  [
+    "U+2028 before a flowchart description text that holds U+2029 after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028style\u2029:#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr: style\u2029:#x;\n',
+  ],
+  [
+    "U+2028 before the text of a swimlane description block after a style word",
+    'swimlane-beta LR\nA["style;"];accDescr {\u2028 :#x;}\n',
+    'swimlane-beta LR\n  A["style;"];accDescr {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2028 before the text of a sequence diagram description block after a style word",
+    "sequenceDiagram\nparticipant style;accDescr {\u2028 :#x;}\n",
+    "sequenceDiagram\n  participant style;accDescr {\u2028 :#x;}\n",
+  ],
+  [
     "U+2028 after the text of a flowchart description block",
     "flowchart LR\naccDescr {a\u2028}\nA\n",
     "flowchart LR\n  accDescr: a\n  A\n",

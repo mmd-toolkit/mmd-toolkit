@@ -949,6 +949,49 @@ function isAfterKeptLineSeparator(
 }
 
 /**
+ * Whether the `;` at `offset`, which separates statements and stands in the gap
+ * that starts at `gapStart`, stays with what stands before it wherever it is in
+ * the gap: after a U+2028 or U+2029 of the gap, where it ends a style, or where
+ * the name before it needs it.
+ */
+function staysWithPrevious(
+  source: Source,
+  gapStart: number,
+  offset: number,
+): boolean {
+  return (
+    isAfterKeptLineSeparator(source, gapStart, offset) ||
+    keepsStyleTerminator(source, offset) ||
+    keepsNameTerminator(source, offset)
+  )
+}
+
+/**
+ * Whether the printer drops the `;` at `offset`, which separates statements,
+ * before the comment that follows it on its line, in an agentflow diagram.
+ */
+export function isDroppedBeforeComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
+    return false
+  let position = offset + 1
+  while (isSpaceOrTab(source.text[position]) || source.text[position] === ";")
+    position++
+  if (
+    findTriviaBetween(source, position, position + 1).at(0)?.type !== "Comment"
+  )
+    return false
+  const gapStart =
+    findStatementBefore(source.root.body, offset)?.range[1] ?? offset
+  return (
+    isUnreadBeforeComment(source, offset, false) &&
+    !staysWithPrevious(source, gapStart, offset)
+  )
+}
+
+/**
  * Splits the gap into lines, keeping the items of each line.
  */
 function scanLines(
@@ -1013,12 +1056,9 @@ function scanLines(
         }
         break
       case "separator": {
-        const staysWithPrevious =
-          !keepsSeparators &&
-          (isAfterKeptLineSeparator(source, start, offset) ||
-            keepsStyleTerminator(source, offset) ||
-            keepsNameTerminator(source, offset))
-        addPart(element.token, !(keepsSeparators || staysWithPrevious))
+        const stays =
+          !keepsSeparators && staysWithPrevious(source, start, offset)
+        addPart(element.token, !(keepsSeparators || stays))
         // A `;` that stays after a U+2028 or U+2029 ends what stands with
         // the thing before the gap, as a `;` that is dropped does.
         if (!keepsSeparators) {
@@ -2071,7 +2111,10 @@ function isKeptInEventModel(source: Source, offset: number): boolean {
 }
 
 /** The innermost statement that starts last before `offset`. */
-function findStatementBefore(parent: Node, offset: number): Node | undefined {
+export function findStatementBefore(
+  parent: Node,
+  offset: number,
+): Node | undefined {
   if (!("body" in parent) || !Array.isArray(parent.body)) return undefined
   const statements = parent.body as readonly Node[]
   const statement =
