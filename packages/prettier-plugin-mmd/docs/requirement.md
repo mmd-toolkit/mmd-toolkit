@@ -1365,10 +1365,10 @@ directive with a line break stands between its words, since the value would stay
 behind the comment line, and where it is the last direction statement of the
 diagram and the direction would change without it. Elsewhere this rule keeps
 nothing, and a statement that no other rule keeps goes to a line of its own,
-which draws the same where no description block that holds a directive is
-printed with the `:` before it. A direction statement on a line that a comment
-or a directive joins to another line stays there, and counts for that question,
-except after a description block that is printed with the `:`. mermaid.js
+which draws the same. A direction statement on a line that a comment or a
+directive joins to another line stays there, and counts for that question. A
+direction statement that follows a description block that is printed with the
+`:` goes to a line of its own instead, and does not count for it. mermaid.js
 removes no comment line that starts with `%%{`, so a text that still starts so
 once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
 line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
@@ -1376,10 +1376,11 @@ U+2029 is printed as written where `{}` would join the line with a direction
 line (see [Line separators](./sequence.md#line-separators)), and a name keeps
 its quotes, as on every line that is kept.
 
-[test: requirement: keeps a direction line that a directive with a line break
-splits on its line] [test: requirement: puts a direction line over lines that
-starts with %% on a line of its own where it gives the direction that the
-diagram has] [test: requirement: keeps a direction line where a line that a
+[test: requirement: keeps the second of two direction lines after blocks with a
+directive] [test: requirement: keeps a direction line that a directive with a
+line break splits on its line] [test: requirement: puts a direction line over
+lines that starts with %% on a line of its own where it gives the direction that
+the diagram has] [test: requirement: keeps a direction line where a line that a
 comment joins gives another direction] [test: requirement: keeps U+2029 inside
 an empty description block after a closing brace before a direction line] [test:
 requirement: keeps the quotes of a name on the line of a direction line that

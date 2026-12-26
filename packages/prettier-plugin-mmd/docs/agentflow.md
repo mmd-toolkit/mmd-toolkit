@@ -970,8 +970,10 @@ names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
-names-and-headings/heading-end-keyword-directive-semicolon-comment-kept] [test:
-agentflow: end and a directive in a name of several parts] [fixture:
+names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
+[fixture:
+names-and-headings/heading-end-keyword-after-quoted-click-id-semicolon-comment]
+[test: agentflow: end and a directive in a name of several parts] [fixture:
 names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture:
@@ -2918,6 +2920,17 @@ kept-lines/directive-before-description-semicolon] [fixture:
 kept-lines/comment-after-description-semicolon] [fixture:
 kept-lines/comment-after-directive-block-semicolon]
 
+On the line of a `global` header, the block takes the colon only once the `;` is
+ignored. The formatter therefore keeps the space before `#x` in
+`global;A-->click;B[style];C:[ #x];accDescr{d};` above a line with `end`, and
+prints the block with its braces, also with a directive between the block and
+the `;`. With `;%% c` there, the comment would enter the text of that form, so
+the block keeps its braces in both passes and the space before `#x` is removed.
+
+[fixture: kept-lines/global-header-before-description-block-kept] [fixture:
+kept-lines/global-header-before-description-block-with-directive-kept] [fixture:
+kept-lines/global-header-before-description-block-and-comment-removed]
+
 In a `flow`, the last `;` of such a line is a member of the flow. With either
 `style` or `classDef` before the label, the space before `#z` stays and the
 block keeps its braces.
@@ -3021,6 +3034,40 @@ first description.
 [fixture: kept-lines/two-descriptions-before-flow-end] [fixture:
 kept-lines/two-descriptions-after-style-in-flow]
 
+Where a statement follows the first block instead, as `B;` does in a `flow` with
+`accDescr %%{x}%%{a};B;` after the same style, the line is split: the first
+description takes the colon form, and the `;` after it stands on a line of its
+own, where it stays a member of the `flow`.
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+As in [Statements one per line](./flowchart.md#statements-one-per-line), the
+`end` of a `flow` stays on a kept line where ending the line before it would
+make the line rule ignore a `;` that two statements need between them or that is
+part of a value, as in `A["style:#x"];accDescr {x;y}end;`.
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+The other cases of that section hold in a `flow` too: `end` moves where the
+spacing of the line ends the match of the line rule, after an id that only ends
+with a word, and where an empty description block needs no `;` before it, as in
+`B["style:#x"]-->click;C-->D; accDescr {} end;`. A `click`, `call`, or `href`
+reads the line break also after digits and after a keyword and a `*`, as in
+`23click` and the `flow` name `flow*click`, while `graph*click` is a plain id in
+agentflow. Where whitespace stands between the statement and the block, the `;`
+is needed after a data block and after the title of a `flow` or connector too.
+
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-kept-after-digits-and-word] [fixture:
+kept-lines/end-kept-after-container-word-in-name] [fixture:
+kept-lines/end-moves-after-flowchart-header-word] [fixture:
+kept-lines/end-moves-where-spacing-ends-style-match] [fixture:
+kept-lines/end-moves-after-id-ending-with-word] [fixture:
+kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
+kept-lines/end-kept-before-empty-description-after-data] [fixture:
+kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
+kept-lines/end-kept-before-empty-description-after-flow-title]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In
@@ -3094,7 +3141,8 @@ As there, the lines are compared as formatting prints them, together with the
 `;` that spacing a style list makes mermaid.js read elsewhere.
 
 [fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
-[fixture: semicolons/end-moved-where-spacing-ends-style-match]
+[fixture: semicolons/end-moved-where-spacing-ends-style-match] [fixture:
+semicolons/end-moved-where-spacing-ends-style-match-after-click]
 
 The same holds for the `;` that a line break before an empty description block
 leaves as an empty statement, as where `A accDescr {` closes its block on the
@@ -3233,29 +3281,38 @@ string stand before the word, as in `A --> 1click`, `A --> v*click`, and
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-After the digits of a number, `accTitle` and `accDescr` count only where a `:`
-begins the next statement, so `A --> 1accDescr; B;` is split into lines. A `;`
-statement in a flow or a `global` is printed, so it is that next statement:
-`A --> 1accDescr;;:` is split there. Outside a `flow`,
-`A --> 1accDescr;%%{x}%%;:` is split too: the directive between the two `;`
-stays on the line, and so does the `;` before it. With the directive on a later
-line than the first `;`, that `;` stays. Keep a style statement whose final
-style is empty together with following empty description blocks that start on
-its line. A `linkStyle` statement that names links by number and holds
-`interpolate` and no other style, as in
-`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
-drawn: mermaid.js reads the space after the block as a style of whitespace only
-and adds `fill:none` to the link, and with the block on a line of its own the
-link takes the fill that `themeCSS` gives the links.
+After the digits of a number, `accTitle` and `accDescr` keep it only where the
+next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
+`A --> 1accDescr; B` is split. In a `flow` or a `global`, the second `;` of
+`A --> 1accDescr;;:` is an empty statement, which stays printed, so the line is
+split there. Outside a `flow`, `A --> 1accDescr;%%{x}%%;:` is split too: the
+directive between the two `;` stays on the line, and so does the `;` before it.
+With the directive on a later line than the first `;`, that `;` stays. A name
+that holds `click` reads the id after it whole, up to a space or a `,`, digits
+included: the line of `flow click 1click ;A` is split, and that of
+`flow click click ;A` is kept. Keep a style statement whose final style is empty
+together with following empty description blocks that start on its line. A
+`linkStyle` statement that names links by number and holds `interpolate` and no
+other style, as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one
+line for what is drawn: mermaid.js reads the space after the block as a style of
+whitespace only and adds `fill:none` to the link, and with the block on a line
+of its own the link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
-kept-lines/word-after-a-string-separator-kept] [fixture:
 kept-lines/word-after-a-v-separator-kept] [fixture:
-kept-lines/acc-descr-after-a-number-separator-split] [fixture:
-kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [fixture:
+kept-lines/word-after-a-string-separator-kept] [fixture:
+kept-lines/accessibility-word-after-a-number-separator-kept] [fixture:
+kept-lines/accessibility-word-after-a-number-separator-split] [fixture:
+kept-lines/separator-before-empty-statement-and-colon-split] [fixture:
 kept-lines/separator-before-directive-between-semicolons-and-colon-split]
-[corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
+[fixture: kept-lines/separator-before-directive-on-the-next-line-kept] [fixture:
+kept-lines/separator-after-click-context-id-split] [fixture:
+kept-lines/separator-after-click-context-word-kept] [fixture:
+kept-lines/name-ending-in-a-word-split] [fixture:
+kept-lines/acc-descr-after-a-number-separator-split] [fixture:
+kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [corpus
+fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep
 complete values and comments when they cross a kept line, and keep U+2028/U+2029
@@ -4709,22 +4766,75 @@ click-statements/erased-click-in-global-then-empty-description-block] [fixture:
 click-statements/click-then-empty-description-block-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
-Only that line stands at the first column. After an empty line, a comment line,
-or a line of only a directive or of only an empty description block, mermaid.js
-accepts the whitespace that a directive or a block leaves, so such a line there
-stands at the indentation of the statements, as everywhere in a block (see
-[Directives](#directives)). Of two such lines after the statement, the first
-stands at the first column and the second is indented, whichever of a directive
-and an empty description block each is, since the first leaves an empty line. A
-`;` that is dropped at the start or at the end of the line does not count, so
-`%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a directive. A comment
-line, and a directive with a comment after it on its line, are read at the
-indentation of the statements and stay there. A block stands at the first column
-with the directives that touch it, as `%%{init: {}}%%accDescr {}` does, on one
-line, and a comment after it on its line stays on that line, also a comment that
-ends with a `;`, as in `accDescr {}%% c;`. A block that stands on the line of
-the statement, after whitespace, is a statement of its own and is printed on the
-next line, at the first column, with the whitespace before it dropped.
+Where closed directives that touch each other are all that stands before the
+`end` of a container on its line, they move to a line of their own (see
+[Directives](#directives)). Where such a statement ends its line and the line of
+the `end` is the next line after it, they are printed right after it, at the
+first column, and the whitespace after the statement is not printed. So it is
+where a line of one `;` stands between the two, and the statement's line has no
+whitespace at its end: `click A href click "/go"`, a line of only a `;`, and
+`%%{wrap}%% end` are printed without the `;`. Where an empty line stands there,
+the directives are indented as the statements are, and the whitespace after the
+statement is not printed either. With whitespace between the directives, their
+line is one of whitespace once mermaid.js removes them, so a `;` line right
+before it stays. Where the last of the directives is not closed, it takes the
+line feed after it, and their line leaves no empty line: a `;` line or the
+whitespace at the end of the statement's line right before them stays, and the
+spaces and tabs after that directive are not printed. Where the last one is
+closed, as in `%%{wrap x %%{wrap}%% end`, an earlier one that is not closed
+changes nothing.
+
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-touching-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-directive-and-semicolon-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-and-closed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-empty-line-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-comment-then-semicolon-line-then-directive-on-the-line-of-end]
+
+Of the lines of only a directive or of only an empty description block, only the
+one right after the statement stands at the first column. After an empty line, a
+comment line, or a line of only a directive or of only an empty description
+block, mermaid.js accepts the whitespace that a directive or a block leaves, so
+such a line there stands at the indentation of the statements, as everywhere in
+a block (see [Directives](#directives)). Of two such lines after the statement,
+the first stands at the first column and the second is indented, whichever of a
+directive and an empty description block each is, since the first leaves an
+empty line. A `;` that is dropped at the start or at the end of the line does
+not count, so `%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a
+directive. A comment line, and a directive with a comment after it on its line,
+are read at the indentation of the statements and stay there. A block stands at
+the first column with the directives that touch it, as
+`%%{init: {}}%%accDescr {}` does, on one line, and a comment after it on its
+line stays on that line, also a comment that ends with a `;`, as in
+`accDescr {}%% c;`. A block that stands on the line of the statement, after
+whitespace, is a statement of its own and is printed on the next line, at the
+first column, with the whitespace before it dropped.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]

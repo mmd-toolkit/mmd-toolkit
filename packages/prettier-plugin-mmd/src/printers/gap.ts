@@ -1695,7 +1695,10 @@ function isFollowedByComment(source: Source, offset: number): boolean {
       findDirectiveRangeStartingAt(source, position) ??
       findHiddenFormStartingAt(source, position)?.range
     if (range === undefined)
-      return findTriviaAt(source, position)?.type === "Comment"
+      return (
+        findTriviaAt(source, position)?.type === "Comment" &&
+        !source.text.startsWith("%%{", position)
+      )
     position = range[1]
   }
 }
