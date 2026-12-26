@@ -8,6 +8,7 @@ import {
   isIgnoredByLineRule,
   isNextToSemicolon,
   nodesAt,
+  holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
   printedLineOf,
@@ -17,10 +18,12 @@ import {
   printsBlockAtFirstColumn,
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
+import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
@@ -33,6 +36,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isInlineWhitespace,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   textRead,
@@ -176,8 +180,10 @@ interface DescriptionBlockParts {
  * not closed or has no text, and where the oldest version that counts reads
  * the block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
- * the end). The characters in the `omitted` ranges are not
- * printed (the drawing of a box in a treeView), and count as whitespace.
+ * the end), and where what follows the block starts with a U+2028 or a U+2029
+ * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
+ * characters in the `omitted` ranges are not printed (the drawing of a box in a
+ * treeView), and count as whitespace.
  */
 export function readDescriptionBlock(
   source: Source,
@@ -194,11 +200,35 @@ export function readDescriptionBlock(
     source.verbatimDescriptionLines?.has(
       lineStartOf(source, statement.range[0]),
     ) ||
-    isReadAsAccValueByOlderVersions(source, statement)
+    isReadAsAccValueByOlderVersions(source, statement) ||
+    precedesSeparatorOfCommentLine(source, statement.range[1])
   ) {
     return undefined
   }
   return readBlockText(source, statement, omitted)
+}
+
+/**
+ * Whether what mermaid.js reads after a block that ends at `end` starts with a
+ * U+2028 or a U+2029, as a name of an ER diagram can, and a comment line cuts
+ * in right after that character, with nothing but whitespace and directives
+ * between: on a line of its own, without the block before it, the character
+ * would be removed with the comment line.
+ */
+function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
+  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+    (token) => token.type !== "Directive",
+  )
+  return (
+    next !== undefined &&
+    isLineSeparator(source.text[next.range[0]]) &&
+    holdsJoiningRegion(
+      source,
+      next.range[0],
+      lineEndOf(source, end),
+      (region) => region.start <= next.range[0] + 1,
+    )
+  )
 }
 
 /** The ignored `;` immediately after the block, past any directives. */
@@ -443,7 +473,8 @@ function followingOf(
   )
     return undefined
   // A direction statement that stays on its line would be a comment on the
-  // next one (docs/er.md and docs/requirement.md, Statements one per line).
+  // next one (docs/er.md, docs/requirement.md, and docs/state.md, Statements
+  // one per line).
   if ((percentLines ?? findPercentLines(source)).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
@@ -463,6 +494,11 @@ function findPercentLines(source: Source): ReadonlySet<number> {
       )
     case "RequirementDiagram":
       return findRequirementPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
+    case "StateDiagram":
+      return findStatePercentDirectionLines(
         source,
         findLinesSplitAfterBlocks(source),
       )
@@ -691,6 +727,26 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   )
 }
 
+/**
+ * The diagram types with a block printed in the `:` form whose grammar reads
+ * only spaces and tabs between the keyword of a description and its `:`. The
+ * others with such a block read a line break there.
+ */
+const bodyTypesEndingKeywordLineAtColon: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "UsecaseDiagram",
+  "WardleyDiagram",
+])
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -758,10 +814,34 @@ export function descriptionFormOf(
   if (block === undefined) return undefined
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
+  // The rewrite joins the lines of the block. Where the statements before it on
+  // the line would then change which `;` the line rule ignores, as after one
+  // that holds `style:#`, the line is broken before the block.
+  const [from, end] = statement.range
+  const joiningChanges =
+    directive &&
+    joiningChangesIgnoredSemicolon(source, lineStartOf(source, from), end)
+  // A line that is kept for a `;` before the block keeps a line break before a
+  // directive, so nothing joins the statements before the block and no break is
+  // added. Where the `:` cannot follow that break, the block stays as written.
+  const keepsBreak =
+    joiningChanges &&
+    block.beforeBrace.some((node, index) =>
+      source.text
+        .slice(
+          (block.beforeBrace[index - 1] ?? block.keyword).range[1],
+          node.range[0],
+        )
+        .includes("\n"),
+    ) &&
+    joiningChangesIgnoredSemicolon(source, from, end)
+  const staysKept =
+    keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
   if (
     (directive || semicolon !== undefined) &&
     !holdsLineBreak(readOnOneLine(source, block, statement.range)) &&
-    !staysOnTimelineHeaderLine(source, statement)
+    !staysOnTimelineHeaderLine(source, statement) &&
+    !staysKept
   ) {
     // Layout handles a block on its own line. Still check the separator
     // on the preceding line, and record a verbatim line even for the part
@@ -783,6 +863,12 @@ export function descriptionFormOf(
     )
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (joiningChanges && !keepsBreak) {
+      // The added line break takes the place of the blanks before the block.
+      let gapStart = from
+      while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
+      edits.unshift({ range: [gapStart, from], replacement: "\n" })
+    }
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -856,14 +942,21 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   let textEnd = block.close.range[0]
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
   // A Langium grammar reads only spaces and tabs between the keyword and the
-  // `:`, so other whitespace before a directive there is written as a space.
+  // `:`, so the line feed that is joined after a directive there, and other
+  // whitespace on the line before a directive, are written as a space. A line
+  // feed that the other grammars read there stays for the layout to decide.
+  const endsAtColon = bodyTypesEndingKeywordLineAtColon.has(
+    source.root.body.type,
+  )
   const edits: TextEdit[] = []
   let from = block.keyword.range[1]
   for (const directive of block.beforeBrace) {
     const gap = [...source.text.slice(from, directive.range[0])]
     if (
-      gap.every(isInlineWhitespace) &&
-      !gap.every((character) => isSpaceOrTab(character))
+      gap.every(isWhitespace) &&
+      ((endsAtColon && gap.includes("\n")) ||
+        (gap.every(isInlineWhitespace) &&
+          !gap.every((character) => isSpaceOrTab(character))))
     )
       edits.push({ range: [from, directive.range[0]], replacement: " " })
     from = directive.range[1]

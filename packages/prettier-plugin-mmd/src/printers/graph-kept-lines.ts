@@ -261,7 +261,8 @@ function holdsOtherSemicolon(
  * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
  * `accDescr` take the line break only where a `:` follows the text, which ends
  * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
- * as the `;` did.
+ * as the `;` did. Nor do they take it inside an `accTitle:` or `accDescr:`
+ * value, which mermaid.js reads to the end of its line.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
@@ -275,7 +276,8 @@ export function endsWithWordReadWithLineBreaks(
     return (
       (word !== "accTitle" && word !== "accDescr") ||
       !isDigit(last.text[last.text.length - word.length - 1]) ||
-      isFollowedByColon(source, end)
+      (!nodesAt(source, end - 1).some(isAccessibilityLineStatement) &&
+        isFollowedByColon(source, end))
     )
   })
 }
@@ -305,25 +307,27 @@ function endsWithLastUnit(
 }
 
 /**
- * Whether the first token from `offset` that is no `;` and no directive begins
- * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token. Nor does a `:` follow where a directive on the line of a
- * `;` comes before another `;`: it stays on the printed line with the first.
+ * Whether the first token from `offset`, the end of a word, that is no `;` and
+ * no directive begins with a `:`. A `;` that is an empty statement of a block
+ * stays printed, so it is that first token. Nor does a `:` follow where a
+ * directive on the line of the word stands between two `;`: it stays on the
+ * printed line with the first. A directive on a later line does not stay on the
+ * line of the word, so the `;` there change nothing.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
-  let semicolon: number | undefined
-  let followsSemicolonOnItsLine = false
+  let followsSemicolon = false
+  let directiveStaysOnLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   for (; index < tokens.length; index++) {
     const { type, value, range } = tokens[index]
     if (type === "Directive") {
-      followsSemicolonOnItsLine ||=
-        semicolon !== undefined &&
-        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+      directiveStaysOnLine ||=
+        followsSemicolon &&
+        lineStartOf(source, offset) === lineStartOf(source, range[0])
     } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
-      if (followsSemicolonOnItsLine) return false
-      semicolon = range[0]
+      if (directiveStaysOnLine) return false
+      followsSemicolon = true
     } else return source.text[range[0]] === ":"
   }
   return false
@@ -581,10 +585,9 @@ function findLastWordBefore(source: Source, offset: number): Range {
 /**
  * Whether the statement before the `;` at `offset` ends without it before an
  * empty description block that starts at `block`, of which mermaid.js reads
- * nothing. A style reads on to the next separator, unless whitespace stands
- * right after its value. With whitespace left
- * between, a statement that reads on past it needs the `;`. Touching, a text
- * that would run into the keyword of the block needs it (`review-accDescr`).
+ * nothing. With whitespace left between, a statement that reads on past it needs
+ * the `;`. Touching, a style reads on into the block, and a text that would run
+ * into the keyword of the block needs it too (`review-accDescr`).
  * A `;` also counts as needed where the line that `end` leaves would not be
  * printed the same again (see `isSpacedAsIgnored`).
  */
@@ -595,14 +598,10 @@ function endsBeforeEmptyBlock(
 ): boolean {
   const word = findLastWordBefore(source, offset)
   const [, to] = word
-  if (
-    nodesAt(source, to - 1).some(isStyleStatement) &&
-    !isWhitespace(source.text[to])
-  )
-    return false
   if (!isSpacedAsIgnored(source, offset, block)) return false
   if ([...textRead(source, to, block)].some(isWhitespace))
     return !readsOnPastSpace(source, to - 1)
+  if (nodesAt(source, to - 1).some(isStyleStatement)) return false
   // Touching, the keyword of the block has to stay a unit of its own.
   const last = textOfLastNode(source, word)
   return endsWithLastUnit(
@@ -649,9 +648,10 @@ function joinDirectives(source: Source, from: number, to: number): string {
 /**
  * Whether the statement that ends at `offset` takes whitespace after it as part
  * of itself, so that no other statement can follow it without a `;` or a line
- * break: a `class` or `click` statement, the header of a subgraph, the title of
- * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
- * Diagram and statements).
+ * break: a `class` or `click` statement, a link style with an `interpolate`
+ * name and no style, the header of a subgraph, the title of a flow or
+ * connector, and in agentflow a data block (diagrams/flowchart.md, Diagram and
+ * statements).
  */
 function readsOnPastSpace(source: Source, offset: number): boolean {
   const [node, parent] = nodesAt(source, offset)
@@ -668,13 +668,14 @@ function readsOnPastSpace(source: Source, offset: number): boolean {
     default:
   }
   return nodesAt(source, offset).some(
-    ({ type }) =>
-      type === "FlowchartClassStatement" ||
-      type === "FlowchartClickCallbackStatement" ||
-      type === "FlowchartClickUrlStatement" ||
-      type === "AgentflowClassStatement" ||
-      type === "AgentflowClickCallbackStatement" ||
-      type === "AgentflowClickUrlStatement",
+    (holder) =>
+      holder.type === "FlowchartClassStatement" ||
+      holder.type === "FlowchartClickCallbackStatement" ||
+      holder.type === "FlowchartClickUrlStatement" ||
+      holder.type === "AgentflowClassStatement" ||
+      holder.type === "AgentflowClickCallbackStatement" ||
+      holder.type === "AgentflowClickUrlStatement" ||
+      (isStyleStatement(holder) && holder.styles.length === 0),
   )
 }
 
