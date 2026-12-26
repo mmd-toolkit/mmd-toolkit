@@ -71,6 +71,7 @@ import {
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
   previousRead,
@@ -606,6 +607,18 @@ export function readRunOnItsLine(
   offset: number,
   options: { readonly dropsSeparatorsBeforeComments?: boolean } = {},
 ): ItemRun | null | undefined {
+  const end = findGapLineEnd(source, offset)
+  return end === undefined
+    ? undefined
+    : readGap(source, offset, end, false, { ...options, endsText: true })
+        .trailing
+}
+
+/**
+ * The end of the gap from `offset` to the end of its line, with the line
+ * terminator; undefined where the line holds other text.
+ */
+function findGapLineEnd(source: Source, offset: number): number | undefined {
   let end = offset
   while (end < source.text.length) {
     const element = readGapElement(source, end)
@@ -613,8 +626,63 @@ export function readRunOnItsLine(
     end = element.end
     if (element.element.kind === "lineTerminator") break
   }
-  return readGap(source, offset, end, false, { ...options, endsText: true })
-    .trailing
+  return end
+}
+
+/**
+ * Whether the printer prints the `;` at `offset` in the gap from `start`, where
+ * an item ends, on the line of that item, on a line that is split; `next` is
+ * the first offset on the line where the printer starts a line. It reads what
+ * `readPrintedRunAfter` reads, without the spacing, which asks for the kept
+ * lines, so that the kept lines can ask while they are found.
+ */
+export function printsSeparator(
+  source: Source,
+  start: number,
+  offset: number,
+  next: number | undefined,
+  dropsSeparatorsBeforeComments = false,
+): boolean {
+  const end = next ?? findGapLineEnd(source, start)
+  if (end === undefined) return false
+  const [line] = scanLines(source, start, end, false, [], [], [], undefined)
+  // Before a line that starts, what follows the last `;` goes with it.
+  const run =
+    next === undefined
+      ? line.parts
+      : line.parts.slice(0, line.afterLastSeparator)
+  const index = run.findIndex((part) => part.item.range[0] === offset)
+  return (
+    index >= 0 && isPrintedPart(run, index, true, dropsSeparatorsBeforeComments)
+  )
+}
+
+/**
+ * Whether a run prints the part at `index`: each one but a `;` that separates
+ * statements, which stays only in a run that keeps a `;` before items, where an
+ * item follows it, and not only comments where the diagram drops a `;` before
+ * them.
+ */
+function isPrintedPart(
+  parts: readonly Part[],
+  index: number,
+  keepsSeparatorsBeforeItems: boolean,
+  dropsSeparatorsBeforeComments: boolean,
+): boolean {
+  const { item, separates } = parts[index]
+  if (!separates) return true
+  return (
+    keepsSeparatorsBeforeItems &&
+    // mermaid.js reads the text without a `;` that the line rule ignores.
+    item.type !== "IgnoredSemicolon" &&
+    parts
+      .slice(index + 1)
+      .some(
+        (following) =>
+          !following.separates &&
+          !(dropsSeparatorsBeforeComments && following.item.type === "Comment"),
+      )
+  )
 }
 
 /**
@@ -978,7 +1046,10 @@ export function isDroppedBeforeComment(
   if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
     return false
   let position = offset + 1
-  while (isSpaceOrTab(source.text[position]) || source.text[position] === ";")
+  while (
+    isInlineWhitespace(source.text[position]) ||
+    source.text[position] === ";"
+  )
     position++
   if (
     findTriviaBetween(source, position, position + 1).at(0)?.type !== "Comment"
@@ -1208,10 +1279,6 @@ function toRun(
     keepsSeparatorsBeforeItems = false,
     dropsSeparatorsBeforeComments = false,
   } = options
-  let lastItem = -1
-  for (const [index, part] of parts.entries()) {
-    if (!part.separates) lastItem = index
-  }
   const doc: Doc[] = []
   const docWithSemicolonsAgainstItems: Doc[] = []
   const separators: number[] = []
@@ -1226,20 +1293,12 @@ function toRun(
       part.spaceBefore ||
       isTouchingComment(source, part.item) ||
       isTouchingDirective(source, part.item)
-    const beforeComment =
-      dropsSeparatorsBeforeComments &&
-      parts
-        .slice(index + 1)
-        .filter((following) => !following.separates)
-        .every((following) => following.item.type === "Comment")
     if (
-      part.separates &&
-      !(
-        keepsSeparatorsBeforeItems &&
-        index < lastItem &&
-        !beforeComment &&
-        // mermaid.js reads the text without a `;` that the line rule ignores.
-        part.item.type !== "IgnoredSemicolon"
+      !isPrintedPart(
+        parts,
+        index,
+        keepsSeparatorsBeforeItems,
+        dropsSeparatorsBeforeComments,
       )
     ) {
       // A dropped `;` that the line rule ignores is no whitespace: what touches

@@ -11,7 +11,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
-import { holdsStatements } from "./graph-kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -87,6 +86,8 @@ export function hasSubgraphWithoutOuterLink(
   })
 }
 
+const keptDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * The offsets of the direction statements of the subgraphs and the flows whose
  * `TD` is drawn otherwise than `TB` by some versions that count: those of a
@@ -96,8 +97,11 @@ export function hasSubgraphWithoutOuterLink(
  * joins it to the outside (docs/flowchart.md, Direction).
  */
 export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
+  const cached = keptDirectionsBySource.get(source)
+  if (cached !== undefined) return cached
   const { body } = source.root
   const found = new Set<number>()
+  keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
   const facts = factsOf(source, body)
@@ -366,133 +370,6 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
 }
 
 /**
- * Whether mermaid.js leaves `member` out of a subgraph or a flow, whatever its
- * own statements give: a subgraph or a flow that closes before it has the
- * member, a `global` block has it, or it is the id of the subgraph or the flow
- * (db-from-tree/flowchart.md and db-from-tree/agentflow.md, Building the
- * summary from the tree). The id `;` of a subgraph does not count.
- */
-function isMemberLeftOut(
-  source: Source,
-  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
-  member: string,
-): boolean {
-  if ((claimsOf(source).get(member) ?? Infinity) < container.range[1])
-    return true
-  if (container.type === "AgentflowFlowStatement")
-    return isIdOfFlow(source, container, member)
-  // Before 12.3.0, a subgraph with the id `;` takes a `;` that is added to its
-  // body for itself, and mermaid.js rejects the diagram (docs/flowchart.md,
-  // Statements one per line).
-  if (member === ";") return false
-  const { body } = source.root
-  return (
-    body.type === "FlowchartDiagram" &&
-    factsOf(source, body, "name").clusters.some(
-      (cluster) => cluster.end === container.range[1] && cluster.id === member,
-    )
-  )
-}
-
-/** A statement block that can hold a `;` statement. */
-type Block =
-  FlowchartSubgraphStatement | AgentflowFlowStatement | AgentflowGlobalStatement
-
-/**
- * The `;` on the lines that stay together, since mermaid.js would list other
- * members in the subgraphs or the flows without them (docs/flowchart.md,
- * Semicolons). `lines` holds the `;` that moving the closings of each line
- * would leave to the line rule. The lines are lost one by one where the members
- * are still those of the source, so that losing all of them at once leaves
- * those too. The later come before the earlier, so that the first that gives a
- * member stays. Those with a `;` of a `global` come last: where the flows lose
- * theirs, which the `global` takes from them, its own can go too.
- */
-export function findMemberSemicolons(
-  source: Source,
-  diagram: FlowchartDiagram | AgentflowDiagram,
-  lines: readonly (readonly number[])[],
-): ReadonlySet<number> {
-  const blocks = findNodes(diagram, holdsStatements)
-  const semicolons = new Set<number>()
-  const inGlobal = new Set<number>()
-  for (const block of blocks) {
-    for (const { type, range } of block.body) {
-      if (
-        type !== "FlowchartEmptyStatement" &&
-        type !== "AgentflowEmptyStatement"
-      )
-        continue
-      semicolons.add(range[0])
-      if (block.type === "AgentflowGlobalStatement") inGlobal.add(range[0])
-    }
-  }
-
-  /** Whether the line holds a `;` of a `global`. */
-  function isOfGlobal(line: readonly number[]): boolean {
-    return line.some((offset) => inGlobal.has(offset))
-  }
-
-  const needed = new Set<number>()
-  const lost = new Set<number>()
-  const written = writeMemberLists(source, diagram, blocks, lost)
-  const losing = lines
-    .filter((line) => line.some((offset) => semicolons.has(offset)))
-    .toSorted(
-      (a, b) => Number(isOfGlobal(a)) - Number(isOfGlobal(b)) || b[0] - a[0],
-    )
-  for (const line of losing) {
-    for (const offset of line) lost.add(offset)
-    if (writeMemberLists(source, diagram, blocks, lost) === written) continue
-    for (const offset of line) {
-      lost.delete(offset)
-      needed.add(offset)
-    }
-  }
-  return needed
-}
-
-/**
- * The members that mermaid.js lists in each subgraph or flow, written out as
- * one text, as they are without the statements that start at the offsets in
- * `lost`.
- */
-function writeMemberLists(
-  source: Source,
-  diagram: FlowchartDiagram | AgentflowDiagram,
-  blocks: readonly Block[],
-  lost: ReadonlySet<number>,
-): string {
-  /** Whether the statement is still there. */
-  function isLeft(statement: FlowchartStatement | AgentflowStatement): boolean {
-    return !lost.has(statement.range[0])
-  }
-
-  /** The members that the statements of a block give it. */
-  function membersOf(block: Block): string[] {
-    return block.type === "FlowchartSubgraphStatement"
-      ? findSubgraphMembers(source, block.body.filter(isLeft))
-      : findFlowMembers(source, block.body.filter(isLeft))
-  }
-
-  const global = new Set(
-    blocks
-      .filter((block) => block.type === "AgentflowGlobalStatement")
-      .flatMap(membersOf),
-  )
-  const blocksByEnd = new Map(blocks.map((block) => [block.range[1], block]))
-  const clusters = factsOf(source, diagram, "name").clusters.map((cluster) => ({
-    ...cluster,
-    members: membersOf(blocksByEnd.get(cluster.end)!).filter(
-      (member) => !global.has(member),
-    ),
-  }))
-  return JSON.stringify(
-    withMembersLeftOut(clusters).map(({ id, members }) => [id, members]),
-  )
-}
-
-/**
  * The subgraphs or the flows that the statements with the id of `container`
  * give, in the order in which they close: mermaid.js gives the members of all
  * of them to one subgraph or flow.
@@ -507,58 +384,6 @@ function clustersOfId(
   const { clusters } = factsOf(source, body, "name")
   const id = clusters.find((item) => item.end === container.range[1])?.id
   return clusters.filter((item) => item.id === id)
-}
-
-const flowMembersBySource = new WeakMap<
-  Source,
-  ReadonlyMap<number, readonly string[]>
->()
-
-/**
- * The members that the statements of each flow give it, by the offset at which
- * its `end` closes it, found once per source.
- */
-function flowMembersByEnd(
-  source: Source,
-): ReadonlyMap<number, readonly string[]> {
-  const cached = flowMembersBySource.get(source)
-  if (cached !== undefined) return cached
-  const flows = findNodes(
-    source.root.body,
-    (node) => node.type === "AgentflowFlowStatement",
-  ) as AgentflowFlowStatement[]
-  const members = new Map(
-    flows.map((flow) => [flow.range[1], findFlowMembers(source, flow.body)]),
-  )
-  flowMembersBySource.set(source, members)
-  return members
-}
-
-/**
- * The first member that a later statement of the id of `container` adds to the
- * subgraph or the flow, or `undefined` where none adds a member.
- */
-function firstLaterMember(
-  source: Source,
-  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
-): string | undefined {
-  const later = clustersOfId(source, container).filter(
-    (item) => item.end > container.range[1],
-  )
-  if (later.length === 0) return undefined
-  const flowMembers = flowMembersByEnd(source)
-  const claims = claimsOf(source)
-  for (const { id, end, members } of later) {
-    // The members of a flow in `clusters` hold no `;`.
-    const added = (flowMembers.get(end) ?? members).find(
-      (member) =>
-        member.trim() !== "" &&
-        member !== id &&
-        (claims.get(member) ?? Infinity) >= end,
-    )
-    if (added !== undefined) return added
-  }
-  return undefined
 }
 
 /**
@@ -578,75 +403,212 @@ function hasOwnSemicolon(
   )
 }
 
+/** The statements whose statements give members to a subgraph or a flow. */
+type MemberBlock =
+  FlowchartSubgraphStatement | AgentflowFlowStatement | AgentflowGlobalStatement
+
 /**
- * Whether a `;` at `offset` in a subgraph or a flow leaves its members as they
- * are: what mermaid.js keeps of the list with that `;` after the statements
- * that end before it is what it keeps of the list without it, or that list and
- * then the `;`, where the `;` is also the first member that a later statement
- * of the same id adds. It leaves them too in a subgraph with the id `;` that
- * already has one (`hasOwnSemicolon`). Not where one of the statements before it
- * may give `hasOwnProperty`, which no member may follow. The ids are those of
- * the pinned version, which reads a name after spaces as the id
- * (`SpacedNameId`).
+ * The `;` that printing a line takes from the members or adds to them: the
+ * offsets of the empty statements that it loses, and those of the `;` that the
+ * line rule ignores as written and that it reads as empty statements.
  */
-export function holdsSemicolonMember(
-  source: Source,
-  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
-  offset: number,
-): boolean {
-  /** Whether the statement ends before the `;` at `offset`. */
-  function isBefore(
-    statement: FlowchartStatement | AgentflowStatement,
-  ): boolean {
-    return statement.range[1] <= offset
-  }
+export interface MemberEffect {
+  readonly lost: readonly number[]
+  readonly gained: readonly number[]
+}
 
-  /** The members that the statements give, before any is left out. */
-  const members =
-    container.type === "FlowchartSubgraphStatement"
-      ? findSubgraphMembers(source, container.body)
-      : findFlowMembers(source, container.body)
-  const count =
-    container.type === "FlowchartSubgraphStatement"
-      ? findSubgraphMembers(source, container.body.filter(isBefore)).length
-      : findFlowMembers(source, container.body.filter(isBefore)).length
-  const before = members.slice(0, count)
-  // agentflow adds no member twice from a later statement of an id, not even
-  // `__proto__`.
-  const repeatsProto =
-    container.type === "FlowchartSubgraphStatement" ||
-    clustersOfId(source, container)[0]?.end === container.range[1]
+/** The members that a statement gives to the block that holds it. */
+interface GivenMembers {
+  readonly start: number
+  readonly members: readonly string[]
+}
 
+/** The members of a diagram as it is written. */
+interface WrittenMembers {
   /**
-   * What mermaid.js adds of a list: the first of equal members, but every
-   * `__proto__` where it repeats, and none that it leaves out of the container.
+   * What the statements of each block give it. The blocks come before the ones
+   * that they hold.
    */
-  function keep(list: readonly string[]): string[] {
-    return list.filter(
-      (member, index) =>
-        ((repeatsProto && member === "__proto__") ||
-          list.indexOf(member) === index) &&
-        !isMemberLeftOut(source, container, member),
-    )
-  }
+  readonly given: ReadonlyMap<MemberBlock, readonly GivenMembers[]>
+  /** The innermost block around each offset that was looked up. */
+  readonly blocksByOffset: Map<number, MemberBlock | undefined>
+  /**
+   * The lists that `writeMemberLists` writes with each effect that lines were
+   * compared with. The one that changes nothing gives the lists as written.
+   */
+  readonly lists: Map<MemberEffect, string>
+}
 
-  /** Whether two lists of members are the same. */
-  function isSame(one: readonly string[], other: readonly string[]): boolean {
-    return (
-      one.length === other.length &&
-      one.every((member, index) => member === other[index])
-    )
-  }
+const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
 
-  const kept = keep(members)
-  const withSemicolon = keep([...before, ";", ...members.slice(count)])
-  return (
-    (isSame(kept, withSemicolon) ||
-      (isSame([...kept, ";"], withSemicolon) &&
-        firstLaterMember(source, container) === ";") ||
-      hasOwnSemicolon(source, container)) &&
-    !before.some((member) => member.trim() === "hasOwnProperty")
+/**
+ * The members as they are written, found once per source: many lines are
+ * compared with them.
+ */
+function writtenMembersOf(source: Source): WrittenMembers {
+  const cached = writtenMembersBySource.get(source)
+  if (cached !== undefined) return cached
+  const blocks = findNodes(
+    source.root.body,
+    (node) =>
+      node.type === "FlowchartSubgraphStatement" ||
+      node.type === "AgentflowFlowStatement" ||
+      node.type === "AgentflowGlobalStatement",
+  ) as MemberBlock[]
+  const given = new Map(
+    blocks.map((block) => [
+      block,
+      block.type === "FlowchartSubgraphStatement"
+        ? block.body.map((statement) => ({
+            start: statement.range[0],
+            members: findSubgraphMembers(source, [statement]),
+          }))
+        : block.body.map((statement) => ({
+            start: statement.range[0],
+            members: findFlowMembers(source, [statement]),
+          })),
+    ]),
   )
+  const written: WrittenMembers = {
+    given,
+    blocksByOffset: new Map(),
+    lists: new Map(),
+  }
+  writtenMembersBySource.set(source, written)
+  return written
+}
+
+/** The effect of a line that changes no member. */
+const noEffect: MemberEffect = { lost: [], gained: [] }
+
+/**
+ * Whether mermaid.js lists other members in the subgraphs or the flows once the
+ * `;` of all `effects` are lost and gained together (docs/flowchart.md,
+ * Semicolons, and docs/agentflow.md, Kept lines). One `;` can hide or show
+ * another, as a `;` of a `global` takes the `;` from every flow, so they are
+ * compared at once. `unavoidable` is what the printed text changes whatever is
+ * decided: the lists with it alone are then what is compared with, so that a
+ * second formatting, which reads it as written, decides alike.
+ */
+export function changesMemberLists(
+  source: Source,
+  effects: readonly MemberEffect[],
+  unavoidable: MemberEffect = noEffect,
+): boolean {
+  if (effects.every(({ lost, gained }) => lost.length + gained.length === 0))
+    return false
+  // Many lines are compared with the same lists.
+  const { lists } = writtenMembersOf(source)
+  let expected = lists.get(unavoidable)
+  if (expected === undefined) {
+    expected = writeMemberLists(source, [unavoidable])
+    lists.set(unavoidable, expected)
+  }
+  return writeMemberLists(source, [unavoidable, ...effects]) !== expected
+}
+
+/**
+ * The members that mermaid.js lists in each subgraph or flow, written out as
+ * one text, as they are without the statements that the `effects` lose and with
+ * an empty statement for each `;` that they gain. It takes the members of a
+ * `global` block out of every flow, a subgraph or a flow does not list its own
+ * id or a member that one closed before it has, and the statements of one id
+ * give their members to one subgraph or flow (db-from-tree/flowchart.md and
+ * db-from-tree/agentflow.md, Building the summary from the tree). It rejects a
+ * diagram with a member after `hasOwnProperty`, which the text says in place of
+ * the members. The ids are those of the pinned version, which reads a name
+ * after spaces as the id (`SpacedNameId`).
+ */
+function writeMemberLists(
+  source: Source,
+  effects: readonly MemberEffect[],
+): string {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return ""
+  const lost = new Set(effects.flatMap((effect) => effect.lost))
+  const gained = new Set(effects.flatMap((effect) => effect.gained))
+  const { given, blocksByOffset } = writtenMembersOf(source)
+  const blocks = [...given.keys()]
+  const gainedByBlock = new Map<MemberBlock | undefined, GivenMembers[]>()
+  for (const start of gained) {
+    if (!blocksByOffset.has(start))
+      blocksByOffset.set(
+        start,
+        blocks.findLast(({ range }) => range[0] <= start && start < range[1]),
+      )
+    const block = blocksByOffset.get(start)
+    const added = { start, members: [";"] }
+    const others = gainedByBlock.get(block)
+    if (others === undefined) gainedByBlock.set(block, [added])
+    else others.push(added)
+  }
+  let rejected = false
+
+  /** The members that the statements of a block give it. */
+  function membersOf(block: MemberBlock): string[] {
+    const written = given.get(block)!
+    const added = gainedByBlock.get(block)
+    const items =
+      added === undefined
+        ? written
+        : [...written, ...added].toSorted((a, b) => a.start - b.start)
+    const members: string[] = []
+    let isClosed = false
+    for (const item of items) {
+      if (lost.has(item.start)) continue
+      // `addGlobal` puts a string in a set and refuses nothing.
+      rejected ||=
+        block.type !== "AgentflowGlobalStatement" &&
+        isClosed &&
+        gained.has(item.start)
+      isClosed ||= item.members.some(
+        (member) => member.trim() === "hasOwnProperty",
+      )
+      appendItems(members, item.members)
+    }
+    return members
+  }
+
+  const blocksByEnd = new Map(blocks.map((block) => [block.range[1], block]))
+  const taken = new Set(
+    blocks
+      .filter((block) => block.type === "AgentflowGlobalStatement")
+      .flatMap(membersOf),
+  )
+  const lists = new Map<string, string[]>()
+  for (const { id, end } of factsOf(source, body, "name").clusters) {
+    const block = blocksByEnd.get(end)!
+    const members = membersOf(block)
+    // agentflow adds no member twice from a later statement of an id, not even
+    // `__proto__`.
+    const repeatsProto = body.type === "FlowchartDiagram" || !lists.has(id)
+    // Before 12.3.0, a subgraph with the id `;` takes a `;` that is added to
+    // its body for itself, so its id leaves no `;` out (docs/flowchart.md,
+    // Statements one per line).
+    const own = body.type === "FlowchartDiagram" && id === ";" ? undefined : id
+    const leavesSemicolon =
+      id === ";" &&
+      block.type === "FlowchartSubgraphStatement" &&
+      hasOwnSemicolon(source, block)
+    const listed = new Set<string>()
+    const kept = members.filter((member) => {
+      const isRepeated =
+        listed.has(member) && !(repeatsProto && member === "__proto__")
+      listed.add(member)
+      return (
+        !isRepeated &&
+        member !== own &&
+        !taken.has(member) &&
+        !(leavesSemicolon && member === ";")
+      )
+    })
+    for (const member of kept) if (member !== id) taken.add(member)
+    const earlier = lists.get(id)
+    if (earlier === undefined) lists.set(id, kept)
+    else appendItems(earlier, kept)
+  }
+  return rejected ? "rejected" : JSON.stringify([...lists])
 }
 
 /**
