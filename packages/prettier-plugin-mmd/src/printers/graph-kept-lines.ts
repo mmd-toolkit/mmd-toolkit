@@ -91,6 +91,11 @@ export interface GraphKeptLines<
    * `findUnwrittenEmptyStatement`).
    */
   readonly unwrittenMembers: MemberEffect
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is
+   * a member once the blocks stand on lines of their own, by the `;`.
+   */
+  readonly headerBreaks?: ReadonlyMap<number, TextEdit>
 }
 
 type FlowchartStyles =
@@ -773,9 +778,15 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
   /**
    * What the breaks of the printed text add to the members, whatever else
-   * changes.
+   * changes. The `;` of `headerBreaks` are left out: once a line is split, the
+   * members can keep the blocks of a header on its line.
    */
   readonly addedMembers: (source: Source) => readonly MemberEffect[]
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is a
+   * member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks: (source: Source) => readonly TextEdit[]
 }
 
 /** The spacing of a joined line and what it does to the members. */
@@ -1006,7 +1017,20 @@ export function graphStatementLayout<
     },
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
-    addedMembers: (source) => [keptLinesOf(source).unwrittenMembers],
+    addedMembers: (source) => {
+      const { unwrittenMembers, headerBreaks } = keptLinesOf(source)
+      return [
+        {
+          lost: unwrittenMembers.lost,
+          gained: unwrittenMembers.gained.filter(
+            (offset) => headerBreaks?.has(offset) !== true,
+          ),
+        },
+      ]
+    },
+    headerBreaks: (source) => [
+      ...(keptLinesOf(source).headerBreaks?.values() ?? []),
+    ],
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []

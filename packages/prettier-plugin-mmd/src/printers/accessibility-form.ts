@@ -1070,17 +1070,21 @@ export function prepareDescriptionBlocksAndCynefinLines(
 
 /**
  * The text with what the layouts write on the joined lines whose spacing
- * changes the members, or `undefined` where they write nothing there. A line
+ * changes the members, and with the blocks of the headers that add a member on
+ * lines of their own, or `undefined` where the layouts write neither. A line
  * that the members keep from being split can be split once this is read
  * (docs/flowchart.md, Statements one per line).
  */
 export function writeMemberSpacing(
   source: Source,
-  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing">,
+  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing" | "headerBreaks">,
 ): string | undefined {
-  const edits = [...graph.memberSpacing(source).values()]
-    .flatMap((spacing) => spacing.edits)
-    .toSorted(compareEdits)
+  const edits = [
+    ...[...graph.memberSpacing(source).values()].flatMap(
+      (spacing) => spacing.edits,
+    ),
+    ...graph.headerBreaks(source),
+  ].toSorted(compareEdits)
   if (edits.length === 0) return undefined
   let text = ""
   let from = 0
