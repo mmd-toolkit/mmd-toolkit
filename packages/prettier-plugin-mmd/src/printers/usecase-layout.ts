@@ -12,8 +12,15 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { isInsideStyleRuleStretch, semicolonSegmentEnd } from "./kept-lines.ts"
+import { includesLineSeparator } from "./gap.ts"
+import {
+  editsChangeSemicolons,
+  isInsideStyleRuleStretch,
+  lineStartOf,
+  semicolonSegmentEnd,
+} from "./kept-lines.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -50,6 +57,7 @@ import {
   previousRead,
   skipBlanks,
   skipRemoved,
+  textReadBeforeLineRule,
 } from "./source.ts"
 import {
   addClassListRules,
@@ -381,7 +389,7 @@ export function layoutUsecaseStatement(
     statement.type === "UsecaseStyleStatement"
   )
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
-  const edits = stereotypeCommentGapEdits(source, statement)
+  const semicolonEdits = new Map<number, TextEdit>()
   // A stereotype that no `;` prefix holds is printed as its trimmed text.
   for (const { value, range, touchesCloser } of stereotypes) {
     const index = atoms.findIndex(
@@ -412,10 +420,13 @@ export function layoutUsecaseStatement(
     if (!holdsSemicolon) continue
     let before = first
     while (before > from && isWhitespace(source.text[before - 1])) before--
-    if (before < first) edits.push({ range: [before, first], replacement: " " })
+    if (before < first)
+      semicolonEdits.set(atoms[index + 1].start, {
+        range: [before, first],
+        replacement: " ",
+      })
   }
-  replaceInAtoms(source, atoms, edits)
-  return {
+  const layout: AtomLayout = {
     atoms,
     rules,
     outdented,
@@ -425,6 +436,61 @@ export function layoutUsecaseStatement(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
+  if (stereotypes.length === 0) return layout
+  const writtenGapsBefore = keptStereotypeGaps(source, layout, semicolonEdits)
+  // A kept gap leaves the group inside the value. Its preceding whitespace
+  // then stays too. Comment spacing is invisible to the line rule.
+  const edits = stereotypeCommentGapEdits(source, statement)
+  for (const [closer, edit] of semicolonEdits)
+    if (!writtenGapsBefore.has(closer)) edits.push(edit)
+  replaceInAtoms(source, atoms, edits)
+  return { ...layout, writtenGapsBefore }
+}
+
+/**
+ * Compare the written line with all its proposed spacing at once. Removing
+ * several separators can join segments, while a space added before an arrow
+ * can prevent a match. Keep the gaps between atoms, never extending a value
+ * over a separate `;` or directive (docs/usecase.md, Stereotypes).
+ */
+function keptStereotypeGaps(
+  source: Source,
+  layout: AtomLayout,
+  semicolonEdits: ReadonlyMap<number, TextEdit>,
+): Set<number> {
+  const kept = new Set<number>()
+  const separators = new Set<number>()
+  const lines = new Set<number>()
+  for (let index = 1; index < layout.atoms.length; index++) {
+    const { start } = layout.atoms[index]
+    if (!layout.joinedBefore?.has(start)) continue
+    const from = layout.atoms[index - 1].end
+    if (!includesLineSeparator(textReadBeforeLineRule(source, from, start)))
+      continue
+    separators.add(start)
+    lines.add(lineStartOf(source, start))
+  }
+  for (const line of lines) {
+    const edits = gapEditsOnLine(source, layout, line, separators)
+    const padding = edits.filter((gap) => separators.has(gap.range[1]))
+    if (padding.length === 0) continue
+    for (const edit of semicolonEdits.values())
+      if (lineStartOf(source, edit.range[0]) === line) edits.push(edit)
+    // Usecase has no statement separators. A newly read `;` matters even
+    // where the written value ends just before it (diagrams/usecase.md,
+    // Whitespace, comments, and directives in every context).
+    const changes = editsChangeSemicolons(
+      source,
+      line,
+      edits,
+      () => true,
+      () => false,
+    )
+    if (changes) {
+      for (const gap of padding) kept.add(gap.range[1])
+    }
+  }
+  return kept
 }
 
 /**

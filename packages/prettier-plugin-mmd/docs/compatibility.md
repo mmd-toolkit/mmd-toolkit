@@ -5998,62 +5998,17 @@ diagram stands on the header line, and the formatter keeps it whole (see
 
 ## Spaces and tabs after a hidden form
 
-A directive that mermaid.js does not read as one, as `%%{!x}%%`, and a hidden
-`---` block take the line feed right after them. With a space or a tab between,
-they leave that line feed, and it ends the line. Those spaces and tabs stay
-where they are what ends a statement that needs a line feed: a statement stands
-before the form, another statement follows, and no other line feed that reaches
-mermaid.js stands between the two. Lines of hidden forms, comments, and
-directives between them are read through, also a next statement that stands
-after a form or a directive on its line. A line feed right after a form does not
-reach mermaid.js, and the removal of a comment line takes its line feed and the
-empty lines before it. Where several places of spaces and tabs could end the
-statement, the first stays. mermaid.js rejects the text without them (see
+A hidden `---` block or a form such as `%%{!x}%%` that mermaid.js does not read
+as a directive takes the line feed right after it. A space or tab in between
+leaves that line feed to end a statement. Where a statement before the form
+needs a line feed, and no other one reaches mermaid.js before the next statement
+or the `}` of a wardley pipeline, the spaces and tabs stay, and of several such
+places only the first keeps them. The next statement can follow a hidden form or
+a directive on its line. Without the line feed, mermaid.js rejects the text (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 Such statements are those of architecture, gitGraph, info, packet, pie, and
 wardley diagrams, a title, an accessibility line, and an accessibility block of
 a radar chart and of a cynefin chart, and a transition of a cynefin chart.
-
-A hidden form also takes the line feed when only an ignored `;` and directives
-separate them in the printed text. After a statement on the header line, the
-blank line before the next statement therefore stays, as a blank line between
-two statements does elsewhere, also where mermaid.js accepts the text without
-it, as after the `title` and `accTitle:` lines of an eventmodeling diagram. It
-is left out after the header itself and after a statement that the formatter
-lets the next one follow on its line, such as the `axis` of a radar chart. A
-space between the form and the `;` leaves the line feed for the statement.
-
-[fixture: pie/blank-lines/header-statement-hidden-then-semicolon] [fixture:
-architecture/blank-lines/header-service-hidden-then-semicolon] [fixture:
-cynefin/blank-lines/header-transition-hidden-then-semicolon] [fixture:
-gitgraph/blank-lines/header-commit-hidden-then-semicolon] [fixture:
-info/blank-lines/header-title-hidden-then-semicolon] [fixture:
-packet/blank-lines/header-field-hidden-then-semicolon] [fixture:
-radar/blank-lines/header-title-hidden-then-semicolon] [fixture:
-wardley/blank-lines/header-component-hidden-then-semicolon] [fixture:
-pie/blank-lines/header-row-hidden-then-two-semicolons] [fixture:
-pie/blank-lines/header-hidden-then-semicolon-and-directive] [fixture:
-pie/blank-lines/header-hidden-then-semicolon-and-space] [fixture:
-pie/blank-lines/row-hidden-then-semicolon] [fixture:
-pie/blank-lines/header-hidden-then-semicolon] [fixture:
-pie/blank-lines/hidden-space-before-semicolon] [fixture:
-pie/blank-lines/hidden-then-semicolon-at-end] [fixture:
-eventmodeling/blank-lines/header-frame-hidden-then-semicolon] [fixture:
-radar/blank-lines/header-axis-hidden-then-semicolon] [fixture:
-railroad/blank-lines/header-description-hidden-then-semicolon] [fixture:
-eventmodeling/blank-lines/header-title-hidden-then-semicolon] [fixture:
-eventmodeling/blank-lines/header-acc-title-hidden-then-semicolon] [fixture:
-pie/blank-lines/header-hidden-then-semicolon-before-comment-line] [fixture:
-pie/blank-lines/header-hidden-then-semicolon-before-directive-line]
-
-Where the next unit of a statement follows the form on its line, a run of spaces
-and tabs between them is printed as one space, and units that touch stay
-touching: `chaotic --> %%{!x}%%   confusion` is printed
-`chaotic --> %%{!x}%% confusion`.
-
-[fixture: cynefin/hidden-forms/hidden-gap-run] [fixture:
-gitgraph/hidden-directives/commit-hidden-run] [fixture:
-gitgraph/header/hidden-before-direction]
 
 [fixture: architecture/hidden-boundaries/yaml-space] [fixture:
 gitgraph/hidden-directives/commit-line-feed-kept] [fixture:
@@ -6075,21 +6030,157 @@ pie/hidden-directives/space-on-form-line-after-comment] [fixture:
 pie/hidden-directives/space-after-yaml-block] [fixture:
 pie/hidden-directives/space-before-directive-and-statement] [fixture:
 pie/hidden-directives/space-twice-first-kept] [fixture:
-gitgraph/hidden-directives/space-before-form-line]
+gitgraph/hidden-directives/space-before-form-line] [fixture:
+radar/hidden-boundaries/hidden-block-space] [fixture:
+cynefin/blank-lines/accessibility-hidden-then-space]
+
+mermaid.js removes an ignored `;` and directives before the form takes the line
+feed. So the same holds for spaces and tabs after such a `;` and the directives
+that follow it, or after directives alone. A space before the `;` also leaves
+the line feed for the statement.
+
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-end-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-directive-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-tabs] [fixture:
+gitgraph/blank-lines/commit-hidden-then-semicolon-and-space] [fixture:
+pie/blank-lines/hidden-space-before-semicolon] [fixture:
+pie/blank-lines/row-hidden-then-directive-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-hidden-line]
+[fixture: pie/blank-lines/hidden-line-after-comment-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-and-hidden-line-then-directive-and-space]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]
+[fixture: pie/blank-lines/hidden-own-line-then-semicolon-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-blank] [fixture:
+pie/blank-lines/hidden-lines-then-semicolons-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-semicolon-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-comment]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-form]
+[fixture:
+pie/blank-lines/header-hidden-then-semicolon-and-space-before-end-comment]
+[fixture: wardley/blank-lines/child-hidden-semicolon-before-closing-brace]
+[fixture:
+wardley/blank-lines/child-hidden-semicolon-before-comment-and-closing-brace]
+
+mermaid.js removes a comment line with its line feed and the empty lines before
+it, also lines that the removal of directives leaves empty. What counts is the
+line as printed: `%%%%{!y}%%` is such a line, and so are `%%` with a no-break
+space and `%%` with a space where the formatter keeps the space (see
+[A line of `%%` alone](#a-line-of--alone)).
+
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-lines]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-line]
+[fixture: pie/blank-lines/hidden-before-comment-with-hidden-opener] [fixture:
+pie/blank-lines/hidden-semicolon-before-comment-with-hidden-opener] [fixture:
+info/blank-lines/title-hidden-before-percent-line] [fixture:
+info/blank-lines/title-hidden-semicolon-before-percent-line] [fixture:
+info/blank-lines/empty-title-hidden-semicolon-before-percent-line] [fixture:
+gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+[fixture:
+pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+[fixture: pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents]
+[test: pie/blank-lines/hidden-before-percents-and-nbsp] [test:
+pie/blank-lines/hidden-semicolon-before-percents-and-nbsp] [test:
+pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space]
+
+A bare `%%`, `%%%{wrap}%%%` (which leaves `%%`), and an unclosed `%%{!x` are no
+such lines, so their line feed reaches mermaid.js. The whitespace that indents a
+comment line, also a no-break space, U+2028, or U+2029, is not a statement.
+
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-bare-percents]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-percents]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-in-percents-line]
+[fixture: pie/blank-lines/hidden-semicolon-before-directive-between-percents]
+[fixture: pie/blank-lines/hidden-semicolon-before-unclosed-hidden-opener] [test:
+pie/blank-lines/hidden-semicolon-before-final-nbsp-comment] [test:
+pie/blank-lines/hidden-semicolon-before-final-ideographic-space-comment] [test:
+pie/blank-lines/hidden-semicolon-after-nbsp-comment] [test:
+pie/blank-lines/hidden-semicolon-before-final-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment]
+[test: pie/blank-lines/hidden-semicolon-after-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-nbsp-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment] [test:
+pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment]
+
+In an eventmodeling diagram, mermaid.js accepts the next statement on the line
+of a `title`, `accTitle:`, `accDescr:`, `data`, or `note` statement, so the
+spaces and tabs after an ignored `;` or directives are left out there. Those
+right after the form of such a statement stay.
+
+[fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/note-hidden-then-directive-and-space]
+[fixture: eventmodeling/blank-lines/note-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/acc-title-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/acc-descr-hidden-then-semicolon-and-space]
+[fixture: eventmodeling/blank-lines/title-hidden-then-space] [fixture:
+eventmodeling/blank-lines/acc-title-hidden-then-space] [fixture:
+eventmodeling/blank-lines/acc-descr-hidden-then-space] [fixture:
+eventmodeling/blank-lines/data-hidden-then-space] [fixture:
+eventmodeling/blank-lines/note-hidden-then-space]
+
+A blank line after a statement on the header line stays as it does between
+statements elsewhere, even after `title` and `accTitle:` in an eventmodeling
+diagram. It is left out after the header itself and after a statement that the
+formatter lets the next one follow on its line, such as the `axis` of a radar
+chart.
+
+[fixture: pie/blank-lines/header-statement-hidden-then-semicolon] [fixture:
+architecture/blank-lines/header-service-hidden-then-semicolon] [fixture:
+cynefin/blank-lines/header-transition-hidden-then-semicolon] [fixture:
+gitgraph/blank-lines/header-commit-hidden-then-semicolon] [fixture:
+info/blank-lines/header-title-hidden-then-semicolon] [fixture:
+packet/blank-lines/header-field-hidden-then-semicolon] [fixture:
+radar/blank-lines/header-title-hidden-then-semicolon] [fixture:
+wardley/blank-lines/header-component-hidden-then-semicolon] [fixture:
+pie/blank-lines/header-row-hidden-then-two-semicolons] [fixture:
+pie/blank-lines/header-hidden-then-semicolon-and-directive] [fixture:
+pie/blank-lines/header-hidden-then-semicolon-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon] [fixture:
+pie/blank-lines/header-hidden-then-semicolon] [fixture:
+pie/blank-lines/hidden-then-semicolon-at-end] [fixture:
+eventmodeling/blank-lines/header-frame-hidden-then-semicolon] [fixture:
+radar/blank-lines/header-axis-hidden-then-semicolon] [fixture:
+railroad/blank-lines/header-description-hidden-then-semicolon] [fixture:
+eventmodeling/blank-lines/header-title-hidden-then-semicolon] [fixture:
+eventmodeling/blank-lines/header-acc-title-hidden-then-semicolon] [fixture:
+pie/blank-lines/header-hidden-then-semicolon-before-comment-line] [fixture:
+pie/blank-lines/header-hidden-then-semicolon-before-directive-line]
+
+Where the next unit of a statement follows the form on its line, a run of spaces
+and tabs between them is printed as one space, and units that touch stay
+touching: `chaotic --> %%{!x}%%   confusion` is printed
+`chaotic --> %%{!x}%% confusion`.
+
+[fixture: cynefin/hidden-forms/hidden-gap-run] [fixture:
+gitgraph/hidden-directives/commit-hidden-run] [fixture:
+gitgraph/header/hidden-before-direction]
 
 A railroad statement, an axis, a curve, and an option of a radar chart, a domain
 and an item of a cynefin chart, and a frame, a model entity, a `gwt` statement,
-and an accessibility block of an eventmodeling diagram need none: mermaid.js
-reads the next line with and without the spaces, so they are whitespace at the
-end of a line, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-leaves out.
+and an accessibility block of an eventmodeling diagram need no line feed.
+mermaid.js reads the next line with and without the spaces, so they are
+whitespace at the end of a line, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out.
 
 [fixture: railroad/hidden-boundaries/ir-closing-padding] [fixture:
 railroad/hidden-boundaries/ebnf-closing-padding] [fixture:
 railroad/hidden-boundaries/peg-closing-padding] [fixture:
 radar/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
 cynefin/hidden-boundaries/no-line-feed-needed-dropped] [fixture:
-eventmodeling/hidden-forms/no-line-feed-needed-dropped]
+eventmodeling/hidden-forms/no-line-feed-needed-dropped] [fixture:
+eventmodeling/blank-lines/description-block-hidden-then-space]
 
 All other spaces and tabs after a form are left out as whitespace at the end of
 a line: after the header, where another line feed ends the statement, as that of
@@ -15249,8 +15340,8 @@ reject `switch`; the examples write `checkout` 160 times and never `switch`, so
 `Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
 printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
 diagram reads `::=` as `=`. The examples write `=` 35 times and `::=` never, so
-`::=` is printed `=` except where the line rule needs the colons to ignore a `;`
-outside a comment (see [Assignment](./railroad.md#assignment)). A range of a
+`::=` is printed `=` unless the [semicolon check](./railroad.md#semicolons)
+requires the colons (see [Assignment](./railroad.md#assignment)). A range of a
 packet diagram that starts and ends at the same position is the position alone;
 the examples write the position alone 7 times and the range with equal ends
 never, so `4-4` is printed `4`, unless something other than whitespace and the
@@ -19615,12 +19706,14 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the `style:#` in it that makes a `;` of the line ignored, so that the `;` is
   read. Lines are those of what the second removal leaves, and a statement whose
   keyword that removal takes, as the `accDescr:` of
-  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read. Where what one removal leaves
-  does not parse, the formatter decides from that text, without the second
-  removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a
-  directive that ends at the U+2028, and the `Z}%%` after it does not parse. A
-  statement after a value on the same line is no such statement. A `%%` left on
-  the line after mermaid.js removes directives can itself start the value. In
+  `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
+  it takes its value from a line past what the removal takes, so a `%%` line
+  with spaces there keeps them. Where what one removal leaves does not parse,
+  the formatter decides from that text, without the second removal: of
+  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a directive that ends
+  at the U+2028, and the `Z}%%` after it does not parse. A statement after a
+  value on the same line is no such statement. A `%%` left on the line after
+  mermaid.js removes directives can itself start the value. In
   `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
   reads the next line as its title. A line taken as a value starts no statement.
   A line is the value whether the tree has a statement on it or not: a line of
@@ -19652,9 +19745,11 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/comments/percent-line-after-header-hidden-block-kept] [fixture:
   gitgraph/comments/percent-line-after-header-hidden-block-kept] [fixture:
   pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
-  [fixture: pie/accessibility-lines/row-after-nested-directive-and-comment-kept]
-  [fixture: pie/accessibility-lines/row-after-nested-directive-after-colon-kept]
-  [fixture: pie/accessibility-lines/label-end-after-value-line-spaced] [fixture:
+  [fixture: pie/accessibility-lines/percent-line-space-after-nested-directive]
+  [fixture: pie/accessibility-lines/value-past-a-removed-statement] [fixture:
+  pie/accessibility-lines/row-after-nested-directive-and-comment-kept] [fixture:
+  pie/accessibility-lines/row-after-nested-directive-after-colon-kept] [fixture:
+  pie/accessibility-lines/label-end-after-value-line-spaced] [fixture:
   gitgraph/title-and-common-values/option-gap-after-value-line-spaced] [fixture:
   pie/accessibility-lines/label-after-empty-kept-to-its-end] [fixture:
   pie/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
@@ -23272,15 +23367,34 @@ spaces and tabs before the first style are left out, except before a `stroke:`
 of a `linkStyle` and a `fill` of one with link numbers (see
 [Single space gaps](./agentflow.md#single-space-gaps)), and the padding before a
 label comment that the label goes on after remains characters. Names keep erased
-click/empty parts and the one whitespace character that ends reading name text
-as a click id. A trailing whitespace-only part drops when replacing its
-separator with LF makes it exterior whitespace. Once the separator becomes a
-line break, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-the final spaces and tabs, as Prettier prints JavaScript `a = 1; \t\n` as
-`a = 1;\n`.
+`click` and empty parts. A click id needs one whitespace character to end it
+unless the input ends there. When a line break replaces a separator,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
+and tabs that are now outside the name, as Prettier prints JavaScript
+`a = 1; \t\n` as `a = 1;\n`. A flow or connector name with no other text needs
+one whitespace character of its own, in addition to the one after the keyword
+and any that ends a click id. When the line rule ignores a single `;` after the
+name text, the spaces that remain on either side of it count. At the end of a
+line that stays together, `connector click ""%%{x}%%  ;` keeps both spaces
+before the `;`. When `A[style:#x];connector ;` and two spaces are split over two
+lines, `connector` ends its line with two spaces (see
+[Names and headings](./agentflow.md#names-and-headings)).
 
 [fixture: agentflow/single-space-gaps/style-first-spaces] [fixture:
-agentflow/names-and-headings/empty-description-space-flow]
+agentflow/names-and-headings/empty-description-space-flow] [fixture:
+agentflow/names-and-headings/name-heading-needed-space-semicolon] [fixture:
+agentflow/names-and-headings/name-heading-blank-split-ignored-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-blank-joined-separator-tab]
+[fixture:
+agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
+[fixture:
+agentflow/names-and-headings/name-heading-blank-joined-space-after-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-click-blank-joined]
+[fixture:
+agentflow/names-and-headings/name-heading-click-blank-joined-directive-spaces]
+[fixture: agentflow/names-and-headings/name-heading-whitespace-split] [fixture:
+agentflow/names-and-headings/name-heading-click-id-joined-end-of-text] [fixture:
+agentflow/names-and-headings/name-heading-click-id-split]
 
 Click textBeforeUrl/textBeforeTooltip keeps each prefix and its source gaps. No
 reserved-click exception applies.
@@ -23507,8 +23621,10 @@ stereotype with the run otherwise than with one space (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 mermaid.js trims the text in these examples, so the Db is the same.
 
-The formatter prints one space after `<<` where removing it would change which
-`"` mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the following spacing rules apply. The
+formatter prints one space after `<<` where removing it would change which `"`
+mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
 `<< role key="staff">>` so the second `<` cannot start an HTML tag. If a tag is
 already open, as after a comment line `%% <a`, the quotes in this example belong
 to that tag either way, so the formatter removes the padding. At the other end,
@@ -23522,15 +23638,16 @@ usecase/stereotypes/attribute-tag-in-label] [fixture:
 usecase/stereotypes/attribute-tag-in-comment] [fixture:
 usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 
-Beside a directive (`%%{x}%%`), the whitespace is printed as the table below
-gives. A directive before the `<<` has a space on each side. After the `<<`, a
-run before the directive becomes one space, and the whitespace after the
-directive is left out where none stood before the directive, and stays where
-some stood. Before the `>>`, a run after the directive becomes one space, and
-the whitespace before the directive is normally left out where none stood after
-the directive, and stays where some stood. Inside the text, the whitespace
-beside a directive stays. The versions that count draw the written and the
-printed forms the same (see
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
+(`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
+a space on each side. After the `<<`, a run before the directive becomes one
+space, and the whitespace after the directive is left out where none stood
+before the directive, and stays where some stood. Before the `>>`, a run after
+the directive becomes one space, and the whitespace before the directive is
+normally left out where none stood after the directive, and stays where some
+stood. Inside the text, the whitespace beside a directive stays. The versions
+that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the
@@ -24572,7 +24689,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
+as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
@@ -24603,8 +24720,9 @@ directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
-PEG keep their flat layout. A line is not wrapped
+this layout. An ignored `;` can keep a call on one line (see
+[Semicolons](./railroad.md#semicolons)). EBNF, ABNF and PEG keep their flat
+layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -24708,13 +24826,26 @@ railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
-values/trivia. mermaid.js can ignore the last semicolon of such a line; in
-railroad this can remove a required terminator or an ABNF comment mark, so
-formatting could reject a rule or turn comment text into code. This source
-preservation protects both without predicting the line rule after movement. The
-cost is that names, strings and comments containing these strings leave their
-lines unformatted even without a colon/hash. Other lines format normally; words
-found only inside removed directives do not protect a line.
+values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
+printed text does not parse or has other tokens than the written text, rules on
+its original and printed lines stay as written, as many as are needed for the
+text to read as written. Otherwise a rule can lose its terminator or an ABNF
+comment can become part of a rule. The same
+[semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
+
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
+railroad/semicolons/ebnf-assignment-after-unrelated-directive] [fixture:
+railroad/semicolons/ir-closer-across-directive] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon] [fixture:
+railroad/semicolons/ir-after-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-closer-before-space] [fixture:
+railroad/semicolons/ir-closer-before-letter] [fixture:
+railroad/semicolons/ir-closer-at-end]
 
 [fixture: railroad/comments/ir-positions] [fixture:
 railroad/comments/ebnf-positions] [fixture: railroad/comments/abnf-positions]

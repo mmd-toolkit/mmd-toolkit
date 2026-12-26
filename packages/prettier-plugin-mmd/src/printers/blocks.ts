@@ -1915,7 +1915,8 @@ export function printBlock<Statement extends Positioned>(
       endsWithWhitespace:
         (endsTheLine &&
           last !== undefined &&
-          endsWithSpaceOrTab(source.text.slice(last.range[0], position))) ||
+          (rules.endsWithPrintedSpace?.(last) === true ||
+            endsWithSpaceOrTab(source.text.slice(last.range[0], position)))) ||
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
@@ -2460,6 +2461,45 @@ export function printInlineGap(
       !place.atLineEnd
       ? " "
       : ""
+  const run = readInlineRun(
+    source,
+    start,
+    end,
+    place,
+    ordinaryRule,
+    omittedRanges,
+    relocatedWhitespace,
+  )
+  if (run === undefined) return printAsWritten(source, start, end)
+  if (run === null) {
+    if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
+      return ordinaryRule === "space" || ordinaryRule === "single" ? " " : ""
+    const spaced =
+      !place.atLineStart &&
+      !place.atLineEnd &&
+      [...source.text.slice(start, end)].some(isWhitespace)
+    return spaced ? " " : ""
+  }
+  return [run.spaceBefore ? " " : "", run.doc, run.spaceAfter ? " " : ""]
+}
+
+/**
+ * The items of a kept gap and the spaces printed outside them. A layout
+ * that needs the space before a `;` asks here too (docs/agentflow.md, Names
+ * and headings). Null for no items, undefined for a gap kept as written.
+ */
+export function readInlineRun(
+  source: Source,
+  start: number,
+  end: number,
+  place: InlinePlace,
+  ordinaryRule?: GapRule,
+  omittedRanges: readonly Range[] = [],
+  relocatedWhitespace: readonly Range[] = [],
+):
+  | Pick<ItemRun, "printedParts" | "spaceBefore" | "doc" | "spaceAfter">
+  | null
+  | undefined {
   const keepsSeparators = keepsLineSemicolons(
     source,
     start,
@@ -2474,22 +2514,20 @@ export function printInlineGap(
   // (docs/compatibility.md, A comment line after U+2028 or U+2029). `printBlock`
   // keeps the other gaps of a region as written before it gets here (see
   // `findJoiningRegionEndInLine`, which says why the two are not one decision).
-  if (gap.breaksLine) return printAsWritten(source, start, end)
+  if (gap.breaksLine) return undefined
   const run = gap.leading ?? gap.trailing
-  if (run === null) {
-    if (ordinaryRule !== undefined && !place.atLineStart && !place.atLineEnd)
-      return ordinaryRule === "space" || ordinaryRule === "single" ? " " : ""
-    const spaced =
-      !place.atLineStart &&
-      !place.atLineEnd &&
-      [...source.text.slice(start, end)].some(isWhitespace)
-    return spaced ? " " : ""
-  }
+  if (run === null) return null
   // A directive and a `;` that the line rule ignores are removed from the
   // text: the gap follows its ordinary rule as if they were absent (see
   // `printAbsentItems`).
   const absent = printAbsentItems(source, start, end, run, ordinaryRule, place)
-  if (absent !== null) return absent.doc
+  if (absent !== null)
+    return {
+      printedParts: run.printedParts,
+      spaceBefore: false,
+      doc: absent.doc,
+      spaceAfter: false,
+    }
   // The spaces and tabs between the text of a title or accessibility line and
   // a `;` that the line rule ignores are not printed: the `;` stands against
   // the text, as it does where nothing follows it (docs/compatibility.md,
@@ -2497,13 +2535,15 @@ export function printInlineGap(
   // The same holds for a `;` that follows a directive that follows the text.
   const standsAgainstText =
     place.followsTextLine === true && run.startsWithIgnoredSemicolon
-  return [
-    run.spaceBefore && !place.atLineStart && !standsAgainstText ? " " : "",
-    place.followsTextLine === true
-      ? run.docWithSemicolonsAgainstItems
-      : run.doc,
-    run.spaceAfter && !place.atLineEnd ? " " : "",
-  ]
+  return {
+    printedParts: run.printedParts,
+    spaceBefore: run.spaceBefore && !place.atLineStart && !standsAgainstText,
+    doc:
+      place.followsTextLine === true
+        ? run.docWithSemicolonsAgainstItems
+        : run.doc,
+    spaceAfter: run.spaceAfter && !place.atLineEnd,
+  }
 }
 
 /**
