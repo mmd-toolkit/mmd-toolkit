@@ -629,6 +629,42 @@ function countGapsBeforePercentBrace(
 }
 
 /**
+ * Whether the printer leaves out the spaces and tabs after a `%%` with nothing
+ * else, directives aside, which mermaid.js then does not remove: not where the
+ * diagram type keeps them (`keepsEnd`).
+ */
+function isPrintedAsBarePercents(
+  source: Source,
+  comment: { readonly type: string; readonly range: Range },
+  keepsEnd: boolean,
+): boolean {
+  return !keepsEnd && trimsToBarePercents(source, comment, isSpaceOrTab)
+}
+
+/**
+ * Whether the gap from `start` to `end` is printed with a `%%` comment that
+ * mermaid.js reads: one on a line of its own that is no comment line once
+ * printed (`ItemLine.bareMarker`), or one after the thing before the gap that
+ * is printed as `%%` alone.
+ */
+export function printsBarePercentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { trailing, lines } = readGap(source, start, end, false)
+  return (
+    lines.some((line) => line.bareMarker) ||
+    (trailing !== null &&
+      findTriviaBetween(source, ...trailing.range).some(
+        (item) =>
+          item.type === "Comment" &&
+          isPrintedAsBarePercents(source, item, trailing.endsWithWhitespace),
+      ))
+  )
+}
+
+/**
  * Whether the printed comment is a comment line that mermaid.js removes (see
  * `isCommentLine`): not where the printer leaves out the whitespace after a
  * `%%` with nothing else, which makes it a line of `%%` alone. For the comment
@@ -645,9 +681,7 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return (
-      run.endsWithWhitespace || !trimsToBarePercents(source, item, isSpaceOrTab)
-    )
+    return !isPrintedAsBarePercents(source, item, run.endsWithWhitespace)
   return (
     !trimsToBarePercents(source, item) ||
     keepsEndWhitespace(source, item, item.range[0], part.startsLine)
