@@ -1,15 +1,11 @@
+import { lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
-  findHiddenFormStartingAt,
-  findReadStart,
   findTokensBetween,
-  findTriviaAt,
-  isAtLineEnd,
   isLineSeparator,
   isSeparatorGapCharacter,
-  isWhitespace,
-  skipBlanksAndRemoved,
   skipRemoved,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -41,9 +37,10 @@ const joinedBySource = new WeakMap<
  * `accTitle:` or an `accDescr:` that has none before it. Their lexer, built
  * with jison, takes `accTitle`, `\s*`, `:`, and `\s*` before it reads the
  * value, so the whitespace after an empty `:` includes the line breaks, and
- * the next statement, after the blank lines and the comments and directives
- * that mermaid.js removes first, is the value. The text of that statement is
- * the title or the description there, so it stays as written. The pinned
+ * the value is the first line that holds more than whitespace once mermaid.js
+ * has removed the directives and the comment lines. Where the next statement
+ * starts on that line, its text is the title or the description there, so it
+ * stays as written. The pinned
  * grammar ends the value at the end of its line and reads the next line as a
  * statement (docs/pie.md, Accessibility lines). Only a pie chart and a gitGraph
  * are read so by a version that counts: the other diagram types whose grammar
@@ -68,22 +65,29 @@ export function isReadAsAccValueByOlderVersions(
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyItem[]) : []
     let afterEmptyAcc = false
-    let afterReadAcc = false
+    /** The end of an empty accessibility line that can take a later value. */
+    let valueFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
-      if (afterEmptyAcc || afterReadAcc) kept.add(item)
-      if (afterReadAcc) values.add(item)
+      // Only a statement that starts on the first line that 10.9.8 reads after
+      // an empty one is its value: a line with no statement can be the value
+      // too (docs/compatibility.md, Accessibility lines that the oldest
+      // version reads to the end).
+      const isValue =
+        valueFrom !== undefined &&
+        !textRead(source, valueFrom, item.range[0]).trimStart().includes("\n")
+      if (afterEmptyAcc || isValue) kept.add(item)
+      if (isValue) values.add(item)
       // A line taken as a value starts no statement in that reading.
       const empty =
         (item.type.endsWith("AccTitleStatement") ||
           item.type.endsWith("AccDescrStatement")) &&
         hasNoValue(item)
       afterEmptyAcc = !afterEmptyAcc && empty
-      afterReadAcc =
-        !afterReadAcc &&
-        empty &&
-        !takesNoLaterAccValue(source, item) &&
-        !readsNoStatementNext(source, item.range[1])
+      valueFrom =
+        !isValue && empty && !takesNoLaterAccValue(source, item)
+          ? item.range[1]
+          : undefined
     }
     joined = { kept, values }
     joinedBySource.set(source, joined)
@@ -95,11 +99,9 @@ export function isReadAsAccValueByOlderVersions(
  * Whether an empty accessibility line of pie or gitGraph takes no later value.
  * A `%%` left on the line after directive removal is already a value
  * (docs/compatibility.md, Accessibility lines that the oldest version reads
- * to the end). An ignored `;` beside the colon means that a `%%{` block
- * that is no directive put `style:#` before the keyword. 10.9.8 reads no
- * accessibility statement there (docs/compatibility.md, A line of `%%`
- * alone). The `;` can stand before the `:` or be the first character read
- * after it, inside the range of the statement or outside it.
+ * to the end). One left before the keyword on its line, as of a `%%{` block
+ * that is no directive, makes 10.9.8 read the rest of the line as a comment,
+ * so it reads no accessibility statement there (the same section).
  */
 export function takesNoLaterAccValue(
   source: Source,
@@ -109,48 +111,16 @@ export function takesNoLaterAccValue(
     return false
   }
   const [start, end] = statement.range
+  if (textRead(source, lineStartOf(source, start), start).includes("%%")) {
+    return true
+  }
   const colon = findTokensBetween(source, start, end).find(
     (token) => token.value === ":",
   )
-  const valueStart = colon?.range[1] ?? end
-  let next = skipRemoved(source, valueStart)
+  let next = skipRemoved(source, colon?.range[1] ?? end)
   while (isSeparatorGapCharacter(source.text[next]))
     next = skipRemoved(source, next + 1)
-  if (source.text.startsWith("%%", next)) return true
-  const after = findReadStart(source, valueStart)
-  return findTokensBetween(source, start, after + 1).some((token) =>
-    source.ignoredSemicolons.has(token.range[0]),
-  )
-}
-
-/**
- * Whether the first line after `offset` that 10.9.8 reads holds no statement of
- * the tree: a `%%` and nothing else, or a hidden `%%{` block and nothing else.
- * It removes blank lines, directives, and comments with a character after their
- * `%%` first, and leaves those two, so such a line is the value of an empty
- * accessibility line (docs/compatibility.md, A line of `%%` alone).
- */
-function readsNoStatementNext(source: Source, offset: number): boolean {
-  let position = offset
-  while (position < source.text.length) {
-    const trivia = findTriviaAt(source, position)
-    if (trivia !== undefined) {
-      if (isBarePercentLine(source, position)) return true
-      position = trivia.range[1]
-    } else if (isWhitespace(source.text[position])) position++
-    else break
-  }
-  const form = findHiddenFormStartingAt(source, position)
-  if (form === undefined) return false
-  const rest = skipBlanksAndRemoved(source, form.range[1], source.text.length)
-  return isAtLineEnd(source, rest)
-}
-
-/** Whether a `%%` with nothing after it on its line starts at `offset`. */
-function isBarePercentLine(source: Source, offset: number): boolean {
-  if (!source.text.startsWith("%%", offset)) return false
-  const after = source.text[offset + 2]
-  return after === undefined || after === "\n" || after === "\r"
+  return source.text.startsWith("%%", next)
 }
 
 /** Whether an `accTitle:` or `accDescr:` statement has no value, or whitespace only. */
@@ -202,6 +172,14 @@ export function findPercentLineReadByOlderVersions(
   const valueEnd = (value.range as readonly [number, number])[1]
   if (!isLineSeparator(source.text[valueEnd - 1])) return undefined
   const position = skipRemoved(source, valueEnd)
-  if (position === valueEnd) return undefined
-  return isBarePercentLine(source, position) ? position + 2 : undefined
+  if (
+    position === valueEnd ||
+    !source.text.startsWith("%%", position) ||
+    source.text.startsWith("%%{", position)
+  )
+    return undefined
+  const after = source.text[position + 2]
+  return after === undefined || after === "\n" || after === "\r"
+    ? position + 2
+    : undefined
 }

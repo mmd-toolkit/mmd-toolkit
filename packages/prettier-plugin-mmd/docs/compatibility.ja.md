@@ -19176,8 +19176,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   `accDescr: %% note` の説明は `%% note` なので、
   その下の `accTitle:` は次の文を題として読みます。
   値として読まれた行は文を始めません。
-  `%%` だけの行や、隠れた `%%{` ブロックだけの行も、木に文はありませんが、
-  そうした行になります。
+  値になるのは、mermaid.js がディレクティブとコメント行を取り除いた後で、
+  空白のほかに何かがある最初の行です。
+  その行に木の文がなくても同じで、`%%` だけの行、`%%{}%% %% c` の行、
+  `%%%%{x}%%` の行、閉じていない `%%{! x` の行も値になります。
+  `pie %%{}%% accDescr:` のように、
+  `accTitle:` や `accDescr:` の手前の同じ行に `%%` が残ると、
+  その版は行の残りをコメントとして読むので、その文は後の行を値にしません。
   固定した文法では値が `%%` の前で終わります。
   その文法で空の値と同じように組になる文も、書かれたまま残します。
 
@@ -19190,6 +19195,15 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/accessibility-lines/three-lines-after-inline-comment]
   [fixture: pie/accessibility-lines/statement-after-unread-acc-title-kept]
   [fixture: gitgraph/title-and-common-values/acc-title-after-unread-line-keeps-commit]
+  [fixture: pie/comments/percent-line-after-percent-line-value]
+  [fixture: pie/comments/percent-line-after-block-and-comment-value]
+  [fixture: pie/comments/percent-line-after-percent-and-directive-value]
+  [fixture: pie/comments/percent-line-after-unclosed-block-value]
+  [fixture: gitgraph/comments/percent-line-after-block-and-comment-value]
+  [fixture: pie/comments/percent-line-after-comment-and-directive-line]
+  [fixture: pie/comments/percent-line-after-header-hidden-block-kept]
+  [fixture: gitgraph/comments/percent-line-after-header-hidden-block-kept]
+  [fixture: pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
 
 - 値の後の `%%` は本文の一部なので、`accTitle` では前の空白を残します。
   `accTitle` の連なりは、`accTitle: Value   %% note` のように、
@@ -19670,8 +19684,8 @@ pie と gitGraph では、10.9.8 はコロンの後ろで同じ行に残る `%%`
 そのため `accTitle: %% inline` の下の `%%` と空白 1 つの行は、空白を落とします。
 `accDescr: %% note` と空の `accTitle:` が続いた後では、
 `%%` だけにするとそれが題になるため、空白を残します。
-その `accTitle:` の値が `%%` だけの行か隠れたブロックの行のときは、
-その下の `accDescr:` が後の行を値にします。
+その `accTitle:` の値が、`%%` だけの行や隠れたブロックの行のように、
+文のない行のときは、その下の `accDescr:` が後の行を値にします。
 そこの `%%` と空白 1 つの行は、`%%` だけにするとそれが説明になるため、
 空白を残します。
 

@@ -19127,10 +19127,15 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   on the line after mermaid.js removes directives can itself start the value. In
   `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
   takes the next statement as its title. A line taken as a value starts no
-  statement; a line of `%%` alone or of a hidden `%%{` block alone can be such a
-  line, though the tree has no statement for it. The formatter also keeps the
-  statements paired in the same way with empty values in the pinned grammar,
-  which ends the value before the `%%`.
+  statement. The value is the first line that holds more than whitespace once
+  mermaid.js has removed the directives and the comment lines, whether the tree
+  has a statement on it or not: a line of `%%` alone, of `%%{}%% %% c`, of
+  `%%%%{x}%%`, or of an unclosed `%%{! x` is taken so. A `%%` that is still
+  before an `accTitle:` or `accDescr:` on its line, as of
+  `pie %%{}%% accDescr:`, makes that version read the rest of the line as a
+  comment, so that statement takes no value from a later line. The formatter
+  also keeps the statements paired in the same way with empty values in the
+  pinned grammar, which ends the value before the `%%`.
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
@@ -19143,6 +19148,15 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/accessibility-lines/three-lines-after-inline-comment] [fixture:
   pie/accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
   gitgraph/title-and-common-values/acc-title-after-unread-line-keeps-commit]
+  [fixture: pie/comments/percent-line-after-percent-line-value] [fixture:
+  pie/comments/percent-line-after-block-and-comment-value] [fixture:
+  pie/comments/percent-line-after-percent-and-directive-value] [fixture:
+  pie/comments/percent-line-after-unclosed-block-value] [fixture:
+  gitgraph/comments/percent-line-after-block-and-comment-value] [fixture:
+  pie/comments/percent-line-after-comment-and-directive-line] [fixture:
+  pie/comments/percent-line-after-header-hidden-block-kept] [fixture:
+  gitgraph/comments/percent-line-after-header-hidden-block-kept] [fixture:
+  pie/comments/row-after-header-hidden-block-and-directive-over-lines-kept]
 
 - A `%%` after the value is part of the text, so the whitespace before it stays
   in an `accTitle` (`accTitle: Value   %% note`), whose runs stay as written
@@ -19634,9 +19648,10 @@ In pie and gitGraph, a `%%` left on the line after the colon already supplies
 the value in 10.9.8. A line of `%%` and a space below `accTitle: %% inline`
 therefore loses its space. Below `accDescr: %% note` followed by an empty
 `accTitle:`, it keeps the space, since `%%` alone would become the title. Where
-a line of `%%` alone or of a hidden block is the value of that `accTitle:`, the
-`accDescr:` below it takes a later line, and a line of `%%` and a space there
-keeps its space, since `%%` alone would become the description.
+a line that holds no statement, as a line of `%%` alone or of a hidden block
+does, is the value of that `accTitle:`, the `accDescr:` below it takes a later
+line, and a line of `%%` and a space there keeps its space, since `%%` alone
+would become the description.
 
 [fixture: pie/comments/percent-line-after-inline-comment-and-acc-title]
 [fixture: pie/comments/percent-line-after-percent-line-value] [fixture:
