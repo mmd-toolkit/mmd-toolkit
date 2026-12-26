@@ -3145,7 +3145,12 @@ export function splitsClosing(
 ): boolean {
   if (kept.splitClosings !== undefined) {
     const { first } = printedLineOf(source, closingStart, { kept })
-    return first === closingStart
+    // Where only directives stand before the closing on its line, it joins
+    // nothing.
+    return (
+      first === closingStart ||
+      (printedEnd !== undefined && printedEnd <= first)
+    )
   }
   const line = lineStartOf(source, closingStart)
   if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
