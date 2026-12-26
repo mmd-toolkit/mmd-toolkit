@@ -2822,6 +2822,101 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TB\nsubgraph   S\ndirection BT\nend\nsubgraph subGraph0\ndirection LR\u2028[direction TB]\nend\n",
     "flowchart TD\n  subgraph   S\n    direction BT\n  end\n  subgraph subGraph0\n    direction LR\u2028[direction TB]\n  end\n",
   ],
+  [
+    "U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph A\ndirection RL\nsubgraph A\ndirection LR\u2028[direction TB]\nX\nend\nY\nend\n",
+    "flowchart TD\n  subgraph A\n    direction RL\n    subgraph A\n      direction LR\u2028[direction TB]\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph A\ndirection LR\u2028[direction TB]\nsubgraph A\ndirection RL\nX\nend\nY\nend\n",
+    "flowchart TD\n  subgraph A\n    direction LR [direction TB]\n    subgraph A\n      direction RL\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection RL\nB\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nC\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction RL\n    B\n  end\n  subgraph S\n    direction LR [direction TB]\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart",
+    'flowchart TB\nsubgraph "#x;"[T]\ndirection BT\nA\nend\nsubgraph "ﬂ°x¶ß"[T]\ndirection LR\u2028[direction TB]\nB\nend\n',
+    'flowchart TD\n  subgraph "#x;"[T]\n    direction BT\n    A\n  end\n  subgraph "ﬂ°x¶ß"[T]\n    direction LR\u2028[direction TB]\n    B\n  end\n',
+  ],
+  [
+    "U+2028 in a direction statement of a flow around one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection LR\u2028[direction TB]\nflow F\ndirection RL\nX\nend\nY\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction LR\u2028[direction TB]\n    flow F\n      direction RL\n      X\n    end\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one of the same id without a `direction`, with `flowchart.inheritDir`, in an agentflow diagram",
+    "---\nconfig:\n  flowchart:\n    inheritDir: true\n---\nagentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nA\nend\nflow S\nB\nend\n",
+    "---\nconfig:\n  flowchart:\n    inheritDir: true\n---\nagentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\nsubgraph S\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n  subgraph S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram",
+    'agentflow-beta TB\nflow "#x;"\ndirection LR\u2028[direction TB]\nA\nend\nflow "ﬂ°x¶ß"\ndirection BT\nB\nend\n',
+    'agentflow-beta TB\n  flow "#x;"\n    direction LR\u2028[direction TB]\n    A\n  end\n  flow "ﬂ°x¶ß"\n    direction BT\n    B\n  end\n',
+  ],
+  [
+    "U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection LR\u2028[direction TB]\nA\nend\nflow F\nB\nend\nflow F\ndirection BT\nC\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction LR [direction TB]\n    A\n  end\n  flow F\n    B\n  end\n  flow F\n    direction BT\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection %%{x}%%\u2028LR\u2028[direction TB]\nA\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction %%{x}%%\u2028LR [direction TB]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection %%{x\n}%% LR\u2028[direction TB]\nA\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction %%{x\n    }%%LR\u2028[direction TB]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart",
+    "flowchart TB\nsubgraph subGraph2\ndirection BT\nA\nend\nsubgraph S\ndirection BT\nB\nend\nsubgraph   S\ndirection LR\u2028[direction TB]\nC\nend\n",
+    "flowchart TD\n  subgraph subGraph2\n    direction BT\n    A\n  end\n  subgraph S\n    direction BT\n    B\n  end\n  subgraph   S\n    direction LR [direction TB]\n    C\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that another follows, after a subgraph with the same id without a `direction`, in a flowchart",
+    "flowchart TB\nsubgraph S\nA\nend\nsubgraph S\ndirection LR\u2028[direction TB]\ndirection BT\nB\nend\n",
+    "flowchart TD\n  subgraph S\n    A\n  end\n  subgraph S\n    direction LR [direction TB]\n    direction BT\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph around one with the same id without a `direction`, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nsubgraph S\nA\nend\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    subgraph S\n      A\n    end\n    direction LR [direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph after one without a `direction` that has its id in some versions, in a swimlane diagram",
+    "swimlane-beta TB\nsubgraph S\nA\nend\nsubgraph   S\ndirection LR\u2028[direction TB]\nB\nend\n",
+    "swimlane-beta TB\n  subgraph S\n    A\n  end\n  subgraph   S\n    direction LR\u2028[direction TB]\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement that follows another in its flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\ndirection RL\ndirection LR\u2028[direction TB]\nX\nend\n",
+    "agentflow-beta TB\n  flow F\n    direction RL\n    direction LR\u2028[direction TB]\n    X\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow inside one with the same id that has a `direction`, in an agentflow diagram",
+    "agentflow-beta TB\nflow F\nflow F\ndirection LR\u2028[direction TB]\nX\nend\ndirection RL\nY\nend\n",
+    "agentflow-beta TB\n  flow F\n    flow F\n      direction LR [direction TB]\n      X\n    end\n    direction RL\n    Y\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement outside a flow, in an agentflow diagram",
+    "agentflow-beta TB\ndirection LR\u2028[direction TB]\nA\n",
+    "agentflow-beta TB\n  direction LR [direction TB]\n  A\n",
+  ],
 ]
 
 /**
@@ -4233,6 +4328,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  direction\u2028%% c\n\n   LR\n",
   ],
   [
+    "an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line",
+    "erDiagram\ndirection\u2029%% c\n\n   LR\n",
+    "erDiagram\n  direction\u2029%% c\n\n   LR\n",
+  ],
+  [
     "a directive line after a comment line after U+2028 after direction, and the rest of the statement on the next line",
     "erDiagram\ndirection\u2028%% c\n%%{init: {}}%%\n   LR\n",
     "erDiagram\n  direction\u2028%% c\n%%{init: {}}%%\n   LR\n",
@@ -4376,6 +4476,31 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph",
     "erDiagram\nsubgraph G\nT { int a List~int~ b } B {\u2028\n} subgraph S accDescr {}\nend\nend\n",
     "erDiagram\n  subgraph G\n    T { int a List~int~ b } B {\u2028\n    } subgraph S accDescr {}\n    end\n  end\n",
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2028\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2028\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block that U+2029 follows",
+    'erDiagram\n"Alpha" { int x "style:#x" };\u2029\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" };\u2029\n',
+  ],
+  [
+    "a kept semicolon after the closing brace of an ER attribute block and U+00A0",
+    'erDiagram\n"Alpha" { int x "style:#x" }\u00a0;\n',
+    'erDiagram\n  "Alpha" { int x "style:#x" }\u00a0;\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2028 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2028\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2028\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+2029 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u2029\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u2029\n',
   ],
   [
     "an empty attribute block over several lines after a name in quotes and U+2028",
@@ -6303,6 +6428,66 @@ const ganttLineSeparatorExamples: readonly (readonly [
 const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
   [
     [
+      "U+00A0 before a list with U+FEFF between its items",
+      "gantt\nincludes\u00a0a\ufeffb\n",
+      "gantt\n  includes\u00a0a\ufeffb\n",
+    ],
+    [
+      "spaces before a list with U+FEFF between its items",
+      "gantt\nincludes   a\ufeffb  \n",
+      "gantt\n  includes   a\ufeffb\n",
+    ],
+    [
+      "a comma list with U+FEFF between its items",
+      "gantt\nexcludes a ,b\ufeffc\n",
+      "gantt\n  excludes a ,b\ufeffc\n",
+    ],
+    [
+      "U+FEFF before a comma that ends a list",
+      "gantt\nincludes   a\ufeff,\n",
+      "gantt\n  includes   a\ufeff,\n",
+    ],
+    [
+      "U+FEFF in a directive inside a list",
+      'gantt\nincludes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
+      'gantt\n  includes   a   %%{init: {"x":"\ufeff"}}%%   b\n',
+    ],
+    [
+      "U+FEFF in a directive before the first item of a list",
+      'gantt\nincludes   %%{init: {"x":"\ufeff"}}%%   a   b\n',
+      'gantt\n  includes %%{init: {"x":"\ufeff"}}%% a b\n',
+    ],
+    [
+      "U+FEFF before the first item of a list",
+      "gantt\nincludes   \ufeffa  b\n",
+      "gantt\n  includes a b\n",
+    ],
+    [
+      "U+FEFF before a directive that follows a list",
+      "gantt\nincludes   a\ufeff %%{init: {}}%%\n",
+      "gantt\n  includes a %%{init: {}}%%\n",
+    ],
+    [
+      "U+FEFF in a directive that follows a list",
+      'gantt\nincludes   a %%{init: {"x":"\ufeff"}}%%\n',
+      'gantt\n  includes a %%{init: {"x":"\ufeff"}}%%\n',
+    ],
+    [
+      "U+FEFF at the end of a list's line",
+      "gantt\nincludes   a,\ufeff\n",
+      "gantt\n  includes a,\n",
+    ],
+    [
+      "U+00A0 between a keyword and a directive that ends its line",
+      "gantt\naccDescr:\u00a0%%{init: {}}%%\nD\n",
+      "gantt\n  accDescr:\u00a0%%{init: {}}%%\n    D\n",
+    ],
+    [
+      "U+00A0 after a directive that ends a line",
+      "gantt\nweekday %%{init: {}}%%\u00a0\nmonday\n",
+      "gantt\n  weekday %%{init: {}}%%\u00a0\n    monday\n",
+    ],
+    [
       "U+00A0 before a list of whitespace only",
       "gantt\nincludes\u00a0%%{x}%% \n",
       "gantt\n  includes\u00a0%%{x}%% \n",
@@ -6698,6 +6883,16 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "U+2028 between direction and its value",
     "requirementDiagram\ndirection\u2028LR\n",
     "requirementDiagram\n  direction\u2028LR\n",
+  ],
+  [
+    "U+2029 and a comment line between direction and its value",
+    "requirementDiagram\ndirection\u2029%% c\n LR\n",
+    "requirementDiagram\n  direction\u2029%% c\n LR\n",
+  ],
+  [
+    "U+2028 and a comment line between direction and its value",
+    "requirementDiagram\ndirection\u2028%% c\n LR\n",
+    "requirementDiagram\n  direction\u2028%% c\n LR\n",
   ],
   [
     "U+2028 inside an accessibility text",
@@ -7684,6 +7879,20 @@ it("blanks after the blocks of a subgraph line that a click names", async () => 
       `flowchart LR\n  subgraph "S"accDescr {}${blank}\n    A\n  end\n  click S href "u"\n`,
     )
   }
+})
+
+it("flowchart: keeps the ; after 1accDescr with U+2028 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA-->1accDescr;\u2028\n;%%{x}%%;:\n",
+    "flowchart LR\n  A --> 1accDescr;\n  %%{x}%% :\n",
+  )
+})
+
+it("flowchart: keeps the ; after 1accDescr with U+2029 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA-->1accDescr;\u2029\n;%%{x}%%;:\n",
+    "flowchart LR\n  A --> 1accDescr;\n  %%{x}%% :\n",
+  )
 })
 
 it("flowchart description block before a removed comment after U+2029", async () => {
@@ -53793,6 +54002,118 @@ describe("a directive and a no-break space before a line break", () => {
   })
 })
 
+describe("a no-break space beside a line break after a directive", () => {
+  it.each([
+    [
+      "a flowchart accDescr line, the no-break space before the directive",
+      "flowchart TD\naccDescr:\u00a0%%{x}%%\nD\n",
+      "flowchart TD\n  accDescr: %%{x}%% D\n",
+    ],
+    [
+      "a flowchart accDescr line with its `:` on the next line, the no-break space",
+      "flowchart TD\naccDescr\n:\u00a0%%{x}%%\nD\n",
+      "flowchart TD\n  accDescr\n    : %%{x}%% D\n",
+    ],
+    [
+      "an agentflow accTitle line, the no-break space after the directive",
+      "agentflow-beta\naccTitle: %%{x}%%\u00a0\nD\n",
+      "agentflow-beta\n  accTitle: %%{x}%% D\n",
+    ],
+    [
+      "a flowchart accTitle line, the no-break space before a separator",
+      "flowchart TD\naccTitle:\u00a0\u2028%%{x}%%\nD\n",
+      "flowchart TD\n  accTitle: %%{x}%% D\n",
+    ],
+    [
+      "the brace of a composite state, the no-break space before the directive",
+      "stateDiagram-v2\nstate D\u00a0%%{x}%%\n{ a }\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    a\n  }\n",
+    ],
+    [
+      "the brace of a composite state, the no-break space after the directive",
+      "stateDiagram-v2\nstate D %%{x}%%\u00a0\n{ a }\n",
+      "stateDiagram-v2\n  state D %%{x}%% {\n    a\n  }\n",
+    ],
+    [
+      "the brace of a C4 boundary, the no-break space before the directive",
+      'C4Context\nBoundary(a, "b")\u00a0%%{x}%%\n{\nPerson(p, "P")\n}\n',
+      'C4Context\n  Boundary(a, "b") %%{x}%% {\n    Person(p, "P")\n  }\n',
+    ],
+    [
+      "the brace of a C4 boundary, the no-break space after the directive",
+      'C4Context\nBoundary(a, "b") %%{x}%%\u00a0\n{\nPerson(p, "P")\n}\n',
+      'C4Context\n  Boundary(a, "b") %%{x}%% {\n    Person(p, "P")\n  }\n',
+    ],
+    [
+      "the brace of an accDescr block, the no-break space before the directive",
+      "architecture-beta\naccDescr\u00a0%%{x}%%\n{ d }\n",
+      "architecture-beta\n  accDescr%%{x}%%: d\n",
+    ],
+    [
+      "an empty class body, the no-break space before the directive",
+      "classDiagram\nclass A {\u00a0%%{x}%%\n}\n",
+      "classDiagram\n  class A { %%{x}%%}\n",
+    ],
+    [
+      "an eventmodeling frame, the no-break space before the directive",
+      "eventmodeling\ntf\u00a0%%{x}%%\n01 evt A\n",
+      "eventmodeling\ntf %%{x}%% 01 evt A\n",
+    ],
+    [
+      "the start of the next line, a no-break space",
+      "stateDiagram-v2\nA %%{x}%%\n\u00a0--> B\n",
+      "stateDiagram-v2\n  A %%{x}%% --> B\n",
+    ],
+    [
+      "a C4 title keeps a no-break space at the start of the next line",
+      "C4Context\ntitle%%{x}%%\n\u00a0hi\n",
+      "C4Context\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
+      "a gantt title keeps a no-break space at the start of the next line",
+      "gantt\ntitle%%{x}%%\n\u00a0hi\n",
+      "gantt\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
+      "a sequence title keeps a no-break space at the start of the next line",
+      "sequenceDiagram\ntitle%%{x}%%\n\u00a0hi\n",
+      "sequenceDiagram\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
+      "an accDescr block, U+2028 and a line break between directives",
+      "architecture-beta\naccDescr %%{x}%%\u2028\n %%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
+      "an accDescr block, a no-break space at the start of the line of a second directive",
+      "architecture-beta\naccDescr %%{x}%%\n\u00a0%%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
+      "an accDescr block after a style line, a no-break space between directives",
+      'radar-beta\naxis a["style:#x;"] accDescr %%{x}%%\u00a0%%{y}%%\n{ D; }\n',
+      'radar-beta\n  axis a["style:#x;"]\n  accDescr%%{x}%%%%{y}%%: D;\n',
+    ],
+    [
+      "a gantt accDescr line keeps the no-break space and the line break",
+      "gantt\naccDescr:\u00a0%%{x}%%\nT\n",
+      "gantt\n  accDescr:\u00a0%%{x}%%\n    T\n",
+    ],
+    [
+      "a state transition keeps the no-break space before the directive",
+      "stateDiagram-v2\nA\u00a0%%{x}%%\n--> B\n",
+      "stateDiagram-v2\n  A\u00a0%%{x}%%\n    --> B\n",
+    ],
+    [
+      "a state transition keeps the no-break space after the directive",
+      "stateDiagram-v2\nA %%{x}%%\u00a0\n--> B\n",
+      "stateDiagram-v2\n  A %%{x}%%\u00a0\n    --> B\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("ishikawa whitespace after the directives of a line with a `;`", () => {
   it.each([
     [
@@ -54076,6 +54397,555 @@ describe("a direction line that starts with %% after another statement on its li
       "requirement: puts a direction line on a line of its own where an earlier one that stays gives the same direction",
       "requirementDiagram\naccDescr {a} %% direction LR\naccDescr {\u2028b} %% direction LR\n",
       "requirementDiagram\naccDescr { a } %% direction LR\n  accDescr: b\n  %% direction LR\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a direction line that printing a statement on one line would make", () => {
+  it.each([
+    [
+      "ER: keeps a classDef over lines as written where one line would be a direction line",
+      "erDiagram\nclassDef c x:y, \n:direction LR\n",
+      "erDiagram\n  classDef c x:y, \n:direction LR\n",
+    ],
+    [
+      "ER: keeps a style over lines as written where one line would be a direction line",
+      "erDiagram\nstyle A x:y, \n:direction LR\n",
+      "erDiagram\n  style A x:y, \n:direction LR\n",
+    ],
+    [
+      "ER: keeps a classDef over lines as written where U+2028 stands before the style with the direction",
+      "erDiagram\nclassDef c x:y, \n\u2028:direction LR\n",
+      "erDiagram\n  classDef c x:y, \n\u2028:direction LR\n",
+    ],
+    [
+      "ER: keeps a classDef over lines as written where the direction value stands on the next line",
+      "erDiagram\nclassDef c x:y, \n:direction\nLR\n",
+      "erDiagram\n  classDef c x:y, \n:direction\n  LR\n",
+    ],
+    [
+      "ER: keeps a classDef over lines as written in a subgraph",
+      "erDiagram\nsubgraph s\nclassDef c x:y, \n:direction LR\nend\n",
+      "erDiagram\n  subgraph s\n    classDef c x:y, \n:direction LR\n  end\n",
+    ],
+    [
+      "ER: joins a classDef where U+2028 inside a style stops the direction line",
+      "erDiagram\nclassDef c x:y, \na\u2028:direction LR\n",
+      "erDiagram\n  classDef c x:y, a\u2028:direction LR\n",
+    ],
+    [
+      "ER: joins a classDef where no direction value follows the direction",
+      "erDiagram\nclassDef c x:y, \n:direction, LR:1\n",
+      "erDiagram\n  classDef c x: y, : direction, LR: 1\n",
+    ],
+    [
+      "ER: puts an attribute on a line of its own where the line of its `{` would be a direction line",
+      'erDiagram\nA {\u2028int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A {\n    int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: moves two attributes off the line of their `{` where the second would make a direction line",
+      'erDiagram\nA {\u2028int a "x;"\u2028int b "direction LR"\u2028}\n',
+      'erDiagram\n  A {\n    int a "x;" int b "direction LR"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps an attribute on the line of its `{` where U+2028 in its comment stops the direction line",
+      'erDiagram\nA {int a "x\u2028direction LR;"\u2028}\n',
+      'erDiagram\n  A { int a "x\u2028direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps a classDef over lines as written before a lower case direction value",
+      "erDiagram\nclassDef c x:y, \n:Direction lr\n",
+      "erDiagram\n  classDef c x:y, \n:Direction lr\n",
+    ],
+    [
+      "ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays",
+      'erDiagram\nA {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A { %%{init: {}}%%\u2028int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays",
+      'erDiagram\nA {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A {\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays",
+      'erDiagram\nA {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+    ],
+    [
+      "ER: joins a style where U+2028 after a directive stays before the style with the direction",
+      "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
+      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
+    ],
+    [
+      "ER: joins a style where U+2028 before a directive stays before an earlier style",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%a:b,\u2028\n:direction LR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%a:b, :direction LR\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a state statement that joining would turn into a direction line", () => {
+  it.each([
+    [
+      "state: keeps the line break of a classDef before a direction line",
+      "stateDiagram-v2\nclassDef c\ndirection LR\n",
+      "stateDiagram-v2\n  classDef c\n    direction LR\n",
+    ],
+    [
+      "state: keeps the line break of a style before a direction line",
+      "stateDiagram-v2\nA\nstyle A\ndirection LR\n",
+      "stateDiagram-v2\n  A\n  style A\n    direction LR\n",
+    ],
+    [
+      "state: keeps the line break after classDef before a direction line",
+      "stateDiagram-v2\nclassDef\ndirection LR\n",
+      "stateDiagram-v2\n  classDef\n    direction LR\n",
+    ],
+    [
+      "state: keeps the line break after style before a direction line",
+      "stateDiagram-v2\nA\nstyle\ndirection LR\n",
+      "stateDiagram-v2\n  A\n  style\n    direction LR\n",
+    ],
+    [
+      "state: keeps the line break after state before a direction line",
+      "stateDiagram-v2\nstate\ndirection LR\n",
+      "stateDiagram-v2\n  state\n    direction LR\n",
+    ],
+    [
+      "state: keeps the line break after as before a direction line",
+      'stateDiagram-v2\nstate "d" as\ndirection LR\n',
+      'stateDiagram-v2\n  state "d" as\n    direction LR\n',
+    ],
+    [
+      "state: keeps the line break before as where it would end a direction line",
+      'stateDiagram-v2\nstate "d"\nas direction LR\n',
+      'stateDiagram-v2\n  state "d"\n    as direction LR\n',
+    ],
+    [
+      "state: keeps the line break before a lower case direction line",
+      "stateDiagram-v2\nclassDef c\nDirection lr\n",
+      "stateDiagram-v2\n  classDef c\n    Direction lr\n",
+    ],
+    [
+      "state: keeps the line break before a direction whose value stands on the next line",
+      "stateDiagram-v2\nclassDef c\ndirection\nLR\n",
+      "stateDiagram-v2\n  classDef c\n    direction\n  LR\n",
+    ],
+    [
+      "state: keeps a direction line that starts with %% on the line of an empty block with U+2028",
+      "stateDiagram-v2\naccDescr {\u2028} %% direction LR\n",
+      "stateDiagram-v2\n  accDescr {} %% direction LR\n",
+    ],
+    [
+      "state: keeps U+2028 inside an empty description block after a statement on a line with a `;`",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  A : x; accDescr {\u2028} direction LR\n",
+    ],
+    [
+      "state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} %% direction LR\n",
+      "stateDiagram-v2\n  A : x; accDescr {\u2028} %% direction LR\n",
+    ],
+    [
+      "state: prints {} for an empty description block with U+2028 after a transition",
+      "stateDiagram-v2\nA --> B accDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  A --> B\n  accDescr {}\n  direction LR\n",
+    ],
+    [
+      "state: prints {} for an empty description block with U+2028 on a `;` line without a direction",
+      "stateDiagram-v2\nA : x; accDescr {\u2028} B\n",
+      "stateDiagram-v2\n  A: x; accDescr {} B\n",
+    ],
+    [
+      "state: joins a classDef of a composite state on the line that opens its body with a `;`",
+      "stateDiagram-v2\nstate Parent {\nstate Child; { classDef c\ndirection LR\n}\n}\n",
+      "stateDiagram-v2\n  state Parent {\n    state Child; { classDef c direction LR\n    }\n  }\n",
+    ],
+    [
+      "state: joins a classDef of a composite state whose next line starts with direction",
+      "stateDiagram-v2\nstate B {\nclassDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    classDef c direction LR\n  }\n",
+    ],
+    [
+      "state: joins a class statement of a composite state whose next line starts with direction",
+      "stateDiagram-v2\nstate B {\nclass\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    class direction LR\n  }\n",
+    ],
+    [
+      "state: joins a style of a composite state whose next line starts with direction",
+      "stateDiagram-v2\nstate B {\nstyle A\ndirection LR,fill:blue\n}\n",
+      "stateDiagram-v2\n  state B {\n    style A direction LR,fill: blue\n  }\n",
+    ],
+    [
+      "state: joins a state statement of a composite state whose next line starts with as",
+      'stateDiagram-v2\nstate B {\nstate "d"\nas direction LR\n}\n',
+      'stateDiagram-v2\n  state B {\n    state "d" as direction LR\n  }\n',
+    ],
+    [
+      "state: joins a classDef of a composite state after a transition on its line",
+      "stateDiagram-v2\nstate B {\ns1 --> s2 classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    s1 --> s2\n    classDef c direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a classDef after a statement on a kept line",
+      "stateDiagram-v2\nstate B {\nA; classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    A; classDef c\n      direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a note before a direction line in a composite state",
+      "stateDiagram-v2\nstate B {\nnote left of\nA : x direction LR\n}\n",
+      "stateDiagram-v2\n  state B {\n    note left of\n      A : x direction LR\n  }\n",
+    ],
+    [
+      "state: joins a state before a quoted text whose second line holds a direction",
+      'stateDiagram-v2\nstate\n"review\ndirection LR" as N\n',
+      'stateDiagram-v2\n  state "review\ndirection LR" as N\n',
+    ],
+    [
+      "state: keeps the line break before a quoted text whose first line holds a direction",
+      'stateDiagram-v2\nstate\n"x direction LR\ny" as N\n',
+      'stateDiagram-v2\n  state\n    "x direction LR\ny" as N\n',
+    ],
+    [
+      "state: keeps the line break before a quoted direction whose value stands on the next line",
+      'stateDiagram-v2\nstate\n"x direction\nLR" as N\n',
+      'stateDiagram-v2\n  state\n    "x direction\nLR" as N\n',
+    ],
+    [
+      "state: prints {} after a quoted text whose second line holds a direction",
+      'stateDiagram-v2\nstate\n"review\ndirection LR" as N {\n}\n',
+      'stateDiagram-v2\n  state "review\ndirection LR" as N {}\n',
+    ],
+    [
+      "state: joins a floating note whose second line holds a direction",
+      'stateDiagram-v2\nnote\n"x\ndirection LR" as N\n',
+      'stateDiagram-v2\n  note "x\ndirection LR" as N\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a description block before a U+2028 or a U+2029 and a comment line", () => {
+  it.each([
+    [
+      "ER: keeps the braces of a description block before a directive, U+2028, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}%%{init: {}}%%\u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}%%{init: {}}%%\u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before U+2028 and a comment line on the next line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028\n%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2028\n%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before U+2028, an empty line, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028\n\n%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2028\n\n%% c\nB\n",
+    ],
+    [
+      "ER: writes a description block with the `:` before U+2028 and a name",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028B\n",
+      "erDiagram\n  accDescr: %%{init: {}}%% alpha\n  \u2028B\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before a name that starts with U+2028 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%alpha}\u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before a U+2029 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2029%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a}\u2029%% c\nB\n",
+    ],
+    [
+      "ER: keeps the braces of a description block before spaces, U+2028, and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a} \u2028%% c\nB\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%a} \u2028%% c\nB\n",
+    ],
+    [
+      "ER: keeps a description before a direction line where a name starts with U+2028",
+      "erDiagram\naccDescr {%%{init: {}}%%alpha}\u2028%% c\n%% direction LR\naccDescr {%%{init: {}}%%beta} %% direction LR\n",
+      "erDiagram\n  accDescr {%%{init: {}}%%alpha}\u2028%% c\n%% direction LR\naccDescr {%%{init: {}}%%beta} %% direction LR\n",
+    ],
+    [
+      "treeView: keeps the braces of a description block before a node name that starts with U+2028 and a comment line",
+      'treeView-beta\naccDescr {%%{init: {}}%%a}\u2028%% c\n"a"\n',
+      'treeView-beta\naccDescr {%%{init: {}}%%a}\u2028%% c\n"a"\n',
+    ],
+    [
+      "Gantt: writes a description block with the `:` before U+2028 and a comment line that is no name",
+      "gantt\naccDescr {%%{init: {}}%%a}\u2028%% c\ntitle t\n",
+      "gantt\n  accDescr: %%{init: {}}%% a\n  %% c\n  title t\n",
+    ],
+    [
+      "ER: writes a description block with the `:` before a name between two U+2028 and a comment line",
+      "erDiagram\naccDescr {%%{init: {}}%%a}\u2028B\u2028%% c\nC\n",
+      "erDiagram\n  accDescr: %%{init: {}}%% a\n  \u2028B\u2028%% c\nC\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a `;` that keeps a direction and its value apart", () => {
+  it.each([
+    [
+      "ER: keeps the `;` of a style whose directive holds U+2028",
+      "erDiagram\nstyle A %%{init: {}\u2028}%%x:direction;\nLR\n",
+      "erDiagram\n  style A %%{init: {}\u2028}%% x:direction;\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 and a directive after a `,` stay",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2029 and a directive after a `,` stay",
+      "erDiagram\nstyle A x:y,\u2029%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2029%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay",
+      "erDiagram\nclassDef c x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
+      "erDiagram\n  classDef c x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`",
+      "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%:direction;\nLR\n",
+      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%:direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 after a directive stays",
+      "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style where the statement before it holds U+2028",
+      "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
+      "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style before a lower case direction value",
+      "erDiagram\nstyle A x:y,:DIRECTION;\nlr\n",
+      "erDiagram\n  style A x:y,:DIRECTION;\n  lr\n",
+    ],
+    [
+      "state: keeps the `;` of a classDef before a lower case direction value",
+      "stateDiagram-v2\nclassDef c x:y,:direction;\nlr\n",
+      "stateDiagram-v2\n  classDef c x:y,:direction;\n  lr\n",
+    ],
+    [
+      "ER: keeps the `;` of a style between a direction and its value",
+      "erDiagram\nstyle A x:y,:direction;\nLR\n",
+      "erDiagram\n  style A x:y,:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style that ends with direction after U+2028 after a `,`",
+      "erDiagram\nstyle A x:y,\u2028:direction;\nLR\n",
+      "erDiagram\n  style A x:y, :direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a classDef with U+2028 between the direction and the `;`",
+      "erDiagram\nclassDef c x:y,\u2028:direction\u2028;\nLR\n",
+      "erDiagram\n  classDef c x:y, :direction\u2028;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with a space before it between a direction and its value",
+      "erDiagram\nstyle A x:y,:direction ;\nLR\n",
+      "erDiagram\n  style A x:y,:direction ;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with a directive before it between a direction and its value",
+      "erDiagram\nstyle A x:y,:direction%%{init: {}}%%;\nLR\n",
+      "erDiagram\n  style A x:y,:direction%%{init: {}}%%;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style before empty lines and a direction value",
+      "erDiagram\nstyle A x:y,:direction;\n\nLR\n",
+      "erDiagram\n  style A x:y,:direction;\n\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style before a comment line and a direction value",
+      "erDiagram\nstyle A x:y,:direction;\n%% c\nLR\n",
+      "erDiagram\n  style A x:y,:direction;\n  %% c\n  LR\n",
+    ],
+    [
+      "state: keeps the `;` of a classDef between a direction and its value",
+      "stateDiagram-v2\nclassDef c x:y,:direction;\nLR\n",
+      "stateDiagram-v2\n  classDef c x:y,:direction;\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where U+2028 inside a style stops the direction line",
+      "erDiagram\nstyle A x:y,a\u2028direction;\nLR\n",
+      "erDiagram\n  style A x:y,a\u2028direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where no direction value follows",
+      "erDiagram\nstyle A x:y,:direction;\nB\n",
+      "erDiagram\n  style A x: y, : direction\n  B\n",
+    ],
+    [
+      "state: keeps the line break of a classDef after a state outside every body",
+      "stateDiagram-v2\nstate A; { classDef c\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state A; { classDef c\n      direction LR\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a style after a state outside every body",
+      "stateDiagram-v2\nstate A; { style s1\ndirection LR,fill:blue\n}\n",
+      "stateDiagram-v2\n  state A; { style s1\n      direction LR,fill:blue\n  }\n",
+    ],
+    [
+      "state: keeps the line break of a state statement after a state outside every body",
+      'stateDiagram-v2\nstate A; { state "d"\nas direction LR\n}\n',
+      'stateDiagram-v2\n  state A; { state "d"\n      as direction LR\n  }\n',
+    ],
+    [
+      "state: keeps the line break of a classDef after a state in the header of a composite state",
+      'stateDiagram-v2\nstate A ""\nstate { state B; { classDef c\ndirection LR\n}\n}\n',
+      'stateDiagram-v2\n  state A ""\nstate { state B; { classDef c\n        direction LR\n    }\n  }\n',
+    ],
+    [
+      "state: joins a classDef after a state in a header inside a composite state",
+      'stateDiagram-v2\nstate P {\nstate A ""\nstate { state B; { classDef c\ndirection LR\n}\n}\n}\n',
+      'stateDiagram-v2\n  state P {\n    state A ""\nstate { state B; { classDef c direction LR\n      }\n    }\n  }\n',
+    ],
+    [
+      "state: joins a classDef after a directive and a state inside a composite state",
+      "stateDiagram-v2\nstate P {\n%%{init: {}}%% state A; { classDef c\ndirection LR\n}\n}\n",
+      "stateDiagram-v2\n  state P {\n    %%{init: {}}%% state A; { classDef c direction LR\n    }\n  }\n",
+    ],
+    [
+      "state: keeps the line break after a state with no text on a kept line",
+      "stateDiagram-v2\nstate C {\nstate D; X; state\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state C {\n    state D; X; state\n    direction LR\n  }\n",
+    ],
+    [
+      "state: joins a state before a quoted direction inside a composite state",
+      'stateDiagram-v2\nstate P {\nstate\n"x direction LR" as N\n}\n',
+      'stateDiagram-v2\n  state P {\n    state "x direction LR" as N\n  }\n',
+    ],
+    [
+      "state: keeps the line break before a quoted text whose directive holds its line break",
+      'stateDiagram-v2\nstate\n"review%%{init: {\n}}%% direction LR" as N\n',
+      'stateDiagram-v2\n  state\n    "review%%{init: {\n}}%% direction LR" as N\n',
+    ],
+    [
+      "ER: drops the `;` of a style where a comment line keeps the line break before the direction",
+      "erDiagram\nstyle A x:y, \n%% c\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %% c\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where a comment line that ends with U+2028 keeps the line break",
+      "erDiagram\nstyle A x:y, \n%% c\u2028\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %% c\u2028\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a classDef where a comment line keeps the line break before the direction",
+      "erDiagram\nclassDef c x:y, \n%% c\n:direction;\nLR\n",
+      "erDiagram\n  classDef c x:y, \n    %% c\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: drops the `;` of a style where a directive line keeps the line break before the direction",
+      "erDiagram\nstyle A x:y, \n%%{x}%%\n:direction;\nLR\n",
+      "erDiagram\n  style A x:y, \n    %%{x}%%\n    :direction\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style after U+2028 on a line printed as written",
+      "erDiagram\n2A style B x:y,\u2028:direction;\nLR\n",
+      "erDiagram\n  2A style B x:y,\u2028:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 before the first style",
+      "erDiagram\nstyle A \u2028x:direction;\nLR\n",
+      "erDiagram\n  style A x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a classDef with U+2028 before the first style",
+      "erDiagram\nclassDef c \u2028x:direction;\nLR\n",
+      "erDiagram\n  classDef c x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 after style",
+      "erDiagram\nstyle\u2028A x:direction;\nLR\n",
+      "erDiagram\n  style A x:direction;\n  LR\n",
+    ],
+    [
+      "ER: keeps the `;` of a style with U+2028 before the first style on a line that a quoted `;` keeps together",
+      'erDiagram\n"n;m" style n \u2028x:direction;\nLR\n',
+      'erDiagram\n  "n;m" style n x:direction;\n  LR\n',
+    ],
+    [
+      "ER: drops the `;` of a style where a directive before U+2028 before the first style stays",
+      "erDiagram\nstyle A %%{x}%%\u2028x:direction;\nLR\n",
+      "erDiagram\n  style A %%{x}%%\u2028x: direction\n  LR\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a direction line that starts with %% beside description blocks with a directive", () => {
+  it.each([
+    [
+      "requirement: keeps the second of two direction lines after blocks with a directive",
+      "requirementDiagram\naccDescr {%%{init: {}}%%a} %% direction LR\naccDescr {%%{init: {}}%%a} %% direction LR\n",
+      "requirementDiagram\n  accDescr: %%{init: {}}%% a\n  %% direction LR\naccDescr {%%{init: {}}%%a} %% direction LR\n",
+    ],
+    [
+      "ER: keeps the second of two direction lines where the first block is written with the `:`",
+      "erDiagram\naccDescr {%%{init: {}}%%a} %% direction LR\naccDescr {%%{init: {}}%%\u2028b} %% direction LR\n",
+      "erDiagram\n  accDescr: %%{init: {}}%% a\n  %% direction LR\n  accDescr {%%{init: {}}%%\u2028b} %% direction LR\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("an ER style that ends with a line separator on a line that a `;` keeps together", () => {
+  it.each([
+    [
+      "ER: prints U+2029 at the end of a style once before a comment line",
+      'erDiagram\n"n;m" style n fill:red\u2029\n%% c\n',
+      'erDiagram\n  "n;m" style n fill:red\u2029\n  %% c\n',
+    ],
+    [
+      "ER: prints U+2028 at the end of a classDef once before a comment line",
+      'erDiagram\n"n;m" classDef n fill:red\u2028\n%% c\n',
+      'erDiagram\n  "n;m" classDef n fill:red\u2028\n  %% c\n',
+    ],
+    [
+      "ER: prints U+2029 at the end of a style once before an empty line and a comment line",
+      'erDiagram\n"n;m" style n fill:red\u2029\n\n%% c\n',
+      'erDiagram\n  "n;m" style n fill:red\u2029\n\n  %% c\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("whitespace before the `;` that ends an ER style", () => {
+  it.each([
+    [
+      "ER: keeps a no-break space that touches the last style before the dropped `;`",
+      "erDiagram\nstyle A fill:red\u00a0;\nA\n",
+      "erDiagram\n  style A fill: red\u00a0\n  A\n",
+    ],
+    [
+      "ER: keeps U+3000 that touches the last style before the dropped `;`",
+      "erDiagram\nstyle A fill:red\u3000;\nA\n",
+      "erDiagram\n  style A fill: red\u3000\n  A\n",
+    ],
+    [
+      "ER: drops a no-break space after a space before the dropped `;`",
+      "erDiagram\nstyle A fill:red \u00a0;\nA\n",
+      "erDiagram\n  style A fill: red\n  A\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -54401,6 +55271,64 @@ describe("a line separator on an agentflow line with semicolons", () => {
       'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
     ],
   ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+const blockOpenings: readonly (readonly [string, string, string])[] = [
+  [
+    "class: a block opening before a comment region",
+    "classDiagram\nclass   A {\u2028%% c\n   +x\n}\n",
+    "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
+  ],
+  [
+    "class: a namespace opening before a comment region",
+    "classDiagram\nnamespace   N {\u2029%% c\nclass B\n}\n",
+    "classDiagram\n  namespace N {\u2029%% c\nclass B\n  }\n",
+  ],
+  [
+    "state: a composite state opening before a comment region",
+    'stateDiagram-v2\nstate   "s"   as   A {\u2028%% c\nb\n}\n',
+    'stateDiagram-v2\n  state "s" as A {\u2028%% c\nb\n  }\n',
+  ],
+  [
+    "er: an entity opening before a comment region",
+    "erDiagram\nE   {\u2029%% c\nstring a\n}\n",
+    "erDiagram\n  E {\u2029%% c\nstring a\n  }\n",
+  ],
+  [
+    "class: a block closed on the line that the comment region joins",
+    "classDiagram\nclass   A {\u2028%% c\n   +x}\n",
+    "classDiagram\n  class   A {\u2028%% c\n   +x}\n",
+  ],
+  [
+    "class: a closing brace right after the comment region",
+    "classDiagram\nclass   A {\u2028%% c\n}\n",
+    "classDiagram\n  class   A {\u2028%% c\n}\n",
+  ],
+]
+
+describe("a block that a comment region follows", () => {
+  it.each(blockOpenings)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+const boundaryBraces: readonly (readonly [string, string, string])[] = [
+  [
+    "c4: a U+2028 between a call and its brace",
+    'C4Context\nBoundary(b,"B")\u2028{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: a U+2029 between a call and its brace",
+    'C4Context\nBoundary(b,"B")\u2029{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  }\n',
+  ],
+]
+
+describe("a C4 boundary with a Unicode separator before its brace", () => {
+  it.each(boundaryBraces)("joins %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

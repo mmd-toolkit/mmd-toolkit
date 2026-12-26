@@ -1210,17 +1210,28 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-コメント行か、行の始めのディレクティブを含む方向の行は改行を残し、
-構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+コメントか、
+`direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
+改行を残し、構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行も残します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 二つの単位の間のディレクティブは、通常の隙間に空白があるとき、
 その両側に空白 1 つずつを置きます。
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/value-on-next-line-after-directive-before-direction-joined]
+[fixture: direction/directive-at-line-end-kept]
+[fixture: direction/value-on-next-line-before-directive-joined]
+[fixture: direction/directive-at-the-start-of-the-value-line-kept]
+[test: U+2028 and a comment line between direction and its value]
+[test: U+2029 and a comment line between direction and its value]
 
 字句解析器の方向の行の規則は行全体を取るので、`direction LR` で終わる関係文は、
 前にテキストを持つ方向の行です。
@@ -1484,17 +1495,18 @@ requirementDiagram
 mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
-1 つは印字の形が 2 行以上になるときで、
-語の間にコメント行や改行を持つディレクティブがある場合がその例です。
-このとき値はコメント行の後に取り残されます。
+1 つは語の間にコメント行があるときで、値がその行の後に取り残されるからです。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 その文の前で、ディレクティブを含む説明ブロックを `:` で印字する場合を除き、
 描きは変わりません。
+語の間のディレクティブは、改行があってもなくても、何も変えません。
+mermaid.js がディレクティブをコメント行より先に取り除くからです。
 コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
 この判断に数えます。
-`:` で印字する説明ブロックの後の方向の文は、この限りではありません。
+`:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
+この判断に数えません。
 mermaid.js は `%%{` で始まるコメント行を取り除きません。
 そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
 何もまとめて残しません。
@@ -1503,6 +1515,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
 名前の引用符も、残すほかの行と同じく残します。
 
+[test: requirement: keeps the second of two direction lines after blocks with a directive]
 [test: requirement: keeps a direction line that a directive with a line break splits on its line]
 [test: requirement: puts a direction line over lines that starts with %% on a line of its own where it gives the direction that the diagram has]
 [test: requirement: keeps a direction line where a line that a comment joins gives another direction]
@@ -1521,6 +1534,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: requirement: keeps a direction line over lines that starts with %%]
 [test: requirement: keeps the last direction line where an earlier one stays by a `;`]
 [test: requirement: puts a direction line on a line of its own where an earlier one that stays gives the same direction]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 
 前の行で始まる `class` 文がそのような行で終わるときは、
 行を書かれたまま印字します。
@@ -1856,6 +1870,12 @@ Prettier が関数本体の文を印字する形です。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1917,6 +1937,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
 [test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: requirement line joined by a comment line keeps its spaces]
+[test: accessibility blocks: requirement line joined by a comment line before the brace]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -2218,8 +2240,8 @@ style の文脈の改行の後で続きます。
 
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 ブロックのヘッダー、フィールド、関係文、ほかの文も同じです。
