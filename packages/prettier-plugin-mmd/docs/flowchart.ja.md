@@ -949,6 +949,20 @@ swimlane では `A -->|a| B`
 [test: U+2028 before a swimlane label when style moves to another line]
 [test: U+2028 before a style statement that moves to another line]
 
+説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
+文が同じ行に残る行では残ります。
+行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
+別の行に移る `end` とその後は、その行に含めません。
+
+[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that is not split]
+[test: flowchart: keeps U+2028 after the `{` before spaces around an arrow]
+[test: flowchart: reads the line of the `{` only up to an `end` that moves]
+
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
 `style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。
@@ -3089,6 +3103,17 @@ mermaid.js はノードの id の位置にある `"C"` を文字列と読みま�
 [fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
 [fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
 
+swimlane 図では、
+普段の形だと mermaid.js が HTML のタグで `'` と読む `"` が変わる場合、
+`"` を含むリンクのラベルを書かれた位置に残します。
+`%% <a` の後の ``A -- "`x="v"`" --> B`` も、
+次の `C -- "go" --> D` もラベルを動かしません。
+[`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列) を参照してください。
+
+[fixture: link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: link-label-form/swimlane-tag-quote-pair-arrow-without-head]
+
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 
@@ -3429,6 +3454,8 @@ flowchart LR
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
+`subgraph` の中の説明ブロックが波括弧を残すときは、
+その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 テキストの先頭や末尾のものを落とす場合は、
@@ -3442,10 +3469,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -3483,6 +3517,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: swimlane whitespace-before-line-separators-kept]
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: swimlane whitespace-at-the-end-of-the-text]
+[fixture: multi-line-values/accdescr-block-subgraph-directive-run-kept]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

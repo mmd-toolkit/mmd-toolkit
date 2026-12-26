@@ -2312,10 +2312,63 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
-  題、`accTitle:`、`accDescr:` で始まりほかに `;` のない行の末尾で、
-  整形が落とす `;` は読みません。
-  quadrant chart の `title`、U+2029、`style:#x;` は、
-  `title style:#x` と印字します。
+  ここで見るのは、書かれた行から、整形がその末尾で落とす `;` を除いたものです。
+  ただし ER 図では、引用符の中の `;` が行の文をまとめて残すとき、
+  末尾で落とす `;` も数えます。
+  agentflow、sequence、quadrant、xychart の図で、`;` が行の文をまとめて残さず、
+  文をそれぞれの行に印字するときは、隙間を持つ文と、
+  その行でその文の後に印字するものだけを見ます。
+  quadrant chart の `title`、U+2029、`style:#x;` は `title style:#x` と印字し、
+  sequence 図の `A->>B`、U+2028、`: foo; C->>D: style x:#f00;` は、
+  `A ->> B: foo` と `C ->> D: style x:#f00;` の 2 行に印字します。
+  整形が `end` や、`else` などの区分のキーワードを別の行に置くときは、
+  見る行はその前で終わります。
+  loop の中の `A->>B`、U+2028、`: #35;; end # style:#x;` は、
+  `A ->> B: #35;;` と、次の行の `end # style:#x;` に印字します。
+
+  [test: quadrant drops U+2029 before the colon of a point]
+  [test: quadrant drops U+2029 in a title split from the header]
+  [test: xychart prints a space for U+2029 before the categories of the x-axis]
+  [test: xychart drops U+2029 before the title of the y-axis]
+  [test: xychart drops U+2028 before the title of a plot]
+  [test: sequence drops U+2028 before a colon when the next message moves with its comment]
+  [test: sequence drops U+2029 in an accTitle split from a message]
+  [test: sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together]
+  [test: sequence prints a space for U+2028 before an alias when the accTitle moves to another line]
+  [test: sequence prints a space for U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its body]
+  [test: sequence prints a space for U+2029 in a section header split from its body]
+  [test: sequence keeps U+2029 in a box header with a semicolon after a comment]
+  [test: agentflow prints a space for U+2029 after the arrow of a link]
+  [test: agentflow drops U+2028 before the title of a flow]
+  [test: agentflow prints a space for U+2029 after connector]
+  [test: agentflow prints a space for U+2028 before the tooltip of a callback]
+  [test: agentflow prints a space for U+2029 before the tooltip of a URL]
+  [test: agentflow prints a space for U+2028 before the direction value]
+  [test: class prints a space for U+2028 after style]
+  [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style]
+  [test: er prints a space for U+2028 after classDef]
+  [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written]
+  [test: xychart keeps U+2029 when a semicolon and directive stay with the title]
+  [test: quadrant keeps U+2029 when a semicolon and directive stay with the first point]
+  [test: xychart keeps U+2028 before a plot title that continues after a semicolon and a line break]
+  [test: sequence prints a space for U+2028 when a directive stays with the loop header]
+  [test: sequence keeps U+2028 before the colon of a message with a semicolon after its comment]
+  [test: agentflow prints a space for U+2028 in the diagram header split from a vertex]
+  [test: agentflow drops U+2028 before the title of a flow split from its body]
+  [test: agentflow prints a space for U+2029 when a connector name ends with a semicolon and spaces]
+  [test: class prints a space for U+2029 when a directive holds a semicolon and the style loses its own]
+  [test: class prints a space for U+2029 when only a directive holds a semicolon]
+  [test: state keeps U+2029 before the colon of a description whose semicolon stays]
+  [test: class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon]
+  [test: sequence drops U+2028 before a colon when end moves with its comment]
+  [test: sequence drops U+2029 before a colon when else moves with its comment]
+  [test: sequence keeps U+2028 before a colon when the comment keeps end on the message line]
+  [test: agentflow prints a space for U+2028 after the arrow when end moves with its comment]
+  [test: agentflow drops U+2028 before the title of an empty flow when end moves]
 
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。
@@ -3065,10 +3118,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、

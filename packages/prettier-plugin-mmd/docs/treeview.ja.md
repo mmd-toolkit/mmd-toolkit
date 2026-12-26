@@ -2816,15 +2816,22 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
+行の規則が無視する `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
 行の規則が無視する `;` の行の `}` まで、
 空白とディレクティブしか続かないところでは、`;` の前の空白を印字しません。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-この限りではありません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-ただし、`}` の行に、行の規則が無視する `;` があり、
-その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
@@ -2850,6 +2857,10 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: treeview no-break-space-before-brace-one-space]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept]
+[test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
+[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
