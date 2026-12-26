@@ -403,7 +403,7 @@ function findClassBreak(
 export function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
-  gap = findClassBreak(source, statement),
+  gap: Range | undefined = findClassBreak(source, statement),
 ): boolean {
   if (gap === undefined) return true
   return [...statement.names, ...statement.cssClasses]
