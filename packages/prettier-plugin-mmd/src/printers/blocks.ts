@@ -907,16 +907,27 @@ export function printBlock<Statement extends Positioned>(
    * `PrintedBlock.keepsBlankBeforeClosing` keeps for the statement. A line of
    * only directives with whitespace between them is no such line either: it is
    * a line of whitespace once mermaid.js removes them, as the line of a
-   * statement is.
+   * statement is. Directives that move off the closing
+   * (`leadingLeavesClosing`, see `printClosedBlock`) stand on a line of their
+   * own here already, which is at the first column where they touch each other,
+   * so the line right after the statement is as `addItemLines` would find it
+   * when the printed text is formatted again.
    */
   function hasLineOfItsOwn(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
+    leadingLeavesClosing: boolean,
   ): boolean {
     const [first] = gap.lines
     if (first !== undefined)
       return first.blankBefore || !leavesWhitespaceOnly(first)
+    if (
+      leadingLeavesClosing &&
+      (gap.blankAfter ||
+        (gap.leadingDirectivesOnly && gap.leading?.spaceWithin !== true))
+    )
+      return true
     return (
       (nextIndex < statements.length
         ? gap.blankAfter
@@ -1225,6 +1236,7 @@ export function printBlock<Statement extends Positioned>(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
+    leadingLeavesClosing = false,
   ): void {
     const previous = statements[nextIndex - 1]
     blankLinePending =
@@ -1258,7 +1270,7 @@ export function printBlock<Statement extends Positioned>(
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
-      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn)
+      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn, leadingLeavesClosing)
     ) {
       const whitespace = writtenWhitespaceAfter(gap.trailing)
       if (whitespace !== "") appendWhitespace(lines, whitespace)
@@ -2196,8 +2208,6 @@ export function printBlock<Statement extends Positioned>(
     lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
       ? lines.length
       : undefined
-  addItemLines(gap, statements.length, false)
-  const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
   const endLeadingDirectivesOnly =
     gap.leading !== null &&
@@ -2205,6 +2215,17 @@ export function printBlock<Statement extends Positioned>(
     findTriviaBetween(source, ...gap.leading.range).some(
       (item) => item.type === "Directive",
     )
+  addItemLines(
+    gap,
+    statements.length,
+    false,
+    endLeadingDirectivesOnly &&
+      !bounds.isTopLevel &&
+      !keepsEnd &&
+      triviaEnd === undefined &&
+      findClosingJoin(offset, lines.length > 0) === null,
+  )
+  const closingJoin = findClosingJoin(offset, lines.length > 0)
   const endLeadingIndentation =
     rules.oneCharacterIndentation !== undefined &&
     gap.leadingPercentBraceGaps !== null

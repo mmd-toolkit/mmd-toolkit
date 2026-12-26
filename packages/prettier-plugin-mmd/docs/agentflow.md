@@ -4186,6 +4186,25 @@ click-statements/erased-click-in-global-then-empty-description-block] [fixture:
 click-statements/click-then-empty-description-block-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
+Directives that touch each other on the line of the `end` of a container move to
+a line of their own (see [Directives](#directives)), which is then the line
+right after the statement and stands at the first column. So neither a line of
+only a `;` nor the whitespace after the statement is printed before them:
+`click A href click "/go"`, a line of only a `;`, and `%%{wrap}%% end` are
+printed without the `;`. Directives with whitespace between them leave a line of
+whitespace, so the `;` stays before them.
+
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+
 Only that line stands at the first column. After an empty line, a comment line,
 or a line of only a directive or of only an empty description block, mermaid.js
 accepts the whitespace that a directive or a block leaves, so such a line there
