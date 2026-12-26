@@ -14961,6 +14961,87 @@ railroad/quotes/ebnf-tag-partner-dropped] [fixture:
 railroad/quotes/ebnf-tag-quote-left-out-in-kept-line] [fixture:
 usecase/quotes/tag-label-kept-without-quotes]
 
+The formatter prints a diagram only in a form in which mermaid.js reads each `"`
+as it does in the written text. It takes the first of these forms that does: the
+usual one; one that keeps the written `"`, and the link labels that contain
+them, in place throughout the diagram; and the text as written. For example, in
+a swimlane diagram after `%% <a`, moving the label of ``A -- "`x="v"`" --> B``
+past the `>` would take `="v"` out of the tag. The label stays between the
+arrows, and so does `"go"` in a later `C -- "go" --> D`.
+
+[fixture: architecture/quotes/tag-quote-pair-across-statements] [fixture:
+architecture/quotes/tag-quote-pair-in-next-tag] [fixture:
+architecture/quotes/tag-quote-pair-both-removed] [fixture:
+architecture/quotes/tag-quote-pair-no-end] [fixture:
+mindmap/quotes/tag-quote-pair-inside-label] [fixture:
+requirement/directives/tag-quote-pair-inside-directive] [fixture:
+agentflow/quotes/tag-quote-pair-with-added-quote] [fixture:
+agentflow/quotes/tag-quote-pair-with-added-quote-kept-line] [fixture:
+usecase/quotes/tag-quote-pair-with-unquoted-name] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-in-label] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-after-link] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-thick-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-in-closed-tag] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-two-spaces] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-kept-line] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-touching-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-mixed-lines] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-other-link] [fixture:
+architecture/quotes/tag-quote-pair-other-service] [fixture:
+architecture/quotes/tag-quote-pair-partner-changes] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-moves-together] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-after-frontmatter]
+
+What is compared is which `"` mermaid.js reads as `'`, each known by where it is
+written, not what a pair encloses: the same value between two other `"` is a
+change. It is compared on the printed text, with the spaces that the formatter
+adds. An architecture diagram prints `a:B >--<T:b` as `a:B >--< T:b`, where the
+`<` starts no tag; where that changes how a `"` is read, the diagram stays as
+written. A line printed as written gets no such space: in a swimlane diagram
+`C =="x"==> D["style:#y"];;` stays as written, and moving the label of
+``A -- "`<a`" --> B`` before it past the `>` would bring `="x"` into a tag, so
+that label stays between the arrows.
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-same-value]
+[fixture: architecture/quotes/tag-quote-pair-string-closes-early] [fixture:
+architecture/quotes/tag-quote-pair-padded-label] [fixture:
+architecture/quotes/tag-quote-pair-after-backward-arrow] [fixture:
+wardley/names-and-quotes/space-after-backward-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
+
+A `"` in a comment or a directive does not count: mermaid.js removes comment
+lines after it rewrites the quotes, draws nothing of a comment at the end of a
+line, and reads a `'` of a directive as `"`. The comments and directives are
+those of the written text, so a `%%{` that starts no directive hides nothing,
+and a `%%` at the start of a line that an unclosed directive takes starts no
+comment.
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-comment-after-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-not-a-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-unclosed-directive]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-comment] [fixture:
+architecture/quotes/tag-quote-pair-closes-in-directive]
+
+Nor is a `"` counted in a YAML block in the body, or in a form of the shape of a
+directive that is none, as `%%{! x="v">}%%`: mermaid.js reads nothing there.
+
+[fixture: architecture/quotes/tag-quote-pair-closes-in-yaml-block] [fixture:
+architecture/quotes/tag-quote-pair-closes-in-ignored-directive]
+
+Nor do the two `"` of the one string that [Assignment](./railroad.md#assignment)
+of a railroad diagram separates from its `=` with a space: mermaid.js reads the
+string the same between them as between `'`.
+
+[fixture: railroad/quotes/ebnf-tag-spaced-equals] [fixture:
+railroad/assignment/ebnf-tag-one-string]
+
 ### Numbers in the shortest form
 
 A number is printed with no `+`, no zero at the start of the integer part or at
@@ -15461,14 +15542,19 @@ label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
 and an empty label stay as written. For a swimlane label containing a directive,
 the label stays between the arrows, and the directive has a space on each side,
 as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B` is
-printed as it is.
+printed as it is. Link labels containing `"` stay in place if the usual form of
+the diagram would change which `"` mermaid.js reads as `'` in an HTML tag (see
+[Strings between `"`](#strings-between-)).
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
 flowchart/link-label-form/swimlane-arrows-to-pipes] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept] [fixture:
 flowchart/link-label-form/kept] [fixture:
-flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+flowchart/link-label-form/swimlane-label-directive-touches-arrow] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-other-link] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 ### A description block on one line
 
@@ -16682,10 +16768,13 @@ info/comments/comments-inline]
 names the versions for each form of this section that it lists.
 
 Every text of this section also stays without quotes where mermaid.js would read
-an added `"` as part of an HTML attribute (see
-[Strings between `"`](#strings-between-)).
+an added `"` as part of an HTML attribute, and keeps its `"` if the usual form
+of the diagram would change which `"` mermaid.js reads as `'` in an HTML tag
+(see [Strings between `"`](#strings-between-)).
 
-[fixture: usecase/quotes/tag-label-kept-without-quotes]
+[fixture: usecase/quotes/tag-label-kept-without-quotes] [fixture:
+architecture/quotes/tag-quote-pair-across-statements] [fixture:
+flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
 
 mermaid.js reads some texts the same with and without quotes: the source of a
 link of a sankey diagram has the same id in `"a b",c,1` and in `a b,c,1`, since
@@ -19307,20 +19396,22 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
   gitgraph/comments/percent-line-spaces-kept-after-nested-directive] [fixture:
   pie/comments/percent-line-spaces-dropped-after-header-hidden-block] [fixture:
-  pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept] [fixture:
-  pie/accessibility-lines/label-end-after-removed-line-break-kept] [fixture:
+  pie/accessibility-lines/row-after-nested-directive-and-semicolon-kept]
+  [fixture: pie/accessibility-lines/label-end-after-removed-line-break-kept]
+  [fixture:
   gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
   [fixture:
   pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
   [fixture:
   pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
-  [fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-spaced]
+  [fixture:
+  pie/accessibility-lines/label-end-after-hidden-form-over-lines-spaced]
   [fixture:
   pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
   [fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
-  [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword] [fixture:
-  pie/comments/percent-line-spaces-dropped-after-joined-value-line] [fixture:
-  pie/accessibility-lines/block-read-as-value-kept]
+  [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword]
+  [fixture: pie/comments/percent-line-spaces-dropped-after-joined-value-line]
+  [fixture: pie/accessibility-lines/block-read-as-value-kept]
 
 - A `%%` after the value is part of the text, so the whitespace before it stays
   in an `accTitle` (`accTitle: Value   %% note`), whose runs stay as written
@@ -19892,8 +19983,7 @@ gitgraph/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
 [fixture:
 gitgraph/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
-[fixture:
-pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
+[fixture: pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
 [fixture:
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-space] [test:
 pie with U+00A0 before %% alone below accDescr: after an unread line]

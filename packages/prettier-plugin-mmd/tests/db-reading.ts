@@ -1,6 +1,6 @@
-import type { Respelling } from "../src/printers/spelling.ts"
-import { findRespellings } from "../src/printers/spelling.ts"
+import { findRespellings, respellingsOf } from "../src/printers/spelling.ts"
 import { diagramTextRules } from "../src/printers/index.ts"
+import type { Source } from "../src/printers/source.ts"
 import { createSource } from "../src/printers/source.ts"
 import { treeviewBoxCharacters } from "../src/printers/treeview-characters.ts"
 /**
@@ -461,8 +461,36 @@ export function writtenTextKeptUpToSeparators(
   before: string,
   after: string,
 ): boolean {
+  // A diagram whose `"` no layout reads as written is printed as written.
+  if (after === before) return true
   const beforeRoot = parse(before)
   const afterRoot = parse(after)
+  const source = createSource(
+    before,
+    beforeRoot,
+    diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
+  )
+  // The printer selects one set of spellings for the entire diagram. A mix
+  // of the two sets does not count as keeping the written text.
+  if (matchesRespellings(source, after, afterRoot)) return true
+  return (
+    respellingsOf(source).movesOrRemovesQuotes &&
+    matchesRespellings(
+      { ...source, keepsWrittenQuotes: true },
+      after,
+      afterRoot,
+    )
+  )
+}
+
+/** Compare the written text with one layout's spellings applied. */
+function matchesRespellings(
+  source: Source,
+  after: string,
+  afterRoot: Root,
+): boolean {
+  const { text: before, root: beforeRoot } = source
+  const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
   const printedLinks = printedLinkRespellings(beforeRoot, afterRoot)
   const droppable = new Set([
@@ -472,18 +500,6 @@ export function writtenTextKeptUpToSeparators(
   ])
   const [input, output] = [before, after].map((text, side) => {
     const root = side === 0 ? beforeRoot : afterRoot
-    // The spellings that are printed in one form change in the input, not in
-    // the output (docs/compatibility.md, Spellings that are drawn the same).
-    const respellings =
-      side === 0
-        ? findRespellings(
-            createSource(
-              text,
-              root,
-              diagramTextRules[root.body.type]?.keepsCommentLines,
-            ),
-          )
-        : new Map<number, Respelling>()
     const structural: Range[] = []
     // Only authored outer box forms may be redrawn. Value-owned box text,
     // arbitrary prefix characters, trivia and every semicolon still compare
@@ -506,7 +522,9 @@ export function writtenTextKeptUpToSeparators(
         offsets.push(offset)
         continue
       }
-      const respelling = respellings.get(offset)
+      // Apply spellings only to the input (docs/compatibility.md,
+      // Spellings that are drawn the same).
+      const respelling = side === 0 ? spellings.get(offset) : undefined
       if (
         respelling !== undefined &&
         (respelling.formattedOnly !== true || printedLinks.has(offset))

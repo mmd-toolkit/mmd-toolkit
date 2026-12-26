@@ -2935,6 +2935,16 @@ version that counts rejects `B ===|wide| "C"` (see
 link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
 link-label-form/swimlane-thick-link-tag-id-markdown]
 
+In a swimlane diagram, link labels containing `"` stay in place if the usual
+form of the diagram would change which `"` mermaid.js reads as `'` in an HTML
+tag. After `%% <a`, both ``A -- "`x="v"`" --> B`` and the next link
+`C -- "go" --> D` keep their labels in place (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: link-label-form/swimlane-tag-quote-pair-other-link] [fixture:
+link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
+link-label-form/swimlane-tag-quote-pair-arrow-without-head]
+
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
 
