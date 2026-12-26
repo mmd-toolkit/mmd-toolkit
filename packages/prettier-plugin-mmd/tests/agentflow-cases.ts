@@ -57,6 +57,34 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  flow F%%{s}%%G  ; classDef c fill:red\u00a0\n    B\n  end\n",
   },
   {
+    name: "agentflow: a flow name whose directive splits an entity before an ignored semicolon",
+    input:
+      "agentflow-beta\nstyle A fill:#abc,stroke:red; A-->click; flow x%%{d}%%#f00 ;  \nB\nend\n",
+    output:
+      "agentflow-beta\n  style A fill:#abc,stroke:red; A --> click; flow x%%{d}%%#f00;\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: a name that starts with a string and holds a directive before an ignored semicolon on a spaced line",
+    input:
+      'agentflow-beta\nstyle A fill:#abc,stroke:red; A-->click; connector "q" x%%{d}%%;  \nB\n',
+    output:
+      'agentflow-beta\n  style A fill: #abc, stroke: red; A --> click; connector "q" x%%{d}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a kept ignored semicolon after a directive and end",
+    input:
+      "agentflow-beta\nA[style:#x]-->direction; connector I %%{x}%% end  ;  \nB\n",
+    output:
+      "agentflow-beta\n  A[style:#x] --> direction; connector I %%{x}%% end;\n  B\n",
+  },
+  {
+    name: "agentflow: a directive before a name and an ignored semicolon on a spaced line",
+    input:
+      "agentflow-beta\nstyle A fill:#abc,stroke:red; A-->click; connector %%{d}%%x;  \nB\n",
+    output:
+      "agentflow-beta\n  style A fill: #abc, stroke: red; A --> click; connector %%{d}%%x;\n  B\n",
+  },
+  {
     name: "agentflow: a quoted name, a directive, a semicolon and a comment",
     input: 'agentflow-beta\nconnector "x" %%{x}%%  ;%% c\nB\n',
     output: "agentflow-beta\n  connector x %%{x}%% %% c\n  B\n",

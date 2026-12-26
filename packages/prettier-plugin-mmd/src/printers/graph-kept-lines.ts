@@ -22,6 +22,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   nodesAt,
   editsChangeSemicolons,
+  findSemicolonsReadAfterEdits,
   findDirectionValueEnd,
   gapsInMatchingRuns,
   isDroppedBeforeSeparator,
@@ -441,6 +442,7 @@ export function graphStatementLayout<
     source: Source,
     statement: Statement,
     nested: boolean,
+    read?: ReadonlySet<number>,
   ) => AtomLayout,
 ): (source: Source, statement: Statement, nested: boolean) => AtomLayout {
   const bySource = new WeakMap<Source, Map<GraphStatement, AtomLayout>>()
@@ -453,6 +455,10 @@ export function graphStatementLayout<
 
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
+    const collected: {
+      readonly item: Statement
+      readonly inside: boolean
+    }[] = []
 
     /**
      * A container contributes its header. A multiline statement can end
@@ -464,6 +470,7 @@ export function graphStatementLayout<
         if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
           const layout = layoutOf(source, item, inside)
           layouts.set(item, layout)
+          collected.push({ item, inside })
           const end = layout.atoms.at(-1)?.end ?? first
           for (
             let line = first;
@@ -481,8 +488,35 @@ export function graphStatementLayout<
     }
 
     collect(statements, false)
+    const protectedGaps = new Set<number>()
+    const read = new Set<number>()
     for (const [line, members] of lines) {
-      protectJoinedLine(source, line, members, layouts, afterWords)
+      for (const gap of protectJoinedLine(
+        source,
+        line,
+        members,
+        layouts,
+        afterWords,
+      )) {
+        protectedGaps.add(gap)
+      }
+      const { styles, gaps } = editsOnLine(source, line, members, layouts)
+      for (const offset of findSemicolonsReadAfterEdits(source, line, [
+        ...styles,
+        ...gaps,
+      ])) {
+        read.add(offset)
+      }
+    }
+    // The styles are decided first, from the `;` as written. A statement is
+    // then laid out again where the printed line reads a `;` of it that the
+    // line rule ignored as written, as when a style of the line is spaced
+    // (docs/agentflow.md, Names and headings).
+    for (const { item, inside } of collected) {
+      const [from, to] = item.range
+      if (![...read].some((offset) => from <= offset && offset < to)) continue
+      const layout = layoutOf(source, item, inside, read)
+      layouts.set(item, protect(source, layout, protectedGaps))
     }
     bySource.set(source, layouts)
     return layouts.get(statement) ?? layoutOf(source, statement, nested)
@@ -490,18 +524,15 @@ export function graphStatementLayout<
 }
 
 /**
- * Compare all the changes together first. One gap can let a different colon
- * reach a hash when another gap would break the only written match. Where the
- * styles alone are safe, print them and keep the gaps needed for that reading.
- * Otherwise the style lists stay as written and the gaps are judged with them.
+ * The changes that the layouts make on the line from `line`: those of the style
+ * statements, and the whitespace that the others add or drop.
  */
-function protectJoinedLine(
+function editsOnLine(
   source: Source,
   line: number,
   statements: readonly GraphStatement[],
-  layouts: Map<GraphStatement, AtomLayout>,
-  afterWords: ReadonlySet<number>,
-): void {
+  layouts: ReadonlyMap<GraphStatement, AtomLayout>,
+): { readonly styles: TextEdit[]; readonly gaps: TextEdit[] } {
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
   const end = lineEndOf(source, line)
@@ -523,7 +554,49 @@ function protectJoinedLine(
     }
     appendItems(gaps, gapEditsOnLine(source, layout, line))
   }
-  if (styles.length === 0 && gaps.length === 0) return
+  return { styles, gaps }
+}
+
+/** The layout with the gaps at `protectedGaps` printed as written. */
+function protect(
+  source: Source,
+  layout: AtomLayout,
+  protectedGaps: ReadonlySet<number>,
+): AtomLayout {
+  const rules = new Map(layout.rules)
+  // Without a rule, the gap keeps whether whitespace was written there.
+  for (const start of rules.keys()) {
+    if (protectedGaps.has(start)) rules.delete(start)
+  }
+  const remaining: TextEdit[] = []
+  const atoms = layout.atoms.map((atom) => {
+    if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
+      return atom
+    for (const edit of atom.edits) {
+      if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
+    }
+    return { ...atom, doc: undefined, edits: undefined }
+  })
+  replaceInAtoms(source, atoms, remaining)
+  return { ...layout, rules, atoms }
+}
+
+/**
+ * Compare all the changes together first. One gap can let a different colon
+ * reach a hash when another gap would break the only written match. Where the
+ * styles alone are safe, print them and keep the gaps needed for that reading.
+ * Otherwise the style lists stay as written and the gaps are judged with them.
+ * The gaps that are printed as written are returned.
+ */
+function protectJoinedLine(
+  source: Source,
+  line: number,
+  statements: readonly GraphStatement[],
+  layouts: Map<GraphStatement, AtomLayout>,
+  afterWords: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const { styles, gaps } = editsOnLine(source, line, statements, layouts)
+  if (styles.length === 0 && gaps.length === 0) return new Set()
   const accessibility = statements.find(isAccessibilityLineStatement)
 
   /** Accessibility text reads to the end of the line, past its written range. */
@@ -563,7 +636,7 @@ function protectJoinedLine(
     )
   }
 
-  if (!changes([...styles, ...gaps])) return
+  if (!changes([...styles, ...gaps])) return new Set()
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -573,24 +646,12 @@ function protectJoinedLine(
     for (const edit of styles) protectedGaps.add(edit.range[1])
   }
   for (const statement of statements) {
-    const layout = layouts.get(statement)!
-    const rules = new Map(layout.rules)
-    // Without a rule, the gap keeps whether whitespace was written there.
-    for (const start of rules.keys()) {
-      if (protectedGaps.has(start)) rules.delete(start)
-    }
-    const remaining: TextEdit[] = []
-    const atoms = layout.atoms.map((atom) => {
-      if (!atom.edits?.some((edit) => protectedGaps.has(edit.range[1])))
-        return atom
-      for (const edit of atom.edits) {
-        if (!protectedGaps.has(edit.range[1])) remaining.push(edit)
-      }
-      return { ...atom, doc: undefined, edits: undefined }
-    })
-    replaceInAtoms(source, atoms, remaining)
-    layouts.set(statement, { ...layout, rules, atoms })
+    layouts.set(
+      statement,
+      protect(source, layouts.get(statement)!, protectedGaps),
+    )
   }
+  return protectedGaps
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
