@@ -10,7 +10,6 @@ import type {
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import {
-  findAgentflowVerbatimLines,
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
@@ -22,9 +21,7 @@ import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import { erStatementLines } from "./er-kept-lines.ts"
-import { findMemberSemicolons } from "./flowchart-clusters.ts"
 import {
-  findFlowchartVerbatimLines,
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
@@ -2575,6 +2572,22 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The offsets of the `;` that the line rule ignores in the line that starts at
+ * `line` once it is spaced by `edits`.
+ */
+export function findSemicolonsIgnoredAfterEdits(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+  lineBreaks: readonly number[] = [],
+): readonly number[] {
+  const segments = readSegments(source, line, lineEndOf(source, line), {
+    edits: edits.toSorted(compareEdits),
+  })
+  return ignoredSemicolonsIn(cutSegments(segments, lineBreaks))
+}
+
+/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
  * one that is read is ignored.
@@ -2658,7 +2671,7 @@ export function gapsInMatchingRuns(
 }
 
 /** Insertions precede a replacement at the same offset, as in `replaceInAtoms`. */
-function compareEdits(a: TextEdit, b: TextEdit): number {
+export function compareEdits(a: TextEdit, b: TextEdit): number {
   return a.range[0] - b.range[0] || a.range[1] - b.range[1]
 }
 
@@ -3496,21 +3509,18 @@ function findMovedStartsOfLine(
   const line = lineStartOf(source, offset)
   const cached = lines.get(line)
   if (cached !== undefined) return cached
-  const found = findStartsToMove(source, line, memberSemicolonsOf(source))
+  const found = findStartsToMove(source, line)
   lines.set(line, found)
   return found
 }
 
 /**
  * The starts that go to lines of their own on the line that starts at `line`
- * (see `findMovedStartsOfLine`), where the `;` in `needed` are needed for the
- * members.
+ * (see `findMovedStartsOfLine`). A flowchart or an agentflow diagram then
+ * judges the members of its subgraphs and flows (see `protectJoinedLine` in
+ * graph-kept-lines.ts).
  */
-function findStartsToMove(
-  source: Source,
-  line: number,
-  needed: ReadonlySet<number>,
-): readonly number[] {
+function findStartsToMove(source: Source, line: number): readonly number[] {
   let asWritten = linesEndedBySource.get(source)
   if (asWritten === undefined) {
     asWritten = findLinesEndedBySemicolon(source)
@@ -3527,69 +3537,7 @@ function findStartsToMove(
     starts.push(end)
   }
   starts.reverse()
-  return breaksChangeSemicolons(source, line, starts, needed) ? [] : starts
-}
-
-/** What `memberSemicolonsOf` found in each source. */
-const memberSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * The `;` of a flowchart or an agentflow diagram that keep their line since
- * mermaid.js would list other members without them (see
- * `findMemberSemicolons`). A `;` can be lost only where the line breaks of its
- * line leave it to the line rule, so those are found first, with no `;` needed
- * for the members.
- */
-function memberSemicolonsOf(source: Source): ReadonlySet<number> {
-  const cached = memberSemicolonsBySource.get(source)
-  if (cached !== undefined) return cached
-  const { body } = source.root
-  const none: ReadonlySet<number> = new Set()
-  let needed = none
-  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
-    // No closing moves on a line that is printed as written (`splitsClosing`).
-    const { verbatim } = completeKeptLines(source, {
-      joined: new Set(),
-      verbatim:
-        body.type === "FlowchartDiagram"
-          ? findFlowchartVerbatimLines(source, body.body).verbatim
-          : findAgentflowVerbatimLines(source, body.body).verbatim,
-      ownIndentation: new Set(),
-    })
-    const lost = [...findLineBreakCandidates(source).keys()]
-      .filter((line) => !verbatim.has(line))
-      .map((line) =>
-        findSemicolonsLostAt(
-          source,
-          line,
-          findStartsToMove(source, line, none),
-        ),
-      )
-    needed = findMemberSemicolons(source, body, lost)
-  }
-  memberSemicolonsBySource.set(source, needed)
-  return needed
-}
-
-/**
- * The `;` that line breaks before `starts` leave to the line rule, on the
- * parts of the line that starts at `line` that stay together (see
- * `isKeptTogether`; on a line of its own a `;` stays a member).
- */
-function findSemicolonsLostAt(
-  source: Source,
-  line: number,
-  starts: readonly number[],
-): number[] {
-  if (starts.length === 0) return []
-  const end = lineEndOf(source, line)
-  const reading = readingCutAt(source, end, starts)
-  const segments = cutSegments(readSegments(source, line, end), starts)
-  return ignoredSemicolonsIn(segments).filter(
-    (offset) =>
-      !source.ignoredSemicolons.has(offset) &&
-      isKeptTogether(source, offset, reading),
-  )
+  return breaksChangeSemicolons(source, line, starts) ? [] : starts
 }
 
 /** The written line that ends at `end`, cut at `starts`. */
@@ -3617,7 +3565,6 @@ function breaksChangeSemicolons(
   source: Source,
   line: number,
   starts: readonly number[],
-  needed: ReadonlySet<number>,
 ): boolean {
   const end = lineEndOf(source, line)
   if (starts.length === 0 || !source.text.slice(line, end).includes(";"))
@@ -3647,10 +3594,23 @@ function breaksChangeSemicolons(
       const type = findTokenStartingAt(source, offset)?.type
       return type !== "Punctuator" && type !== "IgnoredSemicolon"
     },
-    (offset) =>
-      needed.has(offset) || !isLineBreakReadAfter(source, offset, reading),
+    (offset) => !isLineBreakReadAfter(source, offset, reading),
     starts,
   )
+}
+
+/**
+ * Whether mermaid.js still ends a statement, once the `;` at `offset` is gone,
+ * at the line break that the next of `starts` puts after it (see
+ * `isLineBreakReadAfter`).
+ */
+export function isStartReadAfter(
+  source: Source,
+  offset: number,
+  starts: readonly number[],
+): boolean {
+  const end = lineEndOf(source, offset)
+  return isLineBreakReadAfter(source, offset, readingCutAt(source, end, starts))
 }
 
 /**
@@ -3716,6 +3676,20 @@ function isLineBreakReadAfter(
     (unit?.type === "Punctuator" && unit.value === ";") ||
     takesWhitespaceBeforeLineBreak(statement, last)
   )
+}
+
+/**
+ * Whether the `;` at `offset` stays on a line with other statements once line
+ * breaks before `starts` cut its line. On a line of its own a `;` stays a
+ * member.
+ */
+export function isKeptTogetherAfterBreaks(
+  source: Source,
+  offset: number,
+  starts: readonly number[],
+): boolean {
+  const end = lineEndOf(source, offset)
+  return isKeptTogether(source, offset, readingCutAt(source, end, starts))
 }
 
 /**

@@ -379,32 +379,37 @@ moves to the next line or `;B` stays on the line, and so do the four in
 that the printer drops go with it, and the comment has the one space that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, so
 `connector`, a space, a no-break space, two spaces, and `;%% c` are printed as
-they are without the `;`. A `;` that stays, as after a U+2028 of the name, keeps
-the whitespace before it.
+they are without the `;`. The `;` is dropped in the same way where a no-break
+space or another whitespace character that does not end the line stands between
+it and the comment, and that whitespace goes with it: `connector`, a space, a
+no-break space, two spaces, `;`, a no-break space, and `%% c` are printed
+`connector`, a space, a no-break space, a space, and `%% c`. A `;` that stays,
+as after a U+2028 of the name, keeps the whitespace before it.
 
 [test: agentflow: a blank connector name before a dropped semicolon and a
-comment] [test: agentflow: a blank connector name with U+2028 before a semicolon
-and a comment] [test: agentflow: whitespace-only connector name before a dropped
-separator] [test: agentflow: whitespace-only flow name before a dropped
-separator] [test: agentflow: whitespace-only connector name before a line break]
-[test: agentflow: whitespace-only connector name at the end of the text] [test:
-agentflow: U+2028 in a whitespace-only connector name] [test: agentflow: U+2029
-and a space in a whitespace-only flow name] [test: agentflow: whitespace-only
-connector name before a kept separator] [test: agentflow: whitespace-only
-connector name before a directive] [test: agentflow: directive before a
-whitespace-only connector name with U+2028] [test: agentflow: directive before a
-whitespace-only connector name with spaces] [test: agentflow: directive before a
-whitespace-only flow name with U+2028] [test: agentflow: whitespace-only flow
-name with U+2028 before a kept separator] [test: agentflow: whitespace-only
-connector name with U+2028 before a kept separator] [test: agentflow: kept
-whitespace-only connector name ending a kept line] [test: agentflow: kept
-whitespace-only flow name ending a kept line] [test: agentflow: spaces after
-U+2028 in a blank connector name before a line break] [test: agentflow: spaces
-after U+2029 in a blank flow name before a line break] [test: agentflow: spaces
-of a blank connector name at the end of the text] [test: agentflow: spaces of a
-blank connector name before a dropped separator] [test: agentflow: U+2028 and
-spaces of a blank name before a dropped separator] [test: agentflow: tab of a
-blank connector name before a dropped separator] [fixture:
+comment] [test: agentflow: a blank connector name before a dropped semicolon, a
+no-break space, and a comment] [test: agentflow: a blank connector name with
+U+2028 before a semicolon and a comment] [test: agentflow: whitespace-only
+connector name before a dropped separator] [test: agentflow: whitespace-only
+flow name before a dropped separator] [test: agentflow: whitespace-only
+connector name before a line break] [test: agentflow: whitespace-only connector
+name at the end of the text] [test: agentflow: U+2028 in a whitespace-only
+connector name] [test: agentflow: U+2029 and a space in a whitespace-only flow
+name] [test: agentflow: whitespace-only connector name before a kept separator]
+[test: agentflow: whitespace-only connector name before a directive] [test:
+agentflow: directive before a whitespace-only connector name with U+2028] [test:
+agentflow: directive before a whitespace-only connector name with spaces] [test:
+agentflow: directive before a whitespace-only flow name with U+2028] [test:
+agentflow: whitespace-only flow name with U+2028 before a kept separator] [test:
+agentflow: whitespace-only connector name with U+2028 before a kept separator]
+[test: agentflow: kept whitespace-only connector name ending a kept line] [test:
+agentflow: kept whitespace-only flow name ending a kept line] [test: agentflow:
+spaces after U+2028 in a blank connector name before a line break] [test:
+agentflow: spaces after U+2029 in a blank flow name before a line break] [test:
+agentflow: spaces of a blank connector name at the end of the text] [test:
+agentflow: spaces of a blank connector name before a dropped separator] [test:
+agentflow: U+2028 and spaces of a blank name before a dropped separator] [test:
+agentflow: tab of a blank connector name before a dropped separator] [fixture:
 names-and-headings/name-heading-whitespace-joined]
 
 On a line whose statements stay together, a tab between `connector ""` and the
@@ -461,27 +466,31 @@ except before a comment line, where it keeps none. A name whose only text is
 `""` keeps one space, and `connector I "" x%%{d}%%;` keeps none.
 `connector click "";` keeps two, to end the id and for the text, but none before
 a line of directives alone or of an empty description block: the line break ends
-the id there, and the indentation of that line is the text. A `connector` name
-of whitespace alone keeps none where the whitespace before the `;` is enough for
-it, and one space in `connector ;`, which has one space before the `;`. After a
-`flow` name of whitespace alone, the whitespace after the `;` stays as written.
+the id there, and the indentation of that line is the text; this holds for
+`flow click "";` too. A `connector` name of whitespace alone keeps none where
+the whitespace before the `;` is enough for it, and one space in `connector ;`,
+which has one space before the `;`. After a `flow` name of whitespace alone, the
+whitespace after the `;` stays as written.
 
-[test: agentflow: a space after a click id on a line printed as written] [test:
-agentflow: two spaces after a click and an empty string on a line printed as
-written] [test: agentflow: no space after a click id before an empty line on a
-line printed as written] [test: agentflow: no space after a click id before a
-comment line on a line printed as written] [test: agentflow: spaces after a
-directive that holds U+2028 before a connector] [test: agentflow: a blank
-connector name before two semicolons] [test: agentflow: no space after a name
-that needs none on a line printed as written] [test: agentflow: no space after a
-click and an empty string before a directive line on a line printed as written]
-[test: agentflow: no space after a click and an empty string before an empty
-description block line on a line printed as written] [test: agentflow: a space
-after a click and an empty string that whitespace ends before a directive line
-on a line printed as written] [test: agentflow: no space after a blank connector
-name of spaces on a line printed as written] [test: agentflow: a space after a
-blank connector name of one space on a line printed as written] [test:
-agentflow: spaces after a blank flow name on a line printed as written]
+[test: agentflow: no space after a click and an empty string in a flow name
+before a directive line] [test: agentflow: no space after a click and an empty
+string in a flow name before an empty description block line] [test: agentflow:
+a space after a click id on a line printed as written] [test: agentflow: two
+spaces after a click and an empty string on a line printed as written] [test:
+agentflow: no space after a click id before an empty line on a line printed as
+written] [test: agentflow: no space after a click id before a comment line on a
+line printed as written] [test: agentflow: spaces after a directive that holds
+U+2028 before a connector] [test: agentflow: a blank connector name before two
+semicolons] [test: agentflow: no space after a name that needs none on a line
+printed as written] [test: agentflow: no space after a click and an empty string
+before a directive line on a line printed as written] [test: agentflow: no space
+after a click and an empty string before an empty description block line on a
+line printed as written] [test: agentflow: a space after a click and an empty
+string that whitespace ends before a directive line on a line printed as
+written] [test: agentflow: no space after a blank connector name of spaces on a
+line printed as written] [test: agentflow: a space after a blank connector name
+of one space on a line printed as written] [test: agentflow: spaces after a
+blank flow name on a line printed as written]
 
 [fixture:
 names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
@@ -861,17 +870,22 @@ Where mermaid.js reads the whitespace after a directive that follows an ignored
 printed as written: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` is
 not changed, and neither is the line that ends `; %%{y}%% %% c`. Spaces and tabs
 that end the line are not counted so. Where spaces or tabs and then only
-directives that touch one another follow the `;`, after a name that holds a
-directive after its first character, the line is printed as it is without that
-whitespace: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two
-spaces is printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once.
+directives that touch one another follow the `;`, the line is printed as it is
+without the whitespace at its end:
+`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
+printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once, and
+`A[style:#x]; connector x  ; %%{y}%%` so followed is printed
+`A[style:#x]; connector x; %%{y}%%`.
 
-[test: agentflow: spaces at the end of a line after a directive, after a
-connector name that ends in end] [test: agentflow: spaces at the end of a line
-after a directive, after a flow name that a directive splits] [test: agentflow:
-spaces at the end of a line after two directives that touch, after a name that
-holds a directive] [test: agentflow: spaces at the end of the text after a
-directive, after a name that holds a directive] [fixture:
+[test: agentflow: spaces before an ignored semicolon that a directive ending the
+line follows] [test: agentflow: spaces before an ignored semicolon after a
+directive and end that a directive ending the line follows] [test: agentflow:
+spaces at the end of a line after a directive, after a connector name that ends
+in end] [test: agentflow: spaces at the end of a line after a directive, after a
+flow name that a directive splits] [test: agentflow: spaces at the end of a line
+after two directives that touch, after a name that holds a directive] [test:
+agentflow: spaces at the end of the text after a directive, after a name that
+holds a directive] [fixture:
 names-and-headings/spaces-after-directive-over-line-break-after-ignored-semicolon]
 [test: agentflow: a directive that touches an ignored semicolon at the end of a
 line, after a name that holds a directive] [test: agentflow: two directives
@@ -2250,12 +2264,14 @@ nested end. Do not flatten global membership. Kept lines and style statements
 with a final empty style and following empty description blocks override
 separator deletion.
 
-A `;` that is dropped before a comment, with only spaces, tabs, and `;` between
-them, does not count when the line is read to decide whether a U+2028 or U+2029
-before it stays ([Line separators](./sequence.md#line-separators)):
-`A["style:#x"]-->`, U+2029, and `B; %% c` is printed with a space there.
+A `;` that is dropped before a comment, with only `;` and whitespace that does
+not end the line between them, does not count when the line is read to decide
+whether a U+2028 or U+2029 before it stays
+([Line separators](./sequence.md#line-separators)): `A["style:#x"]-->`, U+2029,
+and `B; %% c` is printed with a space there.
 
-[test: agentflow: U+2029 before a dropped semicolon and a comment]
+[test: agentflow: U+2029 before a dropped semicolon and a comment] [test:
+agentflow: U+2028 before a dropped semicolon, a no-break space, and a comment]
 
 [fixture: semicolons/semicolon-before-directive] [fixture:
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
@@ -2423,14 +2439,31 @@ A directive or comment after a final `;` needs no separator, except where the
 comment would take the space that the name `""` needs, as in `connector "" ;`
 (see [Names and headings](#names-and-headings)). Whether the line rule ignores
 the `;` in `%% #35;` makes no difference either, since it belongs to the
-comment. An extra `;` counts as a member of a `flow`, as in a subgraph, but a
-`global` has no such members.
+comment. An extra `;` counts as a member of a `flow`, as in a subgraph. A
+`global` lists no members and its `;` only takes `;` out of the flows, so there
+it counts where a flow lists a `;` and no other statement of a `global` is sure
+to give one. A later empty statement gives one only where its `;` is still read
+once its line is spaced as it is printed. So where only two such statements give
+one, each on a line where spacing would let the line rule ignore its `;`, the
+first line keeps the gaps that its `;` needs, and the second is spaced.
 
 [fixture: kept-lines/heading-before-directive] [fixture:
 kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
 [fixture: kept-lines/entity-in-comment] [fixture:
 kept-lines/empty-statement-in-flow] [fixture:
 kept-lines/empty-statement-in-global]
+
+An ignored `;` after a description block is no statement, but once the line rule
+reads it, it is an empty statement: a member of a `flow`, and in a `global` it
+takes that member out of every flow. A `flow` also lists `;` as a member for an
+accessibility value, a connector name, or a nested flow name that is `;`. Where
+spacing a kept line would let such a `;` be read and the members would change,
+the spacing of the line stays as written. Where only the header of a `flow` or a
+`global` and empty description blocks stand before the `;`, it ends the header
+and is no member, so the line is spaced.
+
+[test: agentflow: a global line is spaced where its semicolon ends the header]
+[test: agentflow: a flow line is spaced where its semicolon ends a header]
 
 An empty description block gives mermaid.js no token. In
 `A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
@@ -2461,9 +2494,11 @@ a flow that closed before it has one. Where another new member comes first, as
 from a line of `B` between the two, the list keeps its spacing. A flow whose own
 id is `;` never has it as a member: a list in it is spaced too, and one in a
 later flow keeps its spacing. So does a list where the last member before that
-`;` is `hasOwnProperty`, which no member may follow.
+`;` is `hasOwnProperty`, which no member may follow. A `global` block takes
+every member, so a list after `hasOwnProperty` in one is spaced.
 
-[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+[fixture: kept-lines/global-has-own-property-spaced] [fixture:
+kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
 kept-lines/ignored-semicolon-after-has-own-property] [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow] [fixture:
@@ -2496,7 +2531,163 @@ kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
 kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
 [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
-[test: U+2028 after a `;` that follows the styles of a line in a flow]
+[test: U+2028 after a `;` that follows the styles of a line in a flow] [test:
+agentflow: spacing kept where a read semicolon would take a member from a flow]
+[test: agentflow: spacing kept where a read semicolon would add a member to a
+flow] [test: agentflow: spacing where a read semicolon after a description block
+changes no member] [test: agentflow: spacing after the empty statement that
+gives a flow its semicolon] [test: agentflow: spacing before the semicolon that
+a flow gets next] [test: agentflow: spacing kept where a flow gets another
+member before its semicolon] [test: agentflow: spacing where a flow that closes
+first holds the semicolon] [test: agentflow: spacing in a flow whose id is a
+semicolon] [test: agentflow: spacing kept after the member hasOwnProperty]
+[test: agentflow: spacing kept where an accDescr value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accTitle value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accDescr block gives a flow a semicolon]
+[test: agentflow: spacing kept where a connector name gives a flow a semicolon]
+[test: agentflow: spacing kept where a nested flow name gives a flow a
+semicolon] [test: agentflow: spacing where a later flow of the same id holds the
+semicolon] [test: agentflow: spacing where a later flow of the same id lists a
+held member and then a semicolon] [test: agentflow: spacing where a later nested
+flow of the same id holds the semicolon] [test: agentflow: spacing kept where a
+later flow of the same id gives another member first] [test: agentflow: spacing
+kept where a flow between two of the same id holds the semicolon] [test:
+agentflow: spacing where a flow already lists the vertex that stands before its
+semicolon] [test: agentflow: spacing where an earlier flow holds the vertex that
+stands before a semicolon] [test: agentflow: spacing where a blank connector
+name stands before the semicolon of a flow]
+
+In a `global`, the spacing of a line stays where the read `;` would be an empty
+statement, a flow lists a `;`, and no other statement of a `global` is sure to
+give one, also where a separator and an empty description block stand before the
+`;`. So `A-->click;style A fill:#f00,stroke:red;accDescr {};` is spaced in a
+`global` where no flow lists a `;`. Spacing also stays as written where it would
+let the line rule ignore a `;` of a `global` that counts: in
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
+the space before `#z` stays.
+
+[test: agentflow: a global line keeps its spacing where its semicolon follows a
+separator and an empty block] [test: agentflow: spacing where a global holds the
+semicolon] [test: agentflow: a global keeps the empty statement that takes a
+semicolon from a flow] [test: agentflow: a global drops the empty statement
+where no flow lists a semicolon] [test: agentflow: a global drops the empty
+statement beside another that gives a semicolon] [test: agentflow: a global
+keeps the first of two empty statements that the line rule can ignore] [test:
+agentflow: a global keeps the first of two empty statements that spacing lets
+the line rule ignore] [test: agentflow: a global drops the empty statement
+before one on a line of its own] [test: agentflow: a global drops the empty
+statement before one on a line that is split] [test: agentflow: a global drops
+the empty statement before a line where one of two stays] [test: agentflow: a
+global drops the empty statement before a line that is printed as written]
+[test: agentflow: a global drops the empty statement before a line that keeps
+its own spacing]
+
+The `;` that printing takes from the members or adds to them are judged
+together, for the whole diagram: those that spacing any line, splitting it at a
+description block, or moving an `end` to a line of its own would let the line
+rule ignore or read. So a line is spaced, or split after a block, where the
+changes of another line keep the members. With
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` in a `flow`
+above a `global` that holds
+`C-->click;style C fill:#0f0,stroke:blue;accDescr {};`, both lines are
+formatted, since the `;` that spacing the `global` line adds takes the one that
+splitting the other line adds. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {};`, written in a `global` and
+again in a `flow` below it, both lines are spaced, since the `;` that the
+`global` gets takes the one of the `flow`. With
+`A-->click;style A fill:red;B:[ #z];;accDescr {d}` in a `global` below such a
+`flow` instead, spacing that line loses its `;`, so the line of the `flow` keeps
+its style list.
+
+[test: agentflow: a flow below a global line that gets a semicolon is spaced]
+[test: agentflow: a flow keeps its spacing beside a global line that loses its
+semicolon] [test: agentflow: a global is spaced where another global gives the
+semicolon] [test: agentflow: spacing kept where a later flow of the same id
+gives another member and then a semicolon] [fixture:
+kept-lines/split-after-block-balanced-by-global-spacing] [fixture:
+kept-lines/split-after-block-balanced-by-line-of-same-flow]
+
+In `flow f;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to its
+own line leaves the `;` after the block at the end of the line, so the space
+before `#x` stays. With `;;end` in place of `;end;`, the line is spaced: the
+rule ignores only the second `;`, and the first stays the member. Where `#x` is
+written without the space, moving `end` would lose the member whatever the
+spacing, so the `end` stays on its line and the rest of the line is spaced. So
+does the `end` of a line without a description block, as in
+`flow f;A-->click;B[style];C:[#x];;end;`.
+
+[fixture: kept-lines/end-after-member-semicolon-kept] [fixture:
+kept-lines/double-semicolon-before-end-spaced] [fixture:
+kept-lines/end-after-member-semicolon-without-space-stays] [fixture:
+kept-lines/end-after-member-semicolon-without-description-stays]
+
+In `flow f;A-->click;B[style];C:[ #x];end`, the line break before `end` ends the
+statement in the place of the `;` that the rule then ignores, so the line is
+spaced.
+
+[fixture: kept-lines/style-gap-dropped-before-moved-end]
+
+A statement that is printed as written can start a printed line where it started
+no written one: a `flow` whose `end` stands on a line that stays as written
+follows the line break that takes the place of the `;` before it. The line rule
+reads that printed line alone, so it can read a `;` that it ignored as written.
+Such a `;` is left out where it would end an entity, or where a name that ends
+in a click would read it as its own text: `A[style:#x]; flow #x;`, before
+`end;C[style:#z];;` on the next line, is printed as `A["style:#x"]`, `flow #x`,
+and `end;C[style:#z];;`; there `flow click x;` is printed `flow click x`, and
+`flow click "";` is printed `flow click ""`. A `;` of a comment stays, since the
+comment holds it, and so does one on a later line of the statement, which starts
+as written.
+
+[test: agentflow: a semicolon that a moved flow would read as the end of an
+entity] [test: agentflow: a semicolon that a click id of a moved flow would
+take] [test: agentflow: a semicolon that a moved flow name of a click and an
+empty string would take] [test: agentflow: a semicolon of a comment after a
+moved flow] [test: agentflow: a semicolon on a later line of a moved flow]
+[test: agentflow: an ignored semicolon after a name in a flow statement printed
+as written]
+
+A description block that is printed with the colon takes the rest of its line as
+its text, so a statement after it on that line moves to the next one, and the
+line rule reads the two lines apart. A `;` before the block that separates
+statements, and that the line rule would ignore on the first line, becomes a
+line break. A `;` of the second line that the line rule reads there is left out
+where it would end an entity, or where a name that ends in a click would read
+it: `A[style:#x]; accDescr {d} flow #x;`, before `end;C[style:#z];;`, is printed
+as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;`.
+
+[test: agentflow: a connector name that would read its semicolon after a
+description block takes the colon] [test: agentflow: a flow name that would read
+its semicolon after a description block takes the colon] [test: agentflow: a
+connector in a flow that would read its semicolon after a description block
+takes the colon] [test: agentflow: a flow name that would read its semicolon
+after a description block without a directive] [test: agentflow: a connector
+name that would read its semicolon after two statements split from a description
+block] [test: agentflow: a separator before a description block that takes the
+colon becomes a line break] [test: agentflow: a semicolon that a moved flow
+would read after a description block] [test: agentflow: a separator before a
+split description block in a flow becomes a line break] [test: agentflow: a
+semicolon that a click id would take after a description block]
+
+Splitting a line at a description block can take or add such a `;` too, and a
+line where the members would change is printed as written. In a `flow`,
+`A[style:#x];; accDescr {%%{b}%%d} connector #x;` is kept, since splitting after
+the block would make the line rule ignore the second `;`, a member. With
+`accDescr {d}` it is split, since the `;` stays on a line of its own, and so it
+is where the flow already has a `;` as a member.
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` is kept, since
+the split would let the rule read the last `;`. So is such a line that also
+closes its flow, as `A["style:#x"];;accDescr {%%{b}%%d} B;end;`.
+
+[fixture: kept-lines/member-semicolon-before-split-description-and-end]
+
+[test: agentflow: a split that would ignore a semicolon of a flow keeps the
+line] [test: agentflow: a split that would ignore a semicolon of a global keeps
+the line] [test: agentflow: a split that keeps the semicolon of a flow splits
+the line] [test: agentflow: a split that ignores a semicolon that the flow
+already has splits the line] [test: agentflow: a split that would read a
+semicolon into a flow keeps the line] [test: agentflow: a split that would read
+a semicolon into a global keeps the line]
 
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
@@ -2703,6 +2894,19 @@ semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
 semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
 [fixture:
 semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
+
+As there, the lines are compared as formatting prints them, together with the
+`;` that spacing a style list makes mermaid.js read elsewhere.
+
+[fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
+[fixture: semicolons/end-moved-where-spacing-ends-style-match]
+
+The same holds for the `;` that a line break before an empty description block
+leaves as an empty statement, as where `A accDescr {` closes its block on the
+next line before `};A-->click;`.
+
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

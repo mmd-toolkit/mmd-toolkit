@@ -423,6 +423,49 @@ subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
 line in a subgraph, in a flowchart] [test: U+2029 before a `;` that follows the
 styles of a line in a subgraph, in a flowchart]
 
+The `;` that printing takes from the members or adds to them are judged
+together, for the whole diagram: those that spacing any line, splitting it at a
+description block, or moving an `end` to a line of its own would let the line
+rule ignore or read. A line whose splitting would change the members that
+mermaid.js lists in a subgraph is printed as written, unless the spacing of
+another line keeps them: in a subgraph with
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` above
+`A[style:#x];; accDescr {%%{b}%%d} B;`, both lines are formatted, since spacing
+the first one makes mermaid.js read the `;` after its block, which keeps the
+member that splitting the second one takes. In a subgraph,
+`A[style:#x];; accDescr {%%{b}%%d} B;` is kept, since splitting after the block
+would make the rule ignore the second `;`, a member, and so is
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
+split would let the rule read the last `;`. So is such a line that also closes
+its subgraph, as `A[style:#x];;accDescr {%%{b}%%d} B;end;`.
+
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept] [fixture:
+statements-one-per-line/member-semicolon-before-split-description] [fixture:
+statements-one-per-line/read-semicolon-after-split-description] [fixture:
+statements-one-per-line/member-semicolon-before-split-description-and-end]
+
+In `subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;`, moving `end` to
+its own line leaves the `;` after the block at the end of the line, so the space
+before `#x` stays. With `;;end` in place of `;end;`, the line is spaced: the
+rule ignores only the second `;`, and the first stays the member. Where `#x` is
+written without the space, moving `end` would lose the member whatever the
+spacing, so the `end` stays on its line and the rest of the line is spaced. So
+does the `end` of a line without a description block, as in
+`subgraph s;A-->click;B[style];C:[#x];;end;`.
+
+[fixture: statements-one-per-line/end-after-member-semicolon-kept] [fixture:
+statements-one-per-line/double-semicolon-before-end-spaced] [fixture:
+statements-one-per-line/end-after-member-semicolon-without-space-stays]
+[fixture:
+statements-one-per-line/end-after-member-semicolon-without-description-stays]
+
+In `subgraph s;A-->click;B[style];C:[ #x];end`, the line break before `end` ends
+the statement in the place of the `;` that the rule then ignores, so the line is
+spaced.
+
+[fixture: statements-one-per-line/style-gap-dropped-before-moved-end]
+
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
@@ -616,9 +659,10 @@ ignore the last `;` and the `;` that counts as a member. With `B:[ #z]` kept,
 spacing the styles would leave neither rule matching. The formatter keeps both
 style lists and prints `B:[ #z];;accDescr: d;`, so the member stays and the
 description is `d`. The same holds with
-`style A fill:#f00,stroke:red;classDef k fill:red;` instead. With another
-description before the member, the line ends in
-`B:[ #z];accDescr { a };;accDescr: d;`.
+`style A fill:#f00,stroke:red;classDef k fill:red;` instead. In
+`B:[ #z];accDescr {a};;accDescr {d};`, both `;` after the first description give
+the same member, and the rules ignore only the second of them and the final `;`,
+so the line is spaced and ends in `B:[#z];accDescr { a };;accDescr: d;`.
 
 [fixture: statements-one-per-line/classdef-before-style-and-description]
 [fixture: statements-one-per-line/style-before-classdef-and-description]
@@ -1288,6 +1332,27 @@ semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon
 semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
 [fixture:
 semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
+
+The lists compared are those of the lines as formatting prints them, with their
+spacing and their line breaks, together with every other `;` that the same
+formatting makes mermaid.js read: spacing a style list, or splitting a
+description block from a subgraph header, can add one. So the `end` moves where
+such a `;` gives the member that its line would lose, as where the style list of
+a later `subgraph` statement of the same id is spaced. It moves too where
+spacing ends the match of the line rule on its own line, as after a style list
+in `accDescr {x};end;`.
+
+[fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
+[fixture: semicolons/end-moved-beside-a-header-that-gives-the-member-semicolon]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match]
+
+A line break that formatting puts before an empty description block can leave
+the `;` after the block as an empty statement, which gives its member too, as
+where a header line `subgraph "S"accDescr {` closes its block on the next line
+before `};A-->click;`.
+
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
@@ -5828,6 +5893,7 @@ subgraph-header/blanks-after-block-same-name-kept] [fixture:
 subgraph-header/blanks-after-block-generated-id-kept] [fixture:
 subgraph-header/blanks-after-block-two-blocks-kept] [fixture:
 subgraph-header/blanks-after-block-graph-kept] [fixture:
+subgraph-header/blanks-after-block-member-semicolon-kept] [fixture:
 subgraph-header/blanks-after-block-elk-vertex-kept] [fixture:
 subgraph-header/blanks-after-block-directive-kept] [fixture:
 subgraph-header/blanks-after-block-ignored-semicolon-kept] [fixture:

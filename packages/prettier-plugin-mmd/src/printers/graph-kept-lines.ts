@@ -4,6 +4,8 @@ import {
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import type {
+  AgentflowAccDescrBlockStatement,
+  FlowchartAccDescrBlockStatement,
   FlowchartStyleStatement,
   AgentflowStyleStatement,
   FlowchartClassDefStatement,
@@ -23,6 +25,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  compareEdits,
   nodesAt,
   completeKeptLines,
   editsChangeSemicolons,
@@ -34,6 +37,9 @@ import {
   isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
+  findSemicolonsIgnoredAfterEdits,
+  isKeptTogetherAfterBreaks,
+  isStartReadAfter,
   lineStartOf,
   splitsClosing,
 } from "./kept-lines.ts"
@@ -46,7 +52,8 @@ import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
-import { holdsSemicolonMember } from "./flowchart-clusters.ts"
+import { changesMemberLists } from "./flowchart-clusters.ts"
+import type { MemberEffect } from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
@@ -74,7 +81,16 @@ export interface GraphKeptLines<
 > extends KeptLines {
   readonly statements: readonly Statement[]
   readonly afterWords: ReadonlySet<number>
+  /**
+   * The closings that can start a new line. Where one would change the
+   * members, the layouts leave it on its line (see `protectJoinedLine`).
+   */
   readonly splitClosings: readonly number[]
+  /**
+   * The members that the line breaks before empty description blocks add (see
+   * `findUnwrittenEmptyStatement`).
+   */
+  readonly unwrittenMembers: MemberEffect
 }
 
 type FlowchartStyles =
@@ -151,6 +167,60 @@ export function findSemicolonLeftByBlock(
       return undefined
   }
   return tokens[index].range[0]
+}
+
+/**
+ * The first `;` of a block that is an empty statement in the printed text and
+ * none as written: it follows a run of empty description blocks, where it ends
+ * the header or the statement before the run, and the printer breaks the line
+ * before one of them and keeps the line of the `;`. A `;` that the block
+ * leaves behind is not printed (see `findSemicolonLeftByBlock`), and one that
+ * the line rule ignores is judged with the line (see `findMemberEffect`).
+ * `lines` are the completed kept lines.
+ */
+function findUnwrittenEmptyStatement(
+  source: Source,
+  container:
+    | FlowchartSubgraphStatement
+    | AgentflowFlowStatement
+    | AgentflowGlobalStatement,
+  lines: KeptLines,
+): number | undefined {
+  /** Whether the line of the offset is printed as it was written together. */
+  function isKept(offset: number): boolean {
+    const line = lineStartOf(source, offset)
+    return lines.joined.has(line) || lines.verbatim.has(line)
+  }
+
+  const { tokens } = source.root
+  /** Whether the printer breaks the line before a block of the run. */
+  let breaks = false
+  for (const [index, block] of container.body.entries()) {
+    if (
+      (block.type !== "FlowchartAccDescrBlockStatement" &&
+        block.type !== "AgentflowAccDescrBlockStatement") ||
+      block.value !== null
+    ) {
+      breaks = false
+      continue
+    }
+    breaks ||= !isKept(block.range[0])
+    let at = findFirstIndex(tokens, (token) => token.range[0] >= block.range[1])
+    while (tokens[at]?.type === "Directive") at++
+    const semicolon = tokens[at]
+    if (semicolon?.value !== ";") continue
+    const offset = semicolon.range[0]
+    if (
+      breaks &&
+      container.body[index + 1]?.range[0] !== offset &&
+      !source.ignoredSemicolons.has(offset) &&
+      isKept(offset) &&
+      findSemicolonLeftByBlock(source, block, container.body) === undefined
+    )
+      return offset
+    breaks = false
+  }
+  return undefined
 }
 
 /** The style-bearing family shared by both graph line rules. */
@@ -525,15 +595,19 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
 ): GraphKeptLines<Statement> {
   const lines = completeKeptLines(source, kept)
   const splitClosings: number[] = []
+  const unwritten: number[] = []
   for (const container of findNodes(source.root.body, holdsStatements)) {
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
+    const semicolon = findUnwrittenEmptyStatement(source, container, lines)
+    if (semicolon !== undefined) unwritten.push(semicolon)
   }
   return {
     ...kept,
     statements,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
+    unwrittenMembers: { lost: [], gained: unwritten },
   }
 }
 
@@ -657,6 +731,19 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
   /**
+   * What else changes from `from` to `to` on a line that starts at `lineStart`
+   * and ends at `lineEnd` once a description block that takes the `:` before
+   * layout has split the source line: the `;` that the printed line ignores or
+   * reads otherwise than the written one, in source order.
+   */
+  readonly editsOnSplitLine?: (
+    source: Source,
+    lineStart: number,
+    from: number,
+    to: number,
+    lineEnd: number,
+  ) => readonly TextEdit[]
+  /**
    * Whether the spacing that the layouts give the statements from `from` to
    * `to`, which stand on one line, changes which `;` the line rule ignores.
    */
@@ -667,12 +754,33 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   ) => boolean
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
+  /**
+   * The kept lines of the block printer, with the closings that start a new
+   * line (see `protectJoinedLine`).
+   */
+  readonly blockKeptLines: (source: Source) => GraphKeptLines<Statement>
+  /**
+   * The joined lines whose spacing changes which `;` are members, keeping the
+   * members of the diagram as they are together with the changes of other
+   * lines.
+   */
+  readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+}
+
+/** The spacing of a joined line and what it does to the members. */
+export interface MemberSpacing {
+  readonly effect: MemberEffect
+  /** The whitespace that it adds or drops, in source order. */
+  readonly edits: readonly TextEdit[]
 }
 
 /** The layouts and the spacing left after protecting each joined line. */
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
+  /** The closings that start a new line. */
+  readonly splitClosings: readonly number[]
+  readonly spacing: Map<number, MemberSpacing>
 }
 
 /**
@@ -698,7 +806,12 @@ export function graphStatementLayout<
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
-    const kept = keptLinesOf(source)
+    const written = keptLinesOf(source)
+    // A line that only the completion keeps is printed as written too.
+    const kept = {
+      ...written,
+      verbatim: completeKeptLines(source, written).verbatim,
+    }
     const { joined, statements } = kept
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
@@ -736,26 +849,83 @@ export function graphStatementLayout<
     }
 
     if (joined.size > 0) collect(statements, false)
-    const result = { layouts, edits }
+    // A closing that can start a new line is judged with its line, also
+    // where nothing else stands on it.
+    const closing = new Set<number>()
+    for (const offset of kept.splitClosings) {
+      const line = lineStartOf(source, offset)
+      closing.add(line)
+      if (!lines.has(line)) lines.set(line, [])
+    }
+    // Where the added members alone change the lists, the diagram is read
+    // otherwise whatever else changes, and they are left out.
+    const added = changesMemberLists(source, [kept.unwrittenMembers])
+      ? []
+      : [kept.unwrittenMembers]
+    const spacing = new Map<number, MemberSpacing>()
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
-    for (const [line, members] of lines) {
-      for (const gap of protectJoinedLine(
-        source,
-        line,
-        members,
-        result,
-        kept,
-      )) {
-        protectedGaps.add(gap)
-      }
-      const { styles, gaps, colons } = findEditsOnLine(
+    const staying = new Set<number>()
+    const decisions = decideByMembers([...lines.keys()], (line, others) => {
+      const members = lines.get(line)!
+      const effects = [...added, ...others]
+      const decision = protectJoinedLine(
         source,
         line,
         members,
         layouts,
         kept,
+        effects,
       )
+      staying.delete(line)
+      if (!decision.movesChangeMembers || !closing.has(line)) return decision
+      // The closings of the line stay on it, and the rest is decided again.
+      staying.add(line)
+      const splitClosings = kept.splitClosings.filter(
+        (offset) => lineStartOf(source, offset) !== line,
+      )
+      return {
+        ...protectJoinedLine(
+          source,
+          line,
+          members,
+          layouts,
+          { ...kept, splitClosings },
+          effects,
+        ),
+        blocked: true,
+      }
+    })
+    const splitClosings = kept.splitClosings.filter(
+      (offset) => !staying.has(lineStartOf(source, offset)),
+    )
+    for (const [line, members] of lines) {
+      const decision = decisions.get(line)!
+      for (const gap of decision.protectedGaps) protectedGaps.add(gap)
+      if (decision.protectedGaps.size > 0) {
+        for (const statement of members) {
+          const layout = layouts.get(statement)!
+          layouts.set(
+            statement,
+            protect(source, layout, decision.protectedGaps),
+          )
+        }
+      }
+      if (decision.edits !== undefined) edits.set(line, decision.edits)
+      const { styles, gaps, colons } = findEditsOnLine(
+        source,
+        line,
+        members,
+        layouts,
+        { ...kept, splitClosings },
+      )
+      const { effect } = decision
+      if (effect.lost.length > 0 || effect.gained.length > 0) {
+        spacing.set(line, {
+          effect,
+          edits: [...styles, ...gaps].toSorted(compareEdits),
+        })
+      }
       for (const offset of findSemicolonsReadAfterEdits(source, line, [
         ...styles,
         ...gaps,
@@ -774,6 +944,7 @@ export function graphStatementLayout<
       const layout = layoutOf(source, item, inside, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
+    const result = { layouts, edits, splitClosings, spacing }
     bySource.set(source, result)
     return result
   }
@@ -821,7 +992,12 @@ export function graphStatementLayout<
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    blockKeptLines: (source) => {
+      const { splitClosings } = joinedLines(source)
+      return { ...keptLinesOf(source), splitClosings }
+    },
     spacingChangesIgnored,
+    memberSpacing: (source) => joinedLines(source).spacing,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -910,20 +1086,172 @@ function protect(
   return { ...layout, rules, atoms }
 }
 
+/** A description block without text gives no unit. */
+function isDescriptionBlockNode(
+  node: Node | undefined,
+): node is FlowchartAccDescrBlockStatement | AgentflowAccDescrBlockStatement {
+  return (
+    node?.type === "FlowchartAccDescrBlockStatement" ||
+    node?.type === "AgentflowAccDescrBlockStatement"
+  )
+}
+
+/**
+ * The innermost node before the `;` at `offset` on its line, past the empty
+ * description blocks, which give no unit, and the offset where it ends; null
+ * where nothing stands before the `;`. A block can start on an earlier line.
+ * Only a line break outside the blocks separates statements
+ * (diagrams/flowchart.md, Empty description blocks before a separator).
+ */
+function findUnitBefore(
+  source: Source,
+  offset: number,
+): { readonly node: Node | undefined; readonly end: number } | null {
+  let before = offset
+  for (;;) {
+    const start = lineStartOf(source, before)
+    const end = findWordEnd(source, [start, before])
+    if (end === start) return null
+    const [node] = nodesAt(source, end - 1)
+    if (!isDescriptionBlockNode(node) || node.value !== null)
+      return { node, end }
+    before = node.range[0]
+  }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, is an empty
+ * statement of a subgraph, a flow, or a `global` once it is read, which gives
+ * it the member `;`.
+ */
+function readsAsEmptyStatement(source: Source, offset: number): boolean {
+  const [container] = nodesAt(source, offset)
+  if (
+    container?.type !== "FlowchartSubgraphStatement" &&
+    container?.type !== "AgentflowFlowStatement" &&
+    container?.type !== "AgentflowGlobalStatement"
+  )
+    return false
+  const before = findUnitBefore(source, offset)
+  if (before === null) return true
+  // A separator belongs to the container. After the header, a `;` ends it.
+  if (before.node === container)
+    return findTokenStartingAt(source, before.end - 1)?.value === ";"
+  return isDescriptionBlockNode(before.node)
+}
+
+/**
+ * What the line that starts at `line` adds to or takes from the members once
+ * `edits` apply to it and the closings that `kept` splits off it start lines
+ * of their own, which the line rule reads apart. A `;` that the line rule then
+ * ignores on a line of its own stays a member.
+ */
+export function findMemberEffect(
+  source: Source,
+  line: number,
+  edits: readonly TextEdit[],
+  kept: KeptLines | undefined,
+): MemberEffect {
+  const end = lineEndOf(source, line)
+  const starts = (kept?.splitClosings ?? []).filter(
+    (start) => start > line && start < end,
+  )
+  // Where only the closings cut the line, the rest of it can be printed one
+  // statement to a line. The pieces that `edits` cut are read as joined lines.
+  const onlyClosingsCut =
+    starts.length > 0 &&
+    !edits.some(({ replacement }) => replacement.includes("\n"))
+  const written = findSemicolonsIgnoredAfterEdits(source, line, [])
+  const printed = new Set(
+    findSemicolonsIgnoredAfterEdits(source, line, edits, starts),
+  )
+  return {
+    lost: [...printed].filter((offset) => {
+      const type = nodesAt(source, offset).at(0)?.type
+      return (
+        !written.includes(offset) &&
+        (type === "FlowchartEmptyStatement" ||
+          type === "AgentflowEmptyStatement") &&
+        (!onlyClosingsCut || isKeptTogetherAfterBreaks(source, offset, starts))
+      )
+    }),
+    gained: written.filter(
+      (offset) =>
+        !printed.has(offset) &&
+        !edits.some(({ range }) => range[0] <= offset && offset < range[1]) &&
+        readsAsEmptyStatement(source, offset),
+    ),
+  }
+}
+
+/** What was decided about the changes of a line. */
+export interface MemberDecision {
+  /** What the changes that the line gets add to or take from the members. */
+  readonly effect: MemberEffect
+  /** Whether the members keep the line from some of its changes. */
+  readonly blocked: boolean
+}
+
+/**
+ * Decides each line, from the last, against the changes of the lines decided
+ * before it, and then again each one that the members blocked, while that lets
+ * another through: a line that is printed with its changes can allow those of a
+ * line decided before it, which a second formatting would otherwise find.
+ */
+export function decideByMembers<Decision extends MemberDecision>(
+  lines: readonly number[],
+  decide: (line: number, others: readonly MemberEffect[]) => Decision,
+): ReadonlyMap<number, Decision> {
+  const decisions = new Map<number, Decision>()
+  // Only the few lines that change the members, not every joined line.
+  const effects = new Map<number, MemberEffect>()
+
+  /** Decides the line, and returns whether the members block it. */
+  function isBlocked(line: number): boolean {
+    effects.delete(line)
+    const decision = decide(line, [...effects.values()])
+    decisions.set(line, decision)
+    const { lost, gained } = decision.effect
+    if (lost.length > 0 || gained.length > 0) effects.set(line, decision.effect)
+    return decision.blocked
+  }
+
+  let pending = lines.toSorted((a, b) => b - a).filter(isBlocked)
+  for (;;) {
+    const blocked = pending.filter(isBlocked)
+    if (blocked.length === pending.length) return decisions
+    pending = blocked
+  }
+}
+
+/** The changes of a joined line that are printed. */
+interface LineDecision extends MemberDecision {
+  /** The gaps that are printed as written. */
+  readonly protectedGaps: ReadonlySet<number>
+  /** The spacing that a line with a description block is left with. */
+  readonly edits: readonly TextEdit[] | undefined
+  /**
+   * Whether the closings of the line, on lines of their own, change the
+   * members with and without the spacing.
+   */
+  readonly movesChangeMembers: boolean
+}
+
 /**
  * Compare all the changes together first. One gap can let a different colon
  * reach a hash when another gap would break the only written match. Where the
  * styles alone are safe, print them and keep the gaps needed for that reading.
  * Otherwise the style lists stay as written and the gaps are judged with them.
- * The gaps that are printed as written are returned.
+ * `others` are the changes of the other lines to the members.
  */
 function protectJoinedLine(
   source: Source,
   line: number,
   statements: readonly GraphStatement[],
-  { layouts, edits: lineEdits }: JoinedGraphLines,
+  layouts: ReadonlyMap<GraphStatement, AtomLayout>,
   kept: GraphKeptLines<GraphStatement>,
-): ReadonlySet<number> {
+  others: readonly MemberEffect[],
+): LineDecision {
   const { styles, gaps, colons, block } = findEditsOnLine(
     source,
     line,
@@ -938,62 +1266,73 @@ function protectJoinedLine(
   const holdsBlock = statements.some((item) =>
     item.type.endsWith("AccDescrBlockStatement"),
   )
-  if (holdsBlock) lineEdits.set(line, spacing)
-  if (spacing.length === 0) return new Set()
+  let blocked = false
+  const lineEnd = lineEndOf(source, line)
+  // The closings that start lines of their own, which the line rule reads apart.
+  const starts = kept.splitClosings.filter(
+    (start) => start > line && start < lineEnd,
+  )
+
+  /** Would the members be other than written with these changes? */
+  function changesMembers(edits: readonly TextEdit[]): boolean {
+    // A line that is printed as written changes nothing.
+    if (kept.verbatim.has(line)) return false
+    const changed = changesMemberLists(source, [
+      ...others,
+      findMemberEffect(source, line, [...edits, ...colons], kept),
+    ])
+    blocked ||= changed
+    return changed
+  }
+
+  /** Would the members change with the blocks in their written form? */
+  function changesAsBlock(edits: readonly TextEdit[]): boolean {
+    return changesMemberLists(source, [
+      ...others,
+      findMemberEffect(source, line, edits, kept),
+    ])
+  }
+
+  /** The decision that keeps the gaps at `protectedGaps` as written. */
+  function decide(protectedGaps: ReadonlySet<number>): LineDecision {
+    const left = spacing.filter((edit) => !protectedGaps.has(edit.range[1]))
+    let movesChangeMembers = false
+    if (changesMembers(left)) {
+      // Keeping some gaps was not enough.
+      const all = new Set(spacing.map((edit) => edit.range[1]))
+      if (all.size > protectedGaps.size) return decide(all)
+      // Nor is keeping them all. A description block stays as it is written
+      // here; the split stage judges its other forms.
+      movesChangeMembers = [[], spacing].every((edits) => changesAsBlock(edits))
+    }
+    return {
+      movesChangeMembers,
+      protectedGaps,
+      edits: holdsBlock ? left : undefined,
+      effect: kept.verbatim.has(line)
+        ? { lost: [], gained: [] }
+        : findMemberEffect(source, line, [...left, ...colons], kept),
+      blocked,
+    }
+  }
+
+  if (spacing.length === 0) return decide(new Set())
 
   /**
-   * A subgraph or flow counts an empty statement as a member. For an ignored
-   * `;` the tree has no such statement. Look past empty description blocks,
-   * which give no unit. A separator and a completed block both leave the
-   * next `;` to start a statement. An empty statement before it already
-   * contributes that same member, so a second one changes nothing, except
-   * after the member `hasOwnProperty`, which no member may follow
-   * (diagrams/flowchart.md, Empty description blocks before a separator;
-   * diagrams/agentflow.md, Rejections outside the grammar).
+   * A `;` that ends a subgraph header with blanks after its empty blocks
+   * decides the id of the subgraph: the blanks before it stay in the name and
+   * those after it leave it, and some version reads another id either way
+   * (docs/flowchart.md, Subgraph header).
    */
-  function affectsNameOrMembers(offset: number): boolean {
-    const [node, parent] = nodesAt(source, offset)
-    const empty =
-      node?.type === "FlowchartEmptyStatement" ||
-      node?.type === "AgentflowEmptyStatement"
-    const container = empty ? parent : node
-    if (
-      container?.type !== "FlowchartSubgraphStatement" &&
-      container?.type !== "AgentflowFlowStatement"
+  function affectsSubgraphName(offset: number): boolean {
+    const [node] = nodesAt(source, offset)
+    return (
+      node?.type === "FlowchartSubgraphStatement" &&
+      node.name !== null &&
+      source.ignoredSemicolons.has(offset) &&
+      findUnitBefore(source, offset)?.node === node.name &&
+      keptHeaderSpace(source, node) === "after-blocks"
     )
-      return false
-    if (empty) return true
-    if (!source.ignoredSemicolons.has(offset)) return false
-    if (holdsSemicolonMember(source, container, offset)) return false
-    // A block can start on an earlier line. Only a line break outside
-    // the blocks separates statements.
-    let before = offset
-    for (;;) {
-      const start = lineStartOf(source, before)
-      const wordEnd = findWordEnd(source, [start, before])
-      if (wordEnd === start) return true
-      const [previous] = nodesAt(source, wordEnd - 1)
-      // A separator belongs to the container. A `;` already counted as a
-      // member has an empty statement of its own.
-      if (previous === container)
-        return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
-      // After the name and its empty blocks, reading the ignored `;` ends
-      // the header there: the blanks before it stay in the name and those
-      // after it leave it, and some version reads another id either way
-      // (docs/flowchart.md, Subgraph header).
-      if (
-        container.type === "FlowchartSubgraphStatement" &&
-        previous === container.name
-      )
-        return keptHeaderSpace(source, container) === "after-blocks"
-      if (
-        previous?.type !== "FlowchartAccDescrBlockStatement" &&
-        previous?.type !== "AgentflowAccDescrBlockStatement"
-      )
-        return false
-      if (previous.value !== null) return true
-      before = previous.range[0]
-    }
   }
 
   /**
@@ -1008,30 +1347,39 @@ function protectJoinedLine(
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
       findValueHolder(source, offset) !== undefined ||
-      affectsNameOrMembers(offset)
+      affectsSubgraphName(offset)
     )
   }
 
   /**
    * A word can take the line break, and a comment the whitespace that an
-   * agentflow name needs.
+   * agentflow name needs. A line break before a closing has to end the
+   * statement in the place of the `;`.
    */
   function needsTerminator(offset: number): boolean {
-    return kept.afterWords.has(offset) || keepsNameTerminator(source, offset)
+    return (
+      kept.afterWords.has(offset) ||
+      keepsNameTerminator(source, offset) ||
+      (starts.some((start) => start > offset) &&
+        !isStartReadAfter(source, offset, starts))
+    )
   }
 
   /** Would the proposed spacing change the reading of the line? */
   function changes(edits: readonly TextEdit[]): boolean {
-    return editsChangeSemicolons(
-      source,
-      line,
-      [...edits, ...colons],
-      readsAsContent,
-      needsTerminator,
+    return (
+      editsChangeSemicolons(
+        source,
+        line,
+        [...edits, ...colons],
+        readsAsContent,
+        needsTerminator,
+        starts,
+      ) || changesMembers(edits)
     )
   }
 
-  if (!changes(spacing)) return new Set()
+  if (!changes(spacing)) return decide(new Set())
   const keepStyles = styles.length > 0 && (gaps.length === 0 || changes(styles))
   const protectedGaps =
     keepStyles && (gaps.length === 0 || !changes(gaps))
@@ -1040,19 +1388,7 @@ function protectJoinedLine(
   if (keepStyles) {
     for (const edit of styles) protectedGaps.add(edit.range[1])
   }
-  for (const statement of statements) {
-    layouts.set(
-      statement,
-      protect(source, layouts.get(statement)!, protectedGaps),
-    )
-  }
-  if (holdsBlock) {
-    lineEdits.set(
-      line,
-      spacing.filter((edit) => !protectedGaps.has(edit.range[1])),
-    )
-  }
-  return protectedGaps
+  return decide(protectedGaps)
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

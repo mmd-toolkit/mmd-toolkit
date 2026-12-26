@@ -416,6 +416,56 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 
+印字でメンバーから外れる `;` と、メンバーに増える `;` は、
+図全体でまとめて判断します。
+どの行の空白を整えても、説明ブロックで行を分けても、
+単独の行に `end` を移しても、行の規則が無視するようになる `;` と、
+読むようになる `;` がこれに当たります。
+行を分けると mermaid.js が subgraph に載せるメンバーが変わる行は、
+ほかの行の空白でメンバーが保たれる場合を除き、書かれたままにします。
+subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` があるときは、
+どちらの行も整形します。
+上の行の空白を整えると、mermaid.js がブロックの後の `;` を読むようになり、
+下の行を分けて失われるメンバーが保たれるためです。
+subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
+ブロックの後で分けると、
+メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
+書かれたままにします。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
+分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
+そのような行で subgraph も閉じる `A[style:#x];;accDescr {%%{b}%%d} B;end;`
+も同じです。
+
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept]
+[fixture: statements-one-per-line/member-semicolon-before-split-description]
+[fixture: statements-one-per-line/read-semicolon-after-split-description]
+[fixture: statements-one-per-line/member-semicolon-before-split-description-and-end]
+
+`subgraph s;A-->click;B[style];C:[ #x];accDescr {d};end;` では、
+`end` を単独の行に移すと、ブロックの後の `;` が行の末尾になるので、
+`#x` の前の空白を残します。
+`;end;` が `;;end` なら空白を整えます。
+行の規則が無視するのは 2 つ目の `;` だけで、
+先の `;` がメンバーのまま残るためです。
+`#x` の前に空白を書いていない場合は、
+空白の入れ方によらず `end` を移すとメンバーが失われるので、`end` を行に残し、
+行のほかの所は空白を整えます。
+説明ブロックのない行の `end` も同じで、
+`subgraph s;A-->click;B[style];C:[#x];;end;` がその例です。
+
+[fixture: statements-one-per-line/end-after-member-semicolon-kept]
+[fixture: statements-one-per-line/double-semicolon-before-end-spaced]
+[fixture: statements-one-per-line/end-after-member-semicolon-without-space-stays]
+[fixture: statements-one-per-line/end-after-member-semicolon-without-description-stays]
+
+`subgraph s;A-->click;B[style];C:[ #x];end` では、
+規則が無視するようになる `;` の代わりに `end` の前の改行が文を終えるので、
+行の空白を整えます。
+
+[fixture: statements-one-per-line/style-gap-dropped-before-moved-end]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、
@@ -635,8 +685,10 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 そこで両方のスタイルの並びを保ち、`B:[ #z];;accDescr: d;` と印字します。
 要素の `;` は残り、説明は `d` のままです。
 前の 2 文が `style A fill:#f00,stroke:red;classDef k fill:red;` でも同じです。
-要素の `;` の前にもう一つ説明があるときは、
-行末は `B:[ #z];accDescr { a };;accDescr: d;` になります。
+`B:[ #z];accDescr {a};;accDescr {d};` では、
+1 つ目の説明の後の 2 つの `;` は同じメンバーを与え、
+規則が無視するのはその 2 つ目と末尾の `;` だけです。
+そのため空白を整え、行末は `B:[#z];accDescr { a };;accDescr: d;` になります。
 
 [fixture: statements-one-per-line/classdef-before-style-and-description]
 [fixture: statements-one-per-line/style-before-classdef-and-description]
@@ -1309,6 +1361,27 @@ mermaid.js は同じ member を 1 度だけ持つので、
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
 [fixture: semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
+
+比べる一覧は、空白と改行を入れて整形が印字する行のものです。
+同じ整形がほかの所で mermaid.js に読ませる `;` も、合わせて比べます。
+style の並びに空白を入れることと、
+subgraph の見出しから説明ブロックを分けることは、`;` を足すことがあります。
+そのため、その `;` が、行が失う member を与える所では、`end` は移ります。
+同じ id の後の `subgraph` 文の style の並びに空白が入る所がその例です。
+空白を入れることで、その行自体の行の規則の一致がなくなる所でも移ります。
+style の並びの後の `accDescr {x};end;` がそうです。
+
+[fixture: semicolons/end-moved-beside-a-style-that-gives-the-member-semicolon]
+[fixture: semicolons/end-moved-beside-a-header-that-gives-the-member-semicolon]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match]
+
+整形が空の説明ブロックの前に入れる改行は、
+ブロックの後の `;` を空の文にすることがあり、その `;` もメンバーを与えます。
+見出し行 `subgraph "S"accDescr {` のブロックを、
+次の行の `};A-->click;` の前で閉じる形がその例です。
+
+[fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
@@ -6127,6 +6200,7 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/blanks-after-block-generated-id-kept]
 [fixture: subgraph-header/blanks-after-block-two-blocks-kept]
 [fixture: subgraph-header/blanks-after-block-graph-kept]
+[fixture: subgraph-header/blanks-after-block-member-semicolon-kept]
 [fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
 [fixture: subgraph-header/blanks-after-block-directive-kept]
 [fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]

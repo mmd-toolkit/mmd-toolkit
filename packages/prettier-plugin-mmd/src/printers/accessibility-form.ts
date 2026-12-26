@@ -27,7 +27,11 @@ import {
   type GraphLayouts,
   type GraphStatement,
   isStyleStatement,
+  decideByMembers,
+  findMemberEffect,
+  type MemberDecision,
 } from "./graph-kept-lines.ts"
+import { changesMemberLists, type MemberEffect } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -520,14 +524,10 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
-  // A U+2028 or U+2029 ends a part of the line for the line rule, and one that
-  // the form with the `:` drops, as between the `{` and the text, would let the
-  // rule read the text with what stands before it.
-  const written = source.text.slice(...statement.range)
   if (
-    (written.includes("\u2028") || written.includes("\u2029")) &&
-    editsChangeIgnoredSemicolons(
+    dropsSeparatorThatTheLineRuleReads(
       source,
+      statement.range,
       stretch?.start ?? statement.range[0],
       printedColonEdits(source, block),
     )
@@ -684,6 +684,25 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   )
 }
 
+/**
+ * A U+2028 or U+2029 ends a part of the line for the line rule, and one that
+ * the form with the `:` drops, as between the `{` and the text, would let the
+ * rule read the text with what stands before it. Whether the `edits` of the
+ * block at `range`, on the printed line from `start`, do that.
+ */
+function dropsSeparatorThatTheLineRuleReads(
+  source: Source,
+  range: readonly [number, number],
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const written = source.text.slice(...range)
+  return (
+    (written.includes("\u2028") || written.includes("\u2029")) &&
+    editsChangeIgnoredSemicolons(source, start, edits)
+  )
+}
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -768,6 +787,10 @@ export function descriptionFormOf(
     const following = followingOf(source, statement, kept, semicolon)
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (
+      dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
+    )
+      return undefined
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -809,6 +832,8 @@ interface DescriptionLine {
   readonly rewrites: TextEdit[]
   /** Start of the current printed line, advanced at each planned break. */
   start: number
+  /** Up to where the `;` of the printed lines are decided in `rewrites`. */
+  decided: number
   /** The ignored `;` after a block and whether it must stay ignored. */
   semicolon?: { offset: number; mustStayIgnored: boolean }
 }
@@ -847,7 +872,15 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsBefore"> | undefined,
+    | Pick<
+        GraphLayouts<GraphStatement>,
+        | "keptLines"
+        | "editsBefore"
+        | "editsOnSplitLine"
+        | "blockKeptLines"
+        | "memberSpacing"
+      >
+    | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
@@ -862,10 +895,28 @@ export function prepareDescriptionBlocksAndCynefinLines(
   function changesOn(line: number): DescriptionLine {
     let changes = lines.get(line)
     if (changes === undefined) {
-      changes = { spacing: [], rewrites: [], start: line }
+      changes = { spacing: [], rewrites: [], start: line, decided: line }
       lines.set(line, changes)
     }
     return changes
+  }
+
+  /**
+   * Adds to the rewrites of a line what else changes up to `to` on the printed
+   * line that ends at `lineEnd`, where the source line has been split before it.
+   * Each `;` is decided once, on the printed line that it stands on, so the
+   * rewrites of a line stay in source order.
+   */
+  function decideSemicolons(
+    changes: DescriptionLine,
+    to: number,
+    lineEnd: number,
+  ): void {
+    const { start, decided } = changes
+    appendItems(
+      changes.rewrites,
+      graph?.editsOnSplitLine?.(source, start, decided, to, lineEnd) ?? [],
+    )
   }
 
   forEachNode(body, (node) => {
@@ -900,14 +951,30 @@ export function prepareDescriptionBlocksAndCynefinLines(
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
     } else if (form.print !== "rewrite") return
     appendItems(changes.spacing, form.edits)
-    if (form.print === "rewrite") appendItems(changes.rewrites, form.edits)
+    if (form.print !== "rewrite") return
+    // The `;` before the block stand on the printed line that ends where the
+    // block splits it, or with the source line.
+    decideSemicolons(
+      changes,
+      node.range[0],
+      form.split ?? lineEndOf(source, line),
+    )
+    appendItems(changes.rewrites, form.edits)
+    changes.decided = form.split ?? node.range[1]
     if (form.split !== undefined) changes.start = form.split
   })
+  for (const [line, changes] of lines) {
+    const end = lineEndOf(source, line)
+    decideSemicolons(changes, end, end)
+  }
 
-  const verbatim = new Map<number, number>()
-  let text = ""
-  let from = 0
-  for (const [line, { spacing, rewrites, semicolon }] of lines) {
+  /**
+   * Whether the line is printed as written since its rewrites would change how
+   * its `;` are read.
+   */
+  function changesSemicolonReading(line: number): boolean {
+    const { spacing, rewrites, semicolon } = lines.get(line)!
+
     /**
      * Cynefin has no statement separators. Even where no block takes a
      * colon, a space can expose a `;` in a value or after a closing brace
@@ -927,18 +994,103 @@ export function prepareDescriptionBlocksAndCynefinLines(
 
     // A graph reads an early rewrite before its layouts close any gaps.
     // A match that depends on closing one cannot protect the `;` yet.
-    if (
+    return (
       (checkCynefinGaps || semicolon !== undefined) &&
-      (kept?.verbatim.has(line) ||
+      (kept?.verbatim.has(line) === true ||
         changesReading(spacing) ||
         (graph !== undefined &&
           rewrites.length > 0 &&
           changesReading(rewrites)))
-    ) {
-      verbatim.set(line, text.length + (line - from))
-      continue
+    )
+  }
+
+  // A line of its own for an `end` also ends the line for the line rule. Only
+  // the closings that the layouts move do so.
+  const closings = kept?.splitClosings?.some((start) =>
+    lines.has(lineStartOf(source, start)),
+  )
+    ? graph?.blockKeptLines(source)
+    : undefined
+
+  /**
+   * What the rewrites of a line add to or take from the members. A line that no
+   * block splits is left to the layouts, which judge its closings together
+   * with its spacing.
+   */
+  function findRewritesEffect(line: number): MemberEffect {
+    const { rewrites } = lines.get(line)!
+    return rewrites.length === 0 || changesSemicolonReading(line)
+      ? { lost: [], gained: [] }
+      : findMemberEffect(source, line, rewrites, closings)
+  }
+
+  /**
+   * Splitting a line after a block can also leave an empty statement to the
+   * line rule, or let it read one, where mermaid.js would then list other
+   * members. Such a line stays as written. `spaced` are the changes of the
+   * spacing of other lines to the members.
+   */
+  function decideLines(spaced: readonly MemberEffect[]) {
+    return decideByMembers([...lines.keys()], (line, others) => {
+      const effect = findRewritesEffect(line)
+      const blocked = changesMemberLists(source, [...spaced, ...others, effect])
+      return { effect: blocked ? { lost: [], gained: [] } : effect, blocked }
+    })
+  }
+
+  let members = graph === undefined ? undefined : decideLines([])
+  const spacingEdits = new Map<number, readonly TextEdit[]>()
+
+  // The spacing of another line can keep the members where the rewrites alone
+  // would not. It is then written here with them, so that the text that is
+  // parsed again has the members of the written one.
+  if ([...(members?.values() ?? [])].some(({ blocked }) => blocked)) {
+    const spaced = [...graph!.memberSpacing(source)].filter(([line]) => {
+      const changes = lines.get(line)
+      return (
+        changes === undefined ||
+        (changes.rewrites.length === 0 && !changesSemicolonReading(line))
+      )
+    })
+    const effects = spaced.map(([, { effect }]) => effect)
+    if (effects.length > 0) {
+      // All lines together first: deciding them one by one compares the whole
+      // diagram for each. A line that no spacing balances needs that.
+      const rewritten = [...lines.keys()].map(findRewritesEffect)
+      let decided = new Map<number, MemberDecision>()
+      let keeps = !changesMemberLists(source, [...effects, ...rewritten])
+      if (!keeps) {
+        decided = new Map(decideLines(effects))
+        keeps = !changesMemberLists(source, [
+          ...effects,
+          ...[...decided.values()].map(({ effect }) => effect),
+        ])
+      }
+      if (keeps) {
+        members = decided
+        for (const [line, { edits }] of spaced) spacingEdits.set(line, edits)
+      }
     }
-    for (const { range, replacement } of rewrites) {
+  }
+
+  const verbatim = new Map<number, number>()
+  let text = ""
+  let from = 0
+  for (const line of [
+    ...new Set([...lines.keys(), ...spacingEdits.keys()]),
+  ].sort((a, b) => a - b)) {
+    let edits = spacingEdits.get(line)
+    if (edits === undefined) {
+      if (
+        members?.get(line)?.blocked === true ||
+        changesSemicolonReading(line)
+      ) {
+        verbatim.set(line, text.length + (line - from))
+        continue
+      }
+      edits = lines.get(line)!.rewrites
+    }
+    for (const { range, replacement } of edits) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }
