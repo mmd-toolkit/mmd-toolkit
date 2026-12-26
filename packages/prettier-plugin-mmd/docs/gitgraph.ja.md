@@ -863,8 +863,7 @@ Prettier は、何も入っていない波括弧を、
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
 
-[fixture: title-and-common-values/string-acc-title-continuation-kept]
-[fixture:
+[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
 title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
 [fixture: title-and-common-values/string-acc-descr-continuation-kept]
 [fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
