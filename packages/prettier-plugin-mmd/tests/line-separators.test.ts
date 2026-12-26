@@ -53697,6 +53697,11 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "stateDiagram-v2\n  state P {\n    %%{init: {}}%% state A; { classDef c direction LR\n    }\n  }\n",
     ],
     [
+      "state: keeps the line break after a state with no text on a kept line",
+      "stateDiagram-v2\nstate C {\nstate D; X; state\ndirection LR\n}\n",
+      "stateDiagram-v2\n  state C {\n    state D; X; state\n    direction LR\n  }\n",
+    ],
+    [
       "state: joins a state before a quoted direction inside a composite state",
       'stateDiagram-v2\nstate P {\nstate\n"x direction LR" as N\n}\n',
       'stateDiagram-v2\n  state P {\n    state "x direction LR" as N\n  }\n',
