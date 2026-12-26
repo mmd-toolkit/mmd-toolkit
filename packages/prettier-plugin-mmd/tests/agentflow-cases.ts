@@ -2069,6 +2069,21 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta TB\n  A[style:#x]; connector x; %%{y}%%\n",
   },
   {
+    name: "agentflow: spaces before an ignored semicolon that a directive closing the line touches",
+    input: "agentflow-beta TB\nA[style:#x]; connector x  ;%%{y}%%  \n",
+    output: "agentflow-beta TB\n  A[style:#x]; connector x;%%{y}%%\n",
+  },
+  {
+    name: "agentflow: spaces before an ignored semicolon that two touching directives closing the line touch",
+    input: "agentflow-beta TB\nA[style:#x]; connector x  ;%%{y}%%%%{z}%%  \n",
+    output: "agentflow-beta TB\n  A[style:#x]; connector x;%%{y}%%%%{z}%%\n",
+  },
+  {
+    name: "agentflow: spaces before an ignored semicolon that a directive closing the line touches, after a flow name",
+    input: "agentflow-beta TB\nA[style:#x]; flow x  ;%%{y}%%  \nend\n",
+    output: "agentflow-beta TB\n  A[style:#x]; flow x;%%{y}%%\n  end\n",
+  },
+  {
     name: "agentflow: spaces before an ignored semicolon after a directive and end that a directive ending the line follows",
     input:
       "agentflow-beta TB\nA[style:#x]; connector %%{x}%%end  ; %%{y}%%  \n",

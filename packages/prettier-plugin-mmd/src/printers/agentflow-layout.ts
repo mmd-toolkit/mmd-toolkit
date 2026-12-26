@@ -425,8 +425,9 @@ function readNameAroundIgnoredSemicolons(
 /**
  * The directives, touching one another, that end the range of `name` where
  * only spaces and tabs follow them up to the end of the line, and a space or
- * tab stands before them. The range takes them and that whitespace in only
- * because of the whitespace at the end of the line, so the name is read as
+ * tab stands before them, or an ignored `;` after a name that holds no
+ * directive or comment before it. The range takes them and that whitespace in
+ * only because of the whitespace at the end of the line, so the name is read as
  * without them (docs/agentflow.md, Names and headings).
  */
 function findDirectivesClosingLine(
@@ -447,7 +448,10 @@ function findDirectivesClosingLine(
     first--
   const closing = directives.slice(first)
   const position = closing.at(0)?.start
-  return position !== undefined && isSpaceOrTab(source.text[position - 1])
+  if (position === undefined) return []
+  return isSpaceOrTab(source.text[position - 1]) ||
+    (source.ignoredSemicolons.has(position - 1) &&
+      findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
 }
