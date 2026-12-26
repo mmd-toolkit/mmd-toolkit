@@ -1072,10 +1072,12 @@ gantt
 ### Lists
 
 The items of an `includes` or `excludes` statement stand after the keyword and
-one space, however much whitespace was written there. Prettier prints
-`return    x` as `return x;`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between the keyword and its list.
+one space, however much whitespace was written there. What this section says of
+the whitespace in and before a list does not hold for a list with a U+FEFF
+between the start of its first item and the end of its last item or `,`: such a
+list is printed as written, as said below. Prettier prints `return    x` as
+`return x;`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space for spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
@@ -1187,11 +1189,22 @@ sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
 `ΑΒ`, U+FEFF, and `Σ` end in `ς`, while with a space, or any other whitespace,
 the `Σ` stands alone and becomes `σ`. So a list with a U+FEFF between its items
-is printed as written, and any other whitespace between items is formatted as a
-space.
+is printed as written, and so is the whitespace before it, without the
+whitespace at the end of the list. The same holds wherever a U+FEFF stands
+between the start of the first item and the end of the last item or `,`, as
+before a `,` that ends the list and inside a directive before that end:
+`includes`, U+00A0, `a`, U+FEFF, and `b` keep the U+00A0, and `includes   a`,
+U+FEFF, and `b` keep the three spaces. In any other list, other whitespace
+between items is formatted as a space.
 
 [test: U+FEFF between the items of a list] [test: U+00A0 between the items of a
-list]
+list] [test: U+00A0 before a list with U+FEFF between its items] [test: spaces
+before a list with U+FEFF between its items] [test: a comma list with U+FEFF
+between its items] [test: U+FEFF before a comma that ends a list] [test: U+FEFF
+in a directive inside a list] [test: U+FEFF at the end of a list's line] [test:
+U+FEFF before the first item of a list] [test: U+FEFF before a directive that
+follows a list] [test: U+FEFF in a directive that follows a list] [test: U+FEFF
+in a directive before the first item of a list]
 
 Input
 ([lists/separators-as-written-input.mmd](../tests/fixtures/gantt/lists/separators-as-written-input.mmd)):
@@ -1895,7 +1908,8 @@ holds the `{` under [Accessibility statements](#accessibility-statements).
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The spaces and tabs at
 the end of an inner line of the description are dropped (see
-[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)).
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block),
+which also says where they stay).
 
 [fixture: multi-line-values/call-arguments-kept] [fixture:
 multi-line-values/call-name-kept] [fixture: multi-line-values/href-string-kept]
@@ -1961,7 +1975,11 @@ directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+spaces and tabs between it and the text before it on its line. A line of text
+that a comment line after U+2028 or U+2029 joins to the line before it keeps the
+spaces and tabs at its end, except where only whitespace follows up to a `}` on
+a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2008,7 +2026,9 @@ no-break-space-before-brace-one-space] [test: accessibility blocks: gantt
 line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 gantt line-separator-after-the-opening-brace] [test: accessibility blocks: gantt
 whitespace-before-line-separators-kept] [test: accessibility blocks: gantt
-whitespace-at-the-end-of-the-text]
+whitespace-at-the-end-of-the-text] [test: accessibility blocks: gantt line
+joined by a comment line keeps its spaces] [test: accessibility blocks: gantt
+line joined by a comment line before the brace]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -2307,9 +2327,10 @@ space after it draws the line of today (see
 `todayMarker` line with another value keeps them too. Where a directive touches
 the value of such a `todayMarker` line with nothing after it, one space is
 printed before it. A keyword with no text on its line takes the next line after
-the directive (see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
-`D` of `dateFormat` keeps a touching directive touching (see
+the directive, where
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+does not keep the line break. `D` of `dateFormat` keeps a touching directive
+touching (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: directives/line-end-touching-spaced] [fixture:
@@ -2592,12 +2613,12 @@ comment line, U+2028, a directive, U+205F, and a comment]
 
 U+00A0 and U+FEFF are whitespace to the lexer between units, and characters of a
 text. Where the lexer reads one whitespace character, such as the separator
-after a keyword, a space stands for it, except before a list of whitespace only,
-where the written character stays (see [Lists](#lists)); around the items of
-task data they are dropped like spaces; before the colon of a task, the
-description keeps them; and a list keeps a U+FEFF between its items as written
-(see [Lists](#lists)). The examples are written as strings, in which `\u00a0` is
-U+00A0 and `\ufeff` is U+FEFF.
+after a keyword, a space stands for it, except before a list of whitespace only
+or a list that a U+FEFF keeps as written, where the written character stays (see
+[Lists](#lists)); around the items of task data they are dropped like spaces;
+before the colon of a task, the description keeps them; and a list keeps a
+U+FEFF between its items as written (see [Lists](#lists)). The examples are
+written as strings, in which `\u00a0` is U+00A0 and `\ufeff` is U+FEFF.
 
 [test: U+00A0 after a title keyword] [test: U+00A0 between weekday and its day]
 [test: U+00A0 between two statements] [test: U+00A0 around an item of task data]

@@ -701,6 +701,12 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -766,6 +772,8 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 [fixture: gitgraph/title-and-common-values/description-opener-directive]
+[test: accessibility blocks: gitgraph line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gitgraph line joined by a comment line before the brace]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed]
 [fixture: title-and-common-values/empty-whitespace-interiors]
@@ -848,6 +856,26 @@ Prettier は、何も入っていない波括弧を、
 
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
+
+空のアクセシビリティの行が複数行の文字列を持つ文の 1 行目を値として取り、
+その読みで文字列の後続行が別のアクセシビリティの文を始めるときは、
+文の末尾まで書かれたまま残します。
+別の文は、`accTitle` と `:`、または `accDescr` と `:` か `{` で始まり、
+記号の前の空白は改行を含むことができます。
+これにより閉じの引用符の後のオプションも残します。
+`tag:"v"` を `tag: "v"` に変えると、対象にする版の一部で、
+アクセシビリティの題か説明が変わることがあります。
+後の行がその値を上書きするか、
+10.9.8 が後の行の前で読むのをやめるかは調べません。
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
+
+[fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
+title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+[fixture: title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
+[fixture: title-and-common-values/string-acc-descr-continuation-kept]
+[fixture: title-and-common-values/string-acc-descr-block-continuation-kept]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、

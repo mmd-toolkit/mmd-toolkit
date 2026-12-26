@@ -9,6 +9,7 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
+import { breakRailroadCallLines } from "./printers/railroad-layout.ts"
 import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
@@ -110,7 +111,13 @@ export function parseDocument(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
-  const final = splitDescriptionLines(broken)
+  // Read the argument lines of railroad calls before deciding which lines
+  // stay together (docs/railroad.md, Semicolons).
+  const calls = readAgain(
+    broken,
+    breakRailroadCallLines(broken.source, options),
+  )
+  const final = splitDescriptionLines(calls)
   const { source } = final
   if (
     source.quoteMarks === undefined ||
