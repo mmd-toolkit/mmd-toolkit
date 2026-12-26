@@ -10,7 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
-  holdsSemicolonMember,
+  changesMemberLists,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -82,24 +82,6 @@ export const wordsReadWithLineBreaks: readonly string[] = [
   "end",
 ]
 
-/**
- * The lines of a flowchart that are printed as written, without those that
- * `completeKeptLines` adds, and those of them that hold direction text.
- */
-export function findFlowchartVerbatimLines(
-  source: Source,
-  statements: readonly FlowchartStatement[],
-): { directionText: ReadonlySet<number>; verbatim: ReadonlySet<number> } {
-  const directionText = findDirectionTextLines(source, statements)
-  const verbatim = new Set([
-    ...directionText,
-    ...findStyleLinesWithLineSeparators(source, statements),
-    ...findLinesEndedBySemicolon(source),
-    ...findLinesOfPercentStatements(source, statements),
-  ])
-  return { directionText, verbatim }
-}
-
 /** Finds the kept lines of a flowchart. */
 export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const cached = keptLinesBySource.get(source)
@@ -109,10 +91,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     throw new Error("prettier-plugin-mmd: kept lines of a non-flowchart")
   }
   const statements = root.body.body
-  const { directionText, verbatim } = findFlowchartVerbatimLines(
-    source,
-    statements,
-  )
+  const directionText = findDirectionTextLines(source, statements)
   const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
@@ -124,6 +103,12 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
+  ])
+  const verbatim = new Set([
+    ...directionText,
+    ...findStyleLinesWithLineSeparators(source, statements),
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesOfPercentStatements(source, statements),
   ])
   const ownIndentation = new Set(directionText)
   const kept = { joined, verbatim, ownIndentation }
@@ -237,9 +222,9 @@ function findKeptHeaderEnd(
       holdsKeptSemicolon(source, line, lineEndOf(source, offset))
     ) {
       // The header's `;` would stand before the statements of the body.
-      return holdsSemicolonMember(source, subgraph, offset)
-        ? undefined
-        : keptEnd
+      return changesMemberLists(source, [{ lost: [], gained: [offset] }])
+        ? keptEnd
+        : undefined
     }
   }
   return undefined

@@ -257,7 +257,7 @@ function flowchartBlockRules(
 ): BlockRules<FlowchartStatement> {
   const kept = findFlowchartKeptLines(source)
   return {
-    kept,
+    kept: flowchartLayouts.blockKeptLines(source),
     editsBefore: flowchartLayouts.editsBefore,
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => findPrintedEnd(source, statement),
