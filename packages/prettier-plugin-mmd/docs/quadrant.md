@@ -1101,31 +1101,50 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written.
 
-[fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
-[fixture: multi-line-values/block-trailing-tab] [fixture:
+[test: accessibility blocks: quadrant runs before an ignored semicolon that text
+follows] [test: accessibility blocks: quadrant runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: quadrant runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+quadrant no-break space before a comment line stays] [test: accessibility
+blocks: quadrant no-break space before a directive line after text stays] [test:
+accessibility blocks: quadrant no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: quadrant no-break space on the line of
+the brace before a comment line] [fixture:
+multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/description-block-inner-line-trailing-spaces-kept] [fixture:
+multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
 multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: quadrant no-break-space-at-line-ends] [test: accessibility blocks:
-quadrant whitespace-before-line-separators-kept] [test: accessibility blocks:
-quadrant whitespace-at-the-end-of-the-text]
+quadrant no-break-space-before-brace-one-space] [test: accessibility blocks:
+quadrant line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: quadrant line-separator-after-the-opening-brace] [test: accessibility
+blocks: quadrant whitespace-before-line-separators-kept] [test: accessibility
+blocks: quadrant whitespace-at-the-end-of-the-text]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
@@ -1376,17 +1395,18 @@ U+00A0: they stand inside a text, a name, a title, an accessibility text, and
 the name of a class. A text and a name keep them at their ends too; one inside a
 text stays since
 [a whitespace character inside a text](./printed-form.md#a-text-that-the-tree-holds-whole)
-is printed as written. A title, an accessibility text, and the text of a
-description block drop them at their ends, one at the start of a title or of an
-accessibility text that text follows stands in the gap after the keyword, which
-is printed as one space (`title`, a space, U+2028, and `T` is printed
-`title T`), one that a directive and then text follow stays, and a title of
-directives only loses one where the U+2028 or U+2029 touches the directive and
-nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is printed
-`title %%{x}%%` where a statement follows the title directly or the text ends
-after it). Dropping it there removes an invisible line-separator character
-before a directive with no title text for it to separate. A gap that holds one
-is printed as written, except where
+is printed as written. A title and an accessibility text drop them at their ends
+(for the text of a description block, see
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)),
+one at the start of a title or of an accessibility text that text follows stands
+in the gap after the keyword, which is printed as one space (`title`, a space,
+U+2028, and `T` is printed `title T`), one that a directive and then text follow
+stays, and a title of directives only loses one where the U+2028 or U+2029
+touches the directive and nothing follows it (`title`, a space, U+2028, and
+`%%{x}%%` is printed `title %%{x}%%` where a statement follows the title
+directly or the text ends after it). Dropping it there removes an invisible
+line-separator character before a directive with no title text for it to
+separate. A gap that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
 are, and so is the text that holds one. Every version that counts draws a U+2028
 between two words as a character of the text: `quadrant-1 a `, U+2028, and `b`
