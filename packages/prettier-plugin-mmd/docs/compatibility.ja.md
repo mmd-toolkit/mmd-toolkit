@@ -19804,11 +19804,22 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [test: a spaced colon and no argument followed by a form feed on a kanban card]
 
 整形ツールが自分で行を終える所でも、同じように除きます。
-指令の後の同じ行にあるものを次の行に印字する所がそれで、
-ブロックを閉じる `end` や `}`、`sequence` 図の `else`、`and`、`option` の行、
-自分の行に移る `accDescr` ブロックの `}` がそうです。
-その `}` が移る所は [説明ブロックの字下げ](#説明ブロックの字下げ)
-を参照してください。
+原文では指令の後の同じ行に何かがあるのに、整形ツールが行を終える所がそれです。
+
+- ブロックを閉じる `end` や `}`。
+- `sequence` 図の `else`、`and`、`option` の行。
+- 自分の行に移る `accDescr` ブロックの `}` (移る所は
+  [説明ブロックの字下げ](#説明ブロックの字下げ))。
+- `treemap` 図と `venn` 図の見出しの行にある文。
+- 自分の行に印字する指令の後の文。
+  `pie %%{wrap}%% %%{wrap x "A": 1` がそうです。
+- `venn` 図の 1 行に並ぶ 2 つの文の後のほう。
+- ほかは書かれたままに印字する行で、除く `;`。
+- `gitGraph` 図の隠れた YAML ブロックの後の、
+  除く `:` ([Header](./gitgraph.ja.md#header))。
+- 自分の行に移る `treeView` 図のノード。
+- 複数の行に印字する `railroad` の呼び出しの `)`。
+
 `%%{wrap x end` は `%%{wrap x` と次の行の `end` に印字します。
 
 [fixture: flowchart/directives/unclosed-directive-before-end]
@@ -19828,12 +19839,21 @@ flowchart/directives/unclosed-word-argument-line-end-before-indented-line]
 [fixture: flowchart/directives/unclosed-directive-alone-before-description-closing-brace]
 [fixture: sequence/directives/unclosed-directive-before-description-closing-brace]
 [fixture: sequence/directives/unclosed-directive-before-separator]
+[fixture: treemap/directives/unclosed-directive-before-node-after-header]
+[fixture: venn/directives/unclosed-directive-before-statement-after-header]
+[fixture: venn/directives/unclosed-directive-before-second-statement-on-line]
+[fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument]
 [test: a no-break space that a directive takes before an end]
 [test: a form feed that a directive takes before an end]
 [test: a U+2028 that a directive takes before an end]
 [test: a U+2028 after free text before an end]
 [test: a U+2029 that a directive takes before an end]
 [test: a U+2029 after free text before an end]
+[fixture: gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
+[test: a no-break space before a semicolon that is left out on a kept line]
+[test: a no-break space before a statement after directives on the header line]
+[test: a no-break space before a treeView node that moves to the next line]
+[test: a no-break space before the closing of a railroad call that breaks]
 
 ## 行の規則が文の値の前で無視する `;`
 

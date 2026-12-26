@@ -529,15 +529,10 @@ function printCallGap(
     const run = gap.leading ?? gap.trailing!
     const space = run.endsWithWhitespace ? "" : " "
     if (placement === "leading") return [ordinary, run.doc, space]
-    return [
-      " ",
-      run.doc,
-      placement === "closing"
-        ? ifBreak(ordinary, "")
-        : placement === "constructor"
-          ? space
-          : "",
-    ]
+    // Where the call breaks, the line ends before the closing.
+    if (placement === "closing")
+      return [" ", ifBreak([run.docBeforeLineBreak, ordinary], run.doc)]
+    return [" ", run.doc, placement === "constructor" ? space : ""]
   }
   const trivia: Doc[] = gap.trailing === null ? [] : [" ", gap.trailing.doc]
   let previous = gap.trailing
