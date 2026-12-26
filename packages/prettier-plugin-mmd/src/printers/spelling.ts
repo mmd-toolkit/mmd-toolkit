@@ -31,7 +31,7 @@ import { childrenOf, toAsciiLowerCase } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
-import { keepQuotesOfTags } from "./tag-attributes.ts"
+import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
@@ -296,6 +296,8 @@ interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
   /** The offsets of `byStart` in source order. */
   readonly starts: readonly number[]
+  /** Whether a text with a tag needs a second layout with its written quotes. */
+  readonly movesOrRemovesQuotes: boolean
 }
 
 const respellingsOfSource = new WeakMap<Source, SourceRespellings>()
@@ -514,7 +516,7 @@ export function findRespellings(
 }
 
 /** The respellings of a source, found once, with their offsets in order. */
-function respellingsOf(source: Source): SourceRespellings {
+export function respellingsOf(source: Source): SourceRespellings {
   let found = respellingsOfSource.get(source)
   if (found === undefined) {
     const map = new Map<number, Respelling>()
@@ -537,9 +539,15 @@ function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
-    // Last, since it looks at the text with all the other respellings.
-    keepQuotesOfTags(source, map)
-    found = { byStart: map, starts: [...map.keys()].sort((a, b) => a - b) }
+    // Decide added quotes with all the other respellings in place.
+    const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    if (source.quoteMarks !== undefined)
+      markRespelledQuotes(source, map, source.quoteMarks)
+    found = {
+      byStart: map,
+      starts: [...map.keys()].sort((a, b) => a - b),
+      movesOrRemovesQuotes,
+    }
     respellingsOfSource.set(source, found)
   }
   return found
