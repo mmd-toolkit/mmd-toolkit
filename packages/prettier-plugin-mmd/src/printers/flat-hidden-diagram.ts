@@ -1,4 +1,3 @@
-import { printer } from "prettier/doc"
 import { appendItems } from "./collections.ts"
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { Node, Range } from "@mmd-toolkit/ast"
@@ -192,20 +191,17 @@ export function createFlatHiddenDiagramPrinter<
       firstItem !== undefined &&
       colon?.followsDirective === true &&
       inlineGapBefore(firstItem) === "space"
-    const opening = openingLine(
-      printAtoms(
-        source,
-        spacesBeforeColon
-          ? {
-              ...headerLayout,
-              rules: new Map(headerLayout.rules).set(colon.offset, "space"),
-            }
-          : headerLayout,
-        { statement: "", continuation: "" },
-      ).doc,
-      block,
-      false,
+    const printedHeader = printAtoms(
+      source,
+      spacesBeforeColon
+        ? {
+            ...headerLayout,
+            rules: new Map(headerLayout.rules).set(colon.offset, "space"),
+          }
+        : headerLayout,
+      { statement: "", continuation: "" },
     )
+    const opening = openingLine(printedHeader.doc, block, false)
     // Where the first statement stays on the line of the header and nothing
     // but directives stands between it and a `:` that is left out, the header
     // word and the statement must stay apart once mermaid.js removes the
@@ -220,7 +216,7 @@ export function createFlatHiddenDiagramPrinter<
       colon !== undefined &&
       colon.touches &&
       (block.openingStretchAsWritten
-        ? !colon.followsDirective || !holdsSpaceBesideDirectives(opening.doc)
+        ? !colon.followsDirective || !printedHeader.spaced
         : !colon.followsDirective && inlineGapBefore(firstItem) !== "space") &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
@@ -541,21 +537,4 @@ function hasExactAtom(atoms: readonly Atom[], range: Range): boolean {
     if (atom.end === range[1]) return true
   }
   return false
-}
-
-/**
- * Whether the printed header holds a space outside its directives, which
- * mermaid.js removes before it reads the line.
- */
-function holdsSpaceBesideDirectives(header: Doc): boolean {
-  let rest = printer.printDocToString(header, {
-    printWidth: Number.POSITIVE_INFINITY,
-    tabWidth: 2,
-    useTabs: false,
-  }).formatted
-  for (let open = rest.indexOf("%%{"); open >= 0; open = rest.indexOf("%%{")) {
-    const close = rest.indexOf("}%%", open)
-    rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
-  }
-  return rest.includes(" ")
 }
