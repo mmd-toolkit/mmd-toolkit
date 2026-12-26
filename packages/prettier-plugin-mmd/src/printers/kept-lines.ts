@@ -2798,11 +2798,11 @@ const printedLineCutsBySource = new WeakMap<Source, readonly number[]>()
 
 /**
  * The offsets where the printer starts a new line. In a railroad diagram a
- * rule starts one unless a `;` or a hidden form keeps its line together
- * (docs/railroad.md, Semicolons and Hidden boundaries). The comments before
- * the rule go with it, also where a directive stands between them and the
- * rule, so the cut follows the last token before the rule that is no
- * directive.
+ * rule or description block starts one unless a `;` or a hidden form keeps
+ * its line together (docs/railroad.md, Semicolons and Hidden boundaries).
+ * The comments before the statement go with it, also where a directive stands
+ * between them and the statement, so the cut follows its last preceding token
+ * that is no directive.
  */
 export function findPrintedLineCuts(source: Source): readonly number[] {
   const cached = printedLineCutsBySource.get(source)
@@ -2823,7 +2823,11 @@ function readPrintedLineCuts(source: Source): readonly number[] {
   )
   const cuts: number[] = []
   for (const item of body.body) {
-    if (item.type !== "RailroadRule") continue
+    if (
+      item.type !== "RailroadRule" &&
+      item.type !== "RailroadAccDescrBlockStatement"
+    )
+      continue
     const line = lineStartOf(source, item.range[0])
     let previous = findTokenEndingBefore(source, item.range[0])
     while (previous?.type === "Directive")
@@ -3345,7 +3349,12 @@ export function joiningChangesIgnoredSemicolon(
   end: number,
   spaced: ReadonlySet<number> = new Set(),
 ): boolean {
-  if (!spansLines(source, start, end)) return false
+  if (
+    !spansLines(source, start, end) &&
+    (source.root.body.type !== "RailroadDiagram" ||
+      ![...source.text.slice(start, end)].some(isLineSeparator))
+  )
+    return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
@@ -4617,6 +4626,15 @@ function printedLineOf(
   const { kept, statements } = rules
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
+  if (source.root.body.type === "RailroadDiagram") {
+    const cuts = findPrintedLineCuts(source)
+    const next = findFirstIndex(cuts, (cut) => cut > offset)
+    return {
+      first: Math.max(first, cuts[next - 1] ?? first),
+      end: Math.min(end, cuts[next] ?? end),
+      semicolons: "written",
+    }
+  }
   if (kept?.splitClosings === undefined) {
     if (source.root.body.type === "StateDiagram" || kept?.verbatim.has(first))
       return { first, end, semicolons: "written" }

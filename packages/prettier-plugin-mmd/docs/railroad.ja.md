@@ -1096,6 +1096,14 @@ Prettier が、複数行に書かれた `x = f("a");` を 1 行に印字する�
 ディレクティブ、隠れた形の境界、保護されたセミコロンの改行は、
 書かれたまま保ちます。
 
+改行をつなぐと行規則が無視する `;` が変わるかは、EBNF の並びの要素の間と、
+IR の呼出しのコンマの後に印字する空白を含めて決めます。
+EBNF の要素間に共有ディレクティブがあっても、要素を区切る空白はなくなりません。
+
+[fixture: railroad/component-newlines/ebnf-style-sequence-closing-line]
+[fixture: railroad/component-newlines/ir-style-call-closing-line]
+[fixture: railroad/component-newlines/ebnf-style-directive-closing-line]
+
 [fixture: railroad/component-newlines/abnf-components]
 
 [fixture: railroad/component-newlines/ebnf-components]
@@ -1477,6 +1485,8 @@ railroad-peg-beta
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
 波括弧を保つブロックでは、`accDescr` と `{` の間に空白 1 つを置きます。
 キーワードと開始括弧の間が空白だけなら、同じ行にまとめます。
+ただし、まとめると行規則が無視する `;` が変わる隙間は書かれたままにし、
+両側の規則とコメントを読み取れる形に保ちます。
 空白だけの内部は、囲む内容がないため `{}` にします。
 規則 1 も、空白とタブの内部については、
 何も入れない波括弧を `{}` と印字します（`x = { }` は `x = {};` です）。
@@ -1489,6 +1499,20 @@ railroad-peg-beta
 [fixture: railroad/description-blocks/ebnf-edges]
 [fixture: railroad/description-blocks/ir-edges]
 [fixture: railroad/description-blocks/peg-edges]
+
+[fixture: railroad/description-blocks/ir-opening-gap-before-comment]
+[fixture: railroad/description-blocks/ir-opening-gap-before-rule]
+[test: railroad/description-blocks/abnf-opening-gap-ls]
+[test: railroad/description-blocks/ebnf-opening-gap-ls]
+[fixture: railroad/description-blocks/ir-inline-opening-multiline-style]
+
+本文の前の U+2028 と U+2029 を空白にするかは、
+ブロックの印字される行で判断します。
+先行する説明ブロックが別の行へ移る場合、その `style` は、
+次のブロックの行規則には含めません。
+
+[test: railroad/description-blocks/ir-separated-style-description]
+[test: railroad/description-blocks/ir-separated-style-description-ps]
 
 本文が複数行のブロックでは、
 通常の説明本文と独立したコメント行を`{` のある行より 1 段深くします。
