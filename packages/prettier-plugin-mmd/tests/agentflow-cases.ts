@@ -10,6 +10,211 @@ export interface AgentflowCase {
 
 export const agentflowCases: readonly AgentflowCase[] = [
   {
+    name: "agentflow: a U+2028 before the text of a description block after a style word",
+    input: 'agentflow-beta TB\nA["style;"];accDescr {\u2028 :#x;}\n',
+    output: 'agentflow-beta TB\n  A["style;"];accDescr {\u2028 :#x;}\n',
+  },
+  {
+    name: "agentflow: an empty line before directives on the line of end after an erased click",
+    input:
+      'agentflow-beta\nflow Alpha\nclick A href click "/go"\n\n%%{wrap}%% end\n',
+    output:
+      'agentflow-beta\n  flow Alpha\n    click A href click "/go"\n\n    %%{wrap}%%\n  end\n',
+  },
+  {
+    name: "agentflow: a semicolon line and an empty line before directives on the line of end",
+    input:
+      'agentflow-beta\nflow Alpha\nclick A href click "/go"\n;\n\n%%{wrap}%% end',
+    output:
+      'agentflow-beta\n  flow Alpha\n    click A href click "/go"\n\n    %%{wrap}%%\n  end\n',
+  },
+  {
+    name: "agentflow: a space after an ignored semicolon that ends a click id",
+    input: "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x; \n  B\n",
+  },
+  {
+    name: "agentflow: a space after an ignored semicolon that ends a click id in a flow heading",
+    input: "agentflow-beta TB\nA[style:#x]-->click;flow click #x;  \nB\nend\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;flow click #x; \n    B\n  end\n",
+  },
+  {
+    name: "agentflow: a space after a click id before a comment line",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \n%% c\nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x; \n  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a space after a click id before an empty line and end",
+    input:
+      "agentflow-beta TB\nflow f\nA[style:#x]-->click;connector click #x;  \n\nend\n",
+    output:
+      "agentflow-beta TB\n  flow f\n    A[style:#x] --> click;connector click #x; \n  end\n",
+  },
+  {
+    name: "agentflow: a space after a click id before an empty line at the start of a flow body",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;flow click #x;  \n\nB\nend\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;flow click #x; \n    B\n  end\n",
+  },
+  {
+    name: "agentflow: no space after a click id before an empty line",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \n\nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x;\n\n  B\n",
+  },
+  {
+    name: "agentflow: no space after a click id before a directive line",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \n%%{wrap}%%\nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x;\n  %%{wrap}%%\n  B\n",
+  },
+  {
+    name: "agentflow: no space after a click id at the end of the text",
+    input: "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \n",
+    output: "agentflow-beta TB\n  A[style:#x] --> click;connector click #x;\n",
+  },
+  {
+    name: "agentflow: no space added after a click id that whitespace ends before the semicolon",
+    input: "agentflow-beta TB\nA[style:#x]-->click;connector click #x ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x ;\n  B\n",
+  },
+  {
+    name: "agentflow: a space after a click id on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x; \n  B\n",
+  },
+  {
+    name: "agentflow: no space after a click id before an empty line on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x;  \n\nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x;\n\n  B\n",
+  },
+  {
+    name: "agentflow: no space after a name that needs none on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector I "" x%%{d}%%;  \nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector I "" x%%{d}%%;\n  B\n',
+  },
+  {
+    name: "agentflow: a blank connector name with U+2028 before a semicolon and a comment",
+    input: "agentflow-beta TB\nconnector \u2028  ;%% c\nB\n",
+    output: "agentflow-beta TB\n  connector \u2028  ; %% c\n  B\n",
+  },
+  {
+    name: "agentflow: an arrow before a flow heading on a line printed as written",
+    input: "agentflow-beta TB\nA[style:#x]-->B;; flow F\nC\nend\n",
+    output: "agentflow-beta TB\n  A[style:#x] --> B;; flow F\n    C\n  end\n",
+  },
+  {
+    name: "agentflow: an arrow before a global heading on a line printed as written",
+    input: "agentflow-beta TB\nA-->B;style A x:#z,y:z;; global\nC\nend\n",
+    output:
+      "agentflow-beta TB\n  A --> B;style A x:#z,y:z;; global\n    C\n  end\n",
+  },
+  {
+    name: "agentflow: a style before U+2028 and a flow heading",
+    input:
+      "agentflow-beta TB\nstyle A fill:#abc,stroke:red\u2028; flow F\nC\nend\n",
+    output:
+      "agentflow-beta TB\n  style A fill: #abc, stroke: red\u2028; flow F\n    C\n  end\n",
+  },
+  {
+    name: "agentflow: a space after a click id before a dropped line of a semicolon",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \n;\nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x; \n  B\n",
+  },
+  {
+    name: "agentflow: no space after a click id before a comment line on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x;  \n%% c\nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click #x;\n  %% c\n  B\n",
+  },
+  {
+    name: "agentflow: no space after a click id before an empty description block line",
+    input:
+      "agentflow-beta TB\nA[style:#x]-->click;connector click #x;  \naccDescr {} B\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x] --> click;connector click #x;\n  accDescr {}\n  B\n",
+  },
+  {
+    name: "agentflow: two spaces after a click and an empty string on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \n',
+  },
+  {
+    name: "agentflow: a space after a click id before a directive and a semicolon that a flow prints",
+    input:
+      "agentflow-beta TB\nflow F\nA[style:#x]-->click;connector click #x;  \n%%{wrap}%% ;\nB\nend\n",
+    output:
+      "agentflow-beta TB\n  flow F\n    A[style:#x] --> click;connector click #x; \n    %%{wrap}%% ;\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: a space after a click id before a semicolon and a directive that a global prints",
+    input:
+      "agentflow-beta TB\nglobal\nA[style:#x]-->click;connector click #x;  \n; %%{wrap}%%\nB\nend\n",
+    output:
+      "agentflow-beta TB\n  global\n    A[style:#x] --> click;connector click #x; \n    ; %%{wrap}%%\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: no space after a click and an empty string before a directive line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \n%%{wrap}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";\n  %%{wrap}%%\n  B\n',
+  },
+  {
+    name: "agentflow: no space after a click and an empty string before an empty description block line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";\n  accDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: a space after a click and an empty string that whitespace ends before a directive line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "" ;  \n%%{wrap}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "" ; \n  %%{wrap}%%\n  B\n',
+  },
+  {
+    name: "agentflow: no space after a blank connector name of spaces on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector \u00a0  ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector \u00a0  ;\n  B\n",
+  },
+  {
+    name: "agentflow: a space after a blank connector name of one space on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ; \n  B\n",
+  },
+  {
+    name: "agentflow: spaces after a blank flow name on a line printed as written",
+    input:
+      "agentflow-beta TB\nclassDef c fill:#abc\u00a0; flow ;    \nB\nend\n",
+    output:
+      "agentflow-beta TB\n  classDef c fill:#abc\u00a0; flow ;    \n    B\n  end\n",
+  },
+  {
     name: "agentflow: click id before taken EOF whitespace",
     input: "agentflow-beta\nconnector click A%%{x y\u00a0",
     output: "agentflow-beta\n  connector click A%%{x y\n",
@@ -213,6 +418,68 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: a semicolon that the split line reads after a quoted name",
     input: 'agentflow-beta TB\nA[style:#x]; connector "s";  \nB\n',
     output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n  B\n',
+  },
+  {
+    name: "agentflow: a blank connector name before a semicolon that a spaced style makes read",
+    input: "agentflow-beta TB\nstyle A x:#z,y:z;A-->click;connector ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  style A x: #z, y: z;A --> click;connector   \n  B\n",
+  },
+  {
+    name: "agentflow: a blank connector name of spaces before a semicolon that a spaced style makes read",
+    input:
+      "agentflow-beta TB\nstyle A x:#z,y:z;A-->click;connector    ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  style A x: #z, y: z;A --> click;connector      \n  B\n",
+  },
+  {
+    name: "agentflow: a connector name of several parts before a semicolon that a spaced style makes read",
+    input:
+      'agentflow-beta TB\nstyle A fill:#abc,stroke:red; A-->click; connector I "" x%%{d}%%;  \nB\n',
+    output:
+      'agentflow-beta TB\n  style A fill: #abc, stroke: red; A --> click; connector I "" x%%{d}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a connector keyword before a dropped semicolon",
+    input: "agentflow-beta TB\nA[style:#x];connector;  \nB\n",
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector  \n  B\n',
+  },
+  {
+    name: "agentflow: spaces after a directive that holds U+2028 before a connector",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector "";  \n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ""; \n',
+  },
+  {
+    name: "agentflow: styles before a flow heading on a line printed as written",
+    input: "agentflow-beta TB\nclassDef c fill:#abc\u00a0; flow F;  \nB\nend\n",
+    output:
+      "agentflow-beta TB\n  classDef c fill:#abc\u00a0; flow F;\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: a blank connector name before a dropped semicolon and a comment",
+    input: "agentflow-beta TB\nconnector \u00a0  ;%% c\nB\n",
+    output: "agentflow-beta TB\n  connector \u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: a blank connector name before two semicolons",
+    input:
+      'agentflow-beta TB\nA-->click;classDef k fill: red;style A fill: red;B:[#z];connector "";;  \nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;classDef k fill: red;style A fill: red;B:[#z];connector "";; \n  B\n',
+  },
+  {
+    name: "agentflow: U+2029 before a dropped semicolon and a comment",
+    input: 'agentflow-beta TB\nA["style:#x"]-->\u2029B; %% c\n',
+    output: 'agentflow-beta TB\n  A["style:#x"] --> B %% c\n',
+  },
+  {
+    name: "agentflow: an entity-shaped connector name before a semicolon on a joined line",
+    input:
+      "agentflow-beta TB\nstyle A fill: #abc, stroke: red; A --> click;connector x#f00 ;\nB\n",
+    output:
+      "agentflow-beta TB\n  style A fill: #abc, stroke: red; A --> click;connector x#f00 ;\n  B\n",
   },
   {
     name: "agentflow: a flow name whose directive splits an entity before an ignored semicolon",
