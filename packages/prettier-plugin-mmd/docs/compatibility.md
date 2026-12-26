@@ -20176,12 +20176,22 @@ pie with U+00A0 before %% alone below accDescr: after an unread line]
 | In a state diagram, after `state "Review" as` without an id, at the end of the text                                                                                                                                                                                                                                                                                                                           | Without the spaces, some of the versions that count draw another figure                                                                                                                                                                                                          | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 In a pie or gitGraph diagram, a `%%` with a space after an `accTitle:` or
-`accDescr:` without a value keeps its space also where an earlier line of `%%`
-alone is the value, if only comment lines, directives, and empty lines stand
-between the two lines of `%%`.
+`accDescr:` without a value keeps its space also where an earlier line is the
+value, if that line is `%%` alone or starts with a `%%{` that is not closed, as
+`%%{! x`, and only comment lines, directives, and empty lines stand between it
+and the `%%`.
 
 [fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-line]
 [fixture: gitgraph/comments/percent-line-spaces-kept-after-bare-percent-line]
+[fixture: pie/comments/percent-line-spaces-kept-after-unclosed-directive-line]
+[fixture:
+gitgraph/comments/percent-line-spaces-kept-after-unclosed-directive-line]
+[fixture:
+pie/comments/percent-line-spaces-kept-after-bare-percent-and-comment-line]
+[fixture:
+pie/comments/percent-line-spaces-kept-after-bare-percent-and-directive]
+[fixture:
+pie/comments/percent-line-spaces-kept-after-bare-percent-and-blank-line]
 
 The three rows for `title:` and `title` in sequence, requirement, and Venn
 diagrams look at the printed text once mermaid.js has removed its directives:

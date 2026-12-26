@@ -20240,11 +20240,18 @@ pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
 | state 図の末尾で、id のない `state "Review" as` の後                                                                                                                                                                                                                                                                                                   | 空白がないと、対象の版の一部は別の図を描きます                                                                                                                                                                 | [fixture: state/comments/percent-line-spaces-kept-after-alias-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 pie と gitGraph の図で、値のない `accTitle:` か `accDescr:` の後の、
-空白のある `%%` は、前の `%%` だけの行が値になるときも、2 つの行の間に、
-コメント行、ディレクティブ、空行しかなければ、空白を残します。
+空白のある `%%` は、前の行が値になるときも、空白を残すことがあります。
+残すのは、その行が `%%` だけの行か、
+`%%{! x` のように閉じていない `%%{` で始まる行で、その行と `%%` の間に、
+コメント行、ディレクティブ、空行しかないときです。
 
 [fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-line]
 [fixture: gitgraph/comments/percent-line-spaces-kept-after-bare-percent-line]
+[fixture: pie/comments/percent-line-spaces-kept-after-unclosed-directive-line]
+[fixture: gitgraph/comments/percent-line-spaces-kept-after-unclosed-directive-line]
+[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-comment-line]
+[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-directive]
+[fixture: pie/comments/percent-line-spaces-kept-after-bare-percent-and-blank-line]
 
 sequence 図、requirement 図、Venn 図の `title:` と `title` の 3 行は、
 mermaid.js がディレクティブを取り除いた後の、印字したテキストを見ます。
