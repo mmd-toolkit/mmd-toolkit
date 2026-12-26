@@ -1170,6 +1170,8 @@ mermaid.js が subgraph の member に数えるただ 1 つの `;` の文にな�
 `end` は行に残ります。
 mermaid.js は同じ member を 1 度だけ持つので、数えるのは、
 `;` の文を持つ subgraph のうち最初に閉じるものの、最初の `;` の文だけです。
+subgraph は自分自身の member にならないので、
+id が `;` の subgraph は数えません。
 subgraph の中の `x["style:#x;"];; %%{init: {}}%% end;` は行に残ります。
 同じ subgraph の前の行に `;` の文があれば、`end` は自分の行に移ります。
 
@@ -1177,6 +1179,7 @@ subgraph の中の `x["style:#x;"];; %%{init: {}}%% end;` は行に残ります�
 [fixture: semicolons/end-moved-after-a-second-member-semicolon]
 [fixture: semicolons/end-moved-after-a-member-semicolon-of-an-earlier-line]
 [fixture: semicolons/end-moved-after-a-member-semicolon-of-an-earlier-subgraph]
+[fixture: semicolons/end-kept-after-a-member-semicolon-after-a-subgraph-of-that-id]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。

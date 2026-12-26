@@ -2728,6 +2728,7 @@ flow が subgraph に当たります。
 [fixture: semicolons/end-moved-after-a-second-member-semicolon]
 [fixture: semicolons/end-kept-after-the-member-semicolon-of-a-global]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-global-takes]
+[fixture: semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]

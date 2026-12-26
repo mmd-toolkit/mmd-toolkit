@@ -150,11 +150,7 @@ export function findSemicolonOnLaterLine(
       statement.range[0] === separator.range[0],
   )
   if (isStatement) return undefined
-  const between = textRead(
-    source,
-    findWordEnd(source, range),
-    separator.range[0],
-  )
+  const between = textRead(source, end, separator.range[0])
   return between.includes("\n") || between.includes("\r")
     ? separator
     : undefined
