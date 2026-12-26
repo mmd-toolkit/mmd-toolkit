@@ -157,8 +157,7 @@ function findTitleMarker(source: Source, item: BodyStatement): number {
  * not read as the marker, or Infinity. That version takes the line as the value
  * where it is the first one after the `:` of an empty accessibility line, which
  * ends at `from`. It reads the line as a comment where a `%%` stays before the
- * `---`; only an odd number of `"` in such a block is counted, since an even
- * number leaves no string open after it.
+ * `---`; such a block is counted only where it leaves a string open.
  */
 function findTakenMarker(
   source: Source,
@@ -172,17 +171,17 @@ function findTakenMarker(
         !readByOldestVersion(source, from, range[0])
           .trimStart()
           .includes("\n")) ||
-        (source.text.slice(...range).split('"').length % 2 === 0 &&
+        (leavesStringOpen(source, range) &&
           readLineUpTo(source, range[0]).includes("%%"))),
   )
   return block?.range[0] ?? Infinity
 }
 
 /**
- * Where the first hidden yaml block that holds a `"` at or after `from` starts,
- * or Infinity. `from` is the first block whose `---` 10.9.8 takes into a
- * statement: that version can then read what follows as text of the diagram,
- * where the `"` opens a string.
+ * Where the first hidden yaml block at or after `from` starts that leaves a
+ * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
+ * not read as the marker: that version reads such a block as text of the
+ * diagram, and what follows an open string in other units.
  */
 function findQuotedYaml(source: Source, from: number): number {
   let found = Infinity
@@ -193,15 +192,112 @@ function findQuotedYaml(source: Source, from: number): number {
           node.type === "GitgraphIgnoredText") &&
         node.kind === "yaml-block" &&
         node.range[0] >= from &&
-        source.text.slice(...node.range).includes('"')
+        node.range[0] < found &&
+        leavesStringOpen(source, node.range)
       )
-        found = Math.min(found, node.range[0])
+        found = node.range[0]
     },
     leaveNode() {
       // The starts of the blocks are all that is read.
     },
   })
   return found
+}
+
+/**
+ * Whether a string is open when 10.9.8 has read the range as text of the
+ * diagram, without the directives and comment lines. A `"` in a comment or in
+ * the value of a title or an accessibility statement opens none.
+ */
+function leavesStringOpen(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  if (!source.text.slice(start, end).includes('"')) return false
+  const text = readByOldestVersion(source, start, end)
+  const isGitgraph = source.root.body.type === "GitgraphDiagram"
+  let open = false
+  let index = 0
+  while (index < text.length) {
+    if (!open && isGitgraph && startsOptions(text, index)) {
+      // The text of `options` can reach past the block, so the rest is read.
+      index = endOfOptions(
+        readByOldestVersion(source, start, source.text.length),
+        index,
+      )
+      continue
+    }
+    const past = open ? index : endOfQuoteless(text, index, isGitgraph)
+    if (past > index) index = past
+    else {
+      if (text[index] === '"') open = !open
+      index++
+    }
+  }
+  return open
+}
+
+/**
+ * The end of the comment, or of the title or accessibility statement with its
+ * value, that 10.9.8 reads from `index` outside a string, or `index` where none
+ * starts there. A title is read only in a pie chart.
+ */
+function endOfQuoteless(
+  text: string,
+  index: number,
+  isGitgraph: boolean,
+): number {
+  const isComment = isGitgraph
+    ? text[index] === "#" || text[index] === "%"
+    : text.startsWith("%%", index) ||
+      (text[index] !== "}" && text.startsWith("%%", index + 1))
+  if (isComment) return endOfLine(text, index)
+  const word = text.slice(index, index + 8).toLowerCase()
+  if (!isGitgraph && word.startsWith("title")) return endOfLine(text, index)
+  if (word !== "acctitle" && word !== "accdescr") return index
+  const rest = text.slice(index + word.length).trimStart()
+  const value = text.length - rest.length
+  if (word === "accdescr" && rest.startsWith("{")) {
+    const close = text.indexOf("}", value)
+    return close === -1 ? text.length : close + 1
+  }
+  if (!rest.startsWith(":")) return index
+  return endOfLine(text, text.length - rest.slice(1).trimStart().length)
+}
+
+/** Whether 10.9.8 reads an `options` section of a gitGraph from `index`. */
+function startsOptions(text: string, index: number): boolean {
+  const before = text.charAt(index - 1).toLowerCase()
+  const word = text.slice(index, index + 9).toLowerCase()
+  return (
+    // Inside a name, as of `myoptions`, the word starts no section.
+    !(before >= "a" && before <= "z") &&
+    (word.startsWith("options\n") || word.startsWith("options\r\n"))
+  )
+}
+
+/**
+ * The end of the `end` that closes the `options` section at `index`, as
+ * 10.9.8 reads it, or the length of the text: the one right after the line of
+ * `options`, or else the last `end` after whitespace.
+ */
+function endOfOptions(text: string, index: number): number {
+  const body = text.indexOf("\n", index) + 1
+  const rest = text.slice(body)
+  const next = rest.trimStart()
+  if (next.length < rest.length && next.slice(0, 3).toLowerCase() === "end")
+    return text.length - next.length + 3
+  const lower = text.toLowerCase()
+  for (let at = lower.length - 3; at > body; at--)
+    if (lower.startsWith("end", at) && isWhitespace(lower.charAt(at - 1)))
+      return at + 3
+  return text.length
+}
+
+/** The index of the line feed that ends the line of `index`, or the length. */
+function endOfLine(text: string, index: number): number {
+  const feed = text.indexOf("\n", index)
+  return feed === -1 ? text.length : feed
 }
 
 /** The end of a statement with the forms after it. */

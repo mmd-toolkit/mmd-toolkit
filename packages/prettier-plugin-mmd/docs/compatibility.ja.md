@@ -19925,19 +19925,22 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
     [fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - 10.9.8 が開きの `---` を文に取り込むブロックか、
-    それより後の隠れた YAML のブロックに `"` がある場合。
-    `"` があるブロックから残します。
-    取り込むのは、値のない `accTitle:` か `accDescr:` の `:` の後で、
-    その版が最初に読む行に `---` があるブロックです。
-    `accTitle:%%{}%% ---` のように、`:` と同じ行も含みます。
+  - 10.9.8 が隠れた YAML のブロックを図の本文として読み、
+    読み終えた所で文字列が開いたままになる場合。
+    そのブロックから残します。
+    コメントの中の `"` と、題やアクセシビリティの文の値の中の `"` は、
+    文字列を開きません。
+    `options` から `end` までの中の `"` も開きません。
+    その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
+    目印として読まない場合です。
+    値のない `accTitle:` か `accDescr:` の `:` の後で、
+    その版が最初に読む行に `---` がある場合で、
+    `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
     `title---` のように、
-    `%%` が前にない pie の `title` の行にある `---` も同じです。
-    `%%{}%% ---` のように、行の `---` の前に `%%` が残る場合も、
+    `%%` が前にない pie の `title` の行にある場合も同じです。
+    `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
     その版はコメントとして読みます。
-    そのときは、`"` が奇数個のブロックを数えます。
-    その版は `"` があるブロックを図の本文として読むことがあり、
-    そこでは引用符が文字列を開きます。
+    このブロックは、それ自身が文字列を開いたままにする場合だけ数えます。
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -19948,10 +19951,18 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: pie/accessibility-lines/quoted-yaml-on-the-acc-line-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-on-a-directive-line-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-comment-quote-line-open-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-value-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-description-block-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-title-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-kept]
     [fixture: pie/accessibility-lines/quoted-yaml-below-commented-marker-kept]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-options-string-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
 
     ほかの隠れた YAML のブロックは、何も残しません。
 
@@ -19961,6 +19972,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: pie/accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-past-the-value-line-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-closed-string-spaced]
 
   - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
     ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

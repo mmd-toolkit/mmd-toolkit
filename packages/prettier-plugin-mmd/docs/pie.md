@@ -510,16 +510,17 @@ supplies a value or which statement a removal takes:
   pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
   row after a nested directive whose remainder does not parse]
 
-- A hidden yaml block that holds a `"` is, or stands below, a block whose
-  opening `---` 10.9.8 takes into a statement: the text stays from the block
-  that holds the `"`. The `---` of such a block stands on the first line that
-  that version reads after the `:` of an `accTitle:` or `accDescr:` with no
-  value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
-  on the line of a pie `title` that no `%%` precedes there, as `title---`. It
-  also reads the `---` as a comment where a `%%` stays before it on its line, as
-  `%%{}%% ---`, and then a block with an odd number of `"` counts. That version
-  can read the block that holds the `"` as text of the diagram, where the quote
-  opens a string.
+- 10.9.8 reads a hidden yaml block as text of the diagram and has a string open
+  at its end: the text stays from that block. A `"` in a comment, or in the
+  value of a title or of an accessibility statement, opens no string. That
+  version reads a block so where it does not read the opening `---` of the
+  block, or of a block above, as the marker: the `---` stands on the first line
+  that it reads after the `:` of an `accTitle:` or `accDescr:` with no value,
+  which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or on the
+  line of a pie `title` that no `%%` precedes there, as `title---`. It also
+  reads the `---` as a comment where a `%%` stays before it on its line, as
+  `%%{}%% ---`, and such a block counts only where it leaves a string open
+  itself.
 
   [fixture: accessibility-lines/quoted-yaml-kept] [fixture:
   accessibility-lines/quoted-yaml-after-comment-and-directive-kept] [fixture:
@@ -530,6 +531,11 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-on-the-acc-line-kept] [fixture:
   accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept] [fixture:
   accessibility-lines/quoted-yaml-on-a-directive-line-kept] [fixture:
+  accessibility-lines/quoted-yaml-comment-quote-line-open-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-value-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-description-block-kept] [fixture:
+  accessibility-lines/quoted-yaml-after-quoted-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
@@ -541,6 +547,12 @@ supplies a value or which statement a removal takes:
   [fixture: accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
   [fixture: accessibility-lines/quoted-yaml-past-the-value-line-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-commented-title-spaced]
+  [fixture: accessibility-lines/quoted-yaml-quote-in-a-comment-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-value-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-title-spaced] [fixture:
+  accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced] [fixture:
+  accessibility-lines/quoted-yaml-closed-string-spaced]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
