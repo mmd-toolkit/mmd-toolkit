@@ -1887,6 +1887,10 @@ export function printBlock<Statement extends Positioned>(
         !covered.every((item) => item.type === "FlowchartEmptyStatement"))
         ? undefined
         : findSplitLineEndDirective(position, stretch.end, last)
+    // A directive after the stretch is among the items that follow on the
+    // line, which print the space.
+    const spacesTrailing =
+      spacedDirective !== undefined && spacedDirective >= stretch.end
 
     const tailEnd = findTailEnd(position, stretch.end)
 
@@ -1918,7 +1922,7 @@ export function printBlock<Statement extends Positioned>(
       textTrailing ??
       (keepsWrittenTail(position, stretch.end)
         ? printAsWritten(source, position, stretch.end)
-        : spacedDirective === undefined
+        : spacedDirective === undefined || spacesTrailing
           ? printTail(position, tailEnd, true)
           : [
               printTail(position, spacedDirective, false),
@@ -1940,6 +1944,7 @@ export function printBlock<Statement extends Positioned>(
       position === stretch.end || [...written].every(isSpaceOrTab)
     return {
       doc: [...parts, commentSpace, trailing],
+      spacesTrailing,
       blankBefore: false,
       endsAtTitleWord:
         endsAtTitleWordAt(position) &&
@@ -2757,7 +2762,10 @@ function appendTrailing(lines: Line[], run: ItemRun | null): void {
   const last = lines.pop() as Line
   lines.push({
     ...last,
-    doc: withTrailing(last.doc, run),
+    doc: withTrailing(
+      last.doc,
+      last.spacesTrailing === true ? { ...run, spaceBefore: true } : run,
+    ),
     endsWithWhitespace: run.endsWithWhitespace,
   })
 }

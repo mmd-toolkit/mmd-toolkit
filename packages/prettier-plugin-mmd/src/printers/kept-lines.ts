@@ -1633,7 +1633,8 @@ export function isDroppedSemicolon(
     return (
       kind === "separators" ||
       (kind === "text" &&
-        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
+        (endsStyleStatement(source, offset) ||
+          closesBlock(source, offset, reading)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
@@ -1654,20 +1655,24 @@ function accDescrBlocksOf(source: Source): readonly Node[] {
 }
 
 /**
- * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
- * token of its line and follows the `}` or the `end` that closes a block, so
- * that dropping it makes the line rule ignore no other `;` (docs/state.md,
- * Composite states; docs/er.md, Statements one per line). The `}` of an
- * `accDescr` block closes no block: the `;` after it stays.
+ * Whether the `;` at `offset`, which the line rule ignores, follows the `}` or
+ * the `end` that closes a block and is the only `;` token from the start of its
+ * line to where the printed line ends, so that dropping it makes the line rule
+ * ignore no other `;` (docs/state.md, Composite states; docs/er.md, Statements
+ * one per line). A `;` of a directive counts too: it keeps that line as it is.
+ * The `}` of an `accDescr` block closes no block: the `;` after it stays.
  */
-function closesBlock(source: Source, offset: number): boolean {
+function closesBlock(
+  source: Source,
+  offset: number,
+  reading: LineReading,
+): boolean {
   const line = lineStartOf(source, offset)
   const semicolons = findTokensBetween(
     source,
     line,
-    lineEndOf(source, offset),
-    // The line rule reads the line without its directives.
-  ).filter((token) => token.type !== "Directive" && token.value.includes(";"))
+    reading.endOf(offset),
+  ).filter((token) => token.value.includes(";"))
   if (semicolons.length !== 1) return false
   const closer = findTokenEndingBefore(source, offset)
   return (

@@ -186,11 +186,12 @@ version that counts (see
 [fixture: member-bodies/percent-member-ignored-semicolon-kept]
 
 A `;` that the line rule ignores right after the `}` of a body or of a
-namespace, where it is the only `;` of its line outside directives, is dropped,
-and the `}` goes to a line of its own: `class Alpha { +style:#x };` is printed
-without the `;`. Every version that counts draws both texts the same. A `}`
-stays on the line of the member before it where that line holds another `;` as
-well. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each
+namespace, where no other `;` stands on its line, is dropped, and the `}` goes
+to a line of its own: `class Alpha { +style:#x };` is printed without the `;`.
+Every version that counts draws both texts the same. A `}` stays on the line of
+the member before it where that line holds another `;` as well, also one of a
+directive: `class Alpha { +style:#x %%{a;}%% };` is printed as one line with its
+`;`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives each
 closing `}` a line of its own, as Prettier prints the closing lines of nested
 blocks.
 
@@ -198,13 +199,16 @@ blocks.
 [fixture:
 member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon] [fixture:
-member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
+member-bodies/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 
 The `;` is dropped in the same way where the `}` of the namespace around it
 follows it, with only whitespace between the two, and goes to a line of its own:
 `namespace N { namespace M { class A["style:#x"] }; }` is printed with each `}`
-on a line of its own and without the `;`.
+on a line of its own and without the `;`. A `;` after that outer `}` is on
+another line and does not count: in `}; } %%{a;}%%` the first `;` is dropped.
 
+[fixture:
+member-bodies/namespace-closing-braces-before-a-directive-with-a-semicolon]
 [fixture:
 member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
 [fixture: member-bodies/namespace-closing-braces-after-a-percent-member]

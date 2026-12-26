@@ -124,11 +124,13 @@ composites/end-on-a-line-of-its-own] [fixture:
 composites/head-over-lines-joined]
 
 A `;` that the line rule ignores after an `end`, with only whitespace between
-the two, where it is the only `;` of its line outside directives, is dropped
-where the `end` of the composite around it follows it, with only whitespace
-between the two, and goes to a line of its own: `x["style:#x"] end; end` is
+the two, is dropped where the `end` of the composite around it follows it, with
+only whitespace between the two, and goes to a line of its own, and where no
+other `;` stands on its line before that `end`: `x["style:#x"] end; end` is
 printed with each `end` on a line of its own and without the `;`, while
-`x["style:#x;z"] end; end` keeps it.
+`x["style:#x;z"] end; end` and `%%{a;}%% x["style:#x"] end; end` keep it. A `;`
+after that `end`, as in `end; end %%{a;}%%`, is on another line and does not
+count.
 
 [fixture:
 composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
@@ -137,6 +139,8 @@ composites/ignored-semicolon-before-the-end-after-a-percent-id-dropped]
 [fixture: composites/ignored-semicolon-before-the-end-beside-another-kept]
 [fixture:
 composites/ignored-semicolon-before-an-end-and-a-directive-with-a-semicolon-dropped]
+[fixture:
+composites/ignored-semicolon-before-the-end-after-a-directive-with-a-semicolon-kept]
 
 Input
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):

@@ -174,12 +174,20 @@ composite-states/split-nested] [fixture: composite-states/split-alias-body]
 [fixture: composite-states/divider-on-own-line] [fixture:
 composite-states/split-directive-in-body]
 
-A `;` that the line rule ignores right after the `}`, where it is the only `;`
-of its line, is dropped, and the `}` goes to a line of its own:
+A `;` that the line rule ignores right after the `}`, where no other `;` stands
+on its line, is dropped, and the `}` goes to a line of its own:
 `state "style:#x" as S { B --> C };` is printed without the `;`. Every version
-that counts draws both texts the same.
+that counts draws both texts the same. A `;` of a directive counts, since it
+keeps its line together (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`state "style:#x" as S { B --> C %%{a;}%% };` keeps its `;`. A `;` after a
+closing that follows and goes to a line of its own does not count, since it is
+on another line: in `}; } %%{a;}%%` the first `;` is dropped.
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
+[fixture:
+composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
 
 Input
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):
