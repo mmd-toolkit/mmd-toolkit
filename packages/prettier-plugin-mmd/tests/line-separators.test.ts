@@ -53186,6 +53186,11 @@ describe("a no-break space beside a line break after a directive", () => {
       "sequenceDiagram\n  title%%{x}%%\n\u00a0hi\n",
     ],
     [
+      "an accDescr block, U+2028 and a line break between directives",
+      "architecture-beta\naccDescr %%{x}%%\u2028\n %%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
       "an accDescr block, a no-break space at the start of the line of a second directive",
       "architecture-beta\naccDescr %%{x}%%\n\u00a0%%{y}%% { d }\n",
       "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",

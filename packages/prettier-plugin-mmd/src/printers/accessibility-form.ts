@@ -653,6 +653,25 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   )
 }
 
+/**
+ * The diagram types whose grammar reads only spaces and tabs between the
+ * keyword of a description and its `:`. The others read a line break there.
+ */
+const bodyTypesEndingKeywordLineAtColon: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "UsecaseDiagram",
+  "WardleyDiagram",
+])
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -723,14 +742,14 @@ export function descriptionFormOf(
   // the line would then change which `;` the line rule ignores, as after one
   // that holds `style:#`, the line is broken before the block.
   const [from, end] = statement.range
-  const breaksBefore =
+  const joiningChanges =
     directive &&
     joiningChangesIgnoredSemicolon(source, lineStartOf(source, from), end)
-  // A line that is kept for a `;` before the block stays as written where the
-  // layout keeps a line break before a directive. Without one the layout would
-  // join its lines, so the block is rewritten.
-  const staysKept =
-    breaksBefore &&
+  // A line that is kept for a `;` before the block keeps a line break before a
+  // directive, so nothing joins the statements before the block and no break is
+  // added. Where the `:` cannot follow that break, the block stays as written.
+  const keepsBreak =
+    joiningChanges &&
     block.beforeBrace.some((node, index) =>
       source.text
         .slice(
@@ -740,6 +759,8 @@ export function descriptionFormOf(
         .includes("\n"),
     ) &&
     joiningChangesIgnoredSemicolon(source, from, end)
+  const staysKept =
+    keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
   if (
     (directive || semicolon !== undefined) &&
     !holdsLineBreak(readOnOneLine(source, block, statement.range)) &&
@@ -759,7 +780,12 @@ export function descriptionFormOf(
     const following = followingOf(source, statement, kept, semicolon)
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
-    if (breaksBefore) edits.unshift({ range: [from, from], replacement: "\n" })
+    if (joiningChanges && !keepsBreak) {
+      // The added line break takes the place of the blanks before the block.
+      let gapStart = from
+      while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
+      edits.unshift({ range: [gapStart, from], replacement: "\n" })
+    }
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -791,14 +817,18 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
   // A Langium grammar reads only spaces and tabs between the keyword and the
   // `:`, so the line feed that is joined after a directive there, and other
-  // whitespace on the line before a directive, are written as a space.
+  // whitespace on the line before a directive, are written as a space. A line
+  // feed that the other grammars read there stays for the layout to decide.
+  const endsAtColon = bodyTypesEndingKeywordLineAtColon.has(
+    source.root.body.type,
+  )
   const edits: TextEdit[] = []
   let from = block.keyword.range[1]
   for (const directive of block.beforeBrace) {
     const gap = [...source.text.slice(from, directive.range[0])]
     if (
       gap.every(isWhitespace) &&
-      (gap.includes("\n") ||
+      ((endsAtColon && gap.includes("\n")) ||
         (gap.every(isInlineWhitespace) &&
           !gap.every((character) => isSpaceOrTab(character))))
     )
