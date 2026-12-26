@@ -1,3 +1,4 @@
+import type { Node } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
@@ -7,6 +8,7 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWordCharacter,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -28,7 +30,6 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
-  readonly label?: { readonly range: readonly [number, number] } | null
 }
 
 /**
@@ -80,26 +81,65 @@ export function isReadAsAccValueByOlderVersions(
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
  * end: one paired with an empty value in the tree or kept after a failed second
- * reading, a description block, and a pie label whose later line starts another
- * accessibility value in 10.9.8 (docs/pie.md, Accessibility lines).
+ * reading, a description block, and a string whose later line starts another
+ * accessibility value or a pie title in 10.9.8 (docs/pie.md, Accessibility
+ * lines; docs/gitgraph.md, Title and common values).
  * Of any other, only the first line stays as written (see `keepValueLine`).
  */
-export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
+export function isKeptToItsEnd(
+  source: Source,
+  statement: BodyItem,
+  values: readonly Node[],
+): boolean {
   return (
     statement.type.endsWith("AccDescrBlockStatement") ||
     joinedOf(source).paired.has(statement) ||
-    (statement.type === "PieSectionStatement" &&
-      statement.label !== undefined &&
-      statement.label !== null &&
-      source.text
-        .slice(...statement.label.range)
-        .split("\n")
-        .slice(1)
-        .some((line) => {
-          const text = line.trimStart()
-          return text.startsWith("accTitle:") || text.startsWith("accDescr:")
-        }))
+    values.some(
+      (value) =>
+        value.type === "StringLiteral" &&
+        startsLaterStatement(
+          source.root.diagramType,
+          readByOldestVersion(source, ...value.range),
+        ),
+    )
   )
+}
+
+/**
+ * Whether 10.9.8 can start an accessibility statement, or in a pie chart a
+ * title, at a later line of `read`. Its lexer takes whitespace, line breaks
+ * included, between `accTitle` or `accDescr` and the `:` or the `{`, and ends
+ * `title` before any character that is no word character.
+ */
+function startsLaterStatement(diagramType: string, read: string): boolean {
+  const text = read.toLowerCase()
+  for (
+    let end = text.indexOf("\n");
+    end !== -1;
+    end = text.indexOf("\n", end + 1)
+  ) {
+    const rest = text.slice(end + 1).trimStart()
+    if (
+      startsAccStatement(rest, "acctitle", [":"]) ||
+      startsAccStatement(rest, "accdescr", [":", "{"]) ||
+      (diagramType === "pie" &&
+        rest.startsWith("title") &&
+        !isWordCharacter(rest[5]))
+    )
+      return true
+  }
+  return false
+}
+
+/** Whether `text` starts with `keyword` and one of `marks` after whitespace. */
+function startsAccStatement(
+  text: string,
+  keyword: string,
+  marks: readonly string[],
+): boolean {
+  if (!text.startsWith(keyword)) return false
+  const rest = text.slice(keyword.length).trimStart()
+  return marks.some((mark) => rest.startsWith(mark))
 }
 
 /** The statements of `joinedBySource`, found once for each source. */

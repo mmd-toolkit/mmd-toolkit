@@ -504,20 +504,37 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/acc-title-after-directive-is-value]
 [fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-空のアクセシビリティの行が複数行のラベルの 1 行目を値として取り、
-ラベルの後続行が、字下げを除いて `accTitle:` または `accDescr:` で始まるときは、
+空のアクセシビリティの行が複数行のラベルの 1 行目を値として取るとき、
+後続行を最も古い版が読む形で判断します。
+ディレクティブと字下げを除いた後で、`accTitle` と `:`、
+`accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときは、
 閉じの引用符の後のコロンと数も含め、区分の末尾まで書かれたまま残します。
-ラベルのテキストはもともとそのままですが、区分も残すことで、
-対象にする版の一部が後のアクセシビリティの値として読むテキストを保ちます。
+`:` や `{` の前の空白は改行を含むことができ、
+これらのキーワードは大文字小文字を区別せずに読みます。
+ラベルのテキストはもともとそのままです。
+対象にする版の一部は、後の行をアクセシビリティの値や図の題として読みます。
+区分も残すことで、そのテキストを保ちます。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。
+後の行がその値を上書きするか、
+10.9.8 が後の行の前で読むのをやめるかは調べないので、残す区分でも、
+空白を変えて同じに描くことがあります。
 ほかのラベルには、上の値の行の規則を適用します。
 
 [fixture: accessibility-lines/label-acc-title-continuation-kept]
 [fixture: accessibility-lines/label-acc-descr-continuation-kept]
 [fixture: accessibility-lines/label-ordinary-continuation-spaced]
 [fixture: accessibility-lines/label-acc-title-continuation-indented-kept]
+[fixture: accessibility-lines/label-acc-title-continuation-spaced-colon-kept]
+[fixture: accessibility-lines/label-acc-title-continuation-lowercase-kept]
+[fixture: accessibility-lines/label-title-continuation-kept]
+[fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
+[fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+[fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
+[fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
+[fixture: accessibility-lines/label-title-colon-continuation-kept]
+[fixture: accessibility-lines/label-title-quote-continuation-kept]
 
 ディレクティブを 1 回取り除いて残る文章を構文解析できないときは、
 値のない `accTitle:` か `accDescr:` の行ごとに、後の文を、
