@@ -19865,7 +19865,7 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the `%%`. In a pie chart where the first line of a label over several lines is
   such a value, a later label line also keeps the section to its end if, as the
   oldest version reads it after removing directives and ignoring indentation, it
-  starts `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
+  starts with `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
   `title` followed by no word character, where the whitespace before the mark
   can take line breaks. These keywords are read without regard to case. The kept
   section includes the colon and number after the closing quote. Some of the
@@ -19898,11 +19898,15 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
   gitgraph/title-and-common-values/string-acc-title-continuation-kept] [fixture:
   pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
   [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
   [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
   [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
   [fixture:
   gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture:
+  gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
   [fixture:
   gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]

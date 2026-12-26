@@ -19908,9 +19908,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   末尾まで書かれたまま残します。
   pie で複数行のラベルの 1 行目がそうした値であるとき、
   後続行を最も古い版が読む形で判断します。
-  ディレクティブと字下げを除いた後で、`accTitle` または `accDescr` と、
-  `accTitle` と `:`、`accDescr` と `:` か `{`、
-  または単語の字が続かない `title` で始まるときも、
+  ディレクティブと字下げを除いた後で、`accTitle` と `:`、
+  `accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときも、
   閉じの引用符の後のコロンと数を含め、区分の末尾まで残します。
   記号の前の空白は改行を含むことができ、
   これらのキーワードは大文字小文字を区別せずに読みます。
@@ -19947,10 +19946,12 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/accessibility-lines/label-acc-title-continuation-directive-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-kept]
   [fixture: pie/accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: pie/accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
   [fixture: pie/accessibility-lines/label-acc-descr-block-continuation-kept]
   [fixture: pie/accessibility-lines/label-title-colon-continuation-kept]
   [fixture: pie/accessibility-lines/label-title-quote-continuation-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+  [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-descr-continuation-kept]
   [fixture: gitgraph/title-and-common-values/string-acc-descr-block-continuation-kept]
   [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]

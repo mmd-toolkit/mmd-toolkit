@@ -506,9 +506,8 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 
 空のアクセシビリティの行が複数行のラベルの 1 行目を値として取るとき、
 後続行を最も古い版が読む形で判断します。
-ディレクティブと字下げを除いた後で、`accTitle` または `accDescr` と、
-`accTitle` と `:`、`accDescr` と `:` か `{`、
-または単語の字が続かない `title` で始まるときは、
+ディレクティブと字下げを除いた後で、`accTitle` と `:`、
+`accDescr` と `:` か `{`、または単語の字が続かない `title` で始まるときは、
 閉じの引用符の後のコロンと数も含め、区分の末尾まで書かれたまま残します。
 `:` や `{` の前の空白は改行を含むことができ、
 これらのキーワードは大文字小文字を区別せずに読みます。
@@ -532,6 +531,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/label-title-continuation-kept]
 [fixture: accessibility-lines/label-acc-title-continuation-directive-kept]
 [fixture: accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+[fixture: accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
 [fixture: accessibility-lines/label-acc-descr-block-continuation-kept]
 [fixture: accessibility-lines/label-title-colon-continuation-kept]
 [fixture: accessibility-lines/label-title-quote-continuation-kept]

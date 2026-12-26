@@ -810,6 +810,8 @@ is not checked (see
 
 [fixture: title-and-common-values/string-acc-title-continuation-kept] [fixture:
 title-and-common-values/string-acc-title-continuation-colon-on-next-line-kept]
+[fixture:
+title-and-common-values/string-acc-descr-block-continuation-brace-on-next-line-kept]
 [fixture: title-and-common-values/string-acc-descr-continuation-kept] [fixture:
 title-and-common-values/string-acc-descr-block-continuation-kept]
 

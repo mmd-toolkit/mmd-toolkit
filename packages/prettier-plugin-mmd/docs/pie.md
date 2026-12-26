@@ -483,12 +483,12 @@ accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 Where an empty accessibility line takes the first line of a label over several
 lines as its value, a later label line keeps the section to its end if, as the
 oldest version reads it after removing directives and ignoring indentation, it
-starts `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or `title`
-followed by no word character. The whitespace before the `:` or the `{` can take
-line breaks, and these keywords are read without regard to case. The kept
-section includes the colon and number after the closing quote. The label text
-already stays as written; keeping the section also preserves the text that some
-of the versions that count read as a later accessibility value or a diagram
+starts with `accTitle` followed by `:`, `accDescr` followed by `:` or `{`, or
+`title` followed by no word character. The whitespace before the `:` or the `{`
+can take line breaks, and these keywords are read without regard to case. The
+kept section includes the colon and number after the closing quote. The label
+text already stays as written; keeping the section also preserves the text that
+some of the versions that count read as a later accessibility value or a diagram
 title (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 Whether a later line replaces that value, or 10.9.8 stops reading before the
@@ -504,6 +504,8 @@ accessibility-lines/label-acc-title-continuation-lowercase-kept] [fixture:
 accessibility-lines/label-title-continuation-kept] [fixture:
 accessibility-lines/label-acc-title-continuation-directive-kept] [fixture:
 accessibility-lines/label-acc-title-continuation-colon-on-next-line-kept]
+[fixture:
+accessibility-lines/label-acc-descr-continuation-colon-on-next-line-kept]
 [fixture: accessibility-lines/label-acc-descr-block-continuation-kept] [fixture:
 accessibility-lines/label-title-colon-continuation-kept] [fixture:
 accessibility-lines/label-title-quote-continuation-kept]
