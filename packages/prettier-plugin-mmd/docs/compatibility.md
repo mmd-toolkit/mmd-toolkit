@@ -19926,6 +19926,18 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+    Whether a string stays open is asked of each block by itself, read from its
+    own start: where 10.9.8 is still in an `accDescr {` block, or in a gitGraph
+    an `options` section, that an earlier block opened, more is kept than
+    needed.
+
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
 
     Any other hidden yaml block keeps nothing.
 

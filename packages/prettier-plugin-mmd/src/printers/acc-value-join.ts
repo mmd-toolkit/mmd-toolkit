@@ -361,7 +361,9 @@ function skipDigits(text: string, index: number): number {
 
 /**
  * Whether a string is open when 10.9.8 has read the range as text of the
- * diagram (see `findStringsOfOldestVersion`).
+ * diagram (see `findStringsOfOldestVersion`). The range is read from its own
+ * start: where 10.9.8 is still in an `accDescr {` block or an `options` section
+ * that an earlier block opened, this answers yes for more than it needs to.
  */
 function leavesStringOpen(
   source: Source,
@@ -444,18 +446,25 @@ function isNameCharacter(character: string): boolean {
 function endOfOptions(text: string, index: number): number {
   const body = text.indexOf("\n", index) + 1
   const rest = text.slice(body)
-  const next = rest.trimStart()
+  let spaces = 0
+  while (isSpaceOfOptions(rest.charAt(spaces))) spaces++
+  const next = rest.slice(spaces)
   if (
-    next.length < rest.length &&
+    spaces > 0 &&
     next.slice(0, 3).toLowerCase() === "end" &&
     !isNameCharacter(next.charAt(3))
   )
     return text.length - next.length + 3
   const lower = text.toLowerCase()
   for (let at = lower.length - 3; at > body; at--)
-    if (lower.startsWith("end", at) && isWhitespace(lower.charAt(at - 1)))
+    if (lower.startsWith("end", at) && isSpaceOfOptions(lower.charAt(at - 1)))
       return at + 3
   return text.length
+}
+
+/** The whitespace that 10.9.8 takes before an `end`: `[ \r\n\t]`. */
+function isSpaceOfOptions(character: string): boolean {
+  return character !== "" && " \r\n\t".includes(character)
 }
 
 /** The index of the line feed that ends the line of `index`, or the length. */

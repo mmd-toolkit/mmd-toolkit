@@ -884,6 +884,13 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/quoted-yaml-after-options-string-kept]
   [fixture: title-and-common-values/quoted-yaml-quote-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+  文字列が開いたままになるかは、ブロックごとに、その先頭から読んで決めます。
+  そのため、10.9.8 が、前のブロックで開いた `accDescr {` のブロックか、
+  `options` の区間に入ったままの場合は、要るより多く残します。
+
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
