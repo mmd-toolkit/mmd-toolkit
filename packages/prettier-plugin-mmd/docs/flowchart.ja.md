@@ -949,6 +949,20 @@ swimlane では `A -->|a| B`
 [test: U+2028 before a swimlane label when style moves to another line]
 [test: U+2028 before a style statement that moves to another line]
 
+説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
+文が同じ行に残る行では残ります。
+行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
+別の行に移る `end` とその後は、その行に含めません。
+
+[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that is not split]
+[test: flowchart: keeps U+2028 after the `{` before spaces around an arrow]
+[test: flowchart: reads the line of the `{` only up to an `end` that moves]
+
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
 `style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。
@@ -3088,6 +3102,17 @@ mermaid.js はノードの id の位置にある `"C"` を文字列と読みま�
 [fixture: link-label-form/swimlane-thick-link-tag-id]
 [fixture: link-label-form/swimlane-thick-link-tag-id-quoted]
 [fixture: link-label-form/swimlane-thick-link-tag-id-markdown]
+
+swimlane 図では、
+普段の形だと mermaid.js が HTML のタグで `'` と読む `"` が変わる場合、
+`"` を含むリンクのラベルを書かれた位置に残します。
+`%% <a` の後の ``A -- "`x="v"`" --> B`` も、
+次の `C -- "go" --> D` もラベルを動かしません。
+[`"` で囲む文字列](./compatibility.ja.md#-で囲む文字列) を参照してください。
+
+[fixture: link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 入力
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):

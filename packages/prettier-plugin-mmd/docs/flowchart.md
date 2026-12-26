@@ -929,6 +929,20 @@ diagram (see [Link label form](#link-label-form)).
 U+2028 before a swimlane label when style moves to another line] [test: U+2028
 before a style statement that moves to another line]
 
+A U+2028 or U+2029 after the `{` of a description block stays on a line whose
+statements stay together, as above. In a block that goes on over lines it also
+stays where the line rule ignores a `;` on the line of the `{`. An `end` that
+moves to a line of its own, and what follows it, do not belong to that line.
+
+[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that is not split] [test:
+flowchart: keeps U+2028 after the `{` before spaces around an arrow] [test:
+flowchart: reads the line of the `{` only up to an `end` that moves]
+
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
@@ -2934,6 +2948,16 @@ version that counts rejects `B ===|wide| "C"` (see
 [fixture: link-label-form/swimlane-thick-link-tag-id] [fixture:
 link-label-form/swimlane-thick-link-tag-id-quoted] [fixture:
 link-label-form/swimlane-thick-link-tag-id-markdown]
+
+In a swimlane diagram, link labels containing `"` stay in place if the usual
+form of the diagram would change which `"` mermaid.js reads as `'` in an HTML
+tag. After `%% <a`, both ``A -- "`x="v"`" --> B`` and the next link
+`C -- "go" --> D` keep their labels in place (see
+[Strings between `"`](./compatibility.md#strings-between-)).
+
+[fixture: link-label-form/swimlane-tag-quote-pair-other-link] [fixture:
+link-label-form/swimlane-tag-quote-pair-plain-label] [fixture:
+link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 Input
 ([link-label-form/kept-input.mmd](../tests/fixtures/flowchart/link-label-form/kept-input.mmd)):
