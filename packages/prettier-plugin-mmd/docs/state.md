@@ -2508,6 +2508,15 @@ this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
+The `;` of a `classDef` stays, though, where only it keeps a `direction` at the
+end of its line and `TB`, `BT`, `RL`, or `LR` on a later line, in any case, from
+being one direction line: mermaid.js reads `classDef c x:y,:direction;`, a line
+break, and `LR` as a class definition and then a state, and without the `;` as a
+direction, which drops the class.
+
+[test: state: keeps the `;` of a classDef between a direction and its value]
+[test: state: keeps the `;` of a classDef before a lower case direction value]
+
 Whitespace immediately before a dropped `;` is dropped with it. Dropping the
 style terminator leaves the spaces and tabs before it at the end of the line,
 where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
@@ -2780,6 +2789,78 @@ reason for that column.
 
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
+
+The same holds for the other statements that go on to a next line. Where joining
+the lines of a `classDef`, a `style`, or a `state` statement would make a
+direction statement of the line on which it starts, its line breaks stay, with
+the usual continuation indentation: `classDef c`, a line break, and
+`direction LR` is printed so, since mermaid.js reads `classDef c direction LR`
+as a direction statement, and the class is lost. The body of a composite state
+differs, as described after the fixtures of this paragraph.
+
+[test: state: keeps the line break of a classDef before a direction line] [test:
+state: keeps the line break of a style before a direction line] [test: state:
+keeps the line break after classDef before a direction line] [test: state: keeps
+the line break after style before a direction line] [test: state: keeps the line
+break after state before a direction line] [test: state: keeps the line break
+after as before a direction line] [test: state: keeps the line break before as
+where it would end a direction line] [test: state: keeps the line break before a
+lower case direction line] [test: state: keeps the line break before a direction
+whose value stands on the next line]
+
+In the body of a composite state, mermaid.js reads `classDef`, `class`, `style`,
+and `state` before it looks for a direction statement, so the lines of such a
+statement are joined there: `classDef c`, a line break, and `direction LR` is
+printed as `classDef c direction LR`. The line breaks stay where another
+statement stands before it on a line whose statements are printed together, as
+in `A; classDef c`, since mermaid.js reads that line from its start, and in a
+`note`, which it reads after it looks for a direction statement. The `{` of its
+body is no such statement where a `state` that itself stands in a body starts
+that line: in `state Parent {`, a line `state Child; { classDef c` and a line
+`direction LR` are joined. Outside every body the line break stays after
+`state A; { classDef c`, since mermaid.js reads that `state` after it looks for
+a direction statement. The header of a composite state, up to its `{`, is not in
+its body: after `state A ""` outside every body, a line
+`state { state B; { classDef c` and a line `direction LR` keep their line break.
+
+[test: state: joins a classDef of a composite state on the line that opens its
+body with a `;`] [test: state: joins a classDef of a composite state whose next
+line starts with direction] [test: state: joins a class statement of a composite
+state whose next line starts with direction] [test: state: joins a style of a
+composite state whose next line starts with direction] [test: state: joins a
+state statement of a composite state whose next line starts with as] [test:
+state: joins a classDef of a composite state after a transition on its line]
+[test: state: keeps the line break of a classDef after a statement on a kept
+line] [test: state: keeps the line break of a note before a direction line in a
+composite state] [test: state: keeps the line break of a classDef after a state
+outside every body] [test: state: keeps the line break of a style after a state
+outside every body] [test: state: keeps the line break of a state statement
+after a state outside every body] [test: state: keeps the line break of a
+classDef after a state in the header of a composite state] [test: state: joins a
+classDef after a state in a header inside a composite state] [test: state: joins
+a classDef after a directive and a state inside a composite state]
+
+A line break inside quotes, other than one of a directive there, stays in print,
+so a `direction` after it, in the quoted text or after the closing quote, starts
+no direction statement and keeps no line break: `state`, a line break,
+`"review`, a line break, and `direction LR" as N` is printed with
+`state "review` on its first line. Outside every body, where the first line of
+the quoted text holds `direction` with its value, or ends with `direction`
+before it, the line break before the quotes stays. In the body of a composite
+state, `state`, a line break, and `"x direction LR" as N` are joined, as above.
+A line break of a directive inside the quotes does not count, since mermaid.js
+removes the directive before it reads the line: `state`, a line break,
+`"review%%{init: {`, a line break, and `}}%% direction LR" as N` keep the line
+break after `state`.
+
+[test: state: joins a state before a quoted text whose second line holds a
+direction] [test: state: keeps the line break before a quoted text whose first
+line holds a direction] [test: state: keeps the line break before a quoted
+direction whose value stands on the next line] [test: state: prints {} after a
+quoted text whose second line holds a direction] [test: state: joins a floating
+note whose second line holds a direction] [test: state: keeps the line break
+before a quoted text whose directive holds its line break] [test: state: joins a
+state before a quoted direction inside a composite state]
 
 `classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
 since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)

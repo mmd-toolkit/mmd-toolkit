@@ -72,6 +72,7 @@ function findRequirementVerbatimLines(source: Source): ReadonlySet<number> {
 /** `findPercentDirectionLines` of a requirement diagram. */
 export function findRequirementPercentDirectionLines(
   source: Source,
+  split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
   // The lines that stay whatever the direction statements say, with those
   // that a comment joins to them (see `completeKeptLines`).
@@ -84,7 +85,7 @@ export function findRequirementPercentDirectionLines(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...joined, ...verbatim]),
+      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
     ),
   )
 }

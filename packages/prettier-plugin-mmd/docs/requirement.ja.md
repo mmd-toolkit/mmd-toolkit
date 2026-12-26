@@ -1438,7 +1438,8 @@ mermaid.js が取り除きます。
 描きは変わりません。
 コメントやディレクティブでほかの行とつながる行の方向の文は、そこに残るので、
 この判断に数えます。
-`:` で印字する説明ブロックの後の方向の文は、この限りではありません。
+`:` で印字する説明ブロックに続く方向の文は、そうではなく単独の行に移り、
+この判断に数えません。
 mermaid.js は `%%{` で始まるコメント行を取り除きません。
 そのため `%%{ }%%` のように、ディレクティブを除いてもそう始まる文字は、
 何もまとめて残しません。
@@ -1447,6 +1448,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)）。
 名前の引用符も、残すほかの行と同じく残します。
 
+[test: requirement: keeps the second of two direction lines after blocks with a directive]
 [test: requirement: keeps a direction line that a directive with a line break splits on its line]
 [test: requirement: puts a direction line over lines that starts with %% on a line of its own where it gives the direction that the diagram has]
 [test: requirement: keeps a direction line where a line that a comment joins gives another direction]
