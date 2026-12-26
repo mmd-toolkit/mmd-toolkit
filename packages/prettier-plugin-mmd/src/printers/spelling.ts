@@ -790,13 +790,13 @@ function findRightOfRespellings(
 
 /**
  * Whether the colon of a radar or cynefin header at `offset` stays on a line
- * that is kept as written for a description block: where the line rule would
- * read a `;` that it ignores without the colon (common.md, The `style` and
+ * that is kept as written for a description block: where the line rule ignores
+ * a `;` that it would read if the colon went (common.md, The `style` and
  * `classDef` lines), which neither diagram type accepts, and after a directive
- * that is not closed, with whitespace and other directives between them, where
- * a statement could join the header (docs/compatibility.md, The colon after a
- * header). A line that the layouts space is judged with its spaces, so it does
- * not keep the colon.
+ * that is not closed, with at most whitespace and other directives between them,
+ * where a statement could join the header (docs/compatibility.md, The colon
+ * after a header). A line that the layouts space is judged with its spaces, so
+ * it does not keep the colon.
  */
 function keepsColonOnKeptLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)

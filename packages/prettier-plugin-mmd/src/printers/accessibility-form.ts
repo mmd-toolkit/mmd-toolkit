@@ -363,8 +363,8 @@ export function isHeldByColonForm(
  * `click A "/u" "style:#x"`, and that it does not ignore on the whole line.
  * The line rule ignores `;` from the end of a run, so one of a run stays read
  * unless it ignores the first. A `;` that directly follows a `style` statement is
- * left to the check of the rewritten line (common.md, Style and classDef lines,
- * and docs/flowchart.md, Statements one per line).
+ * not decided here (common.md, Style and classDef lines, and docs/flowchart.md,
+ * Statements one per line).
  */
 function losesSeparatorBefore(
   source: Source,
