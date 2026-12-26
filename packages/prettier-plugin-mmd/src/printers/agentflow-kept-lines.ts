@@ -158,6 +158,7 @@ export function findAgentflowKeptLines(
     statements,
     kept,
     separators,
+    agentflowWordsReadWithLineBreaks,
     movedRuns,
     (lines) => findWrittenRanges(source, lines),
   )
