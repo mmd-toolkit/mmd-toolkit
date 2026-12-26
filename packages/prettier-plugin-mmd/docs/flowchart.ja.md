@@ -338,6 +338,13 @@ mermaid.js は先の subgraph が持つメンバーを後の subgraph から外�
 その `;` は空白があってもなくても同じ位置になります。
 後に書いた同じ id の `subgraph` の文も、並びより後の文に数えます。
 mermaid.js はそのメンバーを同じ subgraph に足すからです。
+ただし、`;` という id の subgraph がある `flowchart` では、
+その `;` が後に書いた同じ id の `subgraph` から来る並びは、
+空白を書かれたままにします。
+どちらの文がそのメンバーを与えるかで、
+対象にする版の一部が図を違う形に描くからです
+([対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照)。
 subgraph がすでに持つメンバーと、
 自身の id や先に閉じた subgraph のメンバーのように mermaid.js が subgraph
 から外すメンバーは、新しいメンバーではありません。
@@ -415,6 +422,9 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [test: U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
+[fixture: statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph]
+[fixture: statements-one-per-line/ignored-semicolon-with-semicolon-subgraph-elsewhere]
+[fixture: statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph-swimlane]
 
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
