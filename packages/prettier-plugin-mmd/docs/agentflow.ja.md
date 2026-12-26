@@ -2658,8 +2658,9 @@ mermaid.js はそのメンバーを同じ flow に足すからです。
 flow がすでに持つメンバーと、自身の名前や、先に閉じた flow、
 `global` ブロックのメンバーのように mermaid.js が flow から外すメンバーは、
 新しいメンバーではありません。
-例外は、その id の最初の `flow` の文が 2 回以上与える `__proto__` だけで、
-mermaid.js はそのすべてを残します。
+例外は、
+その id の `flow` の文のうち最初に閉じるものが 2 回以上与える `__proto__`
+だけで、mermaid.js はそのすべてを残します。
 ただし、`global` ブロックか、先に閉じた別の flow が `__proto__` を持つときは、
 残りません。
 2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
@@ -2678,6 +2679,7 @@ mermaid.js はそのすべてを残します。
 [fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
 [fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
 [fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
 [fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
 [fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
 [fixture: kept-lines/ignored-semicolon-before-closed-member-semicolon]
