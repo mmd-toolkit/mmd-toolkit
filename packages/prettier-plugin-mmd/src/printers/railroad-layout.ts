@@ -144,9 +144,7 @@ export function breakRailroadCallLines(
     )
   }
 
-  const needed = reads(new Set())
-    ? new Set<(typeof broken)[number]>()
-    : neededKeeps(broken, reads)
+  const needed = neededKeeps(broken, reads)
   return needed.size === broken.length ? undefined : textKeeping(needed)
 }
 

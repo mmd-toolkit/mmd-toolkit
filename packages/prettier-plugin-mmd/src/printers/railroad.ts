@@ -72,11 +72,11 @@ export const railroadPrinter: FlatHiddenPrinter = {
       return removeQuoteMarks(formatted, source.quoteMarks)
     }
 
-    if (printedBodyReadsAsWritten(source, format(candidate))) return candidate
-
     /** The diagram with the rules and opening gaps of `kept` as written. */
     function printKeeping(kept: ReadonlySet<KeptUnit>) {
-      return printerWith(kept).print(path, options, print, source)
+      return kept.size === 0
+        ? candidate
+        : printerWith(kept).print(path, options, print, source)
     }
 
     const needed = neededKeeps(units, (kept) =>
