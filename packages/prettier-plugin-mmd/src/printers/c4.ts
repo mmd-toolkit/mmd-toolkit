@@ -23,8 +23,8 @@ import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   c4KeptGapEnd,
   c4SeparatorBeforeComment,
+  c4StatementLines,
   findC4DirectiveEndEdits,
-  findC4KeptLines,
 } from "./c4-kept-lines.ts"
 import {
   lineStartOf,
@@ -316,7 +316,7 @@ function keepsFollowingOnC4Line(
 /** C4 drops no statements or semicolons; protected gaps keep recovery lines. */
 function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
   return {
-    kept: findC4KeptLines(source, indents),
+    ...c4StatementLines(source, indents),
     printedEnd: (unit) => unit.range[1],
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
@@ -342,7 +342,6 @@ function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
         })),
       ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
-    keptClosingJoin: "",
     diagramLineEnd: (offset) => semicolonSegmentEnd(source, offset),
   }
 }

@@ -2,12 +2,12 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
-import { findC4KeptLines } from "./c4-kept-lines.ts"
-import { findClassKeptLines } from "./class-kept-lines.ts"
+import { c4StatementLines } from "./c4-kept-lines.ts"
+import { classStatementLines } from "./class-kept-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
-import { findErKeptLines } from "./er-kept-lines.ts"
+import { erStatementLines } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
@@ -3620,7 +3620,7 @@ function withoutDroppedSemicolons(
   const segments = readSegments(source, first, end)
   const dropsEach =
     semicolons === "separate" ||
-    (semicolons === "joined" && !keepsLineSemicolons(source, first))
+    (semicolons === "joined" && !keepsLineSemicolons(source, first, first))
   const dropped = new Set<number>()
   for (const { offsets } of segments) {
     for (const offset of offsets) {
@@ -4198,6 +4198,8 @@ export function findDirectionValueEnd(
 interface SeparatorLineRules {
   readonly kept?: KeptLines
   readonly statements?: DiagramStatements
+  readonly holdsStatements?: (node: Node) => boolean
+  readonly keptClosingJoin?: string
 }
 
 /**
@@ -4240,11 +4242,11 @@ function separatorLineRulesOf(source: Source): SeparatorLineRules {
         },
       }
     case "ClassDiagram":
-      return { kept: findClassKeptLines(source) }
+      return classStatementLines(source)
     case "BlockDiagram":
       return { kept: findBlockKeptLines(source) }
     case "ErDiagram":
-      return { kept: findErKeptLines(source) }
+      return erStatementLines(source)
     case "RequirementDiagram":
       return { kept: findRequirementKeptLines(source) }
     case "UsecaseDiagram":
@@ -4254,7 +4256,7 @@ function separatorLineRulesOf(source: Source): SeparatorLineRules {
     case "C4Diagram":
       // The layout asks without the options, so it reads the usual blocks,
       // which indent their lines.
-      return { kept: findC4KeptLines(source, true) }
+      return c4StatementLines(source, true)
     // State reads the written line (see `printedLineOf`), and a treemap keeps
     // an ignored `;` after an earlier one (`staysForEarlierSemicolon`). The
     // other diagram types have no `style` or `classDef` statement, and each
@@ -4336,36 +4338,86 @@ function statementLineOf(
   }
 }
 
+/** The closings split off joined lines, found once per source. */
+const joinedLineClosingsBySource = new WeakMap<Source, readonly number[]>()
+
 /**
- * The line of `offset` for descriptions and the separator rule. Without the
- * statements of the diagram, each graph closing that the block printer moves
- * ends the preceding line and starts the next, including a `;` of the
- * enclosing block (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept
- * lines). With them, as for the separators of an agentflow diagram, the line
- * is read by its statements.
+ * The closings that the block printer splits off a joined line, the head of
+ * each list after the first, which closes the list before it, included. A
+ * gap in a body is printed before its block, so they are found here, with
+ * the test of the block printer (`splitsClosing`). The blocks of members and
+ * of attributes, which have no `body`, are printed without
+ * `keptClosingJoin`.
+ */
+function joinedLineClosings(
+  source: Source,
+  kept: KeptLines,
+  { statements, holdsStatements, keptClosingJoin }: SeparatorLineRules,
+): readonly number[] {
+  const cached = joinedLineClosingsBySource.get(source)
+  if (cached !== undefined) return cached
+  const lines = completeKeptLines(source, kept)
+  const starts: number[] = []
+
+  /** Add a closing only where it starts a printed line. */
+  function add(start: number, join?: string): void {
+    if (
+      lines.joined.has(lineStartOf(source, start)) &&
+      splitsClosing(source, lines, start, join)
+    )
+      starts.push(start)
+  }
+
+  for (const node of nodesOf(source)) {
+    if (node === source.root.body || node === source.root) continue
+    const hasBody = "body" in node && Array.isArray(node.body)
+    if (statements !== undefined) {
+      const lists = statements.listsOf(node)
+      if (lists.length === 0) continue
+      for (const list of lists.slice(1)) add(list.head)
+    } else if (!(holdsStatements?.(node) ?? hasBody)) continue
+    const closing = findTokenEndingBefore(source, node.range[1])
+    if (closing !== undefined)
+      add(closing.range[0], hasBody ? keptClosingJoin : undefined)
+  }
+  starts.sort((a, b) => a - b)
+  joinedLineClosingsBySource.set(source, starts)
+  return starts
+}
+
+/**
+ * The line of `offset` for descriptions and the separator rule. A closing
+ * that the block printer moves ends the preceding line and starts the next.
+ * Without the statements of the diagram, a graph also reads the `;` that is a
+ * statement of the enclosing block (docs/flowchart.md, Semicolons, and
+ * docs/agentflow.md, Kept lines). With them, as for the separators of an
+ * agentflow diagram, a line that is not joined is read by its statements.
  */
 export function printedLineOf(
   source: Source,
   offset: number,
-  { kept, statements }: SeparatorLineRules,
+  rules: SeparatorLineRules,
 ): PrintedLine {
+  const { kept, statements } = rules
   const first = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  const splitClosings =
-    statements === undefined ? kept?.splitClosings : undefined
+  let splitClosings = statements === undefined ? kept?.splitClosings : undefined
+  let semicolons: PrintedLine["semicolons"] = "written"
   if (splitClosings === undefined) {
     if (source.root.body.type === "StateDiagram" || kept?.verbatim.has(first))
       return { first, end, semicolons: "written" }
-    if (kept?.joined.has(first)) return { first, end, semicolons: "joined" }
-    return statements === undefined
-      ? { first, end, semicolons: "separate" }
-      : statementLineOf(source, offset, first, end, statements)
+    if (!kept?.joined.has(first))
+      return statements === undefined
+        ? { first, end, semicolons: "separate" }
+        : statementLineOf(source, offset, first, end, statements)
+    splitClosings = joinedLineClosings(source, kept, rules)
+    semicolons = "joined"
   }
   const next = findFirstIndex(splitClosings, (start) => start > offset)
   return {
     first: Math.max(first, splitClosings[next - 1] ?? first),
     end: Math.min(end, splitClosings[next] ?? end),
-    semicolons: "written",
+    semicolons,
   }
 }
 
