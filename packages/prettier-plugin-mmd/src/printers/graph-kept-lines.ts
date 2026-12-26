@@ -79,6 +79,11 @@ export interface GraphKeptLines<
   readonly statements: readonly Statement[]
   readonly afterWords: ReadonlySet<number>
   readonly splitClosings: readonly number[]
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is
+   * a member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks?: readonly TextEdit[]
 }
 
 type FlowchartStyles =
@@ -528,6 +533,11 @@ export interface GraphLayouts<Statement extends GraphStatement> {
    * lines.
    */
   readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is a
+   * member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks: (source: Source) => readonly TextEdit[]
 }
 
 /** The spacing of a joined line and what it does to the members. */
@@ -709,6 +719,7 @@ export function graphStatementLayout<
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
+    headerBreaks: (source) => keptLinesOf(source).headerBreaks ?? [],
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []

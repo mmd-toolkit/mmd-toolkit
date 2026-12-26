@@ -319,16 +319,15 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 入れ子の subgraph の `end` に続く空の説明ブロックの後の `;` も同じで、
 外側の subgraph がそれをメンバーとして読みます。
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};` で、
-その `end` が 2 つの subgraph の内側を閉じるとき、
+その `end` が 2 つの subgraph の内側を閉じるとき、同じ理由で、
 スタイルの並びの中の空白を残します。
 その `end` より後の文が外の subgraph に足す最初の新しいメンバーが `;` のときは、
 並びに空白を入れます。
-`;` だけの行が後に続く場合がその例です。
-外の subgraph の別の行がそのとき `;` を失う場合も、並びに空白を入れます。
-`A[style:#x];; accDescr {%%{b}%%d} B;` が後に続き、
-その行を分ける場合がその例です。
+`;` だけの行か `A[style:#x];; accDescr {%%{b}%%d} B;` が後に続く場合が、
+その例です。
 
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-before-later-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block-swimlane]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
@@ -452,6 +451,13 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 もう一方の行に、分けるブロックがある場合も同じです。
 上の行の文の前に `accDescr {%%{b}%%d2} C;` があると、そのブロックの後で分け、
 後ろの文の空白を整えてから、下の行を分けます。
+subgraph のヘッダーも、説明ブロックが独立した行に移り、
+その後の `;` がメンバーになるときは、このような行に当たります。
+たとえば、`A`、`B`、`click`、`%%x` を前の subgraph がすでに持ち、
+`subgraph S[T]accDescr {`、改行、`};B;%%x` が続くとします。
+その下の `subgraph S` にある
+`A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` は、
+分けると 2 つ目の `;` を失いますが、分けます。
 メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
@@ -460,6 +466,8 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
 分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
 
+[fixture: statements-one-per-line/split-after-block-balanced-by-header]
+[fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
 [fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept]
