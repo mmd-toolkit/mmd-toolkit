@@ -54,7 +54,8 @@ import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
  * flowchart: the `;` that separate statements are dropped, comments and
  * directives on lines of their own stand at the level of the statements
  * around them, runs of empty lines become one, and empty lines at the start
- * and the end of a block are dropped (see `printBlock`).
+ * and the end of a block are dropped, except where mermaid.js would read a
+ * title without one (see `printBlock`).
  */
 export function printSequence(
   path: AstPath<MermaidAst>,

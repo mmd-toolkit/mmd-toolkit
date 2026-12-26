@@ -1001,6 +1001,10 @@ Contents:
 - A row of the table of forms kept for versions that count, for that
   `direction TD`, without the condition of the sentence that the inner subgraph
   has a member: an empty one is drawn the same with `TD` and with `TB`.
+- "Each statement stands on a line of its own" in a sequence diagram left
+  `A ->> title:;A ->> B: x` out. Keeping the separator after `title:` can keep
+  two statements on the same line. A reference about the `;` alone did not say
+  so.
 
 ## 3. How a sentence is backed
 
@@ -1902,6 +1906,25 @@ Contents:
   types, one of which is printed otherwise: the `accDescr:` line of a flowchart
   and an agentflow diagram stood in the row whose directive stays touching,
   while both print a space after it.
+- The rule for `title` in any letter case had no sequence diagram with a
+  mixed-case id. In a requirement diagram, the examples of an opening brace
+  touching `title` covered names alone, leaving out the last class in
+  `element e:::abc, TITLE{`. The example of a mark touching a left name covered
+  `title- satisfies -> b` alone, leaving out `title<- copies - a`.
+- In a requirement diagram the examples of `class` with `title` missed a first
+  line break that disappears and a later one that keeps `title` off the line of
+  the keyword.
+- The rule for `title` in any letter case had no sequence diagram with a
+  mixed-case id. In a requirement diagram, the examples of an opening brace
+  touching `title` covered names alone, leaving out the last class in
+  `element e:::abc, TITLE{`. The example of a mark touching a left name covered
+  `title- satisfies -> b` alone, leaving out `title<- copies - a`.
+- The examples of block headers on the line of `title:` in a sequence diagram
+  covered only the innermost header. They missed `style` in an outer header and
+  in a message before a block or section. They also missed the whitespace an
+  unclosed directive takes, including a line feed or U+2029. In a requirement
+  diagram the examples of `class` missed a first break that disappears and a
+  later one that keeps `title` off the keyword's line.
 
 ## 4. Reviewing a change of these documents
 

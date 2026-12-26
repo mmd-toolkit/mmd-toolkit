@@ -36,12 +36,23 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with.
+Whitespace at the start of a statement normally has no effect on how mermaid.js
+reads it. The printer therefore chooses the indentation from the structure of
+the diagram, so the same statement at the same level gets the same indentation
+however it was indented in the input, except in a data block that is printed as
+written.
 
 [fixture: indentation/sections]
+
+When a line ends with the participant id `title` (in any letter case) followed
+by a colon, mermaid.js can read the indentation of the next line as the start of
+a title. The empty line printed in that case (see [Blank lines](#blank-lines))
+lets the next line take its usual indentation. In `A ->> B: title:`, `title:` is
+the message text, so the printer adds no empty line.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+indentation/title-colon-in-message-text]
 
 Input
 ([indentation/blocks-input.mmd](../tests/fixtures/sequence/indentation/blocks-input.mmd)):
@@ -288,14 +299,69 @@ sequenceDiagram
 ### Blank lines
 
 As in a flowchart: a run of empty lines becomes one, and empty lines at the
-start and the end of a block are dropped. Prettier treats a line of whitespace
-only as a blank line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore prints a line of spaces and tabs empty and keeps at most one blank
-line between statements.
+start and the end of a block are dropped, except as the next paragraphs say.
+Prettier treats a line of whitespace only as a blank line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore prints a
+line of spaces and tabs empty and keeps at most one blank line between
+statements.
 
 [fixture: blank-lines/collapsed] [fixture:
 blank-lines/around-comments-and-directives] [fixture:
 blank-lines/block-edges-dropped]
+
+An empty line is printed after a line that mermaid.js reads as ending with
+`title:`, where it would otherwise read the next line as a title and reject the
+diagram. Such a line ends with the participant id `title`, in any letter case,
+and the colon of a message, note, or `link`, `links`, `properties`, or `details`
+statement with no text. mermaid.js reads `title:`, one whitespace character, a
+line feed included, and a character other than `#`, `;`, or a line feed as a
+title (see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14); with the empty line, the character after the first line feed is a line
+feed. The line that follows may be a statement, a `#` comment, a line of
+directives, or the `end`, `else`, `and`, or `option` of a block.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+statements-one-per-line/title-id-separators-note] [fixture:
+directives/title-id-link] [fixture: directives/title-links-directive] [fixture:
+directives/title-properties-directive] [fixture:
+directives/title-details-directive] [fixture:
+directives/title-as-message-destination] [fixture:
+comments/title-as-message-destination-before-hash] [fixture:
+blank-lines/title-as-message-destination-before-end] [fixture:
+statements-one-per-line/title-id-semicolon-before-else] [fixture:
+blank-lines/title-id-before-and] [fixture:
+statements-one-per-line/title-id-semicolon-before-option]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
+[fixture: blank-lines/title-id-blank-before-semicolon-and-comment] [fixture:
+blank-lines/title-id-before-style-comment-and-message] [fixture:
+blank-lines/title-id-before-style-comment-and-end] [fixture:
+blank-lines/title-id-before-style-comment-and-blank] [fixture:
+blank-lines/title-id-before-bare-percents]
+
+No empty line is added where mermaid.js reads no title without one: where
+whitespace or a `;` that mermaid.js reads stays after `title:` on its line,
+where the line that would follow starts at the first column with a `#` comment
+or a `;`, where that line starts at the first column and holds only directives
+with no whitespace between them, and at the end of the diagram.
+
+[fixture: statements-one-per-line/title-id-space-before-semicolon] [fixture:
+blank-lines/title-before-kept-semicolon] [fixture:
+blank-lines/title-id-with-two-kept-semicolons] [fixture:
+blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
+blank-lines/title-before-semicolon-at-first-column-zero-width] [fixture:
+directives/title-id-directive-before-end-zero-width] [fixture:
+directives/title-id-directive-moved-from-end-zero-width] [fixture:
+blank-lines/title-at-end-of-diagram] [fixture:
+blank-lines/title-id-before-final-style-comment]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
