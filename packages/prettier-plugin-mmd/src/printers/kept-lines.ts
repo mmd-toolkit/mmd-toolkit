@@ -14,7 +14,6 @@ import {
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
 import { printsBarePercentsBetween } from "./gap.ts"
-import { isStyleStatement } from "./graph-kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -2282,8 +2281,10 @@ export function touchesStyleRuleStretch(
  * can lose a U+2028 or U+2029 and join two segments. Compare the remaining text
  * with the same proposed spacing before checking the source offsets: ignoring
  * another `;` changes nothing when both omissions leave the same text.
- * `breaksEndStatements` says that a line break of the edits ends a statement,
- * as in a graph, so that no `;` is needed before it.
+ * `endsBeforeEmptyBlock` is given for a graph, where a line break of the edits
+ * ends a statement, so that no `;` is needed before it. It says whether the
+ * statement before the `;` at `offset` also ends without it before an empty
+ * description block that starts at `block`.
  */
 export function editsChangeSemicolons(
   source: Source,
@@ -2291,7 +2292,7 @@ export function editsChangeSemicolons(
   edits: readonly TextEdit[],
   readsAsValue: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
-  breaksEndStatements = false,
+  endsBeforeEmptyBlock?: (offset: number, block: number) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
@@ -2317,7 +2318,7 @@ export function editsChangeSemicolons(
    */
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
-    const next = breaksEndStatements
+    const next = endsBeforeEmptyBlock
       ? sorted.find(
           ({ range, replacement }) => replacement === "\n" && range[0] > offset,
         )
@@ -2330,34 +2331,19 @@ export function editsChangeSemicolons(
     )
       return true
     const [node] = nodesAt(source, offset)
-    const previous = previousRead(source, offset)
-    const afterWord = isWordCharacter(source.text[previous])
     if (
       (node?.type === "FlowchartEmptyStatement" ||
         node?.type === "AgentflowEmptyStatement") &&
-      !afterWord
+      !isWordCharacter(source.text[previousRead(source, offset)])
     )
       return false
-    // An empty description block reads nothing, so it needs no `;` before it
-    // where the statement there ends without one: not after a word, which
-    // would run into its keyword, nor after a style, which reads on to the
-    // next separator, nor, with whitespace left there, after a statement that
-    // reads on past it.
     const following = findTokensBetween(source, offset + 1, limit)
     const nextRead = following.find(
       (token) =>
         token.type !== "Directive" && token.type !== "IgnoredSemicolon",
     )
     const endsWithoutIt =
-      breaksEndStatements &&
-      !afterWord &&
-      !nodesAt(source, previous).some(isStyleStatement) &&
-      !(
-        readsOnPastSpace(source, previous) &&
-        [...textRead(source, previous + 1, nextRead?.range[0] ?? limit)].some(
-          isWhitespace,
-        )
-      )
+      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit) === true
     return (
       following.some(
         (token) =>
@@ -2399,39 +2385,6 @@ export function editsChangeSemicolons(
     }
   }
   return false
-}
-
-/**
- * Whether the statement that ends at `offset` takes whitespace after it as part
- * of itself, so that no other statement can follow it without a `;` or a line
- * break: a `class` or `click` statement, the header of a subgraph, the title of
- * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
- * Diagram and statements).
- */
-function readsOnPastSpace(source: Source, offset: number): boolean {
-  const [node, parent] = nodesAt(source, offset)
-  switch (node?.type) {
-    case "AgentflowDataBlock":
-      return true
-    case "FlowchartSubgraphStatement":
-      return !source.text.slice(0, offset + 1).endsWith("end")
-    case "AgentflowFlowStatement":
-    case "AgentflowConnectorStatement":
-      return source.text[offset] === "]"
-    case "FlowchartLabel":
-      if (parent?.type === "FlowchartSubgraphStatement") return true
-      break
-    default:
-  }
-  return nodesAt(source, offset).some(
-    ({ type }) =>
-      type === "FlowchartClassStatement" ||
-      type === "FlowchartClickCallbackStatement" ||
-      type === "FlowchartClickUrlStatement" ||
-      type === "AgentflowClassStatement" ||
-      type === "AgentflowClickCallbackStatement" ||
-      type === "AgentflowClickUrlStatement",
-  )
 }
 
 /**

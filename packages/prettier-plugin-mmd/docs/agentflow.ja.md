@@ -2564,6 +2564,19 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/comment-after-description-semicolon]
 [fixture: kept-lines/comment-after-directive-block-semicolon]
 
+`global` の見出しの行では、
+ブロックは `;` が無視されるようになってからコロンの形になります。
+そのため、
+`end` の行の前の `global;A-->click;B[style];C:[ #x];accDescr{d};` では、
+`#x` の前の空白を残し、ブロックを波括弧のまま印字します。
+ブロックと `;` の間にディレクティブがあるときも同じです。
+そこが `;%% c` のときは、コメントがコロンの形の本文に入るため、
+どちらの回もブロックは波括弧のままで、`#x` の前の空白は取ります。
+
+[fixture: kept-lines/global-header-before-description-block-kept]
+[fixture: kept-lines/global-header-before-description-block-with-directive-kept]
+[fixture: kept-lines/global-header-before-description-block-and-comment-removed]
+
 `flow` の中では、そのような行の最後の `;` はフローの要素です。
 ラベルの前にあるのが `style` でも `classDef` でも、`#z` の前の空白を残し、
 ブロックの波括弧も残します。
@@ -2683,11 +2696,21 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [fixture: kept-lines/end-kept-before-semicolon-in-value]
 
 その節のほかの場合は `flow` にも当てはまります。
-行の空白で行の規則の一致がなくなるときと、行の中の前の `;` が残って、
-語で終わるだけの ID の後に続くときは、`end` を移します。
-空の説明ブロックの前の `;` は、文が空白の先まで読み進めるときに要ります。
-agentflow では、データブロックの後と、`flow` やコネクタの題の後でも要ります。
+行の空白で行の規則の一致がなくなるときは、`end` を移します。
+語で終わるだけの ID の後でも、`end` を移します。
+空の説明ブロックの前に `;` が要らないときも、`end` を移します。
+`B["style:#x"]-->click;C-->D; accDescr {} end;` がその例です。
+`click`、`call`、`href` は、数字の後と、キーワードと `*` の後でも、
+改行を読み取ります。
+`23click` と、`flow` 名の `flow*click` がそうです。
+agentflow の `graph*click` は、ただの ID です。
+文とブロックの間に空白があるときは、データブロックの後と、
+`flow` やコネクタの題の後でも、`;` が要ります。
 
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-kept-after-digits-and-word]
+[fixture: kept-lines/end-kept-after-container-word-in-name]
+[fixture: kept-lines/end-moves-after-flowchart-header-word]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match]
 [fixture: kept-lines/end-moves-after-id-ending-with-word]
 [fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
@@ -2849,12 +2872,19 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 
 文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
 IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
+`A --> 1click`、`A --> v*click`、`flow "a"click` のように、語の前に数の数字、
+`v` と `*`、文字列だけがある場合も同じですが、
+`A --> a-click` のように語がより長い id の一部である場合は違います。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
 `A --> direction; TB` と `accTitle ; :` は図が変わり、
 `call` と `B` を別々の行に置いた形は拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
+`A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
+`flow` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文なので、
+そこで行を分けます。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -2865,6 +2895,13 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
+[fixture: kept-lines/word-after-a-number-separator-kept]
+[fixture: kept-lines/word-after-a-v-separator-kept] [fixture:
+kept-lines/word-after-a-string-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
+[fixture: kept-lines/accessibility-word-after-a-number-separator-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/name-ending-in-a-word-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。

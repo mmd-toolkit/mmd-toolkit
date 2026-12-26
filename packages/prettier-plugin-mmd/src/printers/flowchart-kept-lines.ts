@@ -35,7 +35,7 @@ import {
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
-  textUpToLastWord,
+  textOfLastNode,
   findWordEnd,
   endsWithWordReadWithLineBreaks,
   findSemicolonLeftByBlock,
@@ -61,7 +61,7 @@ const keptLinesBySource = new WeakMap<
  * a style: `subgraph Front end ;` has members, and `subgraph Front end` and
  * `A` on two lines has the name `Front end`, a line feed, and `A`.
  */
-const wordsReadWithLineBreaks: readonly string[] = [
+export const wordsReadWithLineBreaks: readonly string[] = [
   "accTitle",
   "accDescr",
   "click",
@@ -137,8 +137,11 @@ export function findSemicolonOnLaterLine(
 ): Token | undefined {
   if (subgraph.title !== null) return undefined
   const { range } = subgraph.name
-  const text = textUpToLastWord(source, range)
-  if (!endsWithWordReadWithLineBreaks(text, wordsReadWithLineBreaks))
+  const text = textOfLastNode(source, range)
+  const end = findWordEnd(source, range)
+  if (
+    !endsWithWordReadWithLineBreaks(source, text, wordsReadWithLineBreaks, end)
+  )
     return undefined
   const { tokens } = source.root
   let after = findFirstIndex(tokens, (token) => token.range[0] >= range[1])
@@ -153,11 +156,7 @@ export function findSemicolonOnLaterLine(
       statement.range[0] === separator.range[0],
   )
   if (isStatement) return undefined
-  const between = textRead(
-    source,
-    findWordEnd(source, range),
-    separator.range[0],
-  )
+  const between = textRead(source, end, separator.range[0])
   return between.includes("\n") || between.includes("\r")
     ? separator
     : undefined

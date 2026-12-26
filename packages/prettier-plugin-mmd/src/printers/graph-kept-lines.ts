@@ -1,7 +1,7 @@
 import {
   descriptionFormOf,
-  readDescriptionBlock,
   isEmptyStatementInBlock,
+  readDescriptionBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { nameText, subgraphId } from "./flowchart-clusters.ts"
@@ -61,9 +61,21 @@ import {
   textRead,
   findTokenEndingBefore,
   findTokensBetween,
+  findTriviaBetween,
+  isWordCharacter,
 } from "./source.ts"
 
 export type GraphStatement = FlowchartStatement | AgentflowStatement
+
+/**
+ * The words that read a line break only where a `:` or `{` follows it, which no
+ * break of the printer puts after them (diagrams/flowchart.md, The statement
+ * context, rules 1 to 3).
+ */
+const ACCESSIBILITY_WORDS: ReadonlySet<string> = new Set([
+  "accTitle",
+  "accDescr",
+])
 
 /** The statements of a graph and the separators needed before a line break. */
 export interface GraphKeptLines<
@@ -232,33 +244,166 @@ function holdsOtherSemicolon(
 }
 
 /**
- * Whether a text ends with one of `words` as a word of its
- * own, or with `direction`: the direction line takes `direction` after any
- * run of characters (diagrams/flowchart.md, The statement context), so
- * `directiondirection ; TB` is two vertices, while `directiondirection` and
- * `TB` on two lines is a direction statement. A word of its own starts the
- * text, or follows a character that is no letter or digit: `fill:click`
- * ends with `click`, and `xclick` does not.
+ * The keywords of both graph diagrams that are a unit where no word character
+ * follows them (diagrams/flowchart.md, The statement context, rules 7, 12, and
+ * 13).
+ */
+const SHARED_KEYWORDS: readonly string[] = [
+  "style",
+  "default",
+  "linkStyle",
+  "interpolate",
+  "classDef",
+  "class",
+  "end",
+  "_self",
+  "_blank",
+  "_parent",
+  "_top",
+]
+
+/** The shared keywords and those of rules 10 and 11, in their order. */
+const FLOWCHART_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "flowchart-elk",
+  "swimlane-beta",
+  "graph",
+  "flowchart",
+  "subgraph",
+]
+
+/**
+ * The shared keywords and those that take the place of rules 10 and 11
+ * (diagrams/agentflow.md, Shared units and ordered contexts).
+ */
+const AGENTFLOW_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "agentflow-beta",
+  "flow",
+  "connector",
+  "global",
+]
+
+/**
+ * Whether a text, which begins where a unit starts, ends with one of `words`
+ * as a unit of its own, or with `direction`: the direction line takes
+ * `direction` after any run of characters (diagrams/flowchart.md, The
+ * statement context), so `directiondirection ; TB` is two vertices, while
+ * `directiondirection` and `TB` on two lines is a direction statement.
+ * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
+ * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
+ * `accDescr` take the line break only where a `:` follows the text, which ends
+ * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
+ * as the `;` did.
  */
 export function endsWithWordReadWithLineBreaks(
+  source: Source,
   text: string,
   words: readonly string[],
+  end: number,
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
   return words.some((word) => {
-    if (!text.endsWith(word)) return false
-    const before = text.at(-word.length - 1)
-    return before === undefined || !isLetterOrDigit(before)
+    if (!endsWithUnit(source, text, word)) return false
+    return (
+      (word !== "accTitle" && word !== "accDescr") ||
+      !isDigit(text[text.length - word.length - 1]) ||
+      isFollowedByColon(source, end)
+    )
   })
 }
 
-/** Whether a character is an ASCII letter or digit. */
-function isLetterOrDigit(character: string): boolean {
+/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
+function endsWithUnit(source: Source, text: string, word: string): boolean {
+  const keywords =
+    source.root.body.type === "AgentflowDiagram"
+      ? AGENTFLOW_KEYWORDS
+      : FLOWCHART_KEYWORDS
   return (
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    (character >= "0" && character <= "9")
+    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
   )
+}
+
+/**
+ * Whether the first token from `offset` that is no `;` and no directive begins
+ * with a `:`. A `;` that is an empty statement of a block stays printed, so it
+ * is that first token.
+ */
+function isFollowedByColon(source: Source, offset: number): boolean {
+  const { tokens }: Root = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
+  while (
+    (tokens[index]?.value === ";" &&
+      !isEmptyStatementInBlock(source, tokens[index].range)) ||
+    tokens[index]?.type === "Directive"
+  )
+    index++
+  const next = tokens[index]
+  return next !== undefined && source.text[next.range[0]] === ":"
+}
+
+/** The characters that are a unit of their own (rule 17). */
+const PUNCTUATION_UNITS: ReadonlySet<string> = new Set("#:&;,*")
+
+/**
+ * The characters beside letters and digits that an id run holds; a `-` is one
+ * too where no `>`, `-`, or `.` follows it (rule 21).
+ */
+const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
+
+/**
+ * Whether a unit starts at `offset` of `text`, which begins where a unit
+ * starts: the lexer reads each unit by the first rule that matches
+ * (diagrams/flowchart.md, The statement context). `-->1click` is the number `1`
+ * and `click`, `a1click` and `a-click` are ids.
+ */
+function startsUnit(
+  text: string,
+  offset: number,
+  keywords: readonly string[],
+): boolean {
+  let at = 0
+  while (at < offset) at = findLexicalUnitEnd(text, at, keywords)
+  return at === offset
+}
+
+/**
+ * Where the unit that starts at `start` ends, by the rules that can read the
+ * characters of a name or a value; any other character is a unit of its own.
+ */
+function findLexicalUnitEnd(
+  text: string,
+  start: number,
+  keywords: readonly string[],
+): number {
+  const keyword = keywords.find(
+    (candidate) =>
+      text.startsWith(candidate, start) &&
+      !isWordCharacter(text[start + candidate.length]),
+  )
+  if (keyword !== undefined) return start + keyword.length
+  let end = start
+  // Rule 16: a number.
+  while (isDigit(text[end])) end++
+  if (end > start) return end
+  if (PUNCTUATION_UNITS.has(text[start])) return start + 1
+  // Rule 20: `v` that no word character follows.
+  if (text[start] === "v" && !isWordCharacter(text[start + 1])) return start + 1
+  // Rule 21: an id run, as many characters as possible.
+  while (end < text.length && isIdRunCharacter(text, end)) end++
+  return Math.max(end, start + 1)
+}
+
+/** Whether a character is an ASCII digit. */
+function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
+}
+
+/** Whether an id run holds the character at `index`. */
+function isIdRunCharacter(text: string, index: number): boolean {
+  const character = text[index]
+  if (character === "-") return !">-.".includes(text[index + 1])
+  return isWordCharacter(character) || ID_RUN_MARKS.has(character)
 }
 
 /**
@@ -280,9 +425,30 @@ export function findWordEnd(source: Source, range: Range): number {
   return end
 }
 
-/** The text of a range up to the end of its last word (see `findWordEnd`). */
-export function textUpToLastWord(source: Source, range: Range): string {
-  return textRead(source, range[0], findWordEnd(source, range))
+/**
+ * The text of the node that holds the last word of a range, the innermost one,
+ * up to the end of that word (see `findWordEnd`), as mermaid.js reads it,
+ * without the strings at its start: it begins where a unit starts. A node
+ * does, so in `--x1click` the arrow `--x` ends before the id `1click`, and so
+ * does what follows a string, which is one unit: `end` in the name `"a"end`.
+ * A node also holds a word that a directive cuts in two.
+ */
+export function textOfLastNode(source: Source, range: Range): string {
+  const end = findWordEnd(source, range)
+  const node = nodesAt(source, end - 1).at(0)
+  const start = Math.max(node?.range[0] ?? range[0], range[0])
+  return textRead(source, findStringsEnd(source, start, end), end)
+}
+
+/** Where the last string between `start` and `end` ends; `start` without one. */
+function findStringsEnd(source: Source, start: number, end: number): number {
+  const { tokens }: Root = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[1] > end) - 1
+  for (; index >= 0 && tokens[index].range[0] >= start; index--) {
+    const { type, range } = tokens[index]
+    if (type === "String" || type === "StringFragment") return range[1]
+  }
+  return start
 }
 
 /** The `;` after a word that keeps its line together. */
@@ -309,8 +475,9 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textUpToLastWord(source, range)
-    if (!endsWithWordReadWithLineBreaks(text, words)) continue
+    const text = textOfLastNode(source, range)
+    const end = findWordEnd(source, range)
+    if (!endsWithWordReadWithLineBreaks(source, text, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -446,85 +613,156 @@ function changesGraphSemicolons(
       // The printer keeps a `;` after a text that ends like a word. Where the
       // lexer reads no word there, a second formatting would drop it, unless
       // the printed line has an earlier `;` that stays, for which the line
-      // rule would then take this one.
-      (kept.afterWords.has(offset) && !followsStayingSemicolon(offset)) ||
+      // rule would then take this one. Before an empty description block it
+      // stays.
+      (kept.afterWords.has(offset) &&
+        !followsStayingSemicolon(offset) &&
+        !precedesEmptyBlock(source, offset)) ||
       keepsNameTerminator(source, offset) ||
       (isMemberSemicolon(source, offset) && !repeatsMember(source, offset)),
-    true,
+    (offset, block) => endsBeforeEmptyBlock(source, offset, block),
   )
 }
 
 /**
- * The characters that an id run holds beside letters, digits, and `-`, and
- * those that are a unit of their own where a unit starts
- * (diagrams/flowchart.md, rules 17 and 21).
+ * The range of the last token before `offset` that is no directive or ignored
+ * `;`, up to the end of its last word (see `findWordEnd`).
  */
-const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
-const OWN_UNIT_MARKS: ReadonlySet<string> = new Set("#:&;,*")
+function findLastWordBefore(source: Source, offset: number): Range {
+  let token = findTokenEndingBefore(source, offset)!
+  while (token.type === "Directive" || token.type === "IgnoredSemicolon")
+    token = findTokenEndingBefore(source, token.range[0])!
+  return [token.range[0], findWordEnd(source, token.range)]
+}
 
-/** Whether an id run holds the character at `index`. */
-function isInIdRun(text: string, index: number): boolean {
-  const character = text[index]
-  if (character === "-") return !">-.".includes(text[index + 1] ?? ">")
+/**
+ * Whether the statement before the `;` at `offset` ends without it before an
+ * empty description block that starts at `block`, of which mermaid.js reads
+ * nothing. A style reads on to the next separator, unless whitespace stands
+ * right after its value. With whitespace left
+ * between, a statement that reads on past it needs the `;`. Touching, a text
+ * that would run into the keyword of the block needs it (`review-accDescr`).
+ * A `;` also counts as needed where the line that `end` leaves would not be
+ * printed the same again (see `isSpacedAsIgnored`).
+ */
+function endsBeforeEmptyBlock(
+  source: Source,
+  offset: number,
+  block: number,
+): boolean {
+  const word = findLastWordBefore(source, offset)
+  const [, to] = word
+  if (
+    nodesAt(source, to - 1).some(isStyleStatement) &&
+    !isWhitespace(source.text[to])
+  )
+    return false
+  if (!isSpacedAsIgnored(source, offset, block)) return false
+  if ([...textRead(source, to, block)].some(isWhitespace))
+    return !readsOnPastSpace(source, to - 1)
+  // Touching, the keyword of the block has to stay a unit of its own.
+  const text = `${textOfLastNode(source, word)}accDescr`
+  return endsWithUnit(source, text, "accDescr")
+}
+
+/**
+ * Whether the `;` at `offset` and what follows it up to the block at `block`
+ * are spaced as formatting prints an ignored `;`, which this one becomes when
+ * `end` moves. Directives beside it touch each other and the `;`, with
+ * whitespace only before the first; without one before the `;`, the `;` touches
+ * the statement, and whitespace can follow it.
+ */
+function isSpacedAsIgnored(
+  source: Source,
+  offset: number,
+  block: number,
+): boolean {
+  let previous = findTokenEndingBefore(source, offset)!
+  while (previous.type === "Directive")
+    previous = findTokenEndingBefore(source, previous.range[0])!
+  const before = source.text.slice(previous.range[1], offset)
+  const after = source.text.slice(offset + 1, block)
+  const leading = joinDirectives(source, previous.range[1], offset)
   return (
-    isLetter(character) || isDigit(character) || ID_RUN_MARKS.has(character)
+    !isWhitespace(source.text[offset - 1]) &&
+    before.trimStart() === leading &&
+    (leading === "" ? after.trimStart() : after) ===
+      joinDirectives(source, offset + 1, block)
   )
 }
 
+/** The directives from `from` to `to`, without what stands between them. */
+function joinDirectives(source: Source, from: number, to: number): string {
+  return findTokensBetween(source, from, to)
+    .filter((token) => token.type === "Directive")
+    .map((token) => source.text.slice(...token.range))
+    .join("")
+}
+
 /**
- * Whether a unit of the lexer starts at `start` of the text of a token: not
- * inside an id run, as `click` does in `a-click` and in `a*click`. Digits are a
- * unit before an id run is read (`1click`), and so is a mark such as `*` where
- * a unit starts (`*click`) (diagrams/flowchart.md, rules 16, 17, and 21).
+ * Whether the statement that ends at `offset` takes whitespace after it as part
+ * of itself, so that no other statement can follow it without a `;` or a line
+ * break: a `class` or `click` statement, the header of a subgraph, the title of
+ * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
+ * Diagram and statements).
  */
-function startsUnit(text: string, start: number): boolean {
-  let index = 0
-  while (index < start) {
-    if (isDigit(text[index])) {
-      while (index < start && isDigit(text[index])) index++
-    } else if (!OWN_UNIT_MARKS.has(text[index]) && isInIdRun(text, index)) {
-      while (index < text.length && isInIdRun(text, index)) index++
-    } else index++
+function readsOnPastSpace(source: Source, offset: number): boolean {
+  const [node, parent] = nodesAt(source, offset)
+  switch (node?.type) {
+    case "AgentflowDataBlock":
+    case "FlowchartSubgraphStatement":
+      return true
+    case "AgentflowFlowStatement":
+    case "AgentflowConnectorStatement":
+      return source.text[offset] === "]"
+    case "FlowchartLabel":
+      if (parent?.type === "FlowchartSubgraphStatement") return true
+      break
+    default:
   }
-  return index === start
+  return nodesAt(source, offset).some(
+    ({ type }) =>
+      type === "FlowchartClassStatement" ||
+      type === "FlowchartClickCallbackStatement" ||
+      type === "FlowchartClickUrlStatement" ||
+      type === "AgentflowClassStatement" ||
+      type === "AgentflowClickCallbackStatement" ||
+      type === "AgentflowClickUrlStatement",
+  )
 }
 
 /**
  * Whether the `;` at `offset` follows a word that takes a line break in its
- * place, as the last token before it says: one of `words` that starts a unit of
- * that token. `direction` is read after any characters, and takes the break
- * only where a direction value follows (see `findSeparatorsBeforeLineBreaks`).
+ * place, as the last token before it says. `accTitle` and `accDescr` take no
+ * break of the printer (see `ACCESSIBILITY_WORDS`).
+ * `direction` is read after any characters, and takes the break only where a
+ * direction value follows (see `findSeparatorsBeforeLineBreaks`).
  */
 function readsWordBefore(
   source: Source,
   offset: number,
   { words, afterWords }: GraphKeptLines<GraphStatement>,
 ): boolean {
-  let token = findTokenEndingBefore(source, offset)!
-  while (token.type === "Directive" || token.type === "IgnoredSemicolon")
-    token = findTokenEndingBefore(source, token.range[0])!
-  const text = textRead(
-    source,
-    token.range[0],
-    findWordEnd(source, token.range),
-  )
+  const text = textOfLastNode(source, findLastWordBefore(source, offset))
   if (text.endsWith(DIRECTION)) return afterWords.has(offset)
-  let start = text.length
-  while (start > 0 && isLetter(text[start - 1])) start--
-  return words.includes(text.slice(start)) && startsUnit(text, start)
-}
-
-/** Whether a character is an ASCII letter. */
-function isLetter(character: string): boolean {
-  return (
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z")
+  return endsWithWordReadWithLineBreaks(
+    source,
+    text,
+    words.filter((word) => !ACCESSIBILITY_WORDS.has(word)),
+    offset,
   )
 }
 
-/** Whether a character is an ASCII digit. */
-function isDigit(character: string): boolean {
-  return character >= "0" && character <= "9"
+/** Whether an empty description block follows the `;` at `offset` on its line. */
+function precedesEmptyBlock(source: Source, offset: number): boolean {
+  const next = findTokensBetween(
+    source,
+    offset + 1,
+    lineEndOf(source, offset),
+  ).find(
+    (token) => token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+  )
+  return next !== undefined && isInEmptyDescriptionBlock(source, next)
 }
 
 /**
@@ -691,6 +929,37 @@ function isMemberSemicolon(source: Source, offset: number): boolean {
       node?.type === "AgentflowEmptyStatement") &&
     (parent?.type === "FlowchartSubgraphStatement" ||
       parent?.type === "AgentflowFlowStatement")
+  )
+}
+
+/**
+ * Whether the `;` ends the line of a `global` header after a description block
+ * on one line. On other lines the form with the `:` is printed in the same pass
+ * (`printDescriptionBeforeSemicolon`), but not on the opening line of a
+ * container, where the block takes it only once the `;` is ignored, so a second
+ * formatting would write the block differently. In a `subgraph` or `flow` the
+ * `;` is a member and stays read. A comment after the `;` would enter the text
+ * of that form, so the block keeps its braces there.
+ */
+function decidesOpeningBlockForm(source: Source, offset: number): boolean {
+  const [, parent] = nodesAt(source, offset)
+  if (
+    parent?.type !== "AgentflowGlobalStatement" ||
+    lineStartOf(source, parent.range[0]) !== lineStartOf(source, offset) ||
+    findTokensBetween(source, offset + 1, lineEndOf(source, offset)).length > 0
+  )
+    return false
+  const rest = findTriviaBetween(source, offset, lineEndOf(source, offset))
+  if (rest.some((item) => item.type === "Comment")) return false
+  let previous = findTokenEndingBefore(source, offset)
+  while (previous?.type === "Directive")
+    previous = findTokenEndingBefore(source, previous.range[0])
+  if (previous === undefined) return false
+  const description = findDescriptionBlockClosedBy(source, previous)
+  return (
+    description !== undefined &&
+    readDescriptionBlock(source, description, []) !== undefined &&
+    !source.text.slice(...description.range).includes("\n")
   )
 }
 
@@ -1109,30 +1378,7 @@ function protectJoinedLine(
       kept.afterWords.has(offset) ||
       keepsNameTerminator(source, offset) ||
       isMemberSemicolon(source, offset) ||
-      decidesBlockForm(offset)
-    )
-  }
-
-  /**
-   * Whether the `;` ends a line after a description block on one line, which
-   * takes the form with the `:` only where the `;` is ignored: a second
-   * formatting would then write the block differently.
-   */
-  function decidesBlockForm(offset: number): boolean {
-    if (
-      findTokensBetween(source, offset + 1, lineEndOf(source, offset)).length >
-      0
-    )
-      return false
-    let previous = findTokenEndingBefore(source, offset)
-    while (previous?.type === "Directive")
-      previous = findTokenEndingBefore(source, previous.range[0])
-    if (previous === undefined) return false
-    const description = findDescriptionBlockClosedBy(source, previous)
-    return (
-      description !== undefined &&
-      readDescriptionBlock(source, description, []) !== undefined &&
-      !source.text.slice(...description.range).includes("\n")
+      decidesOpeningBlockForm(source, offset)
     )
   }
 
