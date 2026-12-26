@@ -2344,15 +2344,29 @@ member may follow, the block stays on the line also then.
 A `;` of a `global` takes `;` out of every flow, so a block of a `global` whose
 following `;` would be an element changes the members where a flow lists `;` and
 no `global` holds one yet: `global accDescr {` followed by `};A-->click;` is
-then kept on these two lines. That `;` is printed, and counts, also where the
-line it stands on stays for a block of a flow.
+then kept on these two lines.
 
 [fixture: semicolons/global-block-new-member-semicolon-kept] [fixture:
 semicolons/global-block-kept-before-flow-block-moved] [fixture:
-semicolons/global-block-before-later-kept-semicolon-kept] [fixture:
 semicolons/global-block-before-unprinted-semicolon-moved]
 
-Apart from these two cases, this rule does not keep a block of a `global` on the
+A block of a `global` also stays, whatever the members are, where its `;` is
+printed only because this rule keeps the line it stands on for other blocks, of
+a flow or of a `global`: the next formatting would read that `;` as a statement,
+which takes `;` out of the flows, and could then decide those blocks otherwise.
+On a line that stays for another reason, such as `};A-->click;`, the members
+decide as above.
+
+[fixture: semicolons/global-block-before-later-kept-semicolon-kept] [fixture:
+semicolons/global-block-before-flow-header-line-kept] [fixture:
+semicolons/global-header-block-before-flow-line-kept] [fixture:
+semicolons/global-block-between-flow-blocks-kept] [fixture:
+semicolons/global-blocks-on-one-line-before-flow-line-kept] [fixture:
+semicolons/global-block-before-global-line-kept] [fixture:
+semicolons/global-block-before-written-line-semicolon-moved] [test: U+2028 after
+the `;` of a `global` block on a line that stays for a flow block]
+
+Apart from these cases, this rule does not keep a block of a `global` on the
 line.
 
 [fixture: semicolons/header-block-semicolon-no-flow-moved]

@@ -2533,15 +2533,28 @@ flow のメンバーを変える要素になるときは、
 まだどの `global` も `;` を持たないときに、メンバーを変えます。
 そのとき、`global accDescr {` と次の行の `};A-->click;` は、
 この 2 行のままにします。
-その `;` がある行が flow のブロックのために残るときも、`;` は印字されるので、
-同じように数えます。
 
 [fixture: semicolons/global-block-new-member-semicolon-kept]
 [fixture: semicolons/global-block-kept-before-flow-block-moved]
-[fixture: semicolons/global-block-before-later-kept-semicolon-kept]
 [fixture: semicolons/global-block-before-unprinted-semicolon-moved]
 
-この 2 つのほかでは、この決まりでは `global` のブロックを行に残しません。
+この決まりがほかのブロック（flow か `global` のもの）のために行を残すと、
+その行の、`global` のブロックの後の `;` が新たに印字されることがあります。
+そのときは、メンバーが変わらなくても、その `global` のブロックも行に残します。
+次の整形はその `;` を文として読み、flow から `;` を外すので、
+残した理由のブロックの判定が変わりうるためです。
+`};A-->click;` のように、ほかの理由で残る行では、上のとおりメンバーで決めます。
+
+[fixture: semicolons/global-block-before-later-kept-semicolon-kept]
+[fixture: semicolons/global-block-before-flow-header-line-kept]
+[fixture: semicolons/global-header-block-before-flow-line-kept]
+[fixture: semicolons/global-block-between-flow-blocks-kept]
+[fixture: semicolons/global-blocks-on-one-line-before-flow-line-kept]
+[fixture: semicolons/global-block-before-global-line-kept]
+[fixture: semicolons/global-block-before-written-line-semicolon-moved]
+[test: U+2028 after the `;` of a `global` block on a line that stays for a flow block]
+
+ここまでの場合のほかでは、この決まりでは `global` のブロックを行に残しません。
 
 [fixture: semicolons/header-block-semicolon-no-flow-moved]
 

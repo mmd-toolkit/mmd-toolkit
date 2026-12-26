@@ -2028,6 +2028,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow-beta TB\n  global\n    accDescr {}\n    A\n  end\n",
   ],
   [
+    "U+2028 after the `;` of a `global` block on a line that stays for a flow block",
+    'agentflow-beta\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
+    'agentflow-beta\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
+  ],
+  [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "agentflow-beta TB\nA --> B\u2028%% c\n\n;\n",
     "agentflow-beta TB\n  A --> B %% c\n",

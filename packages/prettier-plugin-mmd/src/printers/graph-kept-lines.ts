@@ -301,8 +301,12 @@ export function joinBlocksBeforeMemberSemicolons(
   let lines = kept
   let decided = new Set<number>()
 
+  /** The lines that stay only for the blocks that are kept on them. */
+  const heldForBlocks = new Set<number>()
+
   /** Keeps the line that starts at `line`. */
   function join(line: number): void {
+    if (!isKept(line)) heldForBlocks.add(line)
     joined.add(line)
     decided.add(line)
   }
@@ -327,7 +331,8 @@ export function joinBlocksBeforeMemberSemicolons(
   /**
    * Keeps the blocks of each run on the line of what precedes it where its `;`
    * would be printed on a line that is split, or would change the members
-   * beside the `;` at the offsets `taking`.
+   * beside the `;` at the offsets `taking`. A run of a `global` also stays
+   * where its `;` is printed only because the line stays for blocks.
    */
   function joinMemberRuns(
     runs: readonly BlockRun[],
@@ -338,9 +343,17 @@ export function joinBlocksBeforeMemberSemicolons(
       // On a line that is split, the printed `;` is a statement, which the next
       // formatting puts on a line of its own, so the blocks stay whatever the
       // members are.
+      // A `;` of a `global` that is printed only since the line stays for blocks
+      // was not there when those blocks were decided. The next formatting
+      // would read it as a statement, which takes `;` out of the flows, and
+      // decide them otherwise, so its own blocks stay too.
+      const printedForOtherBlocks =
+        runs === globalRuns &&
+        heldForBlocks.has(lineStartOf(source, run.semicolon))
       const gained = [...taking, run.semicolon]
       if (
         isKept(run.semicolon) &&
+        !printedForOtherBlocks &&
         !changesMemberLists(source, [{ lost: [], gained }])
       )
         continue
