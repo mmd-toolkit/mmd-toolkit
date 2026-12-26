@@ -871,9 +871,10 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [test: gitgraph: a statement the second removal takes]
   [test: gitgraph: a statement the second removal takes over a line feed]
 
-- 10.9.8 が隠れた YAML のブロックを図の本文として読み、
-  読み終えた所で文字列が開いたままになる場合。
-  そのブロックから残します。
+- 10.9.8 が隠れた YAML のブロックを図の本文として読む場合。
+  その中で文字列が開いたままになることがあります。
+  `accDescr {` がブロックの終わりでも開いていることもあります。
+  `options` の区間も同じです。
   コメントの中の `"` と、アクセシビリティの文の値の中の `"` は、
   文字列を開きません。
   `options` から `end` までの中の `"` も開きません。
@@ -893,14 +894,31 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
-  それ自身の先頭からも読みます。
-  どちらかで文字列が開いたままなら数えます。
-  前のブロックが開いた`accDescr {` のブロックや `options` の区間の中では、
-  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
-  そのため、必要より多く残すことがあります。
+  ブロックは、最初に本文として読むものから一続きに読みます。
+  後のブロックの先頭から読み直しません。
+  文字列や区間が開いたままなら、通常の配置と入力の読みを比べます。
+  10.9.8 が読む文字列と説明を比べます。
+  区間の終わりの後にある文の数も比べます。
+  説明は、両端の空白を除き、空白の連続を空白 1 つにして比べます。
+  後にテキストのある `accDescr` があれば、図に出るのはそちらなので、
+  その前の説明は比べません。
+  異なれば、何かが開いたままの最初のブロックから末尾まで残します。
+  同じなら、通常の配置を印字します。
+  残す範囲の説明ブロックは、`accDescr:` に書き換えません。
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
+  [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+  [fixture: title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+  [fixture: title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  [fixture: title-and-common-values/open-yaml-options-later-end-kept]
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+  [fixture: title-and-common-values/open-yaml-options-end-in-string-spaced]
+  [fixture: title-and-common-values/open-yaml-options-end-inside-value-spaced]
+  [fixture: title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+  [fixture: title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+  [fixture: title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
@@ -977,8 +995,7 @@ gitGraph
 残す範囲は、10.9.8 がその文字列を開く文からです。
 項目名は `id:`、`msg:`、`tag:`、`type:`、`parent:`、`order:` です。
 大文字小文字は問いません。
-引用符は、ディレクティブとコメント行を除いて探します。
-10.9.8 が読むとおりにたどります。
+引用符は、隠れた YAML とディレクティブとコメント行を除いた本文で探します。
 
 [fixture: gitgraph/escaped-quotes/line-end-kept]
 [fixture: gitgraph/escaped-quotes/comment-after-kept]
@@ -1011,7 +1028,6 @@ gitGraph
 [fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
 
 10.9.8 がその先を拒否する場合は、必要より多く残します。
-隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
 
 その引用符の後の同じ行にほかのものが続く場合もあります。
 その場合、10.9.8 は整形の前も後も図を拒否します。

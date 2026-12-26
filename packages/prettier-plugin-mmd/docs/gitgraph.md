@@ -818,15 +818,16 @@ value or which statement a removal takes:
   statement the second removal takes] [test: gitgraph: a statement the second
   removal takes over a line feed]
 
-- 10.9.8 reads a hidden yaml block as text of the diagram and has a string open
-  at its end: the text stays from that block. A `"` in a comment, or in the
-  value of an accessibility statement, opens no string. Nor does a `"` in an
-  `options` section of a gitGraph, up to its `end`. That version reads a block
-  so where it does not read the opening `---` of the block, or of a block above,
-  as the marker: the `---` stands on the first line that it reads after the `:`
-  of an `accTitle:` or `accDescr:` with no value, which can be the line of the
-  `:` itself, as `accTitle:%%{}%% ---`. It also reads the `---` as a comment
-  where a `%%` stays before it on its line, as `%%{}%% ---`.
+- 10.9.8 reads a hidden yaml block as text of the diagram. Such a block can
+  leave a string opened inside it, an `accDescr {` block, or an `options`
+  section open at its end. A `"` in a comment, or in the value of an
+  accessibility statement, opens no string. Nor does a `"` in an `options`
+  section of a gitGraph, up to its `end`. That version reads a block so where it
+  does not read the opening `---` of the block, or of a block above, as the
+  marker: the `---` stands on the first line that it reads after the `:` of an
+  `accTitle:` or `accDescr:` with no value, which can be the line of the `:`
+  itself, as `accTitle:%%{}%% ---`. It also reads the `---` as a comment where a
+  `%%` stays before it on its line, as `%%{}%% ---`.
 
   [fixture: title-and-common-values/quoted-yaml-kept] [fixture:
   title-and-common-values/quoted-yaml-on-a-directive-line-kept] [fixture:
@@ -836,13 +837,35 @@ value or which statement a removal takes:
   title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  A block is read both in one reading from the first such block and from its own
-  start, and counts where either leaves a string open: inside an `accDescr {`
-  block or an `options` section that an earlier block opens, the one reading has
-  no string, but formatting can move where it ends, so more can be kept than
-  needed.
+  The blocks are read in one reading from the first such block, without
+  restarting at a later block. Where a block leaves a string or a section open,
+  the normal layout and the written text are compared as 10.9.8 reads them:
+  strings, descriptions without the whitespace at their ends and with each run
+  of whitespace as one space, and the number of statements after each section's
+  end. A description is not compared where a later `accDescr` with a text
+  replaces it. If these readings differ, the text stays as written from the
+  first block that leaves something open; otherwise the normal layout is
+  printed. Description blocks in the kept text retain their block form.
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
+  [fixture: title-and-common-values/open-yaml-description-later-block-kept]
+  [fixture:
+  title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+  [fixture:
+  title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+  [fixture:
+  title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
+  [fixture:
+  title-and-common-values/open-yaml-description-before-later-description-spaced]
+
+  [fixture: title-and-common-values/open-yaml-options-later-end-kept] [fixture:
+  title-and-common-values/quoted-yaml-after-open-options-spaced] [fixture:
+  title-and-common-values/open-yaml-options-end-in-string-spaced] [fixture:
+  title-and-common-values/open-yaml-options-end-inside-value-spaced] [fixture:
+  title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+  [fixture:
+  title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+  [fixture:
+  title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
@@ -929,7 +952,7 @@ escaped quote. Where that quote is followed by the end of its line, a comment,
 or the name of an option (`id:`, `msg:`, `tag:`, `type:`, `parent:`, or
 `order:`, in either case of letters), the text stays as written from the
 statement in which 10.9.8 opens that string. The quote is looked for in the text
-that 10.9.8 reads, without the directives and comment lines.
+without hidden yaml blocks, directives, and comment lines.
 
 [fixture: gitgraph/escaped-quotes/line-end-kept] [fixture:
 gitgraph/escaped-quotes/comment-after-kept] [fixture:
@@ -962,8 +985,7 @@ same after formatting.
 
 [fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
 
-Where 10.9.8 rejects what stands further on, more is kept than needed, and
-reading a hidden yaml block from its own start can keep more than needed too.
+Where 10.9.8 rejects what stands further on, more is kept than needed.
 
 Where anything else follows that quote on its line, 10.9.8 rejects the diagram
 before and after formatting, so no string keeps anything.

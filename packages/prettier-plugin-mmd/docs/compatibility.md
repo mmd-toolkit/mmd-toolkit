@@ -20039,17 +20039,17 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - 10.9.8 reads a hidden yaml block as text of the diagram and has a string
-    open at its end: the text stays from that block. A `"` in a comment, or in
-    the value of a title or of an accessibility statement, opens no string. Nor
-    does a `"` in an `options` section of a gitGraph, up to its `end`. That
-    version reads a block so where it does not read the opening `---` of the
-    block, or of a block above, as the marker: the `---` stands on the first
-    line that it reads after the `:` of an `accTitle:` or `accDescr:` with no
-    value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
-    on the line of a pie `title` that no `%%` precedes there, as `title---`. It
-    also reads the `---` as a comment where a `%%` stays before it on its line,
-    as `%%{}%% ---`.
+  - 10.9.8 reads a hidden yaml block as text of the diagram. Such a block can
+    leave a string opened inside it, an `accDescr {` block, or an `options`
+    section open at its end. A `"` in a comment, or in the value of a title or
+    of an accessibility statement, opens no string. Nor does a `"` in an
+    `options` section of a gitGraph, up to its `end`. That version reads a block
+    so where it does not read the opening `---` of the block, or of a block
+    above, as the marker: the `---` stands on the first line that it reads after
+    the `:` of an `accTitle:` or `accDescr:` with no value, which can be the
+    line of the `:` itself, as `accTitle:%%{}%% ---`, or on the line of a pie
+    `title` that no `%%` precedes there, as `title---`. It also reads the `---`
+    as a comment where a `%%` stays before it on its line, as `%%{}%% ---`.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -20081,18 +20081,62 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    A block is read both in one reading from the first such block and from its
-    own start, and counts where either leaves a string open: inside an
-    `accDescr {` block or an `options` section that an earlier block opens, the
-    one reading has no string, but formatting can move where it ends, so more
-    can be kept than needed.
+    The blocks are read in one reading from the first such block, without
+    restarting at a later block. Where a block leaves a string or a section
+    open, the normal layout and the written text are compared as 10.9.8 reads
+    them: strings, descriptions without the whitespace at their ends and with
+    each run of whitespace as one space, and the number of statements after each
+    section's end. A description is not compared where a later `accDescr` with a
+    text replaces it. If these readings differ, the text stays as written from
+    the first block that leaves something open; otherwise the normal layout is
+    printed. Description blocks in the kept text retain their block form.
 
+    [fixture: pie/accessibility-lines/open-yaml-description-later-block-kept]
     [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
+    pie/accessibility-lines/open-yaml-description-later-directed-block-kept]
     [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
+    pie/accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+    [fixture:
+    pie/accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+    [fixture:
+    pie/accessibility-lines/open-yaml-description-end-space-only-spaced]
+    [fixture:
+    pie/accessibility-lines/open-yaml-description-before-later-description-spaced]
+    [fixture:
+    pie/accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+    [fixture:
+    pie/accessibility-lines/open-yaml-description-before-later-empty-block-kept]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-description-before-later-description-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-description-later-block-kept]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-description-closed-before-later-block-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-open-description-block-later-block-kept]
 
-    Any other hidden yaml block keeps nothing.
+    [fixture: gitgraph/title-and-common-values/open-yaml-options-later-end-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-options-end-in-string-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-options-end-inside-value-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-options-end-before-present-end-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-options-end-after-colon-directive-kept]
+    [fixture:
+    gitgraph/title-and-common-values/open-yaml-options-end-after-brace-directive-kept]
+
+    A block whose readings agree, or that is not read this way, keeps nothing
+    for this rule.
 
     [fixture:
     pie/accessibility-lines/quoted-yaml-without-accessibility-line-spaced]

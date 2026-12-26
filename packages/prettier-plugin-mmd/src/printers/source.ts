@@ -52,6 +52,8 @@ export interface Source {
   readonly root: Root
   /** Print the diagram without moving or removing its written double quotes. */
   readonly keepsWrittenQuotes: boolean
+  /** Keep the text from a hidden yaml block that leaves something open. */
+  readonly keepsOpenYaml: boolean
   /** The marks of the printed quotes, where mermaid.js can pair them in a tag. */
   readonly quoteMarks?: QuoteMarks
   /**
@@ -1327,6 +1329,7 @@ export function createSource(
   keepsCommentLines = false,
   keepsWrittenQuotes = false,
   quoteMarks?: QuoteMarks,
+  keepsOpenYaml = false,
 ): Source {
   const directiveTokens = root.tokens.filter(
     (token) => token.type === "Directive",
@@ -1373,6 +1376,7 @@ export function createSource(
     text,
     root,
     keepsWrittenQuotes,
+    keepsOpenYaml,
     quoteMarks,
     trivia,
     ignoredSemicolons,

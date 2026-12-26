@@ -510,16 +510,16 @@ supplies a value or which statement a removal takes:
   pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
   row after a nested directive whose remainder does not parse]
 
-- 10.9.8 reads a hidden yaml block as text of the diagram and has a string open
-  at its end: the text stays from that block. A `"` in a comment, or in the
-  value of a title or of an accessibility statement, opens no string. That
-  version reads a block so where it does not read the opening `---` of the
-  block, or of a block above, as the marker: the `---` stands on the first line
-  that it reads after the `:` of an `accTitle:` or `accDescr:` with no value,
-  which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or on the
-  line of a pie `title` that no `%%` precedes there, as `title---`. It also
-  reads the `---` as a comment where a `%%` stays before it on its line, as
-  `%%{}%% ---`.
+- 10.9.8 reads a hidden yaml block as text of the diagram. Such a block can
+  leave a string opened inside it or an `accDescr {` block open at its end. A
+  `"` in a comment, or in the value of a title or of an accessibility statement,
+  opens no string. That version reads a block so where it does not read the
+  opening `---` of the block, or of a block above, as the marker: the `---`
+  stands on the first line that it reads after the `:` of an `accTitle:` or
+  `accDescr:` with no value, which can be the line of the `:` itself, as
+  `accTitle:%%{}%% ---`, or on the line of a pie `title` that no `%%` precedes
+  there, as `title---`. It also reads the `---` as a comment where a `%%` stays
+  before it on its line, as `%%{}%% ---`.
 
   [fixture: accessibility-lines/quoted-yaml-kept] [fixture:
   accessibility-lines/quoted-yaml-after-comment-and-directive-kept] [fixture:
@@ -538,14 +538,35 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  A block is read both in one reading from the first such block and from its own
-  start, and counts where either leaves a string open: inside an `accDescr {`
-  block that an earlier block opens, the one reading has no string, but
-  formatting can move where it ends, so more can be kept than needed.
+  The blocks are read in one reading from the first such block, without
+  restarting at a later block. Where a block leaves a string or a section open,
+  the normal layout and the written text are compared as 10.9.8 reads them:
+  strings, descriptions without the whitespace at their ends and with each run
+  of whitespace as one space, and the number of statements after each section's
+  end. A description is not compared where a later `accDescr` with a text
+  replaces it. If these readings differ, the text stays as written from the
+  first block that leaves something open; otherwise the normal layout is
+  printed. Description blocks in the kept text retain their block form.
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-later-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
+  [fixture:
+  accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+  [fixture:
+  accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+  [fixture:
+  accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-end-space-only-spaced]
+  [fixture:
+  accessibility-lines/open-yaml-description-before-later-description-spaced]
+  [fixture:
+  accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+  [fixture:
+  accessibility-lines/open-yaml-description-before-later-empty-block-kept]
 
-  Any other hidden yaml block keeps nothing.
+  A block whose readings agree, or that is not read this way, keeps nothing for
+  this rule.
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]
@@ -657,8 +678,8 @@ pie/escaped-quotes/value-then-comment-after-a-character-kept] [fixture:
 pie/escaped-quotes/value-then-comment-past-space-kept] [fixture:
 pie/escaped-quotes/quote-in-a-value-line-kept]
 
-The quote is looked for by going through the text without the directives and
-comment lines as 10.9.8 reads it, where a `"` in a comment or in the value of a
+The quote is looked for by going through the text without hidden yaml blocks,
+directives, and comment lines, where a `"` in a comment or in the value of a
 title or an accessibility statement opens no string: a quote inside a directive
 is none, and a removal can put a backslash right before a quote. The opening
 quote can be one that closes a string node of the tree.
@@ -694,8 +715,7 @@ same after formatting.
 
 [fixture: pie/escaped-quotes/comment-after-value-kept]
 
-Where 10.9.8 rejects what stands further on, more is kept than needed, and
-reading a hidden yaml block from its own start can keep more than needed too.
+Where 10.9.8 rejects what stands further on, more is kept than needed.
 
 Where anything else follows that quote, 10.9.8 rejects the diagram before and
 after formatting, so no string keeps anything.

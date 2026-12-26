@@ -535,9 +535,9 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [test: pie/accessibility-lines/unparsed-removal-label-makes-empty-line]
   [test: pie: a row after a nested directive whose remainder does not parse]
 
-- 10.9.8 が隠れた YAML のブロックを図の本文として読み、
-  読み終えた所で文字列が開いたままになる場合。
-  そのブロックから残します。
+- 10.9.8 が隠れた YAML のブロックを図の本文として読む場合。
+  その中で文字列が開いたままになることがあります。
+  `accDescr {` がブロックの終わりでも開いていることもあります。
   コメントの中の `"` と、題やアクセシビリティの文の値の中の `"` は、
   文字列を開きません。
   その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
@@ -566,16 +566,31 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
   [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
-  それ自身の先頭からも読みます。
-  どちらかで文字列が開いたままなら数えます。
-  前のブロックが開いた`accDescr {` のブロックの中では、
-  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
-  そのため、必要より多く残すことがあります。
+  ブロックは、最初に本文として読むものから一続きに読みます。
+  後のブロックの先頭から読み直しません。
+  文字列や区間が開いたままなら、通常の配置と入力の読みを比べます。
+  10.9.8 が読む文字列と説明を比べます。
+  区間の終わりの後にある文の数も比べます。
+  説明は、両端の空白を除き、空白の連続を空白 1 つにして比べます。
+  後にテキストのある `accDescr` があれば、図に出るのはそちらなので、
+  その前の説明は比べません。
+  異なれば、何かが開いたままの最初のブロックから末尾まで残します。
+  同じなら、通常の配置を印字します。
+  残す範囲の説明ブロックは、`accDescr:` に書き換えません。
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-later-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-later-directed-block-kept]
+  [fixture: accessibility-lines/open-yaml-description-later-multiline-block-spaced]
+  [fixture: accessibility-lines/open-yaml-description-closed-before-later-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-later-block-kept]
+  [fixture:
+  accessibility-lines/open-yaml-description-end-space-only-spaced]
+  [fixture: accessibility-lines/open-yaml-description-before-later-description-spaced]
+  [fixture: accessibility-lines/open-yaml-description-before-later-description-block-spaced]
+  [fixture: accessibility-lines/open-yaml-description-before-later-empty-block-kept]
 
-  ほかの隠れた YAML のブロックは、何も残しません。
+  読みが同じか、本文として読まないブロックは、この規則では何も残しません。
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
   [fixture: accessibility-lines/quoted-yaml-below-title-with-text-spaced]
@@ -683,8 +698,7 @@ pie
 [fixture: pie/escaped-quotes/value-then-comment-past-space-kept]
 [fixture: pie/escaped-quotes/quote-in-a-value-line-kept]
 
-引用符は、ディレクティブとコメント行を除いて先頭から探します。
-10.9.8 が読むとおりにたどります。
+引用符は、隠れた YAML とディレクティブとコメント行を除いた本文で探します。
 コメントと、題やアクセシビリティの値の中の `"` は、文字列を開きません。
 ディレクティブの中の引用符は数えません。
 除くことでバックスラッシュと引用符が隣り合うこともあります。
@@ -720,7 +734,6 @@ pie
 [fixture: pie/escaped-quotes/comment-after-value-kept]
 
 10.9.8 がその先を拒否する場合は、必要より多く残します。
-隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
 
 ほかのものが続けば、10.9.8 は整形の前も後も図を拒否します。
 その場合、どの文字列も何も残しません。
