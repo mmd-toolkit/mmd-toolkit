@@ -883,10 +883,19 @@ the colon of a key (`fill: #f00` in a style), so
 spaces and tabs after it, and the Db holds the properties as a map, without the
 whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
-ignores a `;` by whether whitespace lies between a `:` and a `#`. Each bare
-value is one written `VennLiteral`. A run of spaces and tabs between its atoms,
-outside the parentheses of an rgb/rgba token, is printed as one space, and
-whether whitespace stands between two atoms stays as written.
+ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
+the printed one, so a `;` of a later statement that is printed on a line of its
+own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
+`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
+property is printed `fill: #abc`; where `set After` stands before the style on
+its line, the title stays there and the gap stays as written.
+
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+
+Each bare value is one written `VennLiteral`. A run of spaces and tabs between
+its atoms, outside the parentheses of an rgb/rgba token, is printed as one
+space, and whether whitespace stands between two atoms stays as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both, as
 between values that follow one another: Prettier prints `margin: 1px    2px;` in
 CSS as `margin: 1px 2px;`, and prints `1red` and `1 red` each as written, since
@@ -1025,6 +1034,18 @@ the `;` is dropped.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
+
+A gap that stays as written, as one that holds a line of `%%` alone, leaves such
+a `;` out too, and keeps the whitespace beside it. In
+`style A fill:#abc title; ` before such a line the space after `title` stays,
+since mermaid.js reads `title` at the end of a line, with the next line, as a
+title.
+
+[fixture: semicolons-at-the-end-of-a-style-statement/before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/title-value-before-bare-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/before-bare-comment-line-at-end]
 
 Output
 ([semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd](../tests/fixtures/venn/semicolons-at-the-end-of-a-style-statement/hash-terminators-output.mmd)):
@@ -1212,6 +1233,41 @@ counts rejects `title` alone on its line (see
 
 [fixture: venn/title/title-blank-kept]
 
+It stays as written too where a `;` that the line rule ignores stands among
+those spaces and tabs, as in `style A fill:#abc title ; `, where the title
+follows a style on its line. A directive beside the `;` does not change this.
+
+[fixture: venn/title/ignored-semicolon-blank-title-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-tab-kept] [fixture:
+venn/title/ignored-semicolon-blank-title-with-directive-kept]
+
+Where such a `;` stands between `title` and its text, each gap there keeps
+whether it holds spaces or tabs, a run becoming one space. A space added beside
+the `;`, as after the `;` of `title ;x` or before the `;` of `title; x`, would
+start the title, since mermaid.js reads the line without the `;`. Where the
+frontmatter or directives of the diagram declare `white-space` for the title,
+that space is drawn, and each formatting would add another, so none is added.
+The spaces and tabs that start the text stay as written there.
+
+[fixture: venn/title/ignored-semicolon-touching-text-kept] [fixture:
+venn/title/ignored-semicolon-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-text-blanks-one-space] [fixture:
+venn/title/ignored-semicolon-white-space-blanks-kept] [fixture:
+venn/title/ignored-semicolon-white-space-declared-in-directive]
+
+A directive in such a title can keep some of these gaps as written. Where a
+directive stands after the `;` with text after it, nothing after the `;` on its
+line is changed, the spaces and tabs at the end of the line included, as in
+`title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
+`%%` text of a title do not apply to that part. Where a directive touches
+`title`, the gap between that directive and the `;` is not changed, as in
+`title%%{x}%%  ;T`. Where a directive ends right before the `;`, the gap after
+the `;` is not changed, as in `title %%{x}%%;   T`.
+
+[fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-semicolon-kept]
+
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed
 as the same title with the directives last: `title T  %%{x}%%  ` is printed
@@ -1253,8 +1309,10 @@ U+2003, U+2028, U+2029, or text after the last directive, and a title of
 directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
 space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
-the first table gives. A directive that starts the title and is not closed can
-take line breaks and the first word of the next line as its argument (see
+the first table gives, except in the gaps that stay as written beside a `;` that
+the line rule ignores, as above: `title ;%%{x}%%   T` and `title%%{x}%%  ;T` are
+not changed. A directive that starts the title and is not closed can take line
+breaks and the first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and

@@ -692,6 +692,7 @@ drawing shows that no version that counts needs the form.
 | [gitGraph](./gitgraph.md#title-and-common-values)                                                                            | `accTitle: T` or `accDescr: D`, U+2028 or U+2029, `%%{x}%%%% c`, and a line of `%%` after it                                                                                                                                                                                                                                 | the directive and the comment on lines of their own                                                                     | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | 10.9.8 draws the other form differently                                                                                                                                    | [test: gitgraph/title-and-common-values/acctitle-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/acctitle-ps-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ls-comment-then-percent-line-kept] [test: gitgraph/title-and-common-values/accdescr-ps-comment-then-percent-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gitGraph](./gitgraph.md#frontmatter-yaml)                                                                                   | a line feed at the start of the text, before a hidden YAML block with `title: Ignored`                                                                                                                                                                                                                                       | the text without it                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: gitgraph/frontmatter-yaml/prefix-promote-change]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                | `accTitle:` or `accDescr:` with no value, and a statement on a later line (`"A":1`)                                                                                                                                                                                                                                          | the statement printed by its rules (`"A": 1`)                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the next line that holds more than whitespace, comment lines and directives removed, as the value                                                             | [fixture: pie/accessibility-lines/a11y-next-join-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| [pie](./pie.md#accessibility-lines)                                                                                          | a later label line `accTitle: x":1` after an empty accessibility line takes the label's first line                                                                                                                                                                                                                           | `accTitle: x": 1`                                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the later line as a title, whose text changes                                                                                                                 | [fixture: pie/accessibility-lines/label-acc-title-continuation-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                | `accTitle: Value %% note`, with three spaces before a `%%` after the value                                                                                                                                                                                                                                                   | `accTitle: Value %% note`, with one space before the `%%`                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the `%%` and what follows as part of the title                                                                                                                | [fixture: pie/accessibility-lines/acc-title-percent-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [pie, gitGraph](./pie.md#accessibility-lines)                                                                                | `accTitle: Value %%{}%%`, with three spaces before a `%%{` that no word character follows after its whitespace, after the value                                                                                                                                                                                              | `accTitle: Value %%{}%%`, with one space before the `%%{`                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the `%%{}%%` as part of the title                                                                                                                             | [fixture: pie/accessibility-lines/acc-title-empty-directive-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [pie](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)                                                   | `accTitle: T`, two spaces, and `%%{init: {`, a U+2028 or a U+2029, and `}}%%`                                                                                                                                                                                                                                                | the same with one space before the directive                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the title `T  }}%%` with the two spaces, and `T }}%%` with one                                                                                                | [test: the accTitle: of a pie chart with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -6286,9 +6287,11 @@ class diagram, a flowchart, or an agentflow diagram stays as written, where, in
 a treemap, the character follows a `;`, or stands in the whitespace at the end
 of the style before or after a directive, and in a class diagram where another
 `;` of the line stays (see [Lines that hold a `;`](#lines-that-hold-a-)), since
-mermaid.js keeps the whitespace in the value of the style there and draws it.
-Where the character follows a `;` in a treemap, the style sheet of the figure
-has other class rules without it, and the pixels are the same (see
+mermaid.js keeps the whitespace in the value of the style there and draws it. A
+name of an agentflow diagram also keeps what it needs of that whitespace (see
+[Names and headings](./agentflow.md#names-and-headings)). Where the character
+follows a `;` in a treemap, the style sheet of the figure has other class rules
+without it, and the pixels are the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Spaces and tabs after a retained directive or an ignored final `;` are
 whitespace at the physical end of a line. Outside the lines kept as written,
@@ -15415,23 +15418,125 @@ with whitespace before the directive, before the colon, or on both sides
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
-two cases where the header line is kept as written for a description block. In
-the first, without the colon the line rule would read a `;` that it ignores:
+two cases. In the first, without the colon the line rule would read a `;` that
+it ignores, except for a `;` inside a comment:
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
-changed. In the second, a directive that is not closed stands before the colon,
-with at most whitespace and other directives between them. mermaid.js removes
-every directive, and with one that is not closed the whitespace after it, so
-without the colon a statement could join the header:
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+changed, and neither is
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. In the
+second, a directive that is not closed stands before the colon. With at most
+whitespace and other directives between them, the colon stays where the header
+line is kept as written for a description block, or where the text from it is
+printed as written for a later line kept for a description block or because
+spacing would expose its ignored `;`. Where only whitespace separates the
+unclosed directive from the colon, the colon stays if, on the line printed
+without it, no space, tab, or line break remains between the header word and the
+following statement after mermaid.js removes the directives. Text inside a
+directive does not count as a gap. mermaid.js also removes the whitespace after
+an unclosed directive.
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
+and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+before the unclosed directive keeps the words apart, so
+`radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
+directive printed on the next line also leaves a line break between the words:
+`cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"` loses its
+colon. Where the colon is left out, the whitespace that the line rule may read
+is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
+`cynefin-beta:%%{wrap}%%complex "#x;"` is printed
+`cynefin-beta %%{wrap}%% complex "#x;"`.
 
-[fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+In a cynefin diagram, where a space is printed before a directive between the
+header colon and a `;`, the `;` does not stop the colon from being removed:
+after `%%{%%{wrap}%%style:#k}%%`, `cynefin-beta:%%{wrap}%%;complex` is printed
+`cynefin-beta %%{wrap}%%; complex`. The colon stays where, on the line printed
+without it, a `;` would follow the header word once mermaid.js has removed the
+directives, since mermaid.js then reads no diagram type: after the same
+directive, `cynefin-beta:%%{wrap}%%;`, `cynefin-beta:%%{wrap:x ;complex`, and
+`cynefin-beta:%%{wrap}%%;complex` before the line `"style:#x;;"` are not
+changed. The space also keeps the header word apart from the statement where the
+directive is not closed, so
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` is printed
+`cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"`, and
+`cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line `"style:#x;;"` is
+printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
+a directive that is not closed is printed as written, and no space is added to
+it before the next directive.
+
+[fixture: cynefin/header/colon-before-unclosed-directive-and-statement-removed]
+[fixture:
+cynefin/header/colon-between-unclosed-and-closed-directives-before-statement-removed]
+[fixture:
+cynefin/header/colon-between-unclosed-directives-before-statement-removed]
+[fixture: cynefin/header/space-after-unclosed-directive-kept] [fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture:
+cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-removed]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-removed] [fixture:
+cynefin/header/colon-before-directives-and-semicolon-removed] [fixture:
+cynefin/header/colon-before-directive-semicolon-and-tab-removed] [fixture:
+cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept] [fixture:
+cynefin/header/colon-before-space-and-unclosed-directive-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
+[fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
+[fixture:
+cynefin/header/colon-before-nested-directive-and-semicolon-at-line-end-kept]
+[fixture:
+cynefin/header/colon-before-nested-directive-semicolon-and-comment-kept]
+[fixture:
+cynefin/header/colon-before-nested-directive-semicolon-and-next-line-statement-kept]
+[fixture:
+cynefin/header/colon-before-closed-and-nested-directives-and-semicolon-kept]
+[fixture:
+cynefin/header/colon-before-unclosed-and-nested-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-unclosed-directive-and-semicolon-kept]
+[fixture:
+cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
+
+[fixture:
+radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
+[fixture:
+radar/header/colon-with-separating-space-before-unclosed-directive-removed]
+[fixture:
+cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed] [test: radar
+header colon after a tab before an unclosed directive] [fixture:
+cynefin/header/colon-kept-before-statements-sharing-lines] [fixture:
+cynefin/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
+cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
+cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
+cynefin/header/colon-read-by-line-rule-removed] [fixture:
 radar/header/colon-kept-for-ignored-semicolon] [fixture:
 radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-radar/header/colon-after-unclosed-and-closed-directives-kept]
+radar/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+radar/header/colon-between-directives-without-gap-kept] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
+
+The space printed in place of a colon left out before a statement that stays on
+the header line follows [Header](./cynefin.md#header) for a cynefin header. A
+radar header is printed the same way.
+
+[fixture: radar/header/colon-after-directive-touching-keyword-removed] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-after-unclosed-directive-kept] [fixture:
@@ -15897,6 +16002,26 @@ accessibility blocks: a form feed between the text and an ignored semicolon]
 brace] [test: accessibility blocks: U+FEFF between the text and an ignored
 semicolon] [corpus fixture: usecase/gram-a11y-next-line-marker] [test:
 accessibility blocks: usecase spaces-and-tabs-before-the-brace]
+
+A block with no directive before its text also stays a block where the form with
+the colon would drop a U+2028 or U+2029 and so change which `;` the line rule
+ignores. The line rule does not reach across that character, so without it the
+rule would read the text together with what stands before it on the line. In a
+flowchart, `A["style;"];accDescr {`, U+2028, and ` :#x;}` have the description
+`:#x;`, where `accDescr: :#x;` on that line gives `:#x`. A U+2028 between
+`accDescr` and the `{` keeps the block the same way. One inside the text stays
+in either form, and only the dropped ones decide: `{`, U+2028, `style`, U+2029,
+and `:#x;}` there are printed as `accDescr: style`, U+2029, and `:#x;`. A
+swimlane diagram, an agentflow, and a sequence diagram after
+`participant style;` keep the block in the same way.
+
+[test: U+2028 before the text of a flowchart description block after a style
+word] [test: U+2028 between the keyword and the brace of a flowchart description
+block after a style word] [test: U+2028 before a flowchart description text that
+holds U+2029 after a style word] [test: U+2029 before the text of a flowchart
+description block after a style word] [test: U+2028 before the text of a
+swimlane description block after a style word] [test: U+2028 before the text of
+a sequence diagram description block after a style word]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
@@ -16465,11 +16590,14 @@ removes the directive before applying the line rule.
 In a cynefin diagram, even a space before `accDescr` in
 `complex "style:"accDescr{# d};` or between the quoted items in
 `complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
-reject the line. In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the
-directive stays against both items. The `:` still reaches the `#` when
-mermaid.js removes the directive, so the line ends in `"#x" accDescr: d;`.
+reject the line. The same holds when `%%` keeps the braces in
+`complex "style:"accDescr{# x %% y};` (see [Cynefin](./cynefin.md#semicolons)).
+In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the directive stays against
+both items. The `:` still reaches the `#` when mermaid.js removes the directive,
+so the line ends in `"#x" accDescr: d;`.
 
-[fixture: cynefin/description-blocks/block-opening-gap] [fixture:
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon] [fixture:
+cynefin/description-blocks/block-opening-gap] [fixture:
 cynefin/description-blocks/block-opening-gap-after-items] [fixture:
 cynefin/description-blocks/directive-between-items]
 
@@ -19708,22 +19836,57 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   keyword that removal takes, as the `accDescr:` of
   `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
   it takes its value from a line past what the removal takes, so a `%%` line
-  with spaces there keeps them. Where what one removal leaves does not parse,
-  the formatter decides from that text, without the second removal: of
-  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a directive that ends
-  at the U+2028, and the `Z}%%` after it does not parse. A statement after a
-  value on the same line is no such statement. A `%%` left on the line after
-  mermaid.js removes directives can itself start the value. In
-  `accDescr: %% note`, the description is `%% note`, so an `accTitle:` below it
-  reads the next line as its title. A line taken as a value starts no statement.
-  A line is the value whether the tree has a statement on it or not: a line of
-  `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed `%%{! x` is
-  taken so. A `%%` that is still before an `accTitle:` or `accDescr:` on its
-  line once the directives are removed, as of `pie %%{}%% accDescr:`, makes that
-  version read the rest of the line as a comment, so that statement takes no
-  value from a later line. The formatter also keeps, to their end, an `accDescr`
-  block and the statements paired in the same way with empty values in the
-  pinned grammar, which ends the value before the `%%`.
+  with spaces there keeps them. Where what one removal leaves does not parse, a
+  pie chart or a gitGraph keeps, after each empty `accTitle:` or `accDescr:`
+  line, the statements up to the first one with no `%%` before it on its line as
+  written from their start to their end, since the second removal can take a
+  statement after a `%%` on its line. A line before them that holds only `%%`
+  and whitespace keeps its trailing whitespace, as do such lines up to the end
+  of the text where no statement follows. The other statements and lines use
+  their usual formatting. The formatter does not decide which later line
+  supplies the value from the text left after one removal: of `%%{%%{x}%%y: !`,
+  U+2028, and `Z}%%`, one removal leaves a directive that ends at the U+2028,
+  and the `Z}%%` after it does not parse. Where that text parses, the value-line
+  rules apply as usual; without an empty accessibility line, ordinary formatting
+  applies. A statement after a value on the same line is no such statement. A
+  `%%` left on the line after mermaid.js removes directives can itself start the
+  value. In `accDescr: %% note`, the description is `%% note`, so an `accTitle:`
+  below it reads the next line as its title. A line taken as a value starts no
+  statement. A line is the value whether the tree has a statement on it or not:
+  a line of `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed
+  `%%{! x` is taken so. A `%%` that is still before an `accTitle:` or
+  `accDescr:` on its line once the directives are removed, as of
+  `pie %%{}%% accDescr:`, makes that version read the rest of the line as a
+  comment, so that statement takes no value from a later line. The formatter
+  also keeps, to their end, an `accDescr` block and the statements paired in the
+  same way with empty values in the pinned grammar, which ends the value before
+  the `%%`. In a pie chart where the first line of a label over several lines is
+  such a value, a later label line that, after its indentation, starts with
+  `accTitle:` or `accDescr:` also keeps the section to its end, including the
+  colon and number after the closing quote. Some of the versions that count read
+  the later line as another accessibility value, so changing that colon's
+  spacing changes the accessible text (see
+  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+  Other labels follow the value-line rules above.
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-kept] [fixture:
+  pie/accessibility-lines/label-acc-descr-continuation-kept] [fixture:
+  pie/accessibility-lines/label-ordinary-continuation-spaced] [test:
+  pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+  pie/accessibility-lines/unparsed-removal-p6-kept] [test:
+  pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
+  pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
+  pie/accessibility-lines/parsed-removal-row-kept] [test: gitgraph: unparsed
+  removal after an empty accessibility line]
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
+  pie/accessibility-lines/unparsed-removal-later-title-spaced] [test: gitgraph:
+  later statements after an unparsed removal] [test:
+  pie/accessibility-lines/unparsed-removal-removed-row-kept] [test:
+  pie/accessibility-lines/unparsed-removal-consecutive-empty-kept] [test:
+  pie/accessibility-lines/unparsed-removal-percent-lines-at-end-kept] [test:
+  gitgraph: a statement the second removal takes]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]
