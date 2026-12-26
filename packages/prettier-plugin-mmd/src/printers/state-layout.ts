@@ -453,11 +453,16 @@ function standsInBody(source: Source, offset: number): boolean {
   })
 }
 
-/** Whether `text` starts with one of the `words`, in any case, and whitespace. */
+/**
+ * Whether `text`, the text of a statement or its start, starts with one of the
+ * `words`, in any case, and whitespace or its end.
+ */
 function startsWithWord(text: string, words: readonly string[]): boolean {
   const read = toAsciiLowerCase(text)
   return words.some(
-    (word) => read.startsWith(word) && isWhitespace(read[word.length]),
+    (word) =>
+      read.startsWith(word) &&
+      (read.length === word.length || isWhitespace(read[word.length])),
   )
 }
 
