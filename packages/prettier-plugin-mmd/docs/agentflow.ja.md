@@ -2289,12 +2289,15 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 行末は `accDescr: d;` になります。
 最上位の `A-->click;style A fill:red;B:[ #z];` の後では、
 閉じ波括弧と `;` の間にディレクティブがあってもコロンの形にします。
-ブロックの後に `; %% c` があるときは、
+本文の前にディレクティブがないブロックの後に `; %% c` があるときは、
 コロンの形にするとコメントが説明の一部になるので、波括弧を残します。
+そこが `accDescr{%%{wrap}%%d}; %% c` のときは、コロンの形にし、
+`%% c` は次の行に移ります。
 
 [fixture: kept-lines/label-before-global-description-block]
 [fixture: kept-lines/directive-before-description-semicolon]
 [fixture: kept-lines/comment-after-description-semicolon]
+[fixture: kept-lines/comment-after-directive-block-semicolon]
 
 `flow` の中では、そのような行の最後の `;` はフローの要素です。
 ラベルの前にあるのが `style` でも `classDef` でも、`#z` の前の空白を残し、

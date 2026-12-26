@@ -598,8 +598,9 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/label-before-subgraph-on-one-line]
 [fixture: statements-one-per-line/swimlane-label-in-subgraph]
 
-ブロックが空のときと、`;` がもう 1 つ続くときは、波括弧を残します。
-サブグラフの外では、どちらでも `B:[#z]` と印字します。
+ブロックが空の `A-->click;style A fill:red;B:[ #z];accDescr {};` と、
+`;` がもう 1 つ続く `A-->click;style A fill:red;B:[ #z];accDescr {d};;` では、
+波括弧を残し、`B:[#z]` と印字します。
 
 [fixture: statements-one-per-line/label-before-empty-description-block]
 [fixture: statements-one-per-line/two-semicolons-after-description-block]

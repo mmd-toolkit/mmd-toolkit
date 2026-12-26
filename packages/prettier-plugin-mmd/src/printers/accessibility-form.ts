@@ -800,7 +800,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
         line,
         edits,
         (offset) =>
-          checkCynefinGaps ||
+          (checkCynefinGaps &&
+            nodesAt(source, offset)[0]?.type !== "CynefinIgnoredText") ||
           (semicolon?.followsColon === true && offset === semicolon.offset),
         () => false,
       )

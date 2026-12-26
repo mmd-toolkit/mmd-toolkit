@@ -46,6 +46,18 @@ end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
 [fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
 cynefin/header/colon-before-comment-dropped]
 
+A statement on the line of the header stays there where its line is
+[kept as written](./compatibility.md#a-description-block-on-one-line) for a
+description block. A space takes the place of a colon that nothing but
+directives separates from that statement:
+`cynefin-beta:complex "style:"accDescr{# d};` is printed
+`cynefin-beta complex "style:"accDescr{# d};`, and
+`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` is printed
+`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
+
+[fixture: cynefin/header/colon-before-written-line-removed] [fixture:
+cynefin/header/colon-directive-before-written-line-removed]
+
 Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 a [flowchart](./flowchart.md#statements-one-per-line) and an
@@ -1247,8 +1259,10 @@ ignores. The rule applies when a `:` after `style` or `classDef` reaches a `#`
 without crossing whitespace and a `;` follows the `#` (see
 [Semicolons](./flowchart.md#semicolons)). From the first `:` after either
 keyword to the last `#` before the last kept `;`, gaps and padding within a
-statement keep whether they hold whitespace, a run becoming one space. The rest
-of the segment follows the ordinary rules of this diagram.
+statement keep whether they hold whitespace, a run becoming one space, except a
+gap after a match that no whitespace there can break: in
+`complex "style:#x""#y;"`, a space is printed between the items. The rest of the
+segment follows the ordinary rules of this diagram.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the domain keyword and its items and between successive
 items, as a keyword before what it takes and values that follow one another.
@@ -1264,11 +1278,21 @@ is formatted like one on a single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/semi-line-other-value]
 [fixture: semicolons/protected-domain-and-item-gaps] [fixture:
-semicolons/protected-multiline-domain-item-gap]
+semicolons/protected-multiline-domain-item-gap] [fixture:
+semicolons/gap-after-complete-match]
+
+A `;` in text that mermaid.js does not read, as in `%%{!note;}%%`, keeps no
+items together: `complex   "style:""#x" %%{!note;}%%` is printed
+`complex "style:" "#x" %%{!note;}%%`. A `;` in a value does: in
+`cynefin-beta:complex "style:""#x;"` the items stay together.
+
+[fixture: semicolons/semicolon-in-dropped-text] [fixture:
+semicolons/header-colon-before-semicolon-in-dropped-text] [fixture:
+semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
 `;` it ignores, keep the components together. On a single line, only the
-indentation and the quotes of the items change. In
+indentation, the quotes of the items, and a colon of the header change. In
 `complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
 `%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
 the `;`, even with a directive after the closing brace. A space between the
@@ -1304,21 +1328,28 @@ that its first line takes the indentation of the body. For example,
 `"style:""#line;"` at the first column below `complex` stays at the first
 column. If the items on the next line are indented, keep that indentation and
 the spacing on the first line, as in `complex   "plain""next"`. If more items
-follow on a later line, the two items share a line, and each other item stands
-on a line of its own.
+follow on a later line, the two items share a line with what follows them on
+their line, and each item of a later line stands on a line of its own.
 
 [fixture: semicolons/touching-items-on-next-line] [fixture:
 semicolons/touching-items-after-first-line] [fixture:
-semicolons/touching-items-before-later-items]
+semicolons/touching-items-before-later-items] [fixture:
+semicolons/touching-items-with-follower-before-later-items]
 
-Print the space before `accDescr` where `"style:#x"` already holds the match or
-the only `;` is in a following comment. A directive touching both the item and
-the block keeps that contact inside the match. Spaces before the item still
-become one.
+Print the space before `accDescr` where `"style:#x"` already holds the only
+match or the only `;` is in a following comment. In
+`complex "style:#x" "classDef:"accDescr{# before; after};`, the `classDef` match
+needs the block to touch, so no space is printed. A directive touching both the
+item and the block keeps that contact inside the match. Where the line is
+formatted, spaces before the item still become one;
+`complex    "style:"%%{wrap}%%accDescr{# d};` is kept as written, with its four
+spaces.
 
 [fixture: description-blocks/match-inside-item] [fixture:
 description-blocks/semicolon-in-following-comment] [fixture:
-description-blocks/directive-touching-block]
+description-blocks/directive-touching-block] [fixture:
+description-blocks/spaces-before-item-touching-directive-kept] [fixture:
+description-blocks/class-def-match-needs-contact]
 
 The first protected line uses its body depth, including item depth; content and
 later columns remain written. Count segments as Mermaid reads them, including

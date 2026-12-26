@@ -51,6 +51,19 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
 
+見出しの行の文は、説明ブロックのためにその行を
+[書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
+同じ行に残ります。
+コロンとその文の間にディレクティブしかないときは、
+コロンの代わりに空白を置きます。
+`cynefin-beta:complex "style:"accDescr{# d};` は
+`cynefin-beta complex "style:"accDescr{# d};` と印字し、
+`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` は
+`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};` と印字します。
+
+[fixture: cynefin/header/colon-before-written-line-removed]
+[fixture: cynefin/header/colon-directive-before-written-line-removed]
+
 普通の最初の文は次の行へ移します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
@@ -1330,6 +1343,8 @@ cynefin-beta
 その後に `;` があるときに働きます。
 最初のキーワードの後の最初の `:` から、保つ最後の `;` の前の最後の `#` まで、
 文内の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
+ただし、そこに空白を入れても崩れない一致より後の隙間は除きます。
+`complex "style:#x""#y;"` では、項目の間に空白を入れます。
 範囲の外は、この図種の通常の規則に従い、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 引数を取るキーワードと、値が続く並びに与える空白 1 つを、
@@ -1348,10 +1363,22 @@ cynefin-beta
 [fixture: semicolons/semi-line-other-value]
 [fixture: semicolons/protected-domain-and-item-gaps]
 [fixture: semicolons/protected-multiline-domain-item-gap]
+[fixture: semicolons/gap-after-complete-match]
+
+`%%{!note;}%%` のような、mermaid.js が読まないテキストの中の `;` では、
+項目を接したままにしません。
+`complex   "style:""#x" %%{!note;}%%` は
+`complex "style:" "#x" %%{!note;}%%` と印字します。
+値の中の `;` では接したままにします。
+`cynefin-beta:complex "style:""#x;"` の項目は接したままです。
+
+[fixture: semicolons/semicolon-in-dropped-text]
+[fixture: semicolons/header-colon-before-semicolon-in-dropped-text]
+[fixture: semicolons/header-colon-before-kept-items]
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
 要素を接したままにします。
-1 行に収まるときは、字下げと項目の引用符だけを整えます。
+1 行に収まるときは、字下げ、項目の引用符、見出しのコロンだけを整えます。
 `complex "style:"accDescr{# x %% y};` では、
 `%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
 `accDescr` の前に空白を入れると、
@@ -1389,22 +1416,30 @@ cynefin-beta
 たとえば、`complex` の次の行の行頭にある `"style:""#line;"` は行頭に残します。
 次の行の項目が字下げされているときは、その字下げも、
 最初の行の `complex   "plain""next"` の空白も残します。
-後の行にも項目が続くときは、2 つの項目を同じ行に印字し、
-ほかの項目は 1 つずつ別の行に印字します。
+後の行にも項目が続くときは、
+2 つの項目を、同じ行で後に続くものと一緒の行に印字し、
+後の行の項目は 1 つずつ別の行に印字します。
 
 [fixture: semicolons/touching-items-on-next-line]
 [fixture: semicolons/touching-items-after-first-line]
 [fixture: semicolons/touching-items-before-later-items]
+[fixture: semicolons/touching-items-with-follower-before-later-items]
 
-`"style:#x"` の中で既に `:` が `#` に届くときや、
+一致が `"style:#x"` の中のものだけのときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
+`complex "style:#x" "classDef:"accDescr{# before; after};` では、
+`classDef` の一致がブロックに接していることを要るので、空白を入れません。
 `:` から `#` までの間で項目とブロックの両方に接するディレクティブは、
 両方に接したままにします。
-項目の前の空白は 1 個にまとめます。
+行を整形するときは、項目の前の空白を 1 個にまとめます。
+`complex    "style:"%%{wrap}%%accDescr{# d};` は、
+4 個の空白も含めて書かれたまま残します。
 
 [fixture: description-blocks/match-inside-item]
 [fixture: description-blocks/semicolon-in-following-comment]
 [fixture: description-blocks/directive-touching-block]
+[fixture: description-blocks/spaces-before-item-touching-directive-kept]
+[fixture: description-blocks/class-def-match-needs-contact]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
 中身と後続行の列は保ちます。

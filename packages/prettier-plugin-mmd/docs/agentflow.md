@@ -2100,13 +2100,16 @@ When `A-->click;classDef k fill:red;B:[ #z];accDescr {d};` stands on a line
 below the `global` header, printing `B:[#z]` makes the line rule ignore the last
 `;`, so the line ends in `accDescr: d;`. At the top level, after
 `A-->click;style A fill:red;B:[ #z];`, the block takes the colon even with a
-directive between the closing brace and the `;`. With `; %% c` after the block,
-the comment would become part of the description after the colon, so the block
-keeps its braces.
+directive between the closing brace and the `;`. With `; %% c` after a block
+that has no directive before its text, the comment would become part of the
+description after the colon, so the block keeps its braces. In
+`accDescr{%%{wrap}%%d}; %% c` there, the block takes the colon and `%% c` goes
+to the next line.
 
 [fixture: kept-lines/label-before-global-description-block] [fixture:
 kept-lines/directive-before-description-semicolon] [fixture:
-kept-lines/comment-after-description-semicolon]
+kept-lines/comment-after-description-semicolon] [fixture:
+kept-lines/comment-after-directive-block-semicolon]
 
 In a `flow`, the last `;` of such a line is a member of the flow. With either
 `style` or `classDef` before the label, the space before `#z` stays and the
