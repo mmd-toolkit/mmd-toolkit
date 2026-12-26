@@ -2535,7 +2535,7 @@ function withoutRelocatedWhitespace(
  * nothing but a `}` or an `end` does not count: it closes a block of the
  * range, which prints its own closing line as written.
  */
-function holdsVerbatimLine(
+export function holdsVerbatimLine(
   source: Source,
   kept: KeptLines,
   start: number,

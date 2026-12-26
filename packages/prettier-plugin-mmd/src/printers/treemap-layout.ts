@@ -29,6 +29,7 @@ import {
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
+import { holdsVerbatimLine } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   endingSemicolonOf,
@@ -279,9 +280,14 @@ export function movesOffHeaderLine(
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
   if (gap.includes("\n")) return false
-  // A line printed as written keeps the whitespace before the section; a line
-  // that is laid out has one space there, or none where the two touch.
-  const sectionColumns = kept.verbatim.has(headerLine)
+  // A section with a line printed as written keeps the whitespace before it; a
+  // line that is laid out has one space there, or none where the two touch.
+  const sectionColumns = holdsVerbatimLine(
+    source,
+    kept,
+    headerEnd,
+    treemapStatementRange(section)[1],
+  )
     ? gap.length
     : Math.min(gap.length, 1)
   for (const line of rest) {
