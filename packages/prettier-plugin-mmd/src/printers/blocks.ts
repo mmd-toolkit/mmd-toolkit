@@ -795,6 +795,7 @@ export function printBlock<Statement extends Positioned>(
       let position = skipTouchingDirectives(source, rules.printedEnd(statement))
       let lineBreaks = 0
       let lineIsEmpty = false
+      let lineEnd = 0
       for (
         let later = index + 1;
         later < statements.length &&
@@ -802,6 +803,9 @@ export function printBlock<Statement extends Positioned>(
         later++
       ) {
         const start = statements[later].range[0]
+        // One after another on its line stays with it.
+        if (start < lineEnd) continue
+        lineEnd = lineEndOf(source, start)
         const line = findContentStart(source, start)
         for (; position < line; position++) {
           const character = source.text[position]
@@ -815,7 +819,7 @@ export function printBlock<Statement extends Positioned>(
         if (position < line) break
         // Only a `;` that would stand at the first column takes the whitespace
         // with it (see `startsAtFirstColumnRightAfter`), after directives that
-        // touch it or none, and one after another on its line stays with it.
+        // touch it or none.
         if (
           lineBreaks > 0 &&
           skipTouchingDirectives(source, line) === start &&
