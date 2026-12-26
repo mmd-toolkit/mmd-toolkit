@@ -2905,7 +2905,8 @@ function isInReadingBraces(diagram: Node, offset: number): boolean {
 /**
  * The directives of braces that hold nothing else: no space inside the braces
  * and one between two directives. Whitespace that holds a U+2028 or a U+2029
- * stays as written.
+ * stays as written, and so does the whitespace that a directive that is not
+ * closed takes: a space after it would be taken too.
  */
 function printBracedDirectives(
   source: Source,
@@ -2918,7 +2919,8 @@ function printBracedDirectives(
   for (const item of items) {
     const before = source.text.slice(previousEnd, item.range[0])
     if (includesLineSeparator(before)) doc.push(before)
-    else if (doc.length > 0) doc.push(" ")
+    else if (doc.length > 0 && !isWhitespace(source.text[previousEnd - 1]))
+      doc.push(" ")
     doc.push(item.doc)
     previousEnd = item.range[1]
   }

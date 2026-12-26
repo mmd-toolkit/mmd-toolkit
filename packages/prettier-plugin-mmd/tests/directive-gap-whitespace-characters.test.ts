@@ -721,6 +721,31 @@ describe("a directive that is not closed before a closing on its line", () => {
     expectKept(written(": [1\u2029"), printed(": [1\u2029")))
 })
 
+describe("a directive that is not closed before an end or a directive on its line", () => {
+  /** A subgraph whose `end` stays on the line of an unclosed directive. */
+  function kept(indentation: string, space: string): string {
+    return `${indentation}B["style:#x"]; %%{x y${space}end;C[#p;]\n`
+  }
+
+  /** The formatter keeps `space` before the `end` and adds nothing. */
+  async function expectSpaceKept(space: string): Promise<void> {
+    await expectKept(
+      `flowchart TB\nsubgraph s\n${kept("", space)}`,
+      `flowchart TB\n  subgraph s\n${kept("    ", space)}`,
+    )
+  }
+
+  it("a no-break space that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u00a0"))
+  it("a U+2028 that a directive takes before an end on its line", () =>
+    expectSpaceKept("\u2028"))
+  it("a U+2028 that a directive takes before a directive in braces", () =>
+    expectKept(
+      "erDiagram\nA {%%{x y\u2028%%{z w }\n",
+      "erDiagram\n  A {%%{x y\u2028%%{z w }\n",
+    ))
+})
+
 describe("a directive that is not closed where the formatter ends the line", () => {
   it("a no-break space before a semicolon that is left out on a kept line", () =>
     expectKept(
