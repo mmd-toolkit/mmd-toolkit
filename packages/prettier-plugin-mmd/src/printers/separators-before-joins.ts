@@ -1,13 +1,16 @@
 import type { Node, Token } from "@mmd-toolkit/ast"
 import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
-import { findLineFeedAfterDirective, lineStartOf } from "./kept-lines.ts"
+import {
+  findLineFeedAfterDirective,
+  isBlankBesideJoin,
+  lineStartOf,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findTokensBetween,
   isLineSeparator,
-  isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
@@ -183,8 +186,9 @@ function findJoinedSeparators(
       source,
       from,
       to,
-      (character) =>
-        isSpaceOrTab(character) || "\r\u2028\u2029".includes(character),
+      (offset, isAfterLineFeed) =>
+        "\u2028\u2029".includes(source.text[offset]) ||
+        isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
       dropsEmptyLinesBefore,
     ) !== undefined
   return isJoined ? separators : []

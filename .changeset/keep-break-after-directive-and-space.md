@@ -2,7 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep the line break after a directive that a no-break space or a similar
-character follows, where formatting joined the next line and a second formatting
-changed it again: `accTitle:%%{x}%%` with such a character and the next line
-stay two lines.
+Format in one pass a line that a closed directive and a no-break space or a
+similar character end, which a second formatting used to change: a
+`sequenceDiagram` `accTitle:%%{x}%%` with such a character keeps the next line
+apart, and a flowchart `accDescr:` with it joins the next line at once.
