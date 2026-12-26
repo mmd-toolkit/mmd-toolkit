@@ -493,9 +493,9 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-そこで、`flow style:` と `[#x;]` の間の U+2028 は、
-タイトルのエンティティの `;` を残すために空白 1 つにします。
+ただし、`flow style:` と `[#x;]` の間のように、
+[Semicolons](#semicolons) の規則が残す所と、ディレクティブの横のように、
+[行区切り](./sequence.ja.md#行区切り)の規則が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
@@ -2169,6 +2169,42 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 `C[style:]-->D %%{init:{"x":"#;"}}%%` はほかの行と同じく空白を入れて印字します。
 
 [fixture: semicolons/line-rule-comment-read]
+
+文が同じ行に残るとき、文の中と文の間、
+その行に残る `end` の前にある U+2028 と U+2029 には、
+[フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
+その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
+U+2028 と U+2029 を残します。
+`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
+行の規則が `C` のラベルの `;` を無視するからです。
+`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
+4 つの順序だけを見ます。
+自分の行に移る `end` の手前で、その行は終わります。
+`accDescr: テキスト` の形で印字する説明ブロックでは、
+波かっこの横の空白の中のものを、その空白と一緒に除きます。
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
+[test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its braces]
+[test: agentflow: drops U+2028 at the end of a description that loses its braces]
+[test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
+[test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`]
+[test: agentflow: keeps U+2028 after an arrow when a label holds `: #`]
+[test: agentflow: keeps U+2028 before the `;` of a style]
+[test: agentflow: prints a space for U+2028 without `style` or `classDef`]
+[test: agentflow: prints a space for U+2028 when `:` precedes `style`]
+[test: agentflow: drops U+2028 when the statements move to separate lines]
+[test: agentflow: reads only up to an `end` that moves with the `#`]
+
+agentflow では、行を書かれたまま読んだときか、
+U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
+行の規則が `;` を無視する場合も、
+区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
+[test: agentflow: keeps U+2028 when only a space would hide a `;`]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA;B;; ;"`。
 

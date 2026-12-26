@@ -460,9 +460,8 @@ and
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 A U+2028 or U+2029 in the gap follows the same rule as spaces and tabs, except
-where [Line separators](./sequence.md#line-separators) keeps it. Between
-`flow style:` and `[#x;]`, a U+2028 therefore becomes one space to keep the `;`
-of the entity in the title.
+where [Semicolons](#semicolons) keeps it, as between `flow style:` and `[#x;]`,
+or [Line separators](./sequence.md#line-separators) does, as beside a directive.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title] [test: agentflow: U+2028 before a
@@ -1995,6 +1994,39 @@ agentflow accepts, but not a directive: `A[style:]-->B %% #x;` keeps its arrow
 tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
 
 [fixture: semicolons/line-rule-comment-read]
+
+On a line whose statements stay together, a U+2028 or U+2029 within a statement,
+between two of them, or before an `end` that stays on the line follows the
+[flowchart rule](./flowchart.md#semicolons): it stays if the line holds `style`
+or `classDef`, `:`, `#`, and `;` in that order. With a space for the U+2028
+between `B["style"];` and `C[":#x;"]`, the line rule would ignore the `;` in the
+label of `C`. Only the order matters because formatting can change the spacing,
+as when `B:[ #z];D` becomes `B:[#z];D`. The line ends before an `end` that moves
+to a line of its own. In a description block that is printed as
+`accDescr: text`, one in the whitespace beside a brace goes with that
+whitespace.
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`] [test:
+agentflow: keeps U+2028 before an `end` of a flow that stays on its line] [test:
+agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its
+braces] [test: agentflow: drops U+2028 at the end of a description that loses
+its braces] [test: agentflow: keeps U+2028 after the `{` when a space before `#`
+goes] [test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
+agentflow: keeps U+2028 after an arrow when a label holds `: #`] [test:
+agentflow: keeps U+2028 before the `;` of a style] [test: agentflow: prints a
+space for U+2028 without `style` or `classDef`] [test: agentflow: prints a space
+for U+2028 when `:` precedes `style`] [test: agentflow: drops U+2028 when the
+statements move to separate lines] [test: agentflow: reads only up to an `end`
+that moves with the `#`]
+
+Agentflow also keeps the separator if the line rule ignores a `;` on the line as
+written or with each U+2028 and U+2029 replaced by a space (see
+[Line separators](./sequence.md#line-separators)).
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
+agentflow: keeps U+2028 when only a space would hide a `;`]
 
 Input (escaped): `"agentflow-beta TB\nA;B;; ;"`.
 

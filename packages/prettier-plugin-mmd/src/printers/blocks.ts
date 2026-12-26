@@ -1841,7 +1841,15 @@ export function printBlock<Statement extends Positioned>(
       splitsClosing(source, kept, bounds.end, rules.keptClosingJoin, printedEnd)
     )
       return null
-    return kept.verbatim.has(lineStartOf(source, bounds.end))
+    // The gap before the closing, where it is printed as written, holds the
+    // whitespace that stands there.
+    const last = statements.at(-1)
+    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
+    const keepsGap =
+      printedEnd >= bounds.end &&
+      gapStart < bounds.end &&
+      keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
+    return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }

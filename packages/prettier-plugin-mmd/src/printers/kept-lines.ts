@@ -4446,14 +4446,16 @@ function isInsideDescriptionBlock(source: Source, offset: number): boolean {
 
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
- * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
- * lines kept together can keep a `;` across statements. Look for the parts
- * of the rule in order, since printing spaces around an arrow can change
- * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
- * Read only as far as the next split closing (see `printedLineOf`).
- * Other diagrams, and a gap inside a description block of a flowchart, whose
- * text is not split at a `;`, keep the gap if the rule ignores a `;` with or
- * without the separators (docs/sequence.md, Line separators).
+ * `style` and `classDef` lines). In flowchart, swimlane, and agentflow
+ * diagrams, on lines kept together, look for the parts of the rule in order,
+ * since printing spaces around an arrow can change whether the colon reaches
+ * the hash (docs/flowchart.md, Semicolons). Read only as far as the next split
+ * closing (see `printedLineOf`).
+ * Flowchart and swimlane diagrams do no more outside a description block,
+ * since only lines kept together can keep a `;` across statements. Agentflow
+ * and the other diagrams, and a gap inside a description block of a flowchart,
+ * whose text is not split at a `;`, also keep the gap if the rule ignores a
+ * `;` with or without the separators (docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -4475,8 +4477,8 @@ export function separatorsDecideLineRule(
     const text = segments.map((segment) => segment.text).join(" ")
     decides =
       segments.length > 1 &&
-      ((isGraph &&
-        (kept.joined.has(line.first) || kept.verbatim.has(line.first)) &&
+      (((isGraph || source.root.body.type === "AgentflowDiagram") &&
+        (kept?.joined.has(line.first) || kept?.verbatim.has(line.first)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
         (readsLineWhole &&
           (ignoredSemicolonsIn(segments).length > 0 ||

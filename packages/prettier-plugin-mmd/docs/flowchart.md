@@ -1153,8 +1153,11 @@ before a label containing classDef in flowchart-elk]
 When an `end` moves to a line of its own, the preceding line stops just before
 it. The search for the four starts again at the `end`. This also applies to the
 gap after a `;` that follows the `end` and is a statement of the enclosing
-subgraph. When the `end` stays, the same line continues past it.
+subgraph. When the `end` stays, the same line continues past it, and a gap
+before it that holds such a U+2028 or U+2029 stays as written.
 
+[test: U+2028 before an `end` that stays on its line, in a flowchart] [test:
+U+2028 and a space before an `end` that stays on its line, in a flowchart]
 [test: the line rule at U+2028 before accDescr with a semicolon after a moved
 flowchart end] [test: the line rule at U+2028 before accDescr with a semicolon
 after a moved swimlane end] [test: the line rule at U+2029 after a semicolon
