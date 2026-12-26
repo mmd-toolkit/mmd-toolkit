@@ -3099,8 +3099,15 @@ export function isIgnoredOnPrintedLineEndingAt(
 export function isIgnoredAfterPrintedText(printed: string): boolean {
   const text = `${printed};`
   const offsets = Array.from({ length: text.length }, (_, index) => index)
+  // The rule reads one line, and the printed text can hold earlier lines, of a
+  // string or of a nested block.
   const start =
-    Math.max(text.lastIndexOf("\u2028"), text.lastIndexOf("\u2029")) + 1
+    Math.max(
+      text.lastIndexOf("\n"),
+      text.lastIndexOf("\r"),
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    ) + 1
   return ignoredSemicolonsIn([
     { text: text.slice(start), offsets: offsets.slice(start) },
   ]).includes(printed.length)
