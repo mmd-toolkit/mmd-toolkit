@@ -22,8 +22,8 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
-  isAccLineUnreadByOlderVersions,
   isReadAsAccValueByOlderVersions,
+  takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
   findHeadingNameStart,
@@ -2498,7 +2498,7 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
         !isReadAsAccValueByOlderVersions(source, node, {
           onlyReadLines: true,
         }) &&
-        !isAccLineUnreadByOlderVersions(source, node)
+        !takesNoLaterAccValue(source, node)
       )
   }
 }

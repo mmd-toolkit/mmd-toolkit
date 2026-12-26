@@ -43,6 +43,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
+  previousRead,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -788,20 +789,26 @@ function findRightOfRespellings(
 }
 
 /**
- * Whether the colon of a radar or cynefin header at `offset` stays because its
- * line is kept as written for a description block, and without the colon that
- * line would read otherwise: the line rule would read a `;` that it ignores
- * (common.md, The `style` and `classDef` lines), which neither diagram type
- * accepts, or a directive that is not closed before the colon would read on
- * past it (docs/compatibility.md, The colon after a header). A line
- * that the layouts space is judged with its spaces, so it does not keep the
- * colon.
+ * Whether the colon of a radar or cynefin header at `offset` stays on a line
+ * that is kept as written for a description block: where the line rule would
+ * read a `;` that it ignores without the colon (common.md, The `style` and
+ * `classDef` lines), which neither diagram type accepts, and after a directive
+ * that is not closed, with whitespace and other directives between them, where
+ * a statement could join the header (docs/compatibility.md, The colon after a
+ * header). A line that the layouts space is judged with its spaces, so it does
+ * not keep the colon.
  */
 function keepsColonOnKeptLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
   if (source.verbatimDescriptionLines?.has(line) !== true) return false
+  let previous = previousRead(source, offset)
+  while (isWhitespace(source.text[previous]))
+    previous = previousRead(source, previous)
   return (
-    isAfterUnclosedDirective(source, offset) ||
+    source.root.directives.some(
+      ({ range, closed }) =>
+        !closed && range[0] > previous && range[1] <= offset,
+    ) ||
     editsChangeSemicolons(
       source,
       line,
