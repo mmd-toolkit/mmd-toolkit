@@ -698,7 +698,10 @@ export interface GraphLayouts<Statement extends GraphStatement> {
 /** The spacing of a joined line and what it does to the members. */
 export interface MemberSpacing {
   readonly effect: MemberEffect
-  /** The whitespace that it adds or drops, in source order. */
+  /**
+   * What the layouts write on the line, in source order: the whitespace that
+   * they add or drop, and the `:` of its blocks.
+   */
   readonly edits: readonly TextEdit[]
 }
 
@@ -801,7 +804,7 @@ export function graphStatementLayout<
       if (effect.lost.length > 0 || effect.gained.length > 0) {
         spacing.set(line, {
           effect,
-          edits: [...styles, ...gaps].toSorted(compareEdits),
+          edits: [...styles, ...gaps, ...colons].toSorted(compareEdits),
         })
       }
       for (const offset of findSemicolonsReadAfterEdits(source, line, [
@@ -1043,7 +1046,7 @@ export function findMemberEffect(
 }
 
 /** What was decided about the changes of a line. */
-export interface MemberDecision {
+interface MemberDecision {
   /** What the changes that the line gets add to or take from the members. */
   readonly effect: MemberEffect
   /** Whether the members keep the line from some of its changes. */
