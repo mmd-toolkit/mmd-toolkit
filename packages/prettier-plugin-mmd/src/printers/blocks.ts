@@ -186,9 +186,13 @@ export interface BlockRules<Statement extends Positioned> {
    * (docs/er.md, Attribute blocks). The ranges of the statements of the stretch
    * are asked in order, and a statement's own stand in source order without
    * overlap. The text between them stays as written, with the spellings that
-   * are printed in one form.
+   * are printed in one form. `stretchStart` is where the printed stretch
+   * starts.
    */
-  readonly writtenReplacements?: (statement: Statement) => readonly {
+  readonly writtenReplacements?: (
+    statement: Statement,
+    stretchStart: number,
+  ) => readonly {
     readonly range: Range
     readonly text: string
   }[]
@@ -1741,8 +1745,10 @@ export function printBlock<Statement extends Positioned>(
       let written = ""
       let position = stretch.start
       for (const statement of covered) {
-        for (const replacement of rules.writtenReplacements?.(statement) ??
-          []) {
+        for (const replacement of rules.writtenReplacements?.(
+          statement,
+          stretch.start,
+        ) ?? []) {
           const [start, end] = replacement.range
           if (
             start < statement.range[0] ||

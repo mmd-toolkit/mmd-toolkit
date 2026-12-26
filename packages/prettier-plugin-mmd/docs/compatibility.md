@@ -16003,25 +16003,30 @@ brace] [test: accessibility blocks: U+FEFF between the text and an ignored
 semicolon] [corpus fixture: usecase/gram-a11y-next-line-marker] [test:
 accessibility blocks: usecase spaces-and-tabs-before-the-brace]
 
-A block with no directive before its text also stays a block where the form with
-the colon would drop a U+2028 or U+2029 and so change which `;` the line rule
-ignores. The line rule does not reach across that character, so without it the
-rule would read the text together with what stands before it on the line. In a
-flowchart, `A["style;"];accDescr {`, U+2028, and ` :#x;}` have the description
-`:#x;`, where `accDescr: :#x;` on that line gives `:#x`. A U+2028 between
-`accDescr` and the `{` keeps the block the same way. One inside the text stays
-in either form, and only the dropped ones decide: `{`, U+2028, `style`, U+2029,
-and `:#x;}` there are printed as `accDescr: style`, U+2029, and `:#x;`. A
-swimlane diagram, an agentflow, and a sequence diagram after
+A block also stays a block where the form with the colon would drop a U+2028 or
+U+2029 and so change which `;` the line rule ignores. The line rule does not
+reach across that character, so without it the rule would read the text together
+with what stands before it on the line. In a flowchart,
+`A["style;"];accDescr {`, U+2028, and ` :#x;}` have the description `:#x;`,
+where `accDescr: :#x;` on that line gives `:#x`. A U+2028 between `accDescr` and
+the `{` keeps the block the same way, and so does one beside a directive before
+the text: `accDescr %%{wrap}%% {`, U+2028, and ` :#x;}` stay a block. One inside
+the text stays in either form, and only the dropped ones decide: `{`, U+2028,
+`style`, U+2029, and `:#x;}` there are printed as `accDescr: style`, U+2029, and
+`:#x;`. A swimlane diagram, an agentflow, and a sequence diagram after
 `participant style;` keep the block in the same way.
 
 [test: U+2028 before the text of a flowchart description block after a style
-word] [test: U+2028 between the keyword and the brace of a flowchart description
-block after a style word] [test: U+2028 before a flowchart description text that
-holds U+2029 after a style word] [test: U+2029 before the text of a flowchart
-description block after a style word] [test: U+2028 before the text of a
-swimlane description block after a style word] [test: U+2028 before the text of
-a sequence diagram description block after a style word]
+word] [test: U+2028 before the text of a flowchart description block with a
+directive before the brace after a style word] [test: U+2029 before the text of
+a flowchart description block with a directive before the brace after a style
+word] [test: U+2028 before a directive in a flowchart description block after a
+style word] [test: U+2028 between the keyword and the brace of a flowchart
+description block after a style word] [test: U+2028 before a flowchart
+description text that holds U+2029 after a style word] [test: U+2029 before the
+text of a flowchart description block after a style word] [test: U+2028 before
+the text of a swimlane description block after a style word] [test: U+2028
+before the text of a sequence diagram description block after a style word]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source

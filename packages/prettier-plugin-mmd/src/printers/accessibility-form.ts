@@ -519,14 +519,10 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
-  // A U+2028 or U+2029 ends a part of the line for the line rule, and one that
-  // the form with the `:` drops, as between the `{` and the text, would let the
-  // rule read the text with what stands before it.
-  const written = source.text.slice(...statement.range)
   if (
-    (written.includes("\u2028") || written.includes("\u2029")) &&
-    editsChangeIgnoredSemicolons(
+    dropsSeparatorThatTheLineRuleReads(
       source,
+      statement.range,
       stretch?.start ?? statement.range[0],
       printedColonEdits(source, block),
     )
@@ -683,6 +679,25 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   )
 }
 
+/**
+ * A U+2028 or U+2029 ends a part of the line for the line rule, and one that
+ * the form with the `:` drops, as between the `{` and the text, would let the
+ * rule read the text with what stands before it. Whether the `edits` of the
+ * block at `range`, on the printed line from `start`, do that.
+ */
+function dropsSeparatorThatTheLineRuleReads(
+  source: Source,
+  range: readonly [number, number],
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const written = source.text.slice(...range)
+  return (
+    (written.includes("\u2028") || written.includes("\u2029")) &&
+    editsChangeIgnoredSemicolons(source, start, edits)
+  )
+}
+
 /** The colon spelling on a joined line or in the text read before layout. */
 interface DescriptionForm {
   readonly edits: TextEdit[]
@@ -767,6 +782,10 @@ export function descriptionFormOf(
     const following = followingOf(source, statement, kept, semicolon)
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (
+      dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
+    )
+      return undefined
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -808,6 +827,8 @@ interface DescriptionLine {
   readonly rewrites: TextEdit[]
   /** Start of the current printed line, advanced at each planned break. */
   start: number
+  /** Up to where the `;` of the printed lines are decided in `rewrites`. */
+  decided: number
   /** The ignored `;` after a block and whether it must stay ignored. */
   semicolon?: { offset: number; mustStayIgnored: boolean }
 }
@@ -846,7 +867,11 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsBefore"> | undefined,
+    | Pick<
+        GraphLayouts<GraphStatement>,
+        "keptLines" | "editsBefore" | "editsOnSplitLine"
+      >
+    | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
@@ -861,10 +886,28 @@ export function prepareDescriptionBlocksAndCynefinLines(
   function changesOn(line: number): DescriptionLine {
     let changes = lines.get(line)
     if (changes === undefined) {
-      changes = { spacing: [], rewrites: [], start: line }
+      changes = { spacing: [], rewrites: [], start: line, decided: line }
       lines.set(line, changes)
     }
     return changes
+  }
+
+  /**
+   * Adds to the rewrites of a line what else changes up to `to` on the printed
+   * line that ends at `lineEnd`, where the source line has been split before it.
+   * Each `;` is decided once, on the printed line that it stands on, so the
+   * rewrites of a line stay in source order.
+   */
+  function decideSemicolons(
+    changes: DescriptionLine,
+    to: number,
+    lineEnd: number,
+  ): void {
+    const { start, decided } = changes
+    appendItems(
+      changes.rewrites,
+      graph?.editsOnSplitLine?.(source, start, decided, to, lineEnd) ?? [],
+    )
   }
 
   forEachNode(body, (node) => {
@@ -898,9 +941,22 @@ export function prepareDescriptionBlocksAndCynefinLines(
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
     } else if (form.print !== "rewrite") return
     appendItems(changes.spacing, form.edits)
-    if (form.print === "rewrite") appendItems(changes.rewrites, form.edits)
+    if (form.print !== "rewrite") return
+    // The `;` before the block stand on the printed line that ends where the
+    // block splits it, or with the source line.
+    decideSemicolons(
+      changes,
+      node.range[0],
+      form.split ?? lineEndOf(source, line),
+    )
+    appendItems(changes.rewrites, form.edits)
+    changes.decided = form.split ?? node.range[1]
     if (form.split !== undefined) changes.start = form.split
   })
+  for (const [line, changes] of lines) {
+    const end = lineEndOf(source, line)
+    decideSemicolons(changes, end, end)
+  }
 
   const verbatim = new Map<number, number>()
   let text = ""

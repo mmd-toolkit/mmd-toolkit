@@ -1773,6 +1773,21 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["style;"];accDescr\u2028{ :#x;}\n',
   ],
   [
+    "U+2028 before the text of a flowchart description block with a directive before the brace after a style word",
+    'flowchart LR\nA["style;"];accDescr %%{wrap}%% {\u2028 :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr %%{wrap}%% {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2028 before a directive in a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028%%{wrap}%% :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2028%%{wrap}%% :#x;}\n',
+  ],
+  [
+    "U+2029 before the text of a flowchart description block with a directive before the brace after a style word",
+    'flowchart LR\nA["style;"];accDescr %%{wrap}%% {\u2029a :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr %%{wrap}%% {\u2029a :#x;}\n',
+  ],
+  [
     "U+2028 before a flowchart description text that holds U+2029 after a style word",
     'flowchart LR\nA["style;"];accDescr {\u2028style\u2029:#x;}\n',
     'flowchart LR\n  A["style;"];accDescr: style\u2029:#x;\n',
