@@ -2424,12 +2424,38 @@ agentflow diagram]
 So does one inside a `direction` statement of a `flow` where a space would
 change the direction, as inside a
 [subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
-nothing, also inside a `flow`.
+nothing, also inside a `flow`. Of the flows with one id that have a `direction`
+statement, the one whose `end` comes last gives the value: of two nested ones,
+the outer flow. Within one flow, the later statement gives it. This does not
+apply to a statement whose value is not taken or to one outside a `flow`, nor
+where a line break outside a directive, or a U+2028 or U+2029 that stays, stands
+between `direction` and the value. Where a later flow of the same id has no
+`direction` statement, the separator of the earlier statement stays with any
+configuration: with `flowchart.inheritDir: true` the later flow gives the
+direction of the diagram, but with the default configuration the earlier
+statement gives it.
 
 [test: U+2028 in a direction statement of a flow before a value that is tried
 first, in an agentflow diagram] [test: U+2028 in a direction statement of a flow
 before a word, in an agentflow diagram] [test: U+2028 in a direction statement
-of a global in a flow, in an agentflow diagram]
+of a global in a flow, in an agentflow diagram] [test: U+2028 in a direction
+statement that another follows in its flow, in an agentflow diagram] [test:
+U+2028 in a direction statement of a flow before one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement of
+a flow before one with the same id without a `direction`, in an agentflow
+diagram] [test: U+2028 in a direction statement of a flow after one with the
+same id that has a `direction`, in an agentflow diagram] [test: U+2028 in a
+direction statement of a flow around one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement of
+a flow before one of the same id without a `direction`, with
+`flowchart.inheritDir`, in an agentflow diagram] [test: U+2028 in a direction
+statement that follows another in its flow, in an agentflow diagram] [test:
+U+2028 in a direction statement of a flow inside one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement
+outside a flow, in an agentflow diagram] [test: U+2028 in a direction statement
+after a line break before its value, in an agentflow diagram] [test: U+2028 in a
+direction statement after a U+2028 before its value that is printed as a space,
+in an agentflow diagram]
 
 Agentflow also keeps the separator if the line rule ignores a `;` on the line as
 written or with each U+2028 and U+2029 replaced by a space (see
@@ -2825,8 +2851,8 @@ would stay only for that member is split, as
 directive before the block of the header moves with it. Where the line of the
 header keeps its own `;`, as in `global accDescr {};A[style:#x;]`, or the
 `global` is printed as written with the flow around it, the header stays and the
-`;` is no statement. So it is where the block follows a statement of the
-`global` and a later line is split, as with `G accDescr {`, a line break, and
+`;` is no statement. A later line is split in the same way where the block
+follows a statement of the `global`, as with `G accDescr {`, a line break, and
 `};H-->click;` before `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` in a
 `flow`: the block moves and the line is split.
 
@@ -2836,8 +2862,9 @@ semicolons/header-line-block-semicolon-after-directive] [fixture:
 semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
 `global` in a `flow` printed as written]
 
-So does the `;` after an empty description block of a `flow` where the line of
-that `;` keeps its statements together, so that it is printed although only
+A later line that would stay only for a member is also split where a `;` after
+an empty description block of a `flow` already adds that member: the line of
+that `;` keeps its statements together, so the `;` is printed although only
 `end` and a comment follow it. In `flow F[T]accDescr {`, a line break, and
 `};end %% keep; x`, it gives `F` the member `;`, and the `end` of a later
 `flow F` moves although the line rule then ignores a `;` there.
@@ -3088,6 +3115,11 @@ after the `end` of `flow O`.
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-of-a-global] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts]
+
+As there, a `;` that formatting does not print gives no member: the `end` in
+`B["style:#x"]; end accDescr {x} ;` goes to a line of its own.
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

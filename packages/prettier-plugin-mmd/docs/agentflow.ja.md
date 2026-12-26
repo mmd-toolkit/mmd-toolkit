@@ -2614,10 +2614,32 @@ U+2028 と U+2029 を残します。
 `flow` の `direction` 文の中でも、空白に替えると向きが変わる場合は、
 [subgraph の中](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
 `global` の `direction` 文は、`flow` の中にあっても何も変えません。
+同じ id の flow のうち `direction` 文を持つものでは、
+`end` が最後に来る flow の文の値が使われます。
+入れ子の 2 つでは、外側の flow です。
+1 つの flow の中では、後の文の値が使われます。
+値の使われない文と、`flow` の外の文には当たりません。
+`direction` と値の間に、ディレクティブの外の改行か、
+残る U+2028 か U+2029 がある場合も当たりません。
+後の同じ id の flow に `direction` 文がない場合、前の文の区切りは、
+どの設定でも残します。
+設定 `flowchart.inheritDir` が `true` だと後の flow が図の向きを与えますが、
+既定の設定では前の文が向きを与えます。
 
 [test: U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram]
 [test: U+2028 in a direction statement of a flow before a word, in an agentflow diagram]
 [test: U+2028 in a direction statement of a global in a flow, in an agentflow diagram]
+[test: U+2028 in a direction statement that another follows in its flow, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id without a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow after one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow around one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one of the same id without a `direction`, with `flowchart.inheritDir`, in an agentflow diagram]
+[test: U+2028 in a direction statement that follows another in its flow, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow inside one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
 
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
@@ -3040,7 +3062,7 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 `global accDescr {};A[style:#x;]` のように見出しの行が自分の `;` を残すときや、
 `global` が周りの flow とともに書かれたまま印字されるときは、見出しは残り、
 `;` は文になりません。
-ブロックが `global` の文の後に続き、後の行を分ける所も同じです。
+`global` の文の後に続くブロックが移る所でも、後の行は同じように分けます。
 `G accDescr {`、改行、`};H-->click;` を持つ `global` の後で、
 `flow` に `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` があるときは、
 ブロックは移り、行は分けます。
@@ -3051,9 +3073,10 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: semicolons/header-line-block-semicolon-on-kept-line]
 [test: such a `;` of a `global` in a `flow` printed as written]
 
-`flow` の空の説明ブロックの後の `;` も、
-その `;` の行が文をまとめて保つ所では同じです。
-後に `end` とコメントしかなくても、`;` は印字されます。
+`flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、
+そのメンバーのためだけに残るはずの後の行は分けます。
+その `;` の行は文をまとめて保つので、
+後に `end` とコメントしかなくても `;` は印字されます。
 `flow F[T]accDescr {`、改行、`};end %% keep; x` では、
 `;` が `F` にメンバーの `;` を与えます。
 そのため後の `flow F` の `end` は、
@@ -3323,6 +3346,11 @@ semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 [fixture: semicolons/end-kept-after-a-written-member]
 [fixture: semicolons/end-kept-after-a-written-member-of-a-global]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
+
+そこと同じく、整形が印字しない `;` は、member を与えません。
+`B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
