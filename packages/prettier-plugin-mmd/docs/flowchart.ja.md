@@ -1188,6 +1188,37 @@ mermaid.js の行の規則は、U+2028 と U+2029 で終わる部分をそれぞ
 [test: U+2029 after end on its own line and U+2028 on the preceding line]
 [test: U+2029 before a label containing classDef in flowchart-elk]
 
+このような行で 2 つの文の間にある U+2028 か U+2029 は、
+後ろの文字列に `direction` があり、その後に空白と向きの値が続く場合も残ります。
+`direction` を探すのは、次の U+2028、U+2029、改行のどれかまでで、
+ラベルの中も含みます。
+その空白が、改行や U+2028、U+2029 を含んでいても同じです。
+どちらも、directive とコメント行を除いて読みます。
+mermaid.js の向きの指定の行は、この文字をさかのぼって読みません。
+空白に替えると、前の文もその行に取り込まれることがあります。
+`B-->click;`、U+2028、`direction LR` では、辺が消えます。
+
+[test: U+2028 after a `;` before a direction line, in a flowchart]
+[test: U+2029 after a `;` before a direction line, in a flowchart]
+[test: U+2028 after a `;` before a direction line at the end of the text, in a flowchart]
+[test: U+2028 after a `;` before a description block and a direction line, in a flowchart]
+[test: U+2028 after a `;` before a description block and a direction line, in a swimlane diagram]
+[test: U+2028 after a `;` before an empty description block and a direction line, in a flowchart]
+[test: U+2028 after a `;` before a label that holds a direction, in a flowchart]
+[test: U+2028 after a `;` and a directive before a direction line, in a flowchart]
+[test: U+2028 after a `;` before a directive and a direction line, in a flowchart]
+[test: U+2028 after a `;` before a direction line and a comment, in a flowchart]
+[test: U+2028 after a `;` before `end` and a direction line, in a flowchart]
+[test: a U+2028 before a statement and one before a direction line, in a flowchart]
+[test: U+2028 after a `;` before a statement with a direction in a directive, in a flowchart]
+[test: U+2028 after a `;` before `direction` with its value on the next line, in a flowchart]
+[test: U+2028 after a `;` before `direction` with its value after another U+2028, in a flowchart]
+[test: U+2028 after a `;` before `direction` with a comment line before its value, in a flowchart]
+[test: U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart]
+[test: U+2028 after a `;` before a comment line and a direction line, in a flowchart]
+[test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
+[test: U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart]
+
 `end` が独立した行に移るときは、その直前で前の行が終わります。
 移った `end` から改めて 4 つを探します。
 その `end` の後の `;` が外側の subgraph の 1 つの文になるときも、

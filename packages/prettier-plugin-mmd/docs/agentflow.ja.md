@@ -2511,6 +2511,12 @@ U+2028 と U+2029 を残します。
 [test: agentflow: drops U+2028 when the statements move to separate lines]
 [test: agentflow: reads only up to an `end` that moves with the `#`]
 
+このような行で 2 つの文の間にある U+2028 か U+2029 は、向きの指定の行の前でも、
+[フローチャート](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
+
+[test: U+2028 after a `;` before a direction line, in an agentflow diagram]
+[test: U+2029 after a `;` before a description block and a direction line, in an agentflow diagram]
+
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、

@@ -1150,6 +1150,38 @@ block] [test: U+2028 before a label and an empty description in a subgraph]
 U+2029 after end on its own line and U+2028 on the preceding line] [test: U+2029
 before a label containing classDef in flowchart-elk]
 
+A U+2028 or U+2029 between two statements of such a line also stays where the
+text after it, up to the next U+2028, U+2029, or line break, holds `direction`,
+also inside a label, and whitespace and a direction value follow that word, even
+where that whitespace holds a line break, a U+2028, or a U+2029. Directives and
+comment lines are left out of both. No direction line is read back over the
+character. With a space in its place, the direction line can take the statements
+before it too: `B-->click;`, U+2028, and `direction LR` would lose the link.
+
+[test: U+2028 after a `;` before a direction line, in a flowchart] [test: U+2029
+after a `;` before a direction line, in a flowchart] [test: U+2028 after a `;`
+before a direction line at the end of the text, in a flowchart] [test: U+2028
+after a `;` before a description block and a direction line, in a flowchart]
+[test: U+2028 after a `;` before a description block and a direction line, in a
+swimlane diagram] [test: U+2028 after a `;` before an empty description block
+and a direction line, in a flowchart] [test: U+2028 after a `;` before a label
+that holds a direction, in a flowchart] [test: U+2028 after a `;` and a
+directive before a direction line, in a flowchart] [test: U+2028 after a `;`
+before a directive and a direction line, in a flowchart] [test: U+2028 after a
+`;` before a direction line and a comment, in a flowchart] [test: U+2028 after a
+`;` before `end` and a direction line, in a flowchart] [test: a U+2028 before a
+statement and one before a direction line, in a flowchart] [test: U+2028 after a
+`;` before a statement with a direction in a directive, in a flowchart] [test:
+U+2028 after a `;` before `direction` with its value on the next line, in a
+flowchart] [test: U+2028 after a `;` before `direction` with its value after
+another U+2028, in a flowchart] [test: U+2028 after a `;` before `direction`
+with a comment line before its value, in a flowchart] [test: U+2028 after a `;`
+before `direction` with an empty line before its value, in a flowchart] [test:
+U+2028 after a `;` before a comment line and a direction line, in a flowchart]
+[test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
+[test: U+2028 after a `;` before a description block with an ignored `;` and a
+direction line, in a flowchart]
+
 When an `end` moves to a line of its own, the preceding line stops just before
 it. The search for the four starts again at the `end`. This also applies to the
 gap after a `;` that follows the `end` and is a statement of the enclosing
