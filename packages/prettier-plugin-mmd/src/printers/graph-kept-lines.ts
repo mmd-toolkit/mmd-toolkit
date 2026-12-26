@@ -216,7 +216,7 @@ function losesOnlyClosingSeparators(
     return isWhitespace(rest.charAt(0))
   }
 
-  return lost.length > 0 && lost.every(followsBlockEnd)
+  return lost.every(followsBlockEnd)
 }
 
 /**

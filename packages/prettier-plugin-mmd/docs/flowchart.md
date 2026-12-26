@@ -1561,6 +1561,8 @@ semicolons/line-kept-for-a-separator-that-is-written-before-a-line-of-end]
 semicolons/line-kept-for-a-written-end-without-a-space-after-its-semicolon]
 [fixture:
 semicolons/line-split-where-a-directive-follows-the-semicolon-of-an-end]
+[fixture: semicolons/line-kept-for-a-written-end-before-a-directive] [fixture:
+semicolons/line-split-where-only-a-dropped-semicolon-is-read]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the

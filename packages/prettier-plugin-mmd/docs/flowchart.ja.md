@@ -1589,6 +1589,8 @@ semicolons/line-kept-for-a-separator-that-is-written-before-a-line-of-end]
 semicolons/line-kept-for-a-written-end-without-a-space-after-its-semicolon]
 [fixture:
 semicolons/line-split-where-a-directive-follows-the-semicolon-of-an-end]
+[fixture: semicolons/line-kept-for-a-written-end-before-a-directive]
+[fixture: semicolons/line-split-where-only-a-dropped-semicolon-is-read]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
