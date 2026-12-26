@@ -760,12 +760,11 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
-サブグラフの `end` は、その前で行を終えると、
-テキストに要る `;` を行の規則が無視する場合、まとめた行に残します。
-2 つの文を区切る `;` がその 1 つです。
+サブグラフの `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
 `B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;` では、
 `accDescr` の前の `;` がないと mermaid.js がテキストを拒否します。
-`accDescr {x;y}end;` のような値の中の `;` もそうです。
+`accDescr {x;y}end;` の `x` の後の `;` は、値の中の `;` です。
 
 [fixture: statements-one-per-line/end-kept-before-separator-after-style]
 [fixture: statements-one-per-line/end-kept-before-separator-after-label]

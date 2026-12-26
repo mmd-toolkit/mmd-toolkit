@@ -2802,8 +2802,8 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 
 [fixture: kept-lines/description-before-statement-after-style]
 
-`flow` の `end` は、その前で行を終えると、
-テキストに要る `;` を行の規則が無視する場合、まとめた行に残します。
+`flow` の `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
+値の中の `;` を行の規則が無視する場合、まとめた行に残します。
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
 `A["style:#x"];accDescr {x;y}end;` がその例です。
 

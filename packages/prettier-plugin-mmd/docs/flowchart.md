@@ -707,11 +707,11 @@ The line also stays as written where a statement follows the first block, as
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
 The `end` of a subgraph stays on a kept line where ending the line before it
-would make the line rule ignore a `;` that the text needs. It may separate two
-statements: in
+would make the line rule ignore a `;` that two statements need between them or
+that is part of a value. In
 `B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;`,
-mermaid.js rejects the text without the `;` before `accDescr`. It may also be
-part of a value, as in `accDescr {x;y}end;`.
+mermaid.js rejects the text without the `;` before `accDescr`. The `;` in
+`accDescr {x;y}end;` is part of a value.
 
 [fixture: statements-one-per-line/end-kept-before-separator-after-style]
 [fixture: statements-one-per-line/end-kept-before-separator-after-label]

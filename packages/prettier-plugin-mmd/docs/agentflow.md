@@ -2594,8 +2594,8 @@ The line also stays as written where a statement follows the first block, as
 
 As in [Statements one per line](./flowchart.md#statements-one-per-line), the
 `end` of a `flow` stays on a kept line where ending the line before it would
-make the line rule ignore a `;` that the text needs, as in
-`A["style:#x"];accDescr {x;y}end;`.
+make the line rule ignore a `;` that two statements need between them or that is
+part of a value, as in `A["style:#x"];accDescr {x;y}end;`.
 
 [fixture: kept-lines/end-kept-before-semicolon-in-value]
 
