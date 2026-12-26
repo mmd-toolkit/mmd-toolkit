@@ -2713,7 +2713,7 @@ export function holdsSeparatorOutsideItems(
   source: Source,
   start: number,
   end: number,
-  items: readonly { readonly range: Range; readonly isUnclosed: boolean }[],
+  items: readonly Pick<AbsentItem, "range" | "isUnclosed">[],
 ): boolean {
   return (
     [...items, { range: [end, end] as const }].some((item, index) =>
