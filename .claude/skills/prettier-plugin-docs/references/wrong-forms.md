@@ -1029,6 +1029,10 @@ Contents:
   only.
 - An English sentence without an exception that its Japanese version states (the
   line break after a directive that ends a line).
+- One space after the colon of a sequence diagram's `link`, `links`,
+  `properties` or `details` statement would make `title:` and the text a title
+  where the participant id is `title`. Adding no space can still leave a
+  directive before an entity, as in `A ->> title:%%{x}%%#35;x`.
 
 ## 3. How a sentence is backed
 
