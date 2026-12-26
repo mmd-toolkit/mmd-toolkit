@@ -15034,6 +15034,91 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
 
+整形は、mermaid.js がどの `"` も書かれた文と同じに読む形でだけ、図を印字します。
+次の順で、最初に当てはまる形を使います。
+普段の形、図全体で書かれた `"` とそれを含むリンクのラベルを残した形、
+書かれたままの文です。
+例えば swimlane 図で、`%% <a` の後に ``A -- "`x="v"`" --> B`` があるとします。
+ラベルを `>` の後ろへ動かすと、`="v"` がタグの外に出ます。
+このラベルも、後に続く `C -- "go" --> D` の `"go"` も矢印の間に残します。
+
+[fixture: architecture/quotes/tag-quote-pair-across-statements]
+[fixture: architecture/quotes/tag-quote-pair-in-next-tag]
+[fixture: architecture/quotes/tag-quote-pair-both-removed]
+[fixture: architecture/quotes/tag-quote-pair-no-end]
+[fixture: mindmap/quotes/tag-quote-pair-inside-label]
+[fixture: requirement/directives/tag-quote-pair-inside-directive]
+[fixture: agentflow/quotes/tag-quote-pair-with-added-quote]
+[fixture: agentflow/quotes/tag-quote-pair-with-added-quote-kept-line]
+[fixture: usecase/quotes/tag-quote-pair-with-unquoted-name]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-link]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-thick-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-closed-tag]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-two-spaces]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-line]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-touching-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-mixed-lines]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: architecture/quotes/tag-quote-pair-other-service]
+[fixture: architecture/quotes/tag-quote-pair-partner-changes]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-frontmatter]
+
+比べるのは、mermaid.js がどの `"` を `'` と読むかです。
+`"` は書かれた位置で区別し、対が囲む値は見ません。
+別の 2 つの `"` が同じ値を囲んでも、変わったことになります。
+比べる相手は印字した文なので、整形が足す空白も含みます。
+architecture 図は `a:B >--<T:b` を `a:B >--< T:b` と印字し、
+この `<` はタグを始めません。
+それで `"` の読み方が変わる図は、書かれたままにします。
+書かれたまま印字する行には、この空白が入りません。
+swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
+その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
+がタグに入るので、このラベルは矢印の間に残します。
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-same-value]
+[fixture: architecture/quotes/tag-quote-pair-string-closes-early]
+[fixture: architecture/quotes/tag-quote-pair-padded-label]
+[fixture: architecture/quotes/tag-quote-pair-after-backward-arrow]
+[fixture: wardley/names-and-quotes/space-after-backward-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
+
+コメントかディレクティブの中の `"` は数えません。
+mermaid.js は、引用符を書き換えた後でコメント行を取り除き、
+行の終わりのコメントは描かず、ディレクティブの `'` は `"` として読むからです。
+コメントとディレクティブは、書かれた文のものです。
+そのため、ディレクティブを始めない `%%{` は何も隠さず、
+閉じていないディレクティブが取り込んだ行頭の `%%` は、コメントを始めません。
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-comment-after-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-not-a-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-unclosed-directive]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-comment]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-directive]
+
+本文の YAML ブロックの中の `"` と、
+`%%{! x="v">}%%` のようなディレクティブの形をした、
+ディレクティブでない部分の中の `"` も数えません。
+mermaid.js は、そこを読まないからです。
+
+[fixture: architecture/quotes/tag-quote-pair-closes-in-yaml-block]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-ignored-directive]
+
+railroad 図には、[代入](./railroad.ja.md#代入) のとおり、
+`=` との間に空白を置く文字列があります。
+その文字列の 2 つの `"` も数えません。
+mermaid.js は、その文字列を `"` の間でも `'` の間でも同じに読むからです。
+
+[fixture: railroad/quotes/ebnf-tag-spaced-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
+
 ### 最短の形の数
 
 印字は、数の `+`、整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.`、
@@ -15584,6 +15669,9 @@ flowchart のラベルは書かれたまま残します。
 ディレクティブは両側に空白 1 つずつを置きます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
 `A -- text %%{x}%% --> B` は、そのまま印字します。
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わる場合は、
+`"` を含むリンクのラベルを書かれた位置に残します。
+詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]
@@ -15591,6 +15679,9 @@ flowchart のラベルは書かれたまま残します。
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 [fixture: flowchart/link-label-form/kept]
 [fixture: flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 ### 1 行の説明ブロック
 
@@ -16650,11 +16741,14 @@ info を含むほかの図種では、空でない 1 行の説明を、
 に載るものは、残す版をそこに挙げます。
 
 この節のどのテキストも、
-足す `"` を mermaid.js が HTML の属性の一部として読むときは、
-引用符で囲みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは引用符で囲まず、
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わるときは、
+`"` を残します。
 詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
+[fixture: architecture/quotes/tag-quote-pair-across-statements]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
 
 mermaid.js は、一部のテキストを引用符がある形とない形で同じに読みます。
 sankey 図のリンクの`source`は、`"a b",c,1` と `a b,c,1` で同じ id です。
@@ -19708,6 +19802,44 @@ mindmap の `a  [x]`、U+2028、空白の付いた `%% ` は、
 [test: kanban: spaces between initial separators before a blank comment]
 [test: sequence: a no-break space at the start of a blank comment line]
 
+ディレクティブを除くと `%%` だけになるコメント（`%%%%{x}%%` など）は、
+`%%` だけと同じに扱います。
+mermaid.js は先にディレクティブを取り除くので、その後の空白とタブは、
+`%%` の後の空白とタブと同じ所で落とすか残します。
+
+[fixture: agentflow/comments/percent-line-directive-spaces-dropped]
+[fixture: architecture/comments/percent-line-directive-spaces-kept]
+[fixture: block/comments/percent-line-directive-spaces-kept]
+[fixture: c4/comments/percent-line-directive-spaces-kept]
+[fixture: class/comments/percent-line-directive-spaces-kept]
+[fixture: cynefin/comments/percent-line-directive-spaces-kept]
+[fixture: er/comments/percent-line-directive-spaces-kept]
+[fixture: flowchart/comments/percent-line-directive-spaces-kept]
+[fixture: gantt/comments/percent-line-directive-spaces-kept]
+[fixture: gitgraph/comments/percent-line-directive-spaces-kept]
+[fixture: info/comments/percent-line-directive-spaces-kept]
+[fixture: ishikawa/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: journey/comments/percent-line-directive-spaces-kept]
+[fixture: kanban/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: mindmap/comments/percent-line-directive-before-empty-line]
+[fixture: mindmap/comments/percent-line-directive-spaces-kept-before-empty-line]
+[fixture: packet/comments/percent-line-directive-spaces-kept]
+[fixture: pie/comments/percent-line-directive-spaces-kept]
+[fixture: quadrant/comments/percent-line-directive-spaces-kept]
+[fixture: radar/comments/percent-line-directive-spaces-kept]
+[fixture: railroad/comments/percent-line-directive-spaces-kept]
+[fixture: requirement/comments/percent-line-directive-spaces-kept]
+[fixture: sankey/comments/percent-line-directive-spaces-kept]
+[fixture: sequence/comments/percent-line-directive-spaces-kept]
+[fixture: state/comments/percent-line-directive-spaces-kept]
+[fixture: timeline/comments/percent-line-directive-spaces-kept]
+[fixture: treemap/comments/percent-line-directive-spaces-kept]
+[fixture: treeview/comments/percent-line-directive-spaces-kept]
+[fixture: usecase/comments/percent-line-directive-spaces-kept]
+[fixture: venn/comments/percent-line-directive-spaces-kept]
+[fixture: wardley/comments/percent-line-directive-spaces-kept]
+[fixture: xychart/comments/percent-line-directive-spaces-kept]
+
 ツリーマップと treeView 図では、印字する `%%` だけの行を行頭に置きます。
 字下げしたその行は、対象のどの版も拒否するからです。
 
@@ -19741,7 +19873,7 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 | 石川図、カンバン、マインドマップで、ノードより後にあり、mermaid.js がディレクティブとコメント行を取り除いた後に、すぐか、`%%` だけの行が続いた後に、空行と別のテキストが続くところ                                                                                                                                                                     | その図種を描く対象のどの版も、空行の前の `%%` だけの行が奇数本のとき拒否します                                                                                                                                 | [fixture: ishikawa/comments/percent-line-spaces-kept-before-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-comment-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-directive-and-empty-line] [fixture: ishikawa/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: kanban/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line] [fixture: mindmap/comments/percent-line-spaces-kept-before-percent-lines-and-empty-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | timeline、user journey、gantt、sequence、class、state、requirement、quadrant、ユースケースの図と XY チャートの、ヘッダーの始まりより後で、文も出来事も持たない文の中と、行の後にテキストが続き、（文を始めない `;` を読み飛ばした）その先が、文、ヘッダー、フィールド、ブロックの次の区切り、timeline の出来事のどれも始めず、ブロックも閉じないところ | 後の行にある `accTitle:` の値、ユースケース図の `@{ }` の中、state の `classDef` の後、gantt の `click` の後のように、図が `%%` を文の一部として読むところでは、対象の版のいずれかが拒否するか別の図を描きます | [fixture: timeline/comments/percent-line-spaces-kept-in-statement] [fixture: journey/comments/percent-line-spaces-kept-in-statement] [fixture: gantt/comments/percent-line-spaces-kept-in-statement] [fixture: sequence/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-in-statement] [fixture: state/comments/percent-line-spaces-kept-in-statement] [fixture: requirement/comments/percent-line-spaces-kept-in-statement] [fixture: xychart/comments/percent-line-spaces-kept-in-statement] [fixture: quadrant/comments/percent-line-spaces-kept-in-statement] [fixture: class/comments/percent-line-spaces-kept-before-end-in-value] [fixture: sequence/comments/percent-line-spaces-kept-before-semicolon-value] [fixture: usecase/comments/percent-line-spaces-kept-in-metadata] [fixture: usecase/comments/percent-line-spaces-kept-before-metadata-closer]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | sequence と state の図と XY チャートで、値のない `accTitle:` か `accDescr:` の後（テキストの末尾を含む）                                                                                                                                                                                                                                               | 対象の全版が `%%` を値として読みます                                                                                                                                                                           | [fixture: sequence/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: state/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: xychart/comments/percent-line-spaces-kept-after-empty-accessibility-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| timeline で、`title` か `section` だけの行の後（間に空行、コメント行、ディレクティブの行がある場合を含む）                                                                                                                                                                                                                                             | 対象の全版は、その行の直後の `%%` をタイトルか節の文字として読みます。空行かディレクティブの行を挟むと図は同じですが、次の整形が `%%` の後の出来事の行を字下げします                                           | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-empty-line] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-directive-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| timeline で、`title` か `section` だけの行の後（間に空行、コメント行、ディレクティブの行がある場合を含む）                                                                                                                                                                                                                                             | 対象の全版は、その行の直後の `%%` をタイトルか節の文字として読みます。空行かディレクティブの行を挟むと図は同じですが、次の整形が `%%` の後の出来事の行を字下げします                                           | [fixture: timeline/comments/percent-line-spaces-kept-after-section-word] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-comment-line] [fixture: timeline/comments/percent-line-spaces-kept-after-title-word-at-end] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-empty-line] [fixture: timeline/comments/percent-line-spaces-kept-after-section-word-and-directive-line] [fixture: timeline/comments/percent-line-directive-spaces-kept-after-title-word]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | pie と gitGraph の図で、値がなく（コロンの後の空白とタブは値ではありません）、前の行の値にもならない `accTitle:` か `accDescr:` の後                                                                                                                                                                                                                   | 10.9.8 は値を後の行から読むので、空白がないと `%%` を値として読み、別の図を描きます                                                                                                                            | [fixture: pie/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: gitgraph/comments/percent-line-spaces-kept-after-empty-accessibility-line] [fixture: pie/comments/percent-line-spaces-kept-after-blank-value] [fixture: pie/comments/percent-line-spaces-kept-after-tab-value] [fixture: gitgraph/comments/percent-line-spaces-kept-after-blank-value] [fixture: pie/comments/percent-line-spaces-kept-after-line-read-as-value]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | state 図で、スタイルのない `classDef` か `style` の後と、id のない `note "x" as` の後                                                                                                                                                                                                                                                                  | 空白がないと `%%` はスタイルか id として読まれ、次の整形がそれを文の行へ移します。`style` の後では、11.7.0 以降が別の図も描きます                                                                              | [fixture: state/comments/percent-line-spaces-kept-after-class-def-without-styles] [fixture: state/comments/percent-line-spaces-kept-after-style-without-styles] [fixture: state/comments/percent-line-spaces-kept-after-note-without-id]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | treemap の `classDef` 文の中と、`;` で終わらないスタイルのない `classDef` の後                                                                                                                                                                                                                                                                         | 文の中では、対象の版のいずれかがこの行を拒否します。スタイルのない `classDef` の後では、空白がないと `%%` はスタイルとして読まれ、次の整形がそれを `classDef` の行へ移します                                   | [fixture: treemap/comments/percent-line-spaces-kept-in-class-def] [fixture: treemap/comments/percent-line-spaces-kept-after-class-def-without-style]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |

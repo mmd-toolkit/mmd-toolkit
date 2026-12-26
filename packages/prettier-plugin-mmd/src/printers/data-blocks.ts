@@ -4,8 +4,10 @@ import { util } from "prettier"
 import { builders } from "prettier/doc"
 import type { AtomLayout } from "./atoms.ts"
 import { findNodes, minOf } from "./collections.ts"
+import type { ItemRun } from "./gap.ts"
+import { readGap, readRunOnItsLine } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { isNameLikeDataBlock } from "./sequence-name-blocks.ts"
@@ -97,8 +99,8 @@ export interface StatementList {
 export type StatementListsOf = (node: Node) => readonly StatementList[]
 
 /**
- * The statements of a diagram type, as the depth of a statement is read from
- * them (see `standsAtDepthOfItsLine`).
+ * The statements of a diagram type and how the block printer separates them
+ * (see `standsAtDepthOfItsLine` and `readPrintedRunAfter`).
  */
 export interface DiagramStatements {
   /** The lists of statements that each node holds. */
@@ -108,6 +110,8 @@ export interface DiagramStatements {
    * as `BlockRules.isDroppedAtTopLevel` says: nothing is printed for it.
    */
   readonly isDroppedAtTopLevel: (statement: Node) => boolean
+  /** Whether a comment alone lets the printer drop a preceding separator. */
+  readonly dropsSeparatorsBeforeComments?: boolean
 }
 
 /** A stretch of the source text: from `start` up to, not including, `end`. */
@@ -147,7 +151,7 @@ const stretchesBySource = new WeakMap<Source, StatementStretches>()
  * and the offsets where things start (see {@link StatementStretches}). One
  * diagram type has one `DiagramStatements`.
  */
-function statementStretchesOf(
+export function statementStretchesOf(
   source: Source,
   diagramStatements: DiagramStatements,
 ): StatementStretches {
@@ -206,6 +210,31 @@ export function findLineStartBetween(
   const { starts } = statementStretchesOf(source, diagramStatements)
   const found = starts.at(findFirstIndex(starts, (offset) => offset >= start))
   return found !== undefined && found < end ? found : undefined
+}
+
+/**
+ * The items printed after `offset` on the same line, or null if none stay.
+ * Before another statement, a section or an `end`, only the trailing part
+ * of the gap stays. Reading the whole line there would take a `;` that is
+ * an empty statement for a separator (docs/agentflow.md, Semicolons).
+ */
+export function readPrintedRunAfter(
+  source: Source,
+  offset: number,
+  statements: DiagramStatements,
+): ItemRun | null {
+  const next = findLineStartBetween(
+    source,
+    statements,
+    offset,
+    lineEndOf(source, offset),
+  )
+  const options = {
+    dropsSeparatorsBeforeComments: statements.dropsSeparatorsBeforeComments,
+  }
+  return next === undefined
+    ? (readRunOnItsLine(source, offset, options) ?? null)
+    : readGap(source, offset, next, false, options).trailing
 }
 
 /**
