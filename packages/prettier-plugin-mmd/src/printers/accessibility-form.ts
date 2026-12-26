@@ -16,6 +16,7 @@ import {
   joinsTextWithDirectionValue,
   printsBlockAtFirstColumn,
   holdsLineTerminator,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
 import { appendItems, readOnce } from "./collections.ts"
@@ -718,10 +719,32 @@ export function descriptionFormOf(
   if (block === undefined) return undefined
   const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
+  // The rewrite joins the lines of the block. Where the statements before it on
+  // the line would then change which `;` the line rule ignores, as after one
+  // that holds `style:#`, the line is broken before the block.
+  const [from, end] = statement.range
+  const breaksBefore =
+    directive &&
+    joiningChangesIgnoredSemicolon(source, lineStartOf(source, from), end)
+  // A line that is kept for a `;` before the block stays as written where the
+  // layout keeps a line break before a directive. Without one the layout would
+  // join its lines, so the block is rewritten.
+  const staysKept =
+    breaksBefore &&
+    block.beforeBrace.some((node, index) =>
+      source.text
+        .slice(
+          (block.beforeBrace[index - 1] ?? block.keyword).range[1],
+          node.range[0],
+        )
+        .includes("\n"),
+    ) &&
+    joiningChangesIgnoredSemicolon(source, from, end)
   if (
     (directive || semicolon !== undefined) &&
     !holdsLineBreak(readOnOneLine(source, block, statement.range)) &&
-    !staysOnTimelineHeaderLine(source, statement)
+    !staysOnTimelineHeaderLine(source, statement) &&
+    !staysKept
   ) {
     // Layout handles a block on its own line. Still check the separator
     // on the preceding line, and record a verbatim line even for the part
@@ -736,6 +759,7 @@ export function descriptionFormOf(
     const following = followingOf(source, statement, kept, semicolon)
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
+    if (breaksBefore) edits.unshift({ range: [from, from], replacement: "\n" })
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })
@@ -766,14 +790,17 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   let textEnd = block.close.range[0]
   while (isWhitespace(source.text[textEnd - 1])) textEnd--
   // A Langium grammar reads only spaces and tabs between the keyword and the
-  // `:`, so other whitespace before a directive there is written as a space.
+  // `:`, so the line feed that is joined after a directive there, and other
+  // whitespace on the line before a directive, are written as a space.
   const edits: TextEdit[] = []
   let from = block.keyword.range[1]
   for (const directive of block.beforeBrace) {
     const gap = [...source.text.slice(from, directive.range[0])]
     if (
-      gap.every(isInlineWhitespace) &&
-      !gap.every((character) => isSpaceOrTab(character))
+      gap.every(isWhitespace) &&
+      (gap.includes("\n") ||
+        (gap.every(isInlineWhitespace) &&
+          !gap.every((character) => isSpaceOrTab(character))))
     )
       edits.push({ range: [from, directive.range[0]], replacement: " " })
     from = directive.range[1]

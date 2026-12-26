@@ -18478,6 +18478,7 @@ state 図では、次の所です。
 [fixture: flowchart/accessibility-lines/title-after-a-directive-at-line-end]
 [fixture: c4/directives/keyword-before-next-line-joined]
 [fixture: eventmodeling/global-directives/line-end-qualified-name-dot-joined]
+[fixture: architecture/description-blocks/line-break-between-directives-before-the-brace]
 [test: architecture/description-blocks/keyword-u2028-before-directive]
 [test: an accDescr block of one line, the separator before the directive]
 [test: an accDescr block over lines, the separator after the directive]
@@ -18493,6 +18494,21 @@ state 図では、次の所です。
 [test: an empty composite state, the separator before the brace]
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
+
+`radar-beta` の軸の名前のように、
+`accDescr` ブロックと同じ行の前の文が `style:#` を持ち、
+行をつなぐと mermaid.js が無視する `;` が変わる所では、
+`accDescr` の前で改行します。
+そのうち、前の文が自分の `;` を持ち、
+`{` の前のディレクティブの前に改行がある所では、
+行はその `;` のために保つので、書かれたまま残します。
+
+[fixture: radar/description-blocks/broken-before-a-block-after-a-style-line]
+[fixture: radar/description-blocks/broken-before-a-block-with-two-directive-lines]
+[fixture: radar/description-blocks/broken-before-a-block-after-a-semicolon-in-a-style-line]
+[fixture: radar/description-blocks/one-line-after-a-style-line-where-the-semicolons-stay]
+[fixture: radar/description-blocks/kept-after-a-semicolon-in-a-style-line-with-two-directive-lines]
+[test: an accDescr block after a style line, a no-break space between directives]
 
 U+00A0 (ノーブレークスペース) などのほかの空白は、書かれたまま印字しない所では、
 改行を残しません。
@@ -18520,6 +18536,7 @@ gantt 図の `accDescr:` や、state の遷移の `-->` の前がその例です
 [test: a C4 title keeps a no-break space at the start of the next line]
 [test: a gantt title keeps a no-break space at the start of the next line]
 [test: a sequence title keeps a no-break space at the start of the next line]
+[test: an accDescr block, a no-break space at the start of the line of a second directive]
 [test: a gantt accDescr line keeps the no-break space and the line break]
 [test: a state transition keeps the no-break space before the directive]
 [test: a state transition keeps the no-break space after the directive]

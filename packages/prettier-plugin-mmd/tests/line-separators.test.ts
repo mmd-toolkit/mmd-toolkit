@@ -53186,6 +53186,16 @@ describe("a no-break space beside a line break after a directive", () => {
       "sequenceDiagram\n  title%%{x}%%\n\u00a0hi\n",
     ],
     [
+      "an accDescr block, a no-break space at the start of the line of a second directive",
+      "architecture-beta\naccDescr %%{x}%%\n\u00a0%%{y}%% { d }\n",
+      "architecture-beta\n  accDescr%%{x}%%%%{y}%%: d\n",
+    ],
+    [
+      "an accDescr block after a style line, a no-break space between directives",
+      'radar-beta\naxis a["style:#x;"] accDescr %%{x}%%\u00a0%%{y}%%\n{ D; }\n',
+      'radar-beta\n  axis a["style:#x;"]\n  accDescr%%{x}%%%%{y}%%: D;\n',
+    ],
+    [
       "a gantt accDescr line keeps the no-break space and the line break",
       "gantt\naccDescr:\u00a0%%{x}%%\nT\n",
       "gantt\n  accDescr:\u00a0%%{x}%%\n    T\n",
