@@ -329,6 +329,34 @@ Venn 図の空行にもこの形を与えます。
 [fixture: venn/blank-lines/mode-trivia]
 [fixture: venn/blank-lines/whitespace-before-empty-braces]
 
+`title` で終わる行 (大文字小文字は問いません。
+名前か `style` の値の末尾です) の後には、
+mermaid.js が次の行と合わせて題に読む場合に、空行を印字します。
+mermaid.js は `title`、改行を含む空白 1 文字、
+改行でない文字の並びを題に読みます
+([規則 12](../../spec/docs/diagrams/venn.md#units-and-contexts))。
+空行があると、最初の改行の次の文字が改行になります。
+行末に空白を残しても同じになりますが、編集ツールが消すことが多く、
+消えると図が拒否されるか、題が付きます。
+[規則 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+により、同じ隙間にシーケンス図と要求図が印字する空行を使います。
+mermaid.js はコメント行を、その前の空行とディレクティブの行ごと取り除くので、
+空行は後に続く最後のコメント行の後に置きます。
+互いに接するディレクティブだけの行は 1 列目に置くので
+([字下げ](#indentation)を参照)、その前とテキストの末尾には、空行は要りません。
+
+[fixture: venn/blank-lines/title-as-set-name]
+[fixture: venn/blank-lines/title-as-style-value]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-space]
+[fixture: venn/blank-lines/title-before-percent-line]
+[fixture: venn/blank-lines/title-before-comment-after-empty-line]
+[fixture: venn/blank-lines/title-before-unclosed-directive]
+[fixture: venn/blank-lines/title-before-directive-and-percent-line]
+[fixture: venn/blank-lines/title-before-touching-directive-line]
+[fixture: venn/blank-lines/title-before-comment-at-end]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-directive-line]
+[fixture: venn/blank-lines/title-before-ignored-semicolon-and-directive-at-end]
+
 入力
 ([blank-lines/blank-runs-input.mmd](../tests/fixtures/venn/blank-lines/blank-runs-input.mmd)):
 

@@ -1445,7 +1445,15 @@ export function readsIndentationAfterTitle(
   name: string,
   end: number,
 ): boolean {
-  const lineFeed = findEndOfTitleLine(source, name, end)
+  // mermaid.js removes the `;` that the line rule ignores after the name, and
+  // they are not printed.
+  let after = end
+  while (
+    isSpaceOrTab(source.text[after] ?? "") ||
+    source.ignoredSemicolons.has(after)
+  )
+    after++
+  const lineFeed = findEndOfTitleLine(source, name, after)
   if (lineFeed === undefined) return false
   let position = lineFeed + 1
   for (;;) {

@@ -306,6 +306,35 @@ venn/blank-lines/directive-groups] [fixture: venn/blank-lines/fragment-gaps]
 [fixture: venn/blank-lines/mode-trivia] [fixture:
 venn/blank-lines/whitespace-before-empty-braces]
 
+An empty line is printed after a line that ends with `title`, in any letter
+case, as a name or at the end of a `style` value, where mermaid.js would
+otherwise read the next line with it as a title. mermaid.js reads `title`, one
+whitespace character, a line feed included, and the characters after it that are
+not a line feed as a title
+([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)); with the empty
+line, the character after the first line feed is a line feed. A space left at
+the end of the line would do the same, but editors remove it, and without it the
+diagram is rejected or takes a title.
+[Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+the empty line that sequence and requirement diagrams print for the same gap.
+mermaid.js removes a comment line together with the empty lines and the lines of
+directives before it, so the empty line stands after the last comment line that
+follows. No empty line is needed before lines of directives that touch each
+other, which stand at the first column (see [Indentation](#indentation)), or at
+the end of the text.
+
+[fixture: venn/blank-lines/title-as-set-name] [fixture:
+venn/blank-lines/title-as-style-value] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-space] [fixture:
+venn/blank-lines/title-before-percent-line] [fixture:
+venn/blank-lines/title-before-comment-after-empty-line] [fixture:
+venn/blank-lines/title-before-unclosed-directive] [fixture:
+venn/blank-lines/title-before-directive-and-percent-line] [fixture:
+venn/blank-lines/title-before-touching-directive-line] [fixture:
+venn/blank-lines/title-before-comment-at-end] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-directive-line] [fixture:
+venn/blank-lines/title-before-ignored-semicolon-and-directive-at-end]
+
 Input
 ([blank-lines/blank-runs-input.mmd](../tests/fixtures/venn/blank-lines/blank-runs-input.mmd)):
 
