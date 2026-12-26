@@ -1550,6 +1550,9 @@ semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 `B;;end end;` のように行の規則がメンバーになる `;` を無視しないときや、
 ほかの subgraph の `;` や見出しの整形で増える `;` のように、
 mermaid.js が読むほかの `;` がそのメンバーを与えるときがそうです。
+そのような部分のすぐ後ろにあり、書かれた行で規則が無視する `;` は、
+改行と一緒になくなるので、行を残す理由になりません。
+`B;accDescr {style:#x}end ;` は、この `;` なしで印字します。
 そのような部分が別のそのような部分の内側にあるときは、
 外側の部分がまとめて書かれたまま印字されるので、
 内側の部分の終わりで行を分けることはありません。
@@ -1564,6 +1567,8 @@ mermaid.js が読むほかの `;` がそのメンバーを与えるときがそ�
 [fixture: semicolons/end-moved-after-what-is-written-without-a-style-match]
 [fixture: semicolons/end-moved-after-a-written-member-that-another-subgraph-has]
 [fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+[fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
 

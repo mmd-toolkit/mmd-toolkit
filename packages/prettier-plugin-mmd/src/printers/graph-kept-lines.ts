@@ -1380,12 +1380,14 @@ function findUnitBefore(
 /**
  * Whether the `;` at `offset`, which the line rule ignores, is an empty
  * statement of a subgraph, a flow, or a `global` once it is read, which gives
- * it the member `;`. `moved` are the closings that go to lines of their own.
+ * it the member `;`. `breaks` are the offsets at which the line is split: a
+ * line break takes the place of a `;` that follows what is printed as written
+ * or a closing that goes to a line of its own.
  */
 function readsAsEmptyStatement(
   source: Source,
   offset: number,
-  moved: readonly number[],
+  breaks: readonly number[],
 ): boolean {
   const [container] = nodesAt(source, offset)
   if (
@@ -1396,6 +1398,7 @@ function readsAsEmptyStatement(
     return false
   const before = findUnitBefore(source, offset)
   if (before === null) return true
+  if (breaks.includes(before.end)) return false
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
@@ -1405,7 +1408,7 @@ function readsAsEmptyStatement(
     before.node?.type === "AgentflowFlowStatement" ||
     before.node?.type === "AgentflowGlobalStatement"
   )
-    return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
+    return !breaks.includes(findGraphEndKeyword(source, before.node).range[0])
   return isDescriptionBlockNode(before.node)
 }
 
@@ -1441,9 +1444,9 @@ export function findMemberEffect(
   // statement to a line. The pieces that `edits` cut are read as joined lines.
   const splits = edits.some(({ replacement }) => replacement.includes("\n"))
   const onlyClosingsCut = starts.length > 0 && !splits
-  // A `;` after an `end` that moves is not printed. Where the split stage
+  // A `;` that a line break replaces is not printed. Where the split stage
   // rewrites the text, the `;` stays and is read anew.
-  const moved = splits ? [] : closings
+  const breaks = splits ? [] : starts
   const ignored = findSemicolonsIgnoredAfterEdits(source, line, [])
   const printed = new Set(
     findSemicolonsIgnoredAfterEdits(source, line, edits, starts),
@@ -1464,7 +1467,7 @@ export function findMemberEffect(
       (offset) =>
         !printed.has(offset) &&
         !edits.some(({ range }) => range[0] <= offset && offset < range[1]) &&
-        readsAsEmptyStatement(source, offset, moved),
+        readsAsEmptyStatement(source, offset, breaks),
     ),
   }
 }
