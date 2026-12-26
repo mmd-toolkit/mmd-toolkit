@@ -4186,16 +4186,26 @@ click-statements/erased-click-in-global-then-empty-description-block] [fixture:
 click-statements/click-then-empty-description-block-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
-Directives that touch each other on the line of the `end` of a container move to
-a line of their own (see [Directives](#directives)), which is then the line
-right after the statement and stands at the first column. So neither a line of
-only a `;` nor the whitespace after the statement is printed before them:
-`click A href click "/go"`, a line of only a `;`, and `%%{wrap}%% end` are
-printed without the `;`. Directives with whitespace between them leave a line of
-whitespace, so the `;` stays before them.
+Where closed directives that touch each other are all that stands before the
+`end` of a container on its line, they move to a line of their own (see
+[Directives](#directives)). Where the line of the `end` is the next line after
+such a statement, they are printed right after it, at the first column, and the
+whitespace after the statement is not printed. So it is where a line of one `;`
+stands between the statement and that line, and the statement's line has no
+whitespace at its end: `click A href click "/go"`, a line of only a `;`, and
+`%%{wrap}%% end` are printed without the `;`. Where an empty line stands there,
+the directives are indented as the statements are, and the whitespace after the
+statement is not printed either. With whitespace between the directives, their
+line is one of whitespace once mermaid.js removes them, so a `;` line right
+before it stays. A directive that is not closed takes the line feed after it, so
+its line leaves no empty line. Where one stands among the directives, a `;` line
+or the whitespace at the end of the statement's line right before them stays,
+and the spaces and tabs after that directive are not printed.
 
 [fixture:
 click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-touching-directives-on-the-line-of-end]
 [fixture:
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
 [fixture:
@@ -4204,23 +4214,37 @@ click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-t
 click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
 [fixture:
 click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-directive-and-semicolon-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-directive-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
+[fixture:
+click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
 
-Only that line stands at the first column. After an empty line, a comment line,
-or a line of only a directive or of only an empty description block, mermaid.js
-accepts the whitespace that a directive or a block leaves, so such a line there
-stands at the indentation of the statements, as everywhere in a block (see
-[Directives](#directives)). Of two such lines after the statement, the first
-stands at the first column and the second is indented, whichever of a directive
-and an empty description block each is, since the first leaves an empty line. A
-`;` that is dropped at the start or at the end of the line does not count, so
-`%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a directive. A comment
-line, and a directive with a comment after it on its line, are read at the
-indentation of the statements and stay there. A block stands at the first column
-with the directives that touch it, as `%%{init: {}}%%accDescr {}` does, on one
-line, and a comment after it on its line stays on that line, also a comment that
-ends with a `;`, as in `accDescr {}%% c;`. A block that stands on the line of
-the statement, after whitespace, is a statement of its own and is printed on the
-next line, at the first column, with the whitespace before it dropped.
+Of the lines of only a directive or of only an empty description block, only the
+one right after the statement stands at the first column. After an empty line, a
+comment line, or a line of only a directive or of only an empty description
+block, mermaid.js accepts the whitespace that a directive or a block leaves, so
+such a line there stands at the indentation of the statements, as everywhere in
+a block (see [Directives](#directives)). Of two such lines after the statement,
+the first stands at the first column and the second is indented, whichever of a
+directive and an empty description block each is, since the first leaves an
+empty line. A `;` that is dropped at the start or at the end of the line does
+not count, so `%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a
+directive. A comment line, and a directive with a comment after it on its line,
+are read at the indentation of the statements and stay there. A block stands at
+the first column with the directives that touch it, as
+`%%{init: {}}%%accDescr {}` does, on one line, and a comment after it on its
+line stays on that line, also a comment that ends with a `;`, as in
+`accDescr {}%% c;`. A block that stands on the line of the statement, after
+whitespace, is a statement of its own and is printed on the next line, at the
+first column, with the whitespace before it dropped.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]

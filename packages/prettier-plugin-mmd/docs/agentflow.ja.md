@@ -4493,21 +4493,37 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/click-then-empty-description-block-kept]
 [fixture: click-statements/empty-forms-then-empty-description-block-kept]
 
-コンテナの `end` の行にある、互いに接する指令は、独立した行に移ります。
+コンテナの `end` の行で、`end` の前にあるのが、
+閉じていて互いに接する指令だけなら、その指令は独立した行に移ります。
 詳しくは [ディレクティブ](#directives) を参照してください。
-その行が文のすぐ後の行になり、1 列目に置きます。
-そのため、`;` だけの行も、文の後の空白も、指令の前には印字しません。
-`click A href click "/go"`、`;` だけの行、`%%{wrap}%% end` は、
-`;` を除いて印字します。
-空白を挟んで並ぶ指令は空白だけの行を残すので、`;` はその前に残します。
+`end` の行がこの文の次の行なら、指令は文の直後の行の 1 列目に置き、
+文の後の空白は印字しません。
+文と `end` の行の間に `;` 1 つだけの行があり、
+文の行の終わりに空白がないときも同じで、`click A href click "/go"`、
+`;` だけの行、`%%{wrap}%% end` は、`;` を除いて印字します。
+間に空行があるときは、指令を文と同じ字下げにし、
+文の後の空白はやはり印字しません。
+指令の間に空白があると、指令を取り除いた行が空白だけの行になるので、
+直前の `;` の行は残します。
+閉じていない指令は後ろの改行も取り除くので、その行は空の行を残しません。
+指令の中にそれがあるとき、直前の `;` の行か、直前の文の行の終わりの空白は残し、
+閉じていない指令の後の空白とタブは印字しません。
 
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-touching-directives-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
 [fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-and-semicolon-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-unclosed-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-closed-and-unclosed-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-unclosed-directive-and-tab-on-the-line-of-end]
 
-1 列目に置くのは、その行だけです。
+指令だけ、または空の説明ブロックだけの行のうち、
+1 列目に置くのは文の直後の行だけです。
 空行、コメント行、指令だけの行、空の説明ブロックだけの行の後では、
 指令や空の説明ブロックが残す空白を mermaid.js が受け付けるので、
 そこのそれらの行は、ブロックの中のほかの行と同じく、文の字下げに置きます。

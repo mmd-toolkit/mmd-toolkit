@@ -575,8 +575,11 @@ export interface PrintedBlock {
   readonly lines: readonly Line[]
   /** Items on the line that closes the block, before what closes it. */
   readonly endLeading: ItemRun | null
-  /** Whether `endLeading` holds directives and nothing else. */
-  readonly endLeadingDirectivesOnly: boolean
+  /**
+   * Whether `endLeading` holds directives and nothing else and moves to a line
+   * of its own, off the line of what closes the block.
+   */
+  readonly movesEndLeading: boolean
   /**
    * The indentation that `endLeading`, a line of only directives, keeps (see
    * `BlockRules.keepsDirectiveLinesUnindented`), or undefined.
@@ -907,9 +910,10 @@ export function printBlock<Statement extends Positioned>(
    * `PrintedBlock.keepsBlankBeforeClosing` keeps for the statement. A line of
    * only directives with whitespace between them is no such line either: it is
    * a line of whitespace once mermaid.js removes them, as the line of a
-   * statement is. Directives that move off the closing
-   * (`leadingLeavesClosing`, see `printClosedBlock`) stand on a line of their
-   * own here already, which is at the first column where they touch each other,
+   * statement is. Closed directives that move off the closing, and so leave an
+   * empty line (`movesClosedDirectivesOff`, see `printClosedBlock`), stand on a
+   * line of their own here already, which is at the first column where they
+   * touch each other,
    * so the line right after the statement is as `addItemLines` would find it
    * when the printed text is formatted again.
    */
@@ -917,13 +921,13 @@ export function printBlock<Statement extends Positioned>(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
-    leadingLeavesClosing: boolean,
+    movesClosedDirectivesOff: boolean,
   ): boolean {
     const [first] = gap.lines
     if (first !== undefined)
       return first.blankBefore || !leavesWhitespaceOnly(first)
     if (
-      leadingLeavesClosing &&
+      movesClosedDirectivesOff &&
       (gap.blankAfter ||
         (gap.leadingDirectivesOnly && gap.leading?.spaceWithin !== true))
     )
@@ -1236,7 +1240,7 @@ export function printBlock<Statement extends Positioned>(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
-    leadingLeavesClosing = false,
+    movesClosedDirectivesOff = false,
   ): void {
     const previous = statements[nextIndex - 1]
     blankLinePending =
@@ -1270,7 +1274,7 @@ export function printBlock<Statement extends Positioned>(
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
-      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn, leadingLeavesClosing)
+      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn, movesClosedDirectivesOff)
     ) {
       const whitespace = writtenWhitespaceAfter(gap.trailing)
       if (whitespace !== "") appendWhitespace(lines, whitespace)
@@ -2209,21 +2213,38 @@ export function printBlock<Statement extends Positioned>(
       ? lines.length
       : undefined
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
-  const endLeadingDirectivesOnly =
-    gap.leading !== null &&
-    gap.leading.printsOnlyAbsentItems &&
-    findTriviaBetween(source, ...gap.leading.range).some(
-      (item) => item.type === "Directive",
+  const endDirectives =
+    gap.leading !== null && gap.leading.printsOnlyAbsentItems
+      ? findTriviaBetween(source, ...gap.leading.range).filter(
+          (item) => item.type === "Directive",
+        )
+      : []
+  const endLeadingDirectivesOnly = endDirectives.length > 0
+
+  /**
+   * Whether directives before the closing move from its line to one of their
+   * own (see `printClosedBlock`). A closing that stays on the last line, or
+   * that follows a text kept as written, keeps the items before it, and the
+   * top-level block has no closing.
+   */
+  function movesEndLeading(closingJoin: string | null): boolean {
+    return (
+      endLeadingDirectivesOnly &&
+      !bounds.isTopLevel &&
+      !keepsEnd &&
+      triviaEnd === undefined &&
+      closingJoin === null
     )
+  }
+
+  // A directive that is not closed takes the line feed after it, so its line
+  // leaves no empty line behind.
   addItemLines(
     gap,
     statements.length,
     false,
-    endLeadingDirectivesOnly &&
-      !bounds.isTopLevel &&
-      !keepsEnd &&
-      triviaEnd === undefined &&
-      findClosingJoin(offset, lines.length > 0) === null,
+    movesEndLeading(findClosingJoin(offset, lines.length > 0)) &&
+      endDirectives.every((directive) => directive.closed),
   )
   const closingJoin = findClosingJoin(offset, lines.length > 0)
   const endLeadingIndentation =
@@ -2292,6 +2313,13 @@ export function printBlock<Statement extends Positioned>(
       else if (!bounds.isTopLevel) keepsBlankBeforeClosing = true
     }
   }
+  // A directive that is not closed holds the spaces and tabs after it, which
+  // would end its line once the closing has left it, and a second formatting
+  // would leave them out (docs/agentflow.md, Click statements).
+  const trimsEndLeading =
+    movesEndLeading(closingJoin) &&
+    endDirectives.at(-1)?.closed === false &&
+    endsRejectingStatement(gap, statements.length)
   return {
     headerTrailing,
     ...(keepsEnd
@@ -2320,8 +2348,15 @@ export function printBlock<Statement extends Positioned>(
     continuesOpeningLine,
     openingStretchAsWrittenEnd,
     lines,
-    endLeading: gap.leading,
-    endLeadingDirectivesOnly,
+    endLeading:
+      trimsEndLeading && gap.leading !== null
+        ? {
+            ...gap.leading,
+            doc: [gap.leading.doc, builders.trim],
+            endsWithWhitespace: false,
+          }
+        : gap.leading,
+    movesEndLeading: movesEndLeading(closingJoin),
     endLeadingIndentation: movedToFirstColumn.has(lines.length)
       ? ""
       : endLeadingIndentation,
@@ -2433,12 +2468,7 @@ export function printClosedBlock(
   options: ParserOptions<MermaidAst>,
 ): Doc {
   const bodyIndentation = indentationOf(options, depth + 1)
-  // A closing that stays on the last line, or that follows a text kept as
-  // written, keeps the items before it.
-  const movesEndLeading =
-    block.endLeadingDirectivesOnly &&
-    block.closingJoin === null &&
-    block.writtenEnd === undefined
+  const { movesEndLeading } = block
   const lines = movesEndLeading ? linesWithEndLeading(block) : block.lines
   const last = lines.at(-1) ?? header
   const [first] = lines
