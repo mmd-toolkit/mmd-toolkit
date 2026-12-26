@@ -2460,7 +2460,7 @@ export function touchesStyleRuleStretch(
           start,
           end,
           [...findPrintedLineCuts(source), lineFrom].sort((a, b) => a - b),
-          printedIgnoredSemicolonsOf(source),
+          printedReadingOf(source),
           omittedEbnfColonsOf(source),
         )
       : findStyleRuleStretches(source)
