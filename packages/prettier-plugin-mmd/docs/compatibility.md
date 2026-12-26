@@ -16044,10 +16044,10 @@ When a block followed by an ignored `;` stays on the line of a preceding
 statement, the formatter checks the line as it will be printed, with the block
 in the colon form. In a
 [flowchart or swimlane](./flowchart.md#statements-one-per-line) or an
-[agentflow diagram](./agentflow.md#kept-lines), it keeps the gaps needed for the
-[line rule](#lines-that-hold-a-) to ignore that `;` without also ignoring a `;`
-that counts as a member. If the last `;` would still enter the description, the
-whole line stays as written apart from its indentation.
+[agentflow diagram](./agentflow.md#kept-lines), it can keep a whole list of
+styles as written so the [line rule](#lines-that-hold-a-) still ignores that `;`
+and reads a `;` that counts as a member. If the last `;` would still enter the
+description, the whole line stays as written apart from its indentation.
 
 [fixture:
 flowchart/statements-one-per-line/classdef-before-style-and-description]
@@ -16074,6 +16074,18 @@ agentflow/kept-lines/style-before-global-description-block] [fixture:
 agentflow/kept-lines/description-before-flow-end] [fixture:
 agentflow/kept-lines/description-before-global-end]
 
+With two [flowchart](./flowchart.md#statements-one-per-line) description blocks
+on one line, printing the first with a colon ends the line after its text. The
+line rule applies to each resulting line. After `A-->click;B["style:"];`, the
+formatter splits `accDescr{%%{init: {}}%%# a};accDescr {d};` and prints
+`accDescr: d` on its own line. After `A-->click;style A fill:#f00,stroke:red;`,
+splitting `accDescr %%{x}%%{a};accDescr %%{x}%%{d};` would make the first line
+lose the `;` that ends the style and the second read the last `;` into the
+description. The line stays as written.
+
+[fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
+[fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
+
 In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
 `#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
 change the description from `# d` to `# d;`. The same holds in
@@ -16098,13 +16110,15 @@ In a treemap or treeView, a comment touching that `;` stays there, as in
 `accDescr {style:}accDescr{# d};%% c`. In a treemap, two spaces before `%% c` on
 this line stay there too. They supply the
 [indentation of the next row](./treemap.md#carried-indentation), so the
-[body stays as written](./treemap.md#semicolons) and `"a": 1` starts at the
+[body keeps its indentation](./treemap.md#semicolons) and `"a": 1` starts at the
 first column. Indenting that row again would give it two runs of indentation,
-which mermaid.js rejects.
+which mermaid.js rejects. A preceding `accDescr {%%{init: {}}%%first}` still
+prints as `accDescr: %%{init: {}}%% first`.
 
 [fixture: treemap/description-blocks/block-opening-gap-before-comment] [fixture:
 treeview/description-blocks/block-opening-gap-before-comment] [fixture:
-treemap/description-blocks/block-opening-gap-before-spaced-comment]
+treemap/description-blocks/block-opening-gap-before-spaced-comment] [fixture:
+treemap/description-blocks/directive-before-text-in-kept-body]
 
 A `;` in the comment itself does not enter the description. In a radar diagram,
 `axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.

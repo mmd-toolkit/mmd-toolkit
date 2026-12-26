@@ -2344,13 +2344,16 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [fixture: kept-lines/flow-description-after-data-kept]
 [fixture: kept-lines/flow-description-with-directive]
 
-`A-->click;flow f` でフローが始まり、
-本文に `style B fill:#f00,stroke:red;accDescr {d};` で終わる行があるときも、
-本文を字下げし、矢印の両側に空白を入れます。
-`X-->Y` を `X --> Y` と印字し、
-次の行を `B --> click;style B fill:#f00,stroke:red;accDescr: d;` と印字します。
+`A-->click;flow f` でフローが始まるときも、本文を字下げし、
+`X-->Y` を `X --> Y` と印字します。
+次の行が `B-->click;style B fill:#f00,stroke:red;accDescr {d};` のときは、
+`B-->click;` があるので、スタイルと説明が同じ行に残ります。
+`B --> click;style B fill:#f00,stroke:red;accDescr: d;` と印字します。
+`B-->click;` がないときは、
+`style B fill: #f00, stroke: red` と `accDescr: d` を別々の行に印字します。
 
 [fixture: kept-lines/joined-header-and-body-description]
+[fixture: kept-lines/joined-header-and-split-body-description]
 
 `A-->click;style A fill:red;flow;accDescr{# d};` では、
 `accDescr: # d` のコロンの後の空白だけで `:` が `#` に届かなくなります。

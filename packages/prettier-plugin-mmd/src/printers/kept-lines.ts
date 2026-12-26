@@ -3637,7 +3637,8 @@ interface ReadableSegment {
  * stays in the text, which the rule reads, and so does a comment of a diagram
  * that reads its comment lines. For a line as printed, the spacing `edits` in
  * source order apply, and the characters at the offsets in `omitted` are
- * skipped. An edit can include the colon between two gaps, which keeps its
+ * skipped. A line break inserted after a description starts a new segment.
+ * An edit can include the colon between two gaps, which keeps its
  * offset for the gaps it can reach. The replacement whitespace has no source
  * offset and is marked with -1.
  */
@@ -3663,12 +3664,25 @@ function readSegments(
   let nextRemoved = 0
   let nextTrivia = 0
   let nextEdit = 0
+
+  /** A line break or a line separator ends the reach of both rules. */
+  function endSegment(): void {
+    segments.push({ text, offsets })
+    text = ""
+    offsets = []
+  }
+
   for (let offset = start; offset < end; offset++) {
     const edit = edits[nextEdit]
     if (edit !== undefined && edit.range[0] === offset) {
-      text += edit.replacement
-      for (const character of edit.replacement)
-        offsets.push(character === ":" ? source.text.indexOf(":", offset) : -1)
+      if (edit.replacement === "\n") endSegment()
+      else {
+        text += edit.replacement
+        for (const character of edit.replacement)
+          offsets.push(
+            character === ":" ? source.text.indexOf(":", offset) : -1,
+          )
+      }
       nextEdit++
       offset = edit.range[1] - 1
       continue
@@ -3694,9 +3708,7 @@ function readSegments(
       (character === "\u2028" || character === "\u2029") &&
       (item === undefined || item.range[0] > offset)
     ) {
-      segments.push({ text, offsets })
-      text = ""
-      offsets = []
+      endSegment()
       continue
     }
     text += character
@@ -4175,7 +4187,7 @@ export function findDirectionValueEnd(
  * including a `;` that is a statement of the enclosing subgraph
  * (docs/flowchart.md, Semicolons).
  */
-function printedLineOf(
+export function printedLineOf(
   source: Source,
   offset: number,
   splitClosings?: readonly number[],

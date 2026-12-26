@@ -1392,10 +1392,10 @@ style のない `classDef` でも同じです。
 [fixture: semicolons/style-gap-joined]
 
 複数行にわたる文の保護区間は元の列を保ち、内部の行に字下げを足しません。
-保持する行が行の境界を拘束する場合は、本文を原文保持します。
-一部の行の字下げだけを固定して残りをそろえません。
+そのまま残す行で行の境界が決まるときは、本文を書かれたままにします。
+先にコロンの形にする説明ブロックだけは、その形で印字します。
 子の原文の桁を保ったまま節を字下げすると、mermaid.js は別の図を描くため、
-本文の保持を、普通の改行や空白の選択より優先します。
+その字下げを保つことを、普通の改行や空白の選択より優先します。
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1416,6 +1416,16 @@ style のない `classDef` でも同じです。
 [fixture: treemap/semicolons/protected-class-tabs]
 
 [test: treemap/semicolons/protected-later-atom]
+
+`accDescr {style:}accDescr{# d};  %% c` の `%% c` の前の空白 2 つが、
+次の行の字下げになるときは、その字下げを保ちます。
+このときも、前の行の `accDescr {%%{init: {}}%%first}` は、
+[コロンの形](./compatibility.ja.md#1-行の説明ブロック)で
+`accDescr: %%{init: {}}%% first` と印字します。
+[ディレクティブの両側に空白を 1 つずつ](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+置きます。
+
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
 入力（エスケープ表記）: `"treemap\nclassDef zz\n   color:#navy;;"`
 

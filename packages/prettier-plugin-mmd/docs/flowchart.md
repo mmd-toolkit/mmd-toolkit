@@ -600,6 +600,43 @@ whole line stays as written.
 [fixture: statements-one-per-line/block-opening-gap-split] [fixture:
 statements-one-per-line/block-opening-gap-directive-after-style]
 
+When two description blocks share a line, the colon form of the first ends its
+line. The [line rule](../../spec/docs/common.md#style-and-classdef-lines) then
+applies to each line separately. In
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};`, the first
+line ends in `accDescr: %%{init: {}}%% # a`. The second block is now on a line
+without `style`, so the two `;` around it are separate statements. At the top
+level they drop, leaving `accDescr: d`. In a subgraph each `;` goes on a line of
+its own, with `accDescr: d` between them, whether the blocks were in the body or
+on the header line after `subgraph s["x:"];`.
+
+[fixture: statements-one-per-line/two-descriptions-after-label] [fixture:
+statements-one-per-line/two-descriptions-in-body] [fixture:
+statements-one-per-line/two-descriptions-on-header]
+
+After `A-->click;style A fill:#f00,stroke:red;`, the formatter prints
+`accDescr {a};accDescr {d};` as `accDescr { a };accDescr: d;`. With a directive
+after `a`, it prints `accDescr {a%%{init: {}}%%};accDescr: d;`. The first block
+keeps its braces because the second statement stays on its line. The styles stay
+together so the last `;` stays out of the description.
+
+[fixture: statements-one-per-line/two-descriptions-without-directives] [fixture:
+statements-one-per-line/two-descriptions-after-text]
+
+With `accDescr %%{x}%%{a};accDescr {d};` after the same style, the directive
+before the opening brace would put the first description in the colon form and
+end the line after `a`. The last `;` on that line would then be the one after
+`stroke:red`. Ignoring it would make the description part of the style, so the
+line stays as written. With `accDescr %%{x}%%{d};` second, the split would also
+give the second description the text `d;`. In a subgraph with
+`accDescr {%%{init: {}}%%a};accDescr {d};end` after the style, moving `end`
+would allow the same split on the next formatting. The line stays as written
+with `end` on it.
+
+[fixture: statements-one-per-line/two-descriptions-before-brace] [fixture:
+statements-one-per-line/two-descriptions-with-directives] [fixture:
+statements-one-per-line/two-descriptions-before-end]
+
 Input
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 

@@ -647,6 +647,46 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/block-opening-gap-split]
 [fixture: statements-one-per-line/block-opening-gap-directive-after-style]
 
+説明ブロックが 1 行に 2 つあるときは、前のブロックをコロンの形にすると、
+そこで行が分かれます。
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)は、
+分かれた後の行ごとに働きます。
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};` では、
+最初の行は `accDescr: %%{init: {}}%% # a` で終わります。
+後のブロックは `style` のない行に移るので、前後の `;` はそれぞれ文になります。
+最上位ではどちらも落とし、`accDescr: d` と印字します。
+サブグラフの本文でも、見出しの行の `subgraph s["x:"];` の後でも、
+それぞれの `;` を独立した行に印字し、その間に `accDescr: d` を印字します。
+
+[fixture: statements-one-per-line/two-descriptions-after-label]
+[fixture: statements-one-per-line/two-descriptions-in-body]
+[fixture: statements-one-per-line/two-descriptions-on-header]
+
+`A-->click;style A fill:#f00,stroke:red;` に続く `accDescr {a};accDescr {d};`
+は、`accDescr { a };accDescr: d;` と印字します。
+`a` の後にディレクティブがあるときは、
+`accDescr {a%%{init: {}}%%};accDescr: d;` と印字します。
+後の文が同じ行に残るので、前のブロックには波かっこを残します。
+最後の `;` が説明に入らないように、スタイルの並びをそのまま保ちます。
+
+[fixture: statements-one-per-line/two-descriptions-without-directives]
+[fixture: statements-one-per-line/two-descriptions-after-text]
+
+同じスタイルに `accDescr %%{x}%%{a};accDescr {d};` が続くときは、
+開き波かっこの前にディレクティブがあるので、
+前の説明をコロンの形にすると `a` の後で行が分かれます。
+すると、最初の行の最後の `;` は `stroke:red` の後のものになります。
+これを無視すると説明がスタイルに入るので、行を書かれたままにします。
+後のブロックが `accDescr %%{x}%%{d};` のときは、
+行を分けると後の説明も `d;` に変わります。
+サブグラフの中でスタイルに `accDescr {%%{init: {}}%%a};accDescr {d};end`
+が続くときは、`end` を別の行に移すと、次の整形で同じように行が分かれます。
+そこで、`end` も含めて行を書かれたままにします。
+
+[fixture: statements-one-per-line/two-descriptions-before-brace]
+[fixture: statements-one-per-line/two-descriptions-with-directives]
+[fixture: statements-one-per-line/two-descriptions-before-end]
+
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):
 
