@@ -725,38 +725,31 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
-    name: "usecase: stereotype padding drops a redundant U+2029",
-    id: "usecase/stereotypes/semicolon-trim-ps",
+    name: "usecase: stereotype padding keeps U+2029 with no later semicolon",
+    id: "usecase/stereotypes/semicolon-ps-no-later-semicolon",
     input: "usecase-beta\nactor A << x style:#a  ;  \u2029>>\n",
-    output: "usecase-beta\n  actor A <<x style:#a ;>>\n",
-    options: {},
-  },
-  {
-    name: "usecase: stereotype padding keeps a trailing U+2028",
-    id: "usecase/stereotypes/semicolon-keep-trailing-ls",
-    input: "usecase-beta\nactor A << x style:#a  ;  \u2028>>, B << y; >>\n",
-    output: "usecase-beta\n  actor A << x style:#a  ;  \u2028>>, B << y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a  ;  \u2029>>\n",
     options: {},
   },
   {
     name: "usecase: stereotype padding keeps a trailing U+2029",
     id: "usecase/stereotypes/semicolon-keep-trailing-ps",
     input: "usecase-beta\nactor A << x style:#a  ;  \u2029>>, B << y; >>\n",
-    output: "usecase-beta\n  actor A << x style:#a  ;  \u2029>>, B << y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a  ;  \u2029>>, B <<y;>>\n",
     options: {},
   },
   {
     name: "usecase: stereotype padding keeps a leading U+2029",
     id: "usecase/stereotypes/semicolon-keep-leading-ps",
     input: "usecase-beta\nactor A << x style:#a; >>, B <<\u2029y;>>\n",
-    output: "usecase-beta\n  actor A << x style:#a; >>, B <<\u2029y;>>\n",
+    output: "usecase-beta\n  actor A <<x style:#a;>>, B <<\u2029y;>>\n",
     options: {},
   },
   {
     name: "usecase: stereotype padding keeps a semicolon visible",
     id: "usecase/stereotypes/semicolon-newly-ignored",
     input: "usecase-beta\nactor A << x style:#a\u2029>>, B << y; >>\n",
-    output: "usecase-beta\n  actor A << x style:#a\u2029>>, B << y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a\u2029>>, B <<y;>>\n",
     options: {},
   },
   {
@@ -765,7 +758,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\nactor A << x style:#a; \u2028>>, B << y style:#b; >>\n",
     output:
-      "usecase-beta\n  actor A << x style:#a; \u2028>>, B << y style:#b; >>\n",
+      "usecase-beta\n  actor A <<x style:#a; \u2028>>, B <<y style:#b;>>\n",
     options: {},
   },
   {
@@ -774,15 +767,141 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\nactor A << x style:#a; >>, B <<\u2029y\u2029>>, C << z; >>\n",
     output:
-      "usecase-beta\n  actor A << x style:#a; >>, B <<\u2029y\u2029>>, C << z; >>\n",
+      "usecase-beta\n  actor A <<x style:#a;>>, B <<\u2029y\u2029>>, C <<z;>>\n",
     options: {},
   },
   {
     name: "usecase: stereotype padding with U+2029 in two stereotypes",
     id: "usecase/stereotypes/semicolon-separate-stereotypes",
     input: "usecase-beta\nactor A << x style:#a; \u2029>>, B <<\u2029y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a; \u2029>>, B <<\u2029y;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding after a final greater-than sign",
+    id: "usecase/stereotypes/semicolon-ps-after-final-gt",
+    input: "usecase-beta\nactor A <<style:#a; x>\u2029>>, B <<y style:#c;>>\n",
     output:
-      "usecase-beta\n  actor A << x style:#a; \u2029>>, B <<\u2029y; >>\n",
+      "usecase-beta\n  actor A <<style:#a; x>\u2029>>, B <<y style:#c;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding before an attribute",
+    id: "usecase/stereotypes/semicolon-ps-before-attribute",
+    input: 'usecase-beta\nactor A <<style:#a>>, B <<\u2029role key="v";>>\n',
+    output: 'usecase-beta\n  actor A <<style:#a>>, B <<\u2029role key="v";>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding after a final directive",
+    id: "usecase/stereotypes/semicolon-ps-after-final-directive",
+    input:
+      "usecase-beta\nactor A <<x style:#a; %%{x}%%\u2029>>, B <<y style:#c;>>\n",
+    output:
+      "usecase-beta\n  actor A <<x style:#a; %%{x}%%\u2029>>, B <<y style:#c;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding before a leading directive",
+    id: "usecase/stereotypes/semicolon-ps-before-leading-directive",
+    input:
+      "usecase-beta\nactor A <<y style:#c;>>, B <<\u2029%%{x}%% z>>, C <<style:#d;>>\n",
+    output:
+      "usecase-beta\n  actor A <<y style:#c;>>, B <<\u2029%%{x}%% z>>, C <<style:#d;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding after a leading directive",
+    id: "usecase/stereotypes/semicolon-ls-after-leading-directive",
+    input: "usecase-beta\nactor A <<%%{x}%%\u2028x style:#a;  >>\n",
+    output: "usecase-beta\n  actor A <<%%{x}%%\u2028x style:#a;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding before two semicolons in the next actor",
+    id: "usecase/stereotypes/semicolon-ps-before-pair-in-next-actor",
+    input:
+      "usecase-beta\nactor A << %%{x}%% classDef\u2029>>, B << x style:#b  ;;  %%{d}%%>>\n",
+    output:
+      "usecase-beta\n  actor A << %%{x}%% classDef\u2029>>, B <<x style:#b  ;;%%{d}%%>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding before a repeated actor",
+    id: "usecase/stereotypes/semicolon-ps-before-repeated-actor",
+    input:
+      "usecase-beta\nactor A << %%{x}%% style:#a\u2029>>, B <<y;>>\nactor B <<y;>>\n",
+    output:
+      "usecase-beta\n  actor A << %%{x}%% style:#a\u2029>>, B <<y;>>\n  actor B <<y;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding after a comment inside the text",
+    id: "usecase/stereotypes/semicolon-ps-after-interior-comment",
+    input:
+      "usecase-beta\nactor A <<x\u2028\n\u2028%% c\nstyle:#a\u2029>>, B <<y;>>\n",
+    output:
+      "usecase-beta\n  actor A <<x\u2028\n\u2028 %% c\nstyle:#a\u2029>>, B <<y;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding in the actor after a comment line",
+    id: "usecase/stereotypes/semicolon-ps-in-actor-after-comment",
+    input:
+      "usecase-beta\nactor A <<classDef\u2029%% c\n>>, B <<style:#b ;\u2029>>, C <<style:#c;>>\n",
+    output:
+      "usecase-beta\n  actor A <<classDef\u2029%% c\n>>, B <<style:#b ;\u2029>>, C <<style:#c;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with a comment just before the closer",
+    id: "usecase/stereotypes/semicolon-ps-comment-before-closer",
+    input: "usecase-beta\nactor A << x style:#a\u2029%% c\n>>, B << y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a\u2029%% c\n>>, B <<y;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with two trailing separators in a list",
+    id: "usecase/stereotypes/semicolon-two-trailing-separators",
+    input:
+      "usecase-beta\nactor A << %%{d}%% classDef\u2029>>, B << style:#b ;\u2029>>, C << style:#c; >>\n",
+    output:
+      "usecase-beta\n  actor A << %%{d}%% classDef\u2029>>, B <<style:#b ;\u2029>>, C <<style:#c;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with an ignored semicolon in a label",
+    id: "usecase/stereotypes/semicolon-ls-after-label",
+    input: "usecase-beta\nA[style:#a;] <<  x  \u2028>>\n",
+    output: "usecase-beta\n  A[style:#a;] <<x  \u2028>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding before an arrow and a target label",
+    id: "usecase/stereotypes/semicolon-ls-before-arrow",
+    input: "usecase-beta\nA << x style:#a; \u2028>>-->B[y;]\n",
+    output: "usecase-beta\n  A <<x style:#a; \u2028>> --> B[y;]\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028 before a semicolon in the text of a stereotype",
+    id: "usecase/stereotypes/ls-before-read-semicolon",
+    input: "usecase-beta\nactor A << x style:#a\u2028;  >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a\u2028;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding after a semicolon read as text",
+    id: "usecase/stereotypes/semicolon-read-trim-ps",
+    input: "usecase-beta\nactor A << x;\u2029>>\n",
+    output: "usecase-beta\n  actor A <<x;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with an ignored semicolon on another line",
+    id: "usecase/stereotypes/semicolon-next-line-trim-ps",
+    input: "usecase-beta\nactor A <<x\u2029>>\nactor B <<style:#b;>>\n",
+    output: "usecase-beta\n  actor A <<x>>\n  actor B <<style:#b;>>\n",
     options: {},
   },
   {

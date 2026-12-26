@@ -489,7 +489,7 @@ usecase-beta
 
 ### Stereotypes
 
-One space stands before the `<<`. Normally the formatter removes the padding
+Normally the formatter prints one space before `<<` and removes the padding
 inside `<<` and `>>`. For spaces and tabs,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
 as for a [class annotation](./class.md#whitespace-between-tokens), since
@@ -514,6 +514,30 @@ gives, and a common comment region stays with the value that holds it (see
 stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab] [test:
 usecase: a directive beside the text of a stereotype] [test: usecase:
 stereotype-comment-region-padding-removed]
+
+The formatter applies the [line separator rule](./sequence.md#line-separators)
+to each end of a stereotype separately. Where that rule keeps a padding that
+holds U+2028 or U+2029, the padding stays as written, also where removing it
+would leave the reading unchanged. The spacing rules below apply to the other
+paddings.
+
+[test: usecase: stereotype padding keeps a trailing U+2029] [test: usecase:
+stereotype padding keeps a leading U+2029] [test: usecase: stereotype padding
+with U+2029 at both ends] [test: usecase: stereotype padding with U+2029 in two
+stereotypes] [test: usecase: stereotype padding with two trailing separators in
+a list] [test: usecase: stereotype padding before an attribute] [test: usecase:
+stereotype padding after a final greater-than sign] [test: usecase: stereotype
+padding before a leading directive] [test: usecase: stereotype padding after a
+leading directive] [test: usecase: stereotype padding after a final directive]
+[test: usecase: stereotype padding with U+2029 before a directive in a list]
+[test: usecase: stereotype padding keeps a semicolon visible] [test: usecase:
+stereotype padding keeps two semicolons ignored] [test: usecase: stereotype
+padding before a repeated actor] [test: usecase: stereotype padding with an
+ignored semicolon in a label] [test: usecase: stereotype padding before an arrow
+and a target label] [test: usecase: stereotype padding after a semicolon read as
+text] [test: usecase: stereotype padding with an ignored semicolon on another
+line] [test: usecase: stereotype padding with spaces added around the arrow]
+[test: usecase: stereotype padding with a space added before the opener]
 
 The formatter prints one space after `<<` if removing the padding there would
 change which `"` in the stereotype mermaid.js reads as `'`. Thus
@@ -626,7 +650,8 @@ the group. A `;` that mermaid.js reads also stays outside it. With no ignored
 [fixture: stereotypes/directive-apart-from-semicolon] [fixture:
 stereotypes/read-semicolon-before-ignored] [fixture:
 stereotypes/read-semicolon-before-directive] [fixture:
-stereotypes/directive-without-semicolon]
+stereotypes/directive-without-semicolon] [test: usecase: stereotype padding
+before two semicolons in the next actor]
 
 Two ignored `;` form one group if they touch or if only closed directives stand
 between them with no intervening whitespace, as in `;%%{x}%%%%{y}%%;`. Thus
@@ -656,36 +681,15 @@ place, keeping the `;` and the directive apart.
 stereotypes/directive-apart-from-closer] [test: usecase: stereotype with U+2029
 between a semicolon and a directive]
 
-Where the line rule keeps the gap before `>>` (see
-[Statements and semicolons](#statements-and-semicolons)), one space stays there.
-If the stereotype ends in an ignored `;`, it stays inside the text, so the
-whitespace before it stays as written. Thus
+Where the [line rule](#statements-and-semicolons) keeps a gap of spaces and tabs
+after `<<` or before `>>`, that gap becomes one space. When the padding after a
+final ignored `;` stays, the whitespace before it stays as written. Thus
 `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 `<<x style:q classDef:#b  ; >> --> B[c#];`.
 
-[fixture: stereotypes/kept-gap-before-arrow] [fixture:
-stereotypes/semicolon-kept-gap]
-
-U+2028 and U+2029 end a segment of the
-[line rule](../../spec/docs/common.md#style-and-classdef-lines). The formatter
-compares the written line with the line it would print after removing the
-stereotype padding. The printed line includes the spaces added around an arrow
-or before `<<` and any whitespace other rules keep, such as the whitespace
-beside a directive. If the rule would ignore a different set of `;` on the
-printed line, the formatter keeps the padding of every stereotype on that line.
-In `<< x style:#a  ;  >>` with U+2029 just before `>>` and no later `;`, the
-same `;` is ignored either way, so the formatter removes U+2029.
-
-[test: usecase: stereotype padding keeps a trailing U+2028] [test: usecase:
-stereotype padding keeps a trailing U+2029] [test: usecase: stereotype padding
-keeps a leading U+2029] [test: usecase: stereotype padding keeps a semicolon
-visible] [test: usecase: stereotype padding keeps two semicolons ignored] [test:
-usecase: stereotype padding with U+2029 at both ends] [test: usecase: stereotype
-padding drops a redundant U+2029] [test: usecase: stereotype padding with U+2029
-in two stereotypes] [test: usecase: stereotype padding with spaces added around
-the arrow] [test: usecase: stereotype padding with a space added before the
-opener] [fixture: stereotypes/kept-gap-before-arrow] [test: usecase: stereotype
-padding with U+2029 before a directive in a list]
+[fixture: stereotypes/kept-gap-after-opener] [fixture:
+stereotypes/kept-gap-before-arrow] [fixture: stereotypes/semicolon-kept-gap]
+[test: usecase: stereotype padding keeps U+2029 with no later semicolon]
 
 In a statement over several lines, the formatter can keep the start of a segment
 of the line rule as written (see
@@ -722,7 +726,8 @@ padding rule.
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
 [fixture: stereotypes/directive-gap-sides] [test: usecase:
 stereotype-unicode-exterior-padding] [test: usecase:
-stereotype-unicode-gap-sides]
+stereotype-unicode-gap-sides] [test: usecase: U+2028 before a semicolon in the
+text of a stereotype]
 
 A common comment region inside a stereotype stays with its text. The same
 padding rule applies with or without the region. For example, `<<  before`,
@@ -731,7 +736,8 @@ U+2028, `%% c`, a line break, and `after  >>` is printed `<<before`, U+2028,
 U+2029 and the comment line is printed as one space (see below).
 
 [test: usecase: stereotype-comment-region-padding-removed] [test: usecase:
-stereotype attribute after a comment line]
+stereotype attribute after a comment line] [test: usecase: stereotype padding
+after a comment inside the text]
 
 Where `>>` starts the line immediately after the comment, the comment lies
 outside the value. No space is added between LS or PS and `%%` there. Where the
@@ -742,7 +748,8 @@ keeps the three spaces.
 [test: usecase: stereotype closer at the start of the line after a comment]
 [test: usecase: stereotype attribute closed in a comment after U+2029] [test:
 usecase: a comment region in a stereotype, a joined line that holds only the
-closer]
+closer] [test: usecase: stereotype padding with a comment just before the
+closer] [test: usecase: stereotype padding in the actor after a comment line]
 
 A comment line that stands at the start of the text, after a U+2028 or U+2029
 and a line break, changes nothing in how the padding before the `>>` is removed:

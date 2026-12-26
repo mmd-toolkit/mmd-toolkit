@@ -541,8 +541,7 @@ usecase-beta
 
 ### Stereotypes
 
-`<<` の前に空白を 1 つ置きます。
-通常は `<<` と `>>` の内側の余白を取り除きます。
+通常は `<<` の前に空白を 1 つ置き、`<<` と `>>` の内側の余白を取り除きます。
 空白とタブについては、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 [クラスの注釈](./class.ja.md#トークンの間の空白)と同じ形になります。
 Prettier が型引数を囲む山括弧の内側に空白を置かないためです。
@@ -572,6 +571,33 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [fixture: stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab]
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
+
+ステレオタイプの両端の余白には、
+それぞれ[行区切りの規則](./sequence.ja.md#行区切り)を適用します。
+U+2028 か U+2029 を含む余白をこの規則が残すときは、
+取り除いても読みが変わらなくても、書かれたまま残します。
+ほかの余白には、以下の規則を適用します。
+
+[test: usecase: stereotype padding keeps a trailing U+2029]
+[test: usecase: stereotype padding keeps a leading U+2029]
+[test: usecase: stereotype padding with U+2029 at both ends]
+[test: usecase: stereotype padding with U+2029 in two stereotypes]
+[test: usecase: stereotype padding with two trailing separators in a list]
+[test: usecase: stereotype padding before an attribute]
+[test: usecase: stereotype padding after a final greater-than sign]
+[test: usecase: stereotype padding before a leading directive]
+[test: usecase: stereotype padding after a leading directive]
+[test: usecase: stereotype padding after a final directive]
+[test: usecase: stereotype padding with U+2029 before a directive in a list]
+[test: usecase: stereotype padding keeps a semicolon visible]
+[test: usecase: stereotype padding keeps two semicolons ignored]
+[test: usecase: stereotype padding before a repeated actor]
+[test: usecase: stereotype padding with an ignored semicolon in a label]
+[test: usecase: stereotype padding before an arrow and a target label]
+[test: usecase: stereotype padding after a semicolon read as text]
+[test: usecase: stereotype padding with an ignored semicolon on another line]
+[test: usecase: stereotype padding with spaces added around the arrow]
+[test: usecase: stereotype padding with a space added before the opener]
 
 `<<` の後の余白を取ると、
 mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わる場合は、
@@ -702,6 +728,7 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/read-semicolon-before-ignored]
 [fixture: stereotypes/read-semicolon-before-directive]
 [fixture: stereotypes/directive-without-semicolon]
+[test: usecase: stereotype padding before two semicolons in the next actor]
 
 無視される 2 つの `;` が互いに接するか、
 `;%%{x}%%%%{y}%%;` のように間に閉じたディレクティブだけが隙間なく入るときは、
@@ -733,41 +760,19 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/directive-apart-from-closer]
 [test: usecase: stereotype with U+2029 between a semicolon and a directive]
 
-行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
-詳しくは [Statements and semicolons](#statements-and-semicolons)
-を参照してください。
-ステレオタイプの末尾に無視される `;` があれば、
-その `;` はテキストの中に残るので、その前の空白は書かれたままです。
+`<<` の後や `>>` の前に空白とタブだけの隙間があり、
+[行の規則](#statements-and-semicolons)がその隙間を残すときは、
+空白 1 つにします。
+末尾の無視される `;` の後の余白が残るときは、
+`;` の前の空白は書かれたまま残ります。
 例えば、次の文では `;` の前に空白が 2 つ残ります。
 入力は `<< x style:q classDef:#b  ;  >> --> B[c#];` で、
 出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
 
+[fixture: stereotypes/kept-gap-after-opener]
 [fixture: stereotypes/kept-gap-before-arrow]
 [fixture: stereotypes/semicolon-kept-gap]
-
-U+2028 と U+2029 は、
-[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
-が読む区間の終わりです。
-書かれた行と、ステレオタイプの余白を取って印字する行を比べます。
-印字する行には、矢印の前後や `<<` の前に足す空白も、
-ディレクティブの横などにほかの決まりが残す空白も含めます。
-印字する行でこの規則が無視する `;` が書かれた行と変わるときは、
-その行のすべてのステレオタイプの余白を残します。
-`<< x style:#a  ;  >>` の `>>` の直前に U+2029 があり、後ろに `;` がなければ、
-無視される `;` は変わらないので U+2029 を取ります。
-
-[test: usecase: stereotype padding keeps a trailing U+2028]
-[test: usecase: stereotype padding keeps a trailing U+2029]
-[test: usecase: stereotype padding keeps a leading U+2029]
-[test: usecase: stereotype padding keeps a semicolon visible]
-[test: usecase: stereotype padding keeps two semicolons ignored]
-[test: usecase: stereotype padding with U+2029 at both ends]
-[test: usecase: stereotype padding drops a redundant U+2029]
-[test: usecase: stereotype padding with U+2029 in two stereotypes]
-[test: usecase: stereotype padding with spaces added around the arrow]
-[test: usecase: stereotype padding with a space added before the opener]
-[fixture: stereotypes/kept-gap-before-arrow]
-[test: usecase: stereotype padding with U+2029 before a directive in a list]
+[test: usecase: stereotype padding keeps U+2029 with no later semicolon]
 
 複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -811,6 +816,7 @@ LS、PS、NBSP は内部の内容になれます。
 [fixture: stereotypes/directive-gap-sides]
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
+[test: usecase: U+2028 before a semicolon in the text of a stereotype]
 
 ステレオタイプの中の共通コメント領域は、テキストと一緒に残します。
 領域の有無にかかわらず、余白には同じ規則を適用します。
@@ -820,6 +826,7 @@ U+2028 か U+2029 とコメント行の間の空白は、空白 1 つに印字�
 
 [test: usecase: stereotype-comment-region-padding-removed]
 [test: usecase: stereotype attribute after a comment line]
+[test: usecase: stereotype padding after a comment inside the text]
 
 コメントの次の行が `>>` で始まるときは、コメントが値の外にあるので、
 LS か PS と `%%` の間に空白を加えません。
@@ -829,6 +836,8 @@ LS か PS と `%%` の間に空白を加えません。
 [test: usecase: stereotype closer at the start of the line after a comment]
 [test: usecase: stereotype attribute closed in a comment after U+2029]
 [test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
+[test: usecase: stereotype padding with a comment just before the closer]
+[test: usecase: stereotype padding in the actor after a comment line]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
 `>>` の前の余白の取り除き方は変わりません。
