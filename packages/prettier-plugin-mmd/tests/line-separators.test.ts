@@ -53277,3 +53277,12 @@ describe("a line separator on an agentflow line with semicolons", () => {
     await expectKept(input, output)
   })
 })
+
+describe("accessibility lines after an unparsed removal", () => {
+  it("gitgraph: unparsed removal after an empty accessibility line", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n',
+    )
+  })
+})

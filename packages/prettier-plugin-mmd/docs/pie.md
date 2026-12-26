@@ -480,6 +480,37 @@ such as `%%{init: {}}%%` alone leaves the description empty, so the next
 accessibility-lines/acc-title-after-directive-is-value] [fixture:
 accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
+Where an empty accessibility line takes the first line of a label over several
+lines as its value, a later label line that starts with `accTitle:` or
+`accDescr:` keeps the section to its end, including the colon and number after
+the closing quote. The label text already stays as written; keeping the section
+also preserves the text that some of the versions that count read as a later
+accessibility value (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+Other labels follow the value-line rules above.
+
+[fixture: accessibility-lines/label-acc-title-continuation-kept] [fixture:
+accessibility-lines/label-acc-descr-continuation-kept] [fixture:
+accessibility-lines/label-ordinary-continuation-spaced]
+
+Where the text left after one directive removal cannot be parsed, statements
+that start on later lines after the first empty `accTitle:` or `accDescr:` line
+stay as written from their start to their end. Later lines that contain only
+`%%` and trailing whitespace keep that trailing whitespace too. The surrounding
+indentation, blank lines, comment lines and directive lines use their usual
+formatting. The formatter does not infer which later line becomes the value
+after the second removal. Where that text can be parsed, the usual value-line
+rules apply; a diagram without an empty accessibility line gets its usual
+formatting (see
+[Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
+
+[test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+pie/accessibility-lines/unparsed-removal-p6-kept] [test:
+pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
+pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
+accessibility-lines/parsed-removal-row-kept] [test: pie: a row after a nested
+directive whose remainder does not parse]
+
 The same holds for an `accTitle:` or an `accDescr:` line: a value that ends at a
 U+2028 or U+2029, a comment region after it, and a line of `%%` and nothing else
 after the region are printed as written, up to that `%%`, since the oldest

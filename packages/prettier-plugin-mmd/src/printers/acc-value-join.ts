@@ -28,11 +28,12 @@ interface BodyItem {
   readonly type: string
   readonly range: readonly [number, number]
   readonly value?: unknown
+  readonly label?: { readonly range: readonly [number, number] }
 }
 
 /**
  * The statements kept as written, those read as values by 10.9.8, and those
- * paired with an empty value in the tree.
+ * kept to their end for an empty value in the tree or a failed second reading.
  */
 const joinedBySource = new WeakMap<
   Source,
@@ -53,7 +54,8 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too.
+ * Statements paired with an empty value in the tree stay as written too, as do
+ * all later statements where the second reading fails.
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -70,13 +72,25 @@ export function isReadAsAccValueByOlderVersions(
 
 /**
  * Whether a statement that is kept for an accessibility value is kept to its
- * end: one paired with an empty value in the tree, and a description block.
+ * end: one paired with an empty value in the tree or kept after a failed second
+ * reading, a description block, and a pie label whose later line starts another
+ * accessibility value in 10.9.8 (docs/pie.md, Accessibility lines).
  * Of any other, only the first line stays as written (see `keepValueLine`).
  */
 export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
   return (
     statement.type.endsWith("AccDescrBlockStatement") ||
-    joinedOf(source).paired.has(statement)
+    joinedOf(source).paired.has(statement) ||
+    (statement.type === "PieSectionStatement" &&
+      statement.label !== undefined &&
+      source.text
+        .slice(...statement.label.range)
+        .split("\n")
+        .slice(1)
+        .some((line) => {
+          const text = line.trimStart()
+          return text.startsWith("accTitle:") || text.startsWith("accDescr:")
+        }))
   )
 }
 
@@ -89,10 +103,20 @@ function joinedOf(source: Source) {
     const paired = new Set<BodyItem>()
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyItem[]) : []
+    const keptFrom = accValueKeptFrom(source)
     let afterEmptyAcc = false
     /** The end of the `:` of an empty accessibility line that 10.9.8 reads. */
     let valueFrom: number | undefined
     for (const item of items) {
+      // A failed second reading gives no value line to identify. Keep every
+      // later statement instead (docs/pie.md, Accessibility lines).
+      if (keptFrom !== undefined) {
+        if (item.range[0] >= keptFrom) {
+          kept.add(item)
+          paired.add(item)
+        }
+        continue
+      }
       if (item.type.endsWith("IgnoredText")) continue
       // A statement that the second removal takes is none in the reading of
       // 10.9.8, while the pinned grammar still pairs it.
@@ -203,8 +227,8 @@ function findColonEnd(source: Source, statement: BodyItem): number {
  * and the comment lines twice, so where a `%%{` is left after one removal, as
  * `%%{y}%%` of `%%{%%{x}%%y}%%`, the text that is left is read once more: the
  * second removal can take a `%%`, a line break, or the `style:#` that makes a
- * `;` of a line ignored. Where the text that is left does not parse, the text
- * is given as one removal leaves it.
+ * `;` of a line ignored. A failed second reading keeps later statements instead
+ * of identifying a value from the text that one removal leaves.
  */
 function readByOldestVersion(source: Source, from: number, to: number): string {
   const again = readOnceMore(source)
@@ -232,24 +256,62 @@ export function leavesOnlyWhitespace(
   )
 }
 
-const readOnceMoreBySource = new WeakMap<Source, Source | undefined>()
+const readOnceMoreBySource = new WeakMap<
+  Source,
+  {
+    readonly source: Source | undefined
+    readonly keptFrom: number | undefined
+  }
+>()
+
+/**
+ * Where statements and `%%` line endings start to stay as written after an
+ * empty accessibility line when the second reading fails
+ * (docs/compatibility.md, Accessibility lines that the oldest version reads
+ * to the end). The parse attempt and that decision both belong to
+ * `readOnceMore`, rather than to the layouts that consume the offset.
+ */
+export function accValueKeptFrom(source: Source): number | undefined {
+  if (!diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType))
+    return undefined
+  readOnceMore(source)
+  return readOnceMoreBySource.get(source)!.keptFrom
+}
 
 /**
  * The text that one removal leaves of the document, read as a document, found
  * once for each source; `undefined` where it holds no `%%{` or does not parse.
+ * A failed parse also records the end of the first empty accessibility
+ * line of pie or gitGraph, without deciding which line supplies its value.
  */
 function readOnceMore(source: Source): Source | undefined {
-  if (readOnceMoreBySource.has(source)) return readOnceMoreBySource.get(source)
+  const cached = readOnceMoreBySource.get(source)
+  if (cached !== undefined) return cached.source
   const once = textReadBeforeLineRule(source, 0, source.text.length)
-  let again: Source | undefined
+  let again: Source | undefined, keptFrom: number | undefined
   if (once.includes("%%{")) {
     try {
       again = createSource(once, parse(once))
     } catch {
-      // The text is read as one removal leaves it.
+      if (
+        diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)
+      ) {
+        const { body } = source.root
+        const items = "body" in body ? (body.body as readonly BodyItem[]) : []
+        const empty = items.find(
+          (item) =>
+            (item.type.endsWith("AccTitleStatement") ||
+              item.type.endsWith("AccDescrStatement")) &&
+            hasNoValue(item),
+        )
+        if (empty !== undefined) {
+          const lineFeed = source.text.indexOf("\n", empty.range[0])
+          if (lineFeed !== -1) keptFrom = lineFeed + 1
+        }
+      }
     }
   }
-  readOnceMoreBySource.set(source, again)
+  readOnceMoreBySource.set(source, { source: again, keptFrom })
   return again
 }
 
