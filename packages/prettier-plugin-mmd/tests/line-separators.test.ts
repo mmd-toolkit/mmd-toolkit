@@ -2073,6 +2073,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'swimlane-beta LR\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
   ],
   [
+    "U+2028 before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028end;B\n',
+  ],
+  [
+    "U+2028 and a space before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028 end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028 end;B\n',
+  ],
+  [
     "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
     'flowchart TD\nsubgraph S;A["style;"];\u2028accDescr {:#x}end;\n',
     'flowchart TD\n  subgraph S;A["style;"]; accDescr: :#x\n  end\n',
@@ -53144,6 +53154,26 @@ describe("a line separator on an agentflow line with semicolons", () => {
       "agentflow: keeps U+2028 between statements to keep a label's `;`",
       'agentflow-beta TB\nB["style"];\u2028C[":#x;"]\n',
       'agentflow-beta TB\n  B["style"];\u2028C[":#x;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of a flow that stays on its line",
+      'agentflow-beta TB\nflow F\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  flow F\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of `global` that stays on its line",
+      'agentflow-beta TB\nglobal\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  global\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: drops U+2029 at the start of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {\u2029 t: #q;}\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
+    ],
+    [
+      "agentflow: drops U+2028 at the end of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {t: #q; \u2028 }\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

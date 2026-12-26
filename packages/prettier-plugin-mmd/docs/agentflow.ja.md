@@ -2170,19 +2170,24 @@ agentflow が受け付ける行の途中の `%%` コメントのテキストを�
 
 [fixture: semicolons/line-rule-comment-read]
 
-`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
-行の規則が `C` のラベルの `;` を無視します。
-
-[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
-
-文が同じ行に残るとき、文の中と文の間の U+2028 と U+2029 には、
+文が同じ行に残るとき、文の中と文の間、
+その行に残る `end` の前にある U+2028 と U+2029 には、
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
 その行に `style` か `classDef`、`:`、`#`、`;` がこの順にあれば、
 U+2028 と U+2029 を残します。
+`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
+行の規則が `C` のラベルの `;` を無視するからです。
 `B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
 4 つの順序だけを見ます。
 自分の行に移る `end` の手前で、その行は終わります。
+`accDescr: テキスト` の形で印字する説明ブロックでは、
+波かっこの横の空白の中のものを、その空白と一緒に除きます。
 
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
+[test: agentflow: keeps U+2028 before an `end` of a flow that stays on its line]
+[test: agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its braces]
+[test: agentflow: drops U+2028 at the end of a description that loses its braces]
 [test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
 [test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
 [test: agentflow: keeps U+2029 after the `{` on a line with `classDef`]

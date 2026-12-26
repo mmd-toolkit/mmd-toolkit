@@ -1996,21 +1996,25 @@ tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
 
 [fixture: semicolons/line-rule-comment-read]
 
-Replacing a U+2028 between `B["style"];` and `C[":#x;"]` with a space makes the
-line rule ignore the `;` in the label of `C`.
+On a line whose statements stay together, a U+2028 or U+2029 within a statement,
+between two of them, or before an `end` that stays on the line follows the
+[flowchart rule](./flowchart.md#semicolons): it stays if the line holds `style`
+or `classDef`, `:`, `#`, and `;` in that order. With a space for the U+2028
+between `B["style"];` and `C[":#x;"]`, the line rule would ignore the `;` in the
+label of `C`. Only the order matters because formatting can change the spacing,
+as when `B:[ #z];D` becomes `B:[#z];D`. The line ends before an `end` that moves
+to a line of its own. In a description block that is printed as
+`accDescr: text`, one in the whitespace beside a brace goes with that
+whitespace.
 
-[test: agentflow: keeps U+2028 between statements to keep a label's `;`]
-
-On a line whose statements stay together, a U+2028 or U+2029 within or between
-statements follows the [flowchart rule](./flowchart.md#semicolons). It stays if
-the line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Only the
-order matters because formatting can change the spacing, as when `B:[ #z];D`
-becomes `B:[#z];D`. The line ends before an `end` that moves to a line of its
-own.
-
-[test: agentflow: keeps U+2028 after the `{` when a space before `#` goes]
-[test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces] [test:
-agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`] [test:
+agentflow: keeps U+2028 before an `end` of a flow that stays on its line] [test:
+agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its
+braces] [test: agentflow: drops U+2028 at the end of a description that loses
+its braces] [test: agentflow: keeps U+2028 after the `{` when a space before `#`
+goes] [test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
 agentflow: keeps U+2028 after an arrow when a label holds `: #`] [test:
 agentflow: keeps U+2028 before the `;` of a style] [test: agentflow: prints a
 space for U+2028 without `style` or `classDef`] [test: agentflow: prints a space
