@@ -1,5 +1,436 @@
 # prettier-plugin-mmd
 
+## 0.11.1
+
+### Patch Changes
+
+- [#772](https://github.com/mmd-toolkit/mmd-toolkit/pull/772) [`8c3635c`](https://github.com/mmd-toolkit/mmd-toolkit/commit/8c3635c8547fce8e549b9ee9d0643a7df3a620da) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the text that mermaid.js 10.9.8 reads as an accessibility title or
+  description in `pie` and `gitGraph` diagrams, so the row after
+  `pie accDescr: %% note` and `accTitle:` stays `"a":1` instead of becoming
+  `"a": 1`.
+
+- [#790](https://github.com/mmd-toolkit/mmd-toolkit/pull/790) [`4ff6f68`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4ff6f6833246c43d6c3ff7c6184bcfc146564f3b) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep an `accDescr` block a block where writing it as `accDescr:` changed the
+  description: after `A["style;"];` in a flowchart, `accDescr {`, U+2028, ` :#x;}`
+  was printed as `accDescr: :#x;`, which mermaid.js reads as `:#x`.
+
+- [#770](https://github.com/mmd-toolkit/mmd-toolkit/pull/770) [`41acba0`](https://github.com/mmd-toolkit/mmd-toolkit/commit/41acba0fa777ed96fede81ed408c347cfb5a333d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` formatting of a flow or connector name that is empty or a
+  click id, which mermaid.js then rejected or drew differently, or which changed
+  again on the next run. For example, in
+  `A-->click;style A fill: red;B:[#z];connector "" ;` the space before the last
+  `;` now stays.
+
+- [#745](https://github.com/mmd-toolkit/mmd-toolkit/pull/745) [`2d8e91e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/2d8e91e8c77939f7e60079460dd5fd34c0654730) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix the space before a comment after an `agentflow-beta` flow or connector name
+  of just `end` or `global` that follows a directive: `connector %%{x}%%end %% c`
+  becomes `connector %%{x}%%end%% c`.
+
+- [#770](https://github.com/mmd-toolkit/mmd-toolkit/pull/770) [`41acba0`](https://github.com/mmd-toolkit/mmd-toolkit/commit/41acba0fa777ed96fede81ed408c347cfb5a333d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` formatting of a flow or connector name such as `#x` that a
+  directive, spaces, and a `;` follow, which mermaid.js then rejected. For
+  example, in `A-->click;connector #x%%{y}%%  ;B` the spaces before the last `;`
+  now stay.
+
+- [#733](https://github.com/mmd-toolkit/mmd-toolkit/pull/733) [`3f5f048`](https://github.com/mmd-toolkit/mmd-toolkit/commit/3f5f048a5d9a5ca82a3080dd2bb81d675581c5d4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow` formatting that moved `accDescr {}` off the line of a `global`
+  or `flow` header and left the `;` after it behind, which mermaid.js reads as a
+  new element: `flow S["t"]accDescr {};%%{init: {}}%%` was printed with
+  `accDescr {};%%{init: {}}%%` under `flow S["t"]`, and is now printed with
+  `accDescr {}%%{init: {}}%%` there.
+
+- [#774](https://github.com/mmd-toolkit/mmd-toolkit/pull/774) [`81fcab8`](https://github.com/mmd-toolkit/mmd-toolkit/commit/81fcab8275fcf86a0adff0616a13f4feceb217e0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` flow names on a line that a directive that is not closed
+  joins to the next, or that ends in a no-break space after a `classDef` or
+  `linkStyle` style, so that the line is printed as written: with `%%{x A` at the
+  end of the line before, `flow F%%{s}%%G  ; B` was printed `flow F%%{s}%%G; B`.
+
+- [#783](https://github.com/mmd-toolkit/mmd-toolkit/pull/783) [`b33e3f4`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b33e3f42e7f9e8637b527c95b174b2753409c6a1) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` lines where printing a space in place of a U+2028 or U+2029
+  changed a label or made mermaid.js reject the output: in `B["style"];`, U+2028,
+  `C[":#x;"]`, the label `:#x;` became `:#x`, and the character now stays.
+
+- [#741](https://github.com/mmd-toolkit/mmd-toolkit/pull/741) [`e033b86`](https://github.com/mmd-toolkit/mmd-toolkit/commit/e033b860973e93fa7e8e2c5d8b9984f2f8eed7a8) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print an `agentflow-beta` flow or connector name that a removed `;` or a comment
+  follows in its final form on the first formatting:
+  `connector "x" %%{x}%%  ;%% c` becomes `connector x %%{x}%% %% c` at once.
+
+- [#745](https://github.com/mmd-toolkit/mmd-toolkit/pull/745) [`2d8e91e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/2d8e91e8c77939f7e60079460dd5fd34c0654730) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Remove the quotes of an `agentflow-beta` flow or connector name that a directive
+  follows: `flow "x" %%{x}%% ["T"]` becomes `flow x %%{x}%% ["T"]`.
+
+- [#714](https://github.com/mmd-toolkit/mmd-toolkit/pull/714) [`0d0c915`](https://github.com/mmd-toolkit/mmd-toolkit/commit/0d0c915d8580fdc499ee5cf27cda0eeec934a499) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` flow and connector names before a `;`, where formatting
+  could drop a `;` that mermaid.js needs or take a second run to settle:
+  `flow "" ;%% c` was printed `flow "" %% c`, which it rejects, and is now printed
+  `flow "" ; %% c`.
+
+- [#790](https://github.com/mmd-toolkit/mmd-toolkit/pull/790) [`4ff6f68`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4ff6f6833246c43d6c3ff7c6184bcfc146564f3b) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` lines that the formatter needed two runs for, or printed as
+  text that mermaid.js rejects or reads differently, around a `;`, a style, an
+  empty line before `end`, or a flow or connector name: `A[style:#x];connector;  `
+  followed by `B` was printed with `connector;`, which mermaid.js rejects, and is
+  now printed with `connector`.
+
+- [#759](https://github.com/mmd-toolkit/mmd-toolkit/pull/759) [`9229400`](https://github.com/mmd-toolkit/mmd-toolkit/commit/92294008660873e87a7ae01981e70c2c175408f2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep formatting from making mermaid.js read a name or value `title` as a diagram
+  title in `sequenceDiagram`, `requirementDiagram`, and `venn-beta`:
+  `A->>title:hello` is printed as `A ->> title:hello`, and an empty line follows a
+  line that ends with the word, as in `A->>title:;`.
+
+- [#713](https://github.com/mmd-toolkit/mmd-toolkit/pull/713) [`952cdb6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/952cdb6c9c1cd079447783712e088c4295b3bce9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Stop printing a `C4` boundary that mermaid.js rejects where a comment follows
+  its `{`: `accDescr {} { %% c` after `Boundary(b,"B")` was printed as
+  `Boundary(b, "B") accDescr {} { %% c` and is now kept on its own line.
+
+- [#764](https://github.com/mmd-toolkit/mmd-toolkit/pull/764) [`d262181`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d262181768292f7df42dbcb8276ec93b7a229032) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix forms of `C4` diagrams that needed a second formatting: a U+2028 or U+2029
+  before a comment, and a directive beside the `;` after a description, as
+  `accDescr { style:#x } %%{x}%% ;` becoming `accDescr: style:#x %%{x}%%;` at
+  once.
+
+- [#753](https://github.com/mmd-toolkit/mmd-toolkit/pull/753) [`f5f3144`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f5f31448a1fd343ab68ebb9e96d7a37be322281e) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print `accDescr { style:#x };` before a U+2028 and a comment as
+  `accDescr: style:#x;` on the first formatting in a `C4` diagram, where no
+  directive stands between the `}` and the comment and the line after the comment
+  holds only the next statement. The braces of an `accDescr {` block that holds
+  only such a comment are also indented at once where the block stands on the line
+  of a boundary call that is written on one line.
+
+- [#713](https://github.com/mmd-toolkit/mmd-toolkit/pull/713) [`952cdb6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/952cdb6c9c1cd079447783712e088c4295b3bce9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a C4 `title` or `accDescription` line with a directive right after the
+  keyword and only directives and spaces after it, which was printed with part of
+  the directive twice: `title%%{x}%%` with spaces became `title %%{x}%% %{x}%%`
+  and is now kept as written.
+
+- [#713](https://github.com/mmd-toolkit/mmd-toolkit/pull/713) [`952cdb6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/952cdb6c9c1cd079447783712e088c4295b3bce9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format in one pass the `C4` line after a comment that a U+2028 or U+2029
+  separates from a boundary's `{` or from an `accDescr { }` block with a text,
+  unless the comment's line holds `;;` or a `;` right after that `}`: after `{`,
+  U+2028, and `%% c`, `System(a,"A")` becomes `System(a, "A")` at once.
+
+- [#769](https://github.com/mmd-toolkit/mmd-toolkit/pull/769) [`5558ecd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5558ecd3c86593e2c3c67543960a815ce862e383) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep touching parts of a cynefin line together when a space would make
+  mermaid.js read a `;` it ignores, so `complex "style:"accDescr{# x %% y};` stays
+  as written and still parses.
+
+- [#773](https://github.com/mmd-toolkit/mmd-toolkit/pull/773) [`fa75ba5`](https://github.com/mmd-toolkit/mmd-toolkit/commit/fa75ba504486cc23fb27c91cb18026cf45198e42) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `accDescr { }` block on one line whose output changed on a second format:
+  `accDescr {`, a U+2028 or U+2029, and `a b} %% c` are now printed
+  `accDescr { a b } %% c` at once.
+
+- [#762](https://github.com/mmd-toolkit/mmd-toolkit/pull/762) [`9527530`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9527530e317c6bf707b4693d4fc01a5e01812736) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep an ignored `;` out of the description when formatting an `accDescr` block,
+  as in the `flowchart` line
+  `A-->click;style A fill:#f00,stroke:red;accDescr {d};`, now printed as
+  `A --> click;style A fill:#f00,stroke:red;accDescr: d;` with the description
+  `d`.
+
+- [#786](https://github.com/mmd-toolkit/mmd-toolkit/pull/786) [`f6a1725`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f6a172539f49abff22fadcf91f8a153427389d18) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop a U+2028 or U+2029 before the `;` of an ER `style` or `classDef` statement
+  together with the `;` also where the styles stay as written, as in
+  `"A;style:#x" classDef c fill:red`, U+2029, `;`.
+
+- [#722](https://github.com/mmd-toolkit/mmd-toolkit/pull/722) [`c7f6641`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7f66410d806fb25d78f558191025d7ed0d7bff2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `flowchart` and `swimlane` lines where printing a space in place of a U+2028
+  or U+2029 changed a label or a subgraph's title or id: in `B["style"];`, U+2028,
+  `C[":#x;"]`, the label `:#x;` became `:#x`, and the character now stays.
+
+- [#722](https://github.com/mmd-toolkit/mmd-toolkit/pull/722) [`c7f6641`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7f66410d806fb25d78f558191025d7ed0d7bff2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a link label next to U+2028 in one pass when a `style` statement moves to
+  the next line, turning `A --`, U+2028, and `a --> B;style A fill:#f00;` into
+  `A -- a --> B` in `flowchart` or `A -->|a| B` in `swimlane`, followed by
+  `style A fill: #f00` on its own line.
+
+- [#761](https://github.com/mmd-toolkit/mmd-toolkit/pull/761) [`39e471b`](https://github.com/mmd-toolkit/mmd-toolkit/commit/39e471b4cfd649aa70c10c32afee154cdf4d0869) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an error that stopped the formatting of a `flowchart`, `agentflow`, or
+  `swimlane` diagram with a line such as `end;B-->click;C` or
+  `end;subgraph "S" accDescr {}`.
+
+- [#733](https://github.com/mmd-toolkit/mmd-toolkit/pull/733) [`3f5f048`](https://github.com/mmd-toolkit/mmd-toolkit/commit/3f5f048a5d9a5ca82a3080dd2bb81d675581c5d4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `flowchart` line that needed two runs to settle where two `end` on it have
+  a tab or several spaces between them, after blocks on the line of a header:
+  `subgraph "style:#x"accDescr {};accDescr {};end  end` is now split into lines at
+  once.
+
+- [#761](https://github.com/mmd-toolkit/mmd-toolkit/pull/761) [`39e471b`](https://github.com/mmd-toolkit/mmd-toolkit/commit/39e471b4cfd649aa70c10c32afee154cdf4d0869) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `flowchart` subgraph line as written, such as `subgraph "S"accDescr {}`
+  followed by a space or `subgraph  S` with two spaces, where removing the
+  whitespace would change an id that the diagram names: with `click S href "u"`
+  after `end`, the first had been printed as `subgraph S` with `accDescr {}` below
+  it. 0.11.0 began to print it so because only the id of the subgraph changes, but
+  a statement that names the id then finds another thing: mermaid.js 10.9.8 gave
+  the frame of the formatted diagram the class `clickable`, which the written one
+  does not have.
+
+- [#780](https://github.com/mmd-toolkit/mmd-toolkit/pull/780) [`9cb30e4`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9cb30e4c9fc6b52900ebb16e050bbac0cf6ed5a0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print `accDescr {`, U+2028 or U+2029, and `direction}` as `accDescr: direction`
+  at once, instead of on a second format.
+
+- [#735](https://github.com/mmd-toolkit/mmd-toolkit/pull/735) [`f1ffe7f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f1ffe7fd09b3578daf74437d9b86511cd48dac7d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a `mindmap` or `kanban` line that ends in whitespace other than spaces
+  and tabs, such as a no-break space or a U+2028, in one pass: `a (x)` followed by
+  one in a `mindmap` is printed `a(x)` at once, not only when formatted again.
+
+- [#746](https://github.com/mmd-toolkit/mmd-toolkit/pull/746) [`3c3893f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/3c3893f4dce014377a35f211baeec57e85a97e73) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a whitespace-only list on a later line after `includes` or `excludes` in
+  `gantt`, also after a comment, so mermaid.js can read it (previously
+  `includes\n\n`, now `includes\n \n`).
+
+- [#730](https://github.com/mmd-toolkit/mmd-toolkit/pull/730) [`b8b975d`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b8b975dec8e945422ef2075e954f044572b6e2f0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `gantt` and `journey` sections whose colons were lined up past `printWidth`,
+  only on a second formatting, or not where the lines fit: each line now counts as
+  it is printed, such as `: a1, a2` for `:a1,a2`.
+
+- [#769](https://github.com/mmd-toolkit/mmd-toolkit/pull/769) [`5558ecd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5558ecd3c86593e2c3c67543960a815ce862e383) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `accDescr` formatting in `flowchart`, `swimlane`, and `agentflow` diagrams
+  so a top-level line such as `A-->click;style A fill:red;B:[ #z];accDescr {d};`
+  prints as `A --> click;style A fill: red;B:[#z];accDescr: d;` in one pass.
+
+- [#772](https://github.com/mmd-toolkit/mmd-toolkit/pull/772) [`8c3635c`](https://github.com/mmd-toolkit/mmd-toolkit/commit/8c3635c8547fce8e549b9ee9d0643a7df3a620da) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the blank line after a statement on the header line, or the space at the
+  end of a line, when an ignored `;` or a directive follows a hidden form.
+  mermaid.js 11.7.0 and later reject `pie accTitle: %%{! style:#x}%%;` with
+  neither before `"a":1`.
+
+- [#769](https://github.com/mmd-toolkit/mmd-toolkit/pull/769) [`5558ecd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5558ecd3c86593e2c3c67543960a815ce862e383) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Indent a `cynefin` statement that starts on the line of the header and runs over
+  several lines by one step at the first format when it moves to a line of its
+  own: `complex` after `cynefin-beta:`, with `"A"` and `"B" %%{!x}%%` on the
+  following lines, was indented one space too many.
+
+- [#739](https://github.com/mmd-toolkit/mmd-toolkit/pull/739) [`d2566cc`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d2566cc55950062e33ad22f7f0049747b0dcf8ce) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `kanban` label of only spaces and tabs as written where no id stands
+  before it: `[   ]` was printed `[ ]`, which could give two columns the same id
+  and draw their cards more than once.
+
+- [#766](https://github.com/mmd-toolkit/mmd-toolkit/pull/766) [`72c7260`](https://github.com/mmd-toolkit/mmd-toolkit/commit/72c72603b2828a56548b82c9a037b9c461f393c2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the space after a `%%` that follows U+2028 or U+2029 at the end of a
+  `kanban` line that holds a `;`: without it, mermaid.js reads `a;b`, U+2028, and
+  `%%` as a column named `a;b %%`, and `S[x;]` took two runs to format.
+
+- [#780](https://github.com/mmd-toolkit/mmd-toolkit/pull/780) [`9cb30e4`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9cb30e4c9fc6b52900ebb16e050bbac0cf6ed5a0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `accDescr { }` block that lost its description after formatting: in
+  `accDescr {`, U+2028 or U+2029, and `"direction LR"}`, the character is now kept
+  instead of printed as a space, which made the line a direction line.
+
+- [#801](https://github.com/mmd-toolkit/mmd-toolkit/pull/801) [`81d7fcc`](https://github.com/mmd-toolkit/mmd-toolkit/commit/81d7fcc3e4cf84b90efba527a6e22208cf959068) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the `pie` or `gitGraph` statement after an empty `accTitle:` or `accDescr:`
+  as written where a directive inside a directive leaves text that does not parse,
+  since mermaid.js 10.9.8 can read it as accessibility text: under an empty
+  `accTitle:` and a line `%%{%%{x}%%y z %% c}%% accDescr:`, `"a":1` stays instead
+  of becoming `"a": 1`.
+
+- [#786](https://github.com/mmd-toolkit/mmd-toolkit/pull/786) [`f6a1725`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f6a172539f49abff22fadcf91f8a153427389d18) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an agentflow label such as `A[x`, U+2028, `%% direction LR`, a line break,
+  and `]`: print the line or its statement as written instead of printing the
+  character as a space, which made mermaid.js reject the text or read a direction
+  from it.
+
+- [#754](https://github.com/mmd-toolkit/mmd-toolkit/pull/754) [`a55f495`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a55f495ef150e1da8093472dc25782fff9dfb741) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the space after `[` in an `architecture` label that starts with a quote
+  without a partner, so that the quote does not start a string that reads on into
+  later lines: `service s[ "open ]` is printed `service s[ "open]`, not
+  `service s["open]`.
+
+- [#780](https://github.com/mmd-toolkit/mmd-toolkit/pull/780) [`9cb30e4`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9cb30e4c9fc6b52900ebb16e050bbac0cf6ed5a0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a description that was lost when formatting turned it into a direction:
+  `accDescr { x direction }` before a line that starts with a direction such as
+  `LR` now keeps its braces, instead of being printed as `accDescr: x direction`.
+
+- [#713](https://github.com/mmd-toolkit/mmd-toolkit/pull/713) [`952cdb6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/952cdb6c9c1cd079447783712e088c4295b3bce9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the line break after a directive that a no-break space or a similar
+  character follows, where formatting joined the next line and a second formatting
+  changed it again: `accTitle:%%{x}%%` with such a character and the next line
+  stay two lines.
+
+- [#723](https://github.com/mmd-toolkit/mmd-toolkit/pull/723) [`1ffad3f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/1ffad3f7cbce316d2c2aef5f426a7ecaa4acb792) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a color as written where the CSS of the diagram compares by value an
+  attribute that holds it, in the styles of a diagram such as `flowchart` or
+  `venn-beta` and in a sequence `rect` or `box`: with `[stroke="#ABC"]`,
+  `style A stroke: #ABC` no longer becomes `style A stroke: #abc`. To give each
+  color one spelling, 0.9.0 began to print hexadecimal colors in lower case with a
+  space after each comma of a color function, and 0.11.0 to drop the spaces inside
+  its parentheses, but each change could stop such a selector from matching.
+  Colors are still printed that way where no selector compares an attribute that
+  holds them.
+
+- [#769](https://github.com/mmd-toolkit/mmd-toolkit/pull/769) [`5558ecd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5558ecd3c86593e2c3c67543960a815ce862e383) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `cynefin` or `radar` header readable when removing its colon would join
+  it to the statement, or a `cynefin` header to a `;`, after directives are
+  removed: `radar-beta%%{x y:%%{wrap}%%axis a["b;"]` now keeps its colon instead
+  of printing `radar-beta%%{x y%%{wrap}%%axis a["b;"]`.
+
+- [#751](https://github.com/mmd-toolkit/mmd-toolkit/pull/751) [`6cd2f1a`](https://github.com/mmd-toolkit/mmd-toolkit/commit/6cd2f1aea17bf3e3454efb5044f731a604898fe6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a directive line at column one after a line that ends with `title`, as a
+  name or a value, in `requirementDiagram` and `venn-beta`: indented below
+  `a - satisfies -> title`, `%%{y}%%` made mermaid.js reject the formatted
+  diagram.
+
+- [#786](https://github.com/mmd-toolkit/mmd-toolkit/pull/786) [`f6a1725`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f6a172539f49abff22fadcf91f8a153427389d18) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a U+2028 or U+2029 before a `:` of an ER `style` or `classDef` statement
+  where a direction follows on its line, as in `style A x:y,`, U+2028, and
+  `:direction LR`: keep the character, which was printed as a space and turned the
+  line into a direction.
+
+- [#786](https://github.com/mmd-toolkit/mmd-toolkit/pull/786) [`f6a1725`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f6a172539f49abff22fadcf91f8a153427389d18) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `%% direction LR` after another statement on its line in ER and requirement
+  diagrams, such as after the closing brace of a multi-line `accDescr` block: it
+  stays on that line instead of moving to a line of its own, where it is a comment
+  and the direction is lost.
+
+- [#747](https://github.com/mmd-toolkit/mmd-toolkit/pull/747) [`a53f9ce`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a53f9ce4e48c0efb907d4c416ade3ad18327b3e4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a line of `%%` the same on the first and the second formatting where a
+  removed `;`, a no-break space, U+2028, or U+2029 stands before it: in a sequence
+  diagram, `; %%` with a space at the end, below `autonumber`, is printed `%%`.
+
+- [#747](https://github.com/mmd-toolkit/mmd-toolkit/pull/747) [`a53f9ce`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a53f9ce4e48c0efb907d4c416ade3ad18327b3e4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the space after `%%` on the line below an `accTitle:;` or `accDescr:;`
+  whose `;` mermaid.js ignores, in `sequenceDiagram`, `stateDiagram`,
+  `xychart-beta`, `gantt`, and `journey`. Below `accDescr {style:#x} accTitle:;`,
+  a line `%%` with a space after it was printed without the space, and mermaid.js
+  read `%%` as the accessibility title.
+
+- [#801](https://github.com/mmd-toolkit/mmd-toolkit/pull/801) [`81d7fcc`](https://github.com/mmd-toolkit/mmd-toolkit/commit/81d7fcc3e4cf84b90efba527a6e22208cf959068) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix accessibility text that mermaid.js 10.9.8 reads differently after `pie` and
+  `gitGraph` diagrams are formatted: a later label line `accTitle: x":1` stays as
+  written instead of becoming `accTitle: x": 1`.
+
+- [#740](https://github.com/mmd-toolkit/mmd-toolkit/pull/740) [`97226a5`](https://github.com/mmd-toolkit/mmd-toolkit/commit/97226a5f1ea5cf4d1330d8d5f6f7a41ca0d1353a) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `"` written against the `=` of a thick link or of an EBNF rule where a
+  space would change what mermaid.js reads in an HTML tag, in `flowchart`,
+  `swimlane`, `block`, and `railroad`: in a `flowchart` after `A["<a"]`,
+  `B =="y"==> C` was printed `B == "y" ==> C`, which changes the link text from
+  `'y'` to `y`, and is now printed `B =="y" ==> C`.
+
+- [#725](https://github.com/mmd-toolkit/mmd-toolkit/pull/725) [`88a69a6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/88a69a6ffd6a44dc4093171312dc448e0a5c1648) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the single quotes of a string, or add no quotes to a text, where mermaid.js
+  would read the added double quote as part of an HTML attribute and draw the
+  diagram differently: after `title <a` in a pie chart with the labels `'x=' : 1`
+  and `'c>' : 2`, the first keeps its single quotes and the second is printed
+  `"c>": 2`.
+
+- [#744](https://github.com/mmd-toolkit/mmd-toolkit/pull/744) [`cbca313`](https://github.com/mmd-toolkit/mmd-toolkit/commit/cbca31368af1f67a324a10dc69936bfc00f29df0) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the spaces after a comment that is only `%%` once its directive is removed,
+  so that the `flowchart` line `%%%%{x}%% ` keeps its last space instead of
+  becoming `%%%%{x}%%`, which mermaid.js can reject or draw differently.
+
+- [#754](https://github.com/mmd-toolkit/mmd-toolkit/pull/754) [`a55f495`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a55f495ef150e1da8093472dc25782fff9dfb741) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep quotes and the link labels that hold them, or where that is not enough the
+  whole diagram, as written if formatting would change which `"` mermaid.js reads
+  as `'` in an HTML tag. In an `architecture` diagram between `title <a` and
+  `accTitle: z">`, the formatter now prints `service s["abc="]` where 0.11.0
+  printed `service s[abc=]`.
+
+- [#756](https://github.com/mmd-toolkit/mmd-toolkit/pull/756) [`5eca1a5`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5eca1a5724dbf4c4483f2b11b41543392121e1ef) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the line of an event unindented after the word `section` in a `timeline`
+  when a `;` that mermaid.js ignores follows the word: below
+  `accDescr {style:#x} section;`, the line `: e` was indented, which mermaid.js
+  rejects.
+
+- [#793](https://github.com/mmd-toolkit/mmd-toolkit/pull/793) [`0b6fe42`](https://github.com/mmd-toolkit/mmd-toolkit/commit/0b6fe42cd9503d6a69d10eef44b5192e694cfcf1) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `treemap` diagram where formatting changed which rows are children of a
+  section with a `;` in its name on the header line: `treemap-beta "A;"`, a line
+  break, and `"B": 1` is now printed with `"A;"` on a line of its own, and `B`
+  stays beside it.
+
+- [#718](https://github.com/mmd-toolkit/mmd-toolkit/pull/718) [`f940157`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f940157d27178ebc12206e2b3ae3fa69b1bc03f2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `flowchart` and `swimlane` output that mermaid.js rejects for a directive
+  between a link label and its node: `A -->|a|%%{init: {}}%%B` was printed
+  `A -->|a| %%{init: {}}%% B`, and is now `A -->|a| %%{init: {}}%%B`.
+
+- [#718](https://github.com/mmd-toolkit/mmd-toolkit/pull/718) [`f940157`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f940157d27178ebc12206e2b3ae3fa69b1bc03f2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a `swimlane` or `agentflow` link label beside a no-break space in one run:
+  a `swimlane` `A -- a --> B` with one before `a` is printed `A -->|a| B` at once.
+
+- [#720](https://github.com/mmd-toolkit/mmd-toolkit/pull/720) [`ec871b9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/ec871b9bb4c69ee6d823e0dcf6eab6d78182071f) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a mindmap root on the header line with a `;`, a directive, or a comment line
+  after a line separator, so that formatting again no longer indents the nodes
+  below it further or leaves text that mermaid.js rejects: `mindmap r;` is now
+  printed as `mindmap` and `r;` on a line of its own.
+
+- [#710](https://github.com/mmd-toolkit/mmd-toolkit/pull/710) [`9f5efc9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9f5efc983846475e701b3878f3ed0834a6eb0ed4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the space of a line of `%%` and a space in more places where mermaid.js
+  would read the printed `%%` as a part of the diagram, in `timeline`, `journey`,
+  `gantt`, `sequence`, `class`, `state`, `requirement`, `quadrant`, `xychart`,
+  `usecase`, `pie`, `gitGraph`, `treemap`, `railroad`, and Venn diagrams: for the
+  lines `accTitle:`, `%% `, and `Sales` of a sequence diagram, 0.11.0 printed `%%`
+  without the space, which mermaid.js rejects.
+
+- [#735](https://github.com/mmd-toolkit/mmd-toolkit/pull/735) [`f1ffe7f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f1ffe7fd09b3578daf74437d9b86511cd48dac7d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop the spaces after a `%%` in one formatting where it took two: on a line that
+  starts with a no-break space, and after a U+2028 or a U+2029 that is printed as
+  a line break. In a `mindmap`, `a[x]`, a U+2028, and `%% ` are now printed as
+  `a[x]` and `%%` at once.
+
+- [#798](https://github.com/mmd-toolkit/mmd-toolkit/pull/798) [`b930183`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b93018378c513f552a0ef77f6201f82f5ac92cd4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Stop adding a space at every format between a directive with no `}%%` and the
+  directive after it: `A %%{wrap:x %%{wrap}%% --> B` now stays as it is, where
+  each format printed one more space after `x`.
+
+- [#718](https://github.com/mmd-toolkit/mmd-toolkit/pull/718) [`f940157`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f940157d27178ebc12206e2b3ae3fa69b1bc03f2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the quotes of a `flowchart`, `swimlane`, or `agentflow` link label that
+  stays between two arrows and touches one of them, where the statement is kept as
+  written: `A -- "box"-->  B` in such a statement was printed `A -- box-->  B`,
+  which a `flowchart` draws with the label `bo`, and now stays as written.
+
+- [#749](https://github.com/mmd-toolkit/mmd-toolkit/pull/749) [`cfb5201`](https://github.com/mmd-toolkit/mmd-toolkit/commit/cfb52015525c0566fc78db6534a39fde01a77ebf) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `railroad` lines that hold `style` or `classDef` and `#`:
+  `style::='x', 'z> #';` is printed `style = "x", 'z> #';` in one pass, and
+  `style::='z#';;` stays as written instead of becoming text that mermaid.js
+  rejects.
+
+- [#760](https://github.com/mmd-toolkit/mmd-toolkit/pull/760) [`1c84b57`](https://github.com/mmd-toolkit/mmd-toolkit/commit/1c84b57bf2b4e2fbfc28b56f4c77c335e1fd733d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `railroad` formatting that could hide part of a rule or make a diagram
+  invalid by changing which `;` mermaid.js ignores: in `style::="a#" (*x*;)`
+  followed by the line `"z" (*end*);`, `::=` now stays, since printing `=` would
+  extend the comment into the next line.
+
+- [#763](https://github.com/mmd-toolkit/mmd-toolkit/pull/763) [`e06b4a2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/e06b4a203cbe1775dd18f115072bb42c48f0cf3d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix more U+2028 and U+2029 line separators that only a second formatting
+  changed, on a line that loses a `;` or is split into statements: in a
+  `sequenceDiagram`, `A->>B`, U+2028, and `: foo; C->>D: style x:#f00;` is now
+  printed `A ->> B: foo` and `C ->> D: style x:#f00;` at once.
+
+- [#777](https://github.com/mmd-toolkit/mmd-toolkit/pull/777) [`0a7d1c2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/0a7d1c2f805351476dab91ae5528021eb64e7447) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a U+2028 or U+2029 line separator that a second formatting changed on a line
+  from which the first one moved an `end` or an `else` to a line of its own: in a
+  `sequenceDiagram` loop, `A->>B`, U+2028, and `: [#35](https://github.com/mmd-toolkit/mmd-toolkit/issues/35);; end # style:#x;` is now
+  printed with `A ->> B: [#35](https://github.com/mmd-toolkit/mmd-toolkit/issues/35);;` at once.
+
+- [#798](https://github.com/mmd-toolkit/mmd-toolkit/pull/798) [`b930183`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b93018378c513f552a0ef77f6201f82f5ac92cd4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a `cynefin` header with a colon beside a directive in one pass:
+  `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` becomes
+  `cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"` at once, where the first
+  format left out the space after `cynefin-beta`.
+
+- [#738](https://github.com/mmd-toolkit/mmd-toolkit/pull/738) [`960ed32`](https://github.com/mmd-toolkit/mmd-toolkit/commit/960ed32559bd28334e54922a509d0ec9defe0fd5) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `stateDiagram` output that mermaid.js draws differently: after a line of
+  only spaces, a `{` that a `%%` comment touches, as in `{%% c`, and the `{ Y };`
+  of a state whose name holds `style:#x` now stay on their own line.
+
+- [#738](https://github.com/mmd-toolkit/mmd-toolkit/pull/738) [`960ed32`](https://github.com/mmd-toolkit/mmd-toolkit/commit/960ed32559bd28334e54922a509d0ec9defe0fd5) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a `stateDiagram` composite state in one run where a directive ends the
+  line of its name: `state X %%{x}%%`, a line that holds only U+2028, and `{ Y }`
+  are now printed as `state X %%{x}%% {` at the first formatting, not the second.
+
+- [#738](https://github.com/mmd-toolkit/mmd-toolkit/pull/738) [`960ed32`](https://github.com/mmd-toolkit/mmd-toolkit/commit/960ed32559bd28334e54922a509d0ec9defe0fd5) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop a U+2028 or a U+2029 at the start of the line of an empty `stateDiagram`
+  body after a comment, as before a body with statements: after `state X %% c`, a
+  line of U+2028 and `{}` stayed as written, and is now printed `{}`.
+
+- [#738](https://github.com/mmd-toolkit/mmd-toolkit/pull/738) [`960ed32`](https://github.com/mmd-toolkit/mmd-toolkit/commit/960ed32559bd28334e54922a509d0ec9defe0fd5) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `stateDiagram` output that mermaid.js rejects for an empty composite state
+  with a comment or a directive before its `{`: `state X %% c`, a line of only
+  spaces, and `{}` were printed with an empty line, and are now printed without
+  it.
+
+- [#724](https://github.com/mmd-toolkit/mmd-toolkit/pull/724) [`60dfe3f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/60dfe3fe864bcd00652211ac88ae084128b224b2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep `%%` touching the `:` of a `state` description or transition label that is
+  outside every `{ }` block: `A :%% c` was printed `A: %% c`, which mermaid.js
+  10.9.8 and 11.7.0 draw differently, and is now printed `A:%% c`.
+
+- [#734](https://github.com/mmd-toolkit/mmd-toolkit/pull/734) [`8840585`](https://github.com/mmd-toolkit/mmd-toolkit/commit/884058558a2c03bde17632dffa1d631e516e4dec) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix spacing and line breaks that made mermaid.js reject a `flowchart`,
+  `swimlane`, or `agentflow` diagram or change how it reads a `;` in a value. For
+  example, `A-->click;style A fill:red;B["a:b"]-->C#35;` now formats as
+  `A --> click;style A fill: red;B["a:b"]-->C#35;`.
+
+- [#722](https://github.com/mmd-toolkit/mmd-toolkit/pull/722) [`c7f6641`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7f66410d806fb25d78f558191025d7ed0d7bff2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `flowchart` or `swimlane` `subgraph` line with an empty `accDescr {}`
+  after a title whose output changed on a second format:
+  `subgraph S[t]accDescr {};%%{x}%%`, whose first output mermaid.js 10.9.8
+  rejected, now puts `accDescr {} %%{x}%%` on the next line.
+
+- [#718](https://github.com/mmd-toolkit/mmd-toolkit/pull/718) [`f940157`](https://github.com/mmd-toolkit/mmd-toolkit/commit/f940157d27178ebc12206e2b3ae3fa69b1bc03f2) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `swimlane` link in its written form before a line break or a run of
+  spaces that formatting preserves, as in `A -- a -->` with `B` on the next line,
+  previously printed as `A -->|a|` with `B` on the next line, which mermaid.js
+  rejects.
+
+- [#772](https://github.com/mmd-toolkit/mmd-toolkit/pull/772) [`8c3635c`](https://github.com/mmd-toolkit/mmd-toolkit/commit/8c3635c8547fce8e549b9ee9d0643a7df3a620da) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format `timeline` titles and sections in one pass when a directive follows an
+  ignored `;`, so `accDescr {style:#x} title;%%{init: {}}%%` with `: e` on the
+  next line becomes `title; %%{init: {}}%% : e` at once instead of on the second
+  formatting.
+
+- [#710](https://github.com/mmd-toolkit/mmd-toolkit/pull/710) [`9f5efc9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/9f5efc983846475e701b3878f3ed0834a6eb0ed4) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a timeline period that is the word `title` or `section` with events on later
+  lines, which was printed with indented lines that mermaid.js reads as a title or
+  a section and rejects: the lines `section` and `: e` now keep `: e` at the first
+  column.
+
+- [#775](https://github.com/mmd-toolkit/mmd-toolkit/pull/775) [`56acd84`](https://github.com/mmd-toolkit/mmd-toolkit/commit/56acd84fff85198a6253e133387a90f5292d14c9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `usecase-beta` stereotypes, `accTitle:` lines, and `accDescr:` lines that
+  start with U+2028 or U+2029, a directive on the same line, and a comment line:
+  formatting removed that character where mermaid.js needs it, so the output was
+  rejected or showed another title or description.
+
+- [#768](https://github.com/mmd-toolkit/mmd-toolkit/pull/768) [`965400e`](https://github.com/mmd-toolkit/mmd-toolkit/commit/965400e80b88ac13c073357d179c5b43e4c93dc6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space where a `usecase-beta` stereotype needs it to preserve quotes or
+  a final `>`, as in `<< role key="staff" >>` becoming `<< role key="staff">>` and
+  `<< role > >>` becoming `<<role > >>`.
+
+- [#796](https://github.com/mmd-toolkit/mmd-toolkit/pull/796) [`996e570`](https://github.com/mmd-toolkit/mmd-toolkit/commit/996e570ee44779b29b8c52a544e40d21637f5602) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an error on formatting, or on formatting twice, a `usecase-beta` stereotype
+  where a directive stands before the `>>` on the line after a comment line that
+  follows U+2028 or U+2029: in `<<x`, U+2028, `%% c`, a line break, and
+  ` %%{x}%%>>`, the space before the directive now stays.
+
+- [#796](https://github.com/mmd-toolkit/mmd-toolkit/pull/796) [`996e570`](https://github.com/mmd-toolkit/mmd-toolkit/commit/996e570ee44779b29b8c52a544e40d21637f5602) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a `usecase-beta` stereotype that starts with an ignored `;` in one pass,
+  as in `A[style:#a] << ; x>>` becoming `A[style:#a] <<;x>>`.
+
+- [#791](https://github.com/mmd-toolkit/mmd-toolkit/pull/791) [`7696e7a`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7696e7a9494691f93d599f8cc1d6c0dd10d2c41a) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep U+2028 or U+2029 in `usecase-beta` stereotype padding when removing it
+  would change the text left after mermaid.js ignores semicolons. In
+  `actor A << x style:#a`, U+2029 and `>>, B << y; >>`, formatting now preserves
+  the stereotype `y;` of `B` instead of changing it to `y`.
+
+- [#775](https://github.com/mmd-toolkit/mmd-toolkit/pull/775) [`56acd84`](https://github.com/mmd-toolkit/mmd-toolkit/commit/56acd84fff85198a6253e133387a90f5292d14c9) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Format a `usecase-beta` stereotype with a trailing `;` or `;;` in one pass, even
+  next to a directive, as in `<< x style:#a  ;  %%{x}%%>>` becoming
+  `<<x style:#a ;%%{x}%%>>`.
+
+- [#723](https://github.com/mmd-toolkit/mmd-toolkit/pull/723) [`1ffad3f`](https://github.com/mmd-toolkit/mmd-toolkit/commit/1ffad3f7cbce316d2c2aef5f426a7ecaa4acb792) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a quoted hexadecimal color in a `venn-beta` `style` changing again on the
+  second formatting: `style A fill: "#ABC"` is now printed `style A fill: #abc` at
+  once, instead of `style A fill: #ABC` first.
+
+- [#794](https://github.com/mmd-toolkit/mmd-toolkit/pull/794) [`4314ad2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4314ad2a2f5e9736f5cb055037aa9e911616ad28) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the property of a `venn-beta` `style` in one formatting where a statement
+  after it on its line has a `;` in a directive: in
+  `style A fill:#abc title T%%{x;}%%`, `fill:#abc` is now printed `fill: #abc` at
+  once, not on the second formatting.
+
+- [#794](https://github.com/mmd-toolkit/mmd-toolkit/pull/794) [`4314ad2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4314ad2a2f5e9736f5cb055037aa9e911616ad28) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `venn-beta` `style` statement that ends with `;` before a line of `%%`
+  alone, which formatting turned into a diagram that mermaid.js rejects:
+  `style A fill:#abc x;` is now printed there as `style A fill: #abc x`.
+
+- [#794](https://github.com/mmd-toolkit/mmd-toolkit/pull/794) [`4314ad2`](https://github.com/mmd-toolkit/mmd-toolkit/commit/4314ad2a2f5e9736f5cb055037aa9e911616ad28) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep formatting from adding spaces beside an ignored `;` between `title` and its
+  text in a `venn-beta` diagram, which changed the title that mermaid.js reads:
+  after a `style` statement on its line, `title ;x` is no longer printed
+  `title ; x`.
+
+- [#783](https://github.com/mmd-toolkit/mmd-toolkit/pull/783) [`b33e3f4`](https://github.com/mmd-toolkit/mmd-toolkit/commit/b33e3f42e7f9e8637b527c95b174b2753409c6a1) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the spaces before the `}` of a `wardley-beta` pipeline as written where the
+  text up to it stays as written, as in `---  } %%{!one}%% %%{!two}%%`: each
+  formatting added one more space there.
+
 ## 0.11.0
 
 ### Minor Changes
@@ -281,7 +712,7 @@
   `state` diagram with a single `:` still keeps it.
   
   > **NOTE:**\
-  > Overturned in the next release: where CSS compares an attribute of the
+  > Overturned in 0.11.1: where CSS compares an attribute of the
   > drawing by value, the text in parentheses that the attribute holds keeps
   > these spaces.
 
@@ -292,7 +723,7 @@
   name or a block. There the blocks still stay, as in `subgraph "T" accDescr {}`.
 
   > **NOTE:**\
-  > Overturned in the next release: such a line stays as written where another
+  > Overturned in 0.11.1: such a line stays as written where another
   > statement names such a subgraph, or the diagram writes a name such as
   > `subGraph0`.
 
@@ -877,7 +1308,7 @@
   > `box`, a color that not every browser reads stays as written.
   
   > **NOTE:**\
-  > Overturned in the next release: the color of a `rect` or `box` stays as
+  > Overturned in 0.11.1: the color of a `rect` or `box` stays as
   > written where CSS compares `fill` by value, and the `stroke` and `fill` of a
   > Venn `style` where CSS compares `stroke` by value.
 
@@ -929,7 +1360,7 @@
   text.
   
   > **NOTE:**\
-  > Overturned in the next release: where CSS compares an attribute of the
+  > Overturned in 0.11.1: where CSS compares an attribute of the
   > drawing by value, a color of a style that the attribute holds keeps its case.
 
 - [#82](https://github.com/mmd-toolkit/mmd-toolkit/pull/82) [`7c25dfb`](https://github.com/mmd-toolkit/mmd-toolkit/commit/7c25dfb066f3cb57b60753bddd9ca4cf1aaa8236) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a name or text with a `-` between its parts without quotes in `erDiagram`,
