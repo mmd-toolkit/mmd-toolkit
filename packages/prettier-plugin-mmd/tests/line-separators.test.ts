@@ -7067,6 +7067,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  title T  \u2029\n",
   ],
   [
+    "U+2028 and spaces at the end of a timeline title",
+    "timeline\ntitle T  \u2028  \n",
+    "timeline\n  title T  \u2028\n",
+  ],
+  [
+    "U+2029 and spaces at the end of the last event of a line",
+    "timeline\n2020 : e  \u2029  \n",
+    "timeline\n  2020 : e  \u2029\n",
+  ],
+  [
     "U+2028 and spaces at the end of the last event of a line",
     "timeline\n2020 : e  \u2028  \n",
     "timeline\n  2020 : e  \u2028\n",

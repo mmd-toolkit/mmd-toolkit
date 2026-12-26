@@ -1133,6 +1133,18 @@ mermaid.js は `;` がなくても同じ文として読むからです。
 [fixture: semicolons/class-terminator-hash-dropped]
 [fixture: semicolons/class-terminator-after-unit-dropped]
 
+行の規則が無視する `;` は、style のない `classDef` の後でも、
+テキストの終わりにあるか、コメントが接するときは消します。
+`"style:#x" classDef zz;%% c` は、`"style:#x"` と `classDef zz%% c` を、
+それぞれの行に印字します。
+style のある `classDef` の後では、後ろに続くディレクティブの前でも消します。
+`classDef zz color:#f00;%%{x}%%` は `classDef zz color: #f00%%{x}%%`
+と印字します。
+
+[fixture: semicolons/class-terminator-styleless-hash-dropped]
+[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
+[fixture: semicolons/class-terminator-hash-directive-after-dropped]
+
 消す `;` の直前の空白、タブ、改ページも、一緒に消します。
 [フローチャート](./flowchart.ja.md#セミコロン) と
 [スイムレーン図](./flowchart.ja.md#セミコロン) も文を終える `;` を落とすので、
@@ -1220,7 +1232,6 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/terminator]
 [fixture: semicolons/class-terminator-before-row-kept]
-[fixture: semicolons/class-terminator-styleless-hash-dropped]
 
 文の単位である `;` は、同じ行にコメントが続くときも残します。
 `;` を消すと、対象にするどの版でも、
@@ -1231,12 +1242,10 @@ style のない `classDef` の次の行に leaf があるときにその `;` を
 
 [fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
 semicolons/class-terminator-comment-kept]
-[fixture: semicolons/class-terminator-styleless-hash-comment-dropped]
 
 文の単位である `;` は、同じ行にディレクティブが続くときも残します。
 
 [fixture: semicolons/class-terminator-directive-run-moved]
-[fixture: semicolons/class-terminator-hash-directive-after-dropped]
 
 文の単位である `;` の直前にディレクティブがあるときも残します。
 間に空白があっても同じです。
@@ -1883,10 +1892,14 @@ accDescr {
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1900,9 +1913,18 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-整形器は、テキストの行末にある、ほかの空白（たとえば no-break space）を、
-書かれたまま残し、最後の行の行末では落とします。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 
+[test: accessibility blocks: treemap runs before an ignored semicolon that text follows]
+[test: accessibility blocks: treemap runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: treemap runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: treemap no-break space before a comment line stays]
+[test: accessibility blocks: treemap no-break space before a directive line after text stays]
+[test: accessibility blocks: treemap no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: treemap no-break space on the line of the brace before a comment line]
+[fixture: description-blocks/block-run-before-ignored-semicolon]
 [fixture: description-blocks/block-trailing-whitespace]
 [fixture: description-blocks/block-trailing-tab]
 [fixture: description-blocks/block-trailing-before-comment-line]
@@ -1911,6 +1933,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: treemap no-break-space-at-line-ends]
+[test: accessibility blocks: treemap line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: treemap line-separator-after-the-opening-brace]
+[test: accessibility blocks: treemap no-break-space-before-brace-one-space]
 [test: accessibility blocks: treemap whitespace-before-line-separators-kept]
 [test: accessibility blocks: treemap whitespace-at-the-end-of-the-text]
 

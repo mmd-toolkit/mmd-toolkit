@@ -173,8 +173,8 @@ journey には文を区切るものがなく（diagrams/journey.md、図と文�
 [fixture: statements-one-per-line/directive-after-statement]
 
 `;` がある行は、その文を一緒に残します。
-mermaid.js の行の規則は、`style`、その後の `:`、
-さらに後の `#` を含む行の最後の `;` を取り除きます。
+mermaid.js の行の規則は、`style` と、
+その後に空白を挟まずに並ぶ `:` と `#` を含む行の最後の `;` を取り除きます。
 文を別の行に動かすと、規則が `;` を無視しなくなったり、
 別の `;` を無視したりします。
 `accDescr { style:#x }` の後の `A;B: 5` はタスク `AB` ですが、
@@ -1244,10 +1244,14 @@ journey
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1256,11 +1260,21 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-整形器は、
-テキストの最後の行の行末のほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、no-break space と U+3000 は、
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
+最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
 
+[test: accessibility blocks: journey runs before an ignored semicolon that text follows]
+[test: accessibility blocks: journey runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: journey runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: journey no-break space before a comment line stays]
+[test: accessibility blocks: journey no-break space before a directive line after text stays]
+[test: accessibility blocks: journey no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: journey no-break space on the line of the brace before a comment line]
+[fixture: multi-line-values/block-run-before-ignored-semicolon]
 [fixture: multi-line-values/description-block-inner-line-trailing-spaces-kept]
 [fixture: multi-line-values/block-trailing-tab]
 [fixture: multi-line-values/block-trailing-before-comment-line]
@@ -1269,6 +1283,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: journey no-break-space-at-line-ends]
+[test: accessibility blocks: journey no-break-space-before-brace-one-space]
+[test: accessibility blocks: journey line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: journey line-separator-after-the-opening-brace]
 [test: accessibility blocks: journey whitespace-before-line-separators-kept]
 [test: accessibility blocks: journey whitespace-at-the-end-of-the-text]
 
