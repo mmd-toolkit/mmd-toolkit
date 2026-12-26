@@ -157,8 +157,7 @@ function findTitleMarker(source: Source, item: BodyStatement): number {
  * not read as the marker, or Infinity. That version takes the line as the value
  * where it is the first one after the `:` of an empty accessibility line, which
  * ends at `from`. It reads the line as a comment where a `%%` stays before the
- * `---`; only an odd number of `"` in such a block is counted, since an even
- * number leaves no string open after it.
+ * `---`; such a block is counted only where it leaves a string open.
  */
 function findTakenMarker(
   source: Source,
@@ -172,17 +171,17 @@ function findTakenMarker(
         !readByOldestVersion(source, from, range[0])
           .trimStart()
           .includes("\n")) ||
-        (source.text.slice(...range).split('"').length % 2 === 0 &&
+        (leavesStringOpen(source, range) &&
           readLineUpTo(source, range[0]).includes("%%"))),
   )
   return block?.range[0] ?? Infinity
 }
 
 /**
- * Where the first hidden yaml block that holds a `"` at or after `from` starts,
- * or Infinity. `from` is the first block whose `---` 10.9.8 takes into a
- * statement: that version can then read what follows as text of the diagram,
- * where the `"` opens a string.
+ * Where the first hidden yaml block at or after `from` starts that leaves a
+ * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
+ * not read as the marker: that version reads such a block as text of the
+ * diagram, and what follows an open string in other units.
  */
 function findQuotedYaml(source: Source, from: number): number {
   let found = Infinity
@@ -193,9 +192,10 @@ function findQuotedYaml(source: Source, from: number): number {
           node.type === "GitgraphIgnoredText") &&
         node.kind === "yaml-block" &&
         node.range[0] >= from &&
-        source.text.slice(...node.range).includes('"')
+        node.range[0] < found &&
+        leavesStringOpen(source, node.range)
       )
-        found = Math.min(found, node.range[0])
+        found = node.range[0]
     },
     leaveNode() {
       // The starts of the blocks are all that is read.
@@ -207,39 +207,101 @@ function findQuotedYaml(source: Source, from: number): number {
 /**
  * Where the first string with an escaped quote starts, or Infinity. 10.9.8
  * reads no escape, so it closes the string at that quote and reads what follows
- * in other units. The quote is found in the text that 10.9.8 reads, without the
- * directives and comment lines. What comes right after the quote decides
- * whether the string keeps anything; 10.9.8 can still reject what stands
- * further on, and then more is kept than needed.
+ * in other units. What comes right after the quote decides whether the string
+ * keeps anything; 10.9.8 can still reject what stands further on, and then more
+ * is kept than needed.
  */
-function findEscapedQuote(source: Source, values: Set<BodyItem>): number {
+function findEscapedQuote(source: Source): number {
+  const { body } = source.root
+  const isGitgraph = body.type === "GitgraphDiagram"
+  const blocks: (readonly [number, number])[] = []
   const strings: (readonly [number, number])[] = []
   traverseNodes(source.root.body, {
     enterNode(node) {
-      // A statement on a line that is read as a value holds no string there.
+      if (
+        (node.type === "PieIgnoredText" ||
+          node.type === "GitgraphIgnoredText") &&
+        node.kind === "yaml-block"
+      )
+        blocks.push(node.range)
       if (
         node.type === "StringLiteral" &&
-        source.text.slice(...node.range).includes("\\") &&
-        ![...values].some(
-          ({ range }) => range[0] <= node.range[0] && node.range[1] <= range[1],
-        )
+        source.text.slice(...node.range).includes("\\")
       )
         strings.push(node.range)
     },
     leaveNode() {
-      // The strings are all that is read.
+      // The strings and the blocks are all that is read.
     },
   })
-  for (const [start, end] of strings.sort(([a], [b]) => a - b)) {
-    const read = readByOldestVersion(source, start, end)
-    const quote = indexOfEscapedQuote(read)
-    if (quote === -1) continue
-    const rest =
-      read.slice(quote + 1) +
-      readByOldestVersion(source, end, source.text.length)
-    return isReadAfterString(source.root.body.type, rest) ? start : Infinity
+  if (strings.length === 0) return Infinity
+  blocks.sort(([a], [b]) => a - b)
+  const text = readOutsideYaml(source, blocks, source.text.length)
+  const escaped = findStringsOfOldestVersion(text, isGitgraph, () => text).find(
+    ([open, close]) => indexOfEscapedQuote(text.slice(open, close + 1)) !== -1,
+  )
+  if (escaped === undefined) return Infinity
+  const [open, close] = escaped
+  if (!isReadAfterString(isGitgraph, text.slice(close + 1))) return Infinity
+  strings.sort(([a], [b]) => a - b)
+  return (
+    strings.find(
+      ([start]) => readOutsideYaml(source, blocks, start).length === open,
+    )?.[0] ?? Infinity
+  )
+}
+
+/**
+ * The text of the diagram before `offset` as 10.9.8 reads it, without the
+ * hidden yaml `blocks`: one that the version reads as text is kept by
+ * `findQuotedYaml`.
+ */
+function readOutsideYaml(
+  source: Source,
+  blocks: (readonly [number, number])[],
+  offset: number,
+): string {
+  let text = ""
+  let from = source.root.body.range[0]
+  for (const [start, end] of blocks) {
+    if (start >= offset) break
+    text += readByOldestVersion(source, from, start)
+    from = end
   }
-  return Infinity
+  return text + readByOldestVersion(source, from, offset)
+}
+
+/**
+ * The strings of `text` as 10.9.8 reads it, the text of a diagram without the
+ * directives and comment lines: the indexes of the opening and the closing `"`,
+ * where the closing one is -1 for a string that stays open. No `"` opens a
+ * string in a comment, which the lexer of a pie chart starts at a `%%` or at
+ * the one character before it, in the value of a title or an accessibility
+ * statement, or in an `options` section of a gitGraph, whose end is looked for
+ * in `rest`, the text to the end of the diagram.
+ */
+function findStringsOfOldestVersion(
+  text: string,
+  isGitgraph: boolean,
+  rest: () => string,
+): (readonly [number, number])[] {
+  const strings: (readonly [number, number])[] = []
+  let index = 0
+  while (index < text.length) {
+    if (isGitgraph && startsOptions(text, index)) {
+      index = endOfOptions(rest(), index)
+      continue
+    }
+    const past = endOfQuoteless(text, index, isGitgraph)
+    if (past > index) index = past
+    else if (text[index] === '"') {
+      const close = text.indexOf('"', index + 1)
+      strings.push([index, close])
+      if (close === -1) break
+      index = close + 1
+    } else index++
+  }
+  return strings
 }
 
 /** The index of the first `"` of a string that a backslash escapes, or -1. */
@@ -255,13 +317,13 @@ function indexOfEscapedQuote(text: string): number {
 
 /**
  * Whether what comes right after a string can be read by 10.9.8: in a pie chart
- * the value, at the end of its line; in a gitGraph the end of the line or of
- * the text, a comment, or the name of an option, in either case of letters.
+ * the value, with nothing after it on its line but a comment; in a gitGraph the
+ * end of the line or of the text, a comment, or the name of an option, in
+ * either case of letters.
  */
-function isReadAfterString(diagram: string, text: string): boolean {
+function isReadAfterString(isGitgraph: boolean, text: string): boolean {
   const next = text.trimStart()
-  if (diagram !== "GitgraphDiagram")
-    return !text.startsWith("\n") && isValueToLineEnd(next)
+  if (!isGitgraph) return !text.startsWith("\n") && isValueToLineEnd(next)
   const name = next.toLowerCase()
   return (
     next === "" ||
@@ -285,12 +347,9 @@ function isValueToLineEnd(text: string): boolean {
   if (number[end] === "." && skipDigits(number, end + 1) > end + 1)
     end = skipDigits(number, end + 1)
   const after = number.slice(end).split("\n", 1)[0]
-  // 10.9.8 also takes the one character before a `%%` into the comment.
-  return (
-    after.trim() === "" ||
-    after.trimStart().startsWith("%%") ||
-    (!after.startsWith("}") && after.slice(1).startsWith("%%"))
-  )
+  const next = after.trimStart()
+  // A comment can start at the number's next character or past whitespace.
+  return next === "" || isComment(after, 0, false) || isComment(next, 0, false)
 }
 
 /** The index of the first character from `index` that is no ASCII digit. */
@@ -298,6 +357,111 @@ function skipDigits(text: string, index: number): number {
   let end = index
   while (end < text.length && text[end] >= "0" && text[end] <= "9") end++
   return end
+}
+
+/**
+ * Whether a string is open when 10.9.8 has read the range as text of the
+ * diagram (see `findStringsOfOldestVersion`).
+ */
+function leavesStringOpen(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  if (!source.text.slice(start, end).includes('"')) return false
+  const strings = findStringsOfOldestVersion(
+    readByOldestVersion(source, start, end),
+    source.root.body.type === "GitgraphDiagram",
+    // The text of `options` can reach past the block, so the rest is read.
+    () => readByOldestVersion(source, start, source.text.length),
+  )
+  return strings.at(-1)?.[1] === -1
+}
+
+/**
+ * Whether 10.9.8 reads a comment from `index` outside a string: in a pie chart
+ * it starts at a `%%` or at the one character before it.
+ */
+function isComment(text: string, index: number, isGitgraph: boolean): boolean {
+  return isGitgraph
+    ? text[index] === "#" || text[index] === "%"
+    : text.startsWith("%%", index) ||
+        (text[index] !== "}" && text.startsWith("%%", index + 1))
+}
+
+/**
+ * The end of the comment, or of the title or accessibility statement with its
+ * value, that 10.9.8 reads from `index` outside a string, or `index` where none
+ * starts there. A title is read only in a pie chart.
+ */
+function endOfQuoteless(
+  text: string,
+  index: number,
+  isGitgraph: boolean,
+): number {
+  if (isComment(text, index, isGitgraph)) return endOfLine(text, index)
+  const word = text.slice(index, index + 8).toLowerCase()
+  if (!isGitgraph && word.startsWith("title")) return endOfLine(text, index)
+  if (word !== "acctitle" && word !== "accdescr") return index
+  const rest = text.slice(index + word.length).trimStart()
+  const value = text.length - rest.length
+  if (word === "accdescr" && rest.startsWith("{")) {
+    const close = text.indexOf("}", value)
+    return close === -1 ? text.length : close + 1
+  }
+  if (!rest.startsWith(":")) return index
+  return endOfLine(text, text.length - rest.slice(1).trimStart().length)
+}
+
+/** Whether 10.9.8 reads an `options` section of a gitGraph from `index`. */
+function startsOptions(text: string, index: number): boolean {
+  const before = text.charAt(index - 1)
+  const word = text.slice(index, index + 9).toLowerCase()
+  return (
+    // Inside a name, as of `foo-options`, the word starts no section.
+    !isNameCharacter(before) &&
+    before !== "-" &&
+    before !== "." &&
+    before !== "/" &&
+    (word.startsWith("options\n") || word.startsWith("options\r\n"))
+  )
+}
+
+/** Whether the character is an ASCII letter, digit, or `_`. */
+function isNameCharacter(character: string): boolean {
+  const lower = character.toLowerCase()
+  return (
+    (lower >= "a" && lower <= "z") ||
+    (lower >= "0" && lower <= "9") ||
+    lower === "_"
+  )
+}
+
+/**
+ * The end of the `end` that closes the `options` section at `index`, as
+ * 10.9.8 reads it, or the length of the text: the one right after the line of
+ * `options`, or else the last `end` after whitespace.
+ */
+function endOfOptions(text: string, index: number): number {
+  const body = text.indexOf("\n", index) + 1
+  const rest = text.slice(body)
+  const next = rest.trimStart()
+  if (
+    next.length < rest.length &&
+    next.slice(0, 3).toLowerCase() === "end" &&
+    !isNameCharacter(next.charAt(3))
+  )
+    return text.length - next.length + 3
+  const lower = text.toLowerCase()
+  for (let at = lower.length - 3; at > body; at--)
+    if (lower.startsWith("end", at) && isWhitespace(lower.charAt(at - 1)))
+      return at + 3
+  return text.length
+}
+
+/** The index of the line feed that ends the line of `index`, or the length. */
+function endOfLine(text: string, index: number): number {
+  const feed = text.indexOf("\n", index)
+  return feed === -1 ? text.length : feed
 }
 
 /** The end of a statement with the forms after it. */
@@ -371,7 +535,7 @@ function joinedOf(source: Source) {
       tailStart ?? Infinity,
       findLeftDirectiveLine(source),
       findQuotedYaml(source, markerTaken),
-      findEscapedQuote(source, values),
+      findEscapedQuote(source),
     ])
     if (from !== Infinity) {
       const before = items.findLast((item) => itemEndOf(item) <= from)

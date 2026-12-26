@@ -863,20 +863,26 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [test: gitgraph: a statement the second removal takes]
   [test: gitgraph: a statement the second removal takes over a line feed]
 
-- 10.9.8 が開きの `---` を文に取り込むブロックか、
-  それより後の隠れた YAML のブロックに `"` がある場合。
-  `"` があるブロックから残します。
-  取り込むのは、値のない `accTitle:` か `accDescr:` の `:` の後で、
-  その版が最初に読む行に `---` があるブロックです。
-  `accTitle:%%{}%% ---` のように、`:` と同じ行も含みます。
-  `%%{}%% ---` のように、行の `---` の前に `%%` が残る場合も、
+- 10.9.8 が隠れた YAML のブロックを図の本文として読み、
+  読み終えた所で文字列が開いたままになる場合。
+  そのブロックから残します。
+  コメントの中の `"` と、アクセシビリティの文の値の中の `"` は、
+  文字列を開きません。
+  `options` から `end` までの中の `"` も開きません。
+  その版がそう読むのは、そのブロックか上のブロックの開きの `---` を、
+  目印として読まない場合です。
+  値のない `accTitle:` か `accDescr:` の `:` の後で、
+  その版が最初に読む行に `---` がある場合で、
+  `accTitle:%%{}%% ---` のように `:` と同じ行も含みます。
+  `%%{}%% ---` のように行の `---` の前に `%%` が残る場合も、
   その版はコメントとして読みます。
-  そのときは、`"` が奇数個のブロックを数えます。
-  その版は `"` があるブロックを図の本文として読むことがあり、
-  そこでは引用符が文字列を開きます。
+  このブロックは、それ自身が文字列を開いたままにする場合だけ数えます。
 
   [fixture: title-and-common-values/quoted-yaml-kept]
   [fixture: title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-options-string-kept]
+  [fixture: title-and-common-values/quoted-yaml-quote-in-options-spaced]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。

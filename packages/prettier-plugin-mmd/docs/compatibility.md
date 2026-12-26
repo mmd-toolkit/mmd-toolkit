@@ -19886,16 +19886,18 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 
-  - A hidden yaml block that holds a `"` is, or stands below, a block whose
-    opening `---` 10.9.8 takes into a statement: the text stays from the block
-    that holds the `"`. The `---` of such a block stands on the first line that
-    that version reads after the `:` of an `accTitle:` or `accDescr:` with no
+  - 10.9.8 reads a hidden yaml block as text of the diagram and has a string
+    open at its end: the text stays from that block. A `"` in a comment, or in
+    the value of a title or of an accessibility statement, opens no string. Nor
+    does a `"` in an `options` section of a gitGraph, up to its `end`. That
+    version reads a block so where it does not read the opening `---` of the
+    block, or of a block above, as the marker: the `---` stands on the first
+    line that it reads after the `:` of an `accTitle:` or `accDescr:` with no
     value, which can be the line of the `:` itself, as `accTitle:%%{}%% ---`, or
     on the line of a pie `title` that no `%%` precedes there, as `title---`. It
     also reads the `---` as a comment where a `%%` stays before it on its line,
-    as `%%{}%% ---`, and then a block with an odd number of `"` counts. That
-    version can read the block that holds the `"` as text of the diagram, where
-    the quote opens a string.
+    as `%%{}%% ---`, and such a block counts only where it leaves a string open
+    itself.
 
     [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-after-comment-and-directive-kept]
@@ -19906,10 +19908,22 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     pie/accessibility-lines/quoted-yaml-on-the-acc-line-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-on-the-acc-descr-line-kept] [fixture:
     pie/accessibility-lines/quoted-yaml-on-a-directive-line-kept] [fixture:
-    pie/accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
-    pie/accessibility-lines/quoted-yaml-below-commented-marker-kept] [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-comment-quote-line-open-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-value-kept] [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-next-line-value-kept]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-after-quoted-description-block-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-quoted-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-kept]
+    [fixture: pie/accessibility-lines/quoted-yaml-below-commented-marker-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-kept] [fixture:
     gitgraph/title-and-common-values/quoted-yaml-on-a-directive-line-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-after-options-string-kept]
+    [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-quote-in-options-spaced]
 
     Any other hidden yaml block keeps nothing.
 
@@ -19921,6 +19935,13 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     pie/accessibility-lines/quoted-yaml-below-acc-line-with-value-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-past-the-value-line-spaced]
     [fixture: pie/accessibility-lines/quoted-yaml-below-commented-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-comment-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-value-spaced]
+    [fixture:
+    pie/accessibility-lines/quoted-yaml-quote-in-a-description-block-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-title-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-quote-in-a-taken-value-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-closed-string-spaced]
 
   - An empty `accTitle:` or `accDescr:` line takes as its value the first line
     of a statement that runs over several lines once the directives are removed,
