@@ -33,6 +33,7 @@ import {
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
+  holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
   joinsNextLine,
@@ -155,6 +156,110 @@ export function findSemicolonLeftByBlock(
       return undefined
   }
   return tokens[index].range[0]
+}
+
+/**
+ * Whether the `;` at `offset`, which follows an empty description block that is
+ * printed on a line of its own, adds a member there: the line of the `;` keeps
+ * it, and mermaid.js then lists other members.
+ */
+export function addsMemberAfterMovedBlock(
+  source: Source,
+  offset: number,
+  kept: Pick<KeptLines, "joined" | "verbatim">,
+): boolean {
+  if (source.ignoredSemicolons.has(offset)) return false
+  const line = lineStartOf(source, offset)
+  // A verbatim line keeps every separator. On a joined line printInlineGap
+  // keeps them together only where the line has a semicolon of its own.
+  const keepsSemicolon =
+    kept.verbatim.has(line) ||
+    (kept.joined.has(line) &&
+      holdsKeptSemicolon(source, line, lineEndOf(source, offset)))
+  return (
+    keepsSemicolon &&
+    changesMemberLists(source, [{ lost: [], gained: [offset] }])
+  )
+}
+
+/** Empty description blocks, one after the other, and the `;` after them. */
+interface BlockRun {
+  readonly blocks: readonly GraphStatement[]
+  readonly semicolon: number
+}
+
+/**
+ * The runs of empty description blocks among the statements of a container
+ * that a `;` follows which is no statement as written: it ends the header or
+ * the statement before the run.
+ */
+function findBlockRunsBeforeSemicolon(
+  source: Source,
+  members: readonly GraphStatement[],
+): BlockRun[] {
+  const runs: BlockRun[] = []
+  let blocks: GraphStatement[] = []
+  for (const member of members) {
+    if (
+      (member.type !== "FlowchartAccDescrBlockStatement" &&
+        member.type !== "AgentflowAccDescrBlockStatement") ||
+      member.value !== null
+    ) {
+      blocks = []
+      continue
+    }
+    blocks.push(member)
+    const { tokens } = source.root
+    let at = findFirstIndex(
+      tokens,
+      (token) => token.range[0] >= member.range[1],
+    )
+    while (tokens[at]?.type === "Directive") at++
+    if (tokens[at]?.value !== ";") continue
+    const index = findHeaderSemicolonIndex(source, member, members)
+    if (index !== undefined)
+      runs.push({ blocks, semicolon: tokens[index].range[0] })
+    blocks = []
+  }
+  return runs
+}
+
+/**
+ * Adds to `joined` the lines of each run of empty description blocks whose move
+ * would add a `;` member: where the printer breaks the line before one of them
+ * and keeps the `;` after them, the `;` becomes an empty statement, so the run
+ * stays on the line of what precedes it (docs/flowchart.md, Statements one per
+ * line, and docs/agentflow.md, Kept lines).
+ */
+export function joinBlocksBeforeMemberSemicolons(
+  source: Source,
+  joined: Set<number>,
+  verbatim: ReadonlySet<number>,
+): void {
+  /** Whether the line of `offset` keeps its statements together. */
+  function isKept(offset: number): boolean {
+    const line = lineStartOf(source, offset)
+    return joined.has(line) || verbatim.has(line)
+  }
+
+  const runs: BlockRun[] = []
+  for (const container of findNodes(source.root.body, holdsStatements)) {
+    appendItems(runs, findBlockRunsBeforeSemicolon(source, container.body))
+  }
+  // The lines of a later run can hold the `;` of an earlier one.
+  for (const { blocks, semicolon } of runs.toSorted(
+    (a, b) => b.semicolon - a.semicolon,
+  )) {
+    if (blocks.every((block) => isKept(block.range[0]))) continue
+    if (!addsMemberAfterMovedBlock(source, semicolon, { joined, verbatim }))
+      continue
+    for (
+      let line = lineStartOf(source, blocks[0].range[0]);
+      line <= semicolon;
+      line = lineEndOf(source, line) + 1
+    )
+      joined.add(line)
+  }
 }
 
 /** The style-bearing family shared by both graph line rules. */

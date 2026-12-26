@@ -2268,6 +2268,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  subgraph "x"accDescr {}\u2028;B["style:#x;"]\n  end\n',
   ],
   [
+    "U+2028 between an empty description block and a `;` that would be a new member, in a flowchart",
+    "flowchart TB\nsubgraph S\nA accDescr {\n}\u2028;B-->click;\nend\n",
+    "flowchart TB\n  subgraph S\n    A accDescr {\n    } ;B --> click;\n  end\n",
+  ],
+  [
     "U+2029 on a line where only the `;` before `end` would be ignored with a space, in a swimlane diagram",
     'swimlane-beta LR\nsubgraph S;B["style"];\u2029C[":#x;"];end\n',
     'swimlane-beta LR\n  subgraph S;B["style"];\u2029C[":#x;"];\n  end\n',

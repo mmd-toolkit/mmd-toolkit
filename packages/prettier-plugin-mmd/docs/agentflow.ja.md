@@ -2479,6 +2479,27 @@ mermaid.js はそこにコンテナの要素を読まず、ブロックは自分
 [test: U+2028 after the `;` of an empty description block after a flow title, before `end`]
 [test: U+2029 after the `;` of an empty description block after a global keyword, before a statement]
 
+空の説明ブロックを独立した行に置くと、その後の `;` が、
+flow のメンバーを変える要素になるときは、
+ブロックを `global` か `flow` の見出し、または前の文の行に残します。
+扱いは、flowchart の [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
+`global` の `;` はすべての flow から `;` を外すので、
+`;` をメンバーに持つ flow があるとき、
+`global accDescr {` と次の行の `};A-->click;` は、この 2 行のままにします。
+
+[fixture: semicolons/header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-title-header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-data-header-block-new-member-semicolon-kept]
+[fixture: semicolons/flow-block-new-member-semicolon-kept]
+[fixture: semicolons/global-block-new-member-semicolon-kept]
+
+`;` をメンバーに持つ flow がないときや、
+`global` のブロックがすでに `;` を持つときのように、メンバーが変わらないときは、
+ブロックを移します。
+
+[fixture: semicolons/header-block-semicolon-no-flow-moved]
+[fixture: semicolons/header-block-after-global-member-semicolon-moved]
+
 消された `click` を持つ click 文の後では、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。

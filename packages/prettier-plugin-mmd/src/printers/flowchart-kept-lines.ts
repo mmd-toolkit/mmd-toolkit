@@ -10,7 +10,6 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
-  changesMemberLists,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -18,7 +17,6 @@ import {
   completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  holdsKeptSemicolon,
   lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
@@ -44,6 +42,8 @@ import {
   endsWithWordReadWithLineBreaks,
   findHeaderSemicolonIndex,
   findSemicolonLeftByBlock,
+  addsMemberAfterMovedBlock,
+  joinBlocksBeforeMemberSemicolons,
 } from "./graph-kept-lines.ts"
 
 /** Placement of the blocks is shared by the line and name printers. */
@@ -111,6 +111,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const ownIndentation = new Set(directionText)
   const kept = { joined, verbatim, ownIndentation }
   const lines = completeKeptLines(source, kept)
+  joinBlocksBeforeMemberSemicolons(source, joined, lines.verbatim)
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(
@@ -212,19 +213,9 @@ function findKeptHeaderEnd(
     if (!kept.verbatim.has(line) && !kept.joined.has(line)) continue
     const at = findHeaderSemicolonIndex(source, block, subgraph.body)
     if (at === undefined) continue
+    // The header's `;` would stand before the statements of the body.
     const offset = source.root.tokens[at].range[0]
-    if (source.ignoredSemicolons.has(offset)) continue
-    // A verbatim line keeps every separator. On a joined line printInlineGap
-    // keeps them together only where the line has a semicolon of its own.
-    if (
-      kept.verbatim.has(line) ||
-      holdsKeptSemicolon(source, line, lineEndOf(source, offset))
-    ) {
-      // The header's `;` would stand before the statements of the body.
-      return changesMemberLists(source, [{ lost: [], gained: [offset] }])
-        ? keptEnd
-        : undefined
-    }
+    if (addsMemberAfterMovedBlock(source, offset, kept)) return keptEnd
   }
   return undefined
 }

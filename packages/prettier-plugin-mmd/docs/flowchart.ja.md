@@ -439,6 +439,33 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
 
+空の説明ブロックの後の `;` が、
+書かれた文では見出しかブロックの前の文を終えていて、
+ブロックを独立した行に置くと、
+その `;` が文になって subgraph のメンバーが変わるときも、
+ブロックは前の行に残し、それらの行の文をまとめて残します。
+subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
+この 2 行のままにします。
+`accDescr` を独立した行に置くと、mermaid.js が `;` をメンバーに並べるためです。
+
+[fixture: statements-one-per-line/empty-description-before-new-member-semicolon-kept]
+[fixture: statements-one-per-line/empty-descriptions-before-new-member-semicolon-kept]
+[fixture: statements-one-per-line/empty-description-before-new-member-semicolon-directive-kept]
+[fixture: statements-one-per-line/empty-descriptions-of-two-statements-kept]
+[fixture: statements-one-per-line/empty-description-before-later-member-semicolon-kept]
+[fixture: statements-one-per-line/empty-description-new-member-semicolon-swimlane]
+[test: U+2028 between an empty description block and a `;` that would be a new member, in a flowchart]
+
+subgraph 内の先行する文か、
+先に閉じた subgraph がすでに `;` を与えているときのように、
+メンバーが変わらないときは、ブロックを移します。
+`};B` や `};end` のように `;` を印字しないときも、ブロックを移します。
+
+[fixture: statements-one-per-line/empty-description-after-member-semicolon-moved]
+[fixture: statements-one-per-line/empty-description-after-closed-member-semicolon-moved]
+[fixture: statements-one-per-line/empty-description-before-unprinted-semicolon-moved]
+[fixture: statements-one-per-line/empty-description-before-semicolon-before-end-moved]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、

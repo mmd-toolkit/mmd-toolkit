@@ -442,6 +442,41 @@ split would let the rule read the last `;`.
 statements-one-per-line/member-semicolon-before-split-description] [fixture:
 statements-one-per-line/read-semicolon-after-split-description]
 
+An empty description block also stays on the line of what precedes it where a
+`;` after it ends, as written, the header or the statement before the block, and
+with the block on a line of its own that `;` would be a statement that changes
+the members of the subgraph: the statements of those lines stay together. In a
+subgraph, `A accDescr {` followed by `};B-->click;` is kept on these two lines,
+since with `accDescr` on a line of its own mermaid.js would list `;` among the
+members.
+
+[fixture:
+statements-one-per-line/empty-description-before-new-member-semicolon-kept]
+[fixture:
+statements-one-per-line/empty-descriptions-before-new-member-semicolon-kept]
+[fixture:
+statements-one-per-line/empty-description-before-new-member-semicolon-directive-kept]
+[fixture: statements-one-per-line/empty-descriptions-of-two-statements-kept]
+[fixture:
+statements-one-per-line/empty-description-before-later-member-semicolon-kept]
+[fixture:
+statements-one-per-line/empty-description-new-member-semicolon-swimlane] [test:
+U+2028 between an empty description block and a `;` that would be a new member,
+in a flowchart]
+
+The block moves where the members would not change, as where an earlier
+statement of the subgraph or a subgraph closed before it already gives `;`, and
+where the `;` is not printed, as in `};B` and `};end`.
+
+[fixture:
+statements-one-per-line/empty-description-after-member-semicolon-moved]
+[fixture:
+statements-one-per-line/empty-description-after-closed-member-semicolon-moved]
+[fixture:
+statements-one-per-line/empty-description-before-unprinted-semicolon-moved]
+[fixture:
+statements-one-per-line/empty-description-before-semicolon-before-end-moved]
+
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the

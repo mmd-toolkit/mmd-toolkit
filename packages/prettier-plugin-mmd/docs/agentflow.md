@@ -2295,6 +2295,25 @@ empty description block after a flow title, before `end`] [test: U+2029 after
 the `;` of an empty description block after a global keyword, before a
 statement]
 
+An empty description block stays on the line of the header of a `global` or a
+`flow`, or of the statement before it, where on a line of its own the `;` after
+it would be an element that changes the members of a flow, as in a flowchart
+(see [Statements one per line](./flowchart.md#statements-one-per-line)). A `;`
+of a `global` takes `;` out of every flow, so `global accDescr {` followed by
+`};A-->click;` is kept on these two lines where a flow lists `;`.
+
+[fixture: semicolons/header-block-new-member-semicolon-kept] [fixture:
+semicolons/flow-title-header-block-new-member-semicolon-kept] [fixture:
+semicolons/flow-data-header-block-new-member-semicolon-kept] [fixture:
+semicolons/flow-block-new-member-semicolon-kept] [fixture:
+semicolons/global-block-new-member-semicolon-kept]
+
+The block moves where the members would not change, as where no flow lists `;`
+or a `global` block already holds one.
+
+[fixture: semicolons/header-block-semicolon-no-flow-moved] [fixture:
+semicolons/header-block-after-global-member-semicolon-moved]
+
 After a click statement that holds an erased `click`, a line of only a `;` stays
 at the first column where mermaid.js would reject the line without it, and a `;`
 of a flow or of `global` stays as an element where whitespace, a comment, or a

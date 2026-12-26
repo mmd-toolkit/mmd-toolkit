@@ -18,6 +18,7 @@ import {
   findStyleLinesWithLineSeparators,
   hasDirectionTextOnFirstLine,
   findSemicolonLeftByBlock,
+  joinBlocksBeforeMemberSemicolons,
 } from "./graph-kept-lines.ts"
 import { walk } from "./layout.ts"
 import { findTokenEndingBefore, findTriviaBetween, textRead } from "./source.ts"
@@ -97,6 +98,11 @@ export function findAgentflowKeptLines(
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
+  joinBlocksBeforeMemberSemicolons(
+    source,
+    joined,
+    completeKeptLines(source, { joined, verbatim }).verbatim,
+  )
   const beforeDirection = findLinesBeforeDirectionStatement(
     source,
     statements,
