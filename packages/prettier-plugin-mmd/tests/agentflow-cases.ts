@@ -1328,12 +1328,12 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: whitespace-only connector name before a kept separator",
     input: "agentflow-beta TB\nA-->click;connector    ;B\n",
-    output: "agentflow-beta TB\n  A --> click;connector  ;B\n",
+    output: "agentflow-beta TB\n  A --> click;connector    ;B\n",
   },
   {
     name: "agentflow: whitespace-only connector name before a directive",
     input: "agentflow-beta TB\nconnector    %%{x}%%\nB\n",
-    output: "agentflow-beta TB\n  connector  %%{x}%%\n  B\n",
+    output: "agentflow-beta TB\n  connector    %%{x}%%\n  B\n",
   },
   {
     name: "agentflow: tab that ends a click id after a directive in an empty name",
@@ -1341,5 +1341,40 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];connector click ""%%{x}%%\t; \nB\n',
     output:
       'agentflow-beta TB\n  A --> click;style A fill: red;B:[#z];connector click ""%%{x}%%\t; \n  B\n',
+  },
+  {
+    name: "agentflow: directive before a whitespace-only connector name with U+2028",
+    input: "agentflow-beta TB\nconnector %%{x}%% \u2028;B\n",
+    output: "agentflow-beta TB\n  connector %%{x}%% \u2028\n  B\n",
+  },
+  {
+    name: "agentflow: directive before a whitespace-only connector name with spaces",
+    input: "agentflow-beta TB\nconnector %%{x}%%   ;B\n",
+    output: "agentflow-beta TB\n  connector %%{x}%%   \n  B\n",
+  },
+  {
+    name: "agentflow: directive before a whitespace-only flow name with U+2028",
+    input: "agentflow-beta TB\nflow %%{x}%% \u2028;A\nend\n",
+    output: "agentflow-beta TB\n  flow %%{x}%% \u2028\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: whitespace-only flow name with U+2028 before a kept separator",
+    input: "agentflow-beta TB\nflow \u2028  ;A\nend\n",
+    output: "agentflow-beta TB\n  flow \u2028  ;\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: whitespace-only connector name with U+2028 before a kept separator",
+    input: "agentflow-beta TB\nconnector \u2028  ;B\n",
+    output: "agentflow-beta TB\n  connector \u2028  ;\n  B\n",
+  },
+  {
+    name: "agentflow: no-break space that a printed space stands for after a click id",
+    input: 'agentflow-beta TB\nconnector click "" %%{x}%%\u00a0%%{y}%%;\nB\n',
+    output: 'agentflow-beta TB\n  connector click "" %%{x}%% %%{y}%%\n  B\n',
+  },
+  {
+    name: "agentflow: spaces after U+2028 at the end of a name before a kept separator",
+    input: "agentflow-beta TB\nA-->click;connector F  \u2028  ;B\n",
+    output: "agentflow-beta TB\n  A --> click;connector F  \u2028;B\n",
   },
 ]

@@ -207,11 +207,16 @@ export function layoutContainerHeader(
         name.range[1],
       )
       const ending = findEndingDirectives(source, nameStart, ignored.end)
-      const textEnd = findTextEndBefore(source, nameStart, ignored.end, ending)
+      const textBeforeEnding = findTextEndBefore(
+        source,
+        nameStart,
+        ignored.end,
+        ending,
+      )
       const keeps =
         ignored.kept.length > 0 &&
         endsEntityName(source, ignored.kept[0].start) ===
-          endsEntityName(source, textEnd)
+          endsEntityName(source, textBeforeEnding)
       const before = keeps
         ? undefined
         : readNameBeforeDroppedSemicolon(source, name, nameStart)
@@ -219,7 +224,7 @@ export function layoutContainerHeader(
         // The directives at the end of the name stand as they do before a `;`
         // that is dropped, so that a second formatting finds them the same.
         endingDirectives = endsOnItsLine ? ending : []
-        nameEnd = endsOnItsLine ? textEnd : ignored.end
+        nameEnd = endsOnItsLine ? textBeforeEnding : ignored.end
         appendItems(keptSemicolons, ignored.kept)
       } else if (before !== undefined) {
         nameEnd = before.end
@@ -234,18 +239,10 @@ export function layoutContainerHeader(
       }
     }
     if (nameEnd === nameStart) {
+      // A name of whitespace alone keeps all its characters
+      // (docs/agentflow.md, Names and headings).
       nameStart = endsHeading ? textEnd : name.range[0]
-      nameEnd = endsHeading ? end : name.range[1]
-      // A name of whitespace alone keeps all its characters when no item
-      // follows it on the printed line (docs/agentflow.md, Names and headings).
-      // Only the atom extends: moving the start of the gap past U+2028 or
-      // U+2029 would keep the separator (see `isAfterKeptLineSeparator`).
-      if (
-        nameEnd < name.range[1] &&
-        !holdsRemoved(source, textEnd, name.range[1]) &&
-        readNameGap(source, textEnd) === null
-      )
-        nameEnd = name.range[1]
+      nameEnd = name.range[1]
     }
     // The `[` of a title and the `@{` of a data block touch the name, as in a
     // flowchart. A directive or a comment between them keeps the whitespace
@@ -482,6 +479,18 @@ export function findHeadingNameEnd(
   source: Source,
   name: AgentflowName,
 ): number {
+  const end = findTrimmedNameEnd(source, name)
+  if (findNameTextEnd(source, ...name.range) > name.range[0]) return end
+  // A name of whitespace alone is printed with all its characters. Where
+  // something is printed after it, the statement ends where the name does,
+  // since a space before that would add to the name. Where nothing is, the
+  // gap still starts at the trimmed end, so that a `;` after a U+2028 or
+  // U+2029 of the name is dropped with it (see `isAfterKeptLineSeparator`).
+  return readNameGap(source, end) === null ? end : name.range[1]
+}
+
+/** `findHeadingNameEnd` before the rule for a name of whitespace alone. */
+function findTrimmedNameEnd(source: Source, name: AgentflowName): number {
   const end = findNamePrintedEnd(source, name)
   if (!keepsNameEndOnItsLine(source, name)) return end
   const neededEnd = findNeededNameEnd(source, name, end)

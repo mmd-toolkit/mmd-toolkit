@@ -332,7 +332,10 @@ click の id を終わらせる文字と、
 印字する行を mermaid.js が読むとおりに空白を数えます。
 mermaid.js はディレクティブと行の規則が無視する `;` を読み飛ばします。
 ディレクティブ、無視される `;`、文を区切る `;` の前に印字する空白は、
-半角空白かタブの代わりになります。
+名前にまだ要る文字の数以上あり、その最初の文字が半角空白かタブなら、
+後の文字が何であっても、要る文字の代わりになります。
+たとえば `connector click "" %%{x}%%`、改行しない空白、
+`%%{y}%%;` の順のテキストでは、改行しない空白は半角空白になります。
 行末で取り除く空白とタブは数えません。
 足りない分だけ、書かれた順に文字を名前に残します。
 そのため `connector ""  %%{init: {}}%% ;` は `connector "" %%{init: {}}%%`
@@ -395,14 +398,14 @@ U+2028 を半角空白に変えると、行の規則が `;` を無視します�
 [test: agentflow: U+2028 ending a click id before a separator and a comment]
 [test: agentflow: no-break space before a kept separator after a click id and a directive]
 
-`flow` や `connector` から改行かテキストの末尾までが空白だけなら、
+`flow` や `connector` の名前に、空白のほかの本文がないときは、後ろに改行、
+テキストの末尾、文の区切り、ディレクティブのどれが来ても、
 名前を書かれたまま残します。
-文の区切りが改行になるときも同じです。
 U+2028 や U+2029 も、その後の空白も残ります。
-`connector    ;B` の `B` が次の行に移るときは、空白が 4 つとも残ります。
-行の中を整形し、`connector` の後の `;B` や `%%{x}%%` を同じ行に残すときは、
-間の空白 4 つは 2 つになります。
-最初の空白はキーワードと名前を区切り、次の空白が名前です。
+キーワードと名前の間にディレクティブがあるときも同じです。
+`connector    ;B` の空白は、`B` が次の行に移るときも、
+`;B` が同じ行に残るときも、4 つとも残ります。
+`connector    %%{x}%%` の空白も 4 つとも残ります。
 
 [test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: whitespace-only flow name before a dropped separator]
@@ -412,6 +415,11 @@ U+2028 や U+2029 も、その後の空白も残ります。
 [test: agentflow: U+2029 and a space in a whitespace-only flow name]
 [test: agentflow: whitespace-only connector name before a kept separator]
 [test: agentflow: whitespace-only connector name before a directive]
+[test: agentflow: directive before a whitespace-only connector name with U+2028]
+[test: agentflow: directive before a whitespace-only connector name with spaces]
+[test: agentflow: directive before a whitespace-only flow name with U+2028]
+[test: agentflow: whitespace-only flow name with U+2028 before a kept separator]
+[test: agentflow: whitespace-only connector name with U+2028 before a kept separator]
 [fixture: names-and-headings/name-heading-whitespace-joined]
 
 文を同じ行に残すとき、`connector ""` と `;B` の間のタブは空白 1 つになります。
@@ -462,9 +470,9 @@ mermaid.js がその `;` を文の終わりと読まないように、`;` を落
 行末に空白は残りません。
 `connector click "" %%{x}%%` では、その空白が click の id を終わらせるので、
 ディレクティブの後ろにもう 1 つ残します。
-名前が空白だけなら、`connector ;` と空白 2 つは、
-`connector` と空白 2 つになります。
-キーワードの後に 1 つ、名前に 1 つ要るためです。
+名前が空白だけなら、`;` の両側の空白が残ります。
+`connector ;` と空白 2 つは `connector` と空白 3 つになり、
+1 つがキーワードの後、2 つが名前です。
 
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon]
 [fixture: names-and-headings/name-heading-blank-split-ignored-semicolon-directive]
@@ -640,10 +648,13 @@ Prettier は、
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
-通常の名前の末尾では、U+2028 と U+2029 は名前の文字です。
-その後の空白やタブは行末にあるので、
+通常の名前の末尾では、U+2028 と U+2029 は名前の文字で、
+その文字の前の空白は名前の内側に残ります。
+その文字の後の空白やタブは、印字する行の末尾か、
+その行に残る `;` の前にあるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
-その文字の前の空白は、名前の内側に残ります。
+たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
+`;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
@@ -744,6 +755,10 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 `;` を名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
 ただし、名前に空白が要るときと、
 上に述べたディレクティブの空白が残るときは除きます。
+`;` の後ろに、ディレクティブだけを挟んでコメントが続くときにこの形になるのは、
+名前が `end` か `global` で終わるときだけです。
+ほかの名前の後では、空白が書かれていれば、その `;` の前に空白が 1 つ残ります。
+そのため `A[style:#x]; flow Front x ; %% c` は書かれたまま印字します。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
 例外が 1 つあります。
@@ -767,6 +782,7 @@ mermaid.js がそれを読むためです。
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment-touches]
+[fixture: names-and-headings/heading-kept-ignored-semicolon-comment-space-kept]
 [fixture: names-and-headings/heading-after-two-kept-semicolons-comment]
 [fixture: names-and-headings/heading-word-after-kept-semicolon-directive]
 [fixture: names-and-headings/heading-end-keyword-after-directive-semicolon]
