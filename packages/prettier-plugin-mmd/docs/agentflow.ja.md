@@ -2988,11 +2988,15 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 を参照してください。
 数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
-`flow` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文なので、
-そこで行を分けます。
-`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+`flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文なので、そこで行を分けます。
+どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
 `click` を含む名前は、その後の id を、空白か `,` まで、
 数字も含めて丸ごと読みます。
 `flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
@@ -3012,8 +3016,13 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-split]
 [fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
 [fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
 [fixture: kept-lines/separator-after-click-context-id-split]
 [fixture: kept-lines/separator-after-click-context-word-kept]
 [fixture: kept-lines/name-ending-in-a-word-split]
