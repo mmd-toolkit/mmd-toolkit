@@ -21,6 +21,7 @@ import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
   isReadAsAccValueByOlderVersions,
+  leavesOnlyWhitespace,
   takesNoLaterAccValue,
 } from "./acc-value-join.ts"
 import {
@@ -40,7 +41,12 @@ import {
   walk,
 } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
-import type { Source, Trivia, TriviaDirective } from "./source.ts"
+import type {
+  Source,
+  Trivia,
+  TriviaComment,
+  TriviaDirective,
+} from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { lineEndOf } from "./kept-lines.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
@@ -678,15 +684,32 @@ function isPrintedAsCommentLine(
   run?: ItemRun,
 ): boolean {
   const { item } = part
-  if (item.type !== "Comment" || !isCommentLine(source.text, source.root, item))
-    return false
+  if (item.type !== "Comment") return false
   // When following a title through removed comment lines, use the actual
-  // end of the printed run. Only spaces and tabs can be trimmed from it.
+  // end of the printed run.
   if (run?.range[1] === item.range[1])
-    return !isPrintedAsBarePercents(source, item, run.endsWithWhitespace)
+    return isPrintedCommentLineAtEnd(source, item, run.endsWithWhitespace)
   return (
-    !trimsToBarePercents(source, item) ||
-    keepsEndWhitespace(source, item, item.range[0], part.startsLine)
+    isCommentLine(source.text, source.root, item) &&
+    (!trimsToBarePercents(source, item) ||
+      keepsEndWhitespace(source, item, item.range[0], part.startsLine))
+  )
+}
+
+/**
+ * Whether a comment that ends its printed line is printed as a comment line
+ * that mermaid.js removes. `endsWithWhitespace` says whether the spaces and
+ * tabs at its end are printed. Only they can be left out, so that a no-break
+ * space after the `%%` still makes a comment line.
+ */
+export function isPrintedCommentLineAtEnd(
+  source: Source,
+  comment: TriviaComment,
+  endsWithWhitespace: boolean = keepsEndWhitespace(source, comment),
+): boolean {
+  return (
+    isCommentLine(source.text, source.root, comment) &&
+    !isPrintedAsBarePercents(source, comment, endsWithWhitespace)
   )
 }
 
@@ -2613,7 +2636,9 @@ function statementTakingValueAt(
     statements = found
     statementsTakingValues.set(source, found)
   }
-  const statement = statements.get(findReadEnd(source, offset))
+  const statement =
+    statements.get(findReadEnd(source, offset)) ??
+    findAccStatementBeforeSecondRemoval(source, statements, offset)
   // A diagram comment, unlike a removed comment line, ends an alias id
   // even when the id is empty (diagrams/state.md, The alias id context).
   if (
@@ -2622,6 +2647,29 @@ function statementTakingValueAt(
   )
     return undefined
   return statement
+}
+
+/**
+ * The accessibility statement before `offset` that takes a value from there
+ * once 10.9.8 has removed what one removal leaves (see
+ * `leavesOnlyWhitespace`).
+ */
+function findAccStatementBeforeSecondRemoval(
+  source: Source,
+  statements: ReadonlyMap<number, Node>,
+  offset: number,
+): Node | undefined {
+  let found: Node | undefined
+  for (const statement of statements.values()) {
+    if (statement.range[1] > offset) break
+    found = statement
+  }
+  return found !== undefined &&
+    (found.type.endsWith("AccTitleStatement") ||
+      found.type.endsWith("AccDescrStatement")) &&
+    leavesOnlyWhitespace(source, found.range[1], offset)
+    ? found
+    : undefined
 }
 
 /** The statement list of a diagram, block, or section, even when empty. */

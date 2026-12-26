@@ -11,13 +11,19 @@ import {
   withHiddenFormLines,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import { readGap, takesSpaceAtLineEnd } from "./gap.ts"
+import {
+  isPrintedCommentLineAtEnd,
+  readGap,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
   findTriviaBetween,
   isHiddenForm,
+  isSeparatorGapCharacter,
   isSpaceOrTab,
+  isWhitespace,
   previousRead,
 } from "./source.ts"
 
@@ -97,16 +103,21 @@ function survives(
   lineFeed: number,
   forms: ReadonlyMap<number, Node>,
 ): boolean {
-  if (forms.has(lineFeed)) return false
-  let start = lineStartOf(source, lineFeed)
-  let end = lineFeed
-  let line = source.text.slice(start, end).trim()
-  while (line === "" && end < source.text.length) {
-    start = end + 1
-    end = lineEndOf(source, start)
-    line = source.text.slice(start, end).trim()
+  // mermaid.js removes directives and the ignored `;` before a form takes the
+  // line feed.
+  if (forms.has(previousRead(source, lineFeed) + 1)) return false
+  // The removal of a comment line takes the empty lines before it, also those
+  // that the removal of directives leaves empty. So what counts is the first
+  // thing from the start of the line that is neither.
+  let offset = lineStartOf(source, lineFeed)
+  while (offset < source.text.length) {
+    const trivia = findTriviaAt(source, offset)
+    if (trivia?.type === "Directive") offset = trivia.range[1]
+    else if (isWhitespace(source.text[offset])) offset++
+    else
+      return trivia === undefined || !isPrintedCommentLineAtEnd(source, trivia)
   }
-  return !line.startsWith("%%") || line.startsWith("%%{")
+  return true
 }
 
 /** Where the comment or directive that ends at `offset` starts. */
@@ -120,15 +131,12 @@ function findTriviaEndingAt(
   return found?.range[1] === offset ? found.range[0] : undefined
 }
 
-/** Where the comment or directive that starts at `offset` ends. */
-function findTriviaStartingAt(
-  source: Source,
-  offset: number,
-): number | undefined {
+/** The comment or directive that starts at `offset`, if any. */
+function findTriviaAt(source: Source, offset: number) {
   const { trivia } = source
   const found =
     trivia[findFirstIndex(trivia, (item) => item.range[0] >= offset)]
-  return found?.range[0] === offset ? found.range[1] : undefined
+  return found?.range[0] === offset ? found : undefined
 }
 
 /**
@@ -145,34 +153,83 @@ function endsStatement(
   headerEnd: number,
   forms: HiddenForms,
 ): boolean {
-  let offset = start
-  while (offset > headerEnd) {
-    const before =
-      forms.byEnd.get(offset)?.range[0] ?? findTriviaEndingAt(source, offset)
-    if (before !== undefined) offset = before
-    else if (isSpacesAndTabs(source.text[offset - 1])) offset--
-    else if (source.text[offset - 1] !== "\n") break
-    else if (survives(source, offset - 1, forms.byEnd)) return false
-    else offset--
-  }
-  if (offset <= headerEnd) return false
-  offset = lineFeed
+  return (
+    followsOpenStatement(source, start, headerEnd, forms) &&
+    reachesStatement(source, lineFeed, forms)
+  )
+}
+
+/**
+ * Whether a statement follows `from` with no line feed that reaches mermaid.js
+ * between them. A line feed after spaces or tabs that follow a hidden form is
+ * read through: where an earlier line feed ends a statement, they are dropped,
+ * and the form takes it. Lines of hidden forms, comments, and directives are
+ * read through.
+ */
+function reachesStatement(
+  source: Source,
+  from: number,
+  forms: HiddenForms,
+): boolean {
+  let offset = from
   while (offset < source.text.length) {
     const after =
       forms.byStart.get(offset)?.range[1] ??
-      findTriviaStartingAt(source, offset)
+      findTriviaAt(source, offset)?.range[1]
     if (after !== undefined) offset = after
-    else if (isSpacesAndTabs(source.text[offset])) offset++
+    else if (
+      // Any whitespace that ends no line: the printer replaces it, also a
+      // no-break space, U+2028, and U+2029.
+      isSeparatorGapCharacter(source.text[offset]) ||
+      source.ignoredSemicolons.has(offset)
+    )
+      offset++
     else if (source.text[offset] !== "\n") return true
     else {
       let before = offset
       while (isSpacesAndTabs(source.text[before - 1])) before--
-      const isPadded = before < offset && forms.byEnd.has(before)
+      const isPadded =
+        before < offset && forms.byEnd.has(previousRead(source, before) + 1)
       if (!isPadded && survives(source, offset, forms.byEnd)) return false
       offset++
     }
   }
   return false
+}
+
+/**
+ * Whether a statement stands before `start` that no line feed has ended yet.
+ * Lines of hidden forms, comments, and directives are read through.
+ */
+function followsOpenStatement(
+  source: Source,
+  start: number,
+  headerEnd: number,
+  forms: HiddenForms,
+): boolean {
+  let offset = start
+  while (offset > headerEnd) {
+    const before =
+      forms.byEnd.get(offset)?.range[0] ?? findTriviaEndingAt(source, offset)
+    if (before !== undefined) offset = before
+    else if (
+      isSeparatorGapCharacter(source.text[offset - 1]) ||
+      source.ignoredSemicolons.has(offset - 1)
+    )
+      offset--
+    else if (source.text[offset - 1] !== "\n") break
+    else if (survives(source, offset - 1, forms.byEnd)) return false
+    else offset--
+  }
+  return offset > headerEnd
+}
+
+/** The ends of the forms after a statement, by the line feed that it needs. */
+export interface StatementEnds {
+  /** After a statement that needs none. */
+  readonly free: ReadonlySet<number>
+  /** After one that needs it only in the printed form. */
+  readonly optional: ReadonlySet<number>
 }
 
 /**
@@ -183,7 +240,7 @@ export function hiddenBlockRules<Statement extends Node>(
   source: Source,
   hiddenEnds: ReadonlySet<number>,
   forms: HiddenForms,
-  freeEnds: ReadonlySet<number>,
+  { free: freeEnds, optional: optionalEnds }: StatementEnds,
   kept: KeptLines,
   printedEnd: (item: Statement) => number,
   headerHiddenEnds: ReadonlySet<number>,
@@ -290,11 +347,23 @@ export function hiddenBlockRules<Statement extends Node>(
           !hiddenEnds.has(formEnd) ||
           headerHiddenEnds.has(formEnd) ||
           freeEnds.has(formEnd) ||
-          !hasOrdinaryHiddenBreak(start, end) ||
-          !readGap(source, start, end, false).blankAfter
+          source.text.slice(start, end).trim() !== ""
         )
           return undefined
-        return [builders.trim, literalline, literalline]
+        const { blankAfter } = readGap(source, start, end, false)
+        // Where nothing else ends a statement that needs a line feed, spaces or
+        // tabs after the marks keep this one from the form, so they stay
+        // (docs/compatibility.md, Spaces and tabs after a hidden form).
+        if (
+          tail < start &&
+          !optionalEnds.has(formEnd) &&
+          followsOpenStatement(source, formEnd, headerEnd, forms) &&
+          reachesStatement(source, start + 1, forms)
+        )
+          return blankAfter ? [literalline, literalline] : [literalline]
+        return blankAfter
+          ? [builders.trim, literalline, literalline]
+          : undefined
       }
       if (!hasOrdinaryHiddenBreak(start, stop))
         return dropsPadding(start, source.text.slice(start, stop))
