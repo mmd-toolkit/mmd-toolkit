@@ -314,6 +314,11 @@ export function isWordCharacter(character: string | undefined): boolean {
   )
 }
 
+/** Whether a character is one of the ASCII digits; false past the end. */
+export function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
+}
+
 /**
  * Whether a `;` or a comment stands at `offset`, as one that follows the
  * directives of a text start and stands against them: no space is put between
@@ -676,6 +681,29 @@ function takesAllWhitespace(directive: Directive): boolean {
   const argument = readArgument(directive)
   if (directive.name !== "" && argument === "") return true
   return isWordCharacter(argument[0])
+}
+
+/**
+ * Where the directive whose printed range is `range` ends without the
+ * whitespace that it takes after a word argument (see `takesAllWhitespace`),
+ * or the end of `range` where it holds none.
+ */
+export function endBeforeTakenWhitespace(
+  root: Root,
+  range: readonly [number, number],
+): number {
+  const record =
+    root.directives[
+      findFirstIndex(
+        root.directives,
+        (directive) => directive.range[0] >= range[0],
+      )
+    ]
+  return record?.range[0] === range[0] &&
+    !record.closed &&
+    takesAllWhitespace(record)
+    ? record.range[1]
+    : range[1]
 }
 
 /**
