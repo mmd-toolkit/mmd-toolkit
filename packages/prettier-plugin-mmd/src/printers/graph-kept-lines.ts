@@ -327,19 +327,23 @@ function endsWithUnit(source: Source, text: string, word: string): boolean {
 /**
  * Whether the first token from `offset` that is no `;` and no directive begins
  * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token.
+ * is that first token. Nor does a `:` follow where a directive stands between
+ * two `;`: it stays on the printed line, with the `;` before it.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
+  let last: "none" | "semicolon" | "directive after a semicolon" = "none"
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
-  while (
-    (tokens[index]?.value === ";" &&
-      !isEmptyStatementInBlock(source, tokens[index].range)) ||
-    tokens[index]?.type === "Directive"
-  )
-    index++
-  const next = tokens[index]
-  return next !== undefined && source.text[next.range[0]] === ":"
+  for (; index < tokens.length; index++) {
+    const { type, value, range } = tokens[index]
+    if (type === "Directive") {
+      if (last === "semicolon") last = "directive after a semicolon"
+    } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
+      if (last === "directive after a semicolon") return false
+      last = "semicolon"
+    } else return source.text[range[0]] === ":"
+  }
+  return false
 }
 
 /** The characters that are a unit of their own (rule 17). */

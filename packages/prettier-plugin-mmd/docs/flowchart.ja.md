@@ -1032,6 +1032,8 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 `A-->1accDescr;:` は 1 行のままにし、`A-->1accDescr;B` は行を分けます。
 subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文です。
 次の文が `:` で始まらないので、行を分けます。
+subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
+2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
 
@@ -1048,6 +1050,7 @@ subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る�
 [fixture: statements-one-per-line/semicolon-after-accessibility-title-after-a-number-split]
 [fixture: statements-one-per-line/semicolon-before-directive-and-colon-kept]
 [fixture: statements-one-per-line/semicolon-before-empty-statement-and-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。

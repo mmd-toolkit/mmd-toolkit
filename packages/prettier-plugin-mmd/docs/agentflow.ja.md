@@ -2885,6 +2885,8 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
 `flow` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文なので、
 そこで行を分けます。
+`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
+2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -2901,6 +2903,7 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-split]
 [fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [fixture: kept-lines/name-ending-in-a-word-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 

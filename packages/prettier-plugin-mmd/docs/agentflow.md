@@ -2680,13 +2680,15 @@ After the digits of a number, `accTitle` and `accDescr` keep it only where the
 next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
 `A --> 1accDescr; B` is split. In a `flow`, the second `;` of
 `A --> 1accDescr;;:` is an empty statement, which stays printed, so the line is
-split there. Keep a style statement whose final style is empty together with
-following empty description blocks that start on its line. A `linkStyle`
-statement that names links by number and holds `interpolate` and no other style,
-as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what
-is drawn: mermaid.js reads the space after the block as a style of whitespace
-only and adds `fill:none` to the link, and with the block on a line of its own
-the link takes the fill that `themeCSS` gives the links.
+split there. Outside a `flow`, `A --> 1accDescr;%%{x}%%;:` is split too: the
+directive between the two `;` stays on the line, and so does the `;` before it.
+Keep a style statement whose final style is empty together with following empty
+description blocks that start on its line. A `linkStyle` statement that names
+links by number and holds `interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
@@ -2695,7 +2697,8 @@ kept-lines/word-after-a-string-separator-kept] [fixture:
 kept-lines/accessibility-word-after-a-number-separator-kept] [fixture:
 kept-lines/accessibility-word-after-a-number-separator-split] [fixture:
 kept-lines/separator-before-empty-statement-and-colon-split] [fixture:
-kept-lines/name-ending-in-a-word-split] [corpus fixture:
+kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[fixture: kept-lines/name-ending-in-a-word-split] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep
