@@ -131,7 +131,13 @@ function findStateVerbatimLines(source: Source): ReadonlySet<number> {
   ])
 }
 
-/** `findPercentDirectionLines` of a state diagram. */
+/**
+ * `findPercentDirectionLines` of a state diagram. The stretches given are the
+ * lines printed as written; the printer leaves the whole of a statement that
+ * holds such a line as written. The difference changes no direction: the printer
+ * prints no gap as a space where a direction would be read differently (see
+ * `separatorGapReadAsSpacesEnd`).
+ */
 export function findStatePercentDirectionLines(
   source: Source,
   split: ReadonlySet<number> = new Set(),

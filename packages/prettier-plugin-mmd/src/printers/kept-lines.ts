@@ -5085,13 +5085,14 @@ function holdsLineBreakReadAsOne(
 }
 
 /**
- * The value that mermaid.js takes from an ER or a requirement direction
- * statement that is printed where its value need not stay (`lastDirections`): a
- * space in place of the U+2028 or U+2029 after the value lets a value that the
- * lexer tries before it take the line. The space is printed where the printer
- * prints the gap as spaces by all that it reads of the line, the direction that
- * is taken aside: it asks that of the kept lines, which ask this, so the lines
- * are given.
+ * The value that mermaid.js takes from a direction statement that is printed
+ * where its value need not stay (`lastDirections`): a space in place of the
+ * U+2028 or U+2029 after the value lets a value that the lexer tries before it
+ * take the line. In an ER or a requirement diagram the space is printed where
+ * the printer prints the gap as spaces by all that it reads of the line, the
+ * direction that is taken aside: it asks that of the kept lines, which ask this,
+ * so the lines are given. In a state diagram the value stays the same (see
+ * `findStatePercentDirectionLines`).
  */
 function spacedDirection(
   source: Source,
