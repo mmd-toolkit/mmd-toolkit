@@ -494,7 +494,8 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 
 隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
 ただし、`flow style:` と `[#x;]` の間のように、
-[Semicolons](#semicolons) の規則が残す所は除きます。
+[Semicolons](#semicolons) の規則が残す所と、ディレクティブの横のように、
+[行区切り](./sequence.ja.md#行区切り)の規則が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]
