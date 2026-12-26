@@ -1538,6 +1538,27 @@ style の並びの後の `accDescr {x};end;` がそうです。
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+書かれたまま印字する部分は、行の終わりより前で終わることがあります。
+`%%` の文が、内側の subgraph の `end` までの行を保つときがその例です。
+その位置で改行しても、その後ろの `;` を落としても、
+行の規則にとってはそこが行の終わりになります。
+そのため、そうすると subgraph のメンバーが欠ける所では、
+行の残りも一緒に残します。
+`subgraph O` と `A;%%x;subgraph I` の後の `B["style:#x"];;end end;` の行は、
+書かれたまま残り、次の行が `end` の `B["style:#x"];;end;` も同じです。
+メンバーが欠けないときは、ほかの行と同じように分けます。
+`B;;end end;` のように行の規則がメンバーになる `;` を無視しないときや、
+ほかの subgraph の `;` や見出しの整形で増える `;` のように、
+mermaid.js が読むほかの `;` がそのメンバーを与えるときがそうです。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-in-swimlane]
+[fixture: semicolons/end-kept-after-a-written-member-and-a-directive]
+[fixture: semicolons/line-kept-for-a-semicolon-after-what-is-written]
+[fixture: semicolons/end-moved-after-what-is-written-without-a-style-match]
+[fixture: semicolons/end-moved-after-a-written-member-that-another-subgraph-has]
+[fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
 `x["style:#x"]; end; end` は、`end` をそれぞれ単独の行に置いて、

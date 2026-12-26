@@ -1519,6 +1519,25 @@ before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+What is printed as written can end before its line does, as where a `%%`
+statement keeps the lines of a subgraph up to the `end` of an inner one. A line
+break at that point, or a `;` left out after it, ends the line for the line rule
+too, so the rest of the line stays with it where a subgraph would then lack a
+member. So after `subgraph O` and `A;%%x;subgraph I`, the line
+`B["style:#x"];;end end;` stays as written, and so does `B["style:#x"];;end;`
+before a line of `end`. The line is split as usual where no member is lost:
+where the rule ignores no `;` that gives one, as in `B;;end end;`, or where
+another `;` that mermaid.js reads gives the member, as one of another subgraph
+or one that formatting a header adds.
+
+[fixture: semicolons/end-kept-after-a-written-member] [fixture:
+semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
+semicolons/end-kept-after-a-written-member-and-a-directive] [fixture:
+semicolons/line-kept-for-a-semicolon-after-what-is-written] [fixture:
+semicolons/end-moved-after-what-is-written-without-a-style-match] [fixture:
+semicolons/end-moved-after-a-written-member-that-another-subgraph-has] [fixture:
+semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
 line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed

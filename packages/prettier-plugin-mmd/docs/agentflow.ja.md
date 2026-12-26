@@ -3309,6 +3309,15 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+書かれたまま印字する部分の後ろに続く行の残りも、
+そこで改行するか後ろの `;` を落とすとメンバーが欠ける所では、
+同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
+`flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
+書かれたまま残り、`global` の後でも同じです。
+
+[fixture: semicolons/end-kept-after-a-written-member]
+[fixture: semicolons/end-kept-after-a-written-member-of-a-global]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-body-label-kept-line-dropped]

@@ -3076,6 +3076,15 @@ next line before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+So does the rest of a line that goes on after what is printed as written, where
+a line break there, or a `;` left out after it, would lose a member (see
+[Statements one per line](./flowchart.md#statements-one-per-line)): after
+`flow O` and `A["style:#x"];;flow I`, the line `B["style:#x"];;end end;` stays
+as written, and so it does after `global`.
+
+[fixture: semicolons/end-kept-after-a-written-member] [fixture:
+semicolons/end-kept-after-a-written-member-of-a-global]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-body-label-kept-line-dropped] [fixture:
