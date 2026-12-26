@@ -8,7 +8,6 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import type { BlockRules, PrintedBlock } from "./blocks.ts"
 import {
@@ -29,7 +28,11 @@ import type {
   SequenceBodyBlockStatement,
   SequenceSectionBlockStatement,
 } from "./sequence-statements.ts"
-import { classifySequenceStatement } from "./sequence-statements.ts"
+import {
+  classifySequenceStatement,
+  sequenceStatements,
+  statementListsOf,
+} from "./sequence-statements.ts"
 import {
   findColonWhitespaceEnd,
   findEndOfCommentAfterNameBlock,
@@ -40,15 +43,6 @@ import {
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
 import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
-
-/**
- * The statements of a sequence diagram (see `DiagramStatements`): no
- * statement is dropped.
- */
-const sequenceStatements: DiagramStatements = {
-  listsOf: statementListsOf,
-  isDroppedAtTopLevel: () => false,
-}
 
 /**
  * Prints the body of a sequence diagram and the nodes below it, to the end
@@ -277,25 +271,6 @@ function openBlock(
     sequenceBlockRules(source, options, depth + 1),
   )
   return { header: openingLine(header, block, false), block }
-}
-
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  if (node.type === "SequenceDiagram") {
-    return [{ head: node.range[0], statements: node.body }]
-  }
-  const classified = classifySequenceStatement(node)
-  switch (classified?.kind) {
-    case "body":
-      return [{ head: node.range[0], statements: classified.statement.body }]
-    case "sections":
-      return classified.statement.sections.map((section) => ({
-        head: section.range[0],
-        statements: section.body,
-      }))
-    default:
-      return []
-  }
 }
 
 /** Whether the node holds statements of its own. */

@@ -1,17 +1,27 @@
 import type { AstPath, Doc, Options, ParserOptions, Printer } from "prettier"
+import { printer, utils } from "prettier/doc"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
+import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
+import {
+  keepsQuoteReading,
+  removeQuoteMarks,
+} from "./printers/tag-attributes.ts"
+import type { QuoteMarks } from "./printers/tag-attributes.ts"
 
-/**
- * Checks for the node `mermaidParser` returns, which Prettier keeps as the
- * root of the tree it prints.
- */
-function isFormattedDocument(node: MermaidAst): node is FormattedDocument {
-  return node.type === "FormattedDocument"
+/** The document of the current layout, which can itself be a child. */
+function documentOf(path: AstPath<MermaidAst>): FormattedDocument {
+  if (path.node.type === "FormattedDocument") return path.node
+  const document = path.ancestors.find(
+    (node) => node.type === "FormattedDocument",
+  )
+  if (document === undefined)
+    throw new Error("prettier-plugin-mmd: no document on the path")
+  return document
 }
 
 /**
@@ -20,13 +30,13 @@ function isFormattedDocument(node: MermaidAst): node is FormattedDocument {
  * would also walk plain objects such as `loc`.
  *
  * The parser's `visitorKeys` give the fields of its nodes. The documents that
- * wrap the parser's tree add theirs: a formatted document has the parser's
- * `Root` as its child.
+ * wrap the parser's tree add theirs so that Prettier formats the frontmatter
+ * in both layouts.
  */
 function getVisitorKeys(node: MermaidAst): string[] {
   switch (node.type) {
     case "FormattedDocument":
-      return ["root"]
+      return node.keptQuotes === undefined ? ["root"] : ["root", "keptQuotes"]
     default:
       return [...visitorKeys[node.type]]
   }
@@ -41,15 +51,9 @@ function embed(
   options: Options,
 ): EmbedPrinter | null {
   const node = path.node
-  const document = path.root
-  if (
-    node.type !== "Root" ||
-    node.frontmatter === null ||
-    !isFormattedDocument(document) ||
-    document.textRules?.printsAsWritten
-  ) {
-    return null
-  }
+  if (node.type !== "Root" || node.frontmatter === null) return null
+  const document = documentOf(path)
+  if (document.textRules?.printsAsWritten) return null
   const { frontmatter } = node
   return async (textToDoc, print) =>
     printRoot(
@@ -82,18 +86,42 @@ type EmbedPrinter = (
 export const mermaidPrinter: Printer<MermaidAst> = {
   getVisitorKeys,
   embed,
-  print(
-    path: AstPath<MermaidAst>,
-    options: ParserOptions<MermaidAst>,
-    print: (path: AstPath<MermaidAst>) => Doc,
-  ): Doc {
-    const document = path.root
-    if (!isFormattedDocument(document)) {
-      throw new Error(
-        `prettier-plugin-mmd: the top node is a ${JSON.stringify(document.type)} node, not a document`,
+  print(path, options, print): Doc {
+    const document = documentOf(path)
+    if (isPathOfType(path, "FormattedDocument")) {
+      const { source } = document
+      const { quoteMarks } = source
+      // The layout with the written quotes is printed from a child document.
+      if (quoteMarks === undefined || !path.isRoot) return print("root")
+
+      /**
+       * The layout without its marks, where mermaid.js reads its `"` as in
+       * the written text. The complete layout is compared, including lines
+       * printed as written.
+       */
+      function acceptLayout(layout: Doc, marks: QuoteMarks): Doc | undefined {
+        const { formatted } = printer.printDocToString(breakGroups(layout), {
+          printWidth: options.printWidth,
+          tabWidth: options.tabWidth,
+          useTabs: options.useTabs,
+        })
+        return keepsQuoteReading(source, formatted, marks)
+          ? utils.mapDoc(layout, (part) =>
+              typeof part === "string" ? removeQuoteMarks(part, marks) : part,
+            )
+          : undefined
+      }
+
+      // The first of the normal layout, the one that keeps the written quotes,
+      // and the written text (docs/compatibility.md, Strings between `"`).
+      return (
+        acceptLayout(print("root"), quoteMarks) ??
+        (document.keptQuotes === undefined
+          ? undefined
+          : acceptLayout(print("keptQuotes"), quoteMarks)) ??
+        utils.replaceEndOfLine(options.originalText)
       )
     }
-    if (isPathOfType(path, "FormattedDocument")) return path.call(print, "root")
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
     if (isPathOfType(path, "Root")) {
