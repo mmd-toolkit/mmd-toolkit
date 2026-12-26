@@ -173,6 +173,69 @@ function findQuotedYaml(source: Source, from: number): number {
   return found
 }
 
+/**
+ * Where the first string with an escaped quote starts, or Infinity: 10.9.8
+ * reads no escape, so it closes the string at that quote and reads what follows
+ * in other units. Where it cannot read on past the quote, it rejects the text
+ * before and after formatting, so the string keeps nothing.
+ */
+function findEscapedQuote(source: Source, values: Set<BodyItem>): number {
+  let first: readonly [number, number] | undefined
+  traverseNodes(source.root.body, {
+    enterNode(node) {
+      // A statement on a line that is read as a value holds no string there.
+      if (
+        node.type !== "StringLiteral" ||
+        node.range[0] >= (first?.[0] ?? Infinity) ||
+        [...values].some(
+          ({ range }) => range[0] <= node.range[0] && node.range[1] <= range[1],
+        )
+      )
+        return
+      const quote = indexOfEscapedQuote(source.text.slice(...node.range))
+      if (quote !== -1) first = [node.range[0], node.range[0] + quote + 1]
+    },
+    leaveNode() {
+      // The strings are all that is read.
+    },
+  })
+  if (first === undefined) return Infinity
+  const [start, end] = first
+  const rest = readByOldestVersion(source, end, source.text.length)
+  return isReadAfterString(source.root.body.type, rest) ? start : Infinity
+}
+
+/** The index of the first `"` of a string that a backslash escapes, or -1. */
+function indexOfEscapedQuote(text: string): number {
+  if (!text.startsWith('"')) return -1
+  for (let index = 1; index < text.length - 1; index++) {
+    if (text[index] !== "\\") continue
+    index++
+    if (text[index] === '"') return index
+  }
+  return -1
+}
+
+/**
+ * Whether 10.9.8 can read the text after a string: in a pie chart the `:` and
+ * the number of the value, in a gitGraph the end of the line or of the text, a
+ * comment, or the next option of the statement.
+ */
+function isReadAfterString(diagram: string, text: string): boolean {
+  const next = text.trimStart()
+  if (diagram !== "GitgraphDiagram") {
+    const number = next.slice(1).trimStart().charAt(0)
+    return next.startsWith(":") && number >= "0" && number <= "9"
+  }
+  return (
+    next === "" ||
+    text.slice(0, text.length - next.length).includes("\n") ||
+    ["#", "%", "id:", "msg:", "tag:", "type:", "parent:", "order:"].some(
+      (start) => next.startsWith(start),
+    )
+  )
+}
+
 /** The end of a statement with the forms after it. */
 function itemEndOf(item: BodyStatement): number {
   return item.textAfter?.at(-1)?.range[1] ?? item.range[1]
@@ -232,6 +295,7 @@ function joinedOf(source: Source) {
       tailStart ?? Infinity,
       findLeftDirectiveLine(source),
       findQuotedYaml(source, markerTaken),
+      findEscapedQuote(source, values),
     ])
     if (from !== Infinity) {
       const before = items.findLast((item) => itemEndOf(item) <= from)

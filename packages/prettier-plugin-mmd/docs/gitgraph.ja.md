@@ -937,6 +937,41 @@ gitGraph
   title A B C
 ```
 
+### Escaped quotes
+
+10.9.8 は文字列の中の逃がしを読みません。
+ほかの版がバックスラッシュで逃がす `"` でも、最初の `"` で文字列を閉じ、
+後ろを別の区切りで読むので、
+整形が空白を足したり消したりすると描くものが変わります。
+そのため、図の最初の逃がした引用符の後が、行の終わり、コメント、または `id:`、
+`msg:`、`tag:`、`type:`、`parent:`、`order:` の場合は、
+その文字列の文から後ろを書かれたまま残します。
+
+[fixture: gitgraph/escaped-quotes/line-end-kept]
+[fixture: gitgraph/escaped-quotes/comment-after-kept]
+[fixture: gitgraph/escaped-quotes/option-after-kept]
+
+その引用符の後の同じ行にほかのものが続く場合は、
+10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。
+
+[fixture: gitgraph/escaped-quotes/word-after-spaced]
+
+入力（エスケープ表記）:
+`"gitGraph\ncommit   id:\"a\"\ncommit   id:\"F\\\"\ncommit   id:\"\ncheckout main\ncommit   id:\"\naccDescr: \"\n"`。
+
+出力
+([escaped-quotes/line-end-kept-output.mmd](../tests/fixtures/gitgraph/escaped-quotes/line-end-kept-output.mmd)):
+
+```mmd
+gitGraph
+  commit id: "a"
+commit   id:"F\"
+commit   id:"
+checkout main
+commit   id:"
+accDescr: "
+```
+
 ### Multiline values
 
 `printWidth` で操作語・オプション・値を折り返しません。

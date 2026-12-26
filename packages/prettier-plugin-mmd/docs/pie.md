@@ -606,6 +606,45 @@ pie
   "Line": 1
 ```
 
+### Escaped quotes
+
+10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
+one that a backslash escapes in the other versions, and reads what follows in
+other units, where whitespace that formatting adds or removes changes what it
+draws. So where a `:` and a digit follow the first escaped quote of the diagram,
+with nothing but whitespace, comments, and directives before each, the text
+stays as written from the statement of that string. A string on a line that
+10.9.8 reads as the value of an empty `accTitle:` or `accDescr:` line is not
+counted as the first, since that version reads no string there.
+
+[fixture: pie/escaped-quotes/value-after-kept] [fixture:
+pie/escaped-quotes/value-after-directive-kept] [fixture:
+pie/escaped-quotes/quote-in-a-value-line-kept]
+
+Where anything else follows that quote, 10.9.8 rejects the diagram before and
+after formatting, so no string keeps anything.
+
+[fixture: pie/escaped-quotes/word-after-spaced] [fixture:
+pie/escaped-quotes/later-quote-spaced] [fixture:
+pie/escaped-quotes/word-after-colon-spaced]
+
+The quote after `\\`, an escaped backslash, closes the string in every version.
+
+[fixture: pie/escaped-quotes/escaped-backslash-spaced]
+
+Input (escaped): `"pie\n\"b\" :  9\n\"A\\\":1\n\":2\naccDescr: \" :3\n"`.
+
+Output
+([escaped-quotes/value-after-kept-output.mmd](../tests/fixtures/pie/escaped-quotes/value-after-kept-output.mmd)):
+
+```mmd
+pie
+  "b": 9
+"A\":1
+":2
+accDescr: " :3
+```
+
 ### Description blocks
 
 Description blocks on one line follow

@@ -895,6 +895,40 @@ gitGraph
   title A B C
 ```
 
+### Escaped quotes
+
+10.9.8 reads no escape in a string: it closes a string at the first `"`, also at
+one that a backslash escapes in the other versions, and reads what follows in
+other units, where whitespace that formatting adds or removes changes what it
+draws. So where the first escaped quote of the diagram is followed by the end of
+its line, a comment, or `id:`, `msg:`, `tag:`, `type:`, `parent:`, or `order:`,
+the text stays as written from the statement of that string.
+
+[fixture: gitgraph/escaped-quotes/line-end-kept] [fixture:
+gitgraph/escaped-quotes/comment-after-kept] [fixture:
+gitgraph/escaped-quotes/option-after-kept]
+
+Where anything else follows that quote on its line, 10.9.8 rejects the diagram
+before and after formatting, so no string keeps anything.
+
+[fixture: gitgraph/escaped-quotes/word-after-spaced]
+
+Input (escaped):
+`"gitGraph\ncommit   id:\"a\"\ncommit   id:\"F\\\"\ncommit   id:\"\ncheckout main\ncommit   id:\"\naccDescr: \"\n"`.
+
+Output
+([escaped-quotes/line-end-kept-output.mmd](../tests/fixtures/gitgraph/escaped-quotes/line-end-kept-output.mmd)):
+
+```mmd
+gitGraph
+  commit id: "a"
+commit   id:"F\"
+commit   id:"
+checkout main
+commit   id:"
+accDescr: "
+```
+
 ### Multiline values
 
 Do not wrap operations/options/values at printWidth: wrapping an option onto the

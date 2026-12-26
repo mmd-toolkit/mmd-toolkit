@@ -630,6 +630,48 @@ pie
   "Line": 1
 ```
 
+### Escaped quotes
+
+10.9.8 は文字列の中の逃がしを読みません。
+ほかの版がバックスラッシュで逃がす `"` でも、最初の `"` で文字列を閉じ、
+後ろを別の区切りで読むので、
+整形が空白を足したり消したりすると描くものが変わります。
+そのため、図の最初の逃がした引用符の後に、`:` と数字が、それぞれの前に空白、
+コメント、ディレクティブだけを挟んで続く場合は、
+その文字列の文から後ろを書かれたまま残します。
+10.9.8 が空の `accTitle:` か `accDescr:` の行の値として読む行の文字列は、
+最初の文字列に数えません。
+その版はそこで文字列を読まないためです。
+
+[fixture: pie/escaped-quotes/value-after-kept]
+[fixture: pie/escaped-quotes/value-after-directive-kept]
+[fixture: pie/escaped-quotes/quote-in-a-value-line-kept]
+
+その引用符の後にほかのものが続く場合は、
+10.9.8 は整形の前も後も図を拒否するので、どの文字列も何も残しません。
+
+[fixture: pie/escaped-quotes/word-after-spaced]
+[fixture: pie/escaped-quotes/later-quote-spaced]
+[fixture: pie/escaped-quotes/word-after-colon-spaced]
+
+逃がしたバックスラッシュ `\\` の後の引用符は、どの版でも文字列を閉じます。
+
+[fixture: pie/escaped-quotes/escaped-backslash-spaced]
+
+入力（エスケープ表記）:
+`"pie\n\"b\" :  9\n\"A\\\":1\n\":2\naccDescr: \" :3\n"`。
+
+出力
+([escaped-quotes/value-after-kept-output.mmd](../tests/fixtures/pie/escaped-quotes/value-after-kept-output.mmd)):
+
+```mmd
+pie
+  "b": 9
+"A\":1
+":2
+accDescr: " :3
+```
+
 ### Description blocks
 
 1 行の説明ブロックは、
