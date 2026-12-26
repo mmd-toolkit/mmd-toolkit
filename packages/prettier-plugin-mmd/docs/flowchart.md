@@ -314,19 +314,23 @@ is then spaced. It is spaced too where `;` is the first new member that the
 statements after the list give the subgraph, as where a line of only `;` follows
 it: that member keeps its place with the space or without it. The statements of
 a later `subgraph` of the same id count among those after the list, since
-mermaid.js gives their members to the same subgraph. A member that the subgraph
-already has, or that mermaid.js leaves out of it, as its own id or a member of a
-subgraph that closes before it, is not a new one. The one exception is a
-`__proto__` that one `subgraph` statement gives more than once: mermaid.js keeps
-each of them, unless a statement that closed before it, of this id or of
-another, has one. A subgraph name of one word after more than one whitespace
-character is its id here, as 12.x reads it. Where another new member comes
-first, as from a line of `B` between the two, the list keeps its spacing, since
-the `;` that the space adds would come before `B`. In a subgraph whose own id is
-`;`, a list keeps its spacing where no `subgraph` statement of that id adds a
-`;` to it and no subgraph that closes before it has one, since spacing it would
-add the first one, and some of the versions that count then reject the diagram
-(see
+mermaid.js gives their members to the same subgraph. In a `flowchart` where a
+subgraph has the id `;`, though, a list keeps its spacing where that `;` comes
+from a later `subgraph` of the same id: some of the versions that count then
+draw the diagram differently by which of the two gives the member (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A member that the subgraph already has, or that mermaid.js leaves out of it, as
+its own id or a member of a subgraph that closes before it, is not a new one.
+The one exception is a `__proto__` that one `subgraph` statement gives more than
+once: mermaid.js keeps each of them, unless a statement that closed before it,
+of this id or of another, has one. A subgraph name of one word after more than
+one whitespace character is its id here, as 12.x reads it. Where another new
+member comes first, as from a line of `B` between the two, the list keeps its
+spacing, since the `;` that the space adds would come before `B`. In a subgraph
+whose own id is `;`, a list keeps its spacing where no `subgraph` statement of
+that id adds a `;` to it and no subgraph that closes before it has one, since
+spacing it would add the first one, and some of the versions that count then
+reject the diagram (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a list in a later subgraph, since that id is no member of the earlier
 one, and a list where the last member before the `;` is `hasOwnProperty`, which
@@ -421,7 +425,12 @@ statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-clos
 flowchart] [test: U+2028 before a `;` that follows the styles of a line in a
 subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
 line in a subgraph, in a flowchart] [test: U+2029 before a `;` that follows the
-styles of a line in a subgraph, in a flowchart]
+styles of a line in a subgraph, in a flowchart] [fixture:
+statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph]
+[fixture:
+statements-one-per-line/ignored-semicolon-with-semicolon-subgraph-elsewhere]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-later-semicolon-subgraph-swimlane]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In

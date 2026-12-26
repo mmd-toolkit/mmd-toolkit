@@ -480,15 +480,31 @@ function hasOwnSemicolon(
 }
 
 /**
+ * Whether moving a `;` member from a later `flowchart` statement to an earlier
+ * one of the same id changes what 10.9.8 draws. It does where a subgraph has
+ * the id `;`; without one, 10.9.8 rejects a diagram with such a member. 10.9.8
+ * has no swimlane.
+ */
+function drawsSemicolonByStatement(source: Source): boolean {
+  const { body, diagramType } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    diagramType !== "swimlane" &&
+    factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+  )
+}
+
+/**
  * Whether a `;` at `offset` in a subgraph or a flow leaves its members as they
  * are: what mermaid.js keeps of the list with that `;` after the statements
  * that end before it is what it keeps of the list without it, or that list and
  * then the `;`, where the `;` is also the first member that a later statement
- * of the same id adds. It leaves them too in a subgraph with the id `;` that
- * already has one (`hasOwnSemicolon`). Not where one of the statements before it
- * may give `hasOwnProperty`, which no member may follow. The ids are those of
- * the pinned version, which reads a name after spaces as the id
- * (`SpacedNameId`).
+ * of the same id adds and the move is not drawn
+ * (`drawsSemicolonByStatement`). It leaves them too in a subgraph with the id
+ * `;` that already has one (`hasOwnSemicolon`). Not where one of the
+ * statements before it may give `hasOwnProperty`, which no member may follow.
+ * The ids are those of the pinned version, which reads a name after spaces as
+ * the id (`SpacedNameId`).
  */
 export function holdsSemicolonMember(
   source: Source,
@@ -544,7 +560,8 @@ export function holdsSemicolonMember(
   return (
     (isSame(kept, withSemicolon) ||
       (isSame([...kept, ";"], withSemicolon) &&
-        firstLaterMember(source, container) === ";") ||
+        firstLaterMember(source, container) === ";" &&
+        !drawsSemicolonByStatement(source)) ||
       hasOwnSemicolon(source, container)) &&
     !before.some((member) => member.trim() === "hasOwnProperty")
   )
