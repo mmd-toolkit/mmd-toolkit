@@ -4,6 +4,7 @@ import type {
   Range,
   Token,
 } from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findIndentationStart,
@@ -43,6 +44,14 @@ export function c4BoundaryOpening(
     findStructuralTokenEndingBefore(source, statement.body[0].range[0]),
     "the opening brace of a C4 boundary",
   )
+}
+
+/** A closing brace stays attached on a joined line. */
+export function c4StatementLines(
+  source: Source,
+  indents: boolean,
+): Pick<BlockRules<C4Statement>, "kept" | "keptClosingJoin"> {
+  return { kept: findC4KeptLines(source, indents), keptClosingJoin: "" }
 }
 
 /**
