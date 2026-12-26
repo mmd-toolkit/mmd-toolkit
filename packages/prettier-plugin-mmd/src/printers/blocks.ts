@@ -4,7 +4,10 @@ import { builders, utils } from "prettier/doc"
 import type { Node, Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
-import { printAccessibilityLine } from "./accessibility-form.ts"
+import {
+  printAccessibilityLine,
+  printDescriptionBeforeSemicolon,
+} from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import type { GapRule } from "./atoms.ts"
 import {
@@ -119,6 +122,8 @@ export interface BlockRules<Statement extends Positioned> {
    * has them.
    */
   readonly lineEndStatementOf?: (statement: Statement) => Node
+  /** The protected spacing of a joined graph line, for a final `accDescr {d};`. */
+  readonly editsBefore?: (source: Source, offset: number) => readonly TextEdit[]
   /** The statement whose line opens the block, where it is one. */
   readonly openingStatement?: Node
   /**
@@ -557,6 +562,11 @@ export interface PrintedBlock {
    * `KeptLines`).
    */
   readonly continuesOpeningLine: boolean
+  /**
+   * Where the stretch that continues the opening line ends, when it was printed
+   * as written.
+   */
+  readonly openingStretchAsWrittenEnd: number | undefined
   readonly lines: readonly Line[]
   /** Items on the line that closes the block, before what closes it. */
   readonly endLeading: ItemRun | null
@@ -701,6 +711,7 @@ export function printBlock<Statement extends Positioned>(
   let offset = bounds.start
   let next = 0
   let continuesOpeningLine = false
+  let openingStretchAsWrittenEnd: number | undefined
   let spaceLinePending = false
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
@@ -1730,11 +1741,14 @@ export function printBlock<Statement extends Positioned>(
    * as formatted, with what lies between them (see `printInlineGap`). After
    * its last statement, the whitespace that the planned indentation of the
    * next statement supplies (`relocatedWhitespace`) is not printed in either
-   * case.
+   * case. `followsOpening` says that the stretch is printed after the opening
+   * of the block, on its line.
    */
-  function printStretch(stretch: Stretch): Line {
+  function printStretch(stretch: Stretch, followsOpening = false): Line {
     const covered = statements.slice(stretch.first, stretch.after)
     if (printsAsWritten(stretch, covered)) {
+      if (stretch.start === bounds.start)
+        openingStretchAsWrittenEnd = stretch.end
       // What stands after the last statement is a gap: the whitespace that
       // the planned indentation of the next statement supplies is not printed.
       const last = covered.at(-1)
@@ -1830,6 +1844,19 @@ export function printBlock<Statement extends Positioned>(
             start: Math.max(stretch.start, lineStartOf(source, last.range[0])),
             keepsFollowing: staysAfterStretch(stretch, last),
           })
+    // Leave a container's opening line to the ordinary block layout. Its
+    // spacing can change when the closing `end` moves to its own line.
+    // An ignored final `;` stands against the text or its last directive.
+    const beforeSemicolon =
+      rules.editsBefore === undefined ||
+      (!bounds.isTopLevel && stretch.start === bounds.start)
+        ? undefined
+        : printDescriptionBeforeSemicolon(
+            source,
+            covered.at(-2),
+            last,
+            rules.editsBefore,
+          )
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
@@ -1849,17 +1876,19 @@ export function printBlock<Statement extends Positioned>(
                     printedStartOf(statement),
                     {
                       atLineStart:
-                        position === stretch.start &&
-                        (stretch.start !== bounds.start ||
-                          rules.keepsOpeningLine === false),
-                      atLineEnd: false,
+                        position === stretch.start && !followsOpening,
+                      atLineEnd:
+                        beforeSemicolon !== undefined && statement === last,
                     },
                     keptInlineGapEnd,
                     rules.inlineGapBefore?.(statement),
                     rules.omittedRanges,
                   ))),
-        (index === covered.length - 1 ? descriptionLine : undefined) ??
-          docs[stretch.first + index],
+        (index === covered.length - 1
+          ? descriptionLine
+          : index === covered.length - 2
+            ? beforeSemicolon
+            : undefined) ?? docs[stretch.first + index],
       )
       position = rules.printedEnd(statement)
     }
@@ -2011,7 +2040,7 @@ export function printBlock<Statement extends Positioned>(
   ) {
     const stretch = findStretch(bounds.start, 0, 0, bounds.start)
     if (stretch.end > bounds.start) {
-      pushLine(printStretch(stretch))
+      pushLine(printStretch(stretch, true))
       stretchEndsWithComment = endsWithComment(stretch.end)
       continuesOpeningLine = true
       next = nextAfter(stretch)
@@ -2034,7 +2063,14 @@ export function printBlock<Statement extends Positioned>(
       const stretch = startsStretch
         ? findStretch(printedStartOf(statement), index, index + 1, end)
         : undefined
-      const printed = stretch === undefined ? undefined : printStretch(stretch)
+      const printed =
+        stretch === undefined
+          ? undefined
+          : printStretch(
+              stretch,
+              stretch.start === bounds.start &&
+                rules.keepsOpeningLine !== false,
+            )
       pushLine({
         ...(previous ?? { blankBefore: false }),
         doc: [
@@ -2293,6 +2329,7 @@ export function printBlock<Statement extends Positioned>(
             ],
           }),
     continuesOpeningLine,
+    openingStretchAsWrittenEnd,
     lines,
     endLeading: gap.leading,
     endLeadingDirectivesOnly,
@@ -2634,7 +2671,7 @@ function withoutRelocatedWhitespace(
  * nothing but a `}` or an `end` does not count: it closes a block of the
  * range, which prints its own closing line as written.
  */
-function holdsVerbatimLine(
+export function holdsVerbatimLine(
   source: Source,
   kept: KeptLines,
   start: number,

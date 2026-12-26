@@ -18,6 +18,7 @@ import {
   printsBlockAtFirstColumn,
   holdsLineTerminator,
 } from "./kept-lines.ts"
+import type { Positioned } from "./blocks.ts"
 import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
@@ -452,9 +453,9 @@ function followingOf(
  * the two forms the same, and the examples in its documentation use the form
  * with the `:` for a text of one line and never the block on one line. The
  * block is read by `readDescriptionBlock`. A directive before the `{` or
- * between the `{` and the text is not printed here: `rewriteDescriptionBlocks`
- * writes such a block with the `:` before the text is read, so that the rules
- * of the diagram type print the whitespace next to the directive.
+ * between the `{` and the text needs the colon before layout, so that the
+ * rules of the diagram type print the whitespace next to the directive
+ * (see `prepareDescriptionBlocksAndCynefinLines`).
  *
  * A stretch can keep a following statement on the same line, or join a
  * multiline block to earlier statements. Neither affects the choice of
@@ -501,6 +502,11 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
+  return printColonForm(source, block)
+}
+
+/** The printed colon form of a block, without what follows its `}`. */
+function printColonForm(source: Source, block: DescriptionBlockParts): string {
   let text = printedToken(source, block.keyword)
   let from = block.keyword.range[1]
   for (const { range, replacement } of printedColonEdits(source, block)) {
@@ -655,6 +661,48 @@ interface DescriptionForm {
 }
 
 /**
+ * On a joined graph line, spacing an earlier statement can make the line
+ * rule ignore a final empty statement. Use the gaps left by the layout and
+ * print the colon directly. A comment after the `;` would enter the text
+ * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
+ * Kept lines).
+ */
+export function printDescriptionBeforeSemicolon(
+  source: Source,
+  statement: Positioned | undefined,
+  last: Positioned | undefined,
+  editsBefore: GraphLayouts<GraphStatement>["editsBefore"],
+): string | undefined {
+  if (
+    (last?.type !== "FlowchartEmptyStatement" &&
+      last?.type !== "AgentflowEmptyStatement") ||
+    !isDescriptionBlock(statement)
+  )
+    return undefined
+  const start = statement.range[0]
+  const end = lineEndOf(source, start)
+  if (
+    last.range[0] >= end ||
+    textRead(source, last.range[1], end).trim() !== ""
+  )
+    return undefined
+  const block = readDescriptionBlock(source, statement, [])
+  if (
+    block === undefined ||
+    block.beforeBrace.length > 0 ||
+    block.beforeText.length > 0
+  )
+    return undefined
+  const line = lineStartOf(source, start)
+  return isIgnoredByLineRule(source, last.range[0], line, undefined, [
+    ...editsBefore(source, start),
+    ...colonEdits(source, block),
+  ])
+    ? printColonForm(source, block)
+    : undefined
+}
+
+/**
  * Choose the colon form together with the line break it entails. A directive
  * before the text or a closing that moves needs the colon before layout. An
  * ordinary block takes the colon in layout, only at the end of its stretch
@@ -734,10 +782,29 @@ interface DescriptionLine {
 }
 
 /**
- * Decide the forms before rewriting any blocks and check the line rule
- * on each resulting line. A break can both expose a trailing `;` to the
- * description and hide the separator of a preceding style (docs/flowchart.md,
- * Statements one per line).
+ * Only the body of a hidden form can take a `;` without changing its extent.
+ * Read through common removals, which can split the marks themselves. A YAML
+ * opener ends with a line break and its closer starts a line
+ * (diagrams/cynefin.md, Native hidden forms and EOL, and docs/cynefin.md,
+ * Semicolons).
+ */
+function inCynefinHiddenBody(source: Source, offset: number): boolean {
+  const [node] = nodesAt(source, offset)
+  if (node?.type !== "CynefinIgnoredText") return false
+  const before = textRead(source, node.range[0], offset)
+  const after = textRead(source, offset + 1, node.range[1])
+  return node.kind === "directive"
+    ? before.startsWith("%%{") && after.endsWith("}%%")
+    : holdsLineBreak(before) && holdsLineBreak(after)
+}
+
+/**
+ * Decide which description blocks to rewrite and which lines to keep as
+ * written, including cynefin lines without a block. The forms are decided
+ * before rewriting any blocks, and the line rule is checked on each
+ * resulting line. A break can both expose a trailing `;` to the description
+ * and hide the separator of a preceding style (docs/flowchart.md, Statements
+ * one per line).
  *
  * `graph` gives the kept lines of a graph and the spacing of its layouts,
  * which the caller takes from the printer of the diagram type.
@@ -745,15 +812,17 @@ interface DescriptionLine {
  * Return the starts of the verbatim lines in both texts: a rewrite earlier
  * in the diagram moves them, and the parser can decline the rewritten text.
  */
-export function rewriteDescriptionBlocks(
+export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsOnLine"> | undefined,
+    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsBefore"> | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
 } {
   const { body } = source.root
+  const checkCynefinGaps =
+    body.type === "CynefinDiagram" && source.ignoredSemicolons.size > 0
   const lines = new Map<number, DescriptionLine>()
   let kept: KeptLines | undefined
 
@@ -769,12 +838,10 @@ export function rewriteDescriptionBlocks(
 
   forEachNode(body, (node) => {
     // Cynefin also inserts spaces between touching items, outside the
-    // individual statement layouts. Collect them as we pass each item.
-    if (
-      body.type === "CynefinDiagram" &&
-      addsCynefinSpaceBefore(source, node)
-    ) {
-      const start = node.range[0]
+    // individual statement layouts. A directive or an ignored `;` in the
+    // gap preserves its spacing inside a match (see `printAbsentItems`).
+    const start = node.range[0]
+    if (checkCynefinGaps && addsCynefinSpaceBefore(source, node)) {
       const line = lineStartOf(source, start)
       changesOn(line).spacing.push({ range: [start, start], replacement: " " })
     }
@@ -796,9 +863,9 @@ export function rewriteDescriptionBlocks(
             findSemicolonLines(source, writtenReadingOf(source)).has(line)),
       }
       if (form.print === "defer" || kept?.verbatim.has(line)) return
-      for (const edit of graph?.editsOnLine(source, changes.start) ?? []) {
-        if (edit.range[0] < node.range[0]) changes.spacing.push(edit)
-      }
+      // After a break, the earlier spacing belongs to another line.
+      if (changes.start === line && graph !== undefined)
+        appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
     } else if (form.print !== "rewrite") return
     appendItems(changes.spacing, form.edits)
     if (form.print === "rewrite") appendItems(changes.rewrites, form.edits)
@@ -809,16 +876,32 @@ export function rewriteDescriptionBlocks(
   let text = ""
   let from = 0
   for (const [line, { spacing, rewrites, semicolon }] of lines) {
+    /**
+     * Cynefin has no statement separators. Even where no block takes a
+     * colon, a space can expose a `;` in a value or after a closing brace
+     * (common.md, `style` and `classDef` lines, and docs/cynefin.md, Semicolons).
+     */
+    function changesReading(edits: readonly TextEdit[]): boolean {
+      return editsChangeSemicolons(
+        source,
+        line,
+        edits,
+        (offset) =>
+          (checkCynefinGaps && !inCynefinHiddenBody(source, offset)) ||
+          (semicolon?.mustStayIgnored === true && offset === semicolon.offset),
+        () => false,
+      )
+    }
+
+    // A graph reads an early rewrite before its layouts close any gaps.
+    // A match that depends on closing one cannot protect the `;` yet.
     if (
-      semicolon !== undefined &&
+      (checkCynefinGaps || semicolon !== undefined) &&
       (kept?.verbatim.has(line) ||
-        editsChangeSemicolons(
-          source,
-          line,
-          spacing,
-          (offset) => semicolon.mustStayIgnored && offset === semicolon.offset,
-          () => false,
-        ))
+        changesReading(spacing) ||
+        (graph !== undefined &&
+          rewrites.length > 0 &&
+          changesReading(rewrites)))
     ) {
       verbatim.set(line, text.length + (line - from))
       continue
