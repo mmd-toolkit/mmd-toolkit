@@ -1681,7 +1681,7 @@ mermaid.js の向きの指定の行は、この文字をさかのぼって読み
 [test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
 [test: U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart]
 
-subgraph の `direction` 文の中の U+2028 か U+2029 は、
+値が使われる subgraph の `direction` 文の中の U+2028 か U+2029 は、
 後ろの文字列を同じように読んで、`direction` と、
 印字する値より先に mermaid.js が試す値がある場合も残ります。
 mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
@@ -1690,7 +1690,6 @@ mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
 subgraph の向きが `TB` になります。
 `TB` と印字する `TD` より先に試す値はなく、
 `TD` のまま残る `TD`（[方向](#方向) を参照）より先に試す値は、ほかの 4 つです。
-subgraph の外の `direction` 文は何も変えないので、これは当たりません。
 
 [test: U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
 [test: U+2029 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
@@ -1705,6 +1704,30 @@ subgraph の外の `direction` 文は何も変えないので、これは当た�
 [test: U+2028 in a direction statement of a subgraph before `BT`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph before `RL`, in a flowchart]
 [test: U+2028 in a direction statement with a `TD` that stays, in a flowchart]
+
+subgraph の外の `direction` 文の値は何も変えないので、これは当たりません。
+同じ subgraph で後に別の `direction` 文がある文と、
+同じ id を持ち `direction` 文のある subgraph が前にある subgraph の文にも、
+当たりません。
+固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
+10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
+
+[test: U+2028 in a direction statement that another follows in its subgraph, in a flowchart]
+[test: U+2028 in a direction statement that follows another in its subgraph, in a flowchart]
+[test: two direction statements with a U+2028 that a third follows in a subgraph, in a flowchart]
+[test: U+2028 in a direction statement that another with a U+2028 follows, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph before one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id is the generated one that some versions give an earlier subgraph, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart]
+
+`direction` と値の間に、ディレクティブの外の改行か、
+残る U+2028 か U+2029 がある場合も当たりません。
+値の後ろの文字列を、向きの行として読めないためです。
+
+[test: U+2028 in a direction statement after a line break before its value, in a flowchart]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in a flowchart]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in a flowchart]
 
 `end` が独立した行に移るときは、その直前で前の行が終わります。
 移った `end` から改めて 4 つを探します。

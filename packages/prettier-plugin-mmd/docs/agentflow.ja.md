@@ -2614,10 +2614,19 @@ U+2028 と U+2029 を残します。
 `flow` の `direction` 文の中でも、空白に替えると向きが変わる場合は、
 [subgraph の中](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
 `global` の `direction` 文は、`flow` の中にあっても何も変えません。
+flow は、その id の flow にある 2 つの `direction` 文のうち後の値を取り、
+2 つが同じ flow にあっても同じなので、前の文では何も残りません。
+subgraph で何も残らないほかの場合は、flow にも当てはまります。
 
 [test: U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram]
 [test: U+2028 in a direction statement of a flow before a word, in an agentflow diagram]
 [test: U+2028 in a direction statement of a global in a flow, in an agentflow diagram]
+[test: U+2028 in a direction statement that another follows in its flow, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before one with the same id without a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow after one with the same id that has a `direction`, in an agentflow diagram]
+[test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
+[test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
 
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、

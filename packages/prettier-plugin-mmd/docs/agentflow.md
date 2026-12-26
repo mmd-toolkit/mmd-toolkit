@@ -2424,12 +2424,24 @@ agentflow diagram]
 So does one inside a `direction` statement of a `flow` where a space would
 change the direction, as inside a
 [subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
-nothing, also inside a `flow`.
+nothing, also inside a `flow`. A flow takes the value of the later of two
+`direction` statements in flows with its id, also in one and the same flow, so
+the earlier one keeps nothing. The other cases in which a subgraph keeps nothing
+hold for a flow too.
 
 [test: U+2028 in a direction statement of a flow before a value that is tried
 first, in an agentflow diagram] [test: U+2028 in a direction statement of a flow
 before a word, in an agentflow diagram] [test: U+2028 in a direction statement
-of a global in a flow, in an agentflow diagram]
+of a global in a flow, in an agentflow diagram] [test: U+2028 in a direction
+statement that another follows in its flow, in an agentflow diagram] [test:
+U+2028 in a direction statement of a flow before one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement of
+a flow before one with the same id without a `direction`, in an agentflow
+diagram] [test: U+2028 in a direction statement of a flow after one with the
+same id that has a `direction`, in an agentflow diagram] [test: U+2028 in a
+direction statement after a line break before its value, in an agentflow
+diagram] [test: U+2028 in a direction statement after a U+2028 before its value
+that is printed as a space, in an agentflow diagram]
 
 Agentflow also keeps the separator if the line rule ignores a `;` on the line as
 written or with each U+2028 and U+2029 replaced by a space (see
