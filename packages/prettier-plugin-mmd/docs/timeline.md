@@ -194,9 +194,10 @@ statements-one-per-line/section-with-trailing-whitespace-keeps-the-events]
 statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
-mermaid.js removes the last `;` of a line that holds `style`, a `:` after it,
-and a `#` after that, and, in every version that counts, moving a statement to a
-line of its own changes the drawing or is rejected (see
+mermaid.js removes the last `;` of a line that holds `style` and, after it, a
+`:` and a `#` with no whitespace between them, and, in every version that
+counts, moving a statement to a line of its own changes the drawing or is
+rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on
 a line of its own is the period `a;b `. In every version that counts, moving the
@@ -477,13 +478,13 @@ text, including wide characters. Count the period's written text, including a
 directive inside it, since that is what the printer displays. A `;` that the
 line rule ignores between the period and the first colon is part of that text
 and counts in its width, with the whitespace around it as written. The rule
-needs a `style` and then a `:#` before the `;` on the line, so another statement
-stands before the period there, a description block that holds `style:#x` for
-one. The colons of the later lines stand at the column that the first colon
-would have if the period began the line, with the indentation of the statement
-before it, and the line stays whole (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
-indentation still applies at `tabWidth: 0`.
+needs a `style` and then a `:` and a `#` with no whitespace between them before
+the `;` on the line, so another statement stands before the period there, a
+description block that holds `style:#x` for one. The colons of the later lines
+stand at the column that the first colon would have if the period began the
+line, with the indentation of the statement before it, and the line stays whole
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The
+configured indentation still applies at `tabWidth: 0`.
 
 [fixture: periods-and-events/events-on-later-lines] [corpus fixture:
 timeline/docs-syntax-timeline-1b6ef8c6] [fixture:
@@ -1601,29 +1602,45 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops the other whitespace at
-the end of the last line of text, such as a no-break space; at the end of
-another line of text, it stays as written. Rule 1 keeps the line breaks between
-the lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the empty lines among the lines of text, as it does for the statements of
-a block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body. The
-whitespace at the end of the last line of text is dropped where the closer
-stands on a line of its own, and is printed as one space where the closer
-follows it on that line. Text on the opening line stays there, and empty lines
-inside the text stay empty.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. Rule 1
+keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of the last line of text are dropped where the closer stands on a line of
+its own and printed as one space where the closer follows on that same line.
+Text on the opening line stays there, and empty lines inside the text stay
+empty.
 
-[fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped] [fixture:
+[test: accessibility blocks: timeline runs before an ignored semicolon that text
+follows] [test: accessibility blocks: timeline runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: timeline runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+timeline no-break space before a comment line stays] [test: accessibility
+blocks: timeline no-break space before a directive line after text stays] [test:
+accessibility blocks: timeline no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: timeline no-break space on the line of
+the brace before a comment line] [fixture:
+timeline/multi-line-values/block-run-before-ignored-semicolon] [fixture:
+timeline/multi-line-values/blank-lines-at-the-ends-dropped] [fixture:
 timeline/multi-line-values/blank-line-run-collapsed] [fixture:
 multi-line-values/description-line-ending-whitespace] [fixture:
 multi-line-values/block-trailing-whitespace] [fixture:
@@ -1635,8 +1652,10 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: timeline no-break-space-at-line-ends] [test: accessibility blocks:
-timeline whitespace-before-line-separators-kept] [test: accessibility blocks:
-timeline whitespace-at-the-end-of-the-text]
+timeline line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: timeline line-separator-after-the-opening-brace] [test: accessibility
+blocks: timeline whitespace-before-line-separators-kept] [test: accessibility
+blocks: timeline whitespace-at-the-end-of-the-text]
 
 A hash comment inside the block is text and receives the same indentation; a
 `%%` comment line also aligns with the text. Under
@@ -2129,7 +2148,9 @@ U+2028 or U+2029 under
 [the end-margin exception](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same).
 
 [test: U+2029 and spaces at the end of a timeline title] [test: U+2028 and
-spaces at the end of the last event of a line]
+spaces at the end of a timeline title] [test: U+2028 and spaces at the end of
+the last event of a line] [test: U+2029 and spaces at the end of the last event
+of a line]
 
 A comment line after U+2028 or U+2029 joins the next line to its line, and where
 a statement stands on the next line, the line stays as written to its end, also
