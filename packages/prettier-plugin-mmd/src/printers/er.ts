@@ -22,6 +22,7 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import {
+  erStatementLines,
   findErClassNameGaps,
   findErKeptLines,
   isDirectionBroughtToTheColon,
@@ -442,7 +443,7 @@ function statementBlockRules(
   indentation: string,
 ): BlockRules<ErStatement> {
   return {
-    kept: findErKeptLines(source),
+    ...erStatementLines(source),
     printedEnd: (statement) => printedErEnd(source, statement),
     writtenReplacements: (statement) => {
       if (statement.type === "ErSubgraphStatement") {
@@ -451,18 +452,6 @@ function statementBlockRules(
       if (statement.type !== "ErEntityStatement") return []
       const replacement = emptyBlockReplacement(source, statement, indentation)
       return replacement === null ? [] : [replacement]
-    },
-    // An ignored `;` after `end` still needs the line's `style` and `:#`
-    // trigger (diagrams/er.md, The statement context; docs/er.md,
-    // Statements one per line).
-    keptClosingJoin: " ",
-    holdsStatements: (statement) => {
-      const classified = classifyErStatement(statement)
-      return (
-        classified.kind === "subgraph" ||
-        (classified.kind === "entity" &&
-          hasAttributeBlock(source, classified.statement))
-      )
     },
     writtenGapBefore: (statement) =>
       touchesKeywordWithDash(source, statement.range[0]) ||

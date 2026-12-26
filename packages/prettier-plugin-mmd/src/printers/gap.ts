@@ -419,7 +419,7 @@ export function readGap(
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
       !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
-      !trimsToBarePercents(source, item)
+      !trimsToBarePercents(source, item, isSpaceOrTab)
     )
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
@@ -631,7 +631,9 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return run.endsWithWhitespace || !trimsToBarePercents(source, item)
+    return (
+      run.endsWithWhitespace || !trimsToBarePercents(source, item, isSpaceOrTab)
+    )
   return (
     !trimsToBarePercents(source, item) ||
     keepsEndWhitespace(source, item, item.range[0], part.startsLine)
@@ -2276,17 +2278,21 @@ export function keepsEndWhitespace(
 /**
  * Whether the comment without the whitespace at its end is `%%` alone once
  * directives are removed, as mermaid.js removes them before it reads comment
- * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment.
+ * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment. With
+ * `isTrimmed`, only the characters it accepts are left out at the end: a
+ * no-break space that the printer keeps after the `%%` still makes a comment.
  */
 function trimsToBarePercents(
   source: Source,
   comment: { readonly range: Range },
+  isTrimmed: (character: string) => boolean = isWhitespace,
 ): boolean {
-  const [start, end] = comment.range
-  const length = source.text.slice(start, end).trimEnd().length
+  const [start] = comment.range
+  let end = comment.range[1]
+  while (end > start && isTrimmed(source.text[end - 1])) end--
   return (
     commentWithoutDirectives(source.text, source.root, {
-      range: [start, start + length],
+      range: [start, end],
     }) === "%%"
   )
 }

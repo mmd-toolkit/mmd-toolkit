@@ -15034,6 +15034,91 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 [fixture: railroad/quotes/ebnf-tag-quote-left-out-in-kept-line]
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
 
+整形は、mermaid.js がどの `"` も書かれた文と同じに読む形でだけ、図を印字します。
+次の順で、最初に当てはまる形を使います。
+普段の形、図全体で書かれた `"` とそれを含むリンクのラベルを残した形、
+書かれたままの文です。
+例えば swimlane 図で、`%% <a` の後に ``A -- "`x="v"`" --> B`` があるとします。
+ラベルを `>` の後ろへ動かすと、`="v"` がタグの外に出ます。
+このラベルも、後に続く `C -- "go" --> D` の `"go"` も矢印の間に残します。
+
+[fixture: architecture/quotes/tag-quote-pair-across-statements]
+[fixture: architecture/quotes/tag-quote-pair-in-next-tag]
+[fixture: architecture/quotes/tag-quote-pair-both-removed]
+[fixture: architecture/quotes/tag-quote-pair-no-end]
+[fixture: mindmap/quotes/tag-quote-pair-inside-label]
+[fixture: requirement/directives/tag-quote-pair-inside-directive]
+[fixture: agentflow/quotes/tag-quote-pair-with-added-quote]
+[fixture: agentflow/quotes/tag-quote-pair-with-added-quote-kept-line]
+[fixture: usecase/quotes/tag-quote-pair-with-unquoted-name]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-link]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-dotted-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-thick-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-closed-tag]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-two-spaces]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-line]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-touching-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-mixed-lines]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: architecture/quotes/tag-quote-pair-other-service]
+[fixture: architecture/quotes/tag-quote-pair-partner-changes]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moved-with-tag]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-moves-together]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-after-frontmatter]
+
+比べるのは、mermaid.js がどの `"` を `'` と読むかです。
+`"` は書かれた位置で区別し、対が囲む値は見ません。
+別の 2 つの `"` が同じ値を囲んでも、変わったことになります。
+比べる相手は印字した文なので、整形が足す空白も含みます。
+architecture 図は `a:B >--<T:b` を `a:B >--< T:b` と印字し、
+この `<` はタグを始めません。
+それで `"` の読み方が変わる図は、書かれたままにします。
+書かれたまま印字する行には、この空白が入りません。
+swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
+その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
+がタグに入るので、このラベルは矢印の間に残します。
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-same-value]
+[fixture: architecture/quotes/tag-quote-pair-string-closes-early]
+[fixture: architecture/quotes/tag-quote-pair-padded-label]
+[fixture: architecture/quotes/tag-quote-pair-after-backward-arrow]
+[fixture: wardley/names-and-quotes/space-after-backward-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
+
+コメントかディレクティブの中の `"` は数えません。
+mermaid.js は、引用符を書き換えた後でコメント行を取り除き、
+行の終わりのコメントは描かず、ディレクティブの `'` は `"` として読むからです。
+コメントとディレクティブは、書かれた文のものです。
+そのため、ディレクティブを始めない `%%{` は何も隠さず、
+閉じていないディレクティブが取り込んだ行頭の `%%` は、コメントを始めません。
+
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-comment-after-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-not-a-directive]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-unclosed-directive]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-comment]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-directive]
+
+本文の YAML ブロックの中の `"` と、
+`%%{! x="v">}%%` のようなディレクティブの形をした、
+ディレクティブでない部分の中の `"` も数えません。
+mermaid.js は、そこを読まないからです。
+
+[fixture: architecture/quotes/tag-quote-pair-closes-in-yaml-block]
+[fixture: architecture/quotes/tag-quote-pair-closes-in-ignored-directive]
+
+railroad 図には、[代入](./railroad.ja.md#代入) のとおり、
+`=` との間に空白を置く文字列があります。
+その文字列の 2 つの `"` も数えません。
+mermaid.js は、その文字列を `"` の間でも `'` の間でも同じに読むからです。
+
+[fixture: railroad/quotes/ebnf-tag-spaced-equals]
+[fixture: railroad/assignment/ebnf-tag-one-string]
+
 ### 最短の形の数
 
 印字は、数の `+`、整数部の先頭のゼロ、小数部の末尾のゼロ、末尾の `.`、
@@ -15584,6 +15669,9 @@ flowchart のラベルは書かれたまま残します。
 ディレクティブは両側に空白 1 つずつを置きます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
 `A -- text %%{x}%% --> B` は、そのまま印字します。
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わる場合は、
+`"` を含むリンクのラベルを書かれた位置に残します。
+詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: agentflow/edge-labels/pipes-to-arrows]
 [fixture: agentflow/edge-labels/blank-pipe-label-kept]
@@ -15591,6 +15679,9 @@ flowchart のラベルは書かれたまま残します。
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 [fixture: flowchart/link-label-form/kept]
 [fixture: flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-plain-label]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-arrow-without-head]
 
 ### 1 行の説明ブロック
 
@@ -16650,11 +16741,14 @@ info を含むほかの図種では、空でない 1 行の説明を、
 に載るものは、残す版をそこに挙げます。
 
 この節のどのテキストも、
-足す `"` を mermaid.js が HTML の属性の一部として読むときは、
-引用符で囲みません。
+足す `"` を mermaid.js が HTML の属性の一部として読むときは引用符で囲まず、
+図の普段の形では mermaid.js が HTML のタグで `'` と読む `"` が変わるときは、
+`"` を残します。
 詳しくは [`"` で囲む文字列](#-で囲む文字列) を参照してください。
 
 [fixture: usecase/quotes/tag-label-kept-without-quotes]
+[fixture: architecture/quotes/tag-quote-pair-across-statements]
+[fixture: flowchart/link-label-form/swimlane-tag-quote-pair-other-link]
 
 mermaid.js は、一部のテキストを引用符がある形とない形で同じに読みます。
 sankey 図のリンクの`source`は、`"a b",c,1` と `a b,c,1` で同じ id です。
@@ -19864,8 +19958,7 @@ mermaid.js がディレクティブを取り除いた後の、印字したテキ
 [fixture: sequence/comments/percent-line-spaces-dropped-after-title-semicolon-and-directive]
 
 `A->>title:;` の末尾の `;`、`;` だけの行、
-`%%` と同じ行でその前にある `;` は印字しないので、
-語と `%%` の間を隔てません。
+`%%` と同じ行でその前にある `;` は印字しないので、語と `%%` の間を隔てません。
 両者の間の空行は残り、U+00A0 だけの行も空行として残ります。
 単独の行にあるディレクティブは、mermaid.js が取り除くと、
 行頭に印字した場合は空行になり、字下げした場合は空白だけの行になります。
