@@ -539,6 +539,12 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
+  Whether a string stays open is asked of each block by itself, read from its
+  own start: where 10.9.8 is still in an `accDescr {` block that an earlier
+  block opened, more is kept than needed.
+
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+
   Any other hidden yaml block keeps nothing.
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]

@@ -826,7 +826,15 @@ value or which statement a removal takes:
   title-and-common-values/quoted-yaml-on-a-directive-line-kept] [fixture:
   title-and-common-values/quoted-yaml-quote-in-a-comment-spaced] [fixture:
   title-and-common-values/quoted-yaml-after-options-string-kept] [fixture:
-  title-and-common-values/quoted-yaml-quote-in-options-spaced]
+  title-and-common-values/quoted-yaml-quote-in-options-spaced] [fixture:
+  title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
+
+  Whether a string stays open is asked of each block by itself, read from its
+  own start: where 10.9.8 is still in an `accDescr {` block or an `options`
+  section that an earlier block opened, more is kept than needed.
+
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a

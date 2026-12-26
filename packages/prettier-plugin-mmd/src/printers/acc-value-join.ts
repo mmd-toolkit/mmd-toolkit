@@ -205,36 +205,67 @@ function findQuotedYaml(source: Source, from: number): number {
 }
 
 /**
+ * The strings of `text` as 10.9.8 reads it, the text of a diagram without the
+ * directives and comment lines: the indexes of the opening and the closing `"`,
+ * where the closing one is -1 for a string that stays open. No `"` opens a
+ * string in a comment, which the lexer of a pie chart starts at a `%%` or at
+ * the one character before it, in the value of a title or an accessibility
+ * statement, or in an `options` section of a gitGraph, whose end is looked for
+ * in `rest`, the text to the end of the diagram.
+ */
+function findStringsOfOldestVersion(
+  text: string,
+  isGitgraph: boolean,
+  rest: () => string,
+): (readonly [number, number])[] {
+  const strings: (readonly [number, number])[] = []
+  let index = 0
+  while (index < text.length) {
+    if (isGitgraph && startsOptions(text, index)) {
+      index = endOfOptions(rest(), index)
+      continue
+    }
+    const past = endOfQuoteless(text, index, isGitgraph)
+    if (past > index) index = past
+    else if (text[index] === '"') {
+      const close = text.indexOf('"', index + 1)
+      strings.push([index, close])
+      if (close === -1) break
+      index = close + 1
+    } else index++
+  }
+  return strings
+}
+
+/**
  * Whether a string is open when 10.9.8 has read the range as text of the
- * diagram, without the directives and comment lines. A `"` in a comment or in
- * the value of a title or an accessibility statement opens none.
+ * diagram (see `findStringsOfOldestVersion`). The range is read from its own
+ * start: where 10.9.8 is still in an `accDescr {` block or an `options` section
+ * that an earlier block opened, this answers yes for more than it needs to.
  */
 function leavesStringOpen(
   source: Source,
   [start, end]: readonly [number, number],
 ): boolean {
   if (!source.text.slice(start, end).includes('"')) return false
-  const text = readByOldestVersion(source, start, end)
-  const isGitgraph = source.root.body.type === "GitgraphDiagram"
-  let open = false
-  let index = 0
-  while (index < text.length) {
-    if (!open && isGitgraph && startsOptions(text, index)) {
-      // The text of `options` can reach past the block, so the rest is read.
-      index = endOfOptions(
-        readByOldestVersion(source, start, source.text.length),
-        index,
-      )
-      continue
-    }
-    const past = open ? index : endOfQuoteless(text, index, isGitgraph)
-    if (past > index) index = past
-    else {
-      if (text[index] === '"') open = !open
-      index++
-    }
-  }
-  return open
+  const strings = findStringsOfOldestVersion(
+    readByOldestVersion(source, start, end),
+    source.root.body.type === "GitgraphDiagram",
+    // The text of `options` can reach past the block, so the rest is read.
+    () => readByOldestVersion(source, start, source.text.length),
+  )
+  return strings.at(-1)?.[1] === -1
+}
+
+/**
+ * Whether 10.9.8 reads a comment from `index` outside a string: in a pie chart
+ * it starts at a `%%` or at the one character before it.
+ */
+function isComment(text: string, index: number, isGitgraph: boolean): boolean {
+  return isGitgraph
+    ? text[index] === "#" || text[index] === "%"
+    : text.startsWith("%%", index) ||
+        (text[index] !== "}" && text.startsWith("%%", index + 1))
 }
 
 /**
@@ -247,11 +278,7 @@ function endOfQuoteless(
   index: number,
   isGitgraph: boolean,
 ): number {
-  const isComment = isGitgraph
-    ? text[index] === "#" || text[index] === "%"
-    : text.startsWith("%%", index) ||
-      (text[index] !== "}" && text.startsWith("%%", index + 1))
-  if (isComment) return endOfLine(text, index)
+  if (isComment(text, index, isGitgraph)) return endOfLine(text, index)
   const word = text.slice(index, index + 8).toLowerCase()
   if (!isGitgraph && word.startsWith("title")) return endOfLine(text, index)
   if (word !== "acctitle" && word !== "accdescr") return index
@@ -267,12 +294,25 @@ function endOfQuoteless(
 
 /** Whether 10.9.8 reads an `options` section of a gitGraph from `index`. */
 function startsOptions(text: string, index: number): boolean {
-  const before = text.charAt(index - 1).toLowerCase()
+  const before = text.charAt(index - 1)
   const word = text.slice(index, index + 9).toLowerCase()
   return (
-    // Inside a name, as of `myoptions`, the word starts no section.
-    !(before >= "a" && before <= "z") &&
+    // Inside a name, as of `foo-options`, the word starts no section.
+    !isNameCharacter(before) &&
+    before !== "-" &&
+    before !== "." &&
+    before !== "/" &&
     (word.startsWith("options\n") || word.startsWith("options\r\n"))
+  )
+}
+
+/** Whether the character is an ASCII letter, digit, or `_`. */
+function isNameCharacter(character: string): boolean {
+  const lower = character.toLowerCase()
+  return (
+    (lower >= "a" && lower <= "z") ||
+    (lower >= "0" && lower <= "9") ||
+    lower === "_"
   )
 }
 
@@ -284,14 +324,25 @@ function startsOptions(text: string, index: number): boolean {
 function endOfOptions(text: string, index: number): number {
   const body = text.indexOf("\n", index) + 1
   const rest = text.slice(body)
-  const next = rest.trimStart()
-  if (next.length < rest.length && next.slice(0, 3).toLowerCase() === "end")
+  let spaces = 0
+  while (isSpaceOfOptions(rest.charAt(spaces))) spaces++
+  const next = rest.slice(spaces)
+  if (
+    spaces > 0 &&
+    next.slice(0, 3).toLowerCase() === "end" &&
+    !isNameCharacter(next.charAt(3))
+  )
     return text.length - next.length + 3
   const lower = text.toLowerCase()
   for (let at = lower.length - 3; at > body; at--)
-    if (lower.startsWith("end", at) && isWhitespace(lower.charAt(at - 1)))
+    if (lower.startsWith("end", at) && isSpaceOfOptions(lower.charAt(at - 1)))
       return at + 3
   return text.length
+}
+
+/** The whitespace that 10.9.8 takes before an `end`: `[ \r\n\t]`. */
+function isSpaceOfOptions(character: string): boolean {
+  return character !== "" && " \r\n\t".includes(character)
 }
 
 /** The index of the line feed that ends the line of `index`, or the length. */

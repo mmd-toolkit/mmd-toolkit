@@ -567,6 +567,13 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
   [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
+  文字列が開いたままになるかは、ブロックごとに、その先頭から読んで決めます。
+  そのため、10.9.8 が、
+  前のブロックで開いた `accDescr {` のブロックに入ったままの場合は、
+  要るより多く残します。
+
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
+
   ほかの隠れた YAML のブロックは、何も残しません。
 
   [fixture: accessibility-lines/quoted-yaml-without-accessibility-line-spaced]
