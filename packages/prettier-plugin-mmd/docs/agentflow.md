@@ -1885,17 +1885,19 @@ pipe follows the line break of the comment (`A -->|x  %% c`, a line break, and
 `| B`), the label ends before the comment: a run of whitespace before the
 comment, spaces, tabs, and the other whitespace of the specification (a no-break
 space, U+3000, U+2003, U+2028, and U+2029 among it), alone or mixed, is printed
-as one space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-one space for spaces and tabs before a comment that stands after something on
-its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that
-touches what precedes it has one space before it too. The closing pipe stands on
-a line of its own, one level deeper than the arrow (`A -->|x %% c` and
-`    | B`). Where the comment holds a `;`, the characters before it are printed
-as one space in the same way, and the spaces and tabs after the `;` are dropped
-under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as in the
-label of a vertex: `A -->|x  %% c;` and two spaces, a line break, and `| B`
-print `A -->|x %% c;` and `| B` one level deeper. Where the label goes on after
-the line break of the comment, the spaces and tabs before the comment stay.
+as one space. A U+2028 or U+2029 there stays where the space would make a
+direction line of the comment (see [Direction](#direction)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too. The closing pipe stands on a line of
+its own, one level deeper than the arrow (`A -->|x %% c` and `    | B`). Where
+the comment holds a `;`, the characters before it are printed as one space in
+the same way, and the spaces and tabs after the `;` are dropped under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark), as in the label of a
+vertex: `A -->|x  %% c;` and two spaces, a line break, and `| B` print
+`A -->|x %% c;` and `| B` one level deeper. Where the label goes on after the
+line break of the comment, the spaces and tabs before the comment stay.
 
 [fixture: edge-labels/label-comment-ends-label] [fixture:
 edge-labels/label-comment-semicolon-ends-label] [fixture:
@@ -1961,11 +1963,12 @@ break of the comment, the label ends before the comment (the text of
 whitespace character of the specification in place of the spaces, a no-break
 space, U+3000, U+2003, U+2028, and U+2029 among them); a run of whitespace
 before the comment, of one kind of character or of several, is printed as one
-space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one
-space for spaces and tabs before a comment that stands after something on its
-line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that
-touches what precedes it has one space before it too. A bare label is printed in
-quotes (see
+space. A U+2028 or U+2029 there stays where the space would make a direction
+line of the comment (see [Direction](#direction)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+spaces and tabs before a comment that stands after something on its line, as
+Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment that touches what
+precedes it has one space before it too. A bare label is printed in quotes (see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)),
 and the closing bracket stands on a line of its own, one level deeper than the
 vertex. Where the comment holds a `;`, the label is not quoted, the characters
@@ -3240,6 +3243,51 @@ agentflow-beta TB
     A
   end
 ```
+
+Where a comment that is no part of a label follows a U+2028 or a U+2029, as in
+`A[x`, U+2028, `%% direction LR`, a line break, and `]`, the character before it
+would be printed as a space, and the comment would follow the text on its line.
+Where the comment holds `direction`, whitespace, and a direction value, which
+can stand on the next line, with no U+2028 or U+2029 before `direction` in the
+comment, that line would then be a direction line, and mermaid.js would reject
+the text or read a direction from it. Such a line is therefore printed as
+written where it is the first line of its statement, and so is the heading of a
+`flow` or a `connector` with such a comment; a `flow` heading takes the
+indentation of its level. Where the comment stands on a later line, the
+statement is printed as written, except that a bare label over lines before it
+is quoted, as elsewhere (see
+[Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)).
+No direction line is read inside a label, so the text is formatted where the
+shape, the link, or the heading that holds the comment starts before the last
+line break ahead of the comment, or before a U+2028 or U+2029 that stands in a
+quoted text on the line of the comment.
+
+[test: agentflow: formats a label whose comment after U+2028 holds direction
+without a value] [test: agentflow: formats a heading whose comment holds
+direction without a value] [test: agentflow: formats a label whose comment
+follows a U+2028 of a quoted label] [test: agentflow: formats a heading whose
+comment follows a U+2028 of a quoted title] [test: agentflow: formats a label
+whose comment stands after a line break in the brackets] [test: agentflow:
+formats a link label whose comment stands after a line break after the |] [test:
+agentflow: formats a label whose comment with a directive follows a line break
+in a quoted label] [test: agentflow: keeps a link label where the brackets of an
+earlier label close before the comment] [test: agentflow: keeps a label as
+written where only the later direction in the comment has a value] [test:
+agentflow: quotes a bare label before a link label that stays as written] [test:
+agentflow: keeps a label as written where a comment after U+2028 holds a
+direction] [test: agentflow: keeps a quoted label as written where a comment
+after U+2028 holds a direction] [test: agentflow: keeps a label as written where
+the direction after U+2029 has its value on the next line] [test: agentflow:
+keeps a label as written where a directive stands before the comment with a
+direction] [test: agentflow: keeps a link label as written where a comment after
+U+2028 holds a direction] [test: agentflow: keeps a flow heading as written
+where a comment after U+2028 holds a direction] [test: agentflow: keeps a
+connector as written where a comment after U+2029 holds a direction] [test:
+agentflow: formats a label with a comment after U+2028 that holds no direction]
+[test: agentflow: keeps as written a statement whose second line holds a comment
+with a direction] [test: agentflow: keeps as written a link label on a later
+line with a comment with a direction] [test: agentflow: formats a label with a
+comment whose direction follows another U+2029]
 
 ### Accessibility
 
