@@ -2477,7 +2477,7 @@ description blocks that follow the nested `end` as a member too. In
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
 closes the inner of two flows, the style list keeps its spacing. The list is
 spaced where another line of the outer flow then loses a `;`, as where
-`A[style:#x];; accDescr {%%{b}%%d} B;` follows it and is split.
+`A["style:#x"];; accDescr {%%{b}%%d} B;` follows it and is split.
 
 [fixture: kept-lines/ignored-semicolon-after-nested-end-block] [fixture:
 kept-lines/ignored-semicolon-after-nested-global-end-block] [fixture:

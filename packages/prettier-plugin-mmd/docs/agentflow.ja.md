@@ -2681,7 +2681,7 @@ mermaid.js は空の説明ブロックからトークンを読みません。
 その `end` が 2 つの flow の内側を閉じるとき、
 スタイルの並びの中の空白を残します。
 外の flow の別の行がそのとき `;` を失う場合は、並びに空白を入れます。
-`A[style:#x];; accDescr {%%{b}%%d} B;` が後に続き、
+`A["style:#x"];; accDescr {%%{b}%%d} B;` が後に続き、
 その行を分ける場合がその例です。
 
 [fixture: kept-lines/ignored-semicolon-after-nested-end-block]
