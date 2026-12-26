@@ -1521,19 +1521,20 @@ agentflow-beta TB
 
 Reuse [Link label form](./flowchart.md#link-label-form) and
 [Arrow spacing](./flowchart.md#arrow-spacing) with their reasons. A label of
-plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`) on the arrow `-->`
-or `--x` is printed between two arrows, the form that the examples in the
-documentation of mermaid.js use twice against none for the form between pipes
-(see [The label of a link](./compatibility.md#the-label-of-a-link)):
-`A -->|x| B` is printed `A -- x --> B`.
+plain text (ASCII letters, digits, spaces, `_`, `,`, `?`, `!`, and `%%`), also
+one written as a string whose quotes are removed, on the arrow `-->` or `--x` is
+printed between two arrows, the form that the examples in the documentation of
+mermaid.js use twice against none for the form between pipes (see
+[The label of a link](./compatibility.md#the-label-of-a-link)): `A -->|x| B` is
+printed `A -- x --> B`.
 
-[fixture: edge-labels/pipes-to-arrows]
+[fixture: edge-labels/pipes-to-arrows] [fixture:
+quotes/edge-labels-with-percent]
 
 Any other label keeps the pipe/split form it is written in, since split text can
-contain a pipe, a label with a `|` or a `%%`, a string, and a Markdown label
-cannot be printed between the arrows, a label of blanks only is rejected between
-the arrows in every version that counts, and only the arrows `-->` and `--x` can
-have a label between two arrows (see
+contain a pipe, a label of blanks only is rejected between the arrows in every
+version that counts, and only the arrows `-->` and `--x` can have a label
+between two arrows (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: edge-labels/blank-pipe-label-kept]
@@ -2948,9 +2949,11 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+before a comment after something on its line. In a description block in a `flow`
+or the `global` body that keeps its braces, the run stays as written. A U+2028
+or a U+2029 does not end a line of the text, so one between parts of the text
+stays as written, with the spaces and tabs between it and the text before it on
+its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -2959,16 +2962,22 @@ description that keeps its columns, in a `flow` or the `global` body, stay as
 written too. At the end of the text there are exceptions. Where only whitespace
 follows up to a `}` on a line of its own, a U+2028 or a U+2029 is dropped with
 the whitespace beside it, and the whitespace before a `;` that the line rule
-ignores is printed as one space. Where only whitespace follows such a `;` up to
-a `}` on its line, the whitespace before the `;` is not printed, and one space
-stands before the `}` where whitespace stood on either side of the `;`; after
-another `;` with only whitespace and directives between them, it stays as
-written. The formatter keeps other whitespace at the end of a line of text, such
-as a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+ignores is printed as one space. Where such a `;` stands on the line that holds
+both `accDescr` and the `{`, the block stays as written if a U+2028 or a U+2029
+follows it on that line, or if another `;`, with only whitespace and directives
+between them, stands before it. Where only whitespace other than a U+2028 or a
+U+2029 follows such a `;` up to a `}` on its line, the whitespace before the `;`
+is not printed; the same holds where directives stand among that whitespace and
+text stands on the line of the `{`. The block stays as written, though, after
+another `;` with only whitespace and directives between them. Where the block
+does not stay as written and no directive follows the `;`, one space stands
+before the `}` where whitespace stood on either side of the `;`. The formatter
+keeps other whitespace at the end of a line of text, such as a no-break space,
+as written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored
@@ -2992,7 +3001,8 @@ agentflow no-break-space-at-line-ends] [test: accessibility blocks: agentflow
 line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 agentflow line-separator-after-the-opening-brace] [test: accessibility blocks:
 agentflow whitespace-before-line-separators-kept] [test: accessibility blocks:
-agentflow whitespace-at-the-end-of-the-text]
+agentflow whitespace-at-the-end-of-the-text] [test: accessibility blocks:
+agentflow run-before-a-directive-in-a-flow-kept]
 
 ### Multiline statements and values
 

@@ -3299,9 +3299,10 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+before a comment after something on its line. In a description block in a
+`subgraph` that keeps its braces, the run stays as written. A U+2028 or a U+2029
+does not end a line of the text, so one between parts of the text stays as
+written, with the spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -3310,16 +3311,22 @@ description that keeps its columns, in a `subgraph`, stay as written too. At the
 end of the text there are exceptions. Where only whitespace follows up to a `}`
 on a line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside
 it, and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: flowchart runs before an ignored semicolon that
 text follows] [test: accessibility blocks: flowchart runs before an ignored
@@ -3353,7 +3360,8 @@ flowchart whitespace-before-line-separators-kept] [test: accessibility blocks:
 swimlane no-break-space-at-line-ends] [test: accessibility blocks: swimlane
 whitespace-before-line-separators-kept] [test: accessibility blocks: flowchart
 whitespace-at-the-end-of-the-text] [test: accessibility blocks: swimlane
-whitespace-at-the-end-of-the-text]
+whitespace-at-the-end-of-the-text] [fixture:
+multi-line-values/accdescr-block-subgraph-directive-run-kept]
 
 A `{` that stands on a line of its own, after the `accDescr` line, a comment, or
 a directive, stands one level deeper than the statement. The lines between the
