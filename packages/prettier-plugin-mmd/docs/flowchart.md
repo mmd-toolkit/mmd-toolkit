@@ -327,15 +327,21 @@ has one, since mermaid.js leaves out of a subgraph the members that an earlier
 one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
 is then spaced. It is spaced too where `;` is the first new member that the
 statements after the list give the subgraph, as where a line of only `;` follows
-it: that member keeps its place with the space or without it. A member that the
-subgraph already has, or that mermaid.js leaves out of it, as its own id or a
-member of a subgraph that closes before it, is not a new one, except
-`__proto__`, which mermaid.js keeps each time. A subgraph name of one word after
-more than one whitespace character is its id here, as 12.x reads it. Where
-another new member comes first, as from a line of `B` between the two, the list
-keeps its spacing, since the `;` that the space adds would come before `B`. In a
-subgraph whose own id is `;`, a list keeps its spacing where spacing it would
-add the `;`, since some of the versions that count then reject the diagram (see
+it: that member keeps its place with the space or without it. The statements of
+a later `subgraph` of the same id count among those after the list, since
+mermaid.js gives their members to the same subgraph. A member that the subgraph
+already has, or that mermaid.js leaves out of it, as its own id or a member of a
+subgraph that closes before it, is not a new one. The one exception is a
+`__proto__` that one `subgraph` statement gives more than once: mermaid.js keeps
+each of them, unless a statement that closed before it, of this id or of
+another, has one. A subgraph name of one word after more than one whitespace
+character is its id here, as 12.x reads it. Where another new member comes
+first, as from a line of `B` between the two, the list keeps its spacing, since
+the `;` that the space adds would come before `B`. In a subgraph whose own id is
+`;`, a list keeps its spacing where no `subgraph` statement of that id adds a
+`;` to it and no subgraph that closes before it has one, since spacing it would
+add the first one, and some of the versions that count then reject the diagram
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a list in a later subgraph, since that id is no member of the earlier
 one, and a list where the last member before the `;` is `hasOwnProperty`, which
@@ -402,6 +408,32 @@ statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-n
 statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-claimed]
 [fixture:
 statements-one-per-line/ignored-semicolon-before-member-semicolon-after-spaced-name-elsewhere]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-after-new-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-after-member]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-in-later-subgraph-claimed]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-in-outer-subgraph-of-the-same-id]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-of-closed-subgraph]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture:
+statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-subgraph]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-own-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-before-own-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice-claimed]
+[fixture:
+statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-closed-member-semicolon]
 [test: U+2028 after a `;` that follows the styles of a line in a subgraph, in a
 flowchart] [test: U+2028 before a `;` that follows the styles of a line in a
 subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
@@ -1170,14 +1202,16 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 A `;` ends the printed line where only whitespace that ends no line, such as a
 space, a tab, or a form feed, and such an `end` follow it on its line, and only
 such whitespace and directives stand between the statement and it. The line rule
-is then read on the printed line without its directives, with the opening of the
-block where it shares the line, since a style written as `fill:#f00` is printed
-`fill: #f00`. Where the rule ignores the `;` there, and mermaid.js needs no
-space before it, it stands with no space before it, as at the end of a written
-line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
-`b@{ shape: rect };`. Otherwise a space written before it stays. The space stays
-in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no `;` of the
-printed line and `#f00;` would read as an entity. So it does in `B#35 ;`, in
+is then read on the last line of the printed text, without its directives, with
+the opening of the block where it shares the line, since a style written as
+`fill:#f00` is printed `fill: #f00`. Where the rule ignores the `;` there, and
+mermaid.js needs no space before it, it stands with no space before it, as at
+the end of a written line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its
+line with `b@{ shape: rect };`. Otherwise a space written before it stays. The
+space stays in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no
+`;` of the printed line and `#f00;` would read as an entity. So it does in
+`B#35 ;`, after an earlier line that holds the only `style:#x`, as of a string
+that runs over lines or of a nested subgraph, in
 `x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
 `b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
 `style B fill:red, ;`, is part of the statement. In an agentflow diagram,
@@ -1194,10 +1228,12 @@ semicolons/before-split-closing-swimlane-classdef-color-space-kept] [fixture:
 semicolons/before-split-closing-empty-style-value-space-kept] [fixture:
 semicolons/before-split-closing-after-header-without-space] [fixture:
 semicolons/before-split-closing-after-header-directive-space-kept] [fixture:
-semicolons/before-split-closing-link-style-number-color-space-kept] [test: a
-form feed after the `;` before an `end` that leaves its line, in a flowchart]
-[test: a form feed before the `;` before an `end` that leaves its line, in a
-flowchart]
+semicolons/before-split-closing-link-style-number-color-space-kept] [fixture:
+semicolons/before-split-closing-string-over-lines-space-kept] [fixture:
+semicolons/before-split-closing-string-last-line-without-space] [fixture:
+semicolons/before-split-closing-after-nested-block-space-kept] [test: a form
+feed after the `;` before an `end` that leaves its line, in a flowchart] [test:
+a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
@@ -5845,16 +5881,17 @@ of the subgraph. Some of the versions that count reject that form (see
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
 Moving the block adds no member where mermaid.js leaves every `;` out of the
-subgraph, or where the first member that it keeps is a `;` already. It leaves
-out the id of the subgraph and the members that a subgraph closed before it has,
-which does not have its own id as one. The block then stands on a line of its
-own.
+subgraph, or where the first member that it keeps, those of a later `subgraph`
+of the same id included, is a `;` already. It leaves out the id of the subgraph
+and the members that a subgraph closed before it has, which does not have its
+own id as one. The block then stands on a line of its own.
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
 [fixture: subgraph-header/multiline-block-own-id-semicolon-first] [fixture:
 subgraph-header/multiline-block-after-own-id-of-earlier-subgraph] [fixture:
-subgraph-header/multiline-block-before-generated-nested-member]
+subgraph-header/multiline-block-before-generated-nested-member] [fixture:
+subgraph-header/multiline-block-before-later-statement-semicolon]
 
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans
