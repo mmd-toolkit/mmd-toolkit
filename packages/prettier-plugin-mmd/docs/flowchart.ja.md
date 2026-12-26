@@ -509,6 +509,7 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
+[fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
 
 mermaid.js は、これらの語の後の空白を、改行も含めて語と一緒に読むからです。
 `accTitle ; :` は頂点 `accTitle` と `:` ですが、
@@ -755,6 +756,12 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [fixture: semicolons/compat-ignored-semicolon-in-label]
 [fixture: semicolons/compat-ignored-semicolon-in-string]
 
+ディレクティブで値の残りから切り離された `;` を、
+行の規則が無視していないときは、前の文の `style:#x` はそうした行を残しません。
+`A["style:#x"];B[;%%{a}%%z];` は 2 行に印字します。
+
+[fixture: semicolons/style-word-of-a-statement-before-a-parted-semicolon-split]
+
 そのような行で、
 後ろに `;` と空白とディレクティブしか続かない subgraph の `end` は、
 自分の行に移ります。
@@ -810,6 +817,13 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then the end of the text, in a flowchart]
+
+subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
+先の `end` の行に `;` を残す理由がなくなるときも落とします。
+`x["style:#x"]; end; end` は、`end` をそれぞれ単独の行に置いて、
+`;` なしで印字します。
+
+[fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。

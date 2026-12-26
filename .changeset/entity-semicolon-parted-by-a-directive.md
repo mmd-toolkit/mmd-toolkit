@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep the `;` of an entity that a directive parts from its name in a
-`sequenceDiagram`: `loop style:#x%%{a}%%;;A->>B:hi;` is now printed
-`loop style:#x%%{a}%%;;A ->> B: hi;` instead of losing the `;` of `#x;`.
+Keep the `;` of an entity that a directive parts from its name on a
+`sequenceDiagram` line with `style:#`: `loop style:#x%%{a}%%;;A->>B:hi;` is now
+printed `loop style:#x%%{a}%%;;A ->> B: hi;` instead of losing the `;` of `#x;`.

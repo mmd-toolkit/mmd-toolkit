@@ -198,6 +198,51 @@ export function grammaticalSemicolonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * The lines that a decision about a `;` reads: the `;` that the line rule
+ * ignores in them, and where the line of each offset ends.
+ */
+export interface LineReading {
+  readonly ignored: ReadonlySet<number>
+  readonly endOf: (offset: number) => number
+}
+
+/** The lines of the source as written, of each source. */
+const writtenReadings = new WeakMap<Source, LineReading>()
+
+/** The lines of the source as written. */
+function writtenReadingOf(source: Source): LineReading {
+  let reading = writtenReadings.get(source)
+  if (reading === undefined) {
+    reading = {
+      ignored: source.ignoredSemicolons,
+      endOf: (offset) => lineEndOf(source, offset),
+    }
+    writtenReadings.set(source, reading)
+  }
+  return reading
+}
+
+/** The lines that the printer prints, of each source. */
+const printedReadings = new WeakMap<Source, LineReading>()
+
+/**
+ * The lines that the printer prints: the lines of the source, cut where a
+ * closing or a divider goes to a line of its own (see
+ * `findMovedStartsOfLine`).
+ */
+function printedReadingOf(source: Source): LineReading {
+  let reading = printedReadings.get(source)
+  if (reading === undefined) {
+    reading = {
+      ignored: printedIgnoredSemicolonsOf(source),
+      endOf: (offset) => printedLineEndOf(source, offset),
+    }
+    printedReadings.set(source, reading)
+  }
+  return reading
+}
+
+/**
  * The lines that hold a `;` other than a `;` that separates statements or
  * is a statement of its own. Such a `;` is in a token, as in `A[x;]`,
  * `accTitle: a;b`, or a directive, or in a comment, or it is a `;` that the
@@ -222,18 +267,18 @@ export function grammaticalSemicolonsOf(source: Source): ReadonlySet<number> {
  */
 export function findLinesWithOwnSemicolons(
   source: Source,
-  ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
+  reading: LineReading = printedReadingOf(source),
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   visitOwnSemicolons(
     source,
     [0, source.text.length],
     (offset) =>
-      isLastOnItsLine(source, offset) ||
+      isLastOnItsLine(source, offset, reading.endOf(offset)) ||
       isDroppedBeforeSeparator(source, offset) ||
-      isDroppedSemicolon(source, offset, ignored),
+      isDroppedSemicolon(source, offset, reading),
     (offset) => lines.add(lineStartOf(source, offset)),
-    ignored,
+    reading,
   )
   return lines
 }
@@ -250,7 +295,7 @@ export function holdsOwnSemicolonIn(
   source: Source,
   start: number,
   end: number,
-  ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
+  reading: LineReading = printedReadingOf(source),
 ): boolean {
   let found = false
   visitOwnSemicolons(
@@ -263,7 +308,7 @@ export function holdsOwnSemicolonIn(
     () => {
       found = true
     },
-    ignored,
+    reading,
   )
   return found
 }
@@ -272,15 +317,14 @@ export function holdsOwnSemicolonIn(
  * Calls `visit` with the offset of every `;` of the kind that
  * `findLinesWithOwnSemicolons` describes that lies in `range`. `isLast` says
  * whether a `;` that the line rule ignores is the last one of its line.
- * `ignored` is the `;` that the line rule ignores in the lines that are read
- * (see `isDroppedSemicolon`).
+ * `reading` is the lines that are read (see `isDroppedSemicolon`).
  */
 function visitOwnSemicolons(
   source: Source,
   range: Range,
   isLast: (offset: number) => boolean,
   visit: (offset: number) => void,
-  ignored: ReadonlySet<number>,
+  reading: LineReading,
 ): void {
   const { root, text } = source
   const rules = semicolonRulesOf(source)
@@ -300,7 +344,7 @@ function visitOwnSemicolons(
       if (
         text[offset] === ";" &&
         !rules.grammatical.has(offset) &&
-        !isDroppedSemicolon(source, offset, ignored)
+        !isDroppedSemicolon(source, offset, reading)
       )
         visit(offset)
     }
@@ -319,7 +363,7 @@ function visitOwnSemicolons(
     } else if (
       !rules.grammatical.has(token.range[0]) &&
       ((rules.kind === "text" &&
-        !isDroppedSemicolon(source, token.range[0], ignored)) ||
+        !isDroppedSemicolon(source, token.range[0], reading)) ||
         (source.ignoredSemicolons.has(token.range[0]) &&
           (rules.kind === "required" || !isLast(token.range[0]))))
     ) {
@@ -349,8 +393,12 @@ function visitOwnSemicolons(
 /**
  * Whether the token, a `;`, is a character of a value that directives cut from
  * the rest of it, as in `style:#x%%{a}%%;`, and the line rule would ignore it
- * in a printed line that ended after it: the line then keeps what follows it,
- * as a line that holds the value in one token does.
+ * in a printed line that held its statement and ended after it: the line then
+ * keeps what follows it, as a line that holds the value in one token does. A
+ * `style:#x` of a statement before it does not count, since that statement
+ * goes to a line of its own where the statements are split. Where no statement,
+ * divider, or closing follows it on its line, splitting the line takes nothing
+ * from behind it, and it keeps nothing.
  */
 function isValueSemicolonAtRisk(source: Source, token: Token): boolean {
   const [start, end] = token.range
@@ -358,9 +406,64 @@ function isValueSemicolonAtRisk(source: Source, token: Token): boolean {
     token.type !== "Punctuator" &&
     token.type !== "IgnoredSemicolon" &&
     ignoredSemicolonsIn(
-      readSegments(source, lineStartOf(source, start), end),
-    ).includes(start)
+      readSegments(source, findStatementStartOnLine(source, start), end),
+    ).includes(start) &&
+    isFollowedByUnitOnItsLine(source, end)
   )
+}
+
+/**
+ * Whether a statement, a divider, or a closing starts at or after `offset` on
+ * its line.
+ */
+function isFollowedByUnitOnItsLine(source: Source, offset: number): boolean {
+  const starts = statementStartsOf(source)
+  const next = starts[findFirstIndex(starts, (start) => start >= offset)]
+  return (
+    (next !== undefined && next < lineEndOf(source, offset)) ||
+    (
+      findLineBreakCandidates(source).get(lineStartOf(source, offset)) ?? []
+    ).some((token) => token.range[0] >= offset)
+  )
+}
+
+/** Where the statements and the dividers of each source start, found once. */
+const statementStartsBySource = new WeakMap<Source, readonly number[]>()
+
+/** Where the statements and the dividers of the source start, in order. */
+function statementStartsOf(source: Source): readonly number[] {
+  let starts = statementStartsBySource.get(source)
+  if (starts === undefined) {
+    const found: number[] = []
+    for (const node of nodesOf(source)) {
+      const statements = [
+        ...("body" in node && Array.isArray(node.body) ? node.body : []),
+        ...("sections" in node && Array.isArray(node.sections)
+          ? node.sections
+          : []),
+        ...("members" in node && Array.isArray(node.members)
+          ? node.members
+          : []),
+      ] as readonly Node[]
+      appendItems(
+        found,
+        statements.map((statement) => statement.range[0]),
+      )
+    }
+    starts = found.sort((a, b) => a - b)
+    statementStartsBySource.set(source, starts)
+  }
+  return starts
+}
+
+/**
+ * Where the last statement or divider of the line of `offset` that starts at or
+ * before `offset` starts, or the start of the line.
+ */
+function findStatementStartOnLine(source: Source, offset: number): number {
+  const starts = statementStartsOf(source)
+  const next = findFirstIndex(starts, (start) => start > offset)
+  return Math.max(lineStartOf(source, offset), starts[next - 1] ?? 0)
 }
 
 /**
@@ -553,10 +656,7 @@ export function ignoredSemicolonNeedsItsLine(
  * every statement that lies on several lines, and each time the whole source
  * would otherwise be read again.
  */
-const semicolonLinesByIgnored = new WeakMap<
-  ReadonlySet<number>,
-  ReadonlySet<number>
->()
+const semicolonLinesByReading = new WeakMap<LineReading, ReadonlySet<number>>()
 
 /**
  * The lines whose statements the formatter does not move to other lines:
@@ -570,15 +670,15 @@ const semicolonLinesByIgnored = new WeakMap<
  */
 export function findSemicolonLines(
   source: Source,
-  ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
+  reading: LineReading = printedReadingOf(source),
 ): ReadonlySet<number> {
-  const cached = semicolonLinesByIgnored.get(ignored)
+  const cached = semicolonLinesByReading.get(reading)
   if (cached !== undefined) return cached
   const lines = new Set([
-    ...findLinesWithOwnSemicolons(source, ignored),
+    ...findLinesWithOwnSemicolons(source, reading),
     ...findLinesEndedBySemicolon(source),
   ])
-  semicolonLinesByIgnored.set(ignored, lines)
+  semicolonLinesByReading.set(reading, lines)
   return lines
 }
 
@@ -967,7 +1067,8 @@ export function becomesCommentLineOnItsOwnLine(
 }
 
 /**
- * Whether nothing but whitespace follows the `;` at `offset` on its line: no
+ * Whether nothing but whitespace follows the `;` at `offset` on its line, up to
+ * `lineEnd`, where the line that is read ends: no
  * token that holds more than whitespace, comment, or directive starts after it
  * before the line ends (a style holds the whitespace after an ignored `;`), and
  * the statement that holds it does not go on with text of its own on a later
@@ -975,8 +1076,11 @@ export function becomesCommentLineOnItsOwnLine(
  * that ends its line can be dropped only where it is optional (see
  * `isDroppedSemicolon`).
  */
-export function isLastOnItsLine(source: Source, offset: number): boolean {
-  const lineEnd = lineEndOf(source, offset)
+export function isLastOnItsLine(
+  source: Source,
+  offset: number,
+  lineEnd: number = lineEndOf(source, offset),
+): boolean {
   return (
     findTokensBetween(source, offset + 1, lineEnd).every(
       (token) => source.text.slice(...token.range).trim() === "",
@@ -1479,24 +1583,23 @@ export function findSeparatorRunStart(
  * including selected semicolons in a diagram with required terminators (see
  * `semicolonRulesOf`). A style terminator after U+2028 or U+2029 stays
  * before a removed comment line with text after it: otherwise the style
- * takes that text (diagrams/er.md, The style context). `ignored` is the `;`
- * that the line rule ignores in the lines that are read: those of the lines
- * that the printer prints, unless the caller reads the source as written (see
- * `keepsClosingOnItsLine`).
+ * takes that text (diagrams/er.md, The style context). `reading` is the lines
+ * that are read: those that the printer prints, unless the caller decides what
+ * those are (see `keepsClosingOnItsLine`).
  */
 export function isDroppedSemicolon(
   source: Source,
   offset: number,
-  ignored: ReadonlySet<number> = printedIgnoredSemicolonsOf(source),
+  reading: LineReading = printedReadingOf(source),
 ): boolean {
   // Gaps ask about every item: a comment or a directive is answered here,
   // without reading its line.
   if (source.text[offset] !== ";") return false
   if (isLeftByMovedBlocks(source, offset)) return true
+  const { ignored } = reading
   if (
     !(
-      isLastOnItsLine(source, offset) ||
-      isBeforeMovedClosing(source, offset) ||
+      isLastOnItsLine(source, offset, reading.endOf(offset)) ||
       isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
@@ -1554,31 +1657,15 @@ function closesBlock(source: Source, offset: number): boolean {
       ({ range }) => range[0] < closer.range[0] && closer.range[1] <= range[1],
     ) &&
     closer.range[0] >= line &&
-    ((closer.type === "Punctuator" && closer.value === "}") ||
-      (closer.type === "Keyword" && closer.value.toLowerCase() === "end"))
+    isClosingToken(closer)
   )
 }
 
-/**
- * Whether the `;` at `offset` follows the closing of a block and ends the line
- * that the printer prints: on its line there follow only closings of blocks
- * around that one, with no comment or directive, so that they go to lines of
- * their own (see `keepsClosingOnItsLine`, which is not asked here: it asks
- * about this `;`). The closings of an ER diagram and of a C4 diagram stay on a
- * kept line (see `BlockRules.keptClosingJoin`).
- */
-function isBeforeMovedClosing(source: Source, offset: number): boolean {
-  const { type } = source.root.body
-  if (type === "ErDiagram" || type === "C4Diagram") return false
-  if (!closesBlock(source, offset)) return false
-  const closer = findTokenEndingBefore(source, offset)
-  const lineEnd = lineEndOf(source, offset)
-  const rest = findTokensBetween(source, offset + 1, lineEnd)
+/** Whether the token is written as the closing of a block. */
+function isClosingToken(token: Token): boolean {
   return (
-    closer !== undefined &&
-    rest.length > 0 &&
-    findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
-    rest.every((token) => closesEnclosingBlock(source, closer, token))
+    (token.type === "Punctuator" && token.value === "}") ||
+    (token.type === "Keyword" && token.value.toLowerCase() === "end")
   )
 }
 
@@ -1625,9 +1712,10 @@ export function holdsKeptSemicolon(
  * them stays, the others stay with it, so that the line rule still selects the
  * one it selects (docs/class.md, Semicolons at the end of a style statement).
  * A `;` of a directive counts too, though the line rule does not read it. The
- * line starts at `start`: what follows a closing that moved to a line of its
- * own is a line of its own. A second formatting reads that line as any other,
- * so it keeps its `;` only where it holds one that keeps a line (see
+ * line is the printed one, which starts at `start` and ends where a closing or
+ * a divider next goes to a line of its own (see `printedLineEndOf`). A second
+ * formatting reads a part of a written line as any other line, so a part keeps
+ * its `;` only where it holds one that keeps a line (see
  * `holdsOwnSemicolonIn`), or where a comment or a directive follows the `;`,
  * which keeps it on any line.
  */
@@ -1636,7 +1724,7 @@ export function keepsLineSemicolons(
   offset: number,
   start: number = lineStartOf(source, offset),
 ): boolean {
-  const end = lineEndOf(source, offset)
+  const end = printedLineEndOf(source, offset)
   return start > lineStartOf(source, offset) &&
     !isFollowedByTriviaInGap(source, offset)
     ? holdsOwnSemicolonIn(source, start, end)
@@ -2570,9 +2658,9 @@ function findLastKeptSemicolon(
   source: Source,
   lineStart: number,
   segment: ReadableSegment,
-  ignored: ReadonlySet<number>,
+  reading: LineReading,
 ): number {
-  const keepsSeparators = findSemicolonLines(source, ignored).has(lineStart)
+  const keepsSeparators = findSemicolonLines(source, reading).has(lineStart)
   for (let index = segment.text.lastIndexOf(";"); index !== -1;) {
     const offset = segment.offsets[index]
     const isToken =
@@ -2582,7 +2670,7 @@ function findLastKeptSemicolon(
     if (
       !isToken ||
       grammaticalSemicolonsOf(source).has(offset) ||
-      (keepsSeparators && !isDroppedSemicolon(source, offset, ignored))
+      (keepsSeparators && !isDroppedSemicolon(source, offset, reading))
     ) {
       return index
     }
@@ -2683,7 +2771,7 @@ function findStyleRuleStretches(
   const stretches = findStretchesOfLines(
     source,
     findPrintedLineCuts(source),
-    printedIgnoredSemicolonsOf(source),
+    printedReadingOf(source),
     omittedEbnfColonsOf(source),
   )
   styleRuleStretchesBySource.set(source, stretches)
@@ -2701,7 +2789,7 @@ function findSourceStyleRuleStretches(
 ): readonly (readonly [number, number])[] {
   const cached = sourceStyleRuleStretchesBySource.get(source)
   if (cached !== undefined) return cached
-  const stretches = findStretchesOfLines(source, [], source.ignoredSemicolons)
+  const stretches = findStretchesOfLines(source, [], writtenReadingOf(source))
   sourceStyleRuleStretchesBySource.set(source, stretches)
   return stretches
 }
@@ -2709,13 +2797,13 @@ function findSourceStyleRuleStretches(
 /**
  * The stretches of every line of the source, with the segments of the line
  * rule cut at the offsets in `cuts`, where the printer starts a new line.
- * `ignored` is the `;` that the line rule ignores in those lines (see
- * `isDroppedSemicolon`), `omitted` the characters lost to respelling.
+ * `reading` is those lines (see `isDroppedSemicolon`), `omitted` the characters
+ * lost to respelling.
  */
 function findStretchesOfLines(
   source: Source,
   cuts: readonly number[],
-  ignored: ReadonlySet<number>,
+  reading: LineReading,
   omitted?: ReadonlySet<number>,
 ): readonly (readonly [number, number])[] {
   const stretches: (readonly [number, number])[] = []
@@ -2729,7 +2817,7 @@ function findStretchesOfLines(
         start,
         end,
         cuts,
-        ignored,
+        reading,
         omitted,
       ),
     )
@@ -2739,9 +2827,9 @@ function findStretchesOfLines(
 }
 
 /**
- * The offsets of the closings of a sequence diagram that the printer puts on a
- * line of its own: the closings of the blocks that nothing keeps on the line
- * before them (see `keepsClosingOnItsLine`). The `#` of a comment after such a
+ * The offsets of the closings and dividers of a sequence diagram that the
+ * printer puts on a line of its own: those that nothing keeps on the line
+ * before them (see `findMovedStartsOfLine`). The `#` of a comment after such a
  * closing leaves the line that it ended a stretch of, so the line that the
  * printer prints holds the stretches of the text before the closing only, and
  * the whitespace that lay in the longer stretch is printed as anywhere else
@@ -2750,10 +2838,12 @@ function findStretchesOfLines(
 function findMovedClosingStarts(source: Source): readonly number[] {
   const cached = closingStartsBySource.get(source)
   if (cached !== undefined) return cached
-  const starts = findBlockClosings(source)
-    .filter((closing) => !keepsClosingOnItsLine(source, closing))
-    .map((closing) => closing.range[0])
-    .sort((a, b) => a - b)
+  const starts: number[] = []
+  if (source.root.body.type === "SequenceDiagram") {
+    for (const line of findLineBreakCandidates(source).keys())
+      appendItems(starts, findMovedStartsOfLine(source, line))
+    starts.sort((a, b) => a - b)
+  }
   closingStartsBySource.set(source, starts)
   return starts
 }
@@ -2934,16 +3024,129 @@ export function splitsClosing(
   if (lineStartOf(source, end - 1) !== line) return true
   if (kept.verbatim.has(line) || keptClosingJoin !== undefined) return false
   const closing = findTokenStartingAt(source, closingStart)
-  return closing === undefined || !keepsClosingOnItsLine(source, closing)
+  return (
+    closing === undefined ||
+    !keepsClosingOnItsLine(
+      source,
+      closing,
+      printedLineEndOf(source, closingStart),
+    )
+  )
+}
+
+/** The closings and dividers of each line of each source, found once. */
+const lineBreakCandidatesBySource = new WeakMap<
+  Source,
+  ReadonlyMap<number, readonly Token[]>
+>()
+
+/**
+ * The tokens that may start a line of their own, by the start of their line, in
+ * source order: the closings of the blocks, and the keywords that open the
+ * sections of a block of a sequence diagram but the first (`else`, `and`,
+ * `option`). The closings of an ER diagram and of a C4 diagram stay on a kept
+ * line (see `BlockRules.keptClosingJoin`).
+ */
+function findLineBreakCandidates(
+  source: Source,
+): ReadonlyMap<number, readonly Token[]> {
+  const cached = lineBreakCandidatesBySource.get(source)
+  if (cached !== undefined) return cached
+  const { type } = source.root.body
+  const found: Token[] = []
+  if (type === "SequenceDiagram") {
+    appendItems(found, findBlockClosings(source))
+    for (const node of findNodes(source.root.body, isSequenceBlock)) {
+      const block = classifySequenceStatement(node)
+      if (block?.kind !== "sections") continue
+      for (const section of block.statement.sections.slice(1)) {
+        const keyword = findTokenStartingAt(source, section.range[0])
+        if (keyword !== undefined) found.push(keyword)
+      }
+    }
+  } else if (type !== "ErDiagram" && type !== "C4Diagram") {
+    for (const node of nodesOf(source)) {
+      const holdsBlock =
+        ("body" in node && Array.isArray(node.body)) ||
+        ("members" in node && Array.isArray(node.members))
+      if (!holdsBlock || node === source.root.body) continue
+      const closing = findTokenEndingBefore(source, node.range[1])
+      if (closing !== undefined && isClosingToken(closing)) found.push(closing)
+    }
+  }
+  const lines = new Map<number, Token[]>()
+  for (const token of found.sort((a, b) => a.range[0] - b.range[0])) {
+    const line = lineStartOf(source, token.range[0])
+    const tokens = lines.get(line)
+    if (tokens === undefined) lines.set(line, [token])
+    else tokens.push(token)
+  }
+  lineBreakCandidatesBySource.set(source, lines)
+  return lines
+}
+
+/** The starts that `findMovedStartsOfLine` found, by the start of the line. */
+const movedStartsBySource = new WeakMap<
+  Source,
+  Map<number, readonly number[]>
+>()
+
+/** The lines that a `;` keeps as written, of each source. */
+const linesEndedBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The starts of the closings and dividers of the line of `offset` that go to
+ * lines of their own, in source order. They are decided once per line, from the
+ * last to the first: each one reads the line up to the next one after it that
+ * goes to a line of its own, as a second formatting reads the printed line. A
+ * line that a `;` keeps as written keeps them all.
+ */
+function findMovedStartsOfLine(
+  source: Source,
+  offset: number,
+): readonly number[] {
+  let lines = movedStartsBySource.get(source)
+  if (lines === undefined) {
+    lines = new Map()
+    movedStartsBySource.set(source, lines)
+  }
+  const line = lineStartOf(source, offset)
+  const cached = lines.get(line)
+  if (cached !== undefined) return cached
+  let asWritten = linesEndedBySource.get(source)
+  if (asWritten === undefined) {
+    asWritten = findLinesEndedBySemicolon(source)
+    linesEndedBySource.set(source, asWritten)
+  }
+  const candidates = asWritten.has(line)
+    ? []
+    : (findLineBreakCandidates(source).get(line) ?? [])
+  const starts: number[] = []
+  let end = lineEndOf(source, line)
+  for (const candidate of candidates.toReversed()) {
+    if (keepsClosingOnItsLine(source, candidate, end)) continue
+    end = candidate.range[0]
+    starts.push(end)
+  }
+  starts.reverse()
+  lines.set(line, starts)
+  return starts
+}
+
+/** Where the printed line of `offset` ends (see `findMovedStartsOfLine`). */
+function printedLineEndOf(source: Source, offset: number): number {
+  const starts = findMovedStartsOfLine(source, offset)
+  const next = findFirstIndex(starts, (start) => start > offset)
+  return starts[next] ?? lineEndOf(source, offset)
 }
 
 /**
  * Whether the closing keeps the line before it, which the block of the closing
  * ends on, as the line of the closing: something follows the closing on its
- * line, or the text before it needs the closing on its line. That line ends
- * before a section that goes to a line of its own (see
- * `findEndOfClosingLine`). A `;` that the
- * line rule ignores stays with the text on the line that makes it ignored
+ * line, or the text before it needs the closing on its line. The line is read
+ * up to `end`, where the next closing or divider goes to a line of its own (see
+ * `findMovedStartsOfLine`). A `;` that the line rule ignores stays with the
+ * text on the line that makes it ignored
  * (`style:#x` before the closing) where a line of its own would make it read:
  * it ends a comment as an entity (`end #a;`, see `ignoredSemicolonNeedsItsLine`),
  * also where whitespace follows it and it has no token of its own
@@ -2963,12 +3166,19 @@ export function splitsClosing(
  * the printer prints, which the decisions of all closings make (see
  * `printedIgnoredSemicolonsOf`).
  */
-function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
+function keepsClosingOnItsLine(
+  source: Source,
+  closing: Token,
+  end: number,
+): boolean {
   const closingStart = closing.range[0]
   const closingLine = lineStartOf(source, closingStart)
-  const lineEnd = findEndOfClosingLine(source, closing)
+  const reading: LineReading = {
+    ignored: source.ignoredSemicolons,
+    endOf: () => end,
+  }
   return (
-    findTokensBetween(source, closing.range[1], lineEnd).some(
+    findTokensBetween(source, closing.range[1], end).some(
       (token) =>
         isStructural(source, token) &&
         !closesEnclosingBlock(source, closing, token),
@@ -2976,79 +3186,23 @@ function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
     [...source.ignoredSemicolons].some(
       (semicolon) =>
         closing.range[1] <= semicolon &&
-        semicolon < lineEnd &&
-        !isDroppedSemicolon(source, semicolon, source.ignoredSemicolons) &&
+        semicolon < end &&
+        !isDroppedSemicolon(source, semicolon, reading) &&
         ignoredSemicolonNeedsItsLine(source, semicolon),
     ) ||
     source.root.comments.some(
       (comment) =>
         closing.range[1] <= comment.range[0] &&
-        comment.range[0] < lineEnd &&
+        comment.range[0] < end &&
         commentHasIgnoredSemicolonThatNeedsItsLine(source, comment.range),
     ) ||
     followsGapsOfStyleRuleStretch(source, closing.range) ||
     (findTokensBetween(source, closingLine, closingStart).some(
       (token) => token.value === ";",
     ) &&
-      !holdsOwnSemicolonIn(
-        source,
-        closingLine,
-        closingStart,
-        source.ignoredSemicolons,
-      ) &&
-      holdsOwnSemicolonIn(
-        source,
-        closingStart,
-        lineEnd,
-        source.ignoredSemicolons,
-      ))
+      !holdsOwnSemicolonIn(source, closingLine, closingStart, reading) &&
+      holdsOwnSemicolonIn(source, closingStart, end, reading))
   )
-}
-
-/**
- * Where the line that follows the closing ends: at the end of its line, or
- * before the first section of a block of a sequence diagram (`else`, `and`,
- * `option`) after it that goes to a line of its own, as a closing does.
- */
-function findEndOfClosingLine(source: Source, closing: Token): number {
-  const lineEnd = lineEndOf(source, closing.range[0])
-  const starts = findSectionStarts(source)
-  for (
-    let index = findFirstIndex(starts, (start) => start >= closing.range[1]);
-    index < starts.length && starts[index] < lineEnd;
-    index++
-  ) {
-    const keyword = findTokenStartingAt(source, starts[index])
-    if (keyword !== undefined && !keepsClosingOnItsLine(source, keyword))
-      return starts[index]
-  }
-  return lineEnd
-}
-
-/** The starts of the sections of each source, found once. */
-const sectionStartsBySource = new WeakMap<Source, readonly number[]>()
-
-/**
- * Where the sections of the blocks of a sequence diagram start, without the
- * first of each block, which the header of the block opens.
- */
-function findSectionStarts(source: Source): readonly number[] {
-  const cached = sectionStartsBySource.get(source)
-  if (cached !== undefined) return cached
-  const starts: number[] = []
-  if (source.root.body.type === "SequenceDiagram") {
-    for (const node of findNodes(source.root.body, isSequenceBlock)) {
-      const block = classifySequenceStatement(node)
-      if (block?.kind !== "sections") continue
-      appendItems(
-        starts,
-        block.statement.sections.slice(1).map((section) => section.range[0]),
-      )
-    }
-  }
-  starts.sort((a, b) => a - b)
-  sectionStartsBySource.set(source, starts)
-  return starts
 }
 
 /** The first of the two literal words used by the common line rule. */
@@ -3085,7 +3239,7 @@ export function findPotentialStyleRuleStretches(
   start: number,
   end: number,
   cuts: readonly number[],
-  ignored: ReadonlySet<number>,
+  reading: LineReading,
   omitted?: ReadonlySet<number>,
 ): readonly (readonly [number, number])[] {
   const first = lineStartOf(source, start)
@@ -3096,7 +3250,7 @@ export function findPotentialStyleRuleStretches(
     readSegments(source, first, lineEnd, { omitted }),
     cuts,
   )) {
-    const semicolon = findLastKeptSemicolon(source, first, segment, ignored)
+    const semicolon = findLastKeptSemicolon(source, first, segment, reading)
     const stretch = styleRuleStretch(segment.text, semicolon)
     if (stretch !== undefined) {
       const [colon, hash] = stretch

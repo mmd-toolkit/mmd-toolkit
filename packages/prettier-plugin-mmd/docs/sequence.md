@@ -150,14 +150,23 @@ statements-one-per-line/line-with-ignored-semicolon-kept]
 
 A line also keeps its statements where a directive parts a `;` of a value from
 the rest of the value and the line rule would ignore that `;` in a printed line
-that ended after it: `loop style:#x%%{a}%%;;A->>B:hi;` stays one line, since on
-a line of its own `loop style:#x%%{a}%%;` would lose the `;` of the entity
-`#x;`.
+that held the statement of the value and ended after the `;`:
+`loop style:#x%%{a}%%;;A->>B:hi;` stays one line, since on a line of its own
+`loop style:#x%%{a}%%;` would lose the `;` of the entity `#x;`. A `style:#x` of
+a statement before it does not count, since that statement goes to a line of its
+own. Where no statement, divider, or `end` follows the value on its line, the
+line is not kept for it, since splitting the line takes nothing from behind it.
 
 [fixture:
 statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
 [fixture:
 statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+[fixture:
+statements-one-per-line/style-word-of-a-statement-before-a-parted-semicolon-split]
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-before-an-end]
+[fixture:
+statements-one-per-line/parted-entity-semicolon-with-nothing-after-it-split]
 
 Input
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
@@ -1913,21 +1922,28 @@ statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separ
 [fixture:
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 
-A `;` that separates statements after such an `end` is dropped too, unless a
-comment or a directive follows it: `A->>B: #35;; end; end` is printed
-`A ->> B: #35;;`, `end`, and `end`.
+A `;` that separates statements after such an `end`, with only whitespace
+between the two, is dropped too, unless a comment or a directive follows the
+`;`: `A->>B: #35;; end; end` is printed `A ->> B: #35;;`, `end`, and `end`.
 
 [fixture:
 statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+[fixture:
+statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
 
 A divider that goes to a line of its own does not keep the `end` before it on
-its line: `A->>B: #35;; end; else` is printed `A ->> B: #35;;`, `end`, and
-`else`. A divider that stays on the line, as one with a text does, keeps the
-`end`: `A->>B: #35;; end; else y;` stays one line.
+its line, with only `;` and whitespace between the two: `A->>B: #35;; end; else`
+is printed `A ->> B: #35;;`, `end`, and `else`. A divider that stays on the
+line, as one with a text does, keeps the `end`: `A->>B: #35;; end; else y;`
+stays one line.
 
 [fixture:
 statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+[fixture:
+statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
+[fixture:
+statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
 
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that

@@ -479,7 +479,8 @@ it from the next statement, also where the id is the end of a link, as in
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
-statements-one-per-line/semicolon-after-word-not-at-end-split]
+statements-one-per-line/semicolon-after-word-not-at-end-split] [fixture:
+statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
@@ -720,6 +721,12 @@ where it is, and so is its line (see
 [fixture: semicolons/compat-ignored-semicolon-in-label] [fixture:
 semicolons/compat-ignored-semicolon-in-string]
 
+Where the line rule does not ignore a `;` that a directive parts from the rest
+of its value, a `style:#x` of a statement before it does not keep such a line:
+`A["style:#x"];B[;%%{a}%%z];` is printed on two lines.
+
+[fixture: semicolons/style-word-of-a-statement-before-a-parted-semicolon-split]
+
 On such a line, the `end` of a subgraph that only `;`, whitespace, and
 directives follow goes to a line of its own, and a `;` that stands alone at the
 top level after the `end` is dropped there as it is anywhere else, a `;` before
@@ -783,6 +790,13 @@ semicolons/closing-semicolons-after-ignored-semicolon-before-empty-line-kept-as-
 semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-written]
 [test: U+2028 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 [test: U+2029 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
+
+A `;` after the `end` of a subgraph is dropped too where the `end` of the
+subgraph around it goes to a line of its own, so that nothing is left for the
+line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed
+with each `end` on a line of its own and without a `;`.
+
+[fixture: semicolons/closing-semicolon-between-subgraph-ends-dropped]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does

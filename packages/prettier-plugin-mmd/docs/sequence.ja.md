@@ -149,15 +149,23 @@ mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart 
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
-値の `;` がディレクティブで残りの値から切り離されていて、
-印字した行がその後で終わると行の規則がその `;` を無視するときも、
+値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
+その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、
 行の文は残します。
 `loop style:#x%%{a}%%;;A->>B:hi;` は 1 行のままにします。
 `loop style:#x%%{a}%%;` だけの行にすると、
 実体参照 `#x;` の `;` が失われるからです。
+前の文の `style:#x` は数えません。
+その文は自分の行に移るためです。
+値の後ろに、行の中で文も分かれ目も `end` も続かないときは、
+その `;` は行を残しません。
+行を分けても、値の後ろから何も離れないためです。
 
 [fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
 [fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+[fixture: statements-one-per-line/style-word-of-a-statement-before-a-parted-semicolon-split]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-before-an-end]
+[fixture: statements-one-per-line/parted-entity-semicolon-with-nothing-after-it-split]
 
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
@@ -1948,19 +1956,23 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 
-そうした `end` の後ろの、文を区切る `;` も、
-コメントもディレクティブも続かなければ落とします。
+そうした `end` の後ろの、間が空白だけの、文を区切る `;` も、
+`;` の後にコメントもディレクティブも続かなければ落とします。
 `A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字します。
 
 [fixture: statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
 
-自分の行に移る分かれ目は、その前の `end` を同じ行に残しません。
+自分の行に移る分かれ目は、間が `;` と空白だけの前の `end` を、
+同じ行に残しません。
 `A->>B: #35;; end; else` は、`A ->> B: #35;;`、`end`、`else` に印字します。
 テキストを持つ分かれ目のように行に残るものは、`end` も残します。
 `A->>B: #35;; end; else y;` は 1 行のままです。
 
 [fixture: statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+[fixture: statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
+[fixture: statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。
