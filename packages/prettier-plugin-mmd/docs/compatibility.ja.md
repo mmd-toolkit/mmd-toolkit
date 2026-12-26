@@ -6088,12 +6088,29 @@ eventmodeling の図の `title` と `accTitle:` の行のように、
 radar の図の `axis` のように次の文を同じ行に続けて印字できる文の後では、
 空行を残しません。
 隠れた形と `;` の間に空白があると、改行が文を終えます。
-そうした `;` とそれに続くディレクティブの後の空白とタブも同じです。
-隠れた形がその行の文の後にあり、
-次の文の前に mermaid.js に届く改行がほかになければ残します。
+そうした `;` とそれに続くディレクティブの後の空白とタブも同じで、
+隠れた形に続くディレクティブだけの後の空白とタブも同じです。
+mermaid.js に届く改行で前の文がまだ終わっておらず、次の文があって、
+その前にほかの改行が mermaid.js に届かない場合に残します。
+次の文が同じ行にあっても mermaid.js が受理する文は、eventmodeling の題のように、
+この空白を残しません。
 `pie` で、行 `"a":1%%{! style:#x}%%; ` は、行 `"b":2` の前で空白を残します。
-間にコメント行があっても同じで、空行かディレクティブの行の前では空白を除きます。
 
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-hidden-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-percents]
+[fixture: pie/blank-lines/hidden-lines-then-semicolons-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-semicolon-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-in-percents-line]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-comment]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-form]
+[fixture: pie/blank-lines/header-hidden-then-semicolon-and-space-before-end-comment]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-bare-percents]
+[fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
+[fixture: pie/blank-lines/hidden-line-after-comment-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-hidden-then-directive-and-space]
+[fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-lines]
+[fixture: pie/blank-lines/row-and-hidden-line-then-directive-and-space]
 [fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
 [fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-after-empty-line]
 [fixture: pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-line]

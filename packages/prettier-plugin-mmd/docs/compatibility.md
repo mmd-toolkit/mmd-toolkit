@@ -6022,12 +6022,37 @@ it, as after the `title` and `accTitle:` lines of an eventmodeling diagram. It
 is left out after the header itself and after a statement that the formatter
 lets the next one follow on its line, such as the `axis` of a radar chart. A
 space between the form and the `;` leaves the line feed for the statement. So do
-spaces and tabs after such a `;` and the directives that follow it, which stay
-where the form stands after a statement on its line and no other line feed that
-reaches mermaid.js stands before the next statement. In `pie`, the line
-`"a":1%%{! style:#x}%%; ` keeps its space before a row `"b":2`, also with a
-comment line between them, and loses it before a blank line or a directive line.
+spaces and tabs after such a `;` and the directives that follow it, or after
+directives alone that follow a hidden form. They stay where no line feed that
+reaches mermaid.js has ended the statement before them, another statement
+follows, and no other line feed reaches mermaid.js before that statement. A
+statement that mermaid.js accepts with the next one on its line, as a title of
+an eventmodeling diagram, does not keep them. In `pie`, the line
+`"a":1%%{! style:#x}%%; ` keeps its space before a row `"b":2`.
 
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-hidden-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-padded-percents]
+[fixture: pie/blank-lines/hidden-lines-then-semicolons-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-semicolon-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-in-percents-line]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-comment]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-end-hidden-form]
+[fixture:
+pie/blank-lines/header-hidden-then-semicolon-and-space-before-end-comment]
+[fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-bare-percents]
+[fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
+[fixture: pie/blank-lines/hidden-line-after-comment-then-semicolon-and-space]
+[fixture: pie/blank-lines/row-hidden-then-directive-and-space] [fixture:
+pie/blank-lines/row-hidden-then-semicolon-and-space-before-directive-and-comment-lines]
+[fixture: pie/blank-lines/row-and-hidden-line-then-directive-and-space]
 [fixture:
 pie/blank-lines/row-hidden-then-semicolon-and-space-before-comment-line]
 [fixture:
