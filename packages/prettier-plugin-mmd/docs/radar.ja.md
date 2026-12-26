@@ -96,6 +96,13 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
+`%%{` で始まるコメントも同じで、
+コロンのない行ではディレクティブの前に空白が入ります。
+`radar-beta%%{x}%%:%%{%%{y}%%z` は `radar-beta %%{x}%% %%{%%{y}%%z`
+と印字します。
+
+[fixture: radar/header/colon-before-percent-brace-comment-dropped]
+
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
