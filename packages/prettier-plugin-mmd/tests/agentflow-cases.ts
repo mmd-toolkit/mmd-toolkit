@@ -1977,6 +1977,27 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta TB\n  flow s\n    ;\n    hasOwnProperty --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n",
   },
   {
+    name: "agentflow: a global line is spaced where its semicolon ends the header",
+    input:
+      "agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global accDescr {};\nX\nend\n",
+    output:
+      "agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill: #f00, stroke: red; end;global accDescr {};\n    X\n  end\n",
+  },
+  {
+    name: "agentflow: a flow line is spaced where its semicolon ends a header",
+    input:
+      "agentflow-beta TB\nflow o\nA-->click;style A fill:#f00,stroke:red;flow f accDescr {};\nX\nend\nend\n",
+    output:
+      "agentflow-beta TB\n  flow o\n    A --> click;style A fill: #f00, stroke: red;flow f accDescr {};\n      X\n    end\n  end\n",
+  },
+  {
+    name: "agentflow: a global line keeps its spacing where its semicolon follows a separator and an empty block",
+    input:
+      "agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global;accDescr {};\nX\nend\n",
+    output:
+      "agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill:#f00,stroke:red; end;global;accDescr {};\n    X\n  end\n",
+  },
+  {
     name: "agentflow: spacing kept where an accDescr value gives a flow a semicolon",
     input:
       'agentflow-beta TB\nflow s["s"]\naccDescr: ;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',

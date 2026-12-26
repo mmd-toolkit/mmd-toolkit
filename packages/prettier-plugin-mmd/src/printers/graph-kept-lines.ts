@@ -3,7 +3,6 @@ import {
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
-import { nameText } from "./flowchart-clusters.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -48,16 +47,21 @@ import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
+import {
+  globalSemicolonChangesMembers,
+  holdsSemicolonMember,
+} from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
   findDirectiveEndingAt,
   findFirstIndex,
+  findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
-  previousRead,
   readDiagramText,
   findStructuralToken,
   findTokensBetween,
@@ -90,16 +94,11 @@ type StyleStatement =
   | AgentflowDefaultLinkStyleStatement
 
 /**
- * The `;` after an empty description block and any directives on the line
- * where the block ends, where mermaid.js reads it as no member of the container
- * that holds the block, and only `end`, directives, comments, and `;` that the
- * line rule ignores follow it on the line; otherwise undefined. A block that
- * moves to a line of its own leaves such a `;` behind: after the block it would
- * be a statement of the container, and a `;` that the line rule ignores before
- * an `end` would keep the line only until the `end` has moved to a line of its
- * own. Comments are not tokens.
+ * The token index of the `;` after an empty description block and any
+ * directives on its last line. A `;` that is already a member of the
+ * container belongs to the body and does not end the header.
  */
-export function findSemicolonLeftByBlock(
+export function findHeaderSemicolonIndex(
   source: Source,
   block: { readonly range: Range },
   members: readonly GraphStatement[],
@@ -122,7 +121,30 @@ export function findSemicolonLeftByBlock(
     )
   )
     return undefined
-  for (at++; at < tokens.length && tokens[at].range[0] < lineEnd; at++) {
+  return at
+}
+
+/**
+ * A block that moves to a line of its own leaves the header's `;` behind
+ * where only `end`, directives, comments, and ignored `;` follow it on the
+ * line. Otherwise it would be a statement of the container. An ignored `;`
+ * before an `end` would keep the line only until the `end` moves to a line
+ * of its own. Comments are not tokens.
+ */
+export function findSemicolonLeftByBlock(
+  source: Source,
+  block: { readonly range: Range },
+  members: readonly GraphStatement[],
+): number | undefined {
+  const index = findHeaderSemicolonIndex(source, block, members)
+  if (index === undefined) return undefined
+  const { tokens } = source.root
+  const lineEnd = lineEndOf(source, block.range[1] - 1)
+  for (
+    let at = index + 1;
+    at < tokens.length && tokens[at].range[0] < lineEnd;
+    at++
+  ) {
     const { type, value, range } = tokens[at]
     if (
       type !== "Directive" &&
@@ -131,7 +153,7 @@ export function findSemicolonLeftByBlock(
     )
       return undefined
   }
-  return offset
+  return tokens[index].range[0]
 }
 
 /** The style-bearing family shared by both graph line rules. */
@@ -746,183 +768,6 @@ function protect(
 }
 
 /**
- * The members that a statement gives the flow or the global that holds it, in
- * the order that mermaid.js adds them, before it leaves out the ones that are
- * taken (diagrams/agentflow.md, Rejections outside the grammar). An unnamed
- * flow gives an id of its own, which is null here.
- */
-function memberNames(statement: AgentflowStatement): (string | null)[] {
-  switch (statement.type) {
-    case "AgentflowVertexStatement":
-      return [
-        ...statement.links.map((link) => link.target).toReversed(),
-        statement.first,
-      ].flatMap((group) => group.vertices.map((vertex) => vertex.id.name))
-    case "AgentflowConnectorStatement":
-      return [nameText(statement.name)]
-    case "AgentflowFlowStatement":
-      return [statement.name === null ? null : nameText(statement.name)]
-    case "AgentflowEmptyStatement":
-      return [";"]
-    case "AgentflowAccTitleStatement":
-    case "AgentflowAccDescrStatement":
-    case "AgentflowAccDescrBlockStatement":
-      return [statement.value?.value.trim() ?? ""]
-    default:
-      return []
-  }
-}
-
-/** Whether a statement gives the member `;`. */
-function givesSemicolon(statement: AgentflowStatement): boolean {
-  return memberNames(statement).includes(";")
-}
-
-/** The flows and the globals of an agentflow diagram. */
-function agentflowContainers(
-  source: Source,
-): (AgentflowFlowStatement | AgentflowGlobalStatement)[] {
-  return findNodes(
-    source.root.body,
-    (node) =>
-      node.type === "AgentflowFlowStatement" ||
-      node.type === "AgentflowGlobalStatement",
-  ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
-}
-
-/**
- * Whether mermaid.js lists `;` among the members of a flow for the statements
- * of `flow`, unless another has taken it: a flow does not list its own id.
- */
-function holdsSemicolon(flow: AgentflowFlowStatement): boolean {
-  return (
-    (flow.name === null || nameText(flow.name) !== ";") &&
-    flow.body.some(givesSemicolon)
-  )
-}
-
-/**
- * Whether the members of the flows are others without the empty statement `;`
- * at `offset` of a `global`, or with it where the `;` is not read yet: a
- * `global` takes its members out of every flow (diagrams/agentflow.md). Of the
- * other statements that give `;`, only those that `counts` accepts are sure to.
- */
-function globalSemicolonChangesMembers(
-  source: Source,
-  offset: number,
-  counts: (item: AgentflowStatement) => boolean,
-): boolean {
-  const containers = agentflowContainers(source)
-  return (
-    !containers.some(
-      (container) =>
-        container.type === "AgentflowGlobalStatement" &&
-        container.body.some(
-          (item) =>
-            item.range[0] !== offset && givesSemicolon(item) && counts(item),
-        ),
-    ) &&
-    containers.some(
-      (container) =>
-        container.type === "AgentflowFlowStatement" &&
-        holdsSemicolon(container),
-    )
-  )
-}
-
-/**
- * The members that the globals and the flows that close before `end` hold, which
- * a statement that closes there does not give its flow again.
- */
-function takenMembers(
-  containers: ReturnType<typeof agentflowContainers>,
-  end: number,
-): ReadonlySet<string | null> {
-  return new Set(
-    containers.flatMap((container) => {
-      if (container.type === "AgentflowGlobalStatement")
-        return container.body.flatMap(memberNames)
-      if (container.range[1] >= end) return []
-      const own = container.name === null ? null : nameText(container.name)
-      return container.body.flatMap(memberNames).filter((name) => name !== own)
-    }),
-  )
-}
-
-/**
- * Whether the empty statement that a `;` at `offset` of `flow` becomes changes
- * the members of a flow. It does not where the flow gets no `;` (a `global` or
- * a flow that closes before it has it, or it is its id), where a statement
- * before the `;` gives it already, or where the next member that the flow gets
- * is a `;`, from this statement or from a later one of its id. No member may
- * follow `hasOwnProperty`.
- */
-function flowSemicolonChangesMembers(
-  source: Source,
-  flow: AgentflowFlowStatement,
-  offset: number,
-): boolean {
-  const own = new Set(
-    flow.body.filter((item) => item.range[1] <= offset).flatMap(memberNames),
-  )
-  if (own.has("hasOwnProperty")) return true
-  const id = flow.name === null ? null : nameText(flow.name)
-  if (id === ";" || own.has(";")) return false
-  const containers = agentflowContainers(source)
-  if (takenMembers(containers, flow.range[1]).has(";")) return false
-
-  // mermaid.js gives one flow the members of all the statements of its id, in
-  // the order in which they close.
-  const later = containers
-    .filter(
-      (container): container is AgentflowFlowStatement =>
-        container.type === "AgentflowFlowStatement" &&
-        container.range[1] > flow.range[1] &&
-        id !== null &&
-        container.name !== null &&
-        nameText(container.name) === id,
-    )
-    .toSorted((a, b) => a.range[1] - b.range[1])
-  const rest = flow.body.filter((item) => item.range[0] > offset)
-  for (const { end, items } of [
-    { end: flow.range[1], items: rest },
-    ...later.map((item) => ({ end: item.range[1], items: item.body })),
-  ]) {
-    const taken = takenMembers(containers, end)
-    const next = items
-      .flatMap(memberNames)
-      .find(
-        (name) =>
-          name === null ||
-          (name !== "" && name !== id && !own.has(name) && !taken.has(name)),
-      )
-    if (next !== undefined) return next !== ";"
-  }
-  return true
-}
-
-/**
- * Whether the `;` at `offset`, which the line rule ignores as written, changes
- * the members of a flow once it is read: after a description block it is an
- * empty statement, which a flow counts as a member, and which a `global` takes
- * out of the flows (diagrams/agentflow.md).
- */
-function changesMembers(source: Source, offset: number): boolean {
-  if (!source.ignoredSemicolons.has(offset)) return false
-  let at = previousRead(source, offset)
-  while (isWhitespace(source.text[at])) at = previousRead(source, at)
-  if (nodesAt(source, at)[0]?.type !== "AgentflowAccDescrBlockStatement")
-    return false
-  const [holder] = nodesAt(source, offset)
-  if (holder?.type === "AgentflowFlowStatement")
-    return flowSemicolonChangesMembers(source, holder, offset)
-  return (
-    holder?.type === "AgentflowGlobalStatement" &&
-    globalSemicolonChangesMembers(source, offset, () => true)
-  )
-}
-
-/**
  * Compare all the changes together first. One gap can let a different colon
  * reach a hash when another gap would break the only written match. Where the
  * styles alone are safe, print them and keep the gaps needed for that reading.
@@ -981,51 +826,100 @@ function protectJoinedLine(
   if (spacing.length === 0) return decide(new Set())
 
   /**
+   * A subgraph or flow counts an empty statement as a member, and a `global`
+   * takes it from the flows. For an ignored `;` the tree has no such statement.
+   * Look past empty description blocks, which give no unit. A separator and a
+   * completed block both leave the next `;` to start a statement. In a
+   * subgraph or a flow, an empty statement before it already contributes that
+   * same member, so a second one changes nothing, except after the member
+   * `hasOwnProperty`, which no member may follow (diagrams/flowchart.md, Empty
+   * description blocks before a separator; diagrams/agentflow.md, Rejections
+   * outside the grammar).
+   */
+  function affectsNameOrMembers(offset: number): boolean {
+    const [node, parent] = nodesAt(source, offset)
+    const empty =
+      node?.type === "FlowchartEmptyStatement" ||
+      node?.type === "AgentflowEmptyStatement"
+    const container = empty ? parent : node
+    if (container?.type === "AgentflowGlobalStatement") {
+      // A later empty statement whose `;` is lost takes none. An earlier one
+      // does, since it is judged after this one.
+      if (empty)
+        return globalSemicolonChangesMembers(
+          source,
+          offset,
+          (item) =>
+            item.type !== "AgentflowEmptyStatement" ||
+            item.range[0] < offset ||
+            !ignoredSpaced.has(item.range[0]),
+        )
+      if (!source.ignoredSemicolons.has(offset)) return false
+      if (!globalSemicolonChangesMembers(source, offset, () => true))
+        return false
+    } else {
+      if (
+        container?.type !== "FlowchartSubgraphStatement" &&
+        container?.type !== "AgentflowFlowStatement"
+      )
+        return false
+      if (empty) return true
+      if (!source.ignoredSemicolons.has(offset)) return false
+      if (holdsSemicolonMember(source, container, offset)) return false
+    }
+    // A block can start on an earlier line. Only a line break outside
+    // the blocks separates statements.
+    let before = offset
+    for (;;) {
+      const start = lineStartOf(source, before)
+      const wordEnd = findWordEnd(source, [start, before])
+      if (wordEnd === start) return true
+      const [previous] = nodesAt(source, wordEnd - 1)
+      // A separator belongs to the container. A `;` already counted as a
+      // member has an empty statement of its own.
+      if (previous === container)
+        return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
+      // After the name and its empty blocks, reading the ignored `;` ends
+      // the header there: the blanks before it stay in the name and those
+      // after it leave it, and some version reads another id either way
+      // (docs/flowchart.md, Subgraph header).
+      if (
+        container.type === "FlowchartSubgraphStatement" &&
+        previous === container.name
+      )
+        return keptHeaderSpace(source, container) === "after-blocks"
+      if (
+        previous?.type !== "FlowchartAccDescrBlockStatement" &&
+        previous?.type !== "AgentflowAccDescrBlockStatement"
+      )
+        return false
+      if (previous.value !== null) return true
+      before = previous.range[0]
+    }
+  }
+
+  /**
    * Accessibility text reads to the end of the line, past its written range.
    * A block that is printed with a `:` reads in the same way a `;` that is
    * ignored as written.
    */
-  function readsAsValue(offset: number): boolean {
+  function readsAsContent(offset: number): boolean {
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       (block !== undefined &&
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
       findValueHolder(source, offset) !== undefined ||
-      changesMembers(source, offset)
+      affectsNameOrMembers(offset)
     )
   }
 
   /**
    * A word can take the line break, and a comment the whitespace that an
-   * agentflow name needs. Subgraphs and flows count empty statements as
-   * members, and a `global` takes them from the flows (diagrams/flowchart.md
-   * and diagrams/agentflow.md, Rejections outside the grammar).
+   * agentflow name needs.
    */
   function needsTerminator(offset: number): boolean {
-    if (kept.afterWords.has(offset) || keepsNameTerminator(source, offset))
-      return true
-    const [node, parent] = nodesAt(source, offset)
-    if (
-      node?.type !== "FlowchartEmptyStatement" &&
-      node?.type !== "AgentflowEmptyStatement"
-    )
-      return false
-    return (
-      parent?.type === "FlowchartSubgraphStatement" ||
-      parent?.type === "AgentflowFlowStatement" ||
-      (parent?.type === "AgentflowGlobalStatement" &&
-        // A later empty statement whose `;` is lost gives no member. An
-        // earlier one does, since it is judged after this one.
-        globalSemicolonChangesMembers(
-          source,
-          node.range[0],
-          (item) =>
-            item.type !== "AgentflowEmptyStatement" ||
-            item.range[0] < node.range[0] ||
-            !ignoredSpaced.has(item.range[0]),
-        ))
-    )
+    return kept.afterWords.has(offset) || keepsNameTerminator(source, offset)
   }
 
   /** Would the proposed spacing change the reading of the line? */
@@ -1034,7 +928,7 @@ function protectJoinedLine(
       source,
       line,
       [...edits, ...colons],
-      readsAsValue,
+      readsAsContent,
       needsTerminator,
     )
   }

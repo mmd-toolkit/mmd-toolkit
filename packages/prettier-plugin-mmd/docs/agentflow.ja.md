@@ -2661,26 +2661,79 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 入れ子の flow の名前でも、`;` をメンバーに持ちます。
 残す行の空白を整えるとそのような `;` が読まれ、メンバーが変わる場合は、
 その行の空白を書かれたままにします。
+`;` の前にあるのが `flow` か `global` のヘッダーと空の説明ブロックだけのときは、
+`;` はヘッダーを終えるのでメンバーにならず、行には空白を入れます。
 
-- `flow` の中では、その `flow` が `;` を受け取らない（`global` か、
-  先に閉じる flow が持っているか、`;` がその id である）、
-  `;` より前の文が `;` を与えている、
-  または次に受け取るメンバーが `;` である場合を除きます。
-  次に受け取るメンバーは、その文か、同じ id の後の文が与えるものです。
-  メンバー `hasOwnProperty` の後では、
-  mermaid.js がその後のメンバーを拒否するので、どの場合も残します。
-- `global` の中では、ある flow が `;` を持ち、
-  `global` のどの文も `;` を与えていない場合です。
+[test: agentflow: a global line is spaced where its semicolon ends the header]
+[test: agentflow: a flow line is spaced where its semicolon ends a header]
 
-そのため `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
-図にただ 1 つの `flow` の最後の行では、スタイルの並びを詰めたままにし、
-その `flow` の `;` の行の後や、
-`;` を持つ flow がない図の `global` の中では空白を入れます。
-数える `global` の `;` を行の規則が無視するようになる空白の調整も、
-書かれたままにします。
-`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
-では `#z` の前の空白が残ります。
+mermaid.js は空の説明ブロックからトークンを読みません。
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};` では、
+`f` の後の `;` がヘッダーを終えています。
+`fill:` の後に空白を入れると最後の `;` が flow のメンバーになるので、
+スタイルの並びの中の空白を残します。
 
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+`accDescr {} end;` のように内側の flow の `end` の後にある無視される `;` は、
+`end` が独立した行に移ると印字しません。
+この `;` はメンバーを増やさないので、
+スタイルの並びには通常どおり空白を入れます。
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+`;` だけの行などで、flow がすでに `;` をメンバーに持つときも、
+その後の `;` は何も増やしません。
+mermaid.js は、
+先に閉じた flow や `global` ブロックが持つメンバーを flow から外すので、
+そのどちらかが `;` を持つときも、後の `;` は何も増やしません。
+そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+スタイルの並びに空白を入れます。
+並びより後の文が flow に足す最初の新しいメンバーが `;` のときも、
+空白を入れます。
+`;` だけの行が後に続く場合がその例です。
+後に書いた同じ id の `flow` の文も、並びより後の文に数えます。
+mermaid.js はそのメンバーを同じ flow に足すからです。
+flow がすでに持つメンバーと、自身の名前や、先に閉じた flow、
+`global` ブロックのメンバーのように mermaid.js が flow から外すメンバーは、
+新しいメンバーではありません。
+例外は、
+その id の `flow` の文のうち最初に閉じるものが 2 回以上与える `__proto__`
+だけで、mermaid.js はそのすべてを残します。
+ただし、`global` ブロックか、先に閉じた別の flow が `__proto__` を持つときは、
+残りません。
+2 つの間に `B` の行があるときのように、ほかの新しいメンバーが先に来るときは、
+並びの中の空白を残します。
+自身の id が `;` の flow は、`;` をメンバーに持ちません。
+その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
+その `;` の直前のメンバーが `hasOwnProperty` のときも、
+後にどのメンバーも置けないので、並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-has-own-property]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-closed-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-global-semicolon]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
 [test: agentflow: spacing kept where a read semicolon would take a member from a flow]
 [test: agentflow: spacing kept where a read semicolon would add a member to a flow]
 [test: agentflow: spacing where a read semicolon after a description block changes no member]
@@ -2688,7 +2741,6 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: agentflow: spacing before the semicolon that a flow gets next]
 [test: agentflow: spacing kept where a flow gets another member before its semicolon]
 [test: agentflow: spacing where a flow that closes first holds the semicolon]
-[test: agentflow: spacing where a global holds the semicolon]
 [test: agentflow: spacing in a flow whose id is a semicolon]
 [test: agentflow: spacing kept after the member hasOwnProperty]
 [test: agentflow: spacing kept where an accDescr value gives a flow a semicolon]
@@ -2696,6 +2748,27 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: agentflow: spacing kept where an accDescr block gives a flow a semicolon]
 [test: agentflow: spacing kept where a connector name gives a flow a semicolon]
 [test: agentflow: spacing kept where a nested flow name gives a flow a semicolon]
+[test: agentflow: spacing where a later flow of the same id holds the semicolon]
+[test: agentflow: spacing where a later flow of the same id lists a held member and then a semicolon]
+[test: agentflow: spacing where a later nested flow of the same id holds the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another member first]
+[test: agentflow: spacing kept where a flow between two of the same id holds the semicolon]
+[test: agentflow: spacing where a flow already lists the vertex that stands before its semicolon]
+[test: agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon]
+[test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
+
+`global` の中では、読まれる `;` が空の文になり、ある flow が `;` を持ち、
+`global` のどの文も `;` を与えていない場合に、行の空白を書かれたままにします。
+`;` の前に区切りと空の説明ブロックがある場合も同じです。
+そのため `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+`;` を持つ flow がない図の `global` の中では空白を入れます。
+数える `global` の `;` を行の規則が無視するようになる空白の調整も、
+書かれたままにします。
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
+では `#z` の前の空白が残ります。
+
+[test: agentflow: a global line keeps its spacing where its semicolon follows a separator and an empty block]
+[test: agentflow: spacing where a global holds the semicolon]
 [test: agentflow: a global keeps the empty statement that takes a semicolon from a flow]
 [test: agentflow: a global drops the empty statement where no flow lists a semicolon]
 [test: agentflow: a global drops the empty statement beside another that gives a semicolon]
@@ -2705,14 +2778,6 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 [test: agentflow: a global drops the empty statement before one on a line that is split]
 [test: agentflow: a global drops the empty statement before a line where one of two stays]
 [test: agentflow: a global drops the empty statement before a line that is printed as written]
-[test: agentflow: spacing where a later flow of the same id holds the semicolon]
-[test: agentflow: spacing where a later flow of the same id lists a held member and then a semicolon]
-[test: agentflow: spacing where a later nested flow of the same id holds the semicolon]
-[test: agentflow: spacing kept where a later flow of the same id gives another member first]
-[test: agentflow: spacing kept where a flow between two of the same id holds the semicolon]
-[test: agentflow: spacing where a flow already lists the vertex that stands before its semicolon]
-[test: agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon]
-[test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
 [test: agentflow: a global drops the empty statement before a line that keeps its own spacing]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、

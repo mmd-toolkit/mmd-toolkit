@@ -2458,61 +2458,127 @@ reads it, it is an empty statement: a member of a `flow`, and in a `global` it
 takes that member out of every flow. A `flow` also lists `;` as a member for an
 accessibility value, a connector name, or a nested flow name that is `;`. Where
 spacing a kept line would let such a `;` be read and the members would change,
-the spacing of the line stays as written:
+the spacing of the line stays as written. Where only the header of a `flow` or a
+`global` and empty description blocks stand before the `;`, it ends the header
+and is no member, so the line is spaced.
 
-- in a `flow`, unless it gets no `;` (a `global` or a flow that closes before it
-  has one, or `;` is its id), a statement before the `;` gives it one, or the
-  next member that it gets is a `;`, from that statement or from a later one of
-  its id. After a member `hasOwnProperty` the line stays in every case, since
-  mermaid.js rejects a member after it.
-- in a `global`, where a flow lists a `;` and no statement of a `global` gives
-  one.
+[test: agentflow: a global line is spaced where its semicolon ends the header]
+[test: agentflow: a flow line is spaced where its semicolon ends a header]
 
-So `A-->click;style A fill:#f00,stroke:red;accDescr {};` keeps its style list
-tight as the last line of the only `flow` of a diagram, and is spaced after a
-line `;` of that `flow`, and in a `global` where no flow lists a `;`. Spacing
-also stays as written where it would let the line rule ignore a `;` of a
-`global` that counts: in
+An empty description block gives mermaid.js no token. In
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
+already ends the header. A space after `fill:` would make the last `;` a member
+of the flow, so the style list keeps its spacing.
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+The ignored `;` after the `end` of a nested flow, as in `accDescr {} end;`, is
+not printed once `end` stands on a line of its own. It adds no member, so the
+style list is spaced as usual.
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+A later `;` adds nothing either where the flow already has a `;` as a member
+before it, as from a line of only `;`, or where a flow that closes before it or
+a `global` block holds one, since mermaid.js leaves that member out of the flow.
+The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};` is then
+spaced. It is spaced too where `;` is the first new member that the statements
+after the list give the flow, as where a line of only `;` follows it. The
+statements of a later `flow` of the same id count among those after the list,
+since mermaid.js gives their members to the same flow. A member that the flow
+already has, or that mermaid.js leaves out of it, as its own name or a member of
+a flow that closes before it or of a `global` block, is not a new one. The one
+exception is a `__proto__` that the `flow` statement of an id that closes first
+gives more than once: mermaid.js keeps each of them, unless a `global` block or
+a flow that closed before it has one. Where another new member comes first, as
+from a line of `B` between the two, the list keeps its spacing. A flow whose own
+id is `;` never has it as a member: a list in it is spaced too, and one in a
+later flow keeps its spacing. So does a list where the last member before that
+`;` is `hasOwnProperty`, which no member may follow.
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-has-own-property] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-closed-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-global-semicolon] [fixture:
+kept-lines/ignored-semicolon-in-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-member] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow] [test:
+agentflow: spacing kept where a read semicolon would take a member from a flow]
+[test: agentflow: spacing kept where a read semicolon would add a member to a
+flow] [test: agentflow: spacing where a read semicolon after a description block
+changes no member] [test: agentflow: spacing after the empty statement that
+gives a flow its semicolon] [test: agentflow: spacing before the semicolon that
+a flow gets next] [test: agentflow: spacing kept where a flow gets another
+member before its semicolon] [test: agentflow: spacing where a flow that closes
+first holds the semicolon] [test: agentflow: spacing in a flow whose id is a
+semicolon] [test: agentflow: spacing kept after the member hasOwnProperty]
+[test: agentflow: spacing kept where an accDescr value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accTitle value gives a flow a semicolon]
+[test: agentflow: spacing kept where an accDescr block gives a flow a semicolon]
+[test: agentflow: spacing kept where a connector name gives a flow a semicolon]
+[test: agentflow: spacing kept where a nested flow name gives a flow a
+semicolon] [test: agentflow: spacing where a later flow of the same id holds the
+semicolon] [test: agentflow: spacing where a later flow of the same id lists a
+held member and then a semicolon] [test: agentflow: spacing where a later nested
+flow of the same id holds the semicolon] [test: agentflow: spacing kept where a
+later flow of the same id gives another member first] [test: agentflow: spacing
+kept where a flow between two of the same id holds the semicolon] [test:
+agentflow: spacing where a flow already lists the vertex that stands before its
+semicolon] [test: agentflow: spacing where an earlier flow holds the vertex that
+stands before a semicolon] [test: agentflow: spacing where a blank connector
+name stands before the semicolon of a flow]
+
+In a `global`, the spacing of a line stays where the read `;` would be an empty
+statement, a flow lists a `;`, and no statement of a `global` gives one, also
+where a separator and an empty description block stand before the `;`. So
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` is spaced in a `global`
+where no flow lists a `;`. Spacing also stays as written where it would let the
+line rule ignore a `;` of a `global` that counts: in
 `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
 the space before `#z` stays.
 
-[test: agentflow: spacing kept where a read semicolon would take a member from a
-flow] [test: agentflow: spacing kept where a read semicolon would add a member
-to a flow] [test: agentflow: spacing where a read semicolon after a description
-block changes no member] [test: agentflow: spacing after the empty statement
-that gives a flow its semicolon] [test: agentflow: spacing before the semicolon
-that a flow gets next] [test: agentflow: spacing kept where a flow gets another
-member before its semicolon] [test: agentflow: spacing where a flow that closes
-first holds the semicolon] [test: agentflow: spacing where a global holds the
-semicolon] [test: agentflow: spacing in a flow whose id is a semicolon] [test:
-agentflow: spacing kept after the member hasOwnProperty] [test: agentflow:
-spacing kept where an accDescr value gives a flow a semicolon] [test: agentflow:
-spacing kept where an accTitle value gives a flow a semicolon] [test: agentflow:
-spacing kept where an accDescr block gives a flow a semicolon] [test: agentflow:
-spacing kept where a connector name gives a flow a semicolon] [test: agentflow:
-spacing kept where a nested flow name gives a flow a semicolon] [test:
-agentflow: a global keeps the empty statement that takes a semicolon from a
-flow] [test: agentflow: a global drops the empty statement where no flow lists a
-semicolon] [test: agentflow: a global drops the empty statement beside another
-that gives a semicolon] [test: agentflow: a global keeps the first of two empty
-statements that the line rule can ignore] [test: agentflow: a global keeps the
-first of two empty statements that spacing lets the line rule ignore] [test:
-agentflow: a global drops the empty statement before one on a line of its own]
-[test: agentflow: a global drops the empty statement before one on a line that
-is split] [test: agentflow: a global drops the empty statement before a line
-where one of two stays] [test: agentflow: a global drops the empty statement
-before a line that is printed as written] [test: agentflow: spacing where a
-later flow of the same id holds the semicolon] [test: agentflow: spacing where a
-later flow of the same id lists a held member and then a semicolon] [test:
-agentflow: spacing where a later nested flow of the same id holds the semicolon]
-[test: agentflow: spacing kept where a later flow of the same id gives another
-member first] [test: agentflow: spacing kept where a flow between two of the
-same id holds the semicolon] [test: agentflow: spacing where a flow already
-lists the vertex that stands before its semicolon] [test: agentflow: spacing
-where an earlier flow holds the vertex that stands before a semicolon] [test:
-agentflow: spacing where a blank connector name stands before the semicolon of a
-flow] [test: agentflow: a global drops the empty statement before a line that
-keeps its own spacing]
+[test: agentflow: a global line keeps its spacing where its semicolon follows a
+separator and an empty block] [test: agentflow: spacing where a global holds the
+semicolon] [test: agentflow: a global keeps the empty statement that takes a
+semicolon from a flow] [test: agentflow: a global drops the empty statement
+where no flow lists a semicolon] [test: agentflow: a global drops the empty
+statement beside another that gives a semicolon] [test: agentflow: a global
+keeps the first of two empty statements that the line rule can ignore] [test:
+agentflow: a global keeps the first of two empty statements that spacing lets
+the line rule ignore] [test: agentflow: a global drops the empty statement
+before one on a line of its own] [test: agentflow: a global drops the empty
+statement before one on a line that is split] [test: agentflow: a global drops
+the empty statement before a line where one of two stays] [test: agentflow: a
+global drops the empty statement before a line that is printed as written]
+[test: agentflow: a global drops the empty statement before a line that keeps
+its own spacing]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written
