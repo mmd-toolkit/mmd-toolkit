@@ -2814,15 +2814,21 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 行の空白で行の規則の一致がなくなるときは、`end` を移します。
 語で終わるだけの ID の後でも、`end` を移します。
 空の説明ブロックの前に `;` が要らないときも、`end` を移します。
-`B["style:#x"]-->click;C-->D; accDescr {} end;` がその例です。
+`B["style:#x"]-->click;C-->D; accDescr {} end;` と、スタイル、クラス定義、
+リンクスタイルの文の値の後の `style A fill:red; accDescr {}` がその例です。
 `click`、`call`、`href` は、数字の後と、キーワードと `*` の後でも、
 改行を読み取ります。
 `23click` と、`flow` 名の `flow*click` がそうです。
 agentflow の `graph*click` は、ただの ID です。
-文とブロックの間に空白があるときは、データブロックの後と、
-`flow` やコネクタの題の後でも、`;` が要ります。
+文とブロックの間に空白があるときは、スタイルのないリンクスタイルの後のほか、
+データブロックの後と、`flow` やコネクタの題の後でも、`;` が要ります。
 
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
+[fixture: kept-lines/end-kept-before-spaced-empty-description-after-interpolate]
 [fixture: kept-lines/end-kept-after-digits-and-word]
 [fixture: kept-lines/end-kept-after-container-word-in-name]
 [fixture: kept-lines/end-moves-after-flowchart-header-word]
@@ -2832,6 +2838,7 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-kept-before-empty-description-after-data]
 [fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
 [fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-id]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
@@ -2981,11 +2988,15 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 を参照してください。
 数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
-`flow` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文なので、
-そこで行を分けます。
-`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
-2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
-ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
+`accTitle:` と `accDescr:` の値の中では数えません。
+mermaid.js は値を行末まで読むからです。
+`flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文なので、そこで行を分けます。
+どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
+2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
+後の行にあるディレクティブは語の行に残らないので、
+語の後で mermaid.js が読む最初の `;` は残ります。
+ディレクティブの行で、その前に何があっても同じです。
 `click` を含む名前は、その後の id を、空白か `,` まで、
 数字も含めて丸ごと読みます。
 `flow click 1click ;A` は行を分け、`flow click click ;A` は保ちます。
@@ -3005,8 +3016,13 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-kept]
 [fixture: kept-lines/accessibility-word-after-a-number-separator-split]
 [fixture: kept-lines/separator-before-empty-statement-and-colon-split]
+[fixture: kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
 [fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [fixture: kept-lines/separator-before-directive-on-the-next-line-kept]
+[fixture: kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
 [fixture: kept-lines/separator-after-click-context-id-split]
 [fixture: kept-lines/separator-after-click-context-word-kept]
 [fixture: kept-lines/name-ending-in-a-word-split]

@@ -2602,13 +2602,22 @@ part of a value, as in `A["style:#x"];accDescr {x;y}end;`.
 The other cases of that section hold in a `flow` too: `end` moves where the
 spacing of the line ends the match of the line rule, after an id that only ends
 with a word, and where an empty description block needs no `;` before it, as in
-`B["style:#x"]-->click;C-->D; accDescr {} end;`. A `click`, `call`, or `href`
-reads the line break also after digits and after a keyword and a `*`, as in
-`23click` and the `flow` name `flow*click`, while `graph*click` is a plain id in
-agentflow. Where whitespace stands between the statement and the block, the `;`
-is needed after a data block and after the title of a `flow` or connector too.
+`B["style:#x"]-->click;C-->D; accDescr {} end;` and, after the value of a style,
+class definition, or link style statement, in `style A fill:red; accDescr {}`. A
+`click`, `call`, or `href` reads the line break also after digits and after a
+keyword and a `*`, as in `23click` and the `flow` name `flow*click`, while
+`graph*click` is a plain id in agentflow. Where whitespace stands between the
+statement and the block, the `;` is needed after a data block and after the
+title of a `flow` or connector too, as it is after a link style without a style.
 
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
+[fixture:
+kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
+[fixture:
+kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
+[fixture: kept-lines/end-kept-before-spaced-empty-description-after-interpolate]
 [fixture: kept-lines/end-kept-after-digits-and-word] [fixture:
 kept-lines/end-kept-after-container-word-in-name] [fixture:
 kept-lines/end-moves-after-flowchart-header-word] [fixture:
@@ -2617,7 +2626,8 @@ kept-lines/end-moves-after-id-ending-with-word] [fixture:
 kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
 kept-lines/end-kept-before-empty-description-after-data] [fixture:
 kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
-kept-lines/end-kept-before-empty-description-after-flow-title]
+kept-lines/end-kept-before-empty-description-after-flow-title] [fixture:
+kept-lines/end-kept-before-empty-description-after-id]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
@@ -2773,20 +2783,23 @@ separating semicolon changes the drawing of `A --> direction; TB` and of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After the digits of a number, `accTitle` and `accDescr` keep it only where the
 next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
-`A --> 1accDescr; B` is split. In a `flow`, the second `;` of
-`A --> 1accDescr;;:` is an empty statement, which stays printed, so the line is
-split there. Outside a `flow`, `A --> 1accDescr;%%{x}%%;:` is split too: the
-directive between the two `;` stays on the line, and so does the `;` before it.
-With the directive on a later line than the first `;`, that `;` stays. A name
-that holds `click` reads the id after it whole, up to a space or a `,`, digits
-included: the line of `flow click 1click ;A` is split, and that of
-`flow click click ;A` is kept. Keep a style statement whose final style is empty
-together with following empty description blocks that start on its line. A
-`linkStyle` statement that names links by number and holds `interpolate` and no
-other style, as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one
-line for what is drawn: mermaid.js reads the space after the block as a style of
-whitespace only and adds `fill:none` to the link, and with the block on a line
-of its own the link takes the fill that `themeCSS` gives the links.
+`A --> 1accDescr; B` is split. Inside an `accTitle:` or `accDescr:` value they
+do not count, since mermaid.js reads the value to the end of its line. In a
+`flow` or a `global`, the second `;` of `A --> 1accDescr;;:` is an empty
+statement, which stays printed, so the line is split there. Outside both,
+`A --> 1accDescr;%%{x}%%;:` is split too: the directive between the two `;`
+stays on the line of the word, and so does the `;` before it. A directive on a
+later line does not, so the first `;` that mermaid.js reads after the word
+stays, whatever stands before the directive on its line. A name that holds
+`click` reads the id after it whole, up to a space or a `,`, digits included:
+the line of `flow click 1click ;A` is split, and that of `flow click click ;A`
+is kept. Keep a style statement whose final style is empty together with
+following empty description blocks that start on its line. A `linkStyle`
+statement that names links by number and holds `interpolate` and no other style,
+as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what
+is drawn: mermaid.js reads the space after the block as a style of whitespace
+only and adds `fill:none` to the link, and with the block on a line of its own
+the link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
@@ -2795,9 +2808,16 @@ kept-lines/word-after-a-string-separator-kept] [fixture:
 kept-lines/accessibility-word-after-a-number-separator-kept] [fixture:
 kept-lines/accessibility-word-after-a-number-separator-split] [fixture:
 kept-lines/separator-before-empty-statement-and-colon-split] [fixture:
+kept-lines/separator-before-empty-statement-and-colon-in-a-global-split]
+[fixture:
+kept-lines/separator-before-directive-on-a-later-line-in-a-global-split]
+[fixture: kept-lines/ignored-separator-before-directive-on-a-later-line-split]
+[fixture:
 kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [fixture: kept-lines/separator-before-directive-on-the-next-line-kept] [fixture:
-kept-lines/separator-after-click-context-id-split] [fixture:
+kept-lines/separator-before-directive-on-a-later-line-between-separators-kept]
+[fixture: kept-lines/separator-after-accessibility-value-ending-in-a-word-split]
+[fixture: kept-lines/separator-after-click-context-id-split] [fixture:
 kept-lines/separator-after-click-context-word-kept] [fixture:
 kept-lines/name-ending-in-a-word-split] [corpus fixture:
 agentflow/gram-empty-description-splits-interpolate-spaces]

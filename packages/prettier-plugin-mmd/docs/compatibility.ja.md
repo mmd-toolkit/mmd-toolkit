@@ -17195,6 +17195,27 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [corpus fixture: ishikawa/db-accdescr-is-node]
   [fixture: ishikawa/node-text/values-opaque]
 
+- ER 図と treeView のように U+2028 や U+2029 を名前の一部として読む図で、空白、
+  タブ、ディレクティブを除いて `}` の後に最初に来るのがその文字で、
+  その文字とコメント行の間にあるのが、
+  U+2028 と U+2029 を含む空白とディレクティブだけの場合。
+  `:` の形では、その文字が行の先頭に残り、
+  mermaid.js がコメント行と一緒に取り除くので、名前からその文字が失われます。
+  そのため ER 図では、`accDescr {%%{init: {}}%%a}`、U+2028、`%% c`、改行、
+  `B` は書かれたまま残ります。
+
+  [test: ER: keeps the braces of a description block before a name that starts with U+2028 and a comment line]
+  [test: ER: keeps the braces of a description block before a U+2029 and a comment line]
+  [test: ER: keeps the braces of a description block before spaces, U+2028, and a comment line]
+  [test: ER: keeps the braces of a description block before a directive, U+2028, and a comment line]
+  [test: ER: keeps the braces of a description block before U+2028 and a comment line on the next line]
+  [test: ER: keeps the braces of a description block before U+2028, an empty line, and a comment line]
+  [test: ER: keeps a description before a direction line where a name starts with U+2028]
+  [test: ER: writes a description block with the `:` before U+2028 and a name]
+  [test: treeView: keeps the braces of a description block before a node name that starts with U+2028 and a comment line]
+  [test: Gantt: writes a description block with the `:` before U+2028 and a comment line that is no name]
+  [test: ER: writes a description block with the `:` before a name between two U+2028 and a comment line]
+
 - 枝の文字で描く treeView 図（箱）で、本文に `x─` のような描画の文字があり、
   図がそれを箱として読むか、箱がキーワードと `{` の間の文字を保つ場合です。
 
@@ -18575,6 +18596,11 @@ state 図では、次の所です。
 [fixture: flowchart/accessibility-lines/title-after-a-directive-at-line-end]
 [fixture: c4/directives/keyword-before-next-line-joined]
 [fixture: eventmodeling/global-directives/line-end-qualified-name-dot-joined]
+[fixture: architecture/description-blocks/line-break-between-directives-before-the-brace]
+[fixture: radar/description-blocks/line-break-between-directives-before-the-brace]
+[fixture: pie/description-blocks/line-break-between-directives-before-the-brace]
+[fixture: gitgraph/title-and-common-values/line-break-between-directives-before-the-brace]
+[test: an accDescr block, U+2028 and a line break between directives]
 [test: architecture/description-blocks/keyword-u2028-before-directive]
 [test: an accDescr block of one line, the separator before the directive]
 [test: an accDescr block over lines, the separator after the directive]
@@ -18590,6 +18616,40 @@ state 図では、次の所です。
 [test: an empty composite state, the separator before the brace]
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
+
+`radar-beta` の軸の名前のように、
+`accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、
+ブロックを `:` の形で印字すると行がつながって、
+mermaid.js が無視する `;` が変わる所では、`accDescr` の前で改行し、
+その前の空白とタブは印字しません。
+
+[fixture: radar/description-blocks/broken-before-a-block-after-a-style-line]
+[fixture: radar/description-blocks/broken-before-a-block-after-a-classdef-line]
+[fixture: radar/description-blocks/broken-before-a-block-with-two-directive-lines]
+[fixture: radar/description-blocks/broken-before-a-block-after-a-semicolon-in-a-style-line]
+[fixture: radar/description-blocks/broken-before-a-block-that-holds-the-rest-of-a-style-line]
+[fixture: radar/description-blocks/one-line-after-a-style-line-where-the-semicolons-stay]
+[fixture: radar/description-blocks/kept-with-a-line-break-after-the-brace]
+[fixture: flowchart/accessibility-lines/broken-before-a-description-after-a-style-line]
+[test: an accDescr block after a style line, a no-break space between directives]
+
+その行の文が自分の `;` を持ち、`{` の前のディレクティブの前に改行がある所では、
+行はその `;` のために保つので、改行を足しません。
+`accDescr` と `:` の間に空白とタブしか読まない文法は、
+その改行をそこに残せないので、architecture、cynefin、gitGraph、info、packet、
+pie、radar、railroad、treemap、treeView、use case、wardley の図では、
+ブロックを書かれたまま残します。
+eventmodeling は、このようなブロックをどれも書かれたまま残します。
+残りの図は改行を残し、state 図は波括弧の形で、ほかは `:` の形で印字します。
+flowchart で `A["style:#x;"];; accDescr %%{x}%%` の次の行に `%%{y}%% { D; }`
+を書いた形は、2 行目を `%%{y}%%: D;` と印字します。
+
+[fixture: radar/description-blocks/kept-after-a-semicolon-in-a-style-line-with-two-directive-lines]
+[fixture: radar/description-blocks/kept-after-a-semicolon-of-another-statement]
+[fixture: radar/description-blocks/kept-after-a-semicolon-with-a-line-break-before-the-first-directive]
+[fixture: eventmodeling/description-blocks/kept-after-a-semicolon-in-a-label-with-two-directive-lines]
+[fixture: state/statements-one-per-line/description-block-after-a-semicolon-in-a-label-with-two-directive-lines]
+[fixture: flowchart/accessibility-lines/description-after-a-semicolon-in-a-style-line-with-two-directive-lines]
 
 U+00A0 (ノーブレークスペース) などのほかの空白は、書かれたまま印字しない所では、
 改行を残しません。
@@ -18617,6 +18677,7 @@ gantt 図の `accDescr:` や、state の遷移の `-->` の前がその例です
 [test: a C4 title keeps a no-break space at the start of the next line]
 [test: a gantt title keeps a no-break space at the start of the next line]
 [test: a sequence title keeps a no-break space at the start of the next line]
+[test: an accDescr block, a no-break space at the start of the line of a second directive]
 [test: a gantt accDescr line keeps the no-break space and the line break]
 [test: a state transition keeps the no-break space before the directive]
 [test: a state transition keeps the no-break space after the directive]
