@@ -3579,6 +3579,7 @@ function memberSemicolonsOf(source: Source): ReadonlySet<number> {
         body.type === "FlowchartDiagram"
           ? findFlowchartVerbatimLines(source, body.body).verbatim
           : findAgentflowVerbatimLines(source, body.body).verbatim,
+      ownIndentation: new Set(),
     })
     const lost = [...findLineBreakCandidates(source).keys()]
       .filter((line) => !verbatim.has(line))
