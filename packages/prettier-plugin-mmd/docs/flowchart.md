@@ -1210,12 +1210,13 @@ before it, as at the end of a written line:
 `b@{ shape: rect };`. Otherwise a space written before it stays. The space stays
 in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no `;` of the
 printed line and `#f00;` would read as an entity. So it does in `B#35 ;`, after
-an earlier line that holds the only `style:#x`, as of a string that runs over
-lines or of a nested subgraph, in `x["style: #x;"]-->b@{ shape: rect } ;`, and
-after a directive, as in `b@{ shape: rect } %%{x}%% ;`. A space that a statement
-ends with, as in `style B fill:red, ;`, is part of the statement. In an
-agentflow diagram, `connector ""`, `flow ""`, and `connector click F` keep the
-space that mermaid.js needs after the name or the click id.
+an earlier line that holds the only `style:#x` or `classDef:#x`, as of a string
+that runs over lines or of a nested subgraph, in
+`x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
+`b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
+`style B fill:red, ;`, is part of the statement. In an agentflow diagram,
+`connector ""`, `flow ""`, and `connector click F` keep the space that
+mermaid.js needs after the name or the click id.
 
 [fixture: semicolons/before-split-closing-without-space] [fixture:
 semicolons/before-split-closing-entity-name-space-kept] [fixture:
