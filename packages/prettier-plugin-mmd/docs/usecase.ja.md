@@ -666,20 +666,52 @@ mermaid.js は
 [fixture: stereotypes/final-gt-around-semicolon]
 [fixture: stereotypes/final-gt-wide-around-semicolon]
 
+`>>` に接するディレクティブの前でも、空白を残す側は同じです。
+`<< x style:#a >  ;  %%{x}%%>>` は `<<x style:#a > ;%%{x}%%>>` に、
+`<< x style:#a >;  %%{x}%%>>` は `<<x style:#a >; %%{x}%%>>` になります。
+
+[fixture: stereotypes/final-gt-before-semicolon-directive]
+[fixture: stereotypes/final-gt-touching-semicolon]
+
 `>` で終わらないテキストでは、通常、末尾の無視される `;` の後の余白を取ります。
-その結果 `;` が `>>` に接するとき、`;` の前の空白を空白 1 つにします。
+その結果 `;` が `>>` に直接、または連続するディレクティブを介して接するときは、
+`;` とその前後に接するディレクティブをひとまとまりとして扱います。
+このまとまりの前に空白があれば、1 つにします。
 `<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
 `<< x style:#a;  >>` は `<<x style:#a;>>` になります。
+ディレクティブがあるときは、
+`<< x style:#a  ;  %%{x}%%>>` は `<<x style:#a ;%%{x}%%>>` に、
+`<< x style:#a  %%{x}%%;  >>` は `<<x style:#a %%{x}%%;>>` になります。
 
 [fixture: stereotypes/semicolon-after-text]
+[fixture: stereotypes/semicolon-before-directive]
+[fixture: stereotypes/directive-before-semicolon]
+[fixture: stereotypes/semicolon-before-directives]
+[fixture: stereotypes/semicolon-between-directives]
+[fixture: stereotypes/directive-semicolon-no-gap]
+[fixture: stereotypes/semicolon-directive-endpoint]
 
-行の規則が連続する 2 つの `;` を無視するときは、2 つをまとめて扱います。
+ディレクティブと後ろの `;` の間に空白があれば、
+ディレクティブはまとまりに含めません。
+mermaid.js が読む `;` も含めません。
+無視される `;` がなければ、ディレクティブの横の空白には通常の規則を適用します。
+`<<x  %%{y}%%>>` は `<<x%%{y}%%>>` になります。
+
+[fixture: stereotypes/directive-apart-from-semicolon]
+[fixture: stereotypes/read-semicolon-before-ignored]
+[fixture: stereotypes/read-semicolon-before-directive]
+[fixture: stereotypes/directive-without-semicolon]
+
+無視される 2 つの `;` が互いに接するか、間のディレクティブが両方に接するときは、
+2 つの `;` をまとめて扱います。
 `<< x style:#a classDef:#b  ;;  >>` は `<<x style:#a classDef:#b ;;>>` です。
 間に空白があると、最初の `;` はテキストの中に残ります。
 `<< x style:#a classDef:#b  ; ;  >>` は `<<x style:#a classDef:#b  ; ;>>` です。
 
 [fixture: stereotypes/semicolons-together]
+[fixture: stereotypes/directive-between-semicolons]
 [fixture: stereotypes/semicolons-apart]
+[fixture: stereotypes/semicolon-at-closer]
 
 先頭にディレクティブがあり、`<<` との間に空白があれば、
 `;` の後の余白は空白 1 つになります。
@@ -687,6 +719,12 @@ mermaid.js は
 `<< %%{x}%% x style:#a  ;  >>` は `<< %%{x}%% x style:#a  ; >>` になります。
 
 [fixture: stereotypes/semicolon-leading-directive]
+[fixture: stereotypes/semicolon-between-edge-directives]
+
+末尾のディレクティブが空白で `;` と `>>` の両方から離れているときは、
+`;` の前の空白は書かれたまま残します。
+
+[fixture: stereotypes/semicolon-before-padded-directive]
 
 行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -697,6 +735,24 @@ mermaid.js は
 出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
 
 [fixture: stereotypes/semicolon-kept-gap]
+
+U+2028 と U+2029 は、
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+が読む区間の終わりです。
+行にあるステレオタイプの余白を取ると、
+その行でこの規則が無視する `;` が変わるときは、
+その行のすべてのステレオタイプの余白を残します。
+`<< x style:#a  ;  >>` の `>>` の直前に U+2029 があり、後ろに `;` がなければ、
+無視される `;` は変わらないので U+2029 を取ります。
+
+[test: usecase: stereotype padding keeps a trailing U+2028]
+[test: usecase: stereotype padding keeps a trailing U+2029]
+[test: usecase: stereotype padding keeps a leading U+2029]
+[test: usecase: stereotype padding keeps a semicolon visible]
+[test: usecase: stereotype padding keeps two semicolons ignored]
+[test: usecase: stereotype padding with U+2029 at both ends]
+[test: usecase: stereotype padding drops a redundant U+2029]
+[test: usecase: stereotype padding with U+2029 in two stereotypes]
 
 複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -725,7 +781,8 @@ mermaid.js は
 [fixture: stereotypes/attribute-endpoint]
 
 内部のテキストは書かれたまま残します。
-例外は、上に挙げた末尾の `;` の前の空白と、下に挙げるコメント行の前の空白です。
+例外は、上に挙げた無視される `;` とディレクティブのまとまりの前の空白と、
+下に挙げるコメント行の前の空白です。
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
 ディレクティブを保ちます。
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
@@ -876,8 +933,8 @@ U+2029、`%%{x}%%`、改行、U+2028、`%% c` の順なら、両方の文字が�
 [test: usecase: U+2029 and LF before a directive and a stereotype comment]
 [test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
-内部の `;` は余白を保つ理由にはなりません。
-行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。
+内部に `;` があるだけでは余白を残しません。
+`<<  style:#abc;  worker  >>` は、余白を取っても同じ `;` が無視されます。
 
 [fixture: stereotypes/semicolon-padding-dropped]
 

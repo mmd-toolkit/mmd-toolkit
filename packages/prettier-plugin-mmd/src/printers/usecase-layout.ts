@@ -13,7 +13,12 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { isInsideStyleRuleStretch, semicolonSegmentEnd } from "./kept-lines.ts"
+import {
+  changesIgnoredSemicolonsWithout,
+  isInsideStyleRuleStretch,
+  lineStartOf,
+  semicolonSegmentEnd,
+} from "./kept-lines.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -33,6 +38,8 @@ import {
 } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -83,7 +90,10 @@ export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 interface StereotypeLayout {
   readonly value: UsecaseLiteral
   readonly range: Range
-  /** Whether removing the padding puts the end of `range` against `>>`. */
+  /**
+   * Whether removing the padding puts the end of `range` against `>>`, or
+   * against directives that then touch `>>`.
+   */
   readonly touchesCloser: boolean
 }
 
@@ -378,24 +388,52 @@ export function layoutUsecaseStatement(
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
   const edits = stereotypeCommentGapEdits(source, statement)
   // A stereotype that no `;` prefix holds is printed as its trimmed text.
-  for (const { value, range, touchesCloser } of stereotypes) {
+  const trimmable = stereotypes.flatMap((stereotype) => {
+    const { range } = stereotype.value
     const index = atoms.findIndex(
       (atom) =>
         !atom.protectedPrefix &&
-        atom.start === value.range[0] &&
-        atom.end === value.range[1],
+        atom.start === range[0] &&
+        atom.end === range[1],
     )
-    if (index === -1) continue
+    if (index === -1) return []
+    return [{ ...stereotype, index, line: lineStartOf(source, range[0]) }]
+  })
+  const paddings = new Map<number, (readonly [number, number])[]>()
+  for (const { value, range, line } of trimmable) {
+    const ranges = paddings.get(line) ?? []
+    ranges.push([value.range[0], range[0]], [range[1], value.range[1]])
+    paddings.set(line, ranges)
+  }
+  // The paddings of a line stay where the line rule would ignore another `;`
+  // without them (docs/usecase.md, Stereotypes).
+  const keptLines = new Set(
+    [...paddings]
+      .filter(([, ranges]) => changesIgnoredSemicolonsWithout(source, ranges))
+      .map(([line]) => line),
+  )
+  for (const { range, touchesCloser, index, line } of trimmable) {
+    if (keptLines.has(line)) continue
     const [from, to] = range
     atoms[index] = { start: from, end: to }
-    // When the padding goes, the consecutive ignored `;` against `>>` fall
-    // outside the value. Print the gap before them as one space now. A
-    // space between two `;` keeps the first inside (docs/usecase.md,
-    // Stereotypes).
+    // When the padding goes, the ignored `;` at the end of the text, with the
+    // directives that touch them, fall outside the value. Print the gap before
+    // them as one space now. A space between two of them keeps the earlier one
+    // inside (docs/usecase.md, Stereotypes).
     if (!touchesCloser) continue
     let first = to
-    while (first > from && source.ignoredSemicolons.has(first - 1)) first--
-    if (first === to) continue
+    let holdsSemicolon = false
+    for (;;) {
+      if (first > from && source.ignoredSemicolons.has(first - 1)) {
+        first--
+        holdsSemicolon = true
+        continue
+      }
+      const directive = findClosedDirectiveRangeEndingAt(source, first)
+      if (directive === undefined || directive[0] < from) break
+      first = directive[0]
+    }
+    if (!holdsSemicolon) continue
     let before = first
     while (before > from && isWhitespace(source.text[before - 1])) before--
     if (before < first) edits.push({ range: [before, first], replacement: " " })
@@ -888,6 +926,12 @@ function addElementRules(
     const trimsEnd =
       !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
     if (trimsEnd) rules.set(closing.range[0], "none")
+    let after = stereotype.range[1]
+    for (;;) {
+      const directive = findClosedDirectiveRangeStartingAt(source, after)
+      if (directive === undefined) break
+      after = directive[1]
+    }
     stereotypes.push({
       value: stereotype,
       range: trimmed,
@@ -895,7 +939,7 @@ function addElementRules(
       // still separates the trimmed text from the closer.
       touchesCloser:
         trimsEnd &&
-        stereotype.range[1] === closing.range[0] &&
+        after === closing.range[0] &&
         !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
     })
     joinedBefore.add(trimmed[0])

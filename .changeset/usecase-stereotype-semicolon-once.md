@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print a `usecase-beta` stereotype with whitespace before and after a `;` or `;;`
-at its end in its final form at once: `<< x style:#a  ;  >>` becomes
-`<<x style:#a ;>>`.
+Print a `usecase-beta` stereotype with whitespace around a `;` or `;;` at its
+end in its final form at once, also next to a directive:
+`<< x style:#a  ;  %%{x}%%>>` becomes `<<x style:#a ;%%{x}%%>>`.

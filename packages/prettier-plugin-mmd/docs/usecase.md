@@ -594,28 +594,62 @@ stereotypes/final-gt-after-semicolon] [fixture:
 stereotypes/final-gt-around-semicolon] [fixture:
 stereotypes/final-gt-wide-around-semicolon]
 
+With a directive against `>>`, the space stays on the same side of the `;`. Thus
+`<< x style:#a >  ;  %%{x}%%>>` becomes `<<x style:#a > ;%%{x}%%>>`, whereas
+`<< x style:#a >;  %%{x}%%>>` becomes `<<x style:#a >; %%{x}%%>>`.
+
+[fixture: stereotypes/final-gt-before-semicolon-directive] [fixture:
+stereotypes/final-gt-touching-semicolon]
+
 After text that does not end in `>`, the formatter normally removes the padding
-after a final ignored `;`. When this puts the `;` against `>>`, the whitespace
-before the `;` becomes one space. Thus `<< x style:#a  ;  >>` becomes
-`<<x style:#a ;>>`, and `<< x style:#a;  >>` becomes `<<x style:#a;>>`.
+after a final ignored `;`. If this puts the `;` against `>>`, either directly or
+through one or more adjoining directives, the `;` and any directives touching it
+on either side form one group. Whitespace before the group becomes one space.
+Thus `<< x style:#a  ;  >>` becomes `<<x style:#a ;>>`, and `<< x style:#a;  >>`
+becomes `<<x style:#a;>>`. With a directive, `<< x style:#a  ;  %%{x}%%>>`
+becomes `<<x style:#a ;%%{x}%%>>`, and `<< x style:#a  %%{x}%%;  >>` becomes
+`<<x style:#a %%{x}%%;>>`.
 
-[fixture: stereotypes/semicolon-after-text]
+[fixture: stereotypes/semicolon-after-text] [fixture:
+stereotypes/semicolon-before-directive] [fixture:
+stereotypes/directive-before-semicolon] [fixture:
+stereotypes/semicolon-before-directives] [fixture:
+stereotypes/semicolon-between-directives] [fixture:
+stereotypes/directive-semicolon-no-gap] [fixture:
+stereotypes/semicolon-directive-endpoint]
 
-If the line rule ignores two consecutive `;`, the same rule applies to the pair.
-Thus `<< x style:#a classDef:#b  ;;  >>` becomes
+A space between a directive and the following `;` leaves the directive outside
+the group. A `;` that mermaid.js reads also stays outside it. With no ignored
+`;` in the group, the usual spacing beside a directive applies, so
+`<<x  %%{y}%%>>` becomes `<<x%%{y}%%>>`.
+
+[fixture: stereotypes/directive-apart-from-semicolon] [fixture:
+stereotypes/read-semicolon-before-ignored] [fixture:
+stereotypes/read-semicolon-before-directive] [fixture:
+stereotypes/directive-without-semicolon]
+
+Two ignored `;` form one group if they touch or if a directive between them
+touches both. Thus `<< x style:#a classDef:#b  ;;  >>` becomes
 `<<x style:#a classDef:#b ;;>>`. A space between them keeps the first `;` inside
 the text, so `<< x style:#a classDef:#b  ; ;  >>` becomes
 `<<x style:#a classDef:#b  ; ;>>`.
 
 [fixture: stereotypes/semicolons-together] [fixture:
-stereotypes/semicolons-apart]
+stereotypes/directive-between-semicolons] [fixture:
+stereotypes/semicolons-apart] [fixture: stereotypes/semicolon-at-closer]
 
 Where whitespace stands between `<<` and a directive at the start of the text,
 padding after the `;` becomes one space and the whitespace before it stays as
 written. Thus `<< %%{x}%% x style:#a  ;  >>` becomes
 `<< %%{x}%% x style:#a  ; >>`.
 
-[fixture: stereotypes/semicolon-leading-directive]
+[fixture: stereotypes/semicolon-leading-directive] [fixture:
+stereotypes/semicolon-between-edge-directives]
+
+Where whitespace separates the final directive from both the `;` and `>>`, the
+formatter keeps the whitespace before the `;` as written.
+
+[fixture: stereotypes/semicolon-before-padded-directive]
 
 Where the line rule keeps the gap before `>>` (see
 [Statements and semicolons](#statements-and-semicolons)), one space stays there.
@@ -624,6 +658,21 @@ written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 `<<x style:q classDef:#b  ; >> --> B[c#];`.
 
 [fixture: stereotypes/semicolon-kept-gap]
+
+U+2028 and U+2029 end a segment of the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines). If removing the
+padding of the stereotypes of a line would change which `;` the rule ignores on
+it, the formatter keeps the padding of every stereotype on that line. In
+`<< x style:#a  ;  >>` with U+2029 just before `>>` and no later `;`, the same
+`;` is ignored either way, so the formatter removes U+2029.
+
+[test: usecase: stereotype padding keeps a trailing U+2028] [test: usecase:
+stereotype padding keeps a trailing U+2029] [test: usecase: stereotype padding
+keeps a leading U+2029] [test: usecase: stereotype padding keeps a semicolon
+visible] [test: usecase: stereotype padding keeps two semicolons ignored] [test:
+usecase: stereotype padding with U+2029 at both ends] [test: usecase: stereotype
+padding drops a redundant U+2029] [test: usecase: stereotype padding with U+2029
+in two stereotypes]
 
 In a statement over several lines, the formatter can keep the start of a segment
 of the line rule as written (see
@@ -648,11 +697,12 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 [fixture: stereotypes/attribute-use-case] [fixture:
 stereotypes/attribute-boundary] [fixture: stereotypes/attribute-endpoint]
 
-Keep the interior text as written, except for the spacing before a final ignored
-`;` described above and before a comment line as described below. Word gaps,
-nested openers, quotes, backslashes, punctuation and directives remain. For an
-actor stereotype, `<<service  user>>` stays, since every version that counts
-gives the actor a different `aria-label` for `<<service user>>` (see
+Keep the interior text as written, except for the spacing before the group of
+ignored `;` and directives described above and before a comment line as
+described below. Word gaps, nested openers, quotes, backslashes, punctuation and
+directives remain. For an actor stereotype, `<<service  user>>` stays, since
+every version that counts gives the actor a different `aria-label` for
+`<<service user>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 LS/PS and NBSP can be interior content; exterior common whitespace follows the
 padding rule.
@@ -807,8 +857,8 @@ one line.
 [test: usecase: U+2029 and LF before a directive and a stereotype comment]
 [test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
-A `;` in the interior is no reason to keep the padding: the line rule reads only
-the stretch from a `:` to a `#`, and the padding is outside it.
+An interior `;` alone does not keep the padding. In
+`<<  style:#abc;  worker  >>`, trimming the padding leaves the same `;` ignored.
 
 [fixture: stereotypes/semicolon-padding-dropped]
 

@@ -638,7 +638,7 @@ export function isDroppedBeforeSeparator(
         source.text.slice(after, comment.range[0]).trim() === "",
     ) &&
     endsStyleStatement(source, offset) &&
-    !changesIgnoredSemicolonsWithout(source, offset)
+    !changesIgnoredSemicolonsWithout(source, [[offset, offset + 1]])
   )
 }
 
@@ -2768,25 +2768,29 @@ export function printedIgnoredSemicolonsOf(
 }
 
 /**
- * Whether taking the `;` at `offset`, one that the line rule ignores, out of
- * its line changes which `;` the rule ignores there (common.md, The `style` and
- * `classDef` lines): the rule takes the last `;` of a segment, so without this
- * one it can take an earlier `;` of the line, and mermaid.js then reads another
- * text (docs/mindmap.md, Node text).
+ * Whether taking the text of `ranges`, in source order, out of their lines
+ * changes which `;` the line rule ignores there (common.md, The `style` and
+ * `classDef` lines). The rule takes the last `;` of a segment, so without an
+ * ignored `;` it can take an earlier one, and without a U+2028 or U+2029, which
+ * ends a segment, it can take a later one. mermaid.js then reads another text
+ * (docs/mindmap.md, Node text; docs/usecase.md, Stereotypes).
  */
 export function changesIgnoredSemicolonsWithout(
   source: Source,
-  offset: number,
+  ranges: readonly Range[],
 ): boolean {
-  const first = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
-  const removed = new Set([offset])
-  const segments = readSegments(source, first, end).map((segment) =>
-    withoutOffsets(segment, removed),
-  )
+  const removed = new Set<number>()
+  for (const [from, to] of ranges) {
+    for (let offset = from; offset < to; offset++) removed.add(offset)
+  }
+  if (removed.size === 0) return false
+  const offsets = [...removed]
+  const first = lineStartOf(source, offsets[0])
+  const end = lineEndOf(source, offsets.at(-1)!)
+  const segments = readSegments(source, first, end, { omitted: removed })
   const ignored = ignoredSemicolonsIn(segments).filter((other) => other >= 0)
   const before = [...source.ignoredSemicolons].filter(
-    (other) => other !== offset && first <= other && other < end,
+    (other) => !removed.has(other) && first <= other && other < end,
   )
   return (
     ignored.length !== before.length ||
