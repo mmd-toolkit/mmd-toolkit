@@ -10,6 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
+  findSubgraphMembers,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -122,9 +123,11 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
     headerBlocks.set(subgraph, end === undefined ? "move" : "keep")
     if (end === undefined) continue
-    // The block can start on the last line of a multiline name or title.
+    // The block can start on the last line of a multiline name or title. The
+    // lines before it are not joined, so that the statements before the
+    // subgraph are split as elsewhere.
     for (
-      let line = lineStartOf(source, subgraph.range[0]);
+      let line = lineStartOf(source, blocks[0].range[0]);
       line < end;
       line = lineEndOf(source, line) + 1
     )
@@ -190,8 +193,8 @@ export function findSemicolonOnLaterLine(
  * The end of the last empty description block kept with the header. Whitespace
  * around the blocks can be part of the name (see `canMoveHeaderBlocks`).
  * Even where the name allows a split, moving a block whose line keeps the
- * header's `;` would make it a new member unless the body already starts
- * with an empty statement (diagrams/flowchart.md, Empty description blocks
+ * header's `;` would make it a new member unless the first member of the body
+ * is already a `;` (diagrams/flowchart.md, Empty description blocks
  * before a separator; docs/flowchart.md, Subgraph header).
  */
 function findKeptHeaderEnd(
@@ -202,15 +205,6 @@ function findKeptHeaderEnd(
 ): number | undefined {
   if (!canMoveHeaderBlocks(source, subgraph, blocks))
     return blocks.at(-1)?.range[1]
-
-  // Blocks without a value give no member, so the first statement that is not
-  // one decides whether the body already holds what the `;` would add.
-  const first = subgraph.body.find(
-    (statement) =>
-      statement.type !== "FlowchartAccDescrBlockStatement" ||
-      statement.value !== null,
-  )
-  if (first?.type === "FlowchartEmptyStatement") return undefined
 
   for (const block of blocks) {
     const line = lineStartOf(source, block.range[1] - 1)
@@ -224,8 +218,13 @@ function findKeptHeaderEnd(
     if (
       kept.verbatim.has(line) ||
       holdsKeptSemicolon(source, line, lineEndOf(source, offset))
-    )
-      return block.range[1]
+    ) {
+      // The header's `;` would be the first member, so it changes nothing
+      // where the first member is a `;` already.
+      return findSubgraphMembers(source, subgraph.body)[0] === ";"
+        ? undefined
+        : block.range[1]
+    }
   }
   return undefined
 }

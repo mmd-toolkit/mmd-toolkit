@@ -306,6 +306,20 @@ as usual.
 statements-one-per-line/ignored-semicolon-after-end-without-block] [fixture:
 statements-one-per-line/ignored-semicolon-already-a-member]
 
+A later `;` adds nothing either where the subgraph already has a `;` as a member
+before it, as from a line of only `;`: the style list of
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` after such a line is
+spaced. It keeps its spacing where the last member before that `;` is
+`hasOwnProperty`, which no member may follow.
+
+[fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-has-own-property]
+
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
@@ -5553,11 +5567,15 @@ subgraph-header/ignored-semicolon-after-block-click]
 So does the header with whitespace after that `;`. Reading the `;` would end the
 header before the whitespace, which 10.9.8 reads into the name, and would change
 the id. Where the line ends with `accDescr {};` and a space and the subgraph is
-named, the style list keeps its spacing and the header stays as written.
+named, the header stays as written. The style list keeps its spacing too where a
+space after `fill:` would make mermaid.js read the `;`. It is spaced where
+mermaid.js ignores that `;` anyway, as with the label `style:#x` earlier on the
+same line.
 
 [fixture: subgraph-header/ignored-semicolon-before-blanks] [fixture:
 subgraph-header/ignored-semicolon-before-blanks-click] [fixture:
-subgraph-header/ignored-semicolon-before-tab-click]
+subgraph-header/ignored-semicolon-before-tab-click] [fixture:
+subgraph-header/ignored-semicolon-before-blanks-label]
 
 Where the line of the header holds no whitespace outside the blocks from the end
 of the name to its first `;`, the name is read alone. Unless moving the blocks
@@ -5599,27 +5617,49 @@ of the subgraph. Some of the versions that count reject that form (see
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-The formatter keeps every line from `subgraph` through the end of the block,
-even when the name or title spans lines. A nested header can keep the line where
-the preceding block ends, so the same rule applies to the enclosing subgraph.
+The formatter keeps the lines from the one where the block starts through the
+one where it ends, also when the name or title spans lines. What stands before
+`subgraph` on an earlier line of such a name or title is split as elsewhere: in
+`X;Y;subgraph S["a` followed by `b"]accDescr {};%%x`, `X` and `Y` are printed on
+lines of their own. Where the name or title stands on one line and the block of
+the enclosing subgraph ends before `subgraph` on it, as in
+`};subgraph S["x"]accDescr {`, that block stays with its header too.
 
 [fixture: subgraph-header/multiline-title-before-kept-block] [fixture:
 subgraph-header/nested-multiline-title-before-kept-block] [fixture:
-subgraph-header/multiline-name-before-kept-block]
+subgraph-header/multiline-name-before-kept-block] [fixture:
+subgraph-header/multiline-title-after-statements-split] [fixture:
+subgraph-header/multiline-name-after-statements-split] [fixture:
+subgraph-header/nested-title-before-kept-block]
 
 The other lines of the body and the `end` are formatted as usual.
 
 [fixture: subgraph-header/multiline-block-before-kept-body]
 
-Where the body already starts with an empty statement, as in `};;B;%%x`, moving
-the block adds no member. The two `;` count as one member, so
-`X;Y;subgraph "S"accDescr {` is split into `X`, `Y`, `subgraph S` and the block
-on separate lines. Empty description blocks before the empty statement change
-nothing, as they give no member: with `};accDescr {};B;%%x` the lines are split
-in the same way.
+Where the first line of such a name or title is kept for another reason, as
+`A-->click;subgraph S["a` is, and a later line of the header is kept as written,
+as `b"]accDescr {};%%x` is, the body is kept as written too.
+
+[fixture: subgraph-header/multiline-title-after-kept-statement-kept] [fixture:
+subgraph-header/multiline-title-after-kept-statement-formatted] [fixture:
+subgraph-header/multiline-name-description-kept] [fixture:
+subgraph-header/multiline-title-description-kept] [fixture:
+subgraph-header/multiline-name-swimlane-click-kept] [fixture:
+subgraph-header/multiline-title-swimlane-click-kept]
+
+Where the first member of the body is a `;`, as in `};;B;%%x`, moving the block
+adds no member. The two `;` count as one member, so `X;Y;subgraph "S"accDescr {`
+is split into `X`, `Y`, `subgraph S` and the block on separate lines. Statements
+that give no member before that `;`, such as `style`, `class`, `click`, and
+empty description blocks, change nothing: with `};style B fill:red;;B;%%x` or
+`};accDescr {};B;%%x` the lines are split in the same way.
 
 [fixture: subgraph-header/multiline-block-before-empty-statement] [fixture:
-subgraph-header/multiline-blocks-before-empty-statement]
+subgraph-header/multiline-blocks-before-empty-statement] [fixture:
+subgraph-header/style-before-empty-statement] [fixture:
+subgraph-header/class-before-empty-statement] [fixture:
+subgraph-header/click-before-empty-statement] [fixture:
+subgraph-header/description-semicolon-before-empty-statement]
 
 Where whitespace follows the name or a block (before the first block, between
 two blocks, or before a `;` that mermaid.js reads, also with directives in
@@ -5744,8 +5784,9 @@ Output
 
 ```mmd
 flowchart LR
-  subgraph "P"accDescr {
-    };subgraph S["first
+  subgraph P
+    accDescr {}
+    subgraph S["first
 line"]accDescr {
 };B;%%x
     end

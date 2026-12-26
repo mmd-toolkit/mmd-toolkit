@@ -267,9 +267,16 @@ function flowchartBlockRules(
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-    keepsOnlyItsLine: (statement) =>
-      statement.type === "FlowchartSubgraphStatement" &&
-      kept.headerBlocks.get(statement) === "keep",
+    keptHeaders: {
+      keepsOnlyItsLine: (statement) =>
+        statement.type === "FlowchartSubgraphStatement" &&
+        kept.headerBlocks.get(statement) === "keep",
+      // Only a subgraph holds statements. Its name and title can span lines.
+      headerEndOf: (statement) =>
+        statement.type === "FlowchartSubgraphStatement"
+          ? findSubgraphHeaderEnd(source, statement)
+          : statement.range[0],
+    },
     dropsTrailingLineSeparators: true,
     // Use the same rule as for gaps within a statement (docs/flowchart.md,
     // Semicolons).

@@ -326,6 +326,19 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 [fixture: statements-one-per-line/ignored-semicolon-after-end-without-block]
 [fixture: statements-one-per-line/ignored-semicolon-already-a-member]
 
+`;` だけの行などで、subgraph がすでに `;` をメンバーに持つときも、
+その後の `;` は何も増やしません。
+そのような行の後の `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+スタイルの並びに空白を入れます。
+その `;` の直前のメンバーが `hasOwnProperty` のときは、
+後にどのメンバーも置けないので、並びの中の空白を残します。
+
+[fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
+[fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-has-own-property]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、
@@ -5883,11 +5896,16 @@ mermaid.js が文を取る順は読みません。
 `;` を読むと、10.9.8 が名前に含めて読む空白より前でヘッダーが終わり、
 id が変わります。
 行が `accDescr {};` と空白で終わり、subgraph が名指されているときは、
-スタイルの並びの中の空白を残し、ヘッダーを書かれたまま残します。
+ヘッダーを書かれたまま残します。
+`fill:` の後に空白を入れると mermaid.js がその `;` を読むようになる場合は、
+スタイルの並びの中の空白も残します。
+同じ行の手前にラベル `style:#x` がある場合のように、
+どちらでも mermaid.js がその `;` を無視するときは、並びに空白を入れます。
 
 [fixture: subgraph-header/ignored-semicolon-before-blanks]
 [fixture: subgraph-header/ignored-semicolon-before-blanks-click]
 [fixture: subgraph-header/ignored-semicolon-before-tab-click]
+[fixture: subgraph-header/ignored-semicolon-before-blanks-label]
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれます。
@@ -5939,28 +5957,53 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
 名前やタイトルが複数行にわたっても、
-`subgraph` からブロックの終わりまでのすべての行を残します。
-内側のヘッダーのために直前のブロックが終わる行を残すときは、
-外側の subgraph にも同じ決まりが当てはまります。
+ブロックが始まる行から終わる行までを残します。
+そのような名前やタイトルの、より前の行で `subgraph` の前にある文は、
+ほかの所と同じように行を分けます。
+`X;Y;subgraph S["a` の次の行が `b"]accDescr {};%%x` のときは、
+`X` と `Y` をそれぞれ別の行に印字します。
+名前やタイトルが 1 行で、
+その行の `subgraph` の前で外側の subgraph のブロックが終わるときは、
+`};subgraph S["x"]accDescr {` のように、そのブロックもヘッダーと一緒に残します。
 
 [fixture: subgraph-header/multiline-title-before-kept-block]
 [fixture: subgraph-header/nested-multiline-title-before-kept-block]
 [fixture: subgraph-header/multiline-name-before-kept-block]
+[fixture: subgraph-header/multiline-title-after-statements-split]
+[fixture: subgraph-header/multiline-name-after-statements-split]
+[fixture: subgraph-header/nested-title-before-kept-block]
 
 本文のほかの行と `end` は、通常どおり整形します。
 
 [fixture: subgraph-header/multiline-block-before-kept-body]
 
-`};;B;%%x` のように本文が空文で始まるときは、
+そのような名前やタイトルの 1 行目が `A-->click;subgraph S["a`
+のように別の理由で書かれたまま残り、
+ヘッダーの 2 行目以降も `b"]accDescr {};%%x` のように書かれたまま残るときは、
+本文も書かれたまま残します。
+
+[fixture: subgraph-header/multiline-title-after-kept-statement-kept]
+[fixture: subgraph-header/multiline-title-after-kept-statement-formatted]
+[fixture: subgraph-header/multiline-name-description-kept]
+[fixture: subgraph-header/multiline-title-description-kept]
+[fixture: subgraph-header/multiline-name-swimlane-click-kept]
+[fixture: subgraph-header/multiline-title-swimlane-click-kept]
+
+`};;B;%%x` のように本文の最初のメンバーが `;` のときは、
 ブロックを移してもメンバーは増えません。
 2 つの `;` は 1 つのメンバーなので、`X;Y;subgraph "S"accDescr {` は、`X`、`Y`、
 `subgraph S`、ブロックをそれぞれ別の行に印字します。
-空文の前に空の説明ブロックがあっても、ブロックはメンバーにならないので、
+`style`、`class`、`click`、
+空の説明ブロックのようにメンバーにならない文がその `;` の前にあっても、
 同じです。
-`};accDescr {};B;%%x` も同じように行を分けます。
+`};style B fill:red;;B;%%x` も `};accDescr {};B;%%x` も同じように行を分けます。
 
 [fixture: subgraph-header/multiline-block-before-empty-statement]
 [fixture: subgraph-header/multiline-blocks-before-empty-statement]
+[fixture: subgraph-header/style-before-empty-statement]
+[fixture: subgraph-header/class-before-empty-statement]
+[fixture: subgraph-header/click-before-empty-statement]
+[fixture: subgraph-header/description-semicolon-before-empty-statement]
 
 名前やブロックの後に空白が続くとき、つまり最初のブロックの前、ブロックの間、
 mermaid.js が読む `;` の前に空白があるときは、間にディレクティブがあっても、
@@ -6094,8 +6137,9 @@ end
 
 ```mmd
 flowchart LR
-  subgraph "P"accDescr {
-    };subgraph S["first
+  subgraph P
+    accDescr {}
+    subgraph S["first
 line"]accDescr {
 };B;%%x
     end

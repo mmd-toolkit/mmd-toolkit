@@ -4,6 +4,7 @@ import type {
   AgentflowName,
   AgentflowStatement,
   FlowchartDiagram,
+  FlowchartStatement,
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
@@ -137,6 +138,17 @@ function figureClusters(facts: Facts): Cluster[] {
 /** The facts of each diagram, found once per source. */
 const factsBySource = new WeakMap<Source, Facts>()
 
+/** The facts before any statement is recorded. */
+function emptyFacts(): Facts {
+  return {
+    clusters: [],
+    links: [],
+    vertices: new Set(),
+    otherIds: new Set(),
+    names: new Map(),
+  }
+}
+
 /** The facts of a diagram, which its statements give. */
 function factsOf(
   source: Source,
@@ -144,15 +156,9 @@ function factsOf(
 ): Facts {
   const cached = factsBySource.get(source)
   if (cached !== undefined) return cached
-  const facts: Facts = {
-    clusters: [],
-    links: [],
-    vertices: new Set(),
-    otherIds: new Set(),
-    names: new Map(),
-  }
+  const facts = emptyFacts()
   if (diagram.type === "FlowchartDiagram") {
-    collectMembers(source, diagram, facts)
+    collectMembers(source, diagram.body, false, facts)
   } else {
     const global = new Set<string>()
     collectFlowMembers(diagram.body, facts, global)
@@ -229,6 +235,44 @@ export function hasSpaceBeforeOneWordName(
 }
 
 /**
+ * The members that statements of a subgraph give it, in the order of the
+ * specification, without the blank ones (diagrams/flowchart.md, Subgraph
+ * members).
+ */
+export function findSubgraphMembers(
+  source: Source,
+  statements: readonly FlowchartStatement[],
+): string[] {
+  const members = collectMembers(source, statements, true, emptyFacts())
+  return members.filter((member) => member.trim() !== "")
+}
+
+/**
+ * The members that statements of a flow give it, without the blank ones
+ * (diagrams/agentflow.md, Rejections outside the grammar).
+ * `collectFlowMembers` lists those that the decisions on the figure read; the
+ * accessibility values and `;` are added here.
+ */
+export function findFlowMembers(
+  statements: readonly AgentflowStatement[],
+): string[] {
+  const facts = emptyFacts()
+  const members = statements.flatMap((statement) => {
+    switch (statement.type) {
+      case "AgentflowAccTitleStatement":
+      case "AgentflowAccDescrStatement":
+      case "AgentflowAccDescrBlockStatement":
+        return statement.value === null ? [] : [statement.value.value]
+      case "AgentflowEmptyStatement":
+        return [";"]
+      default:
+        return collectFlowMembers([statement], facts, new Set())
+    }
+  })
+  return members.filter((member) => member.trim() !== "")
+}
+
+/**
  * Records the links and the subgraphs of the statements and returns their
  * members, in the order of the specification: for a vertex statement, the
  * vertices of its last group, then those of the group before it, back to the
@@ -238,11 +282,12 @@ export function hasSpaceBeforeOneWordName(
  */
 function collectMembers(
   source: Source,
-  container: FlowchartDiagram | FlowchartSubgraphStatement,
+  statements: readonly FlowchartStatement[],
+  inSubgraph: boolean,
   facts: Facts,
 ): string[] {
   const members: string[] = []
-  for (const statement of container.body) {
+  for (const statement of statements) {
     switch (statement.type) {
       case "FlowchartVertexStatement": {
         for (const link of statement.links) {
@@ -287,8 +332,7 @@ function collectMembers(
           members.push(value)
           // Only a subgraph takes the value as a member. It can name a
           // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
-          if (container.type === "FlowchartSubgraphStatement")
-            facts.otherIds.add(value)
+          if (inSubgraph) facts.otherIds.add(value)
         }
         break
       case "FlowchartEmptyStatement":
@@ -411,7 +455,7 @@ function collectSubgraph(
   statement: FlowchartSubgraphStatement,
   facts: Facts,
 ): string {
-  const members = collectMembers(source, statement, facts)
+  const members = collectMembers(source, statement.body, true, facts)
   const id = subgraphId(source, statement, facts.clusters.length)
   const name = statement.name.value.trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)

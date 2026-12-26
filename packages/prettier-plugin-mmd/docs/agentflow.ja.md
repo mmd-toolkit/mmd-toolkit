@@ -2306,6 +2306,18 @@ mermaid.js は空の説明ブロックからトークンを読みません。
 
 [fixture: kept-lines/ignored-semicolon-after-end]
 
+`;` だけの行などで、flow がすでに `;` をメンバーに持つときも、
+その後の `;` は何も増やしません。
+そのような行の後の `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
+スタイルの並びに空白を入れます。
+その `;` の直前のメンバーが `hasOwnProperty` のときは、
+後にどのメンバーも置けないので、並びの中の空白を残します。
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-has-own-property]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
+
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、
 スタイルの並びの中の空白を書かれたままにします（色の 16 進の数字は、

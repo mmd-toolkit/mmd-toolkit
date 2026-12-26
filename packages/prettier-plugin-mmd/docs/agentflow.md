@@ -2118,6 +2118,17 @@ style list is spaced as usual.
 
 [fixture: kept-lines/ignored-semicolon-after-end]
 
+A later `;` adds nothing either where the flow already has a `;` as a member
+before it, as from a line of only `;`: the style list of
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` after such a line is
+spaced. It keeps its spacing where the last member before that `;` is
+`hasOwnProperty`, which no member may follow.
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-has-own-property] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-nested-member-semicolon]
+
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
 gaps does not prevent that. `A-->click;style A fill:#f00;` is printed
