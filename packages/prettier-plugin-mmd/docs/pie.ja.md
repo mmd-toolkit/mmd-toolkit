@@ -566,11 +566,14 @@ pie と gitGraph は、次の 3 つの場所のうち最初のものから、
   [fixture: accessibility-lines/quoted-yaml-below-commented-title-kept]
   [fixture: accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  そのようなブロックの最初のものから、図を続けて 1 回で読みます。
-  そのため、前のブロックが開いた`accDescr {` のブロックは、
-  後のブロックにも続きます。
+  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
+  それ自身の先頭からも読みます。
+  どちらかで文字列が開いたままなら数えます。
+  前のブロックが開いた`accDescr {` のブロックの中では、
+  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
+  そのため、必要より多く残すことがあります。
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
 
   ほかの隠れた YAML のブロックは、何も残しません。
 
@@ -694,14 +697,25 @@ pie
 [fixture: pie/escaped-quotes/quote-after-a-comment-line-kept]
 [fixture: pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
 
-引用符の後で 10.9.8 が値とコメントだけを読む場合があります。
-木の文字列が同じ行の、逃がしのない 1 つの `"` で閉じ、
-その後に値かコメントしかなければ、この文字列は飛ばします。
-次の行で 2 つの読みが一致するためです。
+引用符の後が値だけで、次の行を 10.9.8 が title、アクセシビリティの文、
+コメントとして読み、その行の逃がしのない 1 つの `"` で木の文字列が閉じ、
+`"` の前に `%%` がなく、後が整形後の形の値（`: 2`）なら、
+この文字列は飛ばします。
+後の行で 2 つの読みが一致するためです。
 
-[fixture: pie/escaped-quotes/comment-after-value-spaced]
+[fixture: pie/escaped-quotes/title-line-after-quote-spaced]
+
+値が整形後の形でなければ残します。
+整形がその行を変えるためです。
+
+[fixture: pie/escaped-quotes/title-line-value-unspaced-kept]
+
+`"` の前に `%%` がある場合は、整形後も同じ図でも残します。
+
+[fixture: pie/escaped-quotes/comment-after-value-kept]
 
 10.9.8 がその先を拒否する場合は、必要より多く残します。
+隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
 
 ほかのものが続けば、10.9.8 は整形の前も後も図を拒否します。
 その場合、どの文字列も何も残しません。

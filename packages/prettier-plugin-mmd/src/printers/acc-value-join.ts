@@ -179,21 +179,30 @@ function findTakenMarker(
 /**
  * Where the first hidden yaml block at or after `from` starts that leaves a
  * string open, or Infinity. `from` is the first block whose `---` 10.9.8 does
- * not read as the marker: that version reads the diagram from there as text,
- * in one reading, so an `accDescr {` block or an `options` section that an
- * earlier block opens goes on in a later one.
+ * not read as the marker: that version reads the diagram from there as text.
+ * The block is read both in one reading from `from` and from its own start:
+ * where an earlier block opens an `accDescr {` block or an `options` section,
+ * the one reading has no string there, but formatting can move the end of that
+ * block or section.
  */
 function findQuotedYaml(source: Source, from: number): number {
   if (!source.text.slice(from).includes('"')) return Infinity
   const blocks = yamlBlocksOf(source).filter(([start]) => start >= from)
   if (blocks.length === 0) return Infinity
-  const text = readByOldestVersion(source, from, source.text.length)
-  const strings = findStringsOfOldestVersion(
-    text,
-    source.root.body.type === "GitgraphDiagram",
-    () => text,
-  )
+  const isGitgraph = source.root.body.type === "GitgraphDiagram"
+
+  /** The strings in one reading of the text from `start` to `end`. */
+  function stringsFrom(start: number, end: number) {
+    return findStringsOfOldestVersion(
+      readByOldestVersion(source, start, end),
+      isGitgraph,
+      () => readByOldestVersion(source, start, source.text.length),
+    )
+  }
+
+  const strings = stringsFrom(from, source.text.length)
   const open = blocks.find(([start, end]) => {
+    if (stringsFrom(start, end).at(-1)?.[1] === -1) return true
     const first = readByOldestVersion(source, from, start).length
     const past = readByOldestVersion(source, from, end).length
     return strings.some(
@@ -327,31 +336,44 @@ function indexOfEscapedQuote(text: string): number {
 }
 
 /**
- * Whether the two readings meet again at the next line, where `text` follows
- * the quote that closes a string for 10.9.8: that version reads a comment to
- * the end of the line, and the string of the tree, which ends at the one `"`
- * left on that line, one that no backslash escapes, has only a value or a
- * comment after it.
+ * Whether the two readings meet again at a later line, where `text` follows the
+ * quote that closes a string for 10.9.8. The string of the tree ends at the one
+ * `"` of its last line, one that no backslash escapes and no `%%` precedes
+ * there, and 10.9.8 opens no string at it: in a gitGraph it can stand in the
+ * comment that follows the closing quote, with at most a comment after it; else
+ * it stands on the next line, which 10.9.8 reads as a title, an accessibility
+ * statement, or a comment, so what follows it there is already as printed.
  */
 function meetsAtNextLine(isGitgraph: boolean, text: string): boolean {
-  const line = text.split("\n", 1)[0]
+  const [line, next = ""] = text.split("\n", 2)
   const start = line.trimStart()
-  const afterValue = isGitgraph ? undefined : readAfterValue(start)
-  const comment = isGitgraph
-    ? isComment(start, 0, true)
-    : afterValue !== undefined && afterValue.trim() !== ""
-  if (!comment || (!isGitgraph && !isValueToLineEnd(start))) return false
-  const quote = line.indexOf('"')
-  if (quote === -1 || quote !== line.lastIndexOf('"')) return false
+  const inComment = isGitgraph && isComment(start, 0, true)
+  if (!inComment) {
+    if (isGitgraph ? start !== "" : readAfterValue(start)?.trim() !== "")
+      return false
+    const indent = next.length - next.trimStart().length
+    const below = text.slice(line.length + 1)
+    if (endOfQuoteless(below, indent, isGitgraph) !== next.length) return false
+  }
+  const last = inComment ? line : next
+  const quote = last.indexOf('"')
+  if (quote === -1 || quote !== last.lastIndexOf('"')) return false
+  if (last.slice(0, quote).includes("%%")) return false
   // A `"` that a backslash escapes closes no string of the tree.
   let backslashes = 0
-  while (line[quote - 1 - backslashes] === "\\") backslashes++
+  while (last[quote - 1 - backslashes] === "\\") backslashes++
   if (backslashes % 2 === 1) return false
-  const rest = line.slice(quote + 1).trim()
+  const rest = last.slice(quote + 1)
+  if (inComment) {
+    const comment = rest.trim()
+    return comment === "" || isComment(comment, 0, false)
+  }
+  if (isGitgraph) return rest === ""
+  // The value as the formatter prints it, which it then leaves as it is.
   return (
-    rest === "" ||
-    isComment(rest, 0, false) ||
-    (!isGitgraph && isValueToLineEnd(rest))
+    rest.startsWith(": ") &&
+    skipDigits(rest, 2) > 2 &&
+    readAfterValue(rest) === ""
   )
 }
 

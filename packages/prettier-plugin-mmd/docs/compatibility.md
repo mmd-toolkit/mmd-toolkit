@@ -19928,14 +19928,16 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     [fixture:
     gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    The diagram is read in one reading from the first such block, so an
-    `accDescr {` block or an `options` section that an earlier block opens goes
-    on in a later one.
+    A block is read both in one reading from the first such block and from its
+    own start, and counts where either leaves a string open: inside an
+    `accDescr {` block or an `options` section that an earlier block opens, the
+    one reading has no string, but formatting can move where it ends, so more
+    can be kept than needed.
 
     [fixture:
-    pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+    pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
     [fixture:
-    gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+    gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
 
     Any other hidden yaml block keeps nothing.
 

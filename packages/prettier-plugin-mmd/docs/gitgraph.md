@@ -829,11 +829,13 @@ value or which statement a removal takes:
   title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  The diagram is read in one reading from the first such block, so an
-  `accDescr {` block or an `options` section that an earlier block opens goes on
-  in a later one.
+  A block is read both in one reading from the first such block and from its own
+  start, and counts where either leaves a string open: inside an `accDescr {`
+  block or an `options` section that an earlier block opens, the one reading has
+  no string, but formatting can move where it ends, so more can be kept than
+  needed.
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement that runs over several lines once the directives are removed, as a
@@ -931,14 +933,24 @@ gitgraph/escaped-quotes/quote-joined-by-a-removal-kept] [fixture:
 gitgraph/escaped-quotes/name-with-options-kept] [fixture:
 gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
 
-A string is passed over where 10.9.8 reads only a comment after its quote and
-the string of the tree closes at the one `"` left on that line, one that no
-backslash escapes, with at most a comment after it: the two readings meet again
-at the next line.
+A string is passed over in two cases, since the two readings meet again at a
+later line: where a comment follows its quote and the string of the tree closes
+at the one `"` left on that line, with at most a comment after it; and where
+nothing follows its quote on the line and the string of the tree closes at the
+one `"` of the next line, which 10.9.8 reads as an accessibility statement or a
+comment, with nothing after it. In both, no backslash escapes that `"` and no
+`%%` precedes it on its line.
 
-[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced] [fixture:
+gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
 
-Where 10.9.8 rejects what stands further on, more is kept than needed.
+Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
+same after formatting.
+
+[fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed, and
+reading a hidden yaml block from its own start can keep more than needed too.
 
 Where anything else follows that quote on its line, 10.9.8 rejects the diagram
 before and after formatting, so no string keeps anything.

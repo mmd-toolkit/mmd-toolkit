@@ -885,11 +885,14 @@ gitGraph は、次の 3 つの場所のうち最初のものから、その前�
   [fixture: title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
   [fixture: title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-  そのようなブロックの最初のものから、図を続けて 1 回で読みます。
-  そのため、前のブロックが開いた`accDescr {` のブロックや `options` の区間は、
-  後のブロックにも続きます。
+  ブロックは、そのようなブロックの最初のものから続けて読むほかに、
+  それ自身の先頭からも読みます。
+  どちらかで文字列が開いたままなら数えます。
+  前のブロックが開いた`accDescr {` のブロックや `options` の区間の中では、
+  続けて読むと文字列は開きませんが、整形がその終わりを動かすことがあるためです。
+  そのため、必要より多く残すことがあります。
 
-  [fixture: title-and-common-values/quoted-yaml-after-open-options-spaced]
+  [fixture: title-and-common-values/quoted-yaml-after-open-options-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、改行を含むラベルや文字列など、
   ディレクティブを取り除いた後も複数行にわたる文の、1 行目を値に取る場合。
@@ -978,14 +981,24 @@ gitGraph
 [fixture: gitgraph/escaped-quotes/name-with-options-kept]
 [fixture: gitgraph/escaped-quotes/quote-opened-in-an-earlier-statement-kept]
 
-引用符の後で 10.9.8 がコメントだけを読む場合があります。
-木の文字列が同じ行の、逃がしのない 1 つの `"` で閉じ、
-その後にコメントしかなければ、この文字列は飛ばします。
-次の行で 2 つの読みが一致するためです。
+次の場合、この文字列は飛ばします。
+後の行で 2 つの読みが一致するためです。
+引用符の後で 10.9.8 がコメントを読み、木の文字列が同じ行の 1 つの `"` で閉じて、
+後にコメントしかない場合。
+引用符の後に何もなく、
+次の行を 10.9.8 がアクセシビリティの文かコメントとして読み、
+木の文字列がその行の 1 つの `"` で閉じて、後に何もない場合。
+どちらも、`"` は逃がしがなく、前に `%%` がないものに限ります。
 
-[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced]
+[fixture: gitgraph/escaped-quotes/comment-after-quote-spaced] [fixture:
+gitgraph/escaped-quotes/accessibility-line-after-quote-spaced]
+
+`"` の前に `%%` がある場合は、整形後も同じ図でも残します。
+
+[fixture: gitgraph/escaped-quotes/comment-mark-before-quote-kept]
 
 10.9.8 がその先を拒否する場合は、必要より多く残します。
+隠れた YAML のブロックを先頭からも読むことでも、必要より多く残すことがあります。
 
 その引用符の後の同じ行にほかのものが続く場合もあります。
 その場合、10.9.8 は整形の前も後も図を拒否します。

@@ -538,10 +538,12 @@ supplies a value or which statement a removal takes:
   accessibility-lines/quoted-yaml-below-commented-title-kept] [fixture:
   accessibility-lines/quoted-yaml-below-commented-marker-kept]
 
-  The diagram is read in one reading from the first such block, so an
-  `accDescr {` block that an earlier block opens goes on in a later one.
+  A block is read both in one reading from the first such block and from its own
+  start, and counts where either leaves a string open: inside an `accDescr {`
+  block that an earlier block opens, the one reading has no string, but
+  formatting can move where it ends, so more can be kept than needed.
 
-  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-spaced]
+  [fixture: accessibility-lines/quoted-yaml-after-open-description-block-kept]
 
   Any other hidden yaml block keeps nothing.
 
@@ -668,14 +670,25 @@ pie/escaped-quotes/quote-in-a-comment-line-spaced] [fixture:
 pie/escaped-quotes/quote-after-a-comment-line-kept] [fixture:
 pie/escaped-quotes/quote-opened-at-a-closing-quote-kept]
 
-A string is passed over where 10.9.8 reads only the value and a comment after
-its quote and the string of the tree closes at the one `"` left on that line,
-one that no backslash escapes, with at most a value or a comment after it: the
-two readings meet again at the next line.
+A string is passed over where only the value follows its quote on the line and
+the string of the tree closes on the next line, which 10.9.8 reads as a title,
+an accessibility statement, or a comment: at the one `"` there, one that no
+backslash escapes and no `%%` precedes, followed by the value as it is printed
+(`: 2`). The two readings meet again at a later line.
 
-[fixture: pie/escaped-quotes/comment-after-value-spaced]
+[fixture: pie/escaped-quotes/title-line-after-quote-spaced]
 
-Where 10.9.8 rejects what stands further on, more is kept than needed.
+A value in another form is kept, since formatting would change that line.
+
+[fixture: pie/escaped-quotes/title-line-value-unspaced-kept]
+
+Where a `%%` precedes the `"`, the text is kept, also where 10.9.8 draws the
+same after formatting.
+
+[fixture: pie/escaped-quotes/comment-after-value-kept]
+
+Where 10.9.8 rejects what stands further on, more is kept than needed, and
+reading a hidden yaml block from its own start can keep more than needed too.
 
 Where anything else follows that quote, 10.9.8 rejects the diagram before and
 after formatting, so no string keeps anything.

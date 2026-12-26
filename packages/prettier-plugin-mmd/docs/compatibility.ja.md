@@ -19967,12 +19967,16 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [fixture: gitgraph/title-and-common-values/quoted-yaml-quote-after-endless-in-options-spaced]
     [fixture: gitgraph/title-and-common-values/quoted-yaml-after-name-with-options-kept]
 
-    そのようなブロックの最初のものから、図を続けて 1 回で読みます。
-    そのため、前のブロックが開いた`accDescr {` のブロックや `options` の区間は、
-    後のブロックにも続きます。
+    ブロックは、そのようなブロックの最初のものから続けて読むほかに、
+    それ自身の先頭からも読みます。
+    どちらかで文字列が開いたままなら数えます。
+    前のブロックが開いた`accDescr {` のブロックや `options` の区間の中では、
+    続けて読むと文字列は開きませんが、
+    整形がその終わりを動かすことがあるためです。
+    そのため、必要より多く残すことがあります。
 
-    [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-spaced]
-    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-spaced]
+    [fixture: pie/accessibility-lines/quoted-yaml-after-open-description-block-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-after-open-options-kept]
 
     ほかの隠れた YAML のブロックは、何も残しません。
 
