@@ -2643,8 +2643,8 @@ mermaid.js は `#35;` をエンティティとして読み、行を拒否しま�
 後ろにある空の文が `;` を与え続けるのは、その行を印字する形に整えた後も、
 その `;` が読まれる場合だけです。
 そのため、`;` を与える文が 2 つの空の文だけで、どちらの行も、
-空白を整えると行の規則がその `;` を無視する形なら、1 行目は空白を残し、
-2 行目は整えます。
+空白を整えると行の規則がその `;` を無視する形なら、
+1 行目はその `;` に要る隙間を書かれたままにし、2 行目は整えます。
 
 [fixture: kept-lines/heading-before-directive]
 [fixture: kept-lines/label-before-comment]
@@ -2758,7 +2758,8 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 [test: agentflow: spacing where a blank connector name stands before the semicolon of a flow]
 
 `global` の中では、読まれる `;` が空の文になり、ある flow が `;` を持ち、
-`global` のどの文も `;` を与えていない場合に、行の空白を書かれたままにします。
+`global` のほかの文が `;` を与え続けると言えない場合に、
+行の空白を書かれたままにします。
 `;` の前に区切りと空の説明ブロックがある場合も同じです。
 そのため `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
 `;` を持つ flow がない図の `global` の中では空白を入れます。
@@ -2779,6 +2780,24 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 [test: agentflow: a global drops the empty statement before a line where one of two stays]
 [test: agentflow: a global drops the empty statement before a line that is printed as written]
 [test: agentflow: a global drops the empty statement before a line that keeps its own spacing]
+
+印字でメンバーから外れる `;` と、メンバーに増える `;` は、
+図全体でまとめて判断します。
+どの行の空白を整えても、説明ブロックで行を分けても、
+行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
+そのため、ほかの行の変更でメンバーが保たれる行は、空白を入れます。
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` を `global` に書き、
+その下の `flow` にもう一度書くと、どちらの行にも空白を入れます。
+`global` が得る `;` が、`flow` の `;` を外すためです。
+代わりに、そのような `flow` の下の `global` に、
+`A-->click;style A fill:red;B:[ #z];;accDescr {d}` がある場合は、
+その行の空白を整えるとその `;` が失われるので、
+`flow` の行はスタイルの並びを書かれたままにします。
+
+[test: agentflow: a flow below a global line that gets a semicolon is spaced]
+[test: agentflow: a flow keeps its spacing beside a global line that loses its semicolon]
+[test: agentflow: a global is spaced where another global gives the semicolon]
+[test: agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、
 印字では行頭になることがあります。
@@ -2820,6 +2839,24 @@ click で終わる名前が読むことになる所では印字しません。
 [test: agentflow: a semicolon that a moved flow would read after a description block]
 [test: agentflow: a separator before a split description block in a flow becomes a line break]
 [test: agentflow: a semicolon that a click id would take after a description block]
+
+説明ブロックで行を分けることでも、このような `;` が外れたり増えたりします。
+メンバーが変わる行は、書かれたままにします。
+`flow` の中の `A[style:#x];; accDescr {%%{b}%%d} connector #x;` は、
+ブロックの後で分けると、
+メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
+書かれたままにします。
+`accDescr {d}` なら、`;` が単独の行に残るので分けます。
+flow がすでに `;` のメンバーを持つ場合も分けます。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` は、
+分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
+
+[test: agentflow: a split that would ignore a semicolon of a flow keeps the line]
+[test: agentflow: a split that would ignore a semicolon of a global keeps the line]
+[test: agentflow: a split that keeps the semicolon of a flow splits the line]
+[test: agentflow: a split that ignores a semicolon that the flow already has splits the line]
+[test: agentflow: a split that would read a semicolon into a flow keeps the line]
+[test: agentflow: a split that would read a semicolon into a global keeps the line]
 
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、

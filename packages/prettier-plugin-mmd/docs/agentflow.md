@@ -2445,7 +2445,7 @@ it counts where a flow lists a `;` and no other statement of a `global` is sure
 to give one. A later empty statement gives one only where its `;` is still read
 once its line is spaced as it is printed. So where only two such statements give
 one, each on a line where spacing would let the line rule ignore its `;`, the
-first line keeps its spacing, and the second is spaced.
+first line keeps the gaps that its `;` needs, and the second is spaced.
 
 [fixture: kept-lines/heading-before-directive] [fixture:
 kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
@@ -2556,11 +2556,11 @@ stands before a semicolon] [test: agentflow: spacing where a blank connector
 name stands before the semicolon of a flow]
 
 In a `global`, the spacing of a line stays where the read `;` would be an empty
-statement, a flow lists a `;`, and no statement of a `global` gives one, also
-where a separator and an empty description block stand before the `;`. So
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` is spaced in a `global`
-where no flow lists a `;`. Spacing also stays as written where it would let the
-line rule ignore a `;` of a `global` that counts: in
+statement, a flow lists a `;`, and no other statement of a `global` is sure to
+give one, also where a separator and an empty description block stand before the
+`;`. So `A-->click;style A fill:#f00,stroke:red;accDescr {};` is spaced in a
+`global` where no flow lists a `;`. Spacing also stays as written where it would
+let the line rule ignore a `;` of a `global` that counts: in
 `A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};`
 the space before `#z` stays.
 
@@ -2579,6 +2579,23 @@ the empty statement before a line where one of two stays] [test: agentflow: a
 global drops the empty statement before a line that is printed as written]
 [test: agentflow: a global drops the empty statement before a line that keeps
 its own spacing]
+
+The `;` that printing takes from the members or adds to them are judged
+together, for the whole diagram: those that spacing any line, or splitting it at
+a description block, would let the line rule ignore or read. So a line is spaced
+where the changes of another line keep the members. In
+`A-->click;style A fill:#f00,stroke:red;accDescr {};`, written in a `global` and
+again in a `flow` below it, both lines are spaced, since the `;` that the
+`global` gets takes the one of the `flow`. With
+`A-->click;style A fill:red;B:[ #z];;accDescr {d}` in a `global` below such a
+`flow` instead, spacing that line loses its `;`, so the line of the `flow` keeps
+its style list.
+
+[test: agentflow: a flow below a global line that gets a semicolon is spaced]
+[test: agentflow: a flow keeps its spacing beside a global line that loses its
+semicolon] [test: agentflow: a global is spaced where another global gives the
+semicolon] [test: agentflow: spacing kept where a later flow of the same id
+gives another member and then a semicolon]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written
@@ -2621,6 +2638,23 @@ colon becomes a line break] [test: agentflow: a semicolon that a moved flow
 would read after a description block] [test: agentflow: a separator before a
 split description block in a flow becomes a line break] [test: agentflow: a
 semicolon that a click id would take after a description block]
+
+Splitting a line at a description block can take or add such a `;` too, and a
+line where the members would change is printed as written. In a `flow`,
+`A[style:#x];; accDescr {%%{b}%%d} connector #x;` is kept, since splitting after
+the block would make the line rule ignore the second `;`, a member. With
+`accDescr {d}` it is split, since the `;` stays on a line of its own, and so it
+is where the flow already has a `;` as a member.
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` is kept, since
+the split would let the rule read the last `;`.
+
+[test: agentflow: a split that would ignore a semicolon of a flow keeps the
+line] [test: agentflow: a split that would ignore a semicolon of a global keeps
+the line] [test: agentflow: a split that keeps the semicolon of a flow splits
+the line] [test: agentflow: a split that ignores a semicolon that the flow
+already has splits the line] [test: agentflow: a split that would read a
+semicolon into a flow keeps the line] [test: agentflow: a split that would read
+a semicolon into a global keeps the line]
 
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other

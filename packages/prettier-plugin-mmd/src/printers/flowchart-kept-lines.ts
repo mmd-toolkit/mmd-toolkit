@@ -10,7 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
-  holdsSemicolonMember,
+  changesMemberLists,
 } from "./flowchart-clusters.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -221,9 +221,9 @@ function findKeptHeaderEnd(
       holdsKeptSemicolon(source, line, lineEndOf(source, offset))
     ) {
       // The header's `;` would stand before the statements of the body.
-      return holdsSemicolonMember(source, subgraph, offset)
-        ? undefined
-        : keptEnd
+      return changesMemberLists(source, [{ lost: [], gained: [offset] }])
+        ? keptEnd
+        : undefined
     }
   }
   return undefined

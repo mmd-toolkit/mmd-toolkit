@@ -416,6 +416,22 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 
+印字でメンバーから外れる `;` と、メンバーに増える `;` は、
+図全体でまとめて判断します。
+どの行の空白を整えても、説明ブロックで行を分けても、
+行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
+行を分けると mermaid.js が subgraph に載せるメンバーが変わる行は、
+書かれたままにします。
+subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
+ブロックの後で分けると、
+メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
+書かれたままにします。
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
+分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
+
+[fixture: statements-one-per-line/member-semicolon-before-split-description]
+[fixture: statements-one-per-line/read-semicolon-after-split-description]
+
 読み方が変わる場合は、それを変える `:` と `#` の間の隙間について、
 空白があるかないかを書かれたままにします。
 `A-->click;style A fill:red;B["a:b"]-->C#35;` では、
@@ -6019,6 +6035,7 @@ mermaid.js が文を取る順は読みません。
 [fixture: subgraph-header/blanks-after-block-generated-id-kept]
 [fixture: subgraph-header/blanks-after-block-two-blocks-kept]
 [fixture: subgraph-header/blanks-after-block-graph-kept]
+[fixture: subgraph-header/blanks-after-block-member-semicolon-kept]
 [fixture: subgraph-header/blanks-after-block-elk-vertex-kept]
 [fixture: subgraph-header/blanks-after-block-directive-kept]
 [fixture: subgraph-header/blanks-after-block-ignored-semicolon-kept]
