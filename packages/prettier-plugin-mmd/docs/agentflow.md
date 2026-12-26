@@ -2491,6 +2491,12 @@ from its ordinary layout of 50001 units in every version that counts (see
 
 [fixture: default-size-branches/size-below-planned-crossing]
 
+The `"` that ordinary layout adds around the labels count in the planned
+measurement. A diagram of 47500 units whose 500 labels each gain two is laid
+out, because the printed text stays below 50000.
+
+[fixture: default-size-branches/size-below-with-added-quotes]
+
 The complete text and ending stay as written with a restored host BOM. They also
 stay as written when indentation would grow the text, because that changes the
 drawing in every version that counts, with either layout (see

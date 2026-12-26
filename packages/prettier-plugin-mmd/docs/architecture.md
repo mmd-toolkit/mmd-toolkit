@@ -445,6 +445,18 @@ form, as Prettier prints no whitespace inside brackets (`f( a )` is printed
 
 [fixture: label-content/title-edge-whitespace-dropped]
 
+The whitespace after the `[` stays where the text starts with a `"` or `'` that
+has no partner inside the brackets: without it, the quote would open a label in
+quotes, which can run on to a later `"]` or `']`, so `service s[ "open ]` is
+printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
+counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
+`service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
+
+[fixture: label-content/open-quote-padding] [fixture:
+quotes/tag-quote-pair-both-removed]
+
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
 stretch moves no `;`, adds none and removes none, so the line rule selects the
