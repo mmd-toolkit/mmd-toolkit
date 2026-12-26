@@ -1465,9 +1465,6 @@ mermaid.js は、`title`、空白文字 1 つ（改行も含みます）、`#`�
 空行があると、最初の改行の次の文字は改行になります。
 次の行は、文、フィールド、`#` コメント、ディレクティブの行、
 本体の `}` のどれでもかまいません。
-mermaid.js は `%%` のコメント行を、
-その前の空行とディレクティブだけの行ごと取り除くので、
-そうしたコメント行が続くときは、最後のコメント行の後に空行を置きます。
 
 [fixture: comments/title-as-target-before-hash]
 [fixture: accessibility-statements/title-after-class-and-space]
@@ -1479,7 +1476,16 @@ mermaid.js は `%%` のコメント行を、
 [fixture: blank-lines/title-in-mixed-case]
 [fixture: directives/title-before-ignored-semicolon-and-space]
 [fixture: blank-lines/title-before-directive-line]
+
+mermaid.js は `%% c` のようなコメント行を、
+直前の空行やディレクティブだけの行と一緒に取り除きます。
+こうしたコメント行が続くときは、必要な空行を最後のコメント行の後に置きます。
+`%%` だけの行は mermaid.js が取り除かないので、その前に空行を置きます。
+
 [fixture: blank-lines/title-as-final-value-before-comment]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: blank-lines/title-before-bare-percents]
 
 空行がなくても mermaid.js が題と読まない所には、空行を足しません。
 `title` の後の同じ行に空白が残る所、次の行が 1 桁目から `#` コメントで始まる所、
@@ -1755,10 +1761,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -2480,7 +2493,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
 
-ディレクティブだけの行の前の行が、
+空白を挟まないディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
@@ -2506,6 +2519,10 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
+コメント行の前にあるディレクティブの行も、
+mermaid.js がコメントと一緒に取り除くので字下げします。
+ディレクティブの間に空白がある行は、前に空行を置き ([空行](#空行)を参照)、
+字下げします。
 引用符で囲んだ `title` の後と、`class`、`classDef`、
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
@@ -2513,6 +2530,15 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
+[fixture: directives/spaced-directives-after-title-before-brace]
+[fixture: directives/spaced-directives-after-title-before-relationship]
+[fixture: directives/directive-after-title-before-comment]
+[fixture: directives/directives-after-title-around-comment]
+[fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: directives/title-blank-and-directive-before-brace]
+[fixture: directives/title-blank-and-directive-at-end]
+[fixture: directives/title-comment-blank-and-directive-before-brace]
+[fixture: directives/title-directive-comment-blank-and-directive-at-end]
 [fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
 [fixture: directives/after-class-definition-value-title]

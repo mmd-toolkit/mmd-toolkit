@@ -36,15 +36,23 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The indentation written in the input is not kept. Whitespace at the start of a
-line is nothing to mermaid.js, so the printer chooses the indentation from the
-structure alone, and one rule per level prints the same text whatever the input
-was indented with. The one exception is a line that follows a line ending with
-`title:`, where mermaid.js reads that whitespace as the start of a title; the
-empty line printed there (see [Blank lines](#blank-lines)) lets that line be
-indented like any other.
+Whitespace at the start of a statement normally has no effect on how mermaid.js
+reads it. The printer therefore chooses the indentation from the structure of
+the diagram, so the same statement at the same level gets the same indentation
+however it was indented in the input, except in a data block that is printed as
+written.
 
 [fixture: indentation/sections]
+
+When a line ends with the participant id `title` (in any letter case) followed
+by a colon, mermaid.js can read the indentation of the next line as the start of
+a title. The empty line printed in that case (see [Blank lines](#blank-lines))
+lets the next line take its usual indentation. In `A ->> B: title:`, `title:` is
+the message text, so the printer adds no empty line.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+indentation/title-colon-in-message-text]
 
 Input
 ([indentation/blocks-input.mmd](../tests/fixtures/sequence/indentation/blocks-input.mmd)):
@@ -311,10 +319,7 @@ title (see
 [The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
 rule 14); with the empty line, the character after the first line feed is a line
 feed. The line that follows may be a statement, a `#` comment, a line of
-directives, or the `end`, `else`, `and`, or `option` of a block. mermaid.js
-removes a `%%` comment line together with the empty lines and the lines of
-directives before it, so where such comment lines follow, the empty line stands
-after the last of them.
+directives, or the `end`, `else`, `and`, or `option` of a block.
 
 [fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
 statements-one-per-line/title-id-mixed-case] [fixture:
@@ -327,8 +332,20 @@ comments/title-as-message-destination-before-hash] [fixture:
 blank-lines/title-as-message-destination-before-end] [fixture:
 statements-one-per-line/title-id-semicolon-before-else] [fixture:
 blank-lines/title-id-before-and] [fixture:
-statements-one-per-line/title-id-semicolon-before-option] [fixture:
-blank-lines/title-as-message-destination-before-comment-and-end]
+statements-one-per-line/title-id-semicolon-before-option]
+
+mermaid.js removes a comment line such as `%% c` together with any empty lines
+and lines of directives immediately before it. When an empty line is needed, the
+printer puts it after the last such comment line. A line containing only `%%`
+stays in the text that mermaid.js reads, so the empty line goes before it.
+
+[fixture: blank-lines/title-as-message-destination-before-comment-and-end]
+[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
+[fixture: blank-lines/title-id-blank-before-semicolon-and-comment] [fixture:
+blank-lines/title-id-before-style-comment-and-message] [fixture:
+blank-lines/title-id-before-style-comment-and-end] [fixture:
+blank-lines/title-id-before-style-comment-and-blank] [fixture:
+blank-lines/title-id-before-bare-percents]
 
 No empty line is added where mermaid.js reads no title without one: where
 whitespace or a `;` that mermaid.js reads stays after `title:` on its line,
@@ -338,10 +355,13 @@ with no whitespace between them, and at the end of the diagram.
 
 [fixture: statements-one-per-line/title-id-space-before-semicolon] [fixture:
 blank-lines/title-before-kept-semicolon] [fixture:
+blank-lines/title-id-with-two-kept-semicolons] [fixture:
 blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
 blank-lines/title-before-semicolon-at-first-column-zero-width] [fixture:
 directives/title-id-directive-before-end-zero-width] [fixture:
-blank-lines/title-at-end-of-diagram]
+directives/title-id-directive-moved-from-end-zero-width] [fixture:
+blank-lines/title-at-end-of-diagram] [fixture:
+blank-lines/title-id-before-final-style-comment]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
@@ -3057,16 +3077,22 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. At the end
-of a line of text other than the last, a no-break space and a U+3000 change the
-accessible text, so they stay as written.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. At the end of a line of text
+other than the last, a no-break space and a U+3000 change the accessible text,
+so they stay as written.
 
 [test: accessibility blocks: sequence runs before an ignored semicolon that text
 follows] [test: accessibility blocks: sequence runs before an ignored semicolon

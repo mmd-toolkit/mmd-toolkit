@@ -1126,6 +1126,27 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * What `findBreaksAfterTitle` asks of a line of items, printed as `run`
+   * (see `Line.itemLine` and `Line.stopsTitle`).
+   */
+  function itemLineFacts(
+    run: ItemRun,
+    printsCommentLine: boolean,
+    directivesOnly: boolean,
+  ): Pick<Line, "itemLine" | "stopsTitle"> {
+    const first = source.text[run.range[0]]
+    return {
+      ...(printsCommentLine
+        ? { itemLine: "comment" }
+        : directivesOnly
+          ? { itemLine: "directives" }
+          : {}),
+      stopsTitle:
+        (directivesOnly && !run.spaceWithin) || first === "#" || first === ";",
+    }
+  }
+
+  /**
    * mermaid.js reads one whitespace character, a line feed included, and the
    * characters after it as the title that a word `title` or `title:` starts.
    * So an empty line follows a printed line that ends with such a word
@@ -1134,12 +1155,18 @@ export function printBlock<Statement extends Positioned>(
    * directives before it, so the empty line stands after the last comment line
    * that follows. A line that mermaid.js does not read as a title at the first
    * column needs none there. `following` are the lines of the block and the
-   * items before what closes it; the result is the position of each line that
+   * items before what closes it. `breaks` holds the position of each line that
    * takes an empty line before it, and `following.length` for one before the
-   * closing.
+   * closing; `atFirstColumn` holds the directive lines right after such a word
+   * that stand at the first column instead (see
+   * `Line.firstColumnAfterTitle`).
    */
-  function findBreaksAfterTitle(following: readonly Line[]): Set<number> {
+  function findBreaksAfterTitle(following: readonly Line[]): {
+    breaks: Set<number>
+    atFirstColumn: Set<number>
+  } {
     const breaks = new Set<number>()
+    const atFirstColumn = new Set<number>()
     for (const [index, line] of following.entries()) {
       if (line.endsAtTitleWord !== true) continue
       let at = index + 1
@@ -1147,11 +1174,25 @@ export function printBlock<Statement extends Positioned>(
         if (following[item].itemLine === "comment") at = item + 1
       }
       const target = following[at]
+      // Where no empty line stands before the directive lines, mermaid.js reads
+      // them as the line after the word, also after the comment lines that it
+      // removes.
+      const movesToFirstColumn =
+        target?.firstColumnAfterTitle === true && !target.blankBefore
       const startsAtFirstColumn =
+        movesToFirstColumn ||
         (target?.writtenIndentation ?? rules.indentationAfterTitle) === ""
       if (!(target?.stopsTitle === true && startsAtFirstColumn)) breaks.add(at)
+      else if (movesToFirstColumn) {
+        for (
+          let item = at;
+          following[item]?.firstColumnAfterTitle === true;
+          item++
+        )
+          atFirstColumn.add(item)
+      }
     }
-    return breaks
+    return { breaks, atFirstColumn }
   }
 
   /**
@@ -1230,7 +1271,7 @@ export function printBlock<Statement extends Positioned>(
           : undefined) ??
         keptIndentation(
           unindented ||
-            (readsWhitespace && line.directivesOnly) ||
+            (!breaksAfterTitle && readsWhitespace && line.directivesOnly) ||
             (rejectsLineRightAfterIt &&
               index === 0 &&
               !line.blankBefore &&
@@ -1257,15 +1298,10 @@ export function printBlock<Statement extends Positioned>(
           : { writtenBreakBefore: triviaBreakBefore(line.run.range[0]) }),
         blankBefore: hasBodyLines() && line.blankBefore,
         endsWithWhitespace: line.run.endsWithWhitespace,
-        ...(line.printsCommentLine
-          ? { itemLine: "comment" }
-          : line.directivesOnly
-            ? { itemLine: "directives" }
-            : {}),
-        stopsTitle:
-          (line.directivesOnly && !line.run.spaceWithin) ||
-          source.text[line.run.range[0]] === "#" ||
-          source.text[line.run.range[0]] === ";",
+        ...itemLineFacts(line.run, line.printsCommentLine, line.directivesOnly),
+        ...(breaksAfterTitle && readsWhitespace && line.directivesOnly
+          ? { firstColumnAfterTitle: true }
+          : {}),
         spaceLineBefore: keepsWhitespaceLines && line.whitespaceLineBefore,
         ...(indentation === undefined
           ? {}
@@ -2019,8 +2055,7 @@ export function printBlock<Statement extends Positioned>(
           ...writtenBreak,
           blankBefore,
           endsWithWhitespace: false,
-          itemLine: "directives",
-          stopsTitle: !directiveLine.spaceWithin,
+          ...itemLineFacts(directiveLine, false, true),
         })
       }
       pushLine({
@@ -2122,7 +2157,8 @@ export function printBlock<Statement extends Positioned>(
         : keptIndentation(
             gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
-                readsWhitespaceAfter(printedBefore(statements.length)) ||
+                (!breaksAfterTitle &&
+                  readsWhitespaceAfter(printedBefore(statements.length))) ||
                 (startsLineRightAfterRejecting(gap, statements.length) &&
                   gap.leading?.spaceWithin !== true)),
             endsAfterTakingComment && gap.leadingDirectivesOnly,
@@ -2135,21 +2171,30 @@ export function printBlock<Statement extends Positioned>(
       ? null
       : {
           doc: gap.leading.doc,
-          blankBefore: false,
+          // Directives that move to a line of their own keep the empty line
+          // before them (see `linesWithEndLeading`).
+          blankBefore: endLeadingDirectivesOnly && lines.length > 0 && endBlank,
           endsWithWhitespace: gap.leading.endsWithWhitespace,
           writtenIndentation: endLeadingIndentation,
-          ...(gap.leadingPrintsCommentLine
-            ? { itemLine: "comment" }
-            : endLeadingDirectivesOnly
-              ? { itemLine: "directives" }
-              : {}),
-          stopsTitle:
-            (gap.leadingDirectivesOnly && !gap.leading.spaceWithin) ||
-            source.text[gap.leading.range[0]] === "#" ||
-            source.text[gap.leading.range[0]] === ";",
+          ...itemLineFacts(
+            gap.leading,
+            gap.leadingPrintsCommentLine,
+            endLeadingDirectivesOnly,
+          ),
+          ...(breaksAfterTitle &&
+          gap.leadingDirectivesOnly &&
+          readsWhitespaceAfter(printedBefore(statements.length))
+            ? { firstColumnAfterTitle: true }
+            : {}),
         }
   const following = endLine === null ? lines : [...lines, endLine]
-  for (const index of findBreaksAfterTitle(following)) {
+  const { breaks, atFirstColumn: movedToFirstColumn } =
+    findBreaksAfterTitle(following)
+  for (const index of movedToFirstColumn) {
+    if (index < lines.length)
+      lines[index] = { ...lines[index], writtenIndentation: "" }
+  }
+  for (const index of breaks) {
     if (index < lines.length) {
       lines[index] = { ...lines[index], blankBefore: true }
       // A closing that stays on the last line has no line break before it.
@@ -2193,7 +2238,9 @@ export function printBlock<Statement extends Positioned>(
     lines,
     endLeading: gap.leading,
     endLeadingDirectivesOnly,
-    endLeadingIndentation,
+    endLeadingIndentation: movedToFirstColumn.has(lines.length)
+      ? ""
+      : endLeadingIndentation,
     endBlank,
     keepsBlankBeforeClosing,
     closingJoin,

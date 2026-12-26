@@ -62,6 +62,12 @@ export interface Line {
    */
   readonly itemLine?: "comment" | "directives"
   /**
+   * Whether the line holds only directives and takes the first column where it
+   * is the line that mermaid.js reads after a word that starts a title (see
+   * `findBreaksAfterTitle` in blocks.ts).
+   */
+  readonly firstColumnAfterTitle?: boolean
+  /**
    * Whether the line, at the first column, is not read as the title of a word
    * on the line before it: it starts with a `#` comment or a `;`, or holds
    * only directives that touch each other.

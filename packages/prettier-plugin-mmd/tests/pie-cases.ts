@@ -423,4 +423,11 @@ export const pieCases: readonly PieCase[] = [
     output: "pie\n  accDescr: D\n  %%{x}%% %% c\n",
     options: {},
   },
+  {
+    name: "pie: a row after a nested directive whose remainder does not parse",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\naccDescr:\n"a":1\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  accDescr:\n  "a":1\n',
+    options: {},
+  },
 ]

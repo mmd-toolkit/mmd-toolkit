@@ -13,7 +13,7 @@ import {
 import {
   expectToken,
   layoutKeywordHeader,
-  readsIndentationAfterTitle,
+  findEndOfTitleLine,
 } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import { indentationOf } from "./lines.ts"
@@ -234,13 +234,13 @@ function bodyBlockRules(
 }
 
 /**
- * Whether the statement or field ends with the unquoted name or value `title`,
- * and the whitespace before a directive on a later line would follow it. The
- * lexer reads `title`, one whitespace character, a line feed included, and
- * more characters on the next line as a title, which the grammar rejects, so
- * the directive lines after it stand at the first column
- * (docs/requirement.md, Directives). The names of a `class`, `classDef`, or
- * `style` statement are read in another context.
+ * Whether the statement or field ends its line with the unquoted name or value
+ * `title`. The lexer reads `title`, one whitespace character, a line feed
+ * included, and more characters on the next line as a title, which the grammar
+ * rejects, so the directive lines after it stand at the first column where the
+ * printed lines let mermaid.js read them so (docs/requirement.md, Directives).
+ * The names of a `class`, `classDef`, or `style` statement are read in another
+ * context.
  */
 function readsWhitespaceAfterTitleName(
   source: Source,
@@ -254,7 +254,7 @@ function readsWhitespaceAfterTitleName(
       : last.type === "RequirementLiteral"
         ? last.value
         : ""
-  return readsIndentationAfterTitle(source, text, last.range[1])
+  return findEndOfTitleLine(source, text, last.range[1]) !== undefined
 }
 
 /** The name or value that the statement context reads at the end of the statement or field. */

@@ -1412,20 +1412,17 @@ export function toAsciiLowerCase(text: string): string {
 }
 
 /**
- * Whether `name`, which ends at `end`, is `title` in any letter case, and
- * mermaid.js reads the whitespace before a directive on a later line as what
- * follows it: at most directives, each touching what precedes it, and then
- * spaces and tabs, which are not printed there, stand between the name and the
- * end of its line, and the line that mermaid.js then reads is not empty. A
- * comment region takes the empty lines and the lines of directives before its
- * comment with it (common.md, Comment lines).
+ * The line feed that ends the line of `name`, which ends at `end`, where the
+ * name is `title` in any letter case and at most directives, each touching what
+ * precedes it, and then spaces and tabs, which are not printed there, stand
+ * after it.
  */
-export function readsIndentationAfterTitle(
+export function findEndOfTitleLine(
   source: Source,
   name: string,
   end: number,
-): boolean {
-  if (toAsciiLowerCase(name) !== "title") return false
+): number | undefined {
+  if (toAsciiLowerCase(name) !== "title") return undefined
   let offset = end
   for (;;) {
     const directive = findClosedDirectiveRangeStartingAt(source, offset)
@@ -1433,8 +1430,24 @@ export function readsIndentationAfterTitle(
     offset = directive[1]
   }
   while (isSpaceOrTab(source.text[offset] ?? "")) offset++
-  if (source.text[offset] !== "\n") return false
-  let position = offset + 1
+  return source.text[offset] === "\n" ? offset : undefined
+}
+
+/**
+ * Whether mermaid.js reads the whitespace before a directive on a later line as
+ * what follows the name `title` at `end`: the name ends its line (see
+ * `findEndOfTitleLine`), and the line that mermaid.js then reads is not empty.
+ * A comment region takes the empty lines and the lines of directives before its
+ * comment with it (common.md, Comment lines).
+ */
+export function readsIndentationAfterTitle(
+  source: Source,
+  name: string,
+  end: number,
+): boolean {
+  const lineFeed = findEndOfTitleLine(source, name, end)
+  if (lineFeed === undefined) return false
+  let position = lineFeed + 1
   for (;;) {
     const region = findCoveringRange(source.commentRegions, position)
     if (region === undefined) break

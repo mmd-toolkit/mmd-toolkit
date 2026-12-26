@@ -2078,8 +2078,16 @@ U+2028 や U+2029 を横の空白とともに落とします。
 空白 1 つにします。
 最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
 書かれたまま残します。
+その `;` が `{` の行にあるときは、同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
 `;` の前の空白を印字しません。
+ただし、`;` の後に U+2028 か U+2029 があるときは除きます。
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときと、
+`{` の行で、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
@@ -2108,6 +2116,11 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase line-separator-after-the-opening-brace]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
+[test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
+[test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
