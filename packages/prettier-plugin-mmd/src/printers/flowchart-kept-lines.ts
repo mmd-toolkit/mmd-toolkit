@@ -46,11 +46,11 @@ import {
   findSemicolonLeftByBlock,
 } from "./graph-kept-lines.ts"
 
-/** Placement of the blocks is shared by the line and name printers. */
+/** The end of the last block kept with each header, or `"move"` for a split. */
 interface FlowchartKeptLines extends GraphKeptLines<FlowchartStatement> {
   readonly headerBlocks: ReadonlyMap<
     FlowchartSubgraphStatement,
-    "keep" | "move"
+    number | "move"
   >
 }
 
@@ -111,7 +111,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const kept = { joined, verbatim, ownIndentation }
   const lines = completeKeptLines(source, kept)
   // A nested header can keep the line of its parent's separator.
-  const headerBlocks = new Map<FlowchartSubgraphStatement, "keep" | "move">()
+  const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
@@ -120,12 +120,16 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     if (subgraph.type !== "FlowchartSubgraphStatement") continue
     const blocks = findBlockRun(source, subgraph)
     if (blocks.length === 0) continue
-    const keptBlocks = findHeaderBlocks(source, subgraph, blocks, lines)
-    headerBlocks.set(subgraph, keptBlocks.length > 0 ? "keep" : "move")
-    if (keptBlocks.length === 0) continue
-    joined.add(lineStartOf(source, subgraph.range[0]))
-    for (const block of keptBlocks)
-      joined.add(lineStartOf(source, block.range[1] - 1))
+    const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
+    headerBlocks.set(subgraph, end ?? "move")
+    if (end === undefined) continue
+    // The block can start on the last line of a multiline name or title.
+    for (
+      let line = lineStartOf(source, subgraph.range[0]);
+      line < end;
+      line = lineEndOf(source, line) + 1
+    )
+      joined.add(line)
   }
   for (const line of findLinesBeforeDirectionStatement(
     source,
@@ -195,20 +199,21 @@ export function findSemicolonOnLaterLine(
 }
 
 /**
- * The empty description blocks that stay with a subgraph header. Whitespace
- * around them can be part of the name (see `canMoveHeaderBlocks`). Even where
- * the name allows a split, a `;` that stays on the last block's line must
- * still end the header. A line break before the block would make that `;` a
- * member (diagrams/flowchart.md, Empty description blocks before a separator;
- * docs/flowchart.md, Subgraph header).
+ * The end of the last empty description block kept with the header. Whitespace
+ * around the blocks can be part of the name (see `canMoveHeaderBlocks`).
+ * Even where the name allows a split, moving a block whose line keeps the
+ * header's `;` would make it a new member unless the body already starts
+ * with an empty statement (diagrams/flowchart.md, Empty description blocks
+ * before a separator; docs/flowchart.md, Subgraph header).
  */
-function findHeaderBlocks(
+function findKeptHeaderEnd(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
   blocks: readonly FlowchartAccDescrBlockStatement[],
   kept: KeptLines,
-): readonly FlowchartAccDescrBlockStatement[] {
-  if (!canMoveHeaderBlocks(source, subgraph, blocks)) return blocks
+): number | undefined {
+  if (!canMoveHeaderBlocks(source, subgraph, blocks))
+    return blocks.at(-1)?.range[1]
 
   for (const [index, block] of blocks.entries()) {
     const line = lineStartOf(source, block.range[1] - 1)
@@ -217,15 +222,16 @@ function findHeaderBlocks(
     if (at === undefined) continue
     const offset = source.root.tokens[at].range[0]
     if (source.ignoredSemicolons.has(offset)) continue
+    if (subgraph.body[index + 1]?.type === "FlowchartEmptyStatement") continue
     // A verbatim line keeps every separator. On a joined line printInlineGap
     // keeps them together only where the line has a semicolon of its own.
     if (
       kept.verbatim.has(line) ||
       holdsKeptSemicolon(source, line, lineEndOf(source, offset))
     )
-      return blocks.slice(0, index + 1)
+      return block.range[1]
   }
-  return []
+  return undefined
 }
 
 /** A name can lose its quotes without touching a block that moves away. */

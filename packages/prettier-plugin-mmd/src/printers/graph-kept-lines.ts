@@ -41,6 +41,7 @@ import {
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
@@ -48,6 +49,7 @@ import {
   findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
+  previousRead,
   readDiagramText,
   textRead,
 } from "./source.ts"
@@ -168,7 +170,7 @@ const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
 /** The graph containers whose body is visited by the shared line rules. */
 function holdsStatements(
-  statement: GraphStatement,
+  statement: Node,
 ): statement is
   | FlowchartSubgraphStatement
   | AgentflowFlowStatement
@@ -550,11 +552,13 @@ function protectJoinedLine(
   /**
    * A subgraph or flow counts an empty statement as a member. For an ignored
    * `;` the tree has no such statement. Look past empty description blocks,
-   * which give no unit: after a separator the next `;` is itself a statement
+   * which give no unit. A separator and a completed block both leave the
+   * next `;` to start a statement. An empty statement already contributes
+   * that same member, so a second one changes nothing
    * (diagrams/flowchart.md, Empty description blocks before a separator;
    * diagrams/agentflow.md, Rejections outside the grammar).
    */
-  function readsAsMember(offset: number): boolean {
+  function affectsNameOrMembers(offset: number): boolean {
     const [node, parent] = nodesAt(source, offset)
     const empty =
       node?.type === "FlowchartEmptyStatement" ||
@@ -575,13 +579,30 @@ function protectJoinedLine(
       const wordEnd = findWordEnd(source, [start, before])
       if (wordEnd === start) return true
       const [previous] = nodesAt(source, wordEnd - 1)
-      if (
-        previous?.type !== "FlowchartAccDescrBlockStatement" &&
-        previous?.type !== "AgentflowAccDescrBlockStatement"
-      )
+      // A separator belongs to the container. A `;` already counted as a
+      // member has an empty statement of its own.
+      if (previous === container)
         return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
-      if (previous.value !== null) return true
-      before = previous.range[0]
+      // After the name and its empty blocks, reading the ignored `;` would
+      // make the blanks before it part of the name (docs/flowchart.md,
+      // Subgraph header). Keep the same id wherever the diagram names it.
+      if (
+        container.type === "FlowchartSubgraphStatement" &&
+        previous === container.name
+      )
+        return (
+          keptHeaderSpace(source, container) === "after-blocks" &&
+          isWhitespace(source.text[previousRead(source, offset)])
+        )
+      if (
+        previous?.type === "FlowchartAccDescrBlockStatement" ||
+        previous?.type === "AgentflowAccDescrBlockStatement"
+      ) {
+        if (previous.value !== null) return true
+        before = previous.range[0]
+        continue
+      }
+      return previous !== undefined && holdsStatements(previous)
     }
   }
 
@@ -590,7 +611,7 @@ function protectJoinedLine(
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       findValueHolder(source, offset) !== undefined ||
-      readsAsMember(offset)
+      affectsNameOrMembers(offset)
     )
   }
 

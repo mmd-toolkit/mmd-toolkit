@@ -282,9 +282,10 @@ which `;` the line rule ignores before and after spacing the whole line. The
 spacing changes the reading where mermaid.js would start ignoring a `;` that it
 needs after a statement, or would start reading a `;` that completes an entity
 (`#word;`) or becomes part of a value, including the title or description that a
-written `accTitle:` or `accDescr:` reads to the end of the line. A `;` that is
-newly read and only separates statements changes nothing, and neither does a
-newly ignored `;` that ends the line and that no statement needs.
+written `accTitle:` or `accDescr:` reads to the end of the line. Reading a `;`
+can also make the preceding space part of a [subgraph name](#subgraph-header). A
+`;` that is newly read and only separates statements changes nothing, and
+neither does a newly ignored `;` that ends the line and that no statement needs.
 
 The reading also changes where a `;` becomes a member of a subgraph. An empty
 description block gives mermaid.js no token. In
@@ -296,6 +297,14 @@ since some of the versions that count reject the diagram with that extra member
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
+
+The `end` of a nested subgraph needs no separator. In `end accDescr {};`,
+reading the last `;` would likewise add a member to the enclosing subgraph. In
+`subgraph s;;accDescr {};`, the second `;` is already a member. Only the first
+`;` read as a member counts, so the style list is spaced as usual.
+
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end] [fixture:
+statements-one-per-line/ignored-semicolon-already-a-member]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
@@ -5202,7 +5211,7 @@ subgraph-header/long-markdown-title-runs-kept]
 
 So does the whitespace around the empty description blocks written on the line
 of the header: before a block, between two blocks, and between the last block
-and a `;`, as in `subgraph "S"accDescr {} accDescr {}` and
+and a `;` that mermaid.js reads, as in `subgraph "S"accDescr {} accDescr {}` and
 `subgraph "U"accDescr {} ;`.
 
 [fixture: subgraph-header/whitespace-before-first-block-kept]
@@ -5252,14 +5261,15 @@ not count as something that stands there.
 
 Formatting can change the id of such a line, and of a line with more than one
 whitespace character before its name (below). These lines are decided together,
-once for the whole diagram. All of them are kept as written where another
+once for the whole diagram. Their headers stay as written where another
 statement names the name of one of them, or `subGraph` followed by digits alone,
 or where one of them has such a name itself. A vertex, the id of a link, a
 `style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
 subgraph name an id, wherever they stand. The value of an accessibility
 statement inside a subgraph also names an id, since it is a member of that
-subgraph. With `accDescr: subGraph0` in `subgraph T`, some of the versions that
-count reject the diagram if the earlier `subgraph  S` becomes `subgraph S` (see
+subgraph. With `accDescr: subGraph0` in `subgraph T`, changing the earlier
+`subgraph  S` to `subgraph S` makes some of the versions that count reject the
+diagram and others draw it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where nothing names such an id, all of the lines are formatted. The rule reads
 which ids the diagram names, not the order in which mermaid.js takes the
@@ -5292,13 +5302,27 @@ subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
 subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
 blocks of a subgraph line that a click names]
 
+In `style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;`, the line rule
+ignores the last `;`, so the space before it counts as whitespace at the end of
+the line. Where the rule above keeps the header, the style list keeps its
+spacing too. A space after `fill:` would make mermaid.js read the `;`. With the
+space before the `;`, some of the versions that count would then change the id
+from `S` to `subGraph0`. Removing the space would change the id from `subGraph0`
+to `S` in the version that reads trailing whitespace into the name. A later
+`click S href "u"` would then give the cluster the class `clickable` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: subgraph-header/ignored-semicolon-after-block-description] [fixture:
+subgraph-header/ignored-semicolon-after-block-title] [fixture:
+subgraph-header/ignored-semicolon-after-block-click]
+
 Where the line of the header holds no whitespace outside the blocks from the end
-of the name to its first `;`, the name is read alone. Unless that `;` stays on
-the line (below), each block is printed on a line of its own, as
-[Statements one per line](#statements-one-per-line) prints the statements:
-`subgraph "S"accDescr {}` is printed `subgraph S` with `accDescr {}` on the next
-line. Whitespace that only the line break follows does not count here either,
-apart from the same case.
+of the name to its first `;`, the name is read alone. Unless moving the blocks
+would add that `;` to the members of the subgraph (below), each block is printed
+on a line of its own, as [Statements one per line](#statements-one-per-line)
+prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
+`accDescr {}` on the next line. Whitespace that only the line break follows does
+not count here either, apart from the same case.
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
@@ -5323,24 +5347,38 @@ a directive after an empty description block that touches a subgraph name, in a
 flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
 
-Where the `;` that ends the header stays on the line where an empty description
-block ends, the block stays with the header, even when it spans lines. In
-`subgraph "S"accDescr {` followed by `};B;%%x`, the second line stays together
-because `%%x` is a vertex. A line break before `accDescr` would end the header
-and make the `;` after `}` a member of the subgraph. Some of the versions that
-count reject that form (see
+A block stays with the header if moving it would turn the `;` that ends the
+header into a new member of the subgraph. In `subgraph "S"accDescr {` followed
+by `};B;%%x`, the second line stays together because `%%x` is a vertex. A line
+break before `accDescr` would end the header and make the `;` after `}` a member
+of the subgraph. Some of the versions that count reject that form (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-Where such whitespace follows the name or a block (before the first block,
-between two blocks, or before a `;`, also with directives in between), the
-subgraph has a generated id, and the blocks stay on the line of the header, as
-written, with the `;` and the directives that follow them. Putting the blocks,
-with the directives that follow them and without the `;`, on a line of their own
-gives it the id that the title names, so that a `click U` after the subgraph
-gives its cluster the class `clickable`, and draws a different SVG in every
-version that counts (see
+The formatter keeps every line from `subgraph` through the end of the block,
+even when the name or title spans lines. A nested header can keep the line where
+the preceding block ends, so the same rule applies to the enclosing subgraph.
+
+[fixture: subgraph-header/multiline-title-before-kept-block] [fixture:
+subgraph-header/nested-multiline-title-before-kept-block] [fixture:
+subgraph-header/multiline-name-before-kept-block]
+
+Where the body already starts with an empty statement, as in `};;B;%%x`, moving
+the block adds no member. The two `;` count as one member, so
+`X;Y;subgraph "S"accDescr {` is split into `X`, `Y`, `subgraph S` and the block
+on separate lines.
+
+[fixture: subgraph-header/multiline-block-before-empty-statement]
+
+Where whitespace follows the name or a block (before the first block, between
+two blocks, or before a `;` that mermaid.js reads, also with directives in
+between), the subgraph has a generated id, and the blocks stay on the line of
+the header, as written, with the `;` and the directives that follow them.
+Putting the blocks, with the directives that follow them and without the `;`, on
+a line of their own gives it the id that the title names, so that a `click U`
+after the subgraph gives its cluster the class `clickable`, and draws a
+different SVG in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -5415,6 +5453,54 @@ the line of the block is indented as usual.
 [fixture: subgraph-header/block-on-line-after-name-ending-in-end-letters]
 [fixture: subgraph-header/block-on-line-after-end-name-kept] [corpus fixture:
 flowchart/db-subgraph-name-end-line-feed-then-empty-description-block]
+
+Input
+([subgraph-header/ignored-semicolon-after-block-click-input.mmd](../tests/fixtures/flowchart/subgraph-header/ignored-semicolon-after-block-click-input.mmd)):
+
+```mmd
+flowchart LR
+A-->click;style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;
+X
+end
+click S href "u"
+```
+
+Output
+([subgraph-header/ignored-semicolon-after-block-click-output.mmd](../tests/fixtures/flowchart/subgraph-header/ignored-semicolon-after-block-click-output.mmd)):
+
+```mmd
+flowchart LR
+  A --> click;style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;
+    X
+  end
+  click S href "u"
+```
+
+Input
+([subgraph-header/nested-multiline-title-before-kept-block-input.mmd](../tests/fixtures/flowchart/subgraph-header/nested-multiline-title-before-kept-block-input.mmd)):
+
+```mmd
+flowchart LR
+subgraph "P"accDescr {
+};subgraph S["first
+line"]accDescr {
+};B;%%x
+end
+end
+```
+
+Output
+([subgraph-header/nested-multiline-title-before-kept-block-output.mmd](../tests/fixtures/flowchart/subgraph-header/nested-multiline-title-before-kept-block-output.mmd)):
+
+```mmd
+flowchart LR
+  subgraph "P"accDescr {
+};subgraph S["first
+line"]accDescr {
+};B;%%x
+end
+  end
+```
 
 Input
 ([subgraph-header/whitespace-before-block-kept-input.mmd](../tests/fixtures/flowchart/subgraph-header/whitespace-before-block-kept-input.mmd)):
