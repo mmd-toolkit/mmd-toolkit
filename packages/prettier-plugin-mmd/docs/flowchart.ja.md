@@ -453,9 +453,11 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 後ろの文の空白を整えてから、下の行を分けます。
 subgraph のヘッダーも、説明ブロックが独立した行に移り、
 その後の `;` がメンバーになるときは、このような行に当たります。
-`subgraph S[T]accDescr {`、改行、
-`};B;%%x` より下にある `subgraph S` の中の行は、
-分けると `;` を失う場合も分けます。
+たとえば、`A`、`B`、`click`、`%%x` を前の subgraph がすでに持ち、
+`subgraph S[T]accDescr {`、改行、`};B;%%x` が続くとします。
+その下の `subgraph S` にある
+`A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` は、
+分けると 2 つ目の `;` を失いますが、分けます。
 メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
