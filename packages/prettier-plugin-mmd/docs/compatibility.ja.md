@@ -6142,8 +6142,6 @@ mermaid.js は、コメント行を、その改行と前の空行ごと取り除
 [fixture: info/blank-lines/title-hidden-before-percent-line]
 [fixture: info/blank-lines/title-hidden-semicolon-before-percent-line]
 [fixture: info/blank-lines/empty-title-hidden-semicolon-before-percent-line]
-[fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
-[fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
 [fixture: pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents]
 [test: pie/blank-lines/hidden-before-percents-and-nbsp]
 [test: pie/blank-lines/hidden-semicolon-before-percents-and-nbsp]
@@ -19890,15 +19888,21 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   固定した文法では値が `%%` の前で終わります。
   その文法で空の値と同じように組になる文は、末尾まで書かれたまま残します。
 
-  次の 2 つの場合、pie と gitGraph は、
-  空の `accTitle:` か `accDescr:` の行の後から、
+  pie と gitGraph は、次の 3 つの場所のうち最初のものから、
+  その前の文との間にある空行、コメント、ディレクティブも含めて、
   テキストの末尾までを書かれたまま残します。
-  どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+  そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
 
-  - ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
-    `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
-    最初のそうした行の後から残します。
+  - ディレクティブを取り除いた後にディレクティブが残る場合。
+    `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+    それがある行から残します。
+    `%%{}%%` はディレクティブではないので、何も残しません。
 
+    [fixture: pie/accessibility-lines/left-directive-without-accessibility-line-kept]
+    [fixture: pie/accessibility-lines/left-directive-before-header-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-comment-lines-kept]
+    [test: pie/accessibility-lines/left-directive-joins-a-label]
+    [test: pie/accessibility-lines/left-directive-before-a-later-title]
     [test: pie/accessibility-lines/unparsed-removal-p5-kept]
     [test: pie/accessibility-lines/unparsed-removal-p6-kept]
     [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
@@ -19917,6 +19921,15 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
     [test: gitgraph: later statements after an unparsed removal]
     [test: gitgraph: a statement the second removal takes]
     [test: gitgraph: a statement the second removal takes over a line feed]
+    [fixture: gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+    [fixture: pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+
+  - 隠れた YAML のブロックに `"` がある場合。
+    そのブロックから残します。
+    10.9.8 はブロックを図の本文として読むので、その引用符が文字列を開きます。
+
+    [fixture: pie/accessibility-lines/quoted-yaml-kept]
+    [fixture: gitgraph/title-and-common-values/quoted-yaml-kept]
 
   - 空の `accTitle:` か `accDescr:` の行が、
     複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
@@ -19985,13 +19998,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [fixture: pie/accessibility-lines/label-end-after-removed-line-break-kept]
   [test: pie: a row after a nested directive whose remainder does not parse]
   [fixture: gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
-  [fixture: pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
+  [fixture: pie/comments/percent-line-spaces-kept-after-value-left-by-nested-directive]
   [fixture: pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
   [fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-kept]
   [fixture: pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
   [fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
   [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword]
-  [fixture: pie/comments/percent-line-spaces-dropped-after-joined-value-line]
+  [fixture: pie/comments/percent-line-spaces-kept-after-joined-value-line]
   [fixture: pie/accessibility-lines/block-read-as-value-kept]
 
 - 値の後の `%%` は本文の一部なので、`accTitle` では前の空白を残します。
@@ -20547,11 +20560,13 @@ pie と gitGraph の図では、
 ディレクティブではない `%%{` のブロックだけです。
 10.9.8 は、同じ行でその後に続く `accTitle:` と `accDescr:` を読まないため、
 そこでは空白とタブを落とします。
-`%%{%%{x}%%y: !style:#x}%%` の `%%{y: !style:#x}%%` のように、
-10.9.8 の 2 回目のディレクティブの除去がブロックを取るときは、その版は文を読み、
-`;` を値にするので、同じく落とします。
-どちらの場合もその行は後の行の値を取らないため、
+そうした行は後の行の値を取らないため、
 その下の値のない `accTitle:` か `accDescr:` では空白とタブを残します。
+`%%{%%{x}%%y: !style:#x}%%` のように、ブロックがディレクティブを残す場合は、
+代わりに図の残りを書かれたまま残します。
+詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](#最も古い版が末尾まで読むアクセシビリティの行)
+を参照してください。
 
 [fixture: pie/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
 [fixture: pie/comments/percent-line-spaces-dropped-after-acc-title-and-semicolon-before-colon]
@@ -20563,7 +20578,7 @@ pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
 [fixture:
 gitgraph/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
 [fixture:
-pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
+pie/comments/percent-line-spaces-kept-after-restored-semicolon]
 [fixture: pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-space]
 [test: pie with U+00A0 before %% alone below accDescr: after an unread line]
 

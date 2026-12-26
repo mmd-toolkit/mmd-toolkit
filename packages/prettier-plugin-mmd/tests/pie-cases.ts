@@ -456,7 +456,7 @@ export const pieCases: readonly PieCase[] = [
   {
     name: "pie/accessibility-lines/unparsed-removal-nonempty-spaced",
     input: 'pie\naccTitle: T\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n',
-    output: 'pie\n  accTitle: T\n  %%{%%{x}%%y: !\u2028Z}%%\n  "a": 1\n',
+    output: 'pie\n  accTitle: T\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n',
     options: {},
   },
   {
@@ -532,6 +532,22 @@ export const pieCases: readonly PieCase[] = [
       'pie\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
     output:
       'pie\n  accDescr:\n%%{%%{x}%%y: !\u2028Z}%%\naccTitle:\n"opening\naccTitle:\n%%{%%{x}%%y: !\n":1 %% \u2028\n"b":2\n"c":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/left-directive-joins-a-label",
+    input:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%":3\n',
+    output:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%":3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/left-directive-before-a-later-title",
+    input:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%\nACCTITLE: x":3\n',
+    output:
+      'pie\n"first%%{%%{x}%%y: !":1 %% c\u2028\naccTitle    :\n" :2 %%\nACCTITLE: x":3\n',
     options: {},
   },
   {

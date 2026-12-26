@@ -504,15 +504,21 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [fixture: accessibility-lines/acc-title-after-directive-is-value]
 [fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-次の 2 つの場合、pie と gitGraph は、
-空の `accTitle:` か `accDescr:` の行の後から、
+pie と gitGraph は、次の 3 つの場所のうち最初のものから、
+その前の文との間にある空行、コメント、ディレクティブも含めて、
 テキストの末尾までを書かれたまま残します。
-どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
 
-- ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
-  `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
-  最初のそうした行の後から残します。
+- ディレクティブを取り除いた後にディレクティブが残る場合。
+  `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+  それがある行から残します。
+  `%%{}%%` はディレクティブではないので、何も残しません。
 
+  [fixture: accessibility-lines/left-directive-without-accessibility-line-kept]
+  [fixture: accessibility-lines/left-directive-before-header-kept]
+  [fixture: accessibility-lines/left-directive-after-comment-lines-kept]
+  [test: pie/accessibility-lines/left-directive-joins-a-label]
+  [test: pie/accessibility-lines/left-directive-before-a-later-title]
   [test: pie/accessibility-lines/unparsed-removal-p5-kept]
   [test: pie/accessibility-lines/unparsed-removal-p6-kept]
   [test: pie/accessibility-lines/unparsed-removal-whitespace-kept]
@@ -527,6 +533,12 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
   [test: pie/accessibility-lines/unparsed-removal-range-from-mid-row]
   [test: pie/accessibility-lines/unparsed-removal-label-makes-empty-line]
   [test: pie: a row after a nested directive whose remainder does not parse]
+
+- 隠れた YAML のブロックに `"` がある場合。
+  そのブロックから残します。
+  10.9.8 はブロックを図の本文として読むので、その引用符が文字列を開きます。
+
+  [fixture: accessibility-lines/quoted-yaml-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、
   複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1
@@ -551,7 +563,7 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
   [fixture: accessibility-lines/label-closing-quote-opens-a-string-kept]
   [fixture: accessibility-lines/block-read-as-value-kept]
 
-どちらでもない場合は、通常の整形と値の行の規則を適用します。
+どれもない場合は、通常の整形と値の行の規則を適用します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 を参照してください。

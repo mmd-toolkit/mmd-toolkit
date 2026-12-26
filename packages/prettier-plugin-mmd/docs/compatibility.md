@@ -6086,11 +6086,8 @@ pie/blank-lines/hidden-semicolon-before-comment-with-hidden-opener] [fixture:
 info/blank-lines/title-hidden-before-percent-line] [fixture:
 info/blank-lines/title-hidden-semicolon-before-percent-line] [fixture:
 info/blank-lines/empty-title-hidden-semicolon-before-percent-line] [fixture:
-gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
-[fixture:
-pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
-[fixture: pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents]
-[test: pie/blank-lines/hidden-before-percents-and-nbsp] [test:
+pie/blank-lines/hidden-semicolon-before-directive-and-padded-percents] [test:
+pie/blank-lines/hidden-before-percents-and-nbsp] [test:
 pie/blank-lines/hidden-semicolon-before-percents-and-nbsp] [test:
 pie/blank-lines/hidden-semicolon-before-percents-nbsp-and-space]
 
@@ -19849,16 +19846,22 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   formatter also keeps, to their end, the statements paired in the same way with
   empty values in the pinned grammar, which ends the value before the `%%`.
 
-  In two cases a pie chart or a gitGraph stays as written from the end of an
-  empty `accTitle:` or `accDescr:` line to the end of the text, and the
-  formatter does not decide which later line supplies the value or which
-  statement a removal takes:
+  A pie chart or a gitGraph stays as written to its end from the first of these
+  three places, with the blank lines, comments, and directives between it and
+  the statement before it, and the formatter does not decide there which later
+  line supplies a value or which statement a removal takes:
 
-  - What one removal of the directives leaves does not parse, as of
-    `%%{%%{x}%%y: !`, U+2028, and `Z}%%`: the text stays from the end of the
-    first such line.
+  - A directive is left once the directives are removed, as `%%{y}%%` of
+    `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+    directive and keeps nothing.
 
-    [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+    [fixture:
+    pie/accessibility-lines/left-directive-without-accessibility-line-kept]
+    [fixture: pie/accessibility-lines/left-directive-before-header-kept]
+    [fixture: pie/accessibility-lines/left-directive-after-comment-lines-kept]
+    [test: pie/accessibility-lines/left-directive-joins-a-label] [test:
+    pie/accessibility-lines/left-directive-before-a-later-title] [test:
+    pie/accessibility-lines/unparsed-removal-p5-kept] [test:
     pie/accessibility-lines/unparsed-removal-p6-kept] [test:
     pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
     pie/accessibility-lines/unparsed-removal-later-rows-kept] [test:
@@ -19875,7 +19878,16 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
     gitgraph: unparsed removal after an empty accessibility line] [test:
     gitgraph: later statements after an unparsed removal] [test: gitgraph: a
     statement the second removal takes] [test: gitgraph: a statement the second
-    removal takes over a line feed]
+    removal takes over a line feed] [fixture:
+    gitgraph/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+    [fixture:
+    pie/blank-lines/hidden-semicolon-before-percent-line-after-nested-directive]
+
+  - A hidden yaml block holds a `"`: the text stays from the block, which 10.9.8
+    reads as text of the diagram, where the quote opens a string.
+
+    [fixture: pie/accessibility-lines/quoted-yaml-kept] [fixture:
+    gitgraph/title-and-common-values/quoted-yaml-kept]
 
   - An empty `accTitle:` or `accDescr:` line takes as its value the first line
     of a statement written over several lines, as a label or a string that holds
@@ -19955,7 +19967,7 @@ pie/accessibility-lines/label-end-after-removed-line-break-kept] [test: pie: a
 row after a nested directive whose remainder does not parse] [fixture:
 gitgraph/title-and-common-values/option-gap-after-removed-line-break-kept]
 [fixture:
-pie/comments/percent-line-spaces-dropped-after-value-left-by-nested-directive]
+pie/comments/percent-line-spaces-kept-after-value-left-by-nested-directive]
 [fixture:
 pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
 [fixture: pie/accessibility-lines/label-end-after-hidden-form-over-lines-kept]
@@ -19963,7 +19975,7 @@ pie/accessibility-lines/row-after-nested-directive-semicolon-and-space-kept]
 pie/comments/percent-line-spaces-kept-after-nested-directive-over-lines]
 [fixture: pie/comments/percent-line-spaces-kept-after-joined-line-comment]
 [fixture: pie/comments/percent-line-spaces-kept-after-removed-keyword] [fixture:
-pie/comments/percent-line-spaces-dropped-after-joined-value-line] [fixture:
+pie/comments/percent-line-spaces-kept-after-joined-value-line] [fixture:
 pie/accessibility-lines/block-read-as-value-kept]
 
 - A `%%` after the value is part of the text, so the whitespace before it stays
@@ -20515,12 +20527,12 @@ where the line keeps it, so the cases of the table below are judged without it.
 In a pie or gitGraph diagram, only a `%%{` block that is no directive can put
 `style:#` before an `accTitle:` or `accDescr:` that has no value, so that the
 rule ignores a `;` beside its `:`. 10.9.8 reads no `accTitle:` or `accDescr:`
-that follows such a block on its line, so the spaces are dropped there. Where
-the second removal of directives that 10.9.8 makes takes the block, as
-`%%{y: !style:#x}%%` of `%%{%%{x}%%y: !style:#x}%%`, that version reads the
-statement and takes the `;` as its value, so they are dropped too. In both cases
-the line takes no value from a later line, so an `accTitle:` or `accDescr:`
-below it that has no value keeps them.
+that follows such a block on its line, so the spaces are dropped there. Such a
+line takes no value from a later line, so an `accTitle:` or `accDescr:` below it
+that has no value keeps them. A block that leaves a directive, as
+`%%{%%{x}%%y: !style:#x}%%`, keeps the rest of the diagram as written instead
+(see
+[Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
 pie/comments/percent-line-spaces-dropped-after-acc-title-and-kept-semicolon]
@@ -20536,7 +20548,7 @@ gitgraph/comments/percent-line-spaces-dropped-after-acc-descr-and-kept-semicolon
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
 [fixture:
 gitgraph/comments/percent-line-spaces-kept-after-unread-acc-title-and-acc-descr]
-[fixture: pie/comments/percent-line-spaces-dropped-after-restored-semicolon]
+[fixture: pie/comments/percent-line-spaces-kept-after-restored-semicolon]
 [fixture:
 pie/comments/percent-line-spaces-kept-after-unread-acc-title-and-space] [test:
 pie with U+00A0 before %% alone below accDescr: after an unread line]

@@ -797,18 +797,24 @@ whole line is the description.
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
-In two cases a gitGraph stays as written from the end of an empty `accTitle:` or
-`accDescr:` line to the end of the text, and the formatter does not decide which
-later line supplies the value or which statement a removal takes:
+A gitGraph stays as written to its end from the first of these three places,
+with the blank lines, comments, and directives between it and the statement
+before it, and the formatter does not decide there which later line supplies a
+value or which statement a removal takes:
 
-- What one removal of the directives leaves does not parse, as of
-  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`: the text stays from the end of the first
-  such line.
+- A directive is left once the directives are removed, as `%%{y}%%` of
+  `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+  directive and keeps nothing.
 
   [test: gitgraph: unparsed removal after an empty accessibility line] [test:
   gitgraph: later statements after an unparsed removal] [test: gitgraph: a
   statement the second removal takes] [test: gitgraph: a statement the second
   removal takes over a line feed]
+
+- A hidden yaml block holds a `"`: the text stays from the block, which 10.9.8
+  reads as text of the diagram, where the quote opens a string.
+
+  [fixture: title-and-common-values/quoted-yaml-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement written over several lines, as a label or a string that holds a

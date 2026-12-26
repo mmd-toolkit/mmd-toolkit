@@ -127,6 +127,18 @@ export function createFlatHiddenDiagramPrinter<
     return isDiagram(diagram) && diagram.textBeforeHeader.length > 0
   }
 
+  /**
+   * The text from `from` on as written, where the line terminators at the end
+   * of the text are one line break.
+   */
+  function printTail(source: Source, from: number): Doc {
+    if (findOpenString(source) !== null)
+      return printAsWritten(source, from, source.text.length)
+    let end = source.text.length
+    while (end > from && "\r\n".includes(source.text[end - 1])) end--
+    return [printAsWritten(source, from, end), literalline]
+  }
+
   /** Applies the selected header and statement layouts through shared blocks. */
   function print(
     path: AstPath<MermaidAst>,
@@ -142,6 +154,8 @@ export function createFlatHiddenDiagramPrinter<
     // The statements from there on are no part of the layout: the text is
     // printed as written after it.
     const tailStart = layouts.keptTailStart?.(source)
+    // Where it is kept from its start, the diagram has no layout.
+    if (tailStart === diagram.range[0]) return printTail(source, tailStart)
     const items =
       tailStart === undefined
         ? diagram.body
@@ -284,7 +298,7 @@ export function createFlatHiddenDiagramPrinter<
       header,
       tailStart === undefined
         ? block
-        : { ...block, writtenEnd: printTail(tailStart) },
+        : { ...block, writtenEnd: printTail(source, tailStart) },
       options,
       bodyDepth,
     )
@@ -315,18 +329,6 @@ export function createFlatHiddenDiagramPrinter<
       return item === firstItem && colon?.followsDirective === true
         ? "none"
         : undefined
-    }
-
-    /**
-     * The text from `from` on as written, where the line terminators at the end
-     * of the text are one line break.
-     */
-    function printTail(from: number): Doc {
-      if (findOpenString(source) !== null)
-        return printAsWritten(source, from, source.text.length)
-      let end = source.text.length
-      while (end > from && "\r\n".includes(source.text[end - 1])) end--
-      return [printAsWritten(source, from, end), literalline]
     }
 
     /**

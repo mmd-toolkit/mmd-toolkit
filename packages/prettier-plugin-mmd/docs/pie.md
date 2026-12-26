@@ -480,16 +480,21 @@ such as `%%{init: {}}%%` alone leaves the description empty, so the next
 accessibility-lines/acc-title-after-directive-is-value] [fixture:
 accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
-In two cases a pie chart or a gitGraph stays as written from the end of an empty
-`accTitle:` or `accDescr:` line to the end of the text, and the formatter does
-not decide which later line supplies the value or which statement a removal
-takes:
+A pie chart or a gitGraph stays as written to its end from the first of these
+three places, with the blank lines, comments, and directives between it and the
+statement before it, and the formatter does not decide there which later line
+supplies a value or which statement a removal takes:
 
-- What one removal of the directives leaves does not parse, as of
-  `%%{%%{x}%%y: !`, U+2028, and `Z}%%`: the text stays from the end of the first
-  such line.
+- A directive is left once the directives are removed, as `%%{y}%%` of
+  `%%{%%{x}%%y}%%`: the text stays from the line that holds it. `%%{}%%` is no
+  directive and keeps nothing.
 
-  [test: pie/accessibility-lines/unparsed-removal-p5-kept] [test:
+  [fixture: accessibility-lines/left-directive-without-accessibility-line-kept]
+  [fixture: accessibility-lines/left-directive-before-header-kept] [fixture:
+  accessibility-lines/left-directive-after-comment-lines-kept] [test:
+  pie/accessibility-lines/left-directive-joins-a-label] [test:
+  pie/accessibility-lines/left-directive-before-a-later-title] [test:
+  pie/accessibility-lines/unparsed-removal-p5-kept] [test:
   pie/accessibility-lines/unparsed-removal-p6-kept] [test:
   pie/accessibility-lines/unparsed-removal-whitespace-kept] [test:
   pie/accessibility-lines/unparsed-removal-later-rows-kept] [test:
@@ -503,6 +508,11 @@ takes:
   pie/accessibility-lines/unparsed-removal-range-from-mid-row] [test:
   pie/accessibility-lines/unparsed-removal-label-makes-empty-line] [test: pie: a
   row after a nested directive whose remainder does not parse]
+
+- A hidden yaml block holds a `"`: the text stays from the block, which 10.9.8
+  reads as text of the diagram, where the quote opens a string.
+
+  [fixture: accessibility-lines/quoted-yaml-kept]
 
 - An empty `accTitle:` or `accDescr:` line takes as its value the first line of
   a statement written over several lines, as a label or a string that holds a
@@ -527,7 +537,8 @@ takes:
   accessibility-lines/label-closing-quote-opens-a-string-kept] [fixture:
   accessibility-lines/block-read-as-value-kept]
 
-Where neither case holds, the usual formatting and value-line rules apply (see
+Where none of them is found, the usual formatting and value-line rules apply
+(see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:

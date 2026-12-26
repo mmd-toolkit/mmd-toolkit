@@ -849,18 +849,25 @@ Prettier は、何も入っていない波括弧を、
 [fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
 [fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
-次の 2 つの場合、gitGraph は、空の `accTitle:` か `accDescr:` の行の後から、
-テキストの末尾までを書かれたまま残します。
-どの後続行が値になるか、除去でどの文が消えるかは判断しません。
+gitGraph は、次の 3 つの場所のうち最初のものから、その前の文との間にある空行、
+コメント、ディレクティブも含めて、テキストの末尾までを書かれたまま残します。
+そこでは、どの後続行が値になるか、除去でどの文が消えるかは判断しません。
 
-- ディレクティブを 1 回取り除いて残る文章を構文解析できない場合。
-  `%%{%%{x}%%y: !`、U+2028、`Z}%%` がその例です。
-  最初のそうした行の後から残します。
+- ディレクティブを取り除いた後にディレクティブが残る場合。
+  `%%{%%{x}%%y}%%` の `%%{y}%%` がその例です。
+  それがある行から残します。
+  `%%{}%%` はディレクティブではないので、何も残しません。
 
   [test: gitgraph: unparsed removal after an empty accessibility line]
   [test: gitgraph: later statements after an unparsed removal]
   [test: gitgraph: a statement the second removal takes]
   [test: gitgraph: a statement the second removal takes over a line feed]
+
+- 隠れた YAML のブロックに `"` がある場合。
+  そのブロックから残します。
+  10.9.8 はブロックを図の本文として読むので、その引用符が文字列を開きます。
+
+  [fixture: title-and-common-values/quoted-yaml-kept]
 
 - 空の `accTitle:` か `accDescr:` の行が、
   複数行にわたって書かれた文（改行を含むラベルや文字列など）の 1

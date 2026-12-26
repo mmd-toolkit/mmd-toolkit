@@ -1,5 +1,6 @@
-import { parse } from "@mmd-toolkit/parser"
+import { parse, traverseNodes } from "@mmd-toolkit/parser"
 import type { AtomLayout } from "./atoms.ts"
+import { minOf } from "./collections.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -7,6 +8,9 @@ import {
   createSource,
   findTokensBetween,
   isLineSeparator,
+  isWhitespace,
+  isWordCharacter,
+  readDiagramText,
   skipRemoved,
   textRead,
   textReadBeforeLineRule,
@@ -61,8 +65,7 @@ const joinedBySource = new WeakMap<
  * are read so by a version that counts: the other diagram types whose grammar
  * ends the value at the end of its line have no such version.
  *
- * Statements paired with an empty value in the tree stay as written too. Where
- * the second reading fails, no value is identified (see `findKeptTailStart`).
+ * Statements paired with an empty value in the tree stay as written too.
  * Only the actual reading decides whether a later line of `%%` can be a
  * value (`onlyReadLines`).
  */
@@ -88,18 +91,68 @@ export function isKeptToItsEnd(source: Source, statement: BodyItem): boolean {
 
 /**
  * Where the text of a pie chart or a gitGraph that stays as written to its end
- * starts: the end of an empty accessibility line, with the forms after it
- * (docs/compatibility.md, Accessibility lines that the oldest version reads to
- * the end). Where the second reading fails, it is the first such line, since no
- * later line can be told to be a value or to be removed. Elsewhere it is the
- * line that takes, as its value, the first line of a statement over several
- * lines: 10.9.8 reads what follows in other units, as a closing quote that
- * opens a string there.
+ * starts (docs/compatibility.md, Accessibility lines that the oldest version
+ * reads to the end): the end of the last statement, with the forms after it,
+ * before the first place that 10.9.8 reads in other units than the pinned
+ * grammar, or the start of the diagram where there is none. Those places are a
+ * directive that one removal leaves, a hidden yaml block that holds a `"`, and
+ * an empty accessibility line that takes as its value the first line of a
+ * statement over several lines.
  */
 export function findKeptTailStart(source: Source): number | undefined {
   return diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)
     ? joinedOf(source).tailStart
     : undefined
+}
+
+/**
+ * The start of the first line that holds a directive once the directives are
+ * removed, as of `%%{%%{x}%%y}%%`, or Infinity. 10.9.8 removes such a
+ * directive too: `%%{`, whitespace, and a word character, so that `%%{}%%` is
+ * none.
+ */
+function findLeftDirectiveLine(source: Source): number {
+  const { text, offsetOf } = readDiagramText(source)
+  for (
+    let at = text.indexOf("%%{");
+    at >= 0;
+    at = text.indexOf("%%{", at + 1)
+  ) {
+    let word = at + 3
+    while (word < text.length && isWhitespace(text.charAt(word))) word++
+    if (isWordCharacter(text[word])) {
+      return offsetOf(text.lastIndexOf("\n", at) + 1)
+    }
+  }
+  return Infinity
+}
+
+/**
+ * Where the first hidden yaml block that holds a `"` starts, or Infinity.
+ * 10.9.8 reads the block as text of the diagram, where the `"` opens a string.
+ */
+function findQuotedYaml(source: Source): number {
+  let found = Infinity
+  traverseNodes(source.root.body, {
+    enterNode(node) {
+      if (
+        (node.type === "PieIgnoredText" ||
+          node.type === "GitgraphIgnoredText") &&
+        node.kind === "yaml-block" &&
+        source.text.slice(...node.range).includes('"')
+      )
+        found = Math.min(found, node.range[0])
+    },
+    leaveNode() {
+      // The starts of the blocks are all that is read.
+    },
+  })
+  return found
+}
+
+/** The end of a statement with the forms after it. */
+function itemEndOf(item: BodyStatement): number {
+  return item.textAfter?.at(-1)?.range[1] ?? item.range[1]
 }
 
 /** The statements of `joinedBySource`, found once for each source. */
@@ -111,9 +164,6 @@ function joinedOf(source: Source) {
     const paired = new Set<BodyItem>()
     const { body } = source.root
     const items = "body" in body ? (body.body as readonly BodyStatement[]) : []
-    const failed =
-      diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType) &&
-      readOnceMore(source).failed
     let afterEmptyAcc = false
     /** The end of the last such line, with the forms after it. */
     let lineEnd = 0
@@ -122,25 +172,12 @@ function joinedOf(source: Source) {
       valueFrom: number | undefined
     for (const item of items) {
       if (item.type.endsWith("IgnoredText")) continue
-      const itemEnd = item.textAfter?.at(-1)?.range[1] ?? item.range[1]
-      if (failed) {
-        if (!isEmptyAccLine(item)) continue
-        tailStart = itemEnd
-        break
-      }
-      // A statement that the second removal takes is none in the reading of
-      // 10.9.8, while the pinned grammar still pairs it.
-      const isRemoved = leavesOnlyWhitespace(
-        source,
-        item.range[0],
-        item.range[1],
-      )
+      const itemEnd = itemEndOf(item)
       // Only a statement that starts on the first line that 10.9.8 reads after
       // an empty one is its value: a line with no statement can be the value
       // too (docs/compatibility.md, Accessibility lines that the oldest
       // version reads to the end).
       const isValue =
-        !isRemoved &&
         valueFrom !== undefined &&
         !readByOldestVersion(source, valueFrom, item.range[0])
           .trimStart()
@@ -155,12 +192,25 @@ function joinedOf(source: Source) {
       afterEmptyAcc = !afterEmptyAcc && empty
       // A value that stands on the line of the `:` ends before any later
       // line, so `isValue` needs no test of its own for it.
-      if (isRemoved) continue
       valueFrom =
         !isValue && empty && !isUnreadStatement(source, item)
           ? findColonEnd(source, item)
           : undefined
       if (valueFrom !== undefined) lineEnd = itemEnd
+    }
+    const from = minOf([
+      tailStart ?? Infinity,
+      findLeftDirectiveLine(source),
+      findQuotedYaml(source),
+    ])
+    if (from !== Infinity) {
+      const before = items.findLast((item) => itemEndOf(item) <= from)
+      if (before === undefined) tailStart = body.range[0]
+      else {
+        // The whitespace at the end of the statement is part of what is kept.
+        tailStart = itemEndOf(before)
+        while (isWhitespace(source.text.charAt(tailStart - 1))) tailStart--
+      }
     }
     joined = { kept, values, paired, tailStart }
     joinedBySource.set(source, joined)
@@ -279,8 +329,6 @@ export function leavesOnlyWhitespace(
 /** The second reading of a document, or why it has none. */
 interface SecondReading {
   readonly source: Source | undefined
-  /** Whether what one removal leaves does not parse. */
-  readonly failed: boolean
 }
 
 const readOnceMoreBySource = new WeakMap<Source, SecondReading>()
@@ -294,15 +342,15 @@ function readOnceMore(source: Source): SecondReading {
   if (cached !== undefined) return cached
   const once = textReadBeforeLineRule(source, 0, source.text.length)
   let again: Source | undefined
-  let failed = false
   if (once.includes("%%{")) {
     try {
       again = createSource(once, parse(once))
     } catch {
-      failed = true
+      // What is left does not parse: there is no second reading. It starts
+      // with a directive, so it lies in the text that is kept to its end.
     }
   }
-  const read = { source: again, failed }
+  const read = { source: again }
   readOnceMoreBySource.set(source, read)
   return read
 }
