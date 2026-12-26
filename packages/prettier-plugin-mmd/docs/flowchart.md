@@ -1264,18 +1264,30 @@ with each `end` on a line of its own and without a `;`.
 
 The line rule reads an `end` that goes to a line of its own and the text before
 it as two lines. Where the `;` that the rule ignores goes to the other line with
-the `end`, the last `;` before the `end` can be the one that it ignores on the
-line that is left. It is dropped where it ends that line, as in
-`x["style:#x"]-->direction; end; end`, and otherwise the whitespace beside it is
-printed as around any ignored `;`, as in
-`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. Where the
-ignored `;` stays before the `end`, no other `;` is taken for ignored in its
-place, as in `accDescr {};accDescr {};end`.
+the `end`, a `;` before the `end` can be the one that it ignores on the line
+that is left. It is taken for ignored where a `;` in a value or a word such as
+`click` keeps the statements of that line together, or where the `;` ends its
+line and the rule matches from the statement before it. It is then dropped where
+it ends that line, as in `x["style:#x"]-->direction; end; end`, and otherwise
+the whitespace beside it is printed as around any ignored `;`, as in
+`R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. In
+`x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
+so the `;` after `w` only separates statements. Where the ignored `;` stays
+before the `end`, no other `;` is taken for ignored in its place, as in
+`accDescr {};accDescr {};end`.
 
 [fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
 semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
 semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
-semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
+semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped] [fixture:
+semicolons/moved-end-separator-before-directive] [fixture:
+semicolons/moved-end-separator-before-empty-block] [fixture:
+semicolons/moved-end-separator-before-directive-without-space] [fixture:
+semicolons/moved-end-separator-after-style-statement-before-directive] [fixture:
+semicolons/moved-end-separator-swimlane-before-directive] [fixture:
+semicolons/moved-end-separator-style-statement-last] [fixture:
+semicolons/moved-end-separator-style-statement-first] [fixture:
+semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does

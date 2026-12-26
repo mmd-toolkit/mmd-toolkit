@@ -1300,11 +1300,16 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 
 行の規則は、独立した行に移る `end` とその前の文字列を 2 つの行として読みます。
 規則が無視する `;` が `end` と一緒にもう一方の行へ移るときは、
-残る行では `end` の前の最後の `;` が無視されるものになることがあります。
-`x["style:#x"]-->direction; end; end` のように行末になるときは取り除き、
+残る行では `end` の前の `;` が無視されるものになることがあります。
+無視されるものと扱うのは、
+値の中の `;` や `click` のような語でその行の文がまとまって残るときと、
+`;` が行を終えていて、前の文から読んで規則が当たるときです。
+そのとき、`x["style:#x"]-->direction; end; end` のように行末になるなら取り除き、
 `R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
-のようにそうでないときは、
+のようにそうでなければ、
 その周りの空白をほかの無視される `;` の周りと同じように印字します。
+`x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
+`w` の後ろの `;` は文を区切るだけです。
 `accDescr {};accDescr {};end` のように、
 無視される `;` が `end` の前に残るときは、
 代わりにほかの `;` を無視されるものとは扱いません。
@@ -1314,6 +1319,14 @@ semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
 semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
 semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
 semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped]
+[fixture: semicolons/moved-end-separator-before-directive]
+[fixture: semicolons/moved-end-separator-before-empty-block]
+[fixture: semicolons/moved-end-separator-before-directive-without-space]
+[fixture: semicolons/moved-end-separator-after-style-statement-before-directive]
+[fixture: semicolons/moved-end-separator-swimlane-before-directive]
+[fixture: semicolons/moved-end-separator-style-statement-last]
+[fixture: semicolons/moved-end-separator-style-statement-first]
+[fixture: semicolons/moved-end-ignored-semicolon-on-line-kept-by-value]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。

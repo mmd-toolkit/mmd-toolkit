@@ -3279,7 +3279,8 @@ export function printedIgnoredSemicolonsOf(
         withoutOffsets(segment, findSemicolonsLeavingLine(source, first, cuts)),
       )
       for (const offset of ignoredSemicolonsIn(cutSegments(segments, cuts))) {
-        if (offset >= 0) set.add(offset)
+        if (offset >= 0 && staysIgnoredWhereSplit(source, offset, segments))
+          set.add(offset)
       }
     }
     printed = set
@@ -3308,6 +3309,51 @@ function findSemicolonsLeavingLine(
       (offset) => cut !== undefined && offset > cut,
     ),
   )
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores in the line of
+ * `segments` cut at the closings, is still ignored in the line that the printer
+ * prints it on. A flowchart or an agentflow diagram prints each statement of a
+ * line on a line of its own unless the line is kept together (see
+ * `isKeptTogether`), so there the `;` has to end its line and the rule has to
+ * match from the start of the statement before it (docs/flowchart.md,
+ * Semicolons).
+ */
+function staysIgnoredWhereSplit(
+  source: Source,
+  offset: number,
+  segments: ReturnType<typeof readSegments>,
+): boolean {
+  const { type } = source.root.body
+  if (
+    source.ignoredSemicolons.has(offset) ||
+    (type !== "FlowchartDiagram" && type !== "AgentflowDiagram")
+  )
+    return true
+  const cuts = findMovedClosingStarts(source)
+  const end =
+    cuts[findFirstIndex(cuts, (start) => start > offset)] ??
+    lineEndOf(source, offset)
+  const reading: LineReading = {
+    ignored: source.ignoredSemicolons,
+    endOf: () => end,
+  }
+  if (isKeptTogether(source, offset, reading)) return true
+  // What follows the `;` on a line that is split is printed after it on a line
+  // of its own, where the rule does not match and the `;` would be read.
+  if (
+    findTriviaBetween(source, offset + 1, end).length > 0 ||
+    findTokensBetween(source, offset + 1, end).some(
+      (token) => source.text.slice(...token.range).trim() !== "",
+    )
+  )
+    return false
+  const last = findUnitEnd(source, end, offset)
+  const statement = findHoldingStatement(source, last - 1)
+  if (statement === undefined) return true
+  const starts = [...cuts, statement.range[0]].sort((a, b) => a - b)
+  return ignoredSemicolonsIn(cutSegments(segments, starts)).includes(offset)
 }
 
 /**
