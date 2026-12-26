@@ -21,6 +21,7 @@ import {
   printAbsentItems,
   readGap,
   readGapElement,
+  beforeLineBreak,
 } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -587,8 +588,11 @@ export interface PrintedBlock {
   readonly lines: readonly Line[]
   /** Items on the line that closes the block, before what closes it. */
   readonly endLeading: ItemRun | null
-  /** Whether `endLeading` holds directives and nothing else. */
-  readonly endLeadingDirectivesOnly: boolean
+  /**
+   * Whether `endLeading` holds directives and nothing else and moves to a line
+   * of its own, off the line of what closes the block.
+   */
+  readonly movesEndLeading: boolean
   /**
    * The indentation that `endLeading`, a line of only directives, keeps (see
    * `BlockRules.keepsDirectiveLinesUnindented`), or undefined.
@@ -922,16 +926,28 @@ export function printBlock<Statement extends Positioned>(
    * `PrintedBlock.keepsBlankBeforeClosing` keeps for the statement. A line of
    * only directives with whitespace between them is no such line either: it is
    * a line of whitespace once mermaid.js removes them, as the line of a
-   * statement is.
+   * statement is. Closed directives that move off the closing, and so leave an
+   * empty line (`movesClosedDirectivesOff`, see `printClosedBlock`), stand on a
+   * line of their own here already, which is at the first column where they
+   * touch each other,
+   * so the line right after the statement is as `addItemLines` would find it
+   * when the printed text is formatted again.
    */
   function hasLineOfItsOwn(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
+    movesClosedDirectivesOff: boolean,
   ): boolean {
     const [first] = gap.lines
     if (first !== undefined)
       return first.blankBefore || !leavesWhitespaceOnly(first)
+    if (
+      movesClosedDirectivesOff &&
+      (gap.blankAfter ||
+        (leavesDirectivesAsLine(gap) && gap.leading?.spaceWithin !== true))
+    )
+      return true
     return (
       (nextIndex < statements.length
         ? gap.blankAfter
@@ -941,6 +957,19 @@ export function printBlock<Statement extends Positioned>(
               directivesOnly: gap.leadingDirectivesOnly,
               run: gap.leading,
             }))) || atFirstColumn
+    )
+  }
+
+  /**
+   * Whether `gap.leading` is nothing but directives as a line of its own: a
+   * line of the source that holds nothing else, or the run on the line of the
+   * statement before the gap, after a `;` that is dropped, once it moves off
+   * the closing.
+   */
+  function leavesDirectivesAsLine(gap: Gap): boolean {
+    return (
+      gap.leadingDirectivesOnly ||
+      (!gap.breaksLine && gap.leading?.printsOnlyAbsentItems === true)
     )
   }
 
@@ -1240,6 +1269,7 @@ export function printBlock<Statement extends Positioned>(
     gap: Gap,
     nextIndex: number,
     atFirstColumn: boolean,
+    movesClosedDirectivesOff = false,
   ): void {
     const previous = statements[nextIndex - 1]
     blankLinePending =
@@ -1273,7 +1303,7 @@ export function printBlock<Statement extends Positioned>(
     if (
       rejectsLineRightAfterIt &&
       lines.length > 0 &&
-      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn)
+      !hasLineOfItsOwn(gap, nextIndex, atFirstColumn, movesClosedDirectivesOff)
     ) {
       const whitespace = writtenWhitespaceAfter(gap.trailing)
       if (whitespace !== "") appendWhitespace(lines, whitespace)
@@ -2113,15 +2143,41 @@ export function printBlock<Statement extends Positioned>(
     lastStatement !== undefined && isOpenDescriptionBlock(lastStatement)
       ? lines.length
       : undefined
-  addItemLines(gap, statements.length, false)
-  const closingJoin = findClosingJoin(offset, lines.length > 0)
   const triviaEnd = triviaBreakBefore(bounds.end, bounds.isTopLevel)
-  const endLeadingDirectivesOnly =
-    gap.leading !== null &&
-    gap.leading.printsOnlyAbsentItems &&
-    findTriviaBetween(source, ...gap.leading.range).some(
-      (item) => item.type === "Directive",
+  const endDirectives =
+    gap.leading !== null && gap.leading.printsOnlyAbsentItems
+      ? findTriviaBetween(source, ...gap.leading.range).filter(
+          (item) => item.type === "Directive",
+        )
+      : []
+  const endLeadingDirectivesOnly = endDirectives.length > 0
+
+  /**
+   * Whether directives before the closing move from its line to one of their
+   * own (see `printClosedBlock`). A closing that stays on the last line, or
+   * that follows a text kept as written, keeps the items before it, and the
+   * top-level block has no closing.
+   */
+  function movesEndLeading(closingJoin: string | null): boolean {
+    return (
+      endLeadingDirectivesOnly &&
+      !bounds.isTopLevel &&
+      !keepsEnd &&
+      triviaEnd === undefined &&
+      closingJoin === null
     )
+  }
+
+  // Where the last directive is not closed, it takes the line feed after it, so
+  // the line leaves no empty line behind.
+  addItemLines(
+    gap,
+    statements.length,
+    false,
+    movesEndLeading(findClosingJoin(offset, lines.length > 0)) &&
+      endDirectives.at(-1)?.closed !== false,
+  )
+  const closingJoin = findClosingJoin(offset, lines.length > 0)
   const endLeadingIndentation =
     rules.oneCharacterIndentation !== undefined &&
     gap.leadingPercentBraceGaps !== null
@@ -2134,12 +2190,15 @@ export function printBlock<Statement extends Positioned>(
           !gap.leadingStartsWithCommentLine
         ? ""
         : keptIndentation(
-            gap.leadingDirectivesOnly &&
+            (gap.leadingDirectivesOnly &&
               ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
                 (!breaksAfterTitle &&
-                  readsWhitespaceAfter(printedBefore(statements.length))) ||
-                (startsLineRightAfterRejecting(gap, statements.length) &&
-                  gap.leading?.spaceWithin !== true)),
+                  readsWhitespaceAfter(printedBefore(statements.length))))) ||
+              (startsLineRightAfterRejecting(gap, statements.length) &&
+                gap.leading?.spaceWithin !== true &&
+                (gap.leadingDirectivesOnly ||
+                  (movesEndLeading(closingJoin) &&
+                    leavesDirectivesAsLine(gap)))),
             endsAfterTakingComment && gap.leadingDirectivesOnly,
             gap.leadingIndentation,
           )
@@ -2216,8 +2275,11 @@ export function printBlock<Statement extends Positioned>(
     continuesOpeningLine,
     openingStretchAsWrittenEnd,
     lines,
-    endLeading: gap.leading,
-    endLeadingDirectivesOnly,
+    endLeading:
+      movesEndLeading(closingJoin) && gap.leading !== null
+        ? beforeLineBreak(gap.leading)
+        : gap.leading,
+    movesEndLeading: movesEndLeading(closingJoin),
     endLeadingIndentation: movedToFirstColumn.has(lines.length)
       ? ""
       : endLeadingIndentation,
@@ -2329,12 +2391,7 @@ export function printClosedBlock(
   options: ParserOptions<MermaidAst>,
 ): Doc {
   const bodyIndentation = indentationOf(options, depth + 1)
-  // A closing that stays on the last line, or that follows a text kept as
-  // written, keeps the items before it.
-  const movesEndLeading =
-    block.endLeadingDirectivesOnly &&
-    block.closingJoin === null &&
-    block.writtenEnd === undefined
+  const { movesEndLeading } = block
   const lines = movesEndLeading ? linesWithEndLeading(block) : block.lines
   const last = lines.at(-1) ?? header
   const [first] = lines
