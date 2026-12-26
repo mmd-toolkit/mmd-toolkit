@@ -3,7 +3,6 @@ import {
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
-import { nameText, subgraphId } from "./flowchart-clusters.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -28,6 +27,7 @@ import {
   completeKeptLines,
   editsChangeSemicolons,
   findSemicolonsReadAfterEdits,
+  editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
   isDroppedBeforeSeparator,
@@ -46,16 +46,23 @@ import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
+import { holdsSemicolonMember } from "./flowchart-clusters.ts"
 import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
+  findDirectiveEndingAt,
   findFirstIndex,
+  findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
   isWordCharacter,
   readDiagramText,
+  findStructuralToken,
+  findTokensBetween,
+  findTriviaBetween,
   textRead,
 } from "./source.ts"
 
@@ -84,16 +91,11 @@ type StyleStatement =
   | AgentflowDefaultLinkStyleStatement
 
 /**
- * The `;` after an empty description block and any directives on the line
- * where the block ends, where mermaid.js reads it as no member of the container
- * that holds the block, and only `end`, directives, comments, and `;` that the
- * line rule ignores follow it on the line; otherwise undefined. A block that
- * moves to a line of its own leaves such a `;` behind: after the block it would
- * be a statement of the container, and a `;` that the line rule ignores before
- * an `end` would keep the line only until the `end` has moved to a line of its
- * own. Comments are not tokens.
+ * The token index of the `;` after an empty description block and any
+ * directives on its last line. A `;` that is already a member of the
+ * container belongs to the body and does not end the header.
  */
-export function findSemicolonLeftByBlock(
+export function findHeaderSemicolonIndex(
   source: Source,
   block: { readonly range: Range },
   members: readonly GraphStatement[],
@@ -116,7 +118,30 @@ export function findSemicolonLeftByBlock(
     )
   )
     return undefined
-  for (at++; at < tokens.length && tokens[at].range[0] < lineEnd; at++) {
+  return at
+}
+
+/**
+ * A block that moves to a line of its own leaves the header's `;` behind
+ * where only `end`, directives, comments, and ignored `;` follow it on the
+ * line. Otherwise it would be a statement of the container. An ignored `;`
+ * before an `end` would keep the line only until the `end` moves to a line
+ * of its own. Comments are not tokens.
+ */
+export function findSemicolonLeftByBlock(
+  source: Source,
+  block: { readonly range: Range },
+  members: readonly GraphStatement[],
+): number | undefined {
+  const index = findHeaderSemicolonIndex(source, block, members)
+  if (index === undefined) return undefined
+  const { tokens } = source.root
+  const lineEnd = lineEndOf(source, block.range[1] - 1)
+  for (
+    let at = index + 1;
+    at < tokens.length && tokens[at].range[0] < lineEnd;
+    at++
+  ) {
     const { type, value, range } = tokens[at]
     if (
       type !== "Directive" &&
@@ -125,7 +150,7 @@ export function findSemicolonLeftByBlock(
     )
       return undefined
   }
-  return offset
+  return tokens[index].range[0]
 }
 
 /** The style-bearing family shared by both graph line rules. */
@@ -285,37 +310,50 @@ export function endsWithWordReadWithLineBreaks(
   end: number,
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
-  const keywords =
-    source.root.body.type === "AgentflowDiagram"
-      ? AGENTFLOW_KEYWORDS
-      : FLOWCHART_KEYWORDS
   return words.some((word) => {
-    const start = text.length - word.length
-    if (!text.endsWith(word) || !startsUnit(text, start, keywords)) return false
+    if (!endsWithUnit(source, text, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(text[start - 1]) ||
+      !isDigit(text[text.length - word.length - 1]) ||
       isFollowedByColon(source, end)
     )
   })
 }
 
+/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
+function endsWithUnit(source: Source, text: string, word: string): boolean {
+  const keywords =
+    source.root.body.type === "AgentflowDiagram"
+      ? AGENTFLOW_KEYWORDS
+      : FLOWCHART_KEYWORDS
+  return (
+    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
+  )
+}
+
 /**
  * Whether the first token from `offset` that is no `;` and no directive begins
  * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token.
+ * is that first token. Nor does a `:` follow where a directive on the line of a
+ * `;` comes before another `;`: it stays on the printed line with the first.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
+  let semicolon: number | undefined
+  let followsSemicolonOnItsLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
-  while (
-    (tokens[index]?.value === ";" &&
-      !isEmptyStatementInBlock(source, tokens[index].range)) ||
-    tokens[index]?.type === "Directive"
-  )
-    index++
-  const next = tokens[index]
-  return next !== undefined && source.text[next.range[0]] === ":"
+  for (; index < tokens.length; index++) {
+    const { type, value, range } = tokens[index]
+    if (type === "Directive") {
+      followsSemicolonOnItsLine ||=
+        semicolon !== undefined &&
+        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+    } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
+      if (followsSemicolonOnItsLine) return false
+      semicolon = range[0]
+    } else return source.text[range[0]] === ":"
+  }
+  return false
 }
 
 /** The characters that are a unit of their own (rule 17). */
@@ -618,6 +656,15 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     nested: boolean,
   ) => AtomLayout
   readonly keptLines: (source: Source) => KeptLines
+  /**
+   * Whether the spacing that the layouts give the statements from `from` to
+   * `to`, which stand on one line, changes which `;` the line rule ignores.
+   */
+  readonly spacingChangesIgnored: (
+    source: Source,
+    from: number,
+    to: number,
+  ) => boolean
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
 }
@@ -731,11 +778,50 @@ export function graphStatementLayout<
     return result
   }
 
+  /**
+   * The statements of the range are the ones at any depth, each in its own
+   * layout, with the edits of its line (docs/agentflow.md, Kept lines).
+   */
+  function spacingChangesIgnored(
+    source: Source,
+    from: number,
+    to: number,
+  ): boolean {
+    const kept = keptLinesOf(source)
+    const members: Statement[] = []
+    const layouts = new Map<GraphStatement, AtomLayout>()
+
+    /** The statements in the range, at any depth. */
+    function collect(items: readonly Statement[], inside: boolean): void {
+      for (const item of items) {
+        if (from <= item.range[0] && item.range[1] <= to) {
+          members.push(item)
+          layouts.set(item, layoutOf(source, item, inside))
+        } else if (item.body !== undefined) collect(item.body, true)
+      }
+    }
+
+    collect(kept.statements, false)
+    const { styles, gaps, colons } = findEditsOnLine(
+      source,
+      lineStartOf(source, from),
+      members,
+      layouts,
+      kept,
+    )
+    return editsChangeIgnoredSemicolons(source, from, [
+      ...styles,
+      ...gaps,
+      ...colons,
+    ])
+  }
+
   return {
     layout: (source, statement, nested) =>
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    spacingChangesIgnored,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -856,18 +942,82 @@ function protectJoinedLine(
   if (spacing.length === 0) return new Set()
 
   /**
+   * A subgraph or flow counts an empty statement as a member. For an ignored
+   * `;` the tree has no such statement. Look past empty description blocks,
+   * which give no unit. A separator and a completed block both leave the
+   * next `;` to start a statement. An empty statement before it already
+   * contributes that same member, so a second one changes nothing, except
+   * after the member `hasOwnProperty`, which no member may follow
+   * (diagrams/flowchart.md, Empty description blocks before a separator;
+   * diagrams/agentflow.md, Rejections outside the grammar).
+   */
+  function affectsNameOrMembers(offset: number): boolean {
+    const [node, parent] = nodesAt(source, offset)
+    const empty =
+      node?.type === "FlowchartEmptyStatement" ||
+      node?.type === "AgentflowEmptyStatement"
+    const container = empty ? parent : node
+    if (
+      container?.type !== "FlowchartSubgraphStatement" &&
+      container?.type !== "AgentflowFlowStatement"
+    )
+      return false
+    if (empty) return true
+    if (!source.ignoredSemicolons.has(offset)) return false
+    if (holdsSemicolonMember(source, container, offset)) return false
+    // A block can start on an earlier line. Only a line break outside
+    // the blocks separates statements.
+    let before = offset
+    for (;;) {
+      const start = lineStartOf(source, before)
+      const wordEnd = findWordEnd(source, [start, before])
+      if (wordEnd === start) return true
+      const [previous] = nodesAt(source, wordEnd - 1)
+      // A separator belongs to the container. A `;` already counted as a
+      // member has an empty statement of its own.
+      if (previous === container)
+        return findTokenStartingAt(source, wordEnd - 1)?.value === ";"
+      // After the name and its empty blocks, reading the ignored `;` ends
+      // the header there: the blanks before it stay in the name and those
+      // after it leave it, and some version reads another id either way
+      // (docs/flowchart.md, Subgraph header).
+      if (
+        container.type === "FlowchartSubgraphStatement" &&
+        previous === container.name
+      )
+        return keptHeaderSpace(source, container) === "after-blocks"
+      if (
+        previous?.type !== "FlowchartAccDescrBlockStatement" &&
+        previous?.type !== "AgentflowAccDescrBlockStatement"
+      )
+        return false
+      if (previous.value !== null) return true
+      before = previous.range[0]
+    }
+  }
+
+  /**
    * Accessibility text reads to the end of the line, past its written range.
    * A block that is printed with a `:` reads in the same way a `;` that is
    * ignored as written.
    */
-  function readsAsValue(offset: number): boolean {
+  function readsAsContent(offset: number): boolean {
     return (
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       (block !== undefined &&
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
-      findValueHolder(source, offset) !== undefined
+      findValueHolder(source, offset) !== undefined ||
+      affectsNameOrMembers(offset)
     )
+  }
+
+  /**
+   * A word can take the line break, and a comment the whitespace that an
+   * agentflow name needs.
+   */
+  function needsTerminator(offset: number): boolean {
+    return kept.afterWords.has(offset) || keepsNameTerminator(source, offset)
   }
 
   /** Would the proposed spacing change the reading of the line? */
@@ -876,8 +1026,8 @@ function protectJoinedLine(
       source,
       line,
       [...edits, ...colons],
-      readsAsValue,
-      (offset) => needsGraphTerminator(source, offset, kept.afterWords),
+      readsAsContent,
+      needsTerminator,
     )
   }
 
@@ -903,80 +1053,6 @@ function protectJoinedLine(
     )
   }
   return protectedGaps
-}
-
-/**
- * Whether the `;` at `offset` of a graph must stay a terminator: a word can
- * take the line break, and a comment the whitespace that an agentflow name
- * needs, and an empty statement can be a member (see `isMemberSemicolon`).
- * `afterWords` holds the separators after the words.
- */
-function needsGraphTerminator(
-  source: Source,
-  offset: number,
-  afterWords: ReadonlySet<number>,
-): boolean {
-  return (
-    afterWords.has(offset) ||
-    keepsNameTerminator(source, offset) ||
-    isMemberSemicolon(source, offset)
-  )
-}
-
-/**
- * Whether the `;` at `offset` is an empty statement that counts as a member.
- * Only subgraphs and flows count them (diagrams/flowchart.md and
- * diagrams/agentflow.md, Rejections outside the grammar).
- */
-export function isMemberSemicolon(source: Source, offset: number): boolean {
-  const [node, parent] = nodesAt(source, offset)
-  return (
-    (node?.type === "FlowchartEmptyStatement" ||
-      node?.type === "AgentflowEmptyStatement") &&
-    (parent?.type === "FlowchartSubgraphStatement" ||
-      parent?.type === "AgentflowFlowStatement")
-  )
-}
-
-/** The offset that `givesMemberSemicolon` found in each source. */
-const memberSemicolons = new WeakMap<Source, number | undefined>()
-
-/**
- * Whether the `;` at `offset` is the empty statement that the member `;` of the
- * Db comes from. mermaid.js keeps each member once, in the subgraph or the flow
- * that closes first with it and is not `;` itself, which is never its own
- * member (db-from-tree/flowchart.md, Subgraphs), so losing any other empty
- * statement leaves the members as they are. A `;` in a `global` takes the
- * member from every flow (db-from-tree/agentflow.md, Names and flows), so that
- * one counts instead.
- */
-export function givesMemberSemicolon(source: Source, offset: number): boolean {
-  if (!memberSemicolons.has(source)) {
-    let member: Range | undefined, global: Range | undefined
-    let close = Infinity
-    for (const block of findNodes(source.root.body, holdsStatements)) {
-      const empty = block.body.find(
-        (statement) =>
-          statement.type === "FlowchartEmptyStatement" ||
-          statement.type === "AgentflowEmptyStatement",
-      )
-      if (empty === undefined) continue
-      const isItsOwnMember =
-        (block.type === "FlowchartSubgraphStatement" &&
-          subgraphId(source, block, 0) === ";") ||
-        (block.type === "AgentflowFlowStatement" &&
-          block.name !== null &&
-          nameText(block.name) === ";")
-      if (isItsOwnMember) continue
-      if (block.type === "AgentflowGlobalStatement") global ??= empty.range
-      else if (block.range[1] < close) {
-        member = empty.range
-        close = block.range[1]
-      }
-    }
-    memberSemicolons.set(source, member && (global ?? member)[0])
-  }
-  return memberSemicolons.get(source) === offset
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
@@ -1133,7 +1209,9 @@ export function findDirectionTextLines(
   const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
-    ...source.trivia.map((item) => item.range),
+    ...source.trivia
+      .filter((item) => !makesDirectionLine(source, item))
+      .map((item) => item.range),
   ].sort((a, b) => a[0] - b[0])
   const lines = new Set<number>()
   let nextExcluded = 0
@@ -1158,6 +1236,128 @@ export function findDirectionTextLines(
     index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
+}
+
+/**
+ * Whether the printer makes a direction line of the comment: the gap before it
+ * holds a U+2028 or a U+2029, which is printed as a space, so that the comment
+ * follows the text on its line, and the comment holds a `direction` before its
+ * first U+2028 or U+2029 that whitespace and a direction value follow. The
+ * lexer reads no direction line inside the brackets of a shape, a link, or a
+ * heading, so a comment there makes none where a line break, or a U+2028 or a
+ * U+2029 of a label, stands between the opening mark and the comment. A comment
+ * inside a label is part of the label, which is printed as written
+ * (docs/agentflow.md, Direction).
+ */
+export function makesDirectionLine(
+  source: Source,
+  item: Source["trivia"][number],
+): boolean {
+  return (
+    item.type === "Comment" &&
+    followsSeparatorGap(source, item.range[0]) &&
+    holdsDirectionAndValue(source, item.range) &&
+    !nodesAt(source, item.range[0]).some(
+      (node) => node.type === "AgentflowLabel",
+    ) &&
+    !isOutOfDirectionReach(source, item.range[0])
+  )
+}
+
+/**
+ * Whether whitespace and directives with a U+2028 or a U+2029 among them stand
+ * right before `offset`, with no line break between.
+ */
+function followsSeparatorGap(source: Source, offset: number): boolean {
+  for (let position = offset; position > 0; position--) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      position = directive.range[0] + 1
+      continue
+    }
+    const character = source.text[position - 1]
+    if (character === "\u2028" || character === "\u2029") return true
+    if (character === "\n" || !isWhitespace(character)) return false
+  }
+  return false
+}
+
+/**
+ * Whether the comment holds a `direction` before its first U+2028 or U+2029,
+ * followed by whitespace and a direction value, which may follow the comment.
+ */
+function holdsDirectionAndValue(source: Source, [start, end]: Range): boolean {
+  const comment = textRead(source, start, end)
+    .split("\u2028")[0]
+    .split("\u2029")[0]
+  const next = findStructuralToken(source, end)
+  const text = textRead(source, start, next?.range[1] ?? source.text.length)
+  for (
+    let index = comment.indexOf(DIRECTION);
+    index !== -1;
+    index = comment.indexOf(DIRECTION, index + 1)
+  ) {
+    if (findDirectionValueStart(text, index + DIRECTION.length) !== -1) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Whether `offset` stands in brackets that open before the place where a
+ * direction line can last start on its line: after a line break, or after a
+ * U+2028 or a U+2029 of a label, which is printed as written.
+ */
+function isOutOfDirectionReach(source: Source, offset: number): boolean {
+  let reach = source.text.lastIndexOf("\n", offset) + 1
+  for (const token of findTokensBetween(source, reach, offset)) {
+    if (token.type !== "String" && token.type !== "RawText") continue
+    const text = source.text.slice(...token.range)
+    const separator = Math.max(
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    )
+    if (separator !== -1) reach = token.range[0] + separator + 1
+  }
+  return nodesAt(source, offset).some((node) => {
+    if (node.range[0] >= reach) return false
+    switch (node.type) {
+      case "AgentflowShape":
+        return true
+      case "AgentflowLink":
+        return offset < node.target.range[0]
+      case "AgentflowFlowStatement":
+      case "AgentflowConnectorStatement": {
+        if (node.title === null) return false
+        const closing = findStructuralToken(source, node.title.range[1])
+        return closing !== undefined && offset < closing.range[0]
+      }
+      default:
+        return false
+    }
+  })
+}
+
+/**
+ * Whether a comment of `makesDirectionLine` in the statement would make a
+ * direction line on a later line of the statement than its first one: the
+ * lexer reads that line as a statement, so the statement stays as written
+ * (docs/agentflow.md, Direction).
+ */
+export function holdsCommentDirectionOnLaterLine(
+  source: Source,
+  [start, end]: Range,
+  directionLines: ReadonlySet<number>,
+): boolean {
+  return findTriviaBetween(source, start, end).some((item) => {
+    const line = lineStartOf(source, item.range[0])
+    return (
+      line !== lineStartOf(source, start) &&
+      directionLines.has(line) &&
+      makesDirectionLine(source, item)
+    )
+  })
 }
 
 /**
