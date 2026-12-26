@@ -9981,6 +9981,16 @@ describe("an indented line of %% alone", () => {
       "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
     ],
     [
+      "radar header colon after a tab before an unclosed directive",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]',
+      'radar-beta\t%%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+    ],
+    [
+      "radar header colon before a U+2028 in a directive that is not closed",
+      'radar-beta %%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+    ],
+    [
       "radar with U+00A0 before %% alone",
       "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
       "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",
@@ -42964,6 +42974,29 @@ describe("the accDescr line of a railroad diagram, after a U+2029", () => {
     await expectKept(
       'railroad-abnf-beta\naccDescr: \u2029  T;\nr = "a";\n',
       'railroad-abnf-beta\n  accDescr: T;\n  r = "a";\n',
+    )
+  })
+})
+
+describe("the assignment after a separator in a railroad comment", () => {
+  it("railroad/semicolons/ebnf-assignment-after-ls-in-c-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n/*style:#\u2028*/style::="#";;\n',
+      'railroad-ebnf-beta\n  /*style:#\u2028*/style::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-assignment-after-ps-in-iso-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n(*classDef:#\u2029*)classDef::="#";;\n',
+      'railroad-ebnf-beta\n  (*classDef:#\u2029*)classDef::="#";;\n',
+    )
+  })
+
+  it("railroad/semicolons/ebnf-directive-takes-ls-in-comment", async () => {
+    await expectKept(
+      'railroad-ebnf-beta\n/*style:#%%{init: {}\u2028*/r::="x";;\n',
+      'railroad-ebnf-beta\n  /*style:#%%{init: {}\u2028*/r="x";;\n',
     )
   })
 })

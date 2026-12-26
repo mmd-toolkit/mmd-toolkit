@@ -15342,8 +15342,8 @@ reject `switch`; the examples write `checkout` 160 times and never `switch`, so
 `Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
 printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
 diagram reads `::=` as `=`. The examples write `=` 35 times and `::=` never, so
-`::=` is printed `=` except where the line rule needs the colons to ignore a `;`
-outside a comment (see [Assignment](./railroad.md#assignment)). A range of a
+`::=` is printed `=` unless the [semicolon check](./railroad.md#semicolons)
+requires the colons (see [Assignment](./railroad.md#assignment)). A range of a
 packet diagram that starts and ends at the same position is the position alone;
 the examples write the position alone 7 times and the range with equal ends
 never, so `4-4` is printed `4`, unless something other than whitespace and the
@@ -15417,23 +15417,80 @@ with whitespace before the directive, before the colon, or on both sides
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
 and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
-two cases where the header line is kept as written for a description block. In
-the first, without the colon the line rule would read a `;` that it ignores:
+two cases. In the first, without the colon the line rule would read a `;` that
+it ignores, except for a `;` inside a comment:
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
-changed. In the second, a directive that is not closed stands before the colon,
-with at most whitespace and other directives between them. mermaid.js removes
-every directive, and with one that is not closed the whitespace after it, so
-without the colon a statement could join the header:
-`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+changed, and neither is
+`%%{%%{wrap}%%style}%% cynefin-beta:%%{wrap}%%complex%%{nowrap}%%"#x;"`. In the
+second, a directive that is not closed stands before the colon. With at most
+whitespace and other directives between them, the colon stays where the header
+line is kept as written for a description block, or where the text from it is
+printed as written for a later line kept for a description block or because
+spacing would expose its ignored `;`. Where only whitespace separates the
+unclosed directive from the colon, the colon stays if, on the line printed
+without it, no space, tab, or line break remains between the header word and the
+following statement after mermaid.js removes the directives. Text inside a
+directive does not count as a gap. mermaid.js also removes the whitespace after
+an unclosed directive.
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed,
+and neither are `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line
+`"style:""#x;"` and `radar-beta%%{x y:%%{wrap}%%axis a["b;"]`. A space or tab
+before the unclosed directive keeps the words apart, so
+`radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
+directive printed on the next line also leaves a line break between the words:
+`cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"` loses its
+colon. Where the colon is left out, the whitespace that the line rule may read
+is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
+`cynefin-beta:%%{wrap}%%complex "#x;"` is printed
+`cynefin-beta %%{wrap}%% complex "#x;"`.
 
-[fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+[fixture:
+radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-space-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+radar/header/colon-before-tab-directive-and-kept-statement-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-space-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture:
+cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-kept]
+[fixture: cynefin/header/colon-before-moved-directive-with-style-text-removed]
+[fixture:
+radar/header/colon-with-separating-space-before-unclosed-directive-removed]
+[fixture:
+cynefin/header/colon-after-closed-directive-before-closed-directive-removed]
+[fixture: cynefin/header/colon-before-semicolon-in-comment-removed] [test: radar
+header colon after a tab before an unclosed directive] [fixture:
+cynefin/header/colon-kept-before-statements-sharing-lines] [fixture:
+cynefin/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/colon-removed-before-statements-split-before-kept-line] [fixture:
+radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
+cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+cynefin/header/colon-before-directives-for-ignored-semicolon-kept] [fixture:
+cynefin/header/colon-between-directives-on-style-line-kept] [fixture:
+cynefin/header/colon-read-by-line-rule-removed] [fixture:
 radar/header/colon-kept-for-ignored-semicolon] [fixture:
 radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
-radar/header/colon-after-unclosed-and-closed-directives-kept]
+radar/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+radar/header/colon-between-directives-without-gap-kept] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
+
+The space printed in place of a colon left out before a statement that stays on
+the header line follows [Header](./cynefin.md#header) for a cynefin header. A
+radar header is printed the same way.
+
+[fixture: radar/header/colon-after-directive-touching-keyword-removed] [fixture:
+radar/header/colon-after-directive-with-space-removed] [fixture:
+radar/header/colon-before-word-without-semicolon-removed] [fixture:
+radar/header/spaced-colon-on-style-line-removed]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-after-unclosed-directive-kept] [fixture:
@@ -16487,11 +16544,14 @@ removes the directive before applying the line rule.
 In a cynefin diagram, even a space before `accDescr` in
 `complex "style:"accDescr{# d};` or between the quoted items in
 `complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
-reject the line. In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the
-directive stays against both items. The `:` still reaches the `#` when
-mermaid.js removes the directive, so the line ends in `"#x" accDescr: d;`.
+reject the line. The same holds when `%%` keeps the braces in
+`complex "style:"accDescr{# x %% y};` (see [Cynefin](./cynefin.md#semicolons)).
+In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the directive stays against
+both items. The `:` still reaches the `#` when mermaid.js removes the directive,
+so the line ends in `"#x" accDescr: d;`.
 
-[fixture: cynefin/description-blocks/block-opening-gap] [fixture:
+[fixture: cynefin/description-blocks/percent-before-ignored-semicolon] [fixture:
+cynefin/description-blocks/block-opening-gap] [fixture:
 cynefin/description-blocks/block-opening-gap-after-items] [fixture:
 cynefin/description-blocks/directive-between-items]
 
@@ -23643,8 +23703,10 @@ stereotype with the run otherwise than with one space (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 mermaid.js trims the text in these examples, so the Db is the same.
 
-The formatter prints one space after `<<` where removing it would change which
-`"` mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the following spacing rules apply. The
+formatter prints one space after `<<` where removing it would change which `"`
+mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
 `<< role key="staff">>` so the second `<` cannot start an HTML tag. If a tag is
 already open, as after a comment line `%% <a`, the quotes in this example belong
 to that tag either way, so the formatter removes the padding. At the other end,
@@ -23658,15 +23720,16 @@ usecase/stereotypes/attribute-tag-in-label] [fixture:
 usecase/stereotypes/attribute-tag-in-comment] [fixture:
 usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 
-Beside a directive (`%%{x}%%`), the whitespace is printed as the table below
-gives. A directive before the `<<` has a space on each side. After the `<<`, a
-run before the directive becomes one space, and the whitespace after the
-directive is left out where none stood before the directive, and stays where
-some stood. Before the `>>`, a run after the directive becomes one space, and
-the whitespace before the directive is normally left out where none stood after
-the directive, and stays where some stood. Inside the text, the whitespace
-beside a directive stays. The versions that count draw the written and the
-printed forms the same (see
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
+(`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
+a space on each side. After the `<<`, a run before the directive becomes one
+space, and the whitespace after the directive is left out where none stood
+before the directive, and stays where some stood. Before the `>>`, a run after
+the directive becomes one space, and the whitespace before the directive is
+normally left out where none stood after the directive, and stays where some
+stood. Inside the text, the whitespace beside a directive stays. The versions
+that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the
@@ -24708,7 +24771,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
+as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
@@ -24739,8 +24802,9 @@ directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
-PEG keep their flat layout. A line is not wrapped
+this layout. An ignored `;` can keep a call on one line (see
+[Semicolons](./railroad.md#semicolons)). EBNF, ABNF and PEG keep their flat
+layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -24844,13 +24908,26 @@ railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
-values/trivia. mermaid.js can ignore the last semicolon of such a line; in
-railroad this can remove a required terminator or an ABNF comment mark, so
-formatting could reject a rule or turn comment text into code. This source
-preservation protects both without predicting the line rule after movement. The
-cost is that names, strings and comments containing these strings leave their
-lines unformatted even without a colon/hash. Other lines format normally; words
-found only inside removed directives do not protect a line.
+values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
+printed text does not parse or has other tokens than the written text, rules on
+its original and printed lines stay as written, as many as are needed for the
+text to read as written. Otherwise a rule can lose its terminator or an ABNF
+comment can become part of a rule. The same
+[semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
+
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
+railroad/semicolons/ebnf-assignment-after-unrelated-directive] [fixture:
+railroad/semicolons/ir-closer-across-directive] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon] [fixture:
+railroad/semicolons/ir-after-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-closer-before-space] [fixture:
+railroad/semicolons/ir-closer-before-letter] [fixture:
+railroad/semicolons/ir-closer-at-end]
 
 [fixture: railroad/comments/ir-positions] [fixture:
 railroad/comments/ebnf-positions] [fixture: railroad/comments/abnf-positions]

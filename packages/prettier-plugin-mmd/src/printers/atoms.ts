@@ -390,8 +390,7 @@ export function printAtoms(
         continue
       }
       if (
-        layout.keepsJoinedLinesFlush === true &&
-        startsAfterRemovedLineFeed(source, previous.end, atom.start)
+        keepsGapAfterRemovedLineFeed(source, layout, previous.end, atom.start)
       ) {
         // The whitespace between a comment line that joins lines and the atom
         // after it is part of the text that the line before it ends with.
@@ -601,8 +600,9 @@ export function printAtoms(
           current = [withLeading(gap.leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
-        if (inline !== null) current.push(inline.doc)
-        else {
+        if (inline !== null) {
+          current.push(inline.doc)
+        } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
             const spaced =
@@ -723,35 +723,39 @@ export function keepsSeparatorGap(
 }
 
 /**
- * The gaps whose rules insert or remove whitespace on a joined graph line.
- * The line rule reads through directives, so only the presence of whitespace
- * outside them counts. A U+2028 or U+2029 can disappear with the gap.
+ * The gaps whose rules insert or remove whitespace on a line. The line rule
+ * reads through directives, so only whitespace outside them counts. For the
+ * gaps in `separatorGaps`, also report a U+2028 or U+2029 replaced by a space,
+ * even where the default spacing applies.
  */
 export function gapEditsOnLine(
   source: Source,
   layout: AtomLayout,
   line: number,
+  separatorGaps?: ReadonlySet<number>,
 ): TextEdit[] {
   const edits: TextEdit[] = []
   const atoms = mergeRespelledAtoms(source, layout.atoms)
   for (let index = 1; index < atoms.length; index++) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
+    const separator = separatorGaps?.has(atom.start)
     if (
-      !layout.rules.has(atom.start) ||
+      (!separator && !layout.rules.has(atom.start)) ||
       layout.writtenGapsBefore?.has(atom.start)
     )
       continue
     const start = previous.end
     const end = atom.start
     if (start < line || lineStartOf(source, end) !== line) continue
+    if (keepsGapAfterRemovedLineFeed(source, layout, start, end)) continue
     const written = textReadBeforeLineRule(source, start, end)
     if (![...written].every(isSeparatorGapCharacter)) continue
     const gap = readGap(source, start, end, true, {
       omitted: layout.omittedRanges,
     })
     const spaced = inlineAtomGap(source, layout, previous, atom, gap)?.spaced
-    if (spaced !== undefined && spaced !== (written !== "")) {
+    if (spaced !== undefined && (separator || spaced !== (written !== ""))) {
       edits.push({ range: [start, end], replacement: spaced ? " " : "" })
     }
   }
@@ -789,16 +793,18 @@ function literalBreaksBetween(
 }
 
 /**
- * Whether the atom that starts at `offset` starts the line after a line feed
- * that a comment region removes, with only spaces and tabs between them, and
- * the line feed ends the atom before the gap that starts at `from` or lies in
- * that gap.
+ * Whether the layout keeps the gap from `from` to the atom at `offset` as
+ * written because a comment region removes the preceding line feed. Only
+ * spaces and tabs can follow that line feed, which ends the previous atom
+ * or lies in the gap.
  */
-function startsAfterRemovedLineFeed(
+function keepsGapAfterRemovedLineFeed(
   source: Source,
+  layout: AtomLayout,
   from: number,
   offset: number,
 ): boolean {
+  if (!layout.keepsJoinedLinesFlush) return false
   let position = offset
   while (position > from && isSpaceOrTab(source.text[position - 1])) position--
   return position >= from && source.removedLineFeeds.has(position - 1)
