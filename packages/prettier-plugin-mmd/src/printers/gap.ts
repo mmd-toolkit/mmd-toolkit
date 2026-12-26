@@ -1672,13 +1672,7 @@ function printsDescriptionLine(source: Source, statement: Node): boolean {
       : { statement, omitted: undefined }
   return (
     read !== undefined &&
-    printAccessibilityLine(
-      source,
-      read.statement,
-      statement.range[0],
-      false,
-      read.omitted,
-    ) !== undefined
+    printAccessibilityLine(source, read.statement, read.omitted) !== undefined
   )
 }
 
