@@ -394,12 +394,82 @@ function isMemberLeftOut(
 }
 
 /**
+ * The subgraphs or the flows that the statements with the id of `container`
+ * give, in the order in which they close: mermaid.js gives the members of all
+ * of them to one subgraph or flow.
+ */
+function clustersOfId(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+): readonly Cluster[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return []
+  const { clusters } = factsOf(source, body, "name")
+  const id = clusters.find((item) => item.end === container.range[1])?.id
+  return clusters.filter((item) => item.id === id)
+}
+
+const flowMembersBySource = new WeakMap<
+  Source,
+  ReadonlyMap<number, readonly string[]>
+>()
+
+/**
+ * The members that the statements of each flow give it, by the offset at which
+ * its `end` closes it, found once per source.
+ */
+function flowMembersByEnd(
+  source: Source,
+): ReadonlyMap<number, readonly string[]> {
+  const cached = flowMembersBySource.get(source)
+  if (cached !== undefined) return cached
+  const flows = findNodes(
+    source.root.body,
+    (node) => node.type === "AgentflowFlowStatement",
+  ) as AgentflowFlowStatement[]
+  const members = new Map(
+    flows.map((flow) => [flow.range[1], findFlowMembers(source, flow.body)]),
+  )
+  flowMembersBySource.set(source, members)
+  return members
+}
+
+/**
+ * The first member that a later statement of the id of `container` adds to the
+ * subgraph or the flow, or `undefined` where none adds a member.
+ */
+function firstLaterMember(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+): string | undefined {
+  const later = clustersOfId(source, container).filter(
+    (item) => item.end > container.range[1],
+  )
+  if (later.length === 0) return undefined
+  const flowMembers = flowMembersByEnd(source)
+  const claims = claimsOf(source)
+  for (const { id, end, members } of later) {
+    // The members of a flow in `clusters` hold no `;`.
+    const added = (flowMembers.get(end) ?? members).find(
+      (member) =>
+        member.trim() !== "" &&
+        member !== id &&
+        (claims.get(member) ?? Infinity) >= end,
+    )
+    if (added !== undefined) return added
+  }
+  return undefined
+}
+
+/**
  * Whether a `;` at `offset` in a subgraph or a flow leaves its members as they
  * are: what mermaid.js keeps of the list with that `;` after the statements
- * that end before it is what it keeps of the list without it. Not where one of
- * those statements may give `hasOwnProperty`, which no member may follow. The
- * ids are those of the pinned version, which reads a name after spaces as the
- * id (`SpacedNameId`).
+ * that end before it is what it keeps of the list without it, or that list and
+ * then the `;`, where the `;` is also the first member that a later statement
+ * of the same id adds. Not where one of the statements before it may give
+ * `hasOwnProperty`, which no member may follow. The ids are those of the pinned
+ * version, which reads a name after spaces as the id (`SpacedNameId`).
  */
 export function holdsSemicolonMember(
   source: Source,
@@ -423,24 +493,39 @@ export function holdsSemicolonMember(
       ? findSubgraphMembers(source, container.body.filter(isBefore)).length
       : findFlowMembers(source, container.body.filter(isBefore)).length
   const before = members.slice(0, count)
+  // agentflow adds no member twice from a later statement of an id, not even
+  // `__proto__`.
+  const repeatsProto =
+    container.type === "FlowchartSubgraphStatement" ||
+    clustersOfId(source, container)[0]?.end === container.range[1]
 
   /**
-   * What mermaid.js keeps of a list: the first of equal members, but every
-   * `__proto__`, and none that it leaves out of the container.
+   * What mermaid.js adds of a list: the first of equal members, but every
+   * `__proto__` where it repeats, and none that it leaves out of the container.
    */
   function keep(list: readonly string[]): string[] {
     return list.filter(
       (member, index) =>
-        (member === "__proto__" || list.indexOf(member) === index) &&
+        ((repeatsProto && member === "__proto__") ||
+          list.indexOf(member) === index) &&
         !isMemberLeftOut(source, container, member),
+    )
+  }
+
+  /** Whether two lists of members are the same. */
+  function isSame(one: readonly string[], other: readonly string[]): boolean {
+    return (
+      one.length === other.length &&
+      one.every((member, index) => member === other[index])
     )
   }
 
   const kept = keep(members)
   const withSemicolon = keep([...before, ";", ...members.slice(count)])
   return (
-    kept.length === withSemicolon.length &&
-    kept.every((member, index) => member === withSemicolon[index]) &&
+    (isSame(kept, withSemicolon) ||
+      (isSame([...kept, ";"], withSemicolon) &&
+        firstLaterMember(source, container) === ";")) &&
     !before.some((member) => member.trim() === "hasOwnProperty")
   )
 }
