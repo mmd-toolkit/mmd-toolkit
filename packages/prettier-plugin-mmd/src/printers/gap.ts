@@ -20,6 +20,7 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
+  isAccLineUnreadByOlderVersions,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
@@ -53,11 +54,13 @@ import {
   findHiddenFormStartingAt,
   findFirstIndex,
   findStructuralTokenEndingBefore,
+  findReadStart,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
+  isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
@@ -2353,7 +2356,9 @@ function keepsWhitespaceAfterPercent(
   startsLine: boolean,
 ): boolean {
   let before = runStart
-  while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
+  // Skip all indentation. Any line whitespace can indent a comment, including
+  // U+2028 and U+2029 (common.md, Comment lines).
+  while (isSeparatorGapCharacter(source.text[before - 1])) before--
   // Only the gap scan knows which U+2028 and U+2029 become breaks
   // (`startsLine`). In text kept as written, only a line feed starts a line.
   if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
@@ -2543,7 +2548,10 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
           node.type.endsWith("AccDescrStatement")) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
-        !isReadAsAccValueByOlderVersions(source, node)
+        !isReadAsAccValueByOlderVersions(source, node, {
+          onlyReadLines: true,
+        }) &&
+        !isAccLineUnreadByOlderVersions(source, node)
       )
   }
 }
@@ -2552,11 +2560,10 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
 const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
 
 /**
- * The statement that would take the `%%` itself as a value. Skip whitespace,
- * comments, directives and dropped `;` on both sides of the comparison: a
- * whitespace-only value can be part of the statement's range, and a `;` that
- * the line rule ignores can follow an empty value (docs/compatibility.md,
- * A line of `%%` alone).
+ * The statement that would take the `%%` itself as a value. Look back with
+ * `findReadEnd` from both offsets because a whitespace-only value can lie
+ * inside the statement's range and a `;` that the line rule ignores just
+ * outside it (docs/compatibility.md, A line of `%%` alone).
  */
 function statementTakingValueAt(
   source: Source,
@@ -2628,19 +2635,11 @@ const findStatementEdges = readOnce((diagram) => {
   return { starts, simpleStatements, blockEnds, eventStarts }
 })
 
-/** Skips whitespace, comments and directives forward from `offset`. */
-function findReadStart(source: Source, offset: number): number {
-  let start = offset
-  while (start < source.text.length) {
-    const trivia = findTriviaAt(source, start)
-    if (trivia !== undefined) start = trivia.range[1]
-    else if (isWhitespace(source.text[start])) start++
-    else break
-  }
-  return start
-}
-
-/** Skips whitespace, comments, directives and dropped `;` backward from `offset`. */
+/**
+ * Skips whitespace, comments, directives and dropped `;` backward from `offset`.
+ * A `;` that the line rule ignores is absent from the text mermaid.js reads
+ * even when the printer keeps it (common.md, `style` and `classDef` lines).
+ */
 function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
@@ -2648,6 +2647,7 @@ function findReadEnd(source: Source, offset: number): number {
     if (trivia !== undefined) end = trivia.range[0]
     else if (
       isWhitespace(source.text[end - 1]) ||
+      source.ignoredSemicolons.has(end - 1) ||
       isDroppedSemicolon(source, end - 1)
     )
       end--

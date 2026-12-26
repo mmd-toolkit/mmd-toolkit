@@ -397,6 +397,7 @@ accessibility-lines/acc-value-with-value-then-row-split] [fixture:
 pie/accessibility-lines/a11y-lines] [fixture:
 pie/accessibility-lines/a11y-empty] [fixture:
 pie/accessibility-lines/a11y-next-section] [fixture:
+accessibility-lines/statement-after-unread-acc-title-kept] [fixture:
 pie/accessibility-lines/a11y-next-join-kept] [fixture:
 pie/accessibility-lines/a11y-colon-braces] [fixture:
 pie/accessibility-lines/a11y-percent] [fixture:
@@ -566,18 +567,25 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace and directives follow such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there. With a space in place of a no-break space at the end of a
-line that is not the last, some of the versions that count give the figure
-another description of the diagram, so the character stays (see
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace and directives follow such a `;` up to a `}` on
+its line, the whitespace before the `;` is not printed. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
+other than a space or a tab stands between the `;` and a directive after it. The
+block also stays as written where the line of the `}` holds a `;` that the line
+rule ignores after another `;` with only whitespace and directives between them.
+Where the block does not stay as written and no U+2028 or U+2029 stands in the
+whitespace before the `}`, one space stands before the `}` where whitespace
+stood before it, and none where none did. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere it prints it as it prints spaces and tabs there. With a space in
+place of a no-break space at the end of a line that is not the last, some of the
+versions that count give the figure another description of the diagram, so the
+character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -621,7 +629,11 @@ line of the brace before a comment line] [fixture:
 pie/description-blocks/block-run-before-ignored-semicolon] [fixture:
 pie/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 pie/description-blocks/brace-on-a-later-line] [fixture:
-pie/accessibility-lines/block-with-directive-before-the-text]
+pie/accessibility-lines/block-with-directive-before-the-text] [test:
+accessibility blocks: pie
+U+2029-after-an-ignored-semicolon-before-the-brace-kept] [test: accessibility
+blocks: pie spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
+blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
 pie/description-blocks/blank-line-run-collapsed] [fixture:
