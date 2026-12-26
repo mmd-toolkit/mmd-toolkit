@@ -2782,20 +2782,23 @@ tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it.
-Where a U+2028 or a U+2029 follows, on the line of the `{`, a `;` that the line
-rule ignores, the block stays as written. Where only whitespace and directives
-follow a `;` that the line rule ignores up to a `}` on its line, the whitespace
-before the `;` is not printed. The block stays as written, though, after another
-`;` with only whitespace and directives between them, and where a U+2028 or a
-U+2029 follows the `;`, or a whitespace character other than a space or a tab
-stands between the `;` and a directive after it. One space stands before the `}`
-where whitespace stood before it, and none where none did, except where the line
-of the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. The
-formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there.
+Where a `;` that the line rule ignores stands on the line that holds both
+`accDescr` and the `{`, the block stays as written if a U+2028 or a U+2029
+follows it on that line, or if another `;`, with only whitespace and directives
+between them, stands before it. Where only whitespace and directives follow a
+`;` that the line rule ignores up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there.
 
 [test: accessibility blocks: treeview runs before an ignored semicolon that text
 follows] [test: accessibility blocks: treeview runs before an ignored semicolon
@@ -2822,6 +2825,9 @@ blocks: treeview whitespace-before-line-separators-kept] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
 treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test:
 accessibility blocks: treeview
+ignored-semicolon-after-another-on-the-brace-line-kept] [test: accessibility
+blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
+[test: accessibility blocks: treeview
 no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines

@@ -5955,7 +5955,7 @@ U+2028 や U+2029 を横の空白とともに落とし、
 空白 1 つにします。
 最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
 書かれたまま残します。
-そうした `;` が `{` の行にあるときは、
+そうした `;` が `accDescr` と `{` のある行にあるときは、
 同じ行でその後に U+2028 か U+2029 があるか、
 空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
 ブロックを書かれたまま残します。
@@ -5974,7 +5974,8 @@ C4 については[説明ブロック](./c4.ja.md#説明ブロック)を参照�
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: class two-ignored-semicolons-on-the-brace-line-kept]
+[test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
 | 場所                                                        | 書かれた形                                        | 印字した形                   |
@@ -15585,7 +15586,7 @@ flowchart のラベルは書かれたまま残します。
 これは
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
-ラベルは、文字、数字、空白、`_`、`,`、`?`、`!`、
+ラベルは、ASCII の英字、数字、空白、`_`、`,`、`?`、`!`、
 `%%` の通常のテキストでなければなりません。
 引用符を外す文字列として書いたものも含みます。
 `|` があるラベル、引用符の残る文字列、空白だけのラベル、空のラベルは、

@@ -1249,14 +1249,29 @@ const cases = [
     output: "classDiagram\n  accDescr {a style:#x  ;  \u2028\n}\n",
   },
   {
-    name: "accessibility blocks: class two-ignored-semicolons-on-the-brace-line-kept",
+    name: "accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept",
     input: "classDiagram\naccDescr {a style:#x  ;  ;\n}\n",
     output: "classDiagram\n  accDescr {a style:#x  ;  ;\n}\n",
+  },
+  {
+    name: "accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line",
+    input: "classDiagram\naccDescr\n{a style:#x  ;  ;\n}\n",
+    output: "classDiagram\n  accDescr\n    {a style:#x ; ;\n    }\n",
   },
   {
     name: "accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept",
     input: "treeView-beta\naccDescr {a style:#x  ;  \u2028\n}\n",
     output: "treeView-beta\n  accDescr {a style:#x  ;  \u2028\n}\n",
+  },
+  {
+    name: "accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept",
+    input: "treeView-beta\naccDescr {a style:#x  ;  ;\n}\n",
+    output: "treeView-beta\n  accDescr {a style:#x  ;  ;\n}\n",
+  },
+  {
+    name: "accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line",
+    input: "treeView-beta\naccDescr\n{a style:#x  ;  ;\n}\n",
+    output: "treeView-beta\n  accDescr {a style:#x  ;  ;\n  }\n",
   },
   {
     name: "accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept",
@@ -1284,6 +1299,11 @@ const cases = [
     output: "pie\n  accDescr {a style:#x  ;  \u2029}\n",
   },
   {
+    name: "accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept",
+    input: "pie\naccDescr {\nb\nc\u2028  }\n",
+    output: "pie\n  accDescr {\n    b\n    c\u2028  }\n",
+  },
+  {
     name: "accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
     input: "pie\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
     output: "pie\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
@@ -1304,7 +1324,7 @@ const cases = [
     output: "usecase-beta\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
   },
   {
-    name: "accessibility blocks: usecase two-ignored-semicolons-before-the-brace-on-the-brace-line-kept",
+    name: "accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept",
     input: "usecase-beta\naccDescr {a style:#x  ;  ;  }\n",
     output: "usecase-beta\n  accDescr {a style:#x  ;  ;  }\n",
   },
@@ -1312,6 +1332,11 @@ const cases = [
     name: "accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace",
     input: "usecase-beta\naccDescr {\na style:#x  ;\u2029}\n",
     output: "usecase-beta\n  accDescr {\n    a style:#x ;\u2029}\n",
+  },
+  {
+    name: "accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept",
+    input: "usecase-beta\naccDescr {\na style:#x  ;\u2028  }\n",
+    output: "usecase-beta\n  accDescr {\n    a style:#x ;\u2028  }\n",
   },
   {
     name: "accessibility blocks: er run-before-a-directive-in-a-subgraph-kept",

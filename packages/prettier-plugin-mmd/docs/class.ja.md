@@ -2518,18 +2518,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` が `{` の行にあるときは、同じ行でその後に U+2028 か U+2029 があるか、
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
 空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
 ブロックを書かれたまま残します。
 その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
 `;` の前の空白を印字しません。
-その空白の間にディレクティブがあっても、
-`{` の行にテキストかコメントがあれば同じです。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、
-`;` の後にディレクティブもないところで、`;` のどちらかの側に空白があれば、
-`}` の前に空白 1 つを置きます。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
@@ -2559,7 +2558,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: class whitespace-before-line-separators-kept]
 [test: accessibility blocks: class whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: class two-ignored-semicolons-on-the-brace-line-kept]
+[test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line]

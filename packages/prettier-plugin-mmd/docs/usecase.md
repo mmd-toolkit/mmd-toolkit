@@ -1876,13 +1876,14 @@ line, the whitespace before the `;` is not printed, except where a U+2028 or a
 U+2029 follows the `;`. The block stays as written where a whitespace character
 other than a space or a tab stands between the `;` and a directive after it, and
 where another `;`, with only whitespace and directives between them, stands
-before it on the line of the `{`. One space stands before the `}` where
-whitespace stood before it, and none where none did. The formatter keeps other
-whitespace at the end of a line of text, such as a no-break space, as written
-where the block keeps its braces and something other than whitespace follows it
-before the `}`. Elsewhere it prints it as it prints spaces and tabs there. At
-the end of a line of text other than the last, a no-break space and a U+3000
-change the accessible text, so they stay as written.
+before it on the line of the `{`. Where the block does not stay as written and
+no U+2028 or U+2029 stands in the whitespace before the `}`, one space stands
+before the `}` where whitespace stood before it, and none where none did. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written where the block keeps its braces and something other
+than whitespace follows it before the `}`. Elsewhere it prints it as it prints
+spaces and tabs there. At the end of a line of text other than the last, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: usecase runs before an ignored semicolon that text
 follows] [test: accessibility blocks: usecase runs before an ignored semicolon
@@ -1911,9 +1912,10 @@ ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
 blocks: usecase
 no-break-space-between-an-ignored-semicolon-and-a-directive-kept] [test:
 accessibility blocks: usecase
-two-ignored-semicolons-before-the-brace-on-the-brace-line-kept] [test:
+ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept] [test:
 accessibility blocks: usecase
-U+2029-after-an-ignored-semicolon-before-the-brace]
+U+2029-after-an-ignored-semicolon-before-the-brace] [test: accessibility blocks:
+usecase spaces-after-a-U+2028-before-the-brace-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them

@@ -2269,13 +2269,13 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line of the `{`, the block stays as
-written if a U+2028 or a U+2029 follows it on that line, or if another `;`, with
-only whitespace and directives between them, stands before it. Where only
-whitespace other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed; the same holds where
-directives stand among that whitespace and text or a comment stands on the line
-of the `{`. The block stays as written, though, after another `;` with only
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
+`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
+same holds where directives stand among that whitespace and text stands on the
+line of the `{`. The block stays as written, though, after another `;` with only
 whitespace and directives between them. Where the block does not stay as written
 and no directive follows the `;`, one space stands before the `}` where
 whitespace stood on either side of the `;`. The formatter keeps other whitespace
@@ -2310,7 +2310,9 @@ class line-separator-after-the-opening-brace] [test: accessibility blocks: class
 whitespace-before-line-separators-kept] [test: accessibility blocks: class
 whitespace-at-the-end-of-the-text] [test: accessibility blocks: class
 ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
-blocks: class two-ignored-semicolons-on-the-brace-line-kept] [test:
+blocks: class ignored-semicolon-after-another-on-the-brace-line-kept] [test:
+accessibility blocks: class
+ignored-semicolon-after-another-with-the-brace-on-its-own-line] [test:
 accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class
 directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept] [test:

@@ -610,7 +610,8 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` が `{` の行にあるときは、同じ行でその後に U+2028 か U+2029 があるか、
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
 空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
 ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
@@ -619,11 +620,12 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 その `;` の後に U+2028 か U+2029 があるときと、
 `;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
 ブロックを書かれたまま残します。
+また、`}` の行に、行の規則が無視する `;` があり、
+その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-ただし、`}` の行に、行の規則が無視する `;` があり、
-その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
@@ -667,6 +669,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/brace-on-a-later-line]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 [test: accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept]
+[test: accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept]
 [test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [fixture: pie/description-blocks/block-runs]
