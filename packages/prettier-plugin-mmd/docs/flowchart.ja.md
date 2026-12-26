@@ -1156,21 +1156,15 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 ブロックが別の行になる `a-click; accDescr {}` の後では、`end` を移します。
 `accDescr; accDescr {}` の後でも、その前に値の `;` がなくても `end` を移します。
 空のブロックの前の `;` は、2 回目の整形でも残るからです。
-`end` を移すと行の間隔が 2 回目の整形で変わるときも、`;` を残し、
-`end` はその行に置きます。
-`end` を移すと `;` は無視されるようになり、
-整形は無視される `;` を直前の文に付けて印字します。
-`;` の前にディレクティブがあれば、そのディレクティブに付けます。
-`;` のそばのディレクティブは、互いに接して印字します。
-そのため、
+`end` を移すと、そのようなブロックの前で行を終える `;` は無視されるようになり、
+整形は無視されるほかの `;` と同じ形で、1 回目に印字します。
 `B["style:#x"]-->click;` の後の `C-->D ; accDescr {} end;` と
-`C-->D;%%{init: {}}%% accDescr {} end;` の `end` は残し、
-`C-->D; %%{init: {}}%%accDescr {} end;` の `end` は移します。
+`C-->D;%%{init: {}}%% accDescr {} end;` も行を分けます。
 
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-semicolon]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-semicolon-and-spaced-directive]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-directive-and-spaced-semicolon]
-[fixture: statements-one-per-line/end-kept-before-empty-description-after-spaced-directives]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-spaced-semicolon]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-spaced-directive]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-directive-and-spaced-semicolon]
+[fixture: statements-one-per-line/end-moves-before-empty-description-after-spaced-directives]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-semicolon-and-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-touching-directive]
 [fixture: statements-one-per-line/end-moves-before-empty-description-after-style-and-directive]
@@ -1215,16 +1209,14 @@ mermaid.js は `a-click`、`a*click`、
 `fill:x-click` の中にそのような語を読まないので、その後の `end` を移します。
 `B["style:#x"]-->a-click;end;` は、`;` を除いて、
 `a-click` と `end` を別の行に印字します。
-`accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけです。
-行の中の前の `;` が残るなら、これらの後の `end` を移し、
-行はまとめたままにします。
+`accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけなので、
+これらの後の `end` は移します。
+行の中の前の `;` が残るなら、行はまとめたままにします。
 残る `;` は、値の中のものか、改行を読み取る語の後のものです。
 `x["style:#x;"]-->accDescr; end;` がその例です。
-残る `;` がない `B["style:#x"]-->accDescr;end;` では、行を書かれたままにします。
-`end` を移すと、`accDescr` の後に、2 回目の整形で落ちる `;` が残るからです。
+残る `;` がない `B["style:#x"]-->accDescr;end;` では、文ごとに行を分けます。
 数の後の `B["style:#x"]-->1accDescr;end;` では、
-残る `;` がなくても `end` を移します。
-そこでは語として読まれないからです。
+mermaid.js はそこで語を読まないので、同じく `end` を移します。
 
 [fixture: statements-one-per-line/end-kept-after-word]
 [fixture: statements-one-per-line/end-kept-after-number-and-word]
@@ -1235,7 +1227,7 @@ mermaid.js は `a-click`、`a*click`、
 [fixture: statements-one-per-line/end-moves-after-id-holding-mark]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word-without-staying-semicolon]
-[fixture: statements-one-per-line/end-kept-after-accessibility-word-without-staying-semicolon]
+[fixture: statements-one-per-line/end-moves-after-accessibility-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-moves-after-digits-and-accessibility-word-without-staying-semicolon]
 [fixture: statements-one-per-line/end-kept-after-digits-and-word-without-value-semicolon]
 [fixture: statements-one-per-line/end-kept-after-digits-and-call]

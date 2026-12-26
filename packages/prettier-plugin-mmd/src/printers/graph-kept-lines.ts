@@ -42,7 +42,9 @@ import {
   lineEndOf,
   findSemicolonsIgnoredAfterEdits,
   isKeptTogetherAfterBreaks,
+  isJudgedCopy,
   isStartReadAfter,
+  judgedCopyOf,
   lineStartOf,
   splitsClosing,
   isInEmptyDescriptionBlock,
@@ -689,6 +691,12 @@ interface WordSeparator {
   readonly range: Range
   /** Whether the word is `direction`. */
   readonly followsDirection: boolean
+  /**
+   * Whether a line break before an `end` ends the word as the `;` does: after
+   * `direction` and the accessibility words (see `ACCESSIBILITY_WORDS`), but
+   * not after a word that reads the line break.
+   */
+  readonly endsAtLineBreak: boolean
 }
 
 /**
@@ -721,11 +729,21 @@ export function findSeparatorsAfterWords(
     )
       after++
     const separator = tokens[after]
-    if (separator?.value === ";")
+    if (separator?.value === ";") {
+      const followsDirection = lastText.text.endsWith(DIRECTION)
       separators.push({
         range: separator.range,
-        followsDirection: lastText.text.endsWith(DIRECTION),
+        followsDirection,
+        endsAtLineBreak:
+          followsDirection ||
+          !endsWithWordReadWithLineBreaks(
+            source,
+            lastText,
+            words.filter((word) => !ACCESSIBILITY_WORDS.has(word)),
+            end,
+          ),
       })
+    }
   }
   return separators
 }
@@ -883,8 +901,9 @@ function changesGraphSemicolons(
       // before the `;` without an end.
       (breaks.some((at) => at > offset) &&
         !isStartReadAfter(source, offset, breaks)),
-    [],
-    (offset, block) => endsBeforeEmptyBlock(source, offset, block),
+    breaks,
+    (offset, block, endsLine) =>
+      endsBeforeEmptyBlock(source, offset, block, endsLine),
   )
 }
 
@@ -906,16 +925,19 @@ function findLastWordBefore(source: Source, offset: number): Range {
  * the `;`. Touching, a style reads on into the block, and a text that would run
  * into the keyword of the block needs it too (`review-accDescr`).
  * A `;` also counts as needed where the line that `end` leaves would not be
- * printed the same again (see `isSpacedAsIgnored`).
+ * printed the same again (see `isSpacedAsIgnored`), but not one that ends its
+ * printed line (`endsLine`): the line rule ignores it there, and it is spaced
+ * as ignored at once.
  */
 function endsBeforeEmptyBlock(
   source: Source,
   offset: number,
   block: number,
+  endsLine: boolean,
 ): boolean {
   const word = findLastWordBefore(source, offset)
   const [, to] = word
-  if (!isSpacedAsIgnored(source, offset, block)) return false
+  if (!endsLine && !isSpacedAsIgnored(source, offset, block)) return false
   if ([...textRead(source, to, block)].some(isWhitespace))
     return !readsOnPastSpace(source, to - 1)
   if (nodesAt(source, to - 1).some(isStyleStatement)) return false
@@ -1283,6 +1305,16 @@ export function graphStatementLayout<
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
+    // Where every closing that can move does, the copy that judged it has the
+    // layouts of the source (see `judgedCopyOf`).
+    if (!isJudgedCopy(source)) {
+      const judged = joinedLines(judgedCopyOf(source))
+      const moved = new Set(judged.splitClosings)
+      if (keptLinesOf(source).splitClosings.every((at) => moved.has(at))) {
+        bySource.set(source, judged)
+        return judged
+      }
+    }
     const written = keptLinesOf(source)
     // A line that only the completion keeps is printed as written too.
     const kept = {

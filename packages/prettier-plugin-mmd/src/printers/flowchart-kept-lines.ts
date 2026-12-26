@@ -109,7 +109,9 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     source,
     statements,
     wordsReadWithLineBreaks,
-  ).filter(({ range }) => !ignored.has(range[0]))
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
+  )
   for (const line of [
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),

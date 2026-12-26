@@ -122,7 +122,9 @@ export function findAgentflowKeptLines(
     source,
     statements,
     agentflowWordsReadWithLineBreaks,
-  ).filter(({ range }) => !ignored.has(range[0]))
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
+  )
   for (const line of [
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),

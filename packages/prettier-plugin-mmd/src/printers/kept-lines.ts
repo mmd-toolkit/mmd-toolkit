@@ -15,6 +15,7 @@ import {
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
+import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -29,6 +30,7 @@ import {
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
 } from "./flowchart-kept-lines.ts"
+import { flowchartLayouts } from "./flowchart.ts"
 import {
   findSeparatorsAfterWords,
   isStyleStatement,
@@ -2481,7 +2483,11 @@ export function editsChangeSemicolons(
   readsAsContent: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
   lineBreaks: readonly number[] = [],
-  endsBeforeEmptyBlock?: (offset: number, block: number) => boolean,
+  endsBeforeEmptyBlock?: (
+    offset: number,
+    block: number,
+    endsLine: boolean,
+  ) => boolean,
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
@@ -2505,20 +2511,23 @@ export function editsChangeSemicolons(
 
   /**
    * Whether a printed line break follows the `;` before any other token than
-   * those of empty description blocks, which `needsTerminator` answers for.
+   * those of empty description blocks, before which the statement also ends
+   * without the `;`. Without `endsBeforeEmptyBlock`, `needsTerminator` answers
+   * for those blocks.
    */
   function isLastBeforeLineBreak(offset: number): boolean {
     const next = lineBreaks.find((at) => at > offset)
+    if (next === undefined) return false
+    const following = findTokensBetween(source, offset + 1, next).filter(
+      (token) =>
+        token.type !== "Directive" &&
+        token.type !== "IgnoredSemicolon" &&
+        token.value.trim() !== "",
+    )
     return (
-      next !== undefined &&
-      findTokensBetween(source, offset + 1, next).every((token) => {
-        return (
-          token.type === "Directive" ||
-          token.type === "IgnoredSemicolon" ||
-          token.value.trim() === "" ||
-          isInEmptyDescriptionBlock(source, token)
-        )
-      })
+      following.every((token) => isInEmptyDescriptionBlock(source, token)) &&
+      (following.length === 0 ||
+        endsBeforeEmptyBlock?.(offset, following[0].range[0], true) !== false)
     )
   }
 
@@ -2555,7 +2564,8 @@ export function editsChangeSemicolons(
         token.type !== "Directive" && token.type !== "IgnoredSemicolon",
     )
     const endsWithoutIt =
-      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit) === true
+      endsBeforeEmptyBlock?.(offset, nextRead?.range[0] ?? limit, false) ===
+      true
     return (
       following.some(
         (token) =>
@@ -3165,6 +3175,12 @@ const cutLineDiagrams: ReadonlySet<string> = new Set([
   "SequenceDiagram",
 ])
 
+/** The copies of the graphs on which their closings are judged. */
+const judgedCopies = new WeakSet<Source>()
+
+/** The judged copy of each graph. */
+const judgedCopiesBySource = new WeakMap<Source, Source>()
+
 /**
  * The offsets of the closings and dividers that the printer puts on a line of
  * its own: those that nothing keeps on the line before them (see
@@ -3185,8 +3201,50 @@ function findMovedClosingStarts(source: Source): readonly number[] {
       appendItems(starts, findMovedStartsOfLine(source, line))
     starts.sort((a, b) => a - b)
   }
-  closingStartsBySource.set(source, starts)
-  return starts
+  const moved =
+    starts.length === 0 || judgedCopies.has(source)
+      ? starts
+      : findJudgedClosings(source, starts)
+  closingStartsBySource.set(source, moved)
+  return moved
+}
+
+/**
+ * A copy of a graph that is read with every closing that can move on a line of
+ * its own. The layouts decide which closings do by what that changes, so they
+ * judge the copy: what is cached for the source itself reads only the closings
+ * that do move.
+ */
+export function judgedCopyOf(source: Source): Source {
+  let copy = judgedCopiesBySource.get(source)
+  if (copy === undefined) {
+    copy = { ...source }
+    judgedCopies.add(copy)
+    judgedCopiesBySource.set(source, copy)
+  }
+  return copy
+}
+
+/** Whether `source` is a copy of `judgedCopyOf`. */
+export function isJudgedCopy(source: Source): boolean {
+  return judgedCopies.has(source)
+}
+
+/**
+ * The closings of `starts` that go to lines of their own: a flowchart or an
+ * agentflow diagram keeps those that its layouts do not move.
+ */
+function findJudgedClosings(
+  source: Source,
+  starts: readonly number[],
+): readonly number[] {
+  const { type } = source.root.body
+  if (type === "SequenceDiagram") return starts
+  const layouts =
+    type === "AgentflowDiagram" ? agentflowLayouts : flowchartLayouts
+  const { splitClosings } = layouts.blockKeptLines(judgedCopyOf(source))
+  const moved = new Set(splitClosings)
+  return starts.filter((at) => moved.has(at))
 }
 
 /** The closings of the blocks of each source, found once. */
