@@ -1419,7 +1419,17 @@ export function printBlock<Statement extends Positioned>(
       )
       const following = statements[after]
       if (following === undefined || printedStartOf(following) >= lineEnd) {
-        return { start, end: Math.max(stretchEnd, lineEnd), first, after }
+        // A closing that moves with the closing before it starts its line, so
+        // the stretch ends with its last statement, and what follows it goes to
+        // lines of their own as before any such closing.
+        const endsBeforeClosing =
+          lineEnd === bounds.end && kept.closingsAfterMoved?.has(bounds.end)
+        return {
+          start,
+          end: endsBeforeClosing ? stretchEnd : Math.max(stretchEnd, lineEnd),
+          first,
+          after,
+        }
       }
       if (
         rules.endsStretchBefore?.(following) === true &&

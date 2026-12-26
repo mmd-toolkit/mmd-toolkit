@@ -4073,6 +4073,51 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  subgraph S\n"style:#y" end;\u2029\n',
   ],
   [
+    "the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows",
+    'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2028\n',
+    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2028\n',
+  ],
+  [
+    "the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows",
+    'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2029\n',
+    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2029\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph that U+00A0 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u00a0\n',
+    'erDiagram\n  subgraph S\n    "style:#y"\n  end\u00a0\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph that U+3000 follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u3000\n',
+    'erDiagram\n  subgraph S\n    "style:#y"\n  end\u3000\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph that U+FEFF follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\ufeff\n',
+    'erDiagram\n  subgraph S\n    "style:#y"\n  end\ufeff\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph that a form feed follows",
+    'erDiagram\nsubgraph S\n"style:#y" end;\f\n',
+    'erDiagram\n  subgraph S\n    "style:#y"\n  end\f\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph with U+00A0 on both sides",
+    'erDiagram\nsubgraph S\n"style:#y" end\u00a0;\u00a0\n',
+    'erDiagram\n  subgraph S\n    "style:#y"\n  end\u00a0\u00a0\n',
+  ],
+  [
+    "a dropped semicolon after the end of an ER subgraph that U+00A0 follows, after a closing brace that moves",
+    'erDiagram\nsubgraph S\n"Alpha" { int x "style:#x" } end;\u00a0\n',
+    'erDiagram\n  subgraph S\n    Alpha {\n      int x "style:#x"\n    }\n  end\u00a0\n',
+  ],
+  [
+    "a kept semicolon after the end of an ER subgraph that U+00A0 and U+2028 follow",
+    'erDiagram\nsubgraph S\n"style:#y" end;\u00a0\u2028\n',
+    'erDiagram\n  subgraph S\n"style:#y" end;\u00a0\u2028\n',
+  ],
+  [
     "an empty attribute block over several lines after a name in quotes and U+2028",
     'erDiagram\n"Z"\u2028 {\n}\n',
     'erDiagram\n  "Z"\u2028 {}\n',
