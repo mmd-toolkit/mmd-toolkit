@@ -3103,6 +3103,11 @@ next line before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+As there, a `;` that formatting does not print gives no member: the `end` in
+`B["style:#x"]; end accDescr {x} ;` goes to a line of its own.
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-body-label-kept-line-dropped] [fixture:

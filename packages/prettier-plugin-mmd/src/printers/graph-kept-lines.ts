@@ -1359,7 +1359,13 @@ function readsAsEmptyStatement(
     before.node?.type === "AgentflowGlobalStatement"
   )
     return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
-  return isDescriptionBlockNode(before.node)
+  // A block with a value on a line that a closing starts is printed without the
+  // `;`.
+  const { node } = before
+  return (
+    isDescriptionBlockNode(node) &&
+    !moved.some((closing) => closing < node.range[0])
+  )
 }
 
 /**

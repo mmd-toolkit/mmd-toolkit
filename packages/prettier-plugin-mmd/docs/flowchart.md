@@ -1525,6 +1525,16 @@ before `};A-->click;`.
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+A `;` that formatting does not print gives no member. After the `end` in
+`B["style:#x"];end accDescr {x} ;`, the block is printed `accDescr: x`, without
+the `;`, so the `end` goes to a line of its own.
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+[fixture:
+semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
+[fixture:
+semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
+
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
 line of the first `end` to keep it for: `x["style:#x"]; end; end` is printed

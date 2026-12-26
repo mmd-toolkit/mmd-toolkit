@@ -1546,6 +1546,14 @@ style の並びの後の `accDescr {x};end;` がそうです。
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+整形が印字しない `;` は、メンバーを与えません。
+`B["style:#x"];end accDescr {x} ;` では、`end` の後のブロックを、
+`;` を付けずに `accDescr: x` と印字するので、`end` は自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
+
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。
 `x["style:#x"]; end; end` は、`end` をそれぞれ単独の行に置いて、

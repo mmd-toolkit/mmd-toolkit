@@ -3332,6 +3332,11 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 
+そこと同じく、整形が印字しない `;` は、member を与えません。
+`B["style:#x"]; end accDescr {x} ;` の `end` は、自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-body-label-kept-line-dropped]
