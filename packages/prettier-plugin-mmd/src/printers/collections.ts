@@ -29,6 +29,11 @@ export function maxOf(values: readonly number[]): number {
 }
 
 /** The nodes of the tree below `root`, `root` included, that `matches` selects, in source order. */
+export function findNodes<Found extends Node>(
+  root: Node,
+  matches: (node: Node) => node is Found,
+): Found[]
+export function findNodes(root: Node, matches: (node: Node) => boolean): Node[]
 export function findNodes(
   root: Node,
   matches: (node: Node) => boolean,
