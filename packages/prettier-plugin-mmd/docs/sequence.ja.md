@@ -159,6 +159,23 @@ mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart 
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
+値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
+その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、
+行の文は残します。
+`loop style:#x%%{a}%%;;A->>B:hi;` は 1 行のままにします。
+`loop style:#x%%{a}%%;` だけの行にすると、
+実体参照 `#x;` の `;` が失われるからです。
+前の文の `style:#x` は数えません。
+その文は自分の行に移るためです。
+その `;` が行を残すのは、値の後ろに、
+行の中で文か分かれ目か `end` が続くときだけです。
+
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+[fixture: statements-one-per-line/style-word-of-a-statement-before-a-parted-semicolon-split]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-before-an-end]
+[fixture: statements-one-per-line/parted-entity-semicolon-with-nothing-after-it-split]
+
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
 
@@ -2028,11 +2045,62 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 `A->>B: x;end #;` は `A ->> B: x; end #;` と印字します。
 コメントがないと、`x` の後の `;` は 2 回目の整形で落ち、
 行の文も別の行に印字するからです。
+ディレクティブで残りの値から切り離された値の `;` は、
+`end` の前のテキストを残す `;` に数えません。
+`A->>B: style:#35%%{a}%%;; end %% c; d;` は 1 行のままです。
 
 [fixture: statements-one-per-line/end-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-space-semicolon-dropped-where-the-end-goes-to-its-own-line]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
+[fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
+
+そうした `end` の後ろの、間が空白だけの、文を区切る `;` も、
+`;` の後にコメントもディレクティブも続かなければ落とします。
+`A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字します。
+
+[fixture: statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
+
+自分の行に移る分かれ目は、間が `;` と空白だけの前の `end` を、
+同じ行に残しません。
+`A->>B: #35;; end; else` は、`A ->> B: #35;;`、`end`、`else` に印字します。
+テキストを持つ分かれ目のように行に残るものは、`end` も残します。
+`A->>B: #35;; end; else y;` は 1 行のままです。
+
+[fixture: statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
+[fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+[fixture: statements-one-per-line/separator-semicolon-before-an-end-and-a-divider-dropped]
+[fixture: statements-one-per-line/end-with-an-ignored-semicolon-before-a-divider]
+
+`end` や分かれ目が自分の行に移るのは、印字する行でも、
+どの `;` も書かれた行と同じに読まれるときだけです。
+値の `;` はどれも読まれ、どの区切りの前の文も終わります。
+行の規則が無視する区切りの代わりを改行がするのは、
+mermaid.js がその改行を読むときだけです。
+`autonumber` 文、participant や actor のデータブロック、
+そのどちらかに続く空の説明ブロックの後で、ディレクティブの脇などに空白が残ると、
+改行は読まれません。
+そのため、値の `;` が失われる `accDescr {style:#35%%{a}%%;} end # c; x` も、
+`autonumber` の後の改行が失われる
+`A->>B: style:#x;;autonumber %%{b}%%; end %% c;` も、`end` を行に残します。
+ほかの文の後の改行は読まれるので、
+`A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` は `end` を残しません。
+ディレクティブもコメントも脇にない `;` の前の空白は印字しないので、
+`A->>B: style:#x;;autonumber ; end %% c;` も `end` を残しません。
+
+[fixture: statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-a-dropped-semicolon-would-lose-a-value]
+[fixture: statements-one-per-line/end-kept-where-a-block-value-would-lose-its-semicolon]
+[fixture: statements-one-per-line/end-kept-where-autonumber-would-not-read-the-line-break]
+[fixture: statements-one-per-line/end-kept-where-a-directive-after-the-semicolon-leaves-whitespace]
+[fixture: statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
+[fixture: statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
+[fixture: statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
+[fixture:
+statements-one-per-line/end-moved-after-a-participant-alias-ending-in-a-brace]
+[fixture:
+statements-one-per-line/autonumber-gap-before-a-comment-kept]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。

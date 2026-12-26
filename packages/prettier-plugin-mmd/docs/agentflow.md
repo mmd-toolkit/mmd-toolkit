@@ -2432,6 +2432,72 @@ kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
 kept-lines/empty-statement-in-flow] [fixture:
 kept-lines/empty-statement-in-global]
 
+An empty description block gives mermaid.js no token. In
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
+already ends the header. A space after `fill:` would make the last `;` a member
+of the flow, so the style list keeps its spacing.
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+The ignored `;` after the `end` of a nested flow, as in `accDescr {} end;`, is
+not printed once `end` stands on a line of its own. It adds no member, so the
+style list is spaced as usual.
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+A later `;` adds nothing either where the flow already has a `;` as a member
+before it, as from a line of only `;`, or where a flow that closes before it or
+a `global` block holds one, since mermaid.js leaves that member out of the flow.
+The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};` is then
+spaced. It is spaced too where `;` is the first new member that the statements
+after the list give the flow, as where a line of only `;` follows it. The
+statements of a later `flow` of the same id count among those after the list,
+since mermaid.js gives their members to the same flow. A member that the flow
+already has, or that mermaid.js leaves out of it, as its own name or a member of
+a flow that closes before it or of a `global` block, is not a new one. The one
+exception is a `__proto__` that the `flow` statement of an id that closes first
+gives more than once: mermaid.js keeps each of them, unless a `global` block or
+a flow that closed before it has one. Where another new member comes first, as
+from a line of `B` between the two, the list keeps its spacing. A flow whose own
+id is `;` never has it as a member: a list in it is spaced too, and one in a
+later flow keeps its spacing. So does a list where the last member before that
+`;` is `hasOwnProperty`, which no member may follow.
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-has-own-property] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-closed-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-global-semicolon] [fixture:
+kept-lines/ignored-semicolon-in-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-member] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
+
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
 gaps does not prevent that. `A-->click;style A fill:#f00;` is printed
@@ -2601,6 +2667,43 @@ the `end` on the line, and the `;` with it. A `;` that the line rule ignores
 next to another `;`, as in `flow F[style:#x;]; A --> B; end ;;`, keeps the line
 as written (see [Semicolons](./flowchart.md#semicolons)).
 
+The `end` also stays on its line in the places that
+[Semicolons](./flowchart.md#semicolons) names for a flowchart, and where a
+directive keeps whitespace after a connector statement that ends with its
+bracket title, as in `x["style:#x;"];connector c[t]; %%{init: {}}%% end;`, or
+after the line that opens a `flow` that ends with its bracket title, as in
+`x["style:#x;"];flow F[T]; %%{init: {}}%% end; end`. A bare name holds that
+whitespace, so the `end` after `connector C; %%{init: {}}%% end;` moves.
+
+[fixture: kept-lines/end-kept-after-whitespace-after-an-empty-description-block]
+[fixture: semicolons/end-kept-after-whitespace-before-a-directive] [fixture:
+semicolons/end-moved-after-a-bare-connector-name] [fixture:
+semicolons/end-kept-after-a-flow-title-before-a-directive] [fixture:
+semicolons/end-moved-after-a-flow-title-and-data-block]
+
+The `end` also stays on its line where a line of its own would let the line rule
+ignore a `;` that is a member, and without that `;` the members that mermaid.js
+lists in the flows would not be the same, in the same order, as
+[Semicolons](./flowchart.md#semicolons) describes for the subgraphs. A `;`
+statement in a `global` takes that member from every flow, so where a `global`
+holds one, no `;` of a flow keeps an `end` on its line. The `global` then keeps
+its own `end` where, without its `;`, a flow would list one, as where a flow
+holds a `flow ";"` and the `global` follows it.
+
+[fixture: semicolons/end-moved-after-a-second-member-semicolon] [fixture:
+semicolons/end-kept-after-the-member-semicolon-of-a-global] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-global-takes] [fixture:
+semicolons/end-kept-after-a-member-semicolon-after-a-flow-of-that-id] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-child-flow-gives] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-connector-gives] [fixture:
+semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
+[fixture: semicolons/end-kept-after-a-global-semicolon-that-keeps-a-member-out]
+[fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
+[fixture:
+semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
+[fixture:
+semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
+
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-body-label-kept-line-dropped] [fixture:
@@ -2719,20 +2822,36 @@ after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`: in every version that counts, a line break in place of the
+`direction`, also where only the digits of a number, a `v` and a `*`, or a
+string stand before the word, as in `A --> 1click`, `A --> v*click`, and
+`flow "a"click`, but not where the word is part of a longer id, as in
+`A --> a-click`: in every version that counts, a line break in place of the
 separating semicolon changes the drawing of `A --> direction; TB` and of
 `accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a style statement whose final style is empty together with following empty
-description blocks that start on its line. A `linkStyle` statement that names
-links by number and holds `interpolate` and no other style, as in
+After the digits of a number, `accTitle` and `accDescr` count only where a `:`
+begins the next statement, so `A --> 1accDescr; B;` is split into lines. A `;`
+statement in a flow or a `global` is printed, so it is that next statement:
+`A --> 1accDescr;;:` is split there. Outside a `flow`,
+`A --> 1accDescr;%%{x}%%;:` is split too: the directive between the two `;`
+stays on the line, and so does the `;` before it. With the directive on a later
+line than the first `;`, that `;` stays. Keep a style statement whose final
+style is empty together with following empty description blocks that start on
+its line. A `linkStyle` statement that names links by number and holds
+`interpolate` and no other style, as in
 `linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
 drawn: mermaid.js reads the space after the block as a style of whitespace only
 and adds `fill:none` to the link, and with the block on a line of its own the
 link takes the fill that `themeCSS` gives the links.
 
-[fixture: kept-lines/word-separator-kept] [corpus fixture:
-agentflow/gram-empty-description-splits-interpolate-spaces]
+[fixture: kept-lines/word-separator-kept] [fixture:
+kept-lines/word-after-a-number-separator-kept] [fixture:
+kept-lines/word-after-a-string-separator-kept] [fixture:
+kept-lines/word-after-a-v-separator-kept] [fixture:
+kept-lines/acc-descr-after-a-number-separator-split] [fixture:
+kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [fixture:
+kept-lines/separator-before-directive-between-semicolons-and-colon-split]
+[corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 A semicolon that terminates an unclosed directive stays where written. Keep
 complete values and comments when they cross a kept line, and keep U+2028/U+2029

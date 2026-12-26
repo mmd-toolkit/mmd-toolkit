@@ -28,6 +28,20 @@ const keptLinesBySource = new WeakMap<
   GraphKeptLines<AgentflowStatement>
 >()
 
+/**
+ * The words that take a line break after them. `end` and `global` never take
+ * one, and `%%` after a separator is a real comment (diagrams/agentflow.md,
+ * Shared units and Preserved comments; docs/agentflow.md, Kept lines and
+ * Comments).
+ */
+export const agentflowWordsReadWithLineBreaks: readonly string[] = [
+  "accTitle",
+  "accDescr",
+  "click",
+  "call",
+  "href",
+]
+
 /** The kept lines of each source as `printBlock` takes them, found once. */
 const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
 
@@ -44,15 +58,14 @@ export function findAgentflowCompleteKeptLines(source: Source): KeptLines {
   return kept
 }
 
-/** Flowchart's textual selection and priority rules, with Agentflow's vocabulary. */
-export function findAgentflowKeptLines(
+/**
+ * The lines of an agentflow diagram that are printed as written, without those
+ * that `completeKeptLines` adds, and those of them that hold direction text.
+ */
+export function findAgentflowVerbatimLines(
   source: Source,
-): GraphKeptLines<AgentflowStatement> {
-  const cached = keptLinesBySource.get(source)
-  if (cached !== undefined) return cached
-  if (source.root.body.type !== "AgentflowDiagram")
-    throw new Error("Expected Agentflow")
-  const statements = source.root.body.body
+  statements: readonly AgentflowStatement[],
+): { directionText: ReadonlySet<number>; verbatim: ReadonlySet<number> } {
   const directionText = new Set(findDirectionTextLines(source, statements))
   // Directive removal can reconstruct direction text within an accessibility
   // value. Judge its planned first line too; indentation must not turn that
@@ -76,26 +89,37 @@ export function findAgentflowKeptLines(
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
-  // end/global never take LF, and %% after a separator is a real comment
-  // (diagrams/agentflow.md, Shared units and Preserved comments;
-  // docs/agentflow.md, Kept lines and Comments).
-  const separators = findSeparatorsAfterWords(source, statements, [
-    "accTitle",
-    "accDescr",
-    "click",
-    "call",
-    "href",
+  const verbatim = new Set([
+    ...directionText,
+    ...findStyleLinesWithLineSeparators(source, statements),
+    ...findLinesEndedBySemicolon(source),
   ])
+  return { directionText, verbatim }
+}
+
+/** Flowchart's textual selection and priority rules, with Agentflow's vocabulary. */
+export function findAgentflowKeptLines(
+  source: Source,
+): GraphKeptLines<AgentflowStatement> {
+  const cached = keptLinesBySource.get(source)
+  if (cached !== undefined) return cached
+  if (source.root.body.type !== "AgentflowDiagram")
+    throw new Error("Expected Agentflow")
+  const statements = source.root.body.body
+  const { directionText, verbatim } = findAgentflowVerbatimLines(
+    source,
+    statements,
+  )
+  const separators = findSeparatorsAfterWords(
+    source,
+    statements,
+    agentflowWordsReadWithLineBreaks,
+  )
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
-  ])
-  const verbatim = new Set([
-    ...directionText,
-    ...findStyleLinesWithLineSeparators(source, statements),
-    ...findLinesEndedBySemicolon(source),
   ])
   const beforeDirection = findLinesBeforeDirectionStatement(
     source,

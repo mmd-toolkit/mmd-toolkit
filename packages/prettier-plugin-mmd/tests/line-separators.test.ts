@@ -2487,6 +2487,31 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n%%{x\u2028 * a\n * b\n}%%\nA\n",
     "flowchart LR\n  %%{x\u2028 * a\n * b\n}%%\n  A\n",
   ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a flow",
+    "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
 ]
 
 /**
@@ -53225,6 +53250,38 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart: reads the line of the `{` only up to an `end` that moves",
       "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
       "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("lines that lose a `;` or a line when they are printed", () => {
+  it.each([
+    [
+      "er name: a `;` in a quoted name",
+      'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\n',
+      'erDiagram\n  "A;style:#x" classDef c fill:red\n',
+    ],
+    [
+      "er alias: a `;` in an alias",
+      'erDiagram\nA["a;style:#x"] classDef\u2028c fill:red;\n',
+      'erDiagram\n  A["a;style:#x"] classDef c fill:red\n',
+    ],
+    [
+      "namespaces on one line",
+      'classDiagram\nnamespace N { namespace M { class\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "namespaces over lines",
+      'classDiagram\nnamespace N {\nnamespace M {\nclass\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "loop end before a divider",
+      "sequenceDiagram\nalt a\nloop x\nA->>B\u2029: #35;; end; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt a\n    loop x\n      A ->> B: #35;;\n    end\n  else # style:#x;\n  end\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

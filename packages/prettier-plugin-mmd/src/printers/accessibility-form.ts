@@ -4,6 +4,7 @@ import {
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
+  writtenReadingOf,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
   isNextToSemicolon,
@@ -890,7 +891,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
         offset: form.semicolon,
         mustStayIgnored:
           form.print !== "defer" ||
-          (changes.start !== line && findSemicolonLines(source).has(line)),
+          (changes.start !== line &&
+            findSemicolonLines(source, writtenReadingOf(source)).has(line)),
       }
       if (form.print === "defer" || kept?.verbatim.has(line)) return
       // After a break, the earlier spacing belongs to another line.
