@@ -58,10 +58,11 @@ treemap
 を参照）。
 その行にあるセクションの字下げは、そこでセクションの前に印字される空白を、
 ディレクティブを除いて数えたものです。
-名前の行か、名前に続けて印字される文の行が書かれたまま残るときは、
+名前とクラス（`:::aa`）の行か、
+それに続けて印字される文の行が書かれたまま残るときは、
 書かれたスペースとタブのすべてです。
 それ以外では 1 つで、セクションがヘッダーに接するときはありません。
-名前に続けて印字される文は、名前の最後の行で始まり、その行に残る文です。
+続けて印字される文は、名前とクラスの最後の行で始まり、その行に残る文です。
 そのような文の最後の行で始まり、同じように残る文も含みます。
 mermaid.js は、それより深く字下げした行をセクションの子として読み、
 ほかの行を横に並ぶ行として読みます。
@@ -89,6 +90,7 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 [fixture: treemap/header/section-kept-with-written-spaces]
 [fixture: treemap/header/two-line-section-kept-with-written-spaces]
 [fixture: treemap/header/section-kept-before-a-kept-description]
+[fixture: treemap/header/section-kept-before-a-kept-description-after-its-class]
 [fixture: treemap/header/two-line-section-kept-before-a-kept-description]
 [fixture: treemap/header/two-line-section-kept-before-a-later-kept-description]
 [fixture: treemap/header/directive-before-a-kept-verbatim-section]
