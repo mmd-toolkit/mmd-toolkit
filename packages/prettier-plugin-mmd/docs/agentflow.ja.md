@@ -2654,6 +2654,15 @@ mermaid.js は空の説明ブロックからトークンを読みません。
 
 [fixture: kept-lines/ignored-semicolon-after-end]
 
+[flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
+`end` が離れると空の説明ブロックの前の `;` が無視され、読みが変わるときは、
+`end` を行に残します。
+`B["style:#x"]-->click;A;accDescr {} end;` や
+`B["style:#x"]-->click;flow a;accDescr {} end; end;` がその例です。
+
+[fixture: kept-lines/empty-block-after-separator-before-end-kept]
+[fixture: kept-lines/empty-block-after-flow-name-before-end-kept]
+
 `;` だけの行などで、flow がすでに `;` をメンバーに持つときも、
 その後の `;` は何も増やしません。
 mermaid.js は、
