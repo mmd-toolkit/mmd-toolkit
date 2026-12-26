@@ -1684,7 +1684,9 @@ rule.
 [fixture: railroad/comments/ir-comment-gap-joined-rules] [fixture:
 railroad/comments/ir-comment-gap-joined-assignment] [fixture:
 railroad/comments/ir-comment-gap-without-style] [fixture:
-railroad/comments/ir-comment-gap-written-space]
+railroad/comments/ir-comment-gap-written-space] [fixture:
+railroad/comments/ir-comment-gap-unclosed-directive] [fixture:
+railroad/comments/ir-comment-gap-comment-before-assignment]
 
 Inside an ordinary IR call, a block comment before an argument moves with that
 argument onto its line. Comments before a comma or the closing parenthesis
@@ -2389,9 +2391,13 @@ indentation. Columns have no grammatical meaning on the first line.
 
 Whether a comment or the header stays with a rule is decided from the lines
 after the IR calls take their argument layout. A leaf call that stays on one
-line retains the protection of that line.
+line retains the protection of that line. A rule whose argument lines would read
+otherwise is not laid out so for this decision; the other rules are. The quotes
+of a string are decided as for any other call.
 
-[fixture: railroad/semicolons/ir-expanded-call-comment-line] [fixture:
+[fixture: railroad/semicolons/ir-expanded-call-single-quote] [fixture:
+railroad/semicolons/ir-expanded-call-kept-neighbor] [fixture:
+railroad/semicolons/ir-expanded-call-comment-line] [fixture:
 railroad/semicolons/ir-expanded-call-header-line] [fixture:
 railroad/semicolons/ir-leaf-call-comment-line]
 

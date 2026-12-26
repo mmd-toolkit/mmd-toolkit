@@ -518,6 +518,21 @@ export function findRespellings(
   return respellingsOf(source).byStart
 }
 
+/**
+ * A copy of the source whose layout writes every spelling as written, for a
+ * step before layout that changes only where lines end. The spelling of the
+ * text it writes is then decided once, when that text is printed.
+ */
+export function withWrittenSpellings(source: Source): Source {
+  const written = { ...source }
+  respellingsOfSource.set(written, {
+    byStart: new Map(),
+    starts: [],
+    movesOrRemovesQuotes: false,
+  })
+  return written
+}
+
 /** The respellings of a source, found once, with their offsets in order. */
 export function respellingsOf(source: Source): SourceRespellings {
   let found = respellingsOfSource.get(source)

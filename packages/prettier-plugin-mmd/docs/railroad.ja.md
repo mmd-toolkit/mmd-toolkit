@@ -1777,6 +1777,8 @@ IR の `(` の後ろにある行内の引数コメントは、前に空白が書
 railroad/comments/ir-comment-gap-joined-assignment] [fixture:
 railroad/comments/ir-comment-gap-without-style] [fixture:
 railroad/comments/ir-comment-gap-written-space]
+[fixture: railroad/comments/ir-comment-gap-unclosed-directive]
+[fixture: railroad/comments/ir-comment-gap-comment-before-assignment]
 
 通常の IR 呼出しの中では、引数前のブロックコメントを引数の行へ一緒に移します。
 コンマや閉じ括弧の前のコメントは引数の後ろに残します。
@@ -2502,7 +2504,11 @@ railroad-peg-beta
 コメントや見出しを規則と同じ行に保つかは、
 IR の呼出しを引数の行へ配置した後の行で決めます。
 1 行に残る葉呼出しは、その行の保護を保ちます。
+引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
+文字列の引用符は、ほかの呼出しと同じように決めます。
 
+[fixture: railroad/semicolons/ir-expanded-call-single-quote]
+[fixture: railroad/semicolons/ir-expanded-call-kept-neighbor]
 [fixture: railroad/semicolons/ir-expanded-call-comment-line] [fixture:
 railroad/semicolons/ir-expanded-call-header-line] [fixture:
 railroad/semicolons/ir-leaf-call-comment-line]

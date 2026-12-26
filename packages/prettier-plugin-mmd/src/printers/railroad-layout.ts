@@ -14,6 +14,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
 import type { Gap, ItemRun } from "./gap.ts"
 import { isSeparatedComment, readGap } from "./gap.ts"
+import { withWrittenSpellings } from "./spelling.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
@@ -24,6 +25,7 @@ import {
   lineStartOf,
   joiningChangesIgnoredSemicolon,
   lineEndOf,
+  neededKeeps,
   printedBodyReadsAsWritten,
   touchesStyleRuleStretch,
 } from "./kept-lines.ts"
@@ -75,7 +77,8 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 /**
  * Lay out calls before deciding which lines a semicolon or hidden form keeps
  * together (docs/railroad.md, Semicolons). The shared block printer then reads
- * their argument lines rather than the line that held the complete call.
+ * their argument lines rather than the line that held the complete call. A rule
+ * whose argument lines would read otherwise stays as written.
  */
 export function breakRailroadCallLines(
   source: Source,
@@ -84,13 +87,13 @@ export function breakRailroadCallLines(
   const { body } = source.root
   if (source.root.diagramType !== "railroad" || body.type !== "RailroadDiagram")
     return undefined
-  let from = 0
-  let text = ""
+  const written = withWrittenSpellings(source)
   const unit = options === undefined ? "  " : indentationOf(options, 1)
+  const broken: { start: number; end: number; text: string }[] = []
   for (const statement of body.body) {
     if (
       statement.type !== "RailroadRule" ||
-      !railroadRuleLines(source, statement).wrapsCalls
+      !railroadRuleLines(written, statement).wrapsCalls
     )
       continue
     const hidden = collectValueNodes(statement, railroadValueNodeTypes)
@@ -99,14 +102,15 @@ export function breakRailroadCallLines(
           value.type === "RailroadIgnoredText",
       )
       .sort((a, b) => a.range[0] - b.range[0])
-    const call = layoutCall(source, statement.definition, hidden)
+    const call = layoutCall(written, statement.definition, hidden)
     if (!call.breaksArguments) continue
     const printed = printer.printDocToString(
       indent(
-        printAtoms(source, layoutRailroadStatement(source, statement, false), {
-          statement: unit,
-          continuation: unit + unit,
-        }).doc,
+        printAtoms(
+          written,
+          layoutRailroadStatement(written, statement, false),
+          { statement: unit, continuation: unit + unit },
+        ).doc,
       ),
       {
         printWidth: options?.printWidth ?? 80,
@@ -115,15 +119,35 @@ export function breakRailroadCallLines(
       },
     ).formatted
     const [start, end] = statement.range
-    if (printed === source.text.slice(start, end)) continue
-    text += source.text.slice(from, start) + printed
-    from = end
+    if (printed !== source.text.slice(start, end))
+      broken.push({ start, end, text: printed })
   }
-  if (from === 0) return undefined
-  const printed = text + source.text.slice(from)
-  return printedBodyReadsAsWritten(source, printed.slice(body.range[0]))
-    ? printed
-    : undefined
+  if (broken.length === 0) return undefined
+
+  /** The text with every broken rule but those of `kept` in its lines. */
+  function textKeeping(kept: ReadonlySet<(typeof broken)[number]>): string {
+    let from = 0
+    let text = ""
+    for (const rule of broken) {
+      if (kept.has(rule)) continue
+      text += source.text.slice(from, rule.start) + rule.text
+      from = rule.end
+    }
+    return text + source.text.slice(from)
+  }
+
+  /** Whether that text reads as written. */
+  function reads(kept: ReadonlySet<(typeof broken)[number]>): boolean {
+    return printedBodyReadsAsWritten(
+      source,
+      textKeeping(kept).slice(body.range[0]),
+    )
+  }
+
+  const needed = reads(new Set())
+    ? new Set<(typeof broken)[number]>()
+    : neededKeeps(broken, reads)
+  return needed.size === broken.length ? undefined : textKeeping(needed)
 }
 
 /** The first atom starts at the selected dialect's authored header keyword. */
