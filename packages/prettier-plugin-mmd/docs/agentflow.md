@@ -630,7 +630,9 @@ kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive] [test:
 agentflow: a flow name whose directive splits an entity before an ignored
 semicolon] [test: agentflow: a name that starts with a string and holds a
 directive before an ignored semicolon on a spaced line] [test: agentflow: a
-directive before a name and an ignored semicolon on a spaced line] [fixture:
+directive before a name and an ignored semicolon on a spaced line] [test:
+agentflow: an ignored semicolon and a comment after a name that holds a
+directive] [fixture:
 names-and-headings/heading-end-keyword-after-kept-semicolon-comment] [fixture:
 names-and-headings/heading-global-keyword-after-kept-semicolon-directive]
 [fixture:
