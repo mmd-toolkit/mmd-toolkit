@@ -1,0 +1,16 @@
+sequenceDiagram
+alt a
+A->>B: m
+%%{wrap x else b
+A->>B: n
+end
+par c
+A->>B: m
+%%{wrap x and d
+A->>B: n
+end
+critical e
+A->>B: m
+%%{wrap x option f
+A->>B: n
+end
