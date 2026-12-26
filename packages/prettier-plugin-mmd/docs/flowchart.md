@@ -462,8 +462,10 @@ is split too: with `accDescr {%%{b}%%d2} C;` before the statements of that first
 line, it is split after that block, the statements after it are spaced, and then
 the second line is split. The header of a subgraph is such a line too where its
 description block moves to a line of its own and the `;` after the block becomes
-a member: below `subgraph S[T]accDescr {`, a line break, and `};B;%%x`, a line
-of a later `subgraph S` is split though that takes its `;`. Where no other line
+a member: where an earlier subgraph already holds `A`, `B`, `click`, and `%%x`,
+below `subgraph S[T]accDescr {`, a line break, and `};B;%%x`, the line
+`A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` of a later
+`subgraph S` is split though that takes its second `;`. Where no other line
 keeps the members, `A[style:#x];; accDescr {%%{b}%%d} B;` in a subgraph is kept,
 since splitting after the block would make the rule ignore the second `;`, a
 member, and so is
