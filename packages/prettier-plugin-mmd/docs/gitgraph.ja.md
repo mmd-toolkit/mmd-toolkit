@@ -791,11 +791,11 @@ Prettier は、何も入っていない波括弧を、
 フロントマターの代替の扱いを含む反復・空値・出現位置を保持します。
 固定した文法では、空行・コメント・ディレクティブを挟んでも、
 行形式は次の物理行を取り込みません。
-対象にする版のうち最も古い版は、
-空の `accTitle:` または `accDescr:` の後の文を値として読みます。
-そのため、その文と、`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、
-そうした `%%` が続くときの、値の終わりの、
-行の規則が無視する `;` の両側の空白は、書かれたまま残します。
+対象にする版のうち最も古い版は、空の `accTitle:` または `accDescr:` の後の、
+空行・コメント行・ディレクティブを除いた次の行を値として読みます。
+そのため、文のその行の部分と、
+`accTitle` の値の後の `%%` か `%%{}%%` の前の空白、そうした `%%` が続くときの、
+値の終わりの、行の規則が無視する `;` の両側の空白は、書かれたまま残します。
 詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](./compatibility.ja.md#最も古い版が末尾まで読むアクセシビリティの行)
 と
@@ -840,6 +840,14 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-directive-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+
+10.9.8 は `accTitle:%% note` の `%% note` を題として読みます。
+そのため次の行の `accDescr:` は説明を始めます。
+その次の `commit  id:"c"` は行全体が説明になるので、`id` の前の空白 2 つを残し、
+引用符をコロンに接したままにします。
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
 `accTitle:` か `accDescr:` の行で、値が U+2028 か U+2029 で終わり、
 コメントの領域が続き、その後に `%%` だけの行があるものは、

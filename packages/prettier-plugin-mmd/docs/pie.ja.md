@@ -395,9 +395,9 @@ C4 の[アクセシビリティの行](./c4.ja.md#アクセシビリティの行
 しかし、対象にする版のうち最も古い版は結合します。
 その字句解析器は、
 空の `accTitle:` または `accDescr:` の `:` の後の空白に改行も含めます。
-mermaid.js が先に取り除く空行・コメント・ディレクティブの後の次の文を、
-値として読みます。
-その文は書かれたまま残します（`"A":1` を `"A": 1` と印字しません）。
+mermaid.js がコメント行とディレクティブを取り除いた後で、
+空白のほかに何かがある次の行を、値として読みます。
+文のその行の部分は書かれたまま残します（`"A":1` を `"A": 1` と印字しません）。
 `accTitle` の値の後の `%%` の前の空白も、その版が title の一部として読むので、
 書かれたまま残します（`accTitle: Value   %% note`）。
 `%%{` の後ろに、空白を除いて語の文字が続かないもの（`%%{}%%` など）も、
@@ -492,6 +492,17 @@ Prettier は JavaScript の `x = 1  /* a */  /* b */` を、
 [test: a no-break space before a comment after the accDescr line, with no line break at the end of a pie chart]
 [corpus fixture: pie/review-common-quotes-backslashes]
 [corpus fixture: pie/review-block-brace-colon-priority]
+
+10.9.8 は `pie accDescr: %% note` の `%% note` を説明として読みます。
+そのため次の行の `accTitle:` は題を始め、その次の行は `"a":1` のままです。
+隠れた `%%{}%%` も同じように値になります。
+`%%{init: {}}%%` のようなディレクティブだけなら、説明は空です。
+次の `accTitle:` が説明になり、その次の行には通常どおり空白を置きます。
+
+[fixture: accessibility-lines/acc-title-after-inline-comment-keeps-row]
+[fixture: accessibility-lines/acc-title-after-hidden-form-keeps-row]
+[fixture: accessibility-lines/acc-title-after-directive-is-value]
+[fixture: accessibility-lines/acc-title-after-directive-and-comment-keeps-block]
 
 `accTitle:` と `accDescr:` の行も同じです。
 U+2028 か U+2029 で値が終わり、コメントの領域が続き、
@@ -1080,6 +1091,16 @@ Unicode だけの不正な本文行はコーパスの解析失敗です。
 
 隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。
+隠れた形に、行の規則が無視する `;` が続くときも同じです。
+`pie accTitle: %%{! style:#x}%%;` では、隠れた形が最初の改行を取り込むため、
+`"a":1` の前の空行を残します（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
+
+[fixture: blank-lines/header-statement-hidden-then-semicolon]
+[fixture: blank-lines/header-row-hidden-then-two-semicolons]
+[fixture: blank-lines/header-hidden-then-semicolon-and-directive]
+[fixture: blank-lines/header-hidden-then-semicolon-and-space]
 
 [fixture: pie/blank-lines/hidden-following-blanks]
 
