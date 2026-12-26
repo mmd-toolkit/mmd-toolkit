@@ -314,6 +314,11 @@ export function isWordCharacter(character: string | undefined): boolean {
   )
 }
 
+/** Whether a character is one of the ASCII digits; false past the end. */
+export function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
+}
+
 /**
  * Whether a `;` or a comment stands at `offset`, as one that follows the
  * directives of a text start and stands against them: no space is put between

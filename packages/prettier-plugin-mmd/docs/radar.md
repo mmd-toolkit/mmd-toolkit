@@ -85,6 +85,12 @@ radar/header/colon-between-directives-before-spaced-hidden-form-dropped]
 radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
+A comment that starts with `%%{` is printed that way too, where the line without
+the colon has a space before the directive: `radar-beta%%{x}%%:%%{%%{y}%%z` is
+printed `radar-beta %%{x}%% %%{%%{y}%%z`.
+
+[fixture: radar/header/colon-before-percent-brace-comment-dropped]
+
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:
