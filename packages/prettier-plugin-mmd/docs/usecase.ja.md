@@ -674,8 +674,9 @@ mermaid.js は
 [fixture: stereotypes/final-gt-touching-semicolon]
 
 `>` で終わらないテキストでは、通常、末尾の無視される `;` の後の余白を取ります。
-その結果 `;` が `>>` に直接、または連続するディレクティブを介して接するときは、
-`;` とその前後に接するディレクティブをひとまとまりとして扱います。
+その結果 `;` が `>>` に直接、
+または隙間なく続く閉じたディレクティブを介して接するときは、
+`;` とその前後に接する閉じたディレクティブをひとまとまりとして扱います。
 このまとまりの前に空白があれば、1 つにします。
 `<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
 `<< x style:#a;  >>` は `<<x style:#a;>>` になります。
@@ -702,7 +703,8 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/read-semicolon-before-directive]
 [fixture: stereotypes/directive-without-semicolon]
 
-無視される 2 つの `;` が互いに接するか、間のディレクティブが両方に接するときは、
+無視される 2 つの `;` が互いに接するか、
+`;%%{x}%%%%{y}%%;` のように間に閉じたディレクティブだけが隙間なく入るときは、
 2 つの `;` をまとめて扱います。
 `<< x style:#a classDef:#b  ;;  >>` は `<<x style:#a classDef:#b ;;>>` です。
 間に空白があると、最初の `;` はテキストの中に残ります。
@@ -710,6 +712,7 @@ mermaid.js が読む `;` も含めません。
 
 [fixture: stereotypes/semicolons-together]
 [fixture: stereotypes/directive-between-semicolons]
+[fixture: stereotypes/two-directives-between-semicolons]
 [fixture: stereotypes/semicolons-apart]
 [fixture: stereotypes/semicolon-at-closer]
 
@@ -721,26 +724,34 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/semicolon-leading-directive]
 [fixture: stereotypes/semicolon-between-edge-directives]
 
-末尾のディレクティブが空白で `;` と `>>` の両方から離れているときは、
+末尾のディレクティブが空白で `>>` から離れているときは、
 `;` の前の空白は書かれたまま残します。
+`;` と後ろのディレクティブの間に U+2028 か U+2029 があるときも同じです。
+この文字はディレクティブの前に残るので、`;` はディレクティブに接しません。
 
 [fixture: stereotypes/semicolon-before-padded-directive]
+[fixture: stereotypes/directive-apart-from-closer]
+[test: usecase: stereotype with U+2029 between a semicolon and a directive]
 
 行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
 を参照してください。
-このとき `;` はテキストの中に残るので、その前の空白は書かれたままです。
+ステレオタイプの末尾に無視される `;` があれば、
+その `;` はテキストの中に残るので、その前の空白は書かれたままです。
 例えば、次の文では `;` の前に空白が 2 つ残ります。
 入力は `<< x style:q classDef:#b  ;  >> --> B[c#];` で、
 出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
 
+[fixture: stereotypes/kept-gap-before-arrow]
 [fixture: stereotypes/semicolon-kept-gap]
 
 U+2028 と U+2029 は、
 [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 が読む区間の終わりです。
-行にあるステレオタイプの余白を取ると、
-その行でこの規則が無視する `;` が変わるときは、
+書かれた行と、ステレオタイプの余白を取って印字する行を比べます。
+印字する行には、矢印の前後や `<<` の前に足す空白も、
+ディレクティブの横などにほかの決まりが残す空白も含めます。
+印字する行でこの規則が無視する `;` が書かれた行と変わるときは、
 その行のすべてのステレオタイプの余白を残します。
 `<< x style:#a  ;  >>` の `>>` の直前に U+2029 があり、後ろに `;` がなければ、
 無視される `;` は変わらないので U+2029 を取ります。
@@ -753,15 +764,16 @@ U+2028 と U+2029 は、
 [test: usecase: stereotype padding with U+2029 at both ends]
 [test: usecase: stereotype padding drops a redundant U+2029]
 [test: usecase: stereotype padding with U+2029 in two stereotypes]
+[test: usecase: stereotype padding with spaces added around the arrow]
+[test: usecase: stereotype padding with a space added before the opener]
+[fixture: stereotypes/kept-gap-before-arrow]
+[test: usecase: stereotype padding with U+2029 before a directive in a list]
 
 複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
 を参照してください。
 残す範囲がかかるステレオタイプは、両端の余白を残します。
 そのため、無視される `;` の後の U+2028 や U+2029 も残ります。
-この文字は区間の境目です。
-取ると、行の規則は後ろのステレオタイプやラベルの `;` を代わりに無視し、
-そのテキストが変わります。
 
 [test: usecase: U+2029 after an ignored semicolon before a repeated actor]
 [test: usecase: U+2029 after an ignored semicolon in an actor list]

@@ -222,7 +222,7 @@ function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
   for (let offset = id[0]; offset < shape[0]; offset++) {
     if (
       source.ignoredSemicolons.has(offset) &&
-      changesIgnoredSemicolonsWithout(source, [[offset, offset + 1]])
+      changesIgnoredSemicolonsWithout(source, offset)
     )
       return source.text.slice(id[0], shape[0])
   }

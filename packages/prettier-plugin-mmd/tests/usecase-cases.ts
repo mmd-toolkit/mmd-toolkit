@@ -786,6 +786,36 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype padding with spaces added around the arrow",
+    id: "usecase/stereotypes/semicolon-arrow-spaces",
+    input: "usecase-beta\nA <<style:\u2029>>-->B[#;]\n",
+    output: "usecase-beta\n  A <<style:>> --> B[#;]\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with a space added before the opener",
+    id: "usecase/stereotypes/semicolon-opener-space",
+    input: "usecase-beta\nA[style:]<<\u2029#;  >>\n",
+    output: "usecase-beta\n  A[style:] <<#;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype padding with U+2029 before a directive in a list",
+    id: "usecase/stereotypes/semicolon-directive-in-actor-list",
+    input:
+      "usecase-beta\nactor A <<classDef\u2029%%{d}%%>>, B <<style:#b ;\u2029>>, C <<style:#c;>>\n",
+    output:
+      "usecase-beta\n  actor A <<classDef\u2029%%{d}%%>>, B <<style:#b ;\u2029>>, C <<style:#c;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype with U+2029 between a semicolon and a directive",
+    id: "usecase/stereotypes/semicolon-u2029-before-directive",
+    input: "usecase-beta\nactor A <<x style:#a  ;\u2029%%{x}%%>>\n",
+    output: "usecase-beta\n  actor A <<x style:#a  ;\u2029%%{x}%%>>\n",
+    options: {},
+  },
+  {
     name: "usecase: U+2029 after an ignored semicolon before a repeated actor",
     id: "usecase/stereotypes/semicolon-u2029-repeated-actor",
     input:

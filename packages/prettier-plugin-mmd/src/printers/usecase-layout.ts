@@ -12,13 +12,15 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import {
-  changesIgnoredSemicolonsWithout,
+  editsChangeSemicolons,
   isInsideStyleRuleStretch,
   lineStartOf,
   semicolonSegmentEnd,
 } from "./kept-lines.ts"
+import { includesLineSeparator } from "./gap.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -399,56 +401,73 @@ export function layoutUsecaseStatement(
     if (index === -1) return []
     return [{ ...stereotype, index, line: lineStartOf(source, range[0]) }]
   })
-  const paddings = new Map<number, Range[]>()
-  for (const { value, range, line } of trimmable) {
-    const ranges = paddings.get(line) ?? []
-    ranges.push([value.range[0], range[0]], [range[1], value.range[1]])
-    paddings.set(line, ranges)
-  }
-  // The paddings of a line stay where the line rule would ignore another `;`
-  // without them (docs/usecase.md, Stereotypes).
-  const keptLines = new Set(
-    [...paddings]
-      .filter(([, ranges]) => changesIgnoredSemicolonsWithout(source, ranges))
-      .map(([line]) => line),
-  )
-  for (const { range, touchesCloser, index, line } of trimmable) {
-    if (keptLines.has(line)) continue
-    const [from, to] = range
-    atoms[index] = { start: from, end: to }
-    // When the padding goes, the ignored `;` at the end of the text, with the
-    // directives that touch them, fall outside the value. Print the gap before
-    // them as one space now. A space between two of them keeps the earlier one
-    // inside (docs/usecase.md, Stereotypes).
-    if (!touchesCloser) continue
-    let first = to
-    let holdsSemicolon = false
-    for (;;) {
-      if (first > from && source.ignoredSemicolons.has(first - 1)) {
-        first--
-        holdsSemicolon = true
-        continue
+
+  /** The layout with the paddings of the stereotypes of `chosen` removed. */
+  function layoutTrimming(chosen: typeof trimmable): AtomLayout {
+    const printed = [...atoms]
+    const gapEdits = [...edits]
+    for (const { range, touchesCloser, index } of chosen) {
+      const [from, to] = range
+      printed[index] = { start: from, end: to }
+      // When the padding goes, the ignored `;` at the end of the text, with the
+      // directives that touch them, fall outside the value. Print the gap
+      // before them as one space now. A space between two of them keeps the
+      // earlier one inside (docs/usecase.md, Stereotypes).
+      if (!touchesCloser) continue
+      let first = to
+      let holdsSemicolon = false
+      for (;;) {
+        if (first > from && source.ignoredSemicolons.has(first - 1)) {
+          first--
+          holdsSemicolon = true
+          continue
+        }
+        const directive = findClosedDirectiveRangeEndingAt(source, first)
+        if (directive === undefined || directive[0] < from) break
+        first = directive[0]
       }
-      const directive = findClosedDirectiveRangeEndingAt(source, first)
-      if (directive === undefined || directive[0] < from) break
-      first = directive[0]
+      if (!holdsSemicolon) continue
+      let before = first
+      while (before > from && isWhitespace(source.text[before - 1])) before--
+      if (before < first)
+        gapEdits.push({ range: [before, first], replacement: " " })
     }
-    if (!holdsSemicolon) continue
-    let before = first
-    while (before > from && isWhitespace(source.text[before - 1])) before--
-    if (before < first) edits.push({ range: [before, first], replacement: " " })
+    replaceInAtoms(source, printed, gapEdits)
+    return {
+      atoms: printed,
+      rules,
+      outdented,
+      joinedBefore,
+      keptBreaksBefore,
+      blankLineLimits,
+      lineBreaks: "kept",
+      keepsJoinedLinesFlush: true,
+    }
   }
-  replaceInAtoms(source, atoms, edits)
-  return {
-    atoms,
-    rules,
-    outdented,
-    joinedBefore,
-    keptBreaksBefore,
-    blankLineLimits,
-    lineBreaks: "kept",
-    keepsJoinedLinesFlush: true,
-  }
+
+  // The paddings of a line stay where the line rule would ignore another `;`
+  // on the line as it is printed without them (docs/usecase.md, Stereotypes).
+  const trimmed = layoutTrimming(trimmable)
+  const keptLines = new Set(
+    [...new Set(trimmable.map(({ line }) => line))].filter((line) =>
+      editsChangeSemicolons(
+        source,
+        line,
+        [
+          ...trimmed.atoms
+            .flatMap((atom) => atom.edits ?? [])
+            .filter((edit) => lineStartOf(source, edit.range[0]) === line),
+          ...gapEditsOnLine(source, trimmed, line),
+        ],
+        // Every `;` counts, wherever it stands.
+        () => true,
+        () => true,
+      ),
+    ),
+  )
+  return keptLines.size === 0
+    ? trimmed
+    : layoutTrimming(trimmable.filter(({ line }) => !keptLines.has(line)))
 }
 
 /**
@@ -932,6 +951,11 @@ function addElementRules(
       if (directive === undefined) break
       after = directive[1]
     }
+    // A directive after the value keeps a U+2028 or U+2029 before it, so
+    // nothing then reaches the closer.
+    const keptSeparator =
+      after !== stereotype.range[1] &&
+      includesLineSeparator(source.text.slice(trimmed[1], stereotype.range[1]))
     stereotypes.push({
       value: stereotype,
       range: trimmed,
@@ -940,6 +964,7 @@ function addElementRules(
       touchesCloser:
         trimsEnd &&
         after === closing.range[0] &&
+        !keptSeparator &&
         !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
     })
     joinedBefore.add(trimmed[0])

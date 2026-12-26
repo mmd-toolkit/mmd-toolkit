@@ -603,7 +603,7 @@ stereotypes/final-gt-touching-semicolon]
 
 After text that does not end in `>`, the formatter normally removes the padding
 after a final ignored `;`. If this puts the `;` against `>>`, either directly or
-through one or more adjoining directives, the `;` and any directives touching it
+through one or more adjoining closed directives, the `;` and any such directives
 on either side form one group. Whitespace before the group becomes one space.
 Thus `<< x style:#a  ;  >>` becomes `<<x style:#a ;>>`, and `<< x style:#a;  >>`
 becomes `<<x style:#a;>>`. With a directive, `<< x style:#a  ;  %%{x}%%>>`
@@ -628,14 +628,15 @@ stereotypes/read-semicolon-before-ignored] [fixture:
 stereotypes/read-semicolon-before-directive] [fixture:
 stereotypes/directive-without-semicolon]
 
-Two ignored `;` form one group if they touch or if a directive between them
-touches both. Thus `<< x style:#a classDef:#b  ;;  >>` becomes
-`<<x style:#a classDef:#b ;;>>`. A space between them keeps the first `;` inside
-the text, so `<< x style:#a classDef:#b  ; ;  >>` becomes
-`<<x style:#a classDef:#b  ; ;>>`.
+Two ignored `;` form one group if they touch or if only closed directives stand
+between them with no intervening whitespace, as in `;%%{x}%%%%{y}%%;`. Thus
+`<< x style:#a classDef:#b  ;;  >>` becomes `<<x style:#a classDef:#b ;;>>`. A
+space between them keeps the first `;` inside the text, so
+`<< x style:#a classDef:#b  ; ;  >>` becomes `<<x style:#a classDef:#b  ; ;>>`.
 
 [fixture: stereotypes/semicolons-together] [fixture:
 stereotypes/directive-between-semicolons] [fixture:
+stereotypes/two-directives-between-semicolons] [fixture:
 stereotypes/semicolons-apart] [fixture: stereotypes/semicolon-at-closer]
 
 Where whitespace stands between `<<` and a directive at the start of the text,
@@ -646,25 +647,34 @@ written. Thus `<< %%{x}%% x style:#a  ;  >>` becomes
 [fixture: stereotypes/semicolon-leading-directive] [fixture:
 stereotypes/semicolon-between-edge-directives]
 
-Where whitespace separates the final directive from both the `;` and `>>`, the
-formatter keeps the whitespace before the `;` as written.
+Where whitespace separates the final directive from `>>`, the formatter keeps
+the whitespace before the `;` as written. The same holds when U+2028 or U+2029
+stands between the `;` and the following directive. The separator stays in
+place, keeping the `;` and the directive apart.
 
-[fixture: stereotypes/semicolon-before-padded-directive]
+[fixture: stereotypes/semicolon-before-padded-directive] [fixture:
+stereotypes/directive-apart-from-closer] [test: usecase: stereotype with U+2029
+between a semicolon and a directive]
 
 Where the line rule keeps the gap before `>>` (see
 [Statements and semicolons](#statements-and-semicolons)), one space stays there.
-The `;` then stays inside the text, so the whitespace before it stays as
-written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
+If the stereotype ends in an ignored `;`, it stays inside the text, so the
+whitespace before it stays as written. Thus
+`<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 `<<x style:q classDef:#b  ; >> --> B[c#];`.
 
-[fixture: stereotypes/semicolon-kept-gap]
+[fixture: stereotypes/kept-gap-before-arrow] [fixture:
+stereotypes/semicolon-kept-gap]
 
 U+2028 and U+2029 end a segment of the
-[line rule](../../spec/docs/common.md#style-and-classdef-lines). If removing the
-padding of the stereotypes of a line would change which `;` the rule ignores on
-it, the formatter keeps the padding of every stereotype on that line. In
-`<< x style:#a  ;  >>` with U+2029 just before `>>` and no later `;`, the same
-`;` is ignored either way, so the formatter removes U+2029.
+[line rule](../../spec/docs/common.md#style-and-classdef-lines). The formatter
+compares the written line with the line it would print after removing the
+stereotype padding. The printed line includes the spaces added around an arrow
+or before `<<` and any whitespace other rules keep, such as the whitespace
+beside a directive. If the rule would ignore a different set of `;` on the
+printed line, the formatter keeps the padding of every stereotype on that line.
+In `<< x style:#a  ;  >>` with U+2029 just before `>>` and no later `;`, the
+same `;` is ignored either way, so the formatter removes U+2029.
 
 [test: usecase: stereotype padding keeps a trailing U+2028] [test: usecase:
 stereotype padding keeps a trailing U+2029] [test: usecase: stereotype padding
@@ -672,15 +682,16 @@ keeps a leading U+2029] [test: usecase: stereotype padding keeps a semicolon
 visible] [test: usecase: stereotype padding keeps two semicolons ignored] [test:
 usecase: stereotype padding with U+2029 at both ends] [test: usecase: stereotype
 padding drops a redundant U+2029] [test: usecase: stereotype padding with U+2029
-in two stereotypes]
+in two stereotypes] [test: usecase: stereotype padding with spaces added around
+the arrow] [test: usecase: stereotype padding with a space added before the
+opener] [fixture: stereotypes/kept-gap-before-arrow] [test: usecase: stereotype
+padding with U+2029 before a directive in a list]
 
 In a statement over several lines, the formatter can keep the start of a segment
 of the line rule as written (see
 [Statements and semicolons](#statements-and-semicolons)). A stereotype that the
 kept text reaches into keeps the padding at both its ends, so a U+2028 or U+2029
-after its ignored `;` stays: it ends the segment. Without it the line rule would
-ignore the `;` of a later stereotype or label instead, and that text would
-change.
+after its ignored `;` stays.
 
 [test: usecase: U+2029 after an ignored semicolon before a repeated actor]
 [test: usecase: U+2029 after an ignored semicolon in an actor list] [test:
