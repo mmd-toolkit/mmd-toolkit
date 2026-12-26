@@ -212,6 +212,7 @@ function statementBlockRules(
   }
 
   return {
+    indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (statement) => statement.range[1],
     holdsStatements: (statement) =>
@@ -240,6 +241,7 @@ function bodyBlockRules(
   header: Doc,
 ): BlockRules<RequirementBodyItem> {
   return {
+    indentationAfterTitle: indentationOf(options, itemDepth),
     kept: findRequirementKeptLines(source),
     printedEnd: (item) => item.range[1],
     holdsStatements: () => false,

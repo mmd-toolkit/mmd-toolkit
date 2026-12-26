@@ -17,7 +17,11 @@ import {
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
-import { isAfterUnclosedDirective, joinsNextLine } from "./kept-lines.ts"
+import {
+  isAfterUnclosedDirective,
+  joinsNextLine,
+  omittedEbnfColonsOf,
+} from "./kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -610,6 +614,7 @@ function findTokenRespellings(
     subgraphs,
   )
   const tokens = source.root.tokens
+  const omittedColons = omittedEbnfColonsOf(source)
   const headerIndex = tokens.findIndex((token) => token.type === "Keyword")
   // The direction of a header is the keyword that follows it.
   const headerEnd = tokens[headerIndex]?.range[1]
@@ -702,7 +707,10 @@ function findTokenRespellings(
         (type === "gitGraph" ||
           !keepsColonAfterUnclosedDirective(source, token.range[0]))
           ? ""
-          : punctuationAliases[type]?.[text]
+          : // A `::=` whose colons the line rule needs stays as written.
+            text === "::=" && !omittedColons.has(token.range[0])
+            ? undefined
+            : punctuationAliases[type]?.[text]
     } else if (
       token.type === "String" &&
       singleQuoteTypes.has(type) &&

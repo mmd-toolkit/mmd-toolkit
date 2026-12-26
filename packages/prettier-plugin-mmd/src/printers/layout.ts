@@ -1,8 +1,13 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
+import { keepsSeparatorGap } from "./atoms.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
-import { keepsEndWhitespace, readGapElement } from "./gap.ts"
+import {
+  includesLineSeparator,
+  keepsEndWhitespace,
+  readGapElement,
+} from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -707,7 +712,8 @@ export function isLineBreak(character: string): boolean {
  * and the layout holds its text as one atom between the braces, with
  * nothing but whitespace on one line around it: a comment or a directive in
  * the block (a `%%{` in the text, whose `}` would be read as the closing
- * brace), a line break, a line that keeps its `;` (see
+ * brace), a line break (a U+2028 or U+2029 before the text that is printed
+ * as spaces is none), a line that keeps its `;` (see
  * `findLinesWithOwnSemicolons`: the line rule of mermaid.js reads its whole
  * text), or a layout that holds the text
  * in a longer stretch (a kept line, a hidden form) leaves it as it is.
@@ -738,9 +744,21 @@ function padOneLineDescription(
     return layout
   const [text] = inside
   const between = source.text.slice(opening.range[1], closing)
+  const leading = source.text.slice(opening.range[1], text.start)
+  // A U+2028 or U+2029 before the text that is printed as spaces leaves the
+  // text on the line of the `{`.
+  const printsLeadingAsSpaces =
+    includesLineSeparator(leading) &&
+    !leading.includes("\n") &&
+    !keepsSeparatorGap(source, layout, opening.range[1], text)
   if (
     text.doc !== undefined ||
-    [...between].some(isLineBreak) ||
+    [
+      ...source.text.slice(
+        printsLeadingAsSpaces ? text.start : opening.range[1],
+        closing,
+      ),
+    ].some(isLineBreak) ||
     between.includes("%%{") ||
     findSemicolonLines(source).has(lineStartOf(source, closing)) ||
     findTriviaBetween(source, opening.range[1], closing).length > 0

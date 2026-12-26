@@ -341,6 +341,7 @@ function sequenceBlockRules(
       depth,
       header,
     },
+    indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),

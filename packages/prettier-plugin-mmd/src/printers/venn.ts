@@ -159,6 +159,7 @@ function blockRules(
     },
     keepsInlineDirectivesWithPrevious: true,
     keepsTrailingWhitespaceInKeptTrivia: true,
+    indentationAfterTitle: "",
     extraIndentationOf: indentationOfUnit,
     // A leading directive's gaps already supply a positive marker. Preserve
     // them and choose only the whitespace before the first directive
