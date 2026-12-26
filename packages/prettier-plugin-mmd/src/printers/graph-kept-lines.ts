@@ -25,6 +25,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  compareEdits,
   nodesAt,
   completeKeptLines,
   editsChangeSemicolons,
@@ -78,6 +79,11 @@ export interface GraphKeptLines<
   readonly statements: readonly Statement[]
   readonly afterWords: ReadonlySet<number>
   readonly splitClosings: readonly number[]
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is
+   * a member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks?: readonly TextEdit[]
 }
 
 type FlowchartStyles =
@@ -521,12 +527,34 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   ) => boolean
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
+  /**
+   * The joined lines whose spacing changes which `;` are members, keeping the
+   * members of the diagram as they are together with the changes of other
+   * lines.
+   */
+  readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is a
+   * member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks: (source: Source) => readonly TextEdit[]
+}
+
+/** The spacing of a joined line and what it does to the members. */
+export interface MemberSpacing {
+  readonly effect: MemberEffect
+  /**
+   * What the layouts write on the line, in source order: the whitespace that
+   * they add or drop, and the `:` of its blocks.
+   */
+  readonly edits: readonly TextEdit[]
 }
 
 /** The layouts and the spacing left after protecting each joined line. */
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
+  readonly spacing: Map<number, MemberSpacing>
 }
 
 /**
@@ -590,7 +618,8 @@ export function graphStatementLayout<
     }
 
     if (joined.size > 0) collect(statements, false)
-    const result = { layouts, edits }
+    const spacing = new Map<number, MemberSpacing>()
+    const result = { layouts, edits, spacing }
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
     const decisions = decideByMembers([...lines.keys()], (line, others) =>
@@ -616,6 +645,13 @@ export function graphStatementLayout<
         layouts,
         kept,
       )
+      const { effect } = decision
+      if (effect.lost.length > 0 || effect.gained.length > 0) {
+        spacing.set(line, {
+          effect,
+          edits: [...styles, ...gaps, ...colons].toSorted(compareEdits),
+        })
+      }
       for (const offset of findSemicolonsReadAfterEdits(source, line, [
         ...styles,
         ...gaps,
@@ -682,6 +718,8 @@ export function graphStatementLayout<
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     spacingChangesIgnored,
+    memberSpacing: (source) => joinedLines(source).spacing,
+    headerBreaks: (source) => keptLinesOf(source).headerBreaks ?? [],
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -782,15 +820,20 @@ function isDescriptionBlockNode(
 
 /**
  * The innermost node before the `;` at `offset` on its line, past the empty
- * description blocks, which give no unit, and the offset where it ends; null
- * where nothing stands before the `;`. A block can start on an earlier line.
+ * description blocks, which give no unit, the offset where it ends, and
+ * whether such a block stands between; null where nothing stands before the
+ * `;`. A block can start on an earlier line.
  * Only a line break outside the blocks separates statements
  * (diagrams/flowchart.md, Empty description blocks before a separator).
  */
 function findUnitBefore(
   source: Source,
   offset: number,
-): { readonly node: Node | undefined; readonly end: number } | null {
+): {
+  readonly node: Node | undefined
+  readonly end: number
+  readonly beforeBlock: boolean
+} | null {
   let before = offset
   for (;;) {
     const start = lineStartOf(source, before)
@@ -798,7 +841,7 @@ function findUnitBefore(
     if (end === start) return null
     const [node] = nodesAt(source, end - 1)
     if (!isDescriptionBlockNode(node) || node.value !== null)
-      return { node, end }
+      return { node, end, beforeBlock: before !== offset }
     before = node.range[0]
   }
 }
@@ -821,6 +864,14 @@ function readsAsEmptyStatement(source: Source, offset: number): boolean {
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
+  // A subgraph or a flow that ends before a block leaves the `;` after the
+  // block to start a statement too.
+  if (
+    before.node?.type === "FlowchartSubgraphStatement" ||
+    before.node?.type === "AgentflowFlowStatement" ||
+    before.node?.type === "AgentflowGlobalStatement"
+  )
+    return before.beforeBlock
   return isDescriptionBlockNode(before.node)
 }
 

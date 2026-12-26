@@ -2480,7 +2480,7 @@ export function gapsInMatchingRuns(
 }
 
 /** Insertions precede a replacement at the same offset, as in `replaceInAtoms`. */
-function compareEdits(a: TextEdit, b: TextEdit): number {
+export function compareEdits(a: TextEdit, b: TextEdit): number {
   return a.range[0] - b.range[0] || a.range[1] - b.range[1]
 }
 
