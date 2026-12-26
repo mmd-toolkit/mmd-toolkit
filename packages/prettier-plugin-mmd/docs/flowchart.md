@@ -440,6 +440,29 @@ subgraph, in a flowchart] [test: U+2029 after a `;` that follows the styles of a
 line in a subgraph, in a flowchart] [test: U+2029 before a `;` that follows the
 styles of a line in a subgraph, in a flowchart]
 
+The `;` that printing takes from the members or adds to them are judged
+together, for the whole diagram: those that spacing any line, or splitting it at
+a description block, would let the line rule ignore or read. A line whose
+splitting would change the members that mermaid.js lists in a subgraph is
+printed as written, unless the spacing of another line keeps them: in a subgraph
+with `A-->click;style A fill:#f00,stroke:red;accDescr {};` above
+`A[style:#x];; accDescr {%%{b}%%d} B;`, both lines are formatted, since spacing
+the first one makes mermaid.js read the `;` after its block, which keeps the
+member that splitting the second one takes. The other line can have a block that
+is split too: with `accDescr {%%{b}%%d2} C;` before the statements of that first
+line, it is split after that block, the statements after it are spaced, and then
+the second line is split. Where no other line keeps the members,
+`A[style:#x];; accDescr {%%{b}%%d} B;` in a subgraph is kept, since splitting
+after the block would make the rule ignore the second `;`, a member, and so is
+`style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
+split would let the rule read the last `;`.
+
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept] [fixture:
+statements-one-per-line/member-semicolon-before-split-description] [fixture:
+statements-one-per-line/read-semicolon-after-split-description]
+
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
 `A-->click;style A fill:red;B["a:b"]-->C#35;`, the `:` in the label reaches the
@@ -5750,6 +5773,7 @@ subgraph-header/blanks-after-block-same-name-kept] [fixture:
 subgraph-header/blanks-after-block-generated-id-kept] [fixture:
 subgraph-header/blanks-after-block-two-blocks-kept] [fixture:
 subgraph-header/blanks-after-block-graph-kept] [fixture:
+subgraph-header/blanks-after-block-member-semicolon-kept] [fixture:
 subgraph-header/blanks-after-block-elk-vertex-kept] [fixture:
 subgraph-header/blanks-after-block-directive-kept] [fixture:
 subgraph-header/blanks-after-block-ignored-semicolon-kept] [fixture:
