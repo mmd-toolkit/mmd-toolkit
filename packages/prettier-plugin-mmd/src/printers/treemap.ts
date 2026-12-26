@@ -24,6 +24,7 @@ import {
   treemapStatementRange,
   movesOffHeaderLine,
   withLeadingDirectives,
+  findFittedDirectiveGaps,
 } from "./treemap-layout.ts"
 
 /** Prints the nested section forest and named gaps in source order. */
@@ -113,11 +114,13 @@ export function printTreemap(
     (line) =>
       significantIndentationOf(options, treemapPrintedDepth(source, line)),
   )
-  if (movesFirstSection)
-    lines = [
-      withLeadingDirectives(source, lines[0], keyword.range[1]),
-      ...lines.slice(1),
-    ]
+  const movedLine = movesFirstSection
+    ? withLeadingDirectives(source, lines[0], keyword.range[1])
+    : undefined
+  if (movedLine !== undefined) lines = [movedLine, ...lines.slice(1)]
+  // A moved line starts at its text, so that the whitespace written before it
+  // on the line of the header is not printed.
+  const bodyStart = movedLine?.range[0] ?? keyword.range[1]
   const placements = new Map(
     lines.map((line) => {
       const column = significantIndentationOf(
@@ -188,13 +191,24 @@ export function printTreemap(
     source,
     {
       statements: lines,
-      start: keyword.range[1],
+      start: bodyStart,
       end: source.text.length,
       isTopLevel: true,
     },
     {
       kept,
-      keepsOpeningLine: !movesFirstSection,
+      keepsOpeningLine: movedLine === undefined,
+      writtenReplacements: (line) =>
+        line === movedLine && line.leading !== null
+          ? findFittedDirectiveGaps(
+              line.leading,
+              significantIndentationOf(
+                options,
+                treemapPrintedDepth(source, line),
+              ).length,
+              options.useTabs ? "\t" : " ",
+            )
+          : [],
       relocatedWhitespace,
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,

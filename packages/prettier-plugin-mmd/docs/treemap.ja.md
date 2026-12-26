@@ -56,23 +56,35 @@ treemap
 `;` があると、
 ヘッダーの行は 1 行のまま残ることがあります（[Semicolons](#semicolons)
 を参照）。
-その行にあるセクションは、後の行が木の通りに読まれなくなる場合は、
-自分の行へ移します。
-その行でのセクションの前の空白は多くても 1 つなので、それより深く印字した行を、
-mermaid.js は子として読むためです。
-根として書いた行も同じです。
+その行にあるセクションの字下げは、そこでセクションの前に印字される空白を、
+ディレクティブを除いて数えたものです。
+行が書かれたまま残るときは、書かれたスペースとタブのすべてです。
+それ以外の行では 1 つで、セクションがヘッダーに接するときはありません。
+mermaid.js は、それより深く字下げした行をセクションの子として読み、
+ほかの行を横に並ぶ行として読みます。
+直前のクラス定義に接する行には、字下げがありません。
+そのため、後の行が木の通りに読まれなくなる場合は、
+セクションを自分の行へ移します。
+移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
 したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
 `"A;"` と `"B": 1` を 1 段下げて印字します。
-そのセクションの前のディレクティブは、
-行の先頭に来ます（[Directives](#directives) を参照）。
+移すセクションの前のディレクティブは行の先頭に来ます。
+その後ろの空白は、
+字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
 
 [fixture: treemap/header/section-moved-before-a-root]
 [fixture: treemap/header/touching-section-moved]
 [fixture: treemap/header/section-moved-before-a-title]
 [fixture: treemap/header/section-moved-before-comment-and-empty-lines]
+[fixture: treemap/header/verbatim-section-moved]
+[fixture: treemap/header/section-moved-with-tab-indentation]
 [fixture: treemap/header/directive-before-a-moved-section]
+[fixture: treemap/header/directive-before-a-moved-verbatim-section]
 [fixture: treemap/header/section-kept-with-its-children]
 [fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/section-kept-with-written-spaces]
+[fixture: treemap/header/directive-before-a-kept-verbatim-section]
+[fixture: treemap/header/section-kept-before-a-touching-class]
 [fixture: treemap/header/leaf-kept]
 
 ### Indentation

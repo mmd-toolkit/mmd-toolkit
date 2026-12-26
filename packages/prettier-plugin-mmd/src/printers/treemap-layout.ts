@@ -19,7 +19,7 @@ import {
 } from "./common-layout.ts"
 import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
-import { findLeadingDirectives } from "./indentation-lines.ts"
+import { findLeadingDirectives, fitDirectiveGaps } from "./indentation-lines.ts"
 import {
   type TextEdit,
   collectAtoms,
@@ -258,9 +258,9 @@ export function treemapLines(
 
 /**
  * Whether the section that stands on the line of the header moves to a line of
- * its own: that line is kept, where the section stands after at most one space,
- * and a row printed at `columnOf` would then be read as a child of the section
- * without being one, or as none while being one (docs/treemap.md, Header).
+ * its own: that line is kept, and a row printed at `columnOf` would be read as
+ * a child of the section there without being one, or as none while being one
+ * (docs/treemap.md, Header).
  */
 export function movesOffHeaderLine(
   source: Source,
@@ -279,16 +279,21 @@ export function movesOffHeaderLine(
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
   if (gap.includes("\n")) return false
-  const sectionColumns = gap === "" ? 0 : 1
+  // A line printed as written keeps the whitespace before the section; a line
+  // that is laid out has one space there, or none where the two touch.
+  const sectionColumns = kept.verbatim.has(headerLine)
+    ? gap.length
+    : Math.min(gap.length, 1)
   for (const line of rest) {
-    if (
-      !line.statements.some(
-        (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",
-      )
+    const row = line.statements.find(
+      (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",
     )
-      continue
-    const isChild = line.depth > first.depth
-    if (isChild !== columnOf(line).length > sectionColumns) return true
+    if (row === undefined) continue
+    // The range of a section ends with its last descendant.
+    const isChild = treemapStatementRange(row)[0] < section.range[1]
+    // A row that touches the class definition before it has no indentation.
+    const columns = row === line.statements[0] ? columnOf(line).length : 0
+    if (isChild !== columns > sectionColumns) return true
     // The first row after the children closes the section.
     if (!isChild) return false
   }
@@ -312,6 +317,23 @@ export function withLeadingDirectives(
     range: [leading?.directives[0]?.[0] ?? start, line.range[1]],
     leading,
   }
+}
+
+/**
+ * What a moved line that is printed as written has in place of the whitespace
+ * after each of its leading directives: it is cut to fit the column of the
+ * line, as in a line that is laid out (docs/treemap.md, Header).
+ */
+export function findFittedDirectiveGaps(
+  { directives, gaps, textStart }: LeadingDirectives,
+  column: number,
+  character: string,
+): { readonly range: Range; readonly text: string }[] {
+  const fitted = fitDirectiveGaps(gaps, column)
+  return directives.map(([, end], index) => ({
+    range: [end, directives[index + 1]?.[0] ?? textStart],
+    text: character.repeat(fitted[index]),
+  }))
 }
 
 /**
