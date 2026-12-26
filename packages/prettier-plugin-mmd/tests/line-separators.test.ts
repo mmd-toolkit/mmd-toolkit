@@ -52859,3 +52859,17 @@ describe("ishikawa whitespace after the directives of a line with a `;`", () => 
     await expectKept(input, output)
   })
 })
+
+it("keeps the space for a U+2028 before an unquoted name in a diagram with a tag", async () => {
+  await expectKept(
+    'requirementDiagram\n%% <a x="v">\nrequirement\u2028"Main" {\n}\n',
+    'requirementDiagram\n  %% <a x="v">\n  requirement Main {\n  }\n',
+  )
+})
+
+it("does not count a quote in a comment line after U+2028", async () => {
+  await expectKept(
+    'swimlane-beta TB\nA -- "`<a`" --> B\nC\u2028%% flag="x">\n --> D\n',
+    'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\u2028%% flag="x">\n --> D\n',
+  )
+})
