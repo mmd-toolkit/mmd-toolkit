@@ -76,12 +76,7 @@ import {
   semicolonEndedTextEdits,
   semicolonTailEdits,
 } from "./text-runs.ts"
-import {
-  gapKeepsLineBreak,
-  joiningChangesIgnoredSemicolon,
-  lineEndOf,
-  lineStartOf,
-} from "./kept-lines.ts"
+import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { takesSpaceAtLineEnd } from "./gap.ts"
 import {
@@ -686,6 +681,8 @@ export function layoutCommonDescription(
     readonly keepsFirstLineColumn?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
+    /** Keep the gap where joining it changes the reading of the diagram. */
+    readonly keepsOpeningGap?: boolean
   } = {},
 ): AtomLayout {
   const [start, end] = statement.range
@@ -726,19 +723,6 @@ export function layoutCommonDescription(
     opener.range[1],
     brace.range[0],
   )
-  // Railroad's line rule reads the neighbors of the block too. Only join
-  // the keyword-to-brace gap when its two lines keep the same ignored `;`
-  // (common.md, The `style` and `classDef` lines; docs/railroad.md,
-  // Description blocks).
-  const openingGap = source.text.slice(opener.range[1], brace.range[0])
-  const keepsOpeningGap =
-    source.root.body.type === "RailroadDiagram" &&
-    (openingGap.includes("\n") || [...openingGap].some(isLineSeparator)) &&
-    joiningChangesIgnoredSemicolon(
-      source,
-      lineStartOf(source, opener.range[0]),
-      lineEndOf(source, brace.range[0]),
-    )
   // Plain whitespace before the opener is consumed by the block terminal;
   // real trivia keeps its authored break (docs/pie.md, Description blocks).
   layout = {
@@ -750,9 +734,9 @@ export function layoutCommonDescription(
     ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
-      ...(gapKeepsBreak || keepsOpeningGap ? [] : [brace.range[0]]),
+      ...(gapKeepsBreak || options.keepsOpeningGap ? [] : [brace.range[0]]),
     ]),
-    ...(keepsOpeningGap
+    ...(options.keepsOpeningGap
       ? { writtenGapsBefore: new Set([brace.range[0]]) }
       : {}),
     atoms: [

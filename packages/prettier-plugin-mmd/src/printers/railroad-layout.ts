@@ -129,6 +129,7 @@ export function layoutRailroadStatement(
         source,
         statement,
         railroadValueNodeTypes,
+        { keepsOpeningGap: asWritten },
       )
       break
     case "RailroadRule": {

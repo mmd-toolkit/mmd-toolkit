@@ -1413,14 +1413,16 @@ railroad-peg-beta
 Description blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 In a block that keeps its braces, put one space between `accDescr` and `{` and
-join a plain keyword-to-opener gap unless joining changes which `;` the line
-rule ignores. Such a gap stays as written, keeping the rules and comments on its
-two sides readable. Whitespace-only interiors become `{}` because no content
-needs surrounding padding, as rule 1 prints braces that hold nothing (`x = { }`
-is printed `x = {};`), for an interior of spaces and tabs. The one space between
-the keyword and the brace and the joined plain gap are the form that
-[pie](./pie.md#description-blocks), [info](./info.md#description-blocks), and
-[radar](./radar.md#description-blocks) print, which
+join a plain keyword-to-opener gap unless the printed text would fail to parse
+or read differently. Such a gap stays as written, keeping the rules and comments
+on its two sides readable. A change to the ignored `;` inside a comment or a
+hidden directive alone does not keep the gap. Whitespace-only interiors become
+`{}` because no content needs surrounding padding, as rule 1 prints braces that
+hold nothing (`x = { }` is printed `x = {};`), for an interior of spaces and
+tabs. The one space between the keyword and the brace and the joined plain gap
+are the form that [pie](./pie.md#description-blocks),
+[info](./info.md#description-blocks), and [radar](./radar.md#description-blocks)
+print, which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
 [fixture: railroad/description-blocks/abnf-edges] [fixture:
@@ -1433,6 +1435,9 @@ railroad/description-blocks/ir-opening-gap-before-rule] [test:
 railroad/description-blocks/abnf-opening-gap-ls] [test:
 railroad/description-blocks/ebnf-opening-gap-ls] [fixture:
 railroad/description-blocks/ir-inline-opening-multiline-style]
+
+[fixture: railroad/description-blocks/ir-opening-gap-comment-semicolon]
+[fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
 
 Decide whether a U+2028 or U+2029 before the text becomes a space from the
 block's printed line, excluding a preceding description block that moves to
@@ -2443,10 +2448,12 @@ printed text and compare its tokens with those of the written text. The `;` that
 the line rule ignores, comments, the content of
 [native hidden directives](#hidden-forms), the kind of a quote, and `::=`
 against `=` are not compared. If the printed text does not parse or its tokens
-differ, keep the rules on both lines as written; otherwise print them. Keeping a
-rule can change what a neighboring line reads, so repeat until no more rules are
-kept. Then take the kept rules in order, and print each where the text still
-reads as written with it printed. For example,
+differ, keep the rules and the
+[description blocks' opening gaps](#description-blocks) on both lines as
+written; otherwise print them. Keeping a rule or gap can change what a
+neighboring line reads, so repeat until no more are kept. Then take the kept
+rules and gaps in order, and print each where the text still reads as written
+with it printed. For example,
 `style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
 line of its own mermaid.js would read the last `;` and reject the diagram. A

@@ -3401,12 +3401,7 @@ export function joiningChangesIgnoredSemicolon(
   end: number,
   spaced: ReadonlySet<number> = new Set(),
 ): boolean {
-  if (
-    !spansLines(source, start, end) &&
-    (source.root.body.type !== "RailroadDiagram" ||
-      ![...source.text.slice(start, end)].some(isLineSeparator))
-  )
-    return false
+  if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
