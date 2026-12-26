@@ -249,15 +249,15 @@ direction 行はそれより前へは届きません。
 残す `;` の両側の空白は揃えません。
 そうした行の `;` は mermaid.js が無視するものであることがあり、そのときは、
 その後に空白を置くと前後のテキストの読み方が変わるからです。
-mermaid.js は、一部の行（`style`、`:`、`#` がこの順に `;` の前にある行）で、
-最後の `;` を無視します。
+mermaid.js は、一部の行で最後の `;` を無視します。
+`style` か `classDef`、`#` との間に空白のない `:`、`;` が、この順にある行です。
+詳しくは [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照してください。
 文を区切る `;` を取り除いたり行を分けたりすると、
 無視される `;` が別のものに変わります。
 `A[style:#x;];` のラベルは `style:` とエンティティ `#x;` ですが、
 `A[style:#x;]` のラベルは `style:#x` です。
-どの `;` が無視されるかは木に現れないので、`style` を含むかどうかにかかわらず、
-そうした行はすべて文をまとめて残します。
-この規則が読むのは `style`、`:`、`#`、`;` だけなので、
+この規則が読む空白は `:` と `#` の間のものだけなので、
 ほかのトークンの間の空白は変えてかまいません。
 ただし、`:` とその後の `#` の間の空白は、
 あるかないかを変えません（[セミコロン](#セミコロン)を参照）。
@@ -3278,23 +3278,26 @@ mermaid.js の文書の例はこの形を 12 回使い、もう一方の形は�
 `A -- text --> B` は `A -->|text| B` と印字します。
 `|` を含むラベル、文字列、
 Markdown ラベルは flowchart では書かれた辺の形式を残します。
-`%%` はラベルの中でコメントを始めないので、
-`%%` を含む swimlane のラベルも `|` の間に印字し、
+`%%` はラベルの中でコメントを始めないので通常のテキストに数え、
 `A -- a%%b --> B` は `A -->|a%%b| B` になります。
-swimlane の Markdown ラベルも同じで、
+swimlane の Markdown ラベルも `|` の間に印字し、
 ``A -- "`text`" --> B`` は ``A -->|"`text`"| B`` と印字します。
-引用符を除ける swimlane のラベルは、同じ規則 3 により `|` の間に印字し、
-`A -- "text" --> B` は `A -->|text| B` になります。
+引用符を除けて、除いた後が通常のテキストである swimlane のラベルは、
+同じ規則 3 により `|` の間に印字します。
+`-` は上の文字にないので、`A -- "a-b" --> B` は `A -- a-b --> B` になります。
+通常のテキストなら、`A -- "text" --> B` は `A -->|text| B` になります。
 swimlane 図の `I -- left|right --> J` は、そのまま残します。
 対象にする版の mermaid.js のすべてが、`I -->|left|right| J` を拒否するためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[fixture: link-label-form/swimlane-unquoted-label-with-hyphen-kept]
 [fixture: link-label-form/swimlane-non-ascii-label-kept]
 [fixture: link-label-form/swimlane-arrows-to-pipes]
 [fixture: link-label-form/swimlane-markdown-label-to-pipes]
 [fixture: link-label-form/swimlane-percent-labels-to-pipes]
+[fixture: link-label-form/swimlane-label-outside-ascii-kept]
 
 この書き換えでは、矢印とラベルの間の空白を落とします。
 改行しない空白や全角空白も落とすので、
@@ -3745,6 +3748,10 @@ flowchart LR
 その空白の連なりを書かれたまま残します。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+行の中で文字の後にある U+2028 か U+2029 にコメント行が続くときは、
+ブロック全体を、各行の行末の空白とタブも含めて、書かれたまま残します。
+そうしたコメント行のある文と同じです。
+詳しくは [複数行の文](#複数行の文) を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -3805,6 +3812,10 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: swimlane whitespace-at-the-end-of-the-text]
 [fixture: multi-line-values/accdescr-block-subgraph-directive-run-kept]
+[test: accessibility blocks: flowchart line joined by a comment line keeps its spaces]
+[test: accessibility blocks: flowchart line joined by a comment line before the brace]
+[test: accessibility blocks: swimlane line joined by a comment line keeps its spaces]
+[test: accessibility blocks: swimlane line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。

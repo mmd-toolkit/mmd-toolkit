@@ -2511,6 +2511,12 @@ classDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2566,6 +2572,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
+[test: accessibility blocks: class line joined by a comment line keeps its spaces]
+[test: accessibility blocks: class line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -2769,7 +2777,7 @@ class 図では、改行は文を終えます。
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-ただし、行の終わりのディレクティブの後の改行はつなぎます。
+ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -2785,6 +2793,10 @@ class 図では、改行は文を終えます。
 空白 2 つ、`b`）。
 各隙間の最初の改行の前の空白は保ちます。
 コメントで結合される領域では、文全体を原文のまま残します。
+ただし、
+ブロックの開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 `;` があるだけでは、複数行に書かれた文をつなぐ妨げにはなりません。
 class では文の区切りに `;` を使えず、
 そのような文の最初の行にはキーワードしかないので、行をつないでも、
@@ -2794,6 +2806,7 @@ class では文の区切りに `;` を使えず、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 値の中の `;` は、値の文字として残ります。
 
+[test: class: a block opening before a comment region]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
@@ -2806,6 +2819,7 @@ mermaid.js はそのコメント行を除き、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）、その文は、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
+ただし、ここでリンクした節が整形する、ブロックの開始行の部分は除きます。
 その文字を改行にすると、対象にするどの版も、`class A`、U+2028、コメント行、
 `B` を `AB` ではなくクラス `A` と読みます。
 ラベルが次の行に立つ関係は、
@@ -3147,6 +3161,10 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
 - 方向の行の、`direction` の前と値の後のテキスト。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。
+  ただし、
+  ブロックの開始行のうち
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が整形する部分は除きます。
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

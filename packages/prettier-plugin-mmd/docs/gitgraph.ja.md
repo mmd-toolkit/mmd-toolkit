@@ -701,6 +701,12 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -766,6 +772,8 @@ Prettier は、何も入っていない波括弧を、
 [fixture: gitgraph/title-and-common-values/blank-lines-at-the-ends-dropped]
 [fixture: gitgraph/title-and-common-values/brace-on-a-later-line]
 [fixture: gitgraph/title-and-common-values/description-opener-directive]
+[test: accessibility blocks: gitgraph line joined by a comment line keeps its spaces]
+[test: accessibility blocks: gitgraph line joined by a comment line before the brace]
 
 [fixture: title-and-common-values/block-touching-with-text-fixed]
 [fixture: title-and-common-values/empty-whitespace-interiors]

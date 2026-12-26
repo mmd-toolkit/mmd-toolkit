@@ -2657,6 +2657,12 @@ stateDiagram-v2
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2704,6 +2710,8 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: state line-separator-after-the-opening-brace]
 [test: accessibility blocks: state whitespace-before-line-separators-kept]
 [test: accessibility blocks: state whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: state line joined by a comment line keeps its spaces]
+[test: accessibility blocks: state line joined by a comment line before the brace]
 
 `{` が、`accDescr` の行、コメント、ディレクティブの後の、
 自分だけの行にあるとき、`{` は文より 1 段深く置きます。
@@ -3045,7 +3053,7 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -3094,7 +3102,12 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 各隙間の最初の行末は保ちます。
 コメントで結合される領域と前述の複合状態の例外では、文全体を原文のまま残します。
+ただし、
+複合状態の開始行の `{` までの部分を
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が整形する場合は除きます。
 
+[test: state: a composite state opening before a comment region]
 [fixture: multi-line-statements/declaration-trivia-continuations]
 [fixture: multi-line-statements/comment-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
@@ -3656,6 +3669,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
 
 - セミコロン行かコメントで結合される領域の保護対象の文。
+  ただし、
+  ブロックの開始行のうち
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が整形する部分は除きます。
 
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 

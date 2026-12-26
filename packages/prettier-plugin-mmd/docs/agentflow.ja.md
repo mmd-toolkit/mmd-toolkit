@@ -190,7 +190,8 @@ mermaid.js は `config` の設定を `agentflow` の下へ移します。
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図も、すべてのタイトルの語の間の連なりを書かれたまま残します。
-`white-space` か `white-space-collapse` を名指す `classDef` か `style` が、
+`white-space` か `white-space-collapse` を名指す `classDef` か、
+`white-space` を小文字で名指す `style` が、
 クラスか id で届く flow のタイトルも同じです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と

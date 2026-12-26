@@ -1154,17 +1154,28 @@ Prettier は `return  x` を `return x;` と印字します。
 
 [fixture: direction/value-on-next-line-joined]
 
-コメント行か、行の始めのディレクティブを含む方向の行は改行を残し、
-構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
+コメントか、
+`direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
+改行を残し、構造の続きの行を 1 段深く置きます。
+行の終わりのディレクティブの後の改行も残します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたまま残します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 二つの単位の間のディレクティブは、通常の隙間に空白があるとき、
 その両側に空白 1 つずつを置きます。
 [flowchart](./flowchart.ja.md#ディレクティブ)と同じです。
 
 [fixture: direction/directive-and-comment-line-kept]
+[fixture: direction/value-on-next-line-after-directive-before-direction-joined]
+[fixture: direction/directive-at-line-end-kept]
+[fixture: direction/value-on-next-line-before-directive-joined]
+[fixture: direction/directive-at-the-start-of-the-value-line-kept]
+[test: U+2028 and a comment line between direction and its value]
+[test: U+2029 and a comment line between direction and its value]
 
 字句解析器の方向の行の規則は行全体を取るので、`direction LR` で終わる関係文は、
 前にテキストを持つ方向の行です。
@@ -1751,6 +1762,12 @@ Prettier が関数本体の文を印字する形です。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -1812,6 +1829,8 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [test: accessibility blocks: requirement whitespace-before-line-separators-kept]
 [fixture: accessibility-statements/blank-line-run-collapsed]
 [test: accessibility blocks: requirement whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: requirement line joined by a comment line keeps its spaces]
+[test: accessibility blocks: requirement line joined by a comment line before the brace]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従います。
@@ -2113,8 +2132,8 @@ style の文脈の改行の後で続きます。
 
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行はつなぎます。
-詳しくは
+行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 ブロックのヘッダー、フィールド、関係文、ほかの文も同じです。
