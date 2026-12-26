@@ -73,6 +73,7 @@ import {
   findTriviaBetween,
   isInlineWhitespace,
   isSpaceOrTab,
+  endBeforeTakenWhitespace,
   isWhitespace,
   previousRead,
   skipRemoved,
@@ -112,6 +113,15 @@ export interface ItemRun {
   /** Source extent of the printed items, excluding exterior whitespace. */
   readonly range: readonly [number, number]
   readonly doc: Doc
+  /**
+   * `doc` as it is printed where a line break follows the run and the source
+   * has the next thing on its line: without the whitespace that a last
+   * directive, one that is not closed, takes after a word argument, which
+   * would end the line there and which a second formatting leaves out
+   * (docs/compatibility.md, A line that a directive that is not closed
+   * joins).
+   */
+  readonly docBeforeLineBreak: Doc
   /**
    * `doc` with no space before a `;` that the line rule ignores: the `;` stands
    * against the item before it, as it stands against the text of a title or
@@ -161,6 +171,16 @@ export interface ItemRun {
    * adds it to the text of the items (`printRunAsWritten`).
    */
   readonly tail: string
+}
+
+/**
+ * `run` as it is printed where a line break follows it (see
+ * `ItemRun.docBeforeLineBreak`).
+ */
+export function beforeLineBreak(run: ItemRun): ItemRun {
+  return run.docBeforeLineBreak === run.doc
+    ? run
+    : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
 }
 
 /** An item that mermaid.js reads as not there. */
@@ -1324,6 +1344,16 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  let docBeforeLineBreak: Doc = doc
+  if (tail === "" && printed.item.type === "Directive") {
+    const [start, end] = printed.item.range
+    const written = endBeforeTakenWhitespace(source.root, printed.item.range)
+    if (written < end)
+      docBeforeLineBreak = [
+        ...doc.slice(0, -1),
+        replaceEndOfLine(source.text.slice(start, written)),
+      ]
+  }
   // Where nothing is printed before the item on its line, the `;` that are
   // dropped before it are no text that stands before it.
   const first = firstPrinted === printed ? parts[0] : printed
@@ -1355,6 +1385,7 @@ function toRun(
     printedParts,
     range: [(firstPrinted as Part).item.range[0], printed.item.range[1]],
     doc,
+    docBeforeLineBreak,
     docWithSemicolonsAgainstItems,
     spaceBefore,
     startsWithIgnoredSemicolon:
