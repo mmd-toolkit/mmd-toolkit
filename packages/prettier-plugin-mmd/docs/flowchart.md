@@ -1120,6 +1120,13 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 [test: U+2028 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 [test: U+2029 after `end ;;` of a subgraph with an ignored `;`, in a flowchart]
 
+A `;` that only such an `end` follows on its line ends the printed line, and
+stands there with no space before it, as a `;` at the end of a line does:
+`x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
+`b@{ shape: rect };`.
+
+[fixture: semicolons/before-split-closing-without-space]
+
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `subgraph F; subgraph G; A[x;] --> B; end end` is
@@ -4992,6 +4999,12 @@ a subgraph without a title (see
 directives/line-end-swimlane-touching-spaced] [fixture:
 directives/line-end-semicolon-touching-kept] [fixture:
 directives/line-end-subgraph-touching-kept]
+
+A `;` that the line rule ignores after such a directive is dropped, and the
+directive has the space all the same: after the `end` that goes to a line of its
+own, `end%%{x}%%;` is printed `end %%{x}%%`.
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced]
 
 A directive at the start of a printed line keeps whether its gap with the unit
 after it holds whitespace, a run becoming one space: no unit stands before it,

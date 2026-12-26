@@ -1173,6 +1173,13 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 [test: U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart]
 [test: U+2029 after `end ;` of a subgraph on a kept line, then the end of the text, in a flowchart]
 
+そのような `end` だけが行で後ろに続く `;` は、印字した行の終わりに立つので、
+行の終わりの `;` と同じく、前に空白を置きません。
+`x["style:#x;"]-->b@{ shape: rect } ; end;` の行は、
+`b@{ shape: rect };` で終わります。
+
+[fixture: semicolons/before-split-closing-without-space]
+
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
 外側の `end` が、後ろに何も続かないときに移るのと同じです。
@@ -5275,6 +5282,12 @@ mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を
 [fixture: directives/line-end-swimlane-touching-spaced]
 [fixture: directives/line-end-semicolon-touching-kept]
 [fixture: directives/line-end-subgraph-touching-kept]
+
+そのようなディレクティブの後ろで行の規則が無視する `;` は落とし、
+その場合もディレクティブの前に空白を置きます。
+自分の行に移った `end` の後ろでは、`end%%{x}%%;` を `end %%{x}%%` と印字します。
+
+[fixture: directives/line-end-before-ignored-semicolon-spaced]
 
 印字する行の初めのディレクティブは、
 後ろの単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。

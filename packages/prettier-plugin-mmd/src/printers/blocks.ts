@@ -1697,6 +1697,9 @@ export function printBlock<Statement extends Positioned>(
     let rest = directive?.[1] ?? position
     for (;;) {
       rest = skipSpacesAndTabs(source, rest)
+      // A `;` that the line rule ignores after the directives is dropped.
+      while (rest < to && source.ignoredSemicolons.has(rest))
+        rest = skipSpacesAndTabs(source, rest + 1)
       const following = findClosedDirectiveRangeStartingAt(source, rest)
       if (rest >= to || following === undefined) break
       rest = following[1]
@@ -1921,6 +1924,25 @@ export function printBlock<Statement extends Positioned>(
       )
     }
 
+    // A `;` that only the closing of the block follows ends its printed line
+    // where the closing is split off, and stands there with no space before it,
+    // as on a line of its own.
+    const semicolon = skipSpacesAndTabs(source, position)
+    const endsSplitLine =
+      // Only the kept lines of a flowchart or an agentflow diagram.
+      kept.splitClosings !== undefined &&
+      !bounds.isTopLevel &&
+      stretch.end === bounds.end &&
+      source.text[semicolon] === ";" &&
+      skipSpacesAndTabs(source, semicolon + 1) === stretch.end &&
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        stretch.end,
+      )
+    if (endsSplitLine) position = semicolon
     const trailing =
       textTrailing ??
       (rules.dropsTrailingLineSeparators !== true &&
