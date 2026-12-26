@@ -4951,7 +4951,21 @@ gap prints as its ordinary rule prints it without the directive, and where that
 rule is one space, the directive stands between two spaces, as Prettier prints a
 block comment between two operators (`x = a/*c*/+b` is printed
 `x = a /*c*/ + b;`): `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
-`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`.
+`A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`. A directive that
+is not closed takes the whitespace after it, which is printed with it. Where it
+took some, no space is added between it and a directive that follows:
+`A %%{wrap:x %%{wrap}%% --> B` is not changed. Where it touches that directive
+in a gap that puts a space beside each directive, one is added:
+`A %%{wrap:x%%{wrap}%% --> B` is printed `A %%{wrap:x %%{wrap}%% --> B`.
+Elsewhere the two stay touching: between `click A` and `href`, where the one
+space of the gap stands before the first directive, and inside the parentheses
+of a call, which take no space. `click A %%{wrap:x%%{wrap}%%href "u"` and
+`click C call m(%%{wrap:x%%{wrap}%%)` are not changed.
+
+[fixture: directives/space-after-unclosed-directive-kept] [fixture:
+directives/space-added-after-touching-unclosed] [fixture:
+directives/touching-unclosed-before-href-kept] [fixture:
+directives/touching-unclosed-in-call-kept]
 
 A unit such as `note for` or the `href` of `click A href` reads exactly one
 whitespace character, and a space on each side of a directive would leave two.

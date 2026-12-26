@@ -754,11 +754,27 @@ function findTokenRespellings(
 function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
-    source.text[position] === ";" ||
+    source.keepsHeaderColon === true ||
+    (source.text[position] === ";" &&
+      !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
     joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the printed text decides a header colon that a directive parts from
+ * the `;` after it: in a cynefin diagram a space may be printed before the
+ * directive. The header printer keeps the colon where the `;` still follows
+ * the header word (`keepsHeaderColon`, docs/compatibility.md, The colon after
+ * a header).
+ */
+function isDecidedAfterPrinting(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "CynefinDiagram" &&
+    source.text.startsWith("%%{", offset)
   )
 }
 
