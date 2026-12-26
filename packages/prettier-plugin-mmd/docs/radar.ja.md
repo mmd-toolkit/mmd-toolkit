@@ -2794,10 +2794,14 @@ Db が字下げを持たないブロックの中の行として、その段を�
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -2811,15 +2815,16 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ただし、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときは、
 ブロックを書かれたまま残します。
-ほかの空白（たとえば no-break space）がテキストの行末にあるとき、
-整形器はそれを書かれたまま残し、最後の行の行末では落とします。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
 別行の閉じ記号は `{` のある行に、別行の開始記号は、
@@ -2841,6 +2846,14 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 波括弧の内側に空白を置きません（詳しくは
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) を参照）。
 
+[test: accessibility blocks: radar runs before an ignored semicolon that text follows]
+[test: accessibility blocks: radar runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: radar runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: radar no-break space before a comment line stays]
+[test: accessibility blocks: radar no-break space before a directive line after text stays]
+[test: accessibility blocks: radar no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: radar no-break space on the line of the brace before a comment line]
+[fixture: radar/description-blocks/block-run-before-ignored-semicolon]
 [fixture: radar/description-blocks/empty-block-directive-braces]
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: radar/description-blocks/blank-line-run-collapsed]
@@ -2857,6 +2870,9 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: description-blocks/block-trailing-semicolon]
 [fixture: description-blocks/block-trailing-text-on-brace-line]
 [test: accessibility blocks: radar no-break-space-at-line-ends]
+[test: accessibility blocks: radar line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: radar line-separator-after-the-opening-brace]
+[test: accessibility blocks: radar no-break-space-before-brace-one-space]
 [test: accessibility blocks: radar whitespace-before-line-separators-kept]
 [test: accessibility blocks: radar whitespace-at-the-end-of-the-text]
 

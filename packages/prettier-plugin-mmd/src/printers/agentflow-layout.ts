@@ -24,7 +24,6 @@ import {
   layoutGraphAccessibility,
 } from "./graph-layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { keepsStylesBeforeIgnoredSemicolon } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
 import {
@@ -133,36 +132,21 @@ export function layoutContainerHeader(
   // rules. Erased click/empty forms and their context-exit gaps are Name text
   // (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
   if (name.parts.length === 1) {
-    // The keyword takes one whitespace character, and the rest of the
-    // whitespace after it is read with the name, which mermaid.js trims: the
-    // name starts at its first character, past the directives and comments
-    // before it, which stand in the gap with the whitespace around them
-    // (docs/agentflow.md, Names and headings).
-    while (nameStart < nameEnd) {
-      const trivia = findTriviaBetween(source, nameStart, nameStart + 1).at(0)
-      if (trivia !== undefined) nameStart = Math.min(trivia.range[1], nameEnd)
-      else if (
-        isWhitespace(source.text[nameStart]) ||
-        source.ignoredSemicolons.has(nameStart)
-      )
-        nameStart++
-      else break
-    }
+    nameStart = findHeadingNameStart(source, name)
     // The data block of a heading without a title touches the name, whose
     // trailing whitespace mermaid.js trims, as the `[` of a title does; the
     // end of a heading with neither is trimmed the same way, since the flow
     // is the same flow with or without it. The directives that end the name
     // stand as directives after a unit do (docs/agentflow.md, Names and
     // headings).
-    const holdsNoTrivia =
-      findTriviaBetween(source, name.range[0], name.range[1]).length === 0
+    const trivia = findTriviaBetween(source, ...name.range)
     // Without the rules, a data block without a title touches only a name that
     // holds no directive and no comment.
     const hasSuffix =
       node.title !== null ||
-      (node.data.length > 0 && (endsOnItsLine || holdsNoTrivia))
+      (node.data.length > 0 && (endsOnItsLine || trivia.length === 0))
     if (hasSuffix) {
-      if (holdsNoTrivia) {
+      if (trivia.length === 0) {
         nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
@@ -177,7 +161,7 @@ export function layoutContainerHeader(
           endingDirectives,
         )
       }
-    } else if (holdsNoTrivia) {
+    } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
       // At the end of the heading only the spaces and tabs go: U+2028 and
       // U+2029 are characters of the text there.
       // A `;` that the line rule ignores is removed like the whitespace
@@ -318,6 +302,32 @@ export function keepsIgnoredSemicolon(source: Source, offset: number): boolean {
       return true
   }
   return false
+}
+
+/**
+ * The heading keyword takes one whitespace character. The rest is read with
+ * the name, which mermaid.js trims. Directives before the first character of
+ * a single-part name stand in the gap, outside the name both for printing
+ * and for recognizing its first word (docs/agentflow.md, Names and headings).
+ */
+export function findHeadingNameStart(
+  source: Source,
+  name: AgentflowName,
+): number {
+  let start = name.range[0]
+  const end = name.range[1]
+  if (name.parts.length !== 1) return start
+  while (start < end) {
+    const trivia = findTriviaBetween(source, start, start + 1).at(0)
+    if (trivia !== undefined) start = Math.min(trivia.range[1], end)
+    else if (
+      isWhitespace(source.text[start]) ||
+      source.ignoredSemicolons.has(start)
+    )
+      start++
+    else break
+  }
+  return start
 }
 
 /** Where the title or the first data block of a heading starts. */
@@ -765,7 +775,7 @@ function trimSpacesAndTabsBefore(
  * it (see `keepsNameTerminator`), and no item but a comment follows the `;` on
  * its line (see `keepsSemicolon`).
  */
-export function dropsSeparatorAt(source: Source, offset: number): boolean {
+function dropsSeparatorAt(source: Source, offset: number): boolean {
   return (
     source.text[offset] === ";" &&
     !isOnKeptLine(source, offset) &&
@@ -1071,12 +1081,12 @@ function findNameAndExitEnd(source: Source, name: AgentflowName): number {
  * The text is cut into units from its start, by the lexical rules of the
  * statement context that agentflow reuses from flowchart, in the order of that
  * context and restarting at every position (the same section; flowchart.md,
- * rules 10 to 12, 16, 17, 20, and 21): a keyword that no word character
- * follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*` (`:::` is
- * three of them for the boundaries that this finds), an id run as long as it
- * goes, and any other single character: a `-`, a letter, a `^`, or one
- * whitespace character (agentflow reads one space unit for each). The text ends
- * with the keyword as a unit when the units before it end where it starts.
+ * rules 6, 10 to 12, 16, 17, 20, and 21): a string, a keyword that no word
+ * character follows, the digits of a number, one of `#`, `:`, `&`, `,`, `*`
+ * (`:::` is three of them for the boundaries that this finds), an id run as
+ * long as it goes, and any other single character: a `-`, a letter, a `^`, or
+ * one whitespace character (agentflow reads one space unit for each). The text
+ * ends with the keyword as a unit when the units before it end where it starts.
  */
 export function endsWithSpaceTakingKeyword(text: string): boolean {
   const spaceTakingKeyword = ["end", "global"].find((word) =>
@@ -1124,7 +1134,8 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
         break
       }
     }
-    if (keyword !== undefined) end = offset + keyword.length
+    if (character === '"') end = text.indexOf('"', end) + 1 || text.length
+    else if (keyword !== undefined) end = offset + keyword.length
     else if (character >= "0" && character <= "9") {
       while (text[end] >= "0" && text[end] <= "9") end++
     } else if (!"#:&,*".includes(character) && isIdRunCharacter(offset)) {
@@ -1148,21 +1159,26 @@ function findNameEndBeforeComment(
   source: Source,
   name: AgentflowName,
 ): number | undefined {
-  const [start, end] = name.range
+  const start = findHeadingNameStart(source, name)
+  const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let textEnd = written
+  let text = source.text.slice(start, written)
   if (findTriviaBetween(source, start, end).length > 0) {
-    // The heading layout handles a name of one part. In a name of several
-    // parts the comment takes the spaces and tabs after the last directive,
-    // unless the word before the directives takes them.
+    // The heading layout handles a name of one part.
     if (name.parts.length === 1 || source.text[end] !== ";") return undefined
     const ending = findEndingDirectives(source, start, written)
-    if (ending.length === 0) return undefined
-    textEnd = findTextEndBefore(source, start, written, ending)
+    if (ending.length === 0) {
+      // A directive can touch or split the final keyword. Read the last
+      // part without it (diagrams/agentflow.md, Directives and ignored
+      // semicolons inside units).
+      const last = name.parts[name.parts.length - 1]
+      text = textRead(source, last.range[0], written)
+    } else {
+      const textEnd = findTextEndBefore(source, start, written, ending)
+      text = source.text.slice(start, textEnd)
+    }
   }
-  const takesSpace = endsWithSpaceTakingKeyword(
-    source.text.slice(start, textEnd),
-  )
+  const takesSpace = endsWithSpaceTakingKeyword(text)
   if (takesSpace !== (name.parts.length === 1)) return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end)
@@ -1537,20 +1553,12 @@ export function layoutStatement(
         rules,
       )
       if (first) splitAfterDirective(source, statement, first, atoms, rules)
-      if (
-        !keepsStylesBeforeIgnoredSemicolon(
-          source,
-          findAgentflowKeptLines(source),
-          statement.range[0],
-        )
-      ) {
-        normalizeStyleList(
-          source,
-          atoms,
-          statement,
-          agentflowStyleListUse(statement),
-        )
-      }
+      normalizeStyleList(
+        source,
+        atoms,
+        statement,
+        agentflowStyleListUse(statement),
+      )
       return { ...keptAsWritten(start, end), atoms, rules }
     }
     case "AgentflowClickUrlStatement":

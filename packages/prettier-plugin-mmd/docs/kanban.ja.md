@@ -1591,6 +1591,27 @@ Prettier がプラグインより前に扱うからです。
 [test: kanban: a U+2028 inside the quoted value of a data block]
 [test: kanban: a U+2028 inside the text of a card]
 
+列とカードのラベル、またはアイコンの後ろに、その行で空白しか続かないときは、
+U+2028 や U+2029 を含めてその空白を落とし、それがない行と同じように整形します。
+id の後に空白だけのラベルがある `a[   ]` に U+2028 か no-break space が続くと、
+`a[ ]` と印字します。
+`::icon( fa )` にそのどちらかが続くと、`::icon(fa)` と印字します。
+行を書かれたまま残す場合を除き、
+U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
+コメント行がないときと同じように整形します。
+
+[test: kanban: U+2028 after a blank label]
+[test: kanban: U+00A0 after a blank label]
+[test: kanban: U+2028 after a padded icon]
+[test: kanban: U+2028 between a blank label and a comment]
+[test: kanban: U+2028 between an icon and a comment]
+
+たとえば、`S[   ]` と `%%{x}%% %% c` の間に U+2028 がある行も、
+`S[x;]` と `%% c` の間に U+2028 がある行も、U+2028 ごと書かれたまま残します。
+
+[test: kanban: U+2028 before a directive and a comment after a blank label]
+[test: kanban: a section with a `;` in its text, U+2028, and a comment at the end of the text]
+
 [test: kanban: whitespace-values] [test: kanban: nel-is-text]
 [test: kanban: ls-is-value] [test: kanban: ps-is-value]
 [test: kanban: ls-bare-value] [test: kanban: ls-data-value]
