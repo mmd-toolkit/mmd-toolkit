@@ -8,6 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
+  changesMemberLists,
   hasSpaceBeforeOneWordName,
   namesSubgraphId,
 } from "./flowchart-clusters.ts"
@@ -20,6 +21,7 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import { findGraphTitleEnd } from "./graph-layout.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
@@ -41,7 +43,7 @@ import {
   endsWithWordReadWithLineBreaks,
   findTerminatorAfterBlockIndex,
   findSemicolonLeftByBlock,
-  addsMemberAfterMovedBlock,
+  printsTerminator,
   joinBlocksBeforeMemberSemicolons,
 } from "./graph-kept-lines.ts"
 
@@ -111,6 +113,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const kept = { joined, verbatim, ownIndentation }
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
+  const headerBreaks = new Map<FlowchartSubgraphStatement, TextEdit>()
   const subgraphs = findNodes(
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
@@ -124,8 +127,17 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
         if (subgraph.type !== "FlowchartSubgraphStatement") continue
         const blocks = findBlockRun(source, subgraph)
         if (blocks.length === 0) continue
-        const end = findKeptHeaderEnd(source, subgraph, blocks, lines)
+        const placement = placeHeaderBlocks(source, subgraph, blocks, lines)
+        const end = placement === "keep" ? blocks.at(-1)!.range[1] : undefined
         headerBlocks.set(subgraph, end ?? "move")
+        headerBreaks.delete(subgraph)
+        if (placement === "add-member") {
+          const [start] = blocks[0].range
+          headerBreaks.set(subgraph, {
+            range: [start, start],
+            replacement: "\n",
+          })
+        }
         if (end === undefined) continue
         // The block can start on the last line of a multiline name or title.
         // The lines before it are not joined, so that the statements before
@@ -147,6 +159,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ownIndentation.add(line)
   const result: FlowchartKeptLines = {
     headerBlocks,
+    headerBreaks: [...headerBreaks.values()],
     ...completeGraphKeptLines(
       source,
       statements,
@@ -202,22 +215,23 @@ export function findSemicolonOnLaterLine(
 }
 
 /**
- * The end of the last empty description block kept with the header. Whitespace
+ * Whether the empty description blocks after a header stay on its line, move to
+ * lines of their own, or move and make the header's `;` a member. Whitespace
  * around the blocks can be part of the name (see `canMoveHeaderBlocks`).
  * Even where the name allows a split, moving a block whose line keeps the
  * header's `;` would make it a new member unless the first member of the body
  * is already a `;` (diagrams/flowchart.md, Empty description blocks
  * before a separator; docs/flowchart.md, Subgraph header).
  */
-function findKeptHeaderEnd(
+function placeHeaderBlocks(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
   blocks: readonly FlowchartAccDescrBlockStatement[],
   kept: KeptLines,
-): number | undefined {
-  const keptEnd = blocks.at(-1)?.range[1]
-  if (!canMoveHeaderBlocks(source, subgraph, blocks)) return keptEnd
+): "keep" | "move" | "add-member" {
+  if (!canMoveHeaderBlocks(source, subgraph, blocks)) return "keep"
 
+  let addsMember = false
   for (const block of blocks) {
     const line = lineStartOf(source, block.range[1] - 1)
     if (!kept.verbatim.has(line) && !kept.joined.has(line)) continue
@@ -225,9 +239,12 @@ function findKeptHeaderEnd(
     if (at === undefined) continue
     // The header's `;` would stand before the statements of the body.
     const offset = source.root.tokens[at].range[0]
-    if (addsMemberAfterMovedBlock(source, block, offset, kept)) return keptEnd
+    if (!printsTerminator(source, block, offset, kept)) continue
+    if (changesMemberLists(source, [{ lost: [], gained: [offset] }]))
+      return "keep"
+    addsMember = true
   }
-  return undefined
+  return addsMember ? "add-member" : "move"
 }
 
 /** A name can lose its quotes without touching a block that moves away. */

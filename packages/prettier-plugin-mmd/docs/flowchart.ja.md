@@ -451,6 +451,11 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 もう一方の行に、分けるブロックがある場合も同じです。
 上の行の文の前に `accDescr {%%{b}%%d2} C;` があると、そのブロックの後で分け、
 後ろの文の空白を整えてから、下の行を分けます。
+subgraph のヘッダーも、説明ブロックが独立した行に移り、
+その後の `;` がメンバーになるときは、このような行に当たります。
+`subgraph S[T]accDescr {`、改行、
+`};B;%%x` より下にある `subgraph S` の中の行は、
+分けると `;` を失う場合も分けます。
 メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
@@ -459,6 +464,8 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
 分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
 
+[fixture: statements-one-per-line/split-after-block-balanced-by-header]
+[fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
 [fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept]

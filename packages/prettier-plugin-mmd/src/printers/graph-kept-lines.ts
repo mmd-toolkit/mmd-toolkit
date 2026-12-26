@@ -92,6 +92,11 @@ export interface GraphKeptLines<
    * takes `;` from every flow, and otherwise all of them.
    */
   readonly blockTerminators: readonly number[]
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is
+   * a member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks?: readonly TextEdit[]
 }
 
 type FlowchartStyles =
@@ -176,7 +181,7 @@ export function findSemicolonLeftByBlock(
  * description block `block`, so that it is an empty statement once the block
  * is printed on a line of its own.
  */
-function printsTerminator(
+export function printsTerminator(
   source: Source,
   block: { readonly range: Range },
   offset: number,
@@ -201,23 +206,6 @@ function printsTerminator(
     offset,
     findLineStartBetween(source, statements, offset, lineEndOf(source, offset)),
     statements.dropsSeparatorsBeforeComments,
-  )
-}
-
-/**
- * Whether the `;` at `offset`, which follows the empty description block
- * `block` that is printed on a line of its own, adds a member there: the
- * printer keeps it, and mermaid.js then lists other members.
- */
-export function addsMemberAfterMovedBlock(
-  source: Source,
-  block: { readonly range: Range },
-  offset: number,
-  kept: Pick<KeptLines, "joined" | "verbatim">,
-): boolean {
-  return (
-    printsTerminator(source, block, offset, kept) &&
-    changesMemberLists(source, [{ lost: [], gained: [offset] }])
   )
 }
 
@@ -761,6 +749,11 @@ export interface GraphLayouts<Statement extends GraphStatement> {
    * lines.
    */
   readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+  /**
+   * The line breaks before the description blocks of the headers whose `;` is a
+   * member once the blocks stand on lines of their own.
+   */
+  readonly headerBreaks: (source: Source) => readonly TextEdit[]
 }
 
 /** The spacing of a joined line and what it does to the members. */
@@ -942,6 +935,7 @@ export function graphStatementLayout<
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
+    headerBreaks: (source) => keptLinesOf(source).headerBreaks ?? [],
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
