@@ -52,11 +52,15 @@ import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
 import {
   findCoveringRange,
+  findDirectiveEndingAt,
   findFirstIndex,
   isInlineWhitespace,
   isWhitespace,
   previousRead,
   readDiagramText,
+  findStructuralToken,
+  findTokensBetween,
+  findTriviaBetween,
   textRead,
 } from "./source.ts"
 
@@ -1140,7 +1144,9 @@ export function findDirectionTextLines(
   const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
-    ...source.trivia.map((item) => item.range),
+    ...source.trivia
+      .filter((item) => !makesDirectionLine(source, item))
+      .map((item) => item.range),
   ].sort((a, b) => a[0] - b[0])
   const lines = new Set<number>()
   let nextExcluded = 0
@@ -1165,6 +1171,128 @@ export function findDirectionTextLines(
     index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
+}
+
+/**
+ * Whether the printer makes a direction line of the comment: the gap before it
+ * holds a U+2028 or a U+2029, which is printed as a space, so that the comment
+ * follows the text on its line, and the comment holds a `direction` before its
+ * first U+2028 or U+2029 that whitespace and a direction value follow. The
+ * lexer reads no direction line inside the brackets of a shape, a link, or a
+ * heading, so a comment there makes none where a line break, or a U+2028 or a
+ * U+2029 of a label, stands between the opening mark and the comment. A comment
+ * inside a label is part of the label, which is printed as written
+ * (docs/agentflow.md, Direction).
+ */
+export function makesDirectionLine(
+  source: Source,
+  item: Source["trivia"][number],
+): boolean {
+  return (
+    item.type === "Comment" &&
+    followsSeparatorGap(source, item.range[0]) &&
+    holdsDirectionAndValue(source, item.range) &&
+    !nodesAt(source, item.range[0]).some(
+      (node) => node.type === "AgentflowLabel",
+    ) &&
+    !isOutOfDirectionReach(source, item.range[0])
+  )
+}
+
+/**
+ * Whether whitespace and directives with a U+2028 or a U+2029 among them stand
+ * right before `offset`, with no line break between.
+ */
+function followsSeparatorGap(source: Source, offset: number): boolean {
+  for (let position = offset; position > 0; position--) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      position = directive.range[0] + 1
+      continue
+    }
+    const character = source.text[position - 1]
+    if (character === "\u2028" || character === "\u2029") return true
+    if (character === "\n" || !isWhitespace(character)) return false
+  }
+  return false
+}
+
+/**
+ * Whether the comment holds a `direction` before its first U+2028 or U+2029,
+ * followed by whitespace and a direction value, which may follow the comment.
+ */
+function holdsDirectionAndValue(source: Source, [start, end]: Range): boolean {
+  const comment = textRead(source, start, end)
+    .split("\u2028")[0]
+    .split("\u2029")[0]
+  const next = findStructuralToken(source, end)
+  const text = textRead(source, start, next?.range[1] ?? source.text.length)
+  for (
+    let index = comment.indexOf(DIRECTION);
+    index !== -1;
+    index = comment.indexOf(DIRECTION, index + 1)
+  ) {
+    if (findDirectionValueStart(text, index + DIRECTION.length) !== -1) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Whether `offset` stands in brackets that open before the place where a
+ * direction line can last start on its line: after a line break, or after a
+ * U+2028 or a U+2029 of a label, which is printed as written.
+ */
+function isOutOfDirectionReach(source: Source, offset: number): boolean {
+  let reach = source.text.lastIndexOf("\n", offset) + 1
+  for (const token of findTokensBetween(source, reach, offset)) {
+    if (token.type !== "String" && token.type !== "RawText") continue
+    const text = source.text.slice(...token.range)
+    const separator = Math.max(
+      text.lastIndexOf("\u2028"),
+      text.lastIndexOf("\u2029"),
+    )
+    if (separator !== -1) reach = token.range[0] + separator + 1
+  }
+  return nodesAt(source, offset).some((node) => {
+    if (node.range[0] >= reach) return false
+    switch (node.type) {
+      case "AgentflowShape":
+        return true
+      case "AgentflowLink":
+        return offset < node.target.range[0]
+      case "AgentflowFlowStatement":
+      case "AgentflowConnectorStatement": {
+        if (node.title === null) return false
+        const closing = findStructuralToken(source, node.title.range[1])
+        return closing !== undefined && offset < closing.range[0]
+      }
+      default:
+        return false
+    }
+  })
+}
+
+/**
+ * Whether a comment of `makesDirectionLine` in the statement would make a
+ * direction line on a later line of the statement than its first one: the
+ * lexer reads that line as a statement, so the statement stays as written
+ * (docs/agentflow.md, Direction).
+ */
+export function holdsCommentDirectionOnLaterLine(
+  source: Source,
+  [start, end]: Range,
+  directionLines: ReadonlySet<number>,
+): boolean {
+  return findTriviaBetween(source, start, end).some((item) => {
+    const line = lineStartOf(source, item.range[0])
+    return (
+      line !== lineStartOf(source, start) &&
+      directionLines.has(line) &&
+      makesDirectionLine(source, item)
+    )
+  })
 }
 
 /**

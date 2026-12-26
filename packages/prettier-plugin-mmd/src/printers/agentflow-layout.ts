@@ -28,6 +28,7 @@ import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
+import { makesDirectionLine } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findLineStartBetween,
@@ -136,6 +137,18 @@ export function layoutContainerHeader(
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
+  }
+  // A heading whose title would make a direction line stays as written (see
+  // `makesDirectionLine`).
+  if (
+    findAgentflowKeptLines(source).verbatim.has(
+      lineStartOf(source, node.range[0]),
+    ) &&
+    findTriviaBetween(source, node.range[0], end).some((item) =>
+      makesDirectionLine(source, item),
+    )
+  ) {
+    return keptAsWritten(node.range[0], end)
   }
   const name = node.name
   const textEnd = findNameTextEnd(source, ...name.range)
