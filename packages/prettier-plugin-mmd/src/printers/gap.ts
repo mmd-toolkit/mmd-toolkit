@@ -412,13 +412,14 @@ export function readGap(
 
   /** Whether dropping the spaces and tabs would expose a line of title text. */
   function readsPercentAsTitle(line: ScannedLine): boolean {
-    const item = line.parts[0]?.item
+    // The `;` of the line are not printed (`toRun`).
+    const item = line.parts.find((part) => !part.separates)?.item
     if (
       !canFollowTitle ||
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
       !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
-      !hasOnlyBlanksAfterMark(source, item)
+      !trimsToBarePercents(source, item)
     )
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
@@ -630,7 +631,7 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return run.endsWithWhitespace || !hasOnlyBlanksAfterMark(source, item)
+    return run.endsWithWhitespace || !trimsToBarePercents(source, item)
   return (
     !trimsToBarePercents(source, item) ||
     keepsEndWhitespace(source, item, item.range[0], part.startsLine)
@@ -2270,18 +2271,6 @@ export function keepsEndWhitespace(
     (trimsToBarePercents(source, item) &&
       keepsWhitespaceAfterPercent(source, item.range[0], runStart, startsLine))
   )
-}
-
-/**
- * Whether trimming spaces and tabs would leave just the `%%` mark, read
- * without directives as in `trimsToBarePercents`.
- */
-function hasOnlyBlanksAfterMark(
-  source: Source,
-  comment: { readonly range: Range },
-): boolean {
-  const text = commentWithoutDirectives(source.text, source.root, comment)
-  return [...text.slice(2)].every(isSpaceOrTab)
 }
 
 /**
