@@ -20,9 +20,8 @@ import {
   holdsKeptSemicolon,
   lineEndOf,
   lineStartOf,
-  splitsClosing,
 } from "./kept-lines.ts"
-import { findGraphEndKeyword, findGraphTitleEnd } from "./graph-layout.ts"
+import { findGraphTitleEnd } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
@@ -34,7 +33,7 @@ import {
 import {
   findStyleLinesWithLineSeparators,
   findSeparatorsAfterWords,
-  findSeparatorsBeforeLineBreaks,
+  completeGraphKeptLines,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
@@ -137,20 +136,9 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     kept,
   ))
     ownIndentation.add(line)
-  // A gap in a statement can be printed before the subgraph that ends
-  // its line. Decide the closing joins here with the block printer's lines.
-  const splitClosings: number[] = []
-  for (const subgraph of subgraphs) {
-    const start = findGraphEndKeyword(source, subgraph).range[0]
-    if (splitsClosing(source, lines, start)) splitClosings.push(start)
-  }
-  splitClosings.sort((a, b) => a - b)
   const result: FlowchartKeptLines = {
     headerBlocks,
-    ...kept,
-    statements,
-    afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
-    splitClosings,
+    ...completeGraphKeptLines(source, statements, kept, separators),
   }
   keptLinesBySource.set(source, result)
   return result

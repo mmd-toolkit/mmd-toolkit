@@ -460,9 +460,8 @@ and
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 A U+2028 or U+2029 in the gap follows the same rule as spaces and tabs, except
-where [Line separators](./sequence.md#line-separators) keeps it. Between
-`flow style:` and `[#x;]`, a U+2028 therefore becomes one space to keep the `;`
-of the entity in the title.
+where [Semicolons](#semicolons) keeps it, as between `flow style:` and `[#x;]`,
+or [Line separators](./sequence.md#line-separators) does, as beside a directive.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title] [test: agentflow: U+2028 before a
@@ -1996,6 +1995,39 @@ tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
 
 [fixture: semicolons/line-rule-comment-read]
 
+On a line whose statements stay together, a U+2028 or U+2029 within a statement,
+between two of them, or before an `end` that stays on the line follows the
+[flowchart rule](./flowchart.md#semicolons): it stays if the line holds `style`
+or `classDef`, `:`, `#`, and `;` in that order. With a space for the U+2028
+between `B["style"];` and `C[":#x;"]`, the line rule would ignore the `;` in the
+label of `C`. Only the order matters because formatting can change the spacing,
+as when `B:[ #z];D` becomes `B:[#z];D`. The line ends before an `end` that moves
+to a line of its own. In a description block that is printed as
+`accDescr: text`, one in the whitespace beside a brace goes with that
+whitespace.
+
+[test: agentflow: keeps U+2028 between statements to keep a label's `;`] [test:
+agentflow: keeps U+2028 before an `end` of a flow that stays on its line] [test:
+agentflow: keeps U+2028 before an `end` of `global` that stays on its line]
+[test: agentflow: drops U+2029 at the start of a description that loses its
+braces] [test: agentflow: drops U+2028 at the end of a description that loses
+its braces] [test: agentflow: keeps U+2028 after the `{` when a space before `#`
+goes] [test: agentflow: keeps U+2028 after the `{` when an arrow gains spaces]
+[test: agentflow: keeps U+2029 after the `{` on a line with `classDef`] [test:
+agentflow: keeps U+2028 after an arrow when a label holds `: #`] [test:
+agentflow: keeps U+2028 before the `;` of a style] [test: agentflow: prints a
+space for U+2028 without `style` or `classDef`] [test: agentflow: prints a space
+for U+2028 when `:` precedes `style`] [test: agentflow: drops U+2028 when the
+statements move to separate lines] [test: agentflow: reads only up to an `end`
+that moves with the `#`]
+
+Agentflow also keeps the separator if the line rule ignores a `;` on the line as
+written or with each U+2028 and U+2029 replaced by a space (see
+[Line separators](./sequence.md#line-separators)).
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
+agentflow: keeps U+2028 when only a space would hide a `;`]
+
 Input (escaped): `"agentflow-beta TB\nA;B;; ;"`.
 
 [fixture: semicolons/semicolons-top]
@@ -2097,6 +2129,109 @@ is printed `A --> click;style A fill: #f00, stroke-width: 2px;`.
 U+2029 after the ignored `;` of an agentflow style on a kept line] [fixture:
 kept-lines/style-on-kept-line-with-harmless-ignored-semicolon]
 
+As in [a flowchart](./flowchart.md#statements-one-per-line), an `accDescr` block
+printed with a colon reads to the end of its line. The formatter prints
+`A-->click;style A fill:#f00,stroke:red;accDescr {d};` as
+`A --> click;style A fill:#f00,stroke:red;accDescr: d;`. Spacing the styles
+would change the description from `d` to `d;`. In
+`A-->click;style A fill:red;accDescr{# d};`, even with the styles kept, the
+space after `accDescr:` would change `# d` to `# d;`. This line stays as
+written, also with a directive before the opening brace.
+
+[fixture: kept-lines/style-before-description-block] [fixture:
+kept-lines/block-opening-gap] [fixture:
+kept-lines/block-opening-gap-before-brace-directive]
+
+Inside a `flow`, on a line that starts with
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;`, the formatter
+prints `B:[ #z];;accDescr {d};` as `B:[ #z];;accDescr: d;`. Without the space
+before `#z`, both the `style` and the `classDef` rules would match and the `;`
+that counts as a member would disappear. The formatter also keeps the spacing of
+both style lists. The `:` in `fill:#f00` still reaches the `#`, so mermaid.js
+ignores the last `;` and the description is `d`.
+
+[fixture: kept-lines/classdef-before-style-and-description]
+
+When `A-->click;style A fill:#f00,stroke:red;` shares its line with
+`flow f;accDescr {d};end` or `global;accDescr {d};end`, `end` moves to its own
+line. The same holds when `A-->click;style A fill:#f00,stroke:red;` and
+`accDescr {d};end` share a line in the body of a `flow` or `global`. In both
+places the formatter keeps `fill:#f00,stroke:red` together, so the last `;`
+stays ignored and the line ends in `accDescr: d;`.
+
+[fixture: kept-lines/style-before-flow-description-block] [fixture:
+kept-lines/style-before-global-description-block] [fixture:
+kept-lines/description-before-flow-end] [fixture:
+kept-lines/description-before-global-end]
+
+With `end` already on a later line, either header line also starts with
+`A --> click;` and ends in `accDescr: d;`. This holds for a flow with a title or
+data too. With a directive before the opening brace in
+`flow f;accDescr %%{init: {}}%%{d};`, the formatter puts the directive before
+the colon and keeps `fill:#f00` together, so the description in
+`accDescr %%{init: {}}%%: d;` is still `d`.
+
+[fixture: kept-lines/style-before-flow-description-kept] [fixture:
+kept-lines/style-before-global-description-kept] [fixture:
+kept-lines/titled-flow-description-kept] [fixture:
+kept-lines/flow-description-after-data-kept] [fixture:
+kept-lines/flow-description-with-directive]
+
+When `A-->click;flow f` opens a flow, the formatter indents the body and prints
+`X-->Y` as `X --> Y`. On the next line, `B-->click;` keeps the style and the
+description together in `B-->click;style B fill:#f00,stroke:red;accDescr {d};`.
+The formatter prints `B --> click;style B fill:#f00,stroke:red;accDescr: d;`.
+Without `B-->click;`, the two statements go on separate lines,
+`style B fill: #f00, stroke: red` and `accDescr: d`.
+
+[fixture: kept-lines/joined-header-and-body-description] [fixture:
+kept-lines/joined-header-and-split-body-description]
+
+In `A-->click;style A fill:red;flow;accDescr{# d};`, the space after the colon
+in `accDescr: # d` would itself break the match between `:` and `#`. The line
+stays as written. The same holds for
+`style A fill:red;global;accDescr{%%{init: {}}%%# d};` with or without
+`A-->click;` before it. mermaid.js removes the directive before matching the
+line.
+
+[fixture: kept-lines/unnamed-flow-description-kept] [fixture:
+kept-lines/global-description-with-directive-kept] [fixture:
+kept-lines/global-description-keeps-style-on-line]
+
+In a `flow` or `global`, the line
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
+written. Splitting after `a` would put the second block on a line without
+`style`, where mermaid.js would read the `;` it ignores before `end`. In a
+`flow` this would add a member. The whole line also stays as written in a
+`global` with a `;` between the blocks.
+
+[fixture: kept-lines/adjacent-descriptions-before-flow-end] [fixture:
+kept-lines/adjacent-descriptions-before-global-end] [fixture:
+kept-lines/two-descriptions-before-global-end]
+
+Output
+([kept-lines/two-descriptions-before-global-end-output.mmd](../tests/fixtures/agentflow/kept-lines/two-descriptions-before-global-end-output.mmd)):
+
+```mmd
+agentflow-beta TB
+  global
+A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
+```
+
+With `end ;  %% c` in this `global`, the line rule ignores the `;` before the
+comment. Moving `end` would separate that `;` from `style`. The formatter spaces
+the arrow and prints `end ; %% c` on the line of the two descriptions.
+
+[fixture: kept-lines/two-descriptions-before-global-end-with-comment]
+
+In a `flow` with `A-->click;style A fill:#f00,stroke:red;` followed by
+`accDescr {%%{init: {}}%%a};accDescr {d};end`, splitting after `a` would make
+the line rule ignore the `;` after `stroke:red`. The style would take in the
+first description.
+
+[fixture: kept-lines/two-descriptions-before-flow-end] [fixture:
+kept-lines/two-descriptions-after-style-in-flow]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In
@@ -2114,16 +2249,15 @@ A `;` before a directive is treated as in a flowchart (see
 
 [fixture: semicolons/touching-directive-dropped]
 
-Where the `end` of a `flow`, or of `global`, stands on such a line and only `;`,
-whitespace, comments, and directives follow it, the `end` goes to a line of its
-own, and a `;` that stands alone at the top level after it is dropped there, as
-in [Semicolons](./flowchart.md#semicolons): `flow F[x;]; A --> B; end ;  %% c`
-is printed `flow F[x;]; A --> B;` and `end %% c`. A `;` before a directive
-stays, and so does one before a comment that holds a `;` of its own, since the
-line of the `end` then holds a `;` that the line keeps. A statement after the
-`;` keeps the `end` on the line, and the `;` with it. A `;` that the line rule
-ignores next to another `;`, as in `flow F[style:#x;]; A --> B; end ;;`, keeps
-the line as written (see [Semicolons](./flowchart.md#semicolons)).
+When the `end` of a `flow` or `global` moves to its own line, a `;` that stands
+alone at the top level after it is dropped there, as in
+[Semicolons](./flowchart.md#semicolons). `flow F[x;]; A --> B; end ;  %% c` is
+printed `flow F[x;]; A --> B;` and `end %% c`. A `;` before a directive stays,
+and so does one before a comment that holds a `;` of its own, since the line of
+the `end` then holds a `;` that the line keeps. A statement after the `;` keeps
+the `end` on the line, and the `;` with it. A `;` that the line rule ignores
+next to another `;`, as in `flow F[style:#x;]; A --> B; end ;;`, keeps the line
+as written (see [Semicolons](./flowchart.md#semicolons)).
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:
