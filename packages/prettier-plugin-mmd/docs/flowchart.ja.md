@@ -319,16 +319,15 @@ mermaid.js は最後の `;` を本文の空文として読みます。
 入れ子の subgraph の `end` に続く空の説明ブロックの後の `;` も同じで、
 外側の subgraph がそれをメンバーとして読みます。
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};` で、
-その `end` が 2 つの subgraph の内側を閉じるとき、
+その `end` が 2 つの subgraph の内側を閉じるとき、同じ理由で、
 スタイルの並びの中の空白を残します。
 その `end` より後の文が外の subgraph に足す最初の新しいメンバーが `;` のときは、
 並びに空白を入れます。
-`;` だけの行が後に続く場合がその例です。
-外の subgraph の別の行がそのとき `;` を失う場合も、並びに空白を入れます。
-`A[style:#x];; accDescr {%%{b}%%d} B;` が後に続き、
-その行を分ける場合がその例です。
+`;` だけの行か `A[style:#x];; accDescr {%%{b}%%d} B;` が後に続く場合が、
+その例です。
 
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-before-later-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block-swimlane]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]

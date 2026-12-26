@@ -300,14 +300,15 @@ since some of the versions that count reject the diagram with that extra member
 So is a `;` after the empty description blocks that follow the `end` of a nested
 subgraph: the subgraph around it reads it as a member. In
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
-closes the inner of two subgraphs, the style list keeps its spacing. Where `;`
-is the first new member that the statements after that `end` give the outer
-subgraph, as where a line of only `;` follows it, the list is spaced. The list
-is also spaced where another line of the outer subgraph then loses a `;`, as
-where `A[style:#x];; accDescr {%%{b}%%d} B;` follows it and is split.
+closes the inner of two subgraphs, the style list keeps its spacing for the same
+reason. Where `;` is the first new member that the statements after that `end`
+give the outer subgraph, as where a line of only `;` or
+`A[style:#x];; accDescr {%%{b}%%d} B;` follows it, the list is spaced.
 
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-later-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-end-block-swimlane]
