@@ -21,14 +21,13 @@ import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import { readPrintedRunAfter, statementStretchesOf } from "./data-blocks.ts"
 import { erStatementLines } from "./er-kept-lines.ts"
+import { directionsKeptAsTD } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
 } from "./flowchart-kept-lines.ts"
 import {
-  findLinesAfterEmptyStyle,
-  findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
@@ -3687,60 +3686,22 @@ function isLineBreakReadAfter(
 /**
  * Whether the `;` at `offset` stays on a line with other statements once line
  * breaks before `starts` cut its line. On a line of its own a `;` stays a
- * member.
+ * member. The statements stay together where the part of the line that is
+ * read holds a `;` of its own, and on the `joined` lines of the printer (see
+ * `KeptLines`).
  */
 export function isKeptTogetherAfterBreaks(
   source: Source,
   offset: number,
   starts: readonly number[],
-): boolean {
-  const end = lineEndOf(source, offset)
-  return isKeptTogether(source, offset, readingCutAt(source, end, starts))
-}
-
-/**
- * Whether the statements of the line of `offset`, as far as `reading` reads it,
- * stay together: it holds a `;` of its own or an ignored `;` in a value, a word
- * that takes a line break, or a style that is only the whitespace after an
- * empty description block.
- */
-function isKeptTogether(
-  source: Source,
-  offset: number,
-  reading: LineReading,
+  joined: ReadonlySet<number>,
 ): boolean {
   const line = lineStartOf(source, offset)
+  const reading = readingCutAt(source, lineEndOf(source, offset), starts)
   return (
-    holdsOwnSemicolonIn(source, line, reading.endOf(offset), reading) ||
-    linesKeptForGraphStatements(source).has(line)
+    joined.has(line) ||
+    holdsOwnSemicolonIn(source, line, reading.endOf(offset), reading)
   )
-}
-
-/** The lines that a graph keeps for what its statements hold, of each source. */
-const graphStatementLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * The lines of a flowchart or an agentflow diagram that its statements keep
- * together.
- */
-function linesKeptForGraphStatements(source: Source): ReadonlySet<number> {
-  let lines = graphStatementLinesBySource.get(source)
-  if (lines === undefined) {
-    const { body } = source.root
-    lines = new Set([
-      ...[...separatorsAfterWordsOf(source)].map((offset) =>
-        lineStartOf(source, offset),
-      ),
-      ...(body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram"
-        ? [
-            ...findLinesAfterEmptyStyle(source, body.body),
-            ...findLinesWithIgnoredSemicolonsInValues(source),
-          ]
-        : []),
-    ])
-    graphStatementLinesBySource.set(source, lines)
-  }
-  return lines
 }
 
 /**
@@ -5220,13 +5181,12 @@ export function holdsLineTerminator(text: string): boolean {
 }
 
 /**
- * The direction line of a statement of an `accDescr` block. An agentflow
- * diagram has the direction line of a flowchart, which the other separator
- * rules of this module do not read in it.
+ * The direction line of the diagram type, for a line of an `accDescr` block
+ * and for the statements of a graph line. An agentflow diagram has the
+ * direction line of a flowchart, which the other separator rules of this
+ * module do not read in it.
  */
-function descriptionDirectionRule(
-  source: Source,
-): DirectionLineRule | undefined {
+function graphDirectionRule(source: Source): DirectionLineRule | undefined {
   const type = source.root.body.type
   return directionLineRules.get(
     type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
@@ -5247,16 +5207,84 @@ export function joinsDescriptionIntoDirectionLine(
   from: number,
   to: number,
 ): boolean {
-  const rule = descriptionDirectionRule(source)
-  if (rule === undefined) return false
   const block = findHoldingStatement(source, from)
   if (!block?.type.endsWith("AccDescrBlockStatement")) return false
   const read = textRead(source, block.range[0], from)
   const brace = read.indexOf("{")
   if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
   const [, end] = findPrintedLine(source, block, to)
+  return startsDirectionSegment(source, to, end)
+}
+
+/**
+ * Whether a direction line can be read in the segment that starts at `to`, the
+ * end of a gap that holds a U+2028 or U+2029, up to the next such character or
+ * to `end`. With a space in place of the character, that direction line would
+ * take what is printed before the gap as well. `values` narrows the direction
+ * lines to those with one of these values.
+ */
+export function startsDirectionSegment(
+  source: Source,
+  to: number,
+  end: number = lineEndOf(source, to),
+  values?: readonly string[],
+): boolean {
+  const rule = graphDirectionRule(source)
+  if (rule === undefined) return false
   const [segment] = readSegments(source, to, end)
-  return segmentHoldsDirection(source, segment, rule)
+  return segmentHoldsDirection(source, segment, {
+    ...rule,
+    values: values ?? rule.values,
+  })
+}
+
+/**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to`, in a direction line of a subgraph or a flow, changes the direction
+ * that mermaid.js reads. The lexer tries the values in their order, so a
+ * direction line after the gap takes the whole line where its value is tried
+ * before the printed one (the specification's flowchart.md, The direction
+ * line). A `TD` is printed `TB`, which no value is tried before, except where
+ * it stays (docs/flowchart.md, Direction). A direction line outside a subgraph
+ * and a flow, or in a `global`, changes nothing (ast/flowchart.md,
+ * FlowchartDirectionStatement; diagrams/agentflow.md).
+ */
+function changesDirectionValue(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const nodes = nodesAt(source, from)
+  const statement = nodes.find(
+    (node) =>
+      node.type === "FlowchartDirectionStatement" ||
+      node.type === "AgentflowDirectionStatement",
+  )
+  const block = nodes.find(
+    (node) =>
+      node.type === "FlowchartSubgraphStatement" ||
+      node.type === "AgentflowFlowStatement" ||
+      node.type === "AgentflowGlobalStatement",
+  )
+  if (
+    statement === undefined ||
+    block === undefined ||
+    block.type === "AgentflowGlobalStatement"
+  ) {
+    return false
+  }
+  const { values } = graphDirectionRule(source)!
+  const { direction } = statement
+  const followsEarlierValue = startsDirectionSegment(
+    source,
+    to,
+    lineEndOf(source, to),
+    values.slice(0, values.indexOf(direction)),
+  )
+  if (direction !== "TD") return followsEarlierValue
+  return (
+    followsEarlierValue && directionsKeptAsTD(source).has(statement.range[0])
+  )
 }
 
 /**
@@ -5342,7 +5370,7 @@ export function joinsTextWithDirectionValue(
   end: number,
   staysPrinted: (offset: number) => boolean,
 ): boolean {
-  const rule = descriptionDirectionRule(source)
+  const rule = graphDirectionRule(source)
   if (rule === undefined) return false
   const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
   if (
@@ -5798,7 +5826,10 @@ export function separatorsDecideLineRule(
  *   a `direction` that follows with no other separator between counts
  *   (`holdsDirectionLine`), before a word any direction line of the line. A
  *   gap of an `accDescr` block also stays where a direction line follows it
- *   with no other separator between (`joinsDescriptionIntoDirectionLine`).
+ *   with no other separator between (`joinsDescriptionIntoDirectionLine`), and
+ *   so does a gap of a direction line of a subgraph or a flow where a
+ *   direction line after it would change the direction
+ *   (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
  */
@@ -5813,6 +5844,7 @@ export function printsSeparatorGapAsSpaces(
     !isInsideStyleRuleStretch(source, from, to) &&
     !separatorsDecideLineRule(source, to) &&
     !joinsDescriptionIntoDirectionLine(source, from, to) &&
+    !changesDirectionValue(source, from, to) &&
     (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
       : holdsDirectionLineBeforeWord(source, from, to)) ||

@@ -3,17 +3,14 @@ import type {
   FlowchartDiagram,
   FlowchartStatement,
   FlowchartSubgraphStatement,
-  Node,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
-  keepsStyleTerminator,
-  lineEndOf,
   separatorsDecideLineRule,
+  startsDirectionSegment,
 } from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
@@ -24,11 +21,14 @@ import {
 } from "./blocks.ts"
 import {
   findFlowchartKeptLines,
-  findSemicolonOnLaterLine,
-  keptHeaderSpace,
+  findPrintedEnd,
+  findSubgraphHeaderEnd,
+  flowchartStretchRules,
+  keepsSubgraphOpeningLine,
 } from "./flowchart-kept-lines.ts"
 import {
-  findSeveralWordsHeaderEnd,
+  flowchartStatements,
+  isDroppedAtTopLevel,
   layoutStatement,
   layoutSubgraphHeader,
 } from "./flowchart-layout.ts"
@@ -36,9 +36,7 @@ import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
-  findGraphTitleEnd as findTitleEnd,
   findGraphEndKeyword as findEndKeyword,
-  findStyleStatementEnd,
 } from "./graph-layout.ts"
 import { narrowPath } from "./paths.ts"
 import {
@@ -191,10 +189,7 @@ function printSubgraph(
     {
       ...flowchartBlockRules(source, options),
       openingStatement: subgraph,
-      keepsOpeningLine:
-        keptHeaderSpace(source, subgraph) === "after-blocks"
-          ? "verbatim"
-          : true,
+      keepsOpeningLine: keepsSubgraphOpeningLine(source, subgraph),
     },
   )
   const headerDoc = printAtoms(
@@ -213,39 +208,6 @@ function printSubgraph(
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
 
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  return node.type === "FlowchartDiagram" ||
-    node.type === "FlowchartSubgraphStatement"
-    ? [{ head: node.range[0], statements: node.body }]
-    : []
-}
-
-/** Whether the node holds statements of its own. */
-function holdsStatements(node: MermaidAst): boolean {
-  return statementListsOf(node).length > 0
-}
-
-/**
- * Whether a statement of the diagram is dropped: a `;` of its own, where the
- * Db does not list it, unless a style terminator on a later line still ends
- * the style before a removed comment (docs/flowchart.md, Semicolons).
- */
-function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
-  return (
-    statement.type === "FlowchartEmptyStatement" &&
-    !keepsStyleTerminator(source, statement.range[0])
-  )
-}
-
-/** The statements of a flowchart (see `DiagramStatements`). */
-function flowchartStatements(source: Source): DiagramStatements {
-  return {
-    listsOf: statementListsOf,
-    isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-  }
-}
-
 /**
  * The block rules of a flowchart (see `BlockRules`): a subgraph holds
  * statements, and a `;` of its own is dropped at the top level, where the
@@ -260,97 +222,25 @@ function flowchartBlockRules(
     kept: flowchartLayouts.blockKeptLines(source),
     editsBefore: flowchartLayouts.editsBefore,
     lineEndStatementOf: (statement) => statement,
-    printedEnd: (statement) => findPrintedEnd(source, statement),
-    holdsStatements,
+    ...flowchartStretchRules(source, kept.headerBlocks),
     writtenIndentationOf: writtenIndentationRule(
       source,
       options.useTabs,
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
-    keptHeaders: {
-      keepsOnlyItsLine: (statement) =>
-        statement.type === "FlowchartSubgraphStatement" &&
-        typeof kept.headerBlocks.get(statement) === "number",
-      // Only a subgraph holds statements. Its name, its title, and the blocks
-      // kept with them can span lines.
-      headerEndOf: (statement) => {
-        if (statement.type !== "FlowchartSubgraphStatement") {
-          return statement.range[0]
-        }
-        const blocksEnd = kept.headerBlocks.get(statement)
-        return typeof blocksEnd === "number"
-          ? blocksEnd
-          : findSubgraphHeaderEnd(source, statement)
-      },
-    },
     dropsTrailingLineSeparators: true,
-    // Use the same rule as for gaps within a statement (docs/flowchart.md,
+    // Use the same rules as for gaps within a statement (docs/flowchart.md,
     // Semicolons).
     keptInlineGapEnd: (start, end) =>
       includesLineSeparator(source.text.slice(start, end)) &&
-      separatorsDecideLineRule(source, start)
+      (separatorsDecideLineRule(source, start) ||
+        startsDirectionSegment(source, end))
         ? end
         : start,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
   }
-}
-
-/**
- * Where the printed text of a statement ends.
- *
- * A statement ends at its last token, except for a list of styles whose
- * last style is all whitespace, or whose text ends with a `,`: the grammar
- * needs a style after every `,` it reads, and the whitespace after the last
- * `,` is that style (diagrams/flowchart.md, Style, class, and link style
- * statements). `style A fill:red, ` is accepted and `style A fill:red,` is
- * rejected. A style that is all whitespace is null in the tree, so the
- * whitespace lies after the range. The `,` may end the last token of the
- * tree's last style: in `classDef c fill:x\, ` the `,` after the `\` belongs
- * to the style `fill:x\,`, yet the grammar reads it and needs the whitespace
- * after it. That whitespace belongs to the statement: it ends where the
- * whitespace written after it ends (see `findWrittenWhitespaceEnd`). A
- * subgraph ends at its `end`.
- */
-function findPrintedEnd(source: Source, statement: FlowchartStatement): number {
-  switch (statement.type) {
-    case "FlowchartStyleStatement":
-    case "FlowchartClassDefStatement":
-    case "FlowchartLinkStyleStatement":
-    case "FlowchartDefaultLinkStyleStatement": {
-      return findStyleStatementEnd(source, statement)
-    }
-    default:
-      return statement.range[1]
-  }
-}
-
-/**
- * Where the `subgraph` line ends: after the `]` of its title, or else after
- * its name, whose tokens and value run over the whitespace after it (ast/
- * flowchart.md, FlowchartSubgraphStatement). A subgraph without a title
- * whose name is followed by whitespace does not get its name as its id:
- * `subgraph S ` has the id `subGraph0`. The empty description blocks after
- * the name are statements of the subgraph, and the line ends before the
- * first of them, or before the line feed that the name may reach over: after
- * a name that ends with `end`, which takes the line feed after it. A `;` that
- * stands on a later line after such a name is part of the line (see
- * `findSemicolonOnLaterLine`).
- */
-function findSubgraphHeaderEnd(
-  source: Source,
-  subgraph: FlowchartSubgraphStatement,
-): number {
-  if (subgraph.title !== null) return findTitleEnd(source, subgraph.title)
-  const semicolon = findSemicolonOnLaterLine(source, subgraph)
-  if (semicolon !== undefined) return semicolon.range[1]
-  const { range } = subgraph.name
-  return findSeveralWordsHeaderEnd(
-    source,
-    subgraph,
-    Math.min(range[1], lineEndOf(source, range[1] - 1)),
-  )
 }
 
 /**
