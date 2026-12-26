@@ -22,6 +22,7 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
+  isAccLineUnreadByOlderVersions,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
 import {
@@ -55,11 +56,13 @@ import {
   findHiddenFormStartingAt,
   findFirstIndex,
   findStructuralTokenEndingBefore,
+  findReadStart,
   findTriviaAt,
   commentWithoutDirectives,
   isCommentLine,
   isDiagramKeywordEnd,
   isLineSeparator,
+  isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
@@ -409,13 +412,14 @@ export function readGap(
 
   /** Whether dropping the spaces and tabs would expose a line of title text. */
   function readsPercentAsTitle(line: ScannedLine): boolean {
-    const item = line.parts[0]?.item
+    // The `;` of the line are not printed (`toRun`).
+    const item = line.parts.find((part) => !part.separates)?.item
     if (
       !canFollowTitle ||
       item?.type !== "Comment" ||
       item.mark !== "%%" ||
       !endsWithSpaceOrTab(source.text.slice(...item.range)) ||
-      !hasOnlyBlanksAfterMark(source, item)
+      !trimsToBarePercents(source, item, isSpaceOrTab)
     )
       return false
     const indentation = options.indentationAfterTitle?.(trailing)
@@ -613,7 +617,8 @@ function countGapsBeforePercentBrace(
 /**
  * Whether the printed comment is a comment line that mermaid.js removes (see
  * `isCommentLine`): not where the printer leaves out the whitespace after a
- * `%%` with nothing else, which makes it a line of `%%` alone.
+ * `%%` with nothing else, which makes it a line of `%%` alone. For the comment
+ * that ends a printed run, `toRun` has decided that with the `;` it drops.
  */
 function isPrintedAsCommentLine(
   source: Source,
@@ -626,10 +631,12 @@ function isPrintedAsCommentLine(
   // When following a title through removed comment lines, use the actual
   // end of the printed run. Only spaces and tabs can be trimmed from it.
   if (run?.range[1] === item.range[1])
-    return run.endsWithWhitespace || !hasOnlyBlanksAfterMark(source, item)
+    return (
+      run.endsWithWhitespace || !trimsToBarePercents(source, item, isSpaceOrTab)
+    )
   return (
     !trimsToBarePercents(source, item) ||
-    keepsEndWhitespace(source, item, part.startsLine)
+    keepsEndWhitespace(source, item, item.range[0], part.startsLine)
   )
 }
 
@@ -651,7 +658,7 @@ function toItemLine(
       (part) =>
         part.item.type === "Comment" &&
         part.item.mark === "%%" &&
-        !isPrintedAsCommentLine(source, part),
+        !isPrintedAsCommentLine(source, part, run),
     ),
     percentBraceGaps: countGapsBeforePercentBrace(source, line.parts),
     singlePercent: line.parts.some(
@@ -1117,10 +1124,18 @@ function toRun(
   }
   if (printed === undefined) return null
   const tail = bareSemicolonTail(source, printed.item)
+  // Where nothing is printed before the item on its line, the `;` that are
+  // dropped before it are no text that stands before it.
+  const first = firstPrinted === printed ? parts[0] : printed
   const endsWithWhitespace =
     tail !== "" ||
     options.keepEndWhitespace === true ||
-    keepsEndWhitespace(source, printed.item, printed.startsLine)
+    keepsEndWhitespace(
+      source,
+      printed.item,
+      first.item.range[0],
+      first.startsLine,
+    )
   if (tail !== "") {
     doc.push(tail)
     docWithSemicolonsAgainstItems.push(tail)
@@ -2247,6 +2262,7 @@ const findTreemapClassDefs = readOnce((diagram) => {
 export function keepsEndWhitespace(
   source: Source,
   item: { readonly type: string; readonly range: Range },
+  runStart: number = item.range[0],
   startsLine = false,
 ): boolean {
   const written = source.text.slice(item.range[0], item.range[1])
@@ -2255,43 +2271,36 @@ export function keepsEndWhitespace(
     item.type !== "Comment" ||
     written.trimEnd() === ";" ||
     (trimsToBarePercents(source, item) &&
-      keepsWhitespaceAfterPercent(source, item.range[0], startsLine))
+      keepsWhitespaceAfterPercent(source, item.range[0], runStart, startsLine))
   )
-}
-
-/**
- * Whether trimming spaces and tabs would leave just the `%%` mark, read
- * without directives as in `trimsToBarePercents`.
- */
-function hasOnlyBlanksAfterMark(
-  source: Source,
-  comment: { readonly range: Range },
-): boolean {
-  const text = commentWithoutDirectives(source.text, source.root, comment)
-  return [...text.slice(2)].every(isSpaceOrTab)
 }
 
 /**
  * Whether the comment without the whitespace at its end is `%%` alone once
  * directives are removed, as mermaid.js removes them before it reads comment
- * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment.
+ * lines (common.md, Comment lines): `%%%%{x}%%` is such a comment. With
+ * `isTrimmed`, only the characters it accepts are left out at the end: a
+ * no-break space that the printer keeps after the `%%` still makes a comment.
  */
 function trimsToBarePercents(
   source: Source,
   comment: { readonly range: Range },
+  isTrimmed: (character: string) => boolean = isWhitespace,
 ): boolean {
-  const [start, end] = comment.range
-  const length = source.text.slice(start, end).trimEnd().length
+  const [start] = comment.range
+  let end = comment.range[1]
+  while (end > start && isTrimmed(source.text[end - 1])) end--
   return (
     commentWithoutDirectives(source.text, source.root, {
-      range: [start, start + length],
+      range: [start, end],
     }) === "%%"
   )
 }
 
 /**
  * Whether the `%%` at the offset keeps the whitespace that ends its line.
- * The whitespace stays when other text precedes the `%%` on its line.
+ * The whitespace stays when other text precedes the `%%` on its printed
+ * line. `runStart` is the start of the `%%`, or of the `;` dropped before it.
  * mermaid.js removes a comment line only where something follows the `%%`.
  * A bare `%%` can cause an error or become part of a statement
  * (docs/compatibility.md, A line of `%%` alone). Where only a statement can
@@ -2302,15 +2311,16 @@ function trimsToBarePercents(
 function keepsWhitespaceAfterPercent(
   source: Source,
   offset: number,
+  runStart: number,
   startsLine: boolean,
 ): boolean {
-  // Only the gap scan knows which U+2028 and U+2029 become breaks. In
-  // text kept as written, only a line feed starts a new line.
-  if (!startsLine) {
-    let before = offset
-    while (isSpaceOrTab(source.text[before - 1] ?? "")) before--
-    if (before > 0 && source.text[before - 1] !== "\n") return true
-  }
+  let before = runStart
+  // Skip all indentation. Any line whitespace can indent a comment, including
+  // U+2028 and U+2029 (common.md, Comment lines).
+  while (isSeparatorGapCharacter(source.text[before - 1])) before--
+  // Only the gap scan knows which U+2028 and U+2029 become breaks
+  // (`startsLine`). In text kept as written, only a line feed starts a line.
+  if (!startsLine && before > 0 && source.text[before - 1] !== "\n") return true
   const { body } = source.root
   if (isInReadingBraces(body, offset)) return true
   switch (body.type) {
@@ -2341,7 +2351,7 @@ function keepsWhitespaceAfterPercent(
       }
       return (
         statementContinuesAcrossLine(source, offset) ||
-        statementTakingValueAt(source, offset) !== undefined
+        statementTakingValueAt(source, before) !== undefined
       )
   }
 }
@@ -2491,7 +2501,10 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
           node.type.endsWith("AccDescrStatement")) &&
         bodiesReadingLaterAccValues.has(source.root.body.type) &&
         hasNoValue(node) &&
-        !isReadAsAccValueByOlderVersions(source, node)
+        !isReadAsAccValueByOlderVersions(source, node, {
+          onlyReadLines: true,
+        }) &&
+        !isAccLineUnreadByOlderVersions(source, node)
       )
   }
 }
@@ -2500,10 +2513,10 @@ function takesValueFromLaterLine(source: Source, node: Node): boolean {
 const statementsTakingValues = new WeakMap<Source, ReadonlyMap<number, Node>>()
 
 /**
- * The statement that would take the `%%` itself as a value. Skip whitespace,
- * comments and directives on both sides of the comparison: a whitespace-only
- * value can be part of the statement's range (docs/compatibility.md, A line
- * of `%%` alone).
+ * The statement that would take the `%%` itself as a value. Look back with
+ * `findReadEnd` from both offsets because a whitespace-only value can lie
+ * inside the statement's range and a `;` that the line rule ignores just
+ * outside it (docs/compatibility.md, A line of `%%` alone).
  */
 function statementTakingValueAt(
   source: Source,
@@ -2575,25 +2588,22 @@ const findStatementEdges = readOnce((diagram) => {
   return { starts, simpleStatements, blockEnds, eventStarts }
 })
 
-/** Skips whitespace, comments and directives forward from `offset`. */
-function findReadStart(source: Source, offset: number): number {
-  let start = offset
-  while (start < source.text.length) {
-    const trivia = findTriviaAt(source, start)
-    if (trivia !== undefined) start = trivia.range[1]
-    else if (isWhitespace(source.text[start])) start++
-    else break
-  }
-  return start
-}
-
-/** Skips whitespace, comments and directives backward from `offset`. */
+/**
+ * Skips whitespace, comments, directives and dropped `;` backward from `offset`.
+ * A `;` that the line rule ignores is absent from the text mermaid.js reads
+ * even when the printer keeps it (common.md, `style` and `classDef` lines).
+ */
 function findReadEnd(source: Source, offset: number): number {
   let end = offset
   while (end > 0) {
     const trivia = findTriviaAt(source, end - 1)
     if (trivia !== undefined) end = trivia.range[0]
-    else if (isWhitespace(source.text[end - 1])) end--
+    else if (
+      isWhitespace(source.text[end - 1]) ||
+      source.ignoredSemicolons.has(end - 1) ||
+      isDroppedSemicolon(source, end - 1)
+    )
+      end--
     else break
   }
   return end

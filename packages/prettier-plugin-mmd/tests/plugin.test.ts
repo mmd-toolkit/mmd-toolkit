@@ -17,6 +17,20 @@ describe("prettier-plugin-mmd", () => {
     expect(plugin.printers?.[parser?.astFormat ?? ""]).toBeDefined()
   })
 
+  // The marks of the printed quotes are characters that the text does not hold.
+  it("prints a diagram that holds the C0 control characters in a comment", async () => {
+    const controls = Array.from({ length: 0x20 }, (_, code) => code)
+      .filter((code) => code < 0x09 || code > 0x0d)
+      .map((code) => String.fromCharCode(code))
+      .join("")
+    const comment = `%% <a x=${controls}>`
+    const output = await prettier.format(
+      `erDiagram\n${comment}\nA ||--o{ B : test\n`,
+      { parser: "mermaid", plugins: [plugin] },
+    )
+    expect(output).toBe(`erDiagram\n  ${comment}\n  A ||--o{ B : test\n`)
+  })
+
   it("provides node ranges for Prettier's partial formatting", async () => {
     const input = "flowchart TD\nA-->B\n"
     const options = {

@@ -9764,6 +9764,168 @@ describe("a sequence diagram with U+00A0 after `title:`", () => {
 })
 
 /**
+ * Line whitespace and a dropped semicolon leave the comment on a line of
+ * its own. The space after the mark is then dropped where the diagram reads
+ * the bare mark the same way (docs/compatibility.md, A line of `%%` alone).
+ */
+describe("an indented line of %% alone", () => {
+  it.each([
+    [
+      "pie with U+00A0 before %% alone below accDescr: after an unread line",
+      'pie %%{! style:#x}%% accTitle:;\naccDescr:\n\u00a0%% \n"a": 1\n',
+      'pie %%{! style:#x}%% accTitle:;\n  accDescr:\n  %% \n  "a": 1\n',
+    ],
+    [
+      "sequence with U+00A0 before %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2028 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2028%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+2029 before %% alone",
+      "sequenceDiagram\nautonumber\n\u2029%% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "sequence with U+00A0 before a dropped semicolon and %% alone",
+      "sequenceDiagram\nautonumber\n\u00a0; %% \nA->>B: x\n",
+      "sequenceDiagram\n  autonumber\n  %%\n  A ->> B: x\n",
+    ],
+    [
+      "agentflow with U+00A0 before %% alone",
+      "agentflow-beta TB\nA\n\u00a0%% \nA --> B\n",
+      "agentflow-beta TB\n  A\n  %%\n  A --> B\n",
+    ],
+    [
+      "architecture with U+00A0 before %% alone",
+      "architecture-beta\n\u00a0%% \nservice a\n",
+      "architecture-beta\n  %%\n  service a\n",
+    ],
+    [
+      "class with U+00A0 before %% alone",
+      "classDiagram\nclass A\n\u00a0%% \nA --> B\n",
+      "classDiagram\n  class A\n  %%\n  A --> B\n",
+    ],
+    [
+      "cynefin with U+00A0 before %% alone",
+      'cynefin-beta\ncomplex\n\u00a0%% \n  "a"\n',
+      'cynefin-beta\n  complex\n    %%\n    "a"\n',
+    ],
+    [
+      "eventmodeling with U+00A0 before %% alone",
+      "eventmodeling\ntf 01 ui A\n\u00a0%% \ntf 02 cmd B\n",
+      "eventmodeling\ntf 01 ui A\n%%\ntf 02 cmd B\n",
+    ],
+    [
+      "gantt with U+00A0 before %% alone",
+      "gantt\n\u00a0%% \ntitle T\n",
+      "gantt\n  %%\n  title T\n",
+    ],
+    [
+      "gitgraph with U+00A0 before %% alone",
+      "gitGraph\n\u00a0%% \ncommit\n",
+      "gitGraph\n  %%\n  commit\n",
+    ],
+    [
+      "ishikawa with U+00A0 before %% alone",
+      "ishikawa\nR\n\u00a0%% \n",
+      "ishikawa\n  R\n  %%\n",
+    ],
+    [
+      "journey with U+00A0 before %% alone",
+      "journey\ntitle T\n\u00a0%% \na: 3: Me\n",
+      "journey\n  title T\n  %%\n  a: 3: Me\n",
+    ],
+    [
+      "kanban with U+00A0 before %% alone",
+      "kanban\na[A]\n\u00a0%% \n  b[B]\n",
+      "kanban\n  a[A]\n    %%\n    b[B]\n",
+    ],
+    [
+      "mindmap with U+00A0 before %% alone",
+      "mindmap\nroot\n\u00a0%% \n  a\n",
+      "mindmap\n  root\n    %%\n    a\n",
+    ],
+    [
+      "packet with U+00A0 before %% alone",
+      'packet-beta\n\u00a0%% \n0-7: "a"\n',
+      'packet-beta\n  %%\n  0-7: "a"\n',
+    ],
+    [
+      "pie with U+00A0 before %% alone",
+      'pie\n\u00a0%% \n"a": 1\n',
+      'pie\n  %%\n  "a": 1\n',
+    ],
+    [
+      "quadrant with U+00A0 before %% alone",
+      "quadrantChart\nx-axis a\n\u00a0%% \nP: [0.3, 0.4]\n",
+      "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
+    ],
+    [
+      "radar with U+00A0 before %% alone",
+      "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
+      "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",
+    ],
+    [
+      "railroad with U+00A0 before %% alone",
+      'railroad-peg-beta\n\u00a0%% \nr <- "x" ;\n',
+      'railroad-peg-beta\n  %%\n  r <- "x";\n',
+    ],
+    [
+      "requirement with U+00A0 before %% alone",
+      "requirementDiagram\n\u00a0%% \nelement a {\n}\n",
+      "requirementDiagram\n  %%\n  element a {\n  }\n",
+    ],
+    [
+      "state with U+00A0 before %% alone",
+      "stateDiagram-v2\n\u00a0%% \na --> b\n",
+      "stateDiagram-v2\n  %%\n  a --> b\n",
+    ],
+    [
+      "timeline with U+00A0 before %% alone",
+      "timeline\n\u00a0%% \na : b\n",
+      "timeline\n  %%\n  a : b\n",
+    ],
+    [
+      "treemap with U+00A0 before %% alone",
+      'treemap-beta\n"a"\n\u00a0%% \n  "b": 1\n',
+      'treemap\n  "a"\n%%\n    "b": 1\n',
+    ],
+    [
+      "treeview with U+00A0 before %% alone",
+      'treeView-beta\n"a"\n\u00a0%% \n    "b"\n',
+      'treeView-beta\n  "a"\n%%\n    "b"\n',
+    ],
+    [
+      "usecase with U+00A0 before %% alone",
+      "usecase-beta\nactor A\n\u00a0%% \nactor B\n",
+      "usecase-beta\n  actor A\n  %%\n  actor B\n",
+    ],
+    [
+      "venn with U+00A0 before %% alone",
+      "venn-beta\nset A\n\u00a0%% \nset B\n",
+      "venn-beta\n  set A\n  %%\n  set B\n",
+    ],
+    [
+      "wardley with U+00A0 before %% alone",
+      "wardley-beta\n\u00a0%% \ncomponent a [0.5, 0.5]\n",
+      "wardley-beta\n  %%\n  component a [0.5, 0.5]\n",
+    ],
+    [
+      "xychart with U+00A0 before %% alone",
+      "xychart-beta\nx-axis [a, b]\n\u00a0%% \nbar [1, 2]\n",
+      "xychart-beta\n  x-axis [a, b]\n  %%\n  bar [1, 2]\n",
+    ],
+  ])("drops the trailing space in %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
  * mermaid.js removes directive lines, so a comment line after U+2028 that only
  * such lines follow goes to a line of its own (docs/compatibility.md, A comment
  * line after U+2028 or U+2029).
@@ -11646,9 +11808,24 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'quadrantChart\n  title "style:#y"\u2029; accTitle: a\n',
     ],
     [
+      "xychart keeps U+2029 when a semicolon and directive stay with the title",
+      'xychart\ntitle \u2029"style:#x"; %%{init: {}}%%; line [1];\n',
+      'xychart\n  title \u2029"style:#x"; %%{init: {}}%%\n  line [1]\n',
+    ],
+    [
+      "quadrant keeps U+2029 when a semicolon and directive stay with the first point",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6]; %%{init: {}}%%; "b": [0.1, 0.2];\n',
+      'quadrantChart\n  "style:#x"\u2029: [0.3, 0.6]; %%{init: {}}%%\n  b: [0.1, 0.2]\n',
+    ],
+    [
       "xychart keeps U+2029 before a title that ends on a later line",
       'xychart\ntitle \u2029"style:#x;\ny"\nline [1]\n',
       'xychart\n  title \u2029"style:#x;\ny"\n  line [1]\n',
+    ],
+    [
+      "xychart keeps U+2028 before a plot title that continues after a semicolon and a line break",
+      'xychart\nline \u2028"style:#x;\ny" [1]\n',
+      'xychart\n  line \u2028"style:#x;\ny" [1]\n',
     ],
     [
       "agentflow keeps U+2029 in a link before a semicolon of a string",
@@ -11664,6 +11841,206 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "class keeps U+2029 and the semicolon of accTitle",
       "classDiagram\naccTitle: \u2029style:#x;\n",
       "classDiagram\n  accTitle: \u2029style:#x;\n",
+    ],
+    [
+      "quadrant drops U+2029 before the colon of a point",
+      'quadrantChart\n"style:#x"\u2029: [0.3, 0.6];\n',
+      'quadrantChart\n  "style:#x": [0.3, 0.6]\n',
+    ],
+    [
+      "quadrant drops U+2029 in a title split from the header",
+      "quadrantChart title \u2029style:#x;\n",
+      "quadrantChart\n  title style:#x\n",
+    ],
+    [
+      "xychart prints a space for U+2029 before the categories of the x-axis",
+      'xychart\nx-axis "style:#x"\u2029[a, b];\nline [1, 2]\n',
+      'xychart\n  x-axis "style:#x" [a, b]\n  line [1, 2]\n',
+    ],
+    [
+      "xychart drops U+2029 before the title of the y-axis",
+      'xychart\ny-axis \u2029"style:#x" 0 --> 2;\nline [1]\n',
+      'xychart\n  y-axis "style:#x" 0 --> 2\n  line [1]\n',
+    ],
+    [
+      "xychart drops U+2028 before the title of a plot",
+      'xychart\nline \u2028"style:#x" [1, 2];\n',
+      'xychart\n  line "style:#x" [1, 2]\n',
+    ],
+    [
+      "sequence drops U+2028 before a colon when the next message moves with its comment",
+      "sequenceDiagram\nA->>B\u2028: foo; C->>D: style x:#f00;\n",
+      "sequenceDiagram\n  A ->> B: foo\n  C ->> D: style x:#f00;\n",
+    ],
+    [
+      "sequence drops U+2028 before a colon when end moves with its comment",
+      "sequenceDiagram\nloop x\nA->>B\u2028: #35;; end # style:#x;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B: #35;;\n  end # style:#x;\n",
+    ],
+    [
+      "sequence drops U+2029 before a colon when else moves with its comment",
+      "sequenceDiagram\nalt x\nA->>B\u2029: #35;; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt x\n    A ->> B: #35;;\n  else # style:#x;\n  end\n",
+    ],
+    [
+      "sequence keeps U+2028 before a colon when the comment keeps end on the message line",
+      "sequenceDiagram\nloop x\nA->>B\u2028: style:#x;; end #a;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B\u2028: style:#x;; end #a;\n",
+    ],
+    [
+      "sequence drops U+2029 in an accTitle split from a message",
+      "sequenceDiagram\nA->>B: x; accTitle: \u2029style:#x;\n",
+      "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
+    ],
+    [
+      "sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together",
+      "sequenceDiagram\nA->>B\u2028: foo; accTitle: a;style:#x;\n",
+      "sequenceDiagram\n  A ->> B\u2028: foo; accTitle: a;style:#x;\n",
+    ],
+    [
+      "sequence prints a space for U+2028 before an alias when the accTitle moves to another line",
+      "sequenceDiagram\nparticipant A\u2028 as Alice; accTitle: style:#x;\n",
+      "sequenceDiagram\n  participant A as Alice\n  accTitle: style:#x\n",
+    ],
+    [
+      "sequence prints a space for U+2028 after the comma of a note when the accDescr moves to another line",
+      "sequenceDiagram\nNote over A,\u2028B: x; accDescr: style:#x;\n",
+      "sequenceDiagram\n  Note over A, B: x\n  accDescr: style:#x\n",
+    ],
+    [
+      "sequence prints a space for U+2028 in a loop header split from its body",
+      "sequenceDiagram\nloop\u2028x; accTitle: style:#x;\nend\n",
+      "sequenceDiagram\n  loop x\n    accTitle: style:#x\n  end\n",
+    ],
+    [
+      "sequence prints a space for U+2028 when a directive stays with the loop header",
+      "sequenceDiagram\nloop\u2028x; %%{init: {}}%%; accTitle: style:#x;\nend\n",
+      "sequenceDiagram\n  loop x; %%{init: {}}%%\n    accTitle: style:#x\n  end\n",
+    ],
+    [
+      "sequence prints a space for U+2029 in a section header split from its body",
+      "sequenceDiagram\npar\u2029x; accDescr: style:#x;\nend\n",
+      "sequenceDiagram\n  par x\n    accDescr: style:#x\n  end\n",
+    ],
+    [
+      "sequence keeps U+2029 in a box header with a semicolon after a comment",
+      "sequenceDiagram\nbox\u2029style:#x;\nparticipant A\nend\n",
+      "sequenceDiagram\n  box\u2029style:#x;\n    participant A\n  end\n",
+    ],
+    [
+      "sequence keeps U+2028 before the colon of a message with a semicolon after its comment",
+      "sequenceDiagram\nA->>B\u2028: x # style:#x;\n",
+      "sequenceDiagram\n  A ->> B\u2028: x # style:#x;\n",
+    ],
+    [
+      "agentflow prints a space for U+2028 in the diagram header split from a vertex",
+      'agentflow-beta\u2028TB; A["style:#x"];\n',
+      'agentflow-beta TB\n  A["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 after the arrow of a link",
+      'agentflow-beta\nA-->\u2029B["style:#x"];\n',
+      'agentflow-beta\n  A --> B["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 after the arrow when end moves with its comment",
+      'agentflow-beta\nflow F\nA-->\u2028B["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F\n    A --> B["x;y"];\n  end %% style:#x;\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of an empty flow when end moves",
+      'agentflow-beta\nflow F\u2028["x;y"]; end %% style:#x;\n',
+      'agentflow-beta\n  flow F["x;y"];\n  end %% style:#x;\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of a flow",
+      'agentflow-beta\nflow A\u2028["style:#x"];\nend\n',
+      'agentflow-beta\n  flow A["style:#x"]\n  end\n',
+    ],
+    [
+      "agentflow drops U+2028 before the title of a flow split from its body",
+      'agentflow-beta\nflow F\u2028["style:#x"]; A;\nend\n',
+      'agentflow-beta\n  flow F["style:#x"]\n    A\n  end\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 after connector",
+      'agentflow-beta\nconnector\u2029A["style:#x"];\n',
+      'agentflow-beta\n  connector A["style:#x"]\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 when a connector name ends with a semicolon and spaces",
+      "agentflow-beta\nconnector\u2029A style:#x;  \n",
+      "agentflow-beta\n  connector A style:#x\n",
+    ],
+    [
+      "agentflow prints a space for U+2028 before the tooltip of a callback",
+      'agentflow-beta\nA\nclick A call f(1)\u2028"style:#x";\n',
+      'agentflow-beta\n  A\n  click A call f(1) "style:#x"\n',
+    ],
+    [
+      "agentflow prints a space for U+2029 before the tooltip of a URL",
+      'agentflow-beta\nA\nclick A href "u"\u2029"style:#x";\n',
+      'agentflow-beta\n  A\n  click A href "u" "style:#x"\n',
+    ],
+    [
+      "agentflow prints a space for U+2028 before the direction value",
+      "agentflow-beta\ndirection\u2028TB style:#x;\n",
+      "agentflow-beta\n  direction TB style:#x\n",
+    ],
+    [
+      "class prints a space for U+2028 after style",
+      "classDiagram\nclass A\nstyle\u2028A style:#x;\n",
+      "classDiagram\n  class A\n  style A style: #x\n",
+    ],
+    [
+      "class prints a space for U+2029 between class names",
+      "classDiagram\nclassDef c,\u2029d style:#x;\n",
+      "classDiagram\n  classDef c, d style: #x\n",
+    ],
+    [
+      "class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon",
+      'classDiagram\naccDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill:style:#x;\n',
+      'classDiagram\n  accDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill: style:#x;\n',
+    ],
+    [
+      "class prints a space for U+2029 when a directive holds a semicolon and the style loses its own",
+      'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x;\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+    ],
+    [
+      "class prints a space for U+2029 when only a directive holds a semicolon",
+      'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+    ],
+    [
+      "er drops U+2029 before the first style",
+      "erDiagram\nA\nstyle A \u2029style:#x;\n",
+      "erDiagram\n  A\n  style A style: #x\n",
+    ],
+    [
+      "er prints a space for U+2028 after classDef",
+      "erDiagram\nclassDef\u2028c style:#x;\n",
+      "erDiagram\n  classDef c style: #x\n",
+    ],
+    [
+      "block prints a space for U+2029 after style",
+      "block\nA\nstyle\u2029A style:#x;\n",
+      "block\n  A\n  style A style: #x\n",
+    ],
+    [
+      "block prints a space for U+2028 before the first style of a classDef",
+      "block\nclassDef c\u2028style:#x;\n",
+      "block\n  classDef c style: #x\n",
+    ],
+    [
+      "state keeps U+2028 on a style line printed as written",
+      "stateDiagram-v2\nstyle\u2028A style:#x;\n",
+      "stateDiagram-v2\n  style\u2028A style:#x;\n",
+    ],
+    [
+      "state keeps U+2029 before the colon of a description whose semicolon stays",
+      "stateDiagram-v2\nA\u2029: style:#x;\n",
+      "stateDiagram-v2\n  A\u2029: style:#x;\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -52639,6 +53016,67 @@ describe("ishikawa whitespace after the directives of a line with a `;`", () => 
       "ishikawa: collapses the runs before an ignored semicolon",
       "ishikawa-beta\nP\n  A   b style:#x ;\u00a0%%{y}%%\u00a0;\n",
       "ishikawa\n  P\n    A b style:#x ;\u00a0%%{y}%%;\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+it("keeps the space for a U+2028 before an unquoted name in a diagram with a tag", async () => {
+  await expectKept(
+    'requirementDiagram\n%% <a x="v">\nrequirement\u2028"Main" {\n}\n',
+    'requirementDiagram\n  %% <a x="v">\n  requirement Main {\n  }\n',
+  )
+})
+
+it("does not count a quote in a comment line after U+2028", async () => {
+  await expectKept(
+    'swimlane-beta TB\nA -- "`<a`" --> B\nC\u2028%% flag="x">\n --> D\n',
+    'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\u2028%% flag="x">\n --> D\n',
+  )
+})
+
+describe("a line separator after the `{` of a flowchart description block", () => {
+  it.each([
+    [
+      "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "swimlane-beta LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2029  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
+      "flowchart LR\n  accDescr { a  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that is not split",
+      'flowchart TD\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'flowchart TD\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` before spaces around an arrow",
+      'flowchart TD\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'flowchart TD\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "flowchart: reads the line of the `{` only up to an `end` that moves",
+      "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
+      "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

@@ -612,6 +612,8 @@ mermaid.js はテキストを読む前に、`%%` の後に文字があるコメ�
 そのため、区切りの `:` か指令のある行と、その間のコメント行は、
 1 列目に置きます。
 その行が空行なら、ほかの区切りと同じく字下げします。
+語の後の、行の規則が無視する `;` は、mermaid.js が読むテキストにないため、
+そこに `;` があっても同じです。
 
 [fixture: periods-and-events/section-word-then-event-lines]
 [fixture: periods-and-events/title-word-then-directive-line-then-event-line]
@@ -629,6 +631,11 @@ periods-and-events/section-word-then-comment-lines-around-whitespace-line]
 periods-and-events/section-word-then-comment-line-then-empty-line-then-event-line]
 [fixture:
 periods-and-events/section-word-then-empty-line-then-percent-line-then-event-line]
+[fixture: periods-and-events/section-word-and-kept-semicolon-then-event-line]
+[fixture:
+periods-and-events/section-word-kept-semicolon-and-directive-then-event-line]
+[fixture:
+periods-and-events/section-word-directive-and-kept-semicolon-then-event-line]
 
 入力
 ([periods-and-events/period-whitespace-kept-input.mmd](../tests/fixtures/timeline/periods-and-events/period-whitespace-kept-input.mmd)):
@@ -1655,10 +1662,17 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
-その `;` の行の `}` まで空白しか続かないところでは、`;` の前の空白を印字せず、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
+その `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
+`;` の前の空白を印字しません。
+その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-書かれたまま残します。
+ブロックを書かれたまま残します。
+ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
+`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、

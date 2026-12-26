@@ -23,7 +23,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
   findJoiningRegionEndInLine,
-  holdsKeptSemicolon,
+  keepsLineSemicolons,
   holdsOwnSemicolonIn,
   keepsTrailingLineSeparators,
   lineEndOf,
@@ -2278,15 +2278,10 @@ export function printInlineGap(
       !place.atLineEnd
       ? " "
       : ""
-  // The `;` that the line rule ignores at the end of a line is dropped from a
-  // kept line as it is from a line of its own, unless the line holds a `;` that
-  // the printer keeps: then every `;` of the line stays as written, so that the
-  // line rule still selects the one it selects (docs/class.md, Semicolons at
-  // the end of a style statement).
-  const keepsSeparators = holdsKeptSemicolon(
+  const keepsSeparators = keepsLineSemicolons(
     source,
-    place.printedLineStart ?? lineStartOf(source, start),
-    lineEndOf(source, start),
+    start,
+    place.printedLineStart,
   )
   const gap = readGap(source, start, end, keepsSeparators, {
     omitted: omittedRanges,

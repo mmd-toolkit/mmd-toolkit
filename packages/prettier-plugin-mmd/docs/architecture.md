@@ -445,6 +445,18 @@ form, as Prettier prints no whitespace inside brackets (`f( a )` is printed
 
 [fixture: label-content/title-edge-whitespace-dropped]
 
+The whitespace after the `[` stays where the text starts with a `"` or `'` that
+has no partner inside the brackets: without it, the quote would open a label in
+quotes, which can run on to a later `"]` or `']`, so `service s[ "open ]` is
+printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
+([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
+counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
+`service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
+
+[fixture: label-content/open-quote-padding] [fixture:
+quotes/tag-quote-pair-both-removed]
+
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
 stretch moves no `;`, adds none and removes none, so the line rule selects the
@@ -865,11 +877,12 @@ Where item 6 splits a line, none of the other items applies to it:
   whitespace follows, and directives that whitespace separate (`%%{y}%%`, two
   spaces, and `%%{z}%%`) are removed, and a line that holds text, U+0085,
   U+180E, or a `;` outside a comment and a directive is a statement.
-- Where a wide space stands between two directives, the line stays as written,
-  whatever follows the last one.
-- Where a wide space stands after the last directive, also after spaces or tabs,
-  the line stays as written, whatever follows the character. A title with a
-  directive inside its text stays as written too.
+- Where the text stands before the directives and a wide space stands between
+  two of them, the line stays as written, whatever follows the last one.
+- Where the text stands before the directives and a wide space stands after the
+  last one, also after spaces or tabs, the line stays as written, whatever
+  follows the character. A title with a directive inside its text stays as
+  written too.
 
 Where a comment follows the last directive, no U+2028 or U+2029 stands between
 the text and the comment, none of the exceptions listed before item 1 applies to
@@ -2745,11 +2758,12 @@ stays as written:
   last one, and spaces or tabs and another directive follow the first one, the
   character stays, each run of spaces and tabs before a directive is printed as
   one space, and the spaces and tabs after the last one are left out.
-- Where a wide space stands between two directives, the line stays as written,
-  whatever follows the last one.
-- Where a wide space stands after the last directive, also after spaces or tabs,
-  the line stays as written, whatever follows the character. A value with a
-  directive inside its text stays as written too.
+- Where the text stands before the directives and a wide space stands between
+  two of them, the line stays as written, whatever follows the last one.
+- Where the text stands before the directives and a wide space stands after the
+  last one, also after spaces or tabs, the line stays as written, whatever
+  follows the character. A value with a directive inside its text stays as
+  written too.
 
 Where a comment follows the last directive, no U+2028 or U+2029 stands between
 the text and the comment, none of the exclusions listed before item 1 of the
@@ -3994,32 +4008,39 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace and directives follow such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there. The spaces and tabs at the end of the last line of text
-are dropped where the closer stands on a line of its own and printed as one
-space where the closer follows on that same line. Rule 1 gives the level of the
-description text and comment lines: the Db holds no indentation of them, so they
-are lines inside a block and stand one level inside the line that holds the `{`.
-Rule 1 keeps the line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. Directives and shared removed
-comment regions keep their complete source. The interior of a directive stays as
-written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
-Prettier prints the interior of a block comment as written, except where the
-interior has several lines and every line after the first, the line of the
-closing mark included, starts with `*`. There the lines move as
-[Directives](./flowchart.md#directives) says. A separate closer aligns with the
-line that holds the `{`; the first closing brace still ends the value.
+space. Where such a `;` stands on the line that holds both `accDescr` and the
+`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
+or if another `;`, with only whitespace and directives between them, stands
+before it. Where only whitespace and directives follow such a `;` up to a `}` on
+its line, the whitespace before the `;` is not printed. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
+other than a space or a tab stands between the `;` and a directive after it. The
+block also stays as written where the line of the `}` holds a `;` that the line
+rule ignores after another `;` with only whitespace and directives between them.
+Where the block does not stay as written and no U+2028 or U+2029 stands in the
+whitespace before the `}`, one space stands before the `}` where whitespace
+stood before it, and none where none did. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere it prints it as it prints spaces and tabs there. The spaces and
+tabs at the end of the last line of text are dropped where the closer stands on
+a line of its own and printed as one space where the closer follows on that same
+line. Rule 1 gives the level of the description text and comment lines: the Db
+holds no indentation of them, so they are lines inside a block and stand one
+level inside the line that holds the `{`. Rule 1 keeps the line breaks between
+the lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the empty lines among the lines of text, as it does for the statements of
+a block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body.
+Directives and shared removed comment regions keep their complete source. The
+interior of a directive stays as written under
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
+interior of a block comment as written, except where the interior has several
+lines and every line after the first, the line of the closing mark included,
+starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
+says. A separate closer aligns with the line that holds the `{`; the first
+closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment

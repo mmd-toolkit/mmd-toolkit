@@ -585,12 +585,57 @@ A `;` that the line rule ignores is not read, so one can stand in that gap. The
 space then stays on the side of the `;` where it is written:
 `<< role style:#a > ;>>` is printed `<<role style:#a > ;>>`, and
 `<< role style:#a >;  >>` is printed `<<role style:#a >; >>`. Where it is
-written on both sides, as in `<< role style:#a > ; >>`, the one before the `;`
-stays.
+written on both sides, as in `<< role style:#a > ; >>` and
+`<< role style:#a >  ;  >>`, the one before the `;` stays, as one space: both
+are printed `<<role style:#a > ;>>`.
 
 [fixture: stereotypes/final-gt-before-semicolon] [fixture:
 stereotypes/final-gt-after-semicolon] [fixture:
-stereotypes/final-gt-around-semicolon]
+stereotypes/final-gt-around-semicolon] [fixture:
+stereotypes/final-gt-wide-around-semicolon]
+
+After text that does not end in `>`, the formatter normally removes the padding
+after a final ignored `;`. When this puts the `;` against `>>`, the whitespace
+before the `;` becomes one space. Thus `<< x style:#a  ;  >>` becomes
+`<<x style:#a ;>>`, and `<< x style:#a;  >>` becomes `<<x style:#a;>>`.
+
+[fixture: stereotypes/semicolon-after-text]
+
+If the line rule ignores two consecutive `;`, the same rule applies to the pair.
+Thus `<< x style:#a classDef:#b  ;;  >>` becomes
+`<<x style:#a classDef:#b ;;>>`. A space between them keeps the first `;` inside
+the text, so `<< x style:#a classDef:#b  ; ;  >>` becomes
+`<<x style:#a classDef:#b  ; ;>>`.
+
+[fixture: stereotypes/semicolons-together] [fixture:
+stereotypes/semicolons-apart]
+
+Where whitespace stands between `<<` and a directive at the start of the text,
+padding after the `;` becomes one space and the whitespace before it stays as
+written. Thus `<< %%{x}%% x style:#a  ;  >>` becomes
+`<< %%{x}%% x style:#a  ; >>`.
+
+[fixture: stereotypes/semicolon-leading-directive]
+
+Where the line rule keeps the gap before `>>` (see
+[Statements and semicolons](#statements-and-semicolons)), one space stays there.
+The `;` then stays inside the text, so the whitespace before it stays as
+written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
+`<<x style:q classDef:#b  ; >> --> B[c#];`.
+
+[fixture: stereotypes/semicolon-kept-gap]
+
+In a statement over several lines, the formatter can keep the start of a segment
+of the line rule as written (see
+[Statements and semicolons](#statements-and-semicolons)). A stereotype that the
+kept text reaches into keeps the padding at both its ends, so a U+2028 or U+2029
+after its ignored `;` stays: it ends the segment. Without it the line rule would
+ignore the `;` of a later stereotype or label instead, and that text would
+change.
+
+[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
+[test: usecase: U+2029 after an ignored semicolon in an actor list] [test:
+usecase: U+2028 after an ignored semicolon before a target label]
 
 Actors and use cases follow the same padding rule, including relationship
 endpoints and declarations inside system boundaries. Whitespace before `<<` is
@@ -603,11 +648,11 @@ stereotypes/stereotype-padding] [fixture: stereotypes/declaration-suffixes]
 [fixture: stereotypes/attribute-use-case] [fixture:
 stereotypes/attribute-boundary] [fixture: stereotypes/attribute-endpoint]
 
-Keep the interior text as written, except for the one space before a comment
-line that is described below: word gaps, nested openers, quotes, backslashes,
-punctuation and directives remain. For an actor stereotype, `<<service  user>>`
-stays, since every version that counts gives the actor a different `aria-label`
-for `<<service user>>` (see
+Keep the interior text as written, except for the spacing before a final ignored
+`;` described above and before a comment line as described below. Word gaps,
+nested openers, quotes, backslashes, punctuation and directives remain. For an
+actor stereotype, `<<service  user>>` stays, since every version that counts
+gives the actor a different `aria-label` for `<<service user>>` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 LS/PS and NBSP can be interior content; exterior common whitespace follows the
 padding rule.
@@ -647,11 +692,12 @@ printed with `last>>` as its last line.
 the stereotype of an actor] [test: usecase: U+2029 and a line break before a
 comment line at the start of the stereotype of a use case]
 
-A stereotype that a comment line after a U+2028 or U+2029 crosses keeps the
-character, and the whitespace before it, as written, as `actor A << x`, U+2028,
-`%% c`, a line break, and `  y >>` does. mermaid.js removes the comment line and
-reads the two lines as one stereotype, and every version that counts rejects the
-text with a space or a line break in place of the character (see
+Where a comment line follows U+2028 or U+2029 inside the text of a stereotype,
+the character and the whitespace between it and the preceding text stay as
+written, as in `actor A << x`, U+2028, `%% c`, a line break, and `  y >>`.
+mermaid.js removes the comment line and reads the two lines as one stereotype,
+and every version that counts rejects the text with a space or a line break in
+place of the character (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Two spaces or a tab before the character are not printed as one space: both
 versions that count draw the text with one space differently. Inside the value,
@@ -736,6 +782,30 @@ a line with one space before the text] [test: usecase: U+2028 in the stereotype
 of an actor, before a comment line and a line with a tab before the text] [test:
 usecase: U+2028 in the stereotype of a use case, before a comment line and a
 line with a tab before the text]
+
+If a stereotype starts with U+2028 or U+2029 followed by a directive on the same
+line, the formatter keeps that character and removes the padding before it when
+it is the last U+2028 or U+2029 before the comment line. mermaid.js removes
+directives before it looks for comment lines. Thus `actor A <<  `, U+2029,
+`%%{x}%% %% c`, a line break, and `role >>` is printed `actor A <<`, U+2029,
+`%%{x}%% %% c`, a line break, and `role>>`.
+
+[test: usecase: U+2029, a directive, and a comment line at the start of the
+stereotype of an actor] [test: usecase: U+2028, a directive, and a comment line
+at the start of the stereotype of a use case] [test: usecase: U+2029 and a
+directive before a line break and a comment line at the start of the stereotype
+of an actor]
+
+With a U+2029 on each side of `%%{x}%%` on the same line before `%% c`, only the
+second U+2029 stays. With a line break between U+2029 and the directive, the
+padding before U+2029 stays. If the line breaks after the directive and the next
+line starts with U+2028 and `%% c`, both U+2029 and U+2028 stay. The comment
+region must start before the line break for mermaid.js to read the stereotype as
+one line.
+
+[test: usecase: a directive between two U+2029 before a stereotype comment]
+[test: usecase: U+2029 and LF before a directive and a stereotype comment]
+[test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
 A `;` in the interior is no reason to keep the padding: the line rule reads only
 the stretch from a `:` to a `#`, and the padding is outside it.
@@ -1868,15 +1938,22 @@ before it, it is one space too where only whitespace and `;` follow the `;` on
 its line, only comment lines, directive lines, and empty lines follow that line,
 the last of them holds a comment, and the `}` stands at the start of the line
 right after it. A directive line or an empty line between the last comment line
-and the `}` keeps it as written. Where only whitespace and directives follow
-such a `;` up to a `}` on its line, the whitespace before the `;` is not
-printed. One space stands before the `}` where whitespace stood before it, and
-none where none did. The formatter keeps other whitespace at the end of a line
-of text, such as a no-break space, as written where the block keeps its braces
-and something other than whitespace follows it before the `}`. Elsewhere it
-prints it as it prints spaces and tabs there. At the end of a line of text other
-than the last, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+and the `}` keeps it as written. Where such a `;` stands on the line of the `{`,
+the block stays as written if a U+2028 or a U+2029 follows it on that line, or
+if another `;`, with only whitespace and directives between them, stands before
+it. Where only whitespace and directives follow such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed, except where a U+2028 or a
+U+2029 follows the `;`. The block stays as written where a whitespace character
+other than a space or a tab stands between the `;` and a directive after it, and
+where another `;`, with only whitespace and directives between them, stands
+before it on the line of the `{`. Where the block does not stay as written and
+no U+2028 or U+2029 stands in the whitespace before the `}`, one space stands
+before the `}` where whitespace stood before it, and none where none did. The
+formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written where the block keeps its braces and something other
+than whitespace follows it before the `}`. Elsewhere it prints it as it prints
+spaces and tabs there. At the end of a line of text other than the last, a
+no-break space and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: usecase runs before an ignored semicolon that text
 follows] [test: accessibility blocks: usecase runs before an ignored semicolon
@@ -1899,7 +1976,16 @@ accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
 blocks: usecase line-separator-at-the-end-of-a-block-on-one-line] [test:
 accessibility blocks: usecase line-separator-after-the-opening-brace] [test:
 accessibility blocks: usecase whitespace-before-line-separators-kept] [test:
-accessibility blocks: usecase whitespace-at-the-end-of-the-text]
+accessibility blocks: usecase whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: usecase
+ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
+blocks: usecase
+no-break-space-between-an-ignored-semicolon-and-a-directive-kept] [test:
+accessibility blocks: usecase
+ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept] [test:
+accessibility blocks: usecase
+U+2029-after-an-ignored-semicolon-before-the-brace] [test: accessibility blocks:
+usecase spaces-after-a-U+2028-before-the-brace-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
@@ -2019,6 +2105,19 @@ endpoint stereotype, empty lines after the statement] [test: usecase: a comment
 region as the whole interior of an accDescr block] [test: usecase: a comment
 region in label parentheses that hold only spaces] [test: usecase: a comment
 region after U+2029 in a stereotype, spaces around it]
+
+Where the directive stands on the line of that character and a value follows the
+comment line, a U+2028 or U+2029 before a directive and a comment line at the
+start of an `accTitle:` or `accDescr:` value stays under the same conditions as
+at the start of a stereotype (see [Stereotypes](#stereotypes)), and one space
+follows the colon. In `accTitle:  `, U+2029, `%%{x}%%`, a line break, U+2028,
+`%% c`, a line break, and `foo`, both characters stay and `foo` remains the
+title.
+
+[test: usecase: U+2029, a directive, and a comment line at the start of the text
+of an accTitle line] [test: usecase: U+2028, a directive, and a comment line at
+the start of the text of an accDescr line] [test: usecase: accTitle comment
+after U+2029, a directive, LF and U+2028]
 
 Input (escaped): `"usecase-beta\n%%\n%%{}%%\nA"`
 

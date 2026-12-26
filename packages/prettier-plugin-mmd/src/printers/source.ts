@@ -7,6 +7,7 @@ import type {
   Token,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
+import type { QuoteMarks } from "./tag-attributes.ts"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -49,6 +50,10 @@ export type Trivia = TriviaComment | TriviaDirective
 export interface Source {
   readonly text: string
   readonly root: Root
+  /** Print the diagram without moving or removing its written double quotes. */
+  readonly keepsWrittenQuotes: boolean
+  /** The marks of the printed quotes, where mermaid.js can pair them in a tag. */
+  readonly quoteMarks?: QuoteMarks
   /**
    * `Root.comments` and the `Directive` tokens of `Root.tokens`, merged in
    * source order. The directives are taken from the tokens, not from
@@ -1311,6 +1316,8 @@ export function createSource(
   text: string,
   root: Root,
   keepsCommentLines = false,
+  keepsWrittenQuotes = false,
+  quoteMarks?: QuoteMarks,
 ): Source {
   const directiveTokens = root.tokens.filter(
     (token) => token.type === "Directive",
@@ -1356,6 +1363,8 @@ export function createSource(
   return {
     text,
     root,
+    keepsWrittenQuotes,
+    quoteMarks,
     trivia,
     ignoredSemicolons,
     removed: removed.all,
@@ -1798,6 +1807,18 @@ export function findTriviaAt(
   const index = findFirstIndex(source.trivia, (item) => item.range[1] > offset)
   const item = source.trivia[index]
   return item !== undefined && item.range[0] <= offset ? item : undefined
+}
+
+/** Skips whitespace, comments and directives forward from `offset`. */
+export function findReadStart(source: Source, offset: number): number {
+  let start = offset
+  while (start < source.text.length) {
+    const trivia = findTriviaAt(source, start)
+    if (trivia !== undefined) start = trivia.range[1]
+    else if (isWhitespace(source.text[start])) start++
+    else break
+  }
+  return start
 }
 
 /** The first item of the requested kind ending at `offset`. */
