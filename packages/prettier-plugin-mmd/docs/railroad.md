@@ -282,9 +282,9 @@ touching `=`, giving the same construct uneven spacing.
 For spaces and tabs, rule 1 gives the spaces: Prettier prints the `=` that gives
 a name its value with one space on each side (`function f(a=1) {}` is printed
 `function f(a = 1) {}`), and another mark between two things, as the `<-` of
-PEG, in the same way. IR and ABNF keep `=`, EBNF prints `::=` as `=`, and PEG
-keeps `<-`. The examples in the documentation of mermaid.js write `=` 35 times
-and `::=` never (see
+PEG, in the same way. IR and ABNF keep `=`, and PEG keeps `<-`. EBNF normally
+prints `::=` as `=`. The examples in the documentation of mermaid.js write `=`
+35 times and `::=` never (see
 [Other spellings of a keyword or of a punctuation mark](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Compound delimiters remain whole tokens.
 
@@ -296,6 +296,44 @@ railroad/assignment/abnf-spaces]
 [fixture: railroad/assignment/ir-spaces]
 
 [fixture: railroad/assignment/peg-spaces]
+
+If replacing all the `::=` on a line with `=` would stop the
+[line rule](#semicolons) from ignoring a `;` outside a comment, keep every `::=`
+on that line. In `style::='z#';;` both colons belong to `::=`. Without them
+mermaid.js reads the second `;` and rejects the diagram. In `style::=':z#';;`
+the `:` in the string still makes mermaid.js ignore the second `;`, so the rule
+is printed `style=':z#';;`.
+
+[fixture: railroad/assignment/ebnf-colons-needed] [fixture:
+railroad/assignment/ebnf-colon-in-string] [fixture:
+railroad/assignment/ebnf-colons-needed-two-rules]
+
+In `style::='x#'; (* ; *)` the last `;` stays inside the comment even when
+mermaid.js no longer ignores it, so the rule is printed `style = 'x#'; (* ; *)`.
+
+[fixture: railroad/assignment/ebnf-semicolon-in-comment]
+
+In EBNF, where a `"` written against `=` or `::=` opens an
+[HTML attribute value](../../spec/docs/common.md#html-attribute-quotes), no
+space follows the `=`, except where its two quotes are the two ends of one
+string that does not end with `=`. After `title <a`, a space after the `=` in
+`s ="x', 'b;', "z>';` stops mermaid.js from reading the two `"` as `'`, and
+[every version that counts for railroad diagrams](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+rejects the result. A string that ends with `=` has its closing `"` after a `=`:
+with a space after the first `=`, that quote can open the next value. After
+`title <a`, such a space in `s="b=";` before `t="c>";` makes mermaid.js read the
+two rules as one, and
+[every version that counts for railroad diagrams](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
+draws another diagram, so the statement is printed `s ="b=";`.
+
+[fixture: railroad/assignment/ebnf-tag-string-ending-equals] [fixture:
+railroad/assignment/ebnf-tag-string-ending-equals-colons] [fixture:
+railroad/assignment/ebnf-tag-across-strings] [fixture:
+railroad/assignment/ebnf-tag-across-strings-equals] [fixture:
+railroad/assignment/ebnf-tag-one-string] [fixture:
+railroad/assignment/ebnf-tag-string-with-directive] [fixture:
+railroad/assignment/ebnf-tag-string-with-comment-line] [fixture:
+railroad/assignment/ebnf-tag-space]
 
 Input (escaped):
 `"railroad-beta\nlongName\t=\tterminal(\"assignment\");s=terminal(\"short\");"`.
@@ -1374,29 +1412,33 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace and directives follow such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, except after another `;` with only
-whitespace and directives between them. One space stands before the `}` where
-whitespace stood before it, and none where none did, except where the line of
-the `}` holds a `;` that the line rule ignores after another `;` with only
-whitespace and directives between them: the block then stays as written. The
-formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written, and drops it at the end of the last line of text.
-Rule 1 keeps the line breaks between the lines of text.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace and directives follow such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed, except after another `;`
+with only whitespace and directives between them. One space stands before the
+`}` where whitespace stood before it, and none where none did, except where the
+line of the `}` holds a `;` that the line rule ignores after another `;` with
+only whitespace and directives between them: the block then stays as written.
+The formatter keeps other whitespace at the end of a line of text, such as a
+no-break space, as written where the block keeps its braces and something other
+than whitespace follows it before the `}`. Elsewhere it prints it as it prints
+spaces and tabs there. Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The whitespace at the end of
-the last line of text is dropped where the closer stands on a line of its own,
-and is printed as one space where the closer follows it on that line. A separate
-`}` aligns with the line that holds the `{`.
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of the last line of text are dropped where the closer stands on a line of
+its own and printed as one space where the closer follows on that same line. A
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1406,7 +1448,17 @@ comment or directive (the
 [forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) give
 that level).
 
-[fixture: railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
+[test: accessibility blocks: railroad runs before an ignored semicolon that text
+follows] [test: accessibility blocks: railroad runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: railroad runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+railroad no-break space before a comment line stays] [test: accessibility
+blocks: railroad no-break space before a directive line after text stays] [test:
+accessibility blocks: railroad no-break space in a block printed with the colon
+is left out] [test: accessibility blocks: railroad no-break space on the line of
+the brace before a comment line] [fixture:
+railroad/description-blocks/block-run-before-ignored-semicolon] [fixture:
+railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 railroad/description-blocks/blank-line-run-collapsed] [fixture:
 railroad/description-blocks/brace-on-a-later-line]
 
@@ -1423,8 +1475,11 @@ description-blocks/block-trailing-before-closed-directive] [fixture:
 description-blocks/block-trailing-semicolon] [fixture:
 description-blocks/block-trailing-text-on-brace-line] [test: accessibility
 blocks: railroad no-break-space-at-line-ends] [test: accessibility blocks:
-railroad whitespace-before-line-separators-kept] [test: accessibility blocks:
-railroad whitespace-at-the-end-of-the-text]
+railroad line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility
+blocks: railroad line-separator-after-the-opening-brace] [test: accessibility
+blocks: railroad no-break-space-before-brace-one-space] [test: accessibility
+blocks: railroad whitespace-before-line-separators-kept] [test: accessibility
+blocks: railroad whitespace-at-the-end-of-the-text]
 
 A block that a comment of the diagram type's own kind follows on its line stays
 a block (`accDescr { d } ; c` in an ABNF diagram, `(* c *)` or `/* c */` in an
@@ -2254,15 +2309,15 @@ A line that holds a `;` is printed as
 can ignore the last `;` of a line that holds `style` or `classDef` where a `:`
 is followed by a `#` with no whitespace between them. In railroad that `;` can
 be a required rule terminator or an ABNF comment mark, so formatting does not
-change which `;` is ignored: a gap between such a `:` and `#` keeps whether it
-holds whitespace, and lines are not joined where joining would change it. The
-space before a comment (see [Comments](#comments)) is such whitespace:
-`/*style*/ r = (":"`, a line break, and `)/*#*/;` are printed as the one line
-`/*style*/ r = (":") /*#*/;`. ABNF keeps the line break between `style=(":"` and
-`)%%{!#}%% ;`, and PEG keeps the line break between `r<-("sty%%{wrap}%%le:"` and
-`)%%{!#}%% ;`, since every version of mermaid.js that counts rejects the joined
-forms `style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`,
-respectively (see
+change which `;` outside a comment's text is ignored: a gap between such a `:`
+and `#` keeps whether it holds whitespace, and lines are not joined where
+joining would change it. The space before a comment (see [Comments](#comments))
+is such whitespace: `/*style*/ r = (":"`, a line break, and `)/*#*/;` are
+printed as the one line `/*style*/ r = (":") /*#*/;`. ABNF keeps the line break
+between `style=(":"` and `)%%{!#}%% ;`, and PEG keeps the line break between
+`r<-("sty%%{wrap}%%le:"` and `)%%{!#}%% ;`, since every version of mermaid.js
+that counts rejects the joined forms `style=(":")%%{!#}%% ;` and
+`r<-("sty%%{wrap}%%le:")%%{!#}%% ;`, respectively (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A call of a statement in which such a `:` and `#` stand is not broken into
@@ -2271,6 +2326,37 @@ argument lines.
 [fixture: railroad/semicolons/ir-style-call-not-broken] [fixture:
 railroad/semicolons/ebnf-leading-c] [fixture:
 railroad/semicolons/ebnf-style-group-close]
+
+The gaps and the joins read a rule with what is printed on its line. Where EBNF
+prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
+count. So `style::='x', 'z> #';` is printed `style = "x", 'z> #';`, and the two
+lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
+
+[fixture: railroad/semicolons/ebnf-assignment-gap] [fixture:
+railroad/semicolons/ebnf-comma-gap] [fixture:
+railroad/semicolons/ebnf-style-in-comment] [fixture:
+railroad/semicolons/ebnf-join-after-assignment] [fixture:
+railroad/semicolons/ebnf-join-after-directive]
+
+A rule that is printed on a [line of its own](#statements-one-per-line) is read
+apart from the rule before it. In `r='style:';s='z #';` the `:` and the `#` then
+stand on different lines, so the second rule is printed with ordinary spaces as
+`s = 'z #';`. The comments before a rule move to its line with it, also where a
+directive stands between them and the rule, and are read there: in
+`a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`, and a `#`,
+so the gap before its comma stays.
+
+[fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
+railroad/semicolons/ebnf-split-rules] [fixture:
+railroad/semicolons/ir-split-rules] [fixture:
+railroad/semicolons/peg-split-rules] [fixture:
+railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
+railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+
+Where a [hidden form](#hidden-boundaries) keeps a line together, the form and
+the rule after it are read as one line.
+
+[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/native-terminal-value] [fixture:
 railroad/semicolons/ir-word-unclosed-directive-lines] [fixture:
@@ -2368,8 +2454,6 @@ railroad/semicolons/abnf-comment-marker-spaced]
 [fixture: railroad/semicolons/abnf-word-middle-line]
 
 [fixture: railroad/semicolons/peg-word-middle-line]
-
-[fixture: railroad/semicolons/abnf-comment-marker-leading-hidden]
 
 [fixture: railroad/semicolons/abnf-comment-marker-value]
 

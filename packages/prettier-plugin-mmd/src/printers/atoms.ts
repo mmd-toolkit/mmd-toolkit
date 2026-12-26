@@ -1,12 +1,19 @@
 import type { Doc } from "prettier"
 import type { Range } from "@mmd-toolkit/ast"
 import { builders } from "prettier/doc"
-import { endsWithSpaceOrTab, printAbsentItems, readGap } from "./gap.ts"
+import type { Gap, InlineGap } from "./gap.ts"
+import {
+  endsWithSpaceOrTab,
+  includesLineSeparator,
+  printAbsentItems,
+  readGap,
+} from "./gap.ts"
 import {
   findKeptBreaks,
   gapHasKeptBreak,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  lineStartOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -20,7 +27,11 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab } from "./source.ts"
+import {
+  isSeparatorGapCharacter,
+  isSpaceOrTab,
+  textReadBeforeLineRule,
+} from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
@@ -450,7 +461,7 @@ export function printAtoms(
             layout.rules.get(atom.start),
           )
           if (absent !== null) {
-            current.push(absent)
+            current.push(absent.doc)
             previous = atom
             current.push(
               atom.doc ?? printAsWritten(source, atom.start, atom.end),
@@ -587,32 +598,9 @@ export function printAtoms(
           : undefined
         if (!followsDirective && gap.leading !== null)
           current = [withLeading(gap.leading, "")]
-      } else if (gap.trailing !== null || gap.leading !== null) {
-        // mermaid.js removes a directive and a `;` that the line rule ignores
-        // from the text, so the gap follows its ordinary rule as if they were
-        // absent (see `printAbsentItems`). The other items keep the whitespace
-        // written on each side of them.
-        // The blanks that the atom leaves out at its start are no whitespace
-        // of its own after the directives of the gap: a text that the next line
-        // holds, such as the title of a timeline after `title`, starts with the
-        // indentation of that line.
-        const firstEdit = atom.edits?.at(0)
-        const textStart =
-          firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
-            ? firstEdit.range[1]
-            : atom.start
-        const absent =
-          gap.trailing === null && gap.leading !== null
-            ? printAbsentItems(
-                source,
-                previous.end,
-                atom.start,
-                gap.leading,
-                layout.rules.get(atom.start),
-                { atLineStart: false, atLineEnd: false, textStart },
-              )
-            : null
-        if (absent !== null) current.push(absent)
+      } else {
+        const inline = inlineAtomGap(source, layout, previous, atom, gap)
+        if (inline !== null) current.push(inline.doc)
         else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
@@ -623,47 +611,6 @@ export function printAtoms(
             current = [current, spaced ? " " : "", withLeading(gap.leading, "")]
           }
         }
-      } else {
-        const written = source.text.slice(previous.end, atom.start)
-        // A U+2028 or U+2029 is not whitespace to every rule of mermaid.js,
-        // which reads `class A`, U+2028, and ` direction LR` as one name,
-        // and the same with a space as a statement and a direction: the gap
-        // stays as written, except before a mark or a word on a line that no
-        // rule reads by its separators (`printsSeparatorGapAsSpaces`), where
-        // mermaid.js reads it as it reads spaces. A gap between a `:` and a
-        // `#` of a line that the line rule may read keeps whether it holds
-        // whitespace, which decides whether the rule ignores a `;` (see
-        // `isInsideStyleRuleStretch`): one space where it holds some, none
-        // where the tokens touch.
-        const inStyleRuleStretch = isInsideStyleRuleStretch(
-          source,
-          previous.end,
-          atom.start,
-        )
-        current.push(
-          (written.includes("\u2028") || written.includes("\u2029")) &&
-            layout.joinedBefore?.has(atom.start) !== true &&
-            (layout.keptSeparatorGaps?.has(atom.start) === true ||
-              (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
-                !printsSeparatorGapAsSpaces(
-                  source,
-                  previous.end,
-                  atom.start,
-                  atom.doc === undefined
-                    ? writtenWithRespellings(
-                        source,
-                        atom.start,
-                        atom.end,
-                      ).charAt(0)
-                    : source.text.charAt(atom.start),
-                )))
-            ? written
-            : inStyleRuleStretch
-              ? written === ""
-                ? ""
-                : " "
-              : spaceFor(layout.rules.get(atom.start), previous, atom),
-        )
       }
     }
     current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
@@ -695,8 +642,124 @@ interface StatementLine extends Line {
   readonly outdented: boolean
 }
 
+/**
+ * What the printer puts between two atoms on a line, or null for items that
+ * keep the whitespace on each side. A joined graph line needs the same
+ * decision before printing, to check which semicolons the line rule ignores.
+ */
+function inlineAtomGap(
+  source: Source,
+  layout: AtomLayout,
+  previous: Atom,
+  atom: Atom,
+  gap: Gap,
+): InlineGap | null {
+  if (gap.trailing !== null) return null
+  const rule = layout.rules.get(atom.start)
+  if (gap.leading !== null) {
+    // Blanks removed at the start of a text are no whitespace of its own
+    // after a directive (as in a timeline title on the next line).
+    const firstEdit = atom.edits?.at(0)
+    const textStart =
+      firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
+        ? firstEdit.range[1]
+        : atom.start
+    return printAbsentItems(
+      source,
+      previous.end,
+      atom.start,
+      gap.leading,
+      rule,
+      {
+        atLineStart: false,
+        atLineEnd: false,
+        textStart,
+      },
+    )
+  }
+
+  const written = source.text.slice(previous.end, atom.start)
+  if (keepsSeparatorGap(source, layout, previous.end, atom))
+    return { doc: written }
+  // Inside a stretch of the line rule, keep whether whitespace was written.
+  const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
+    ? written === ""
+      ? ""
+      : " "
+    : spaceFor(rule, previous, atom)
+  return { doc: whitespace, spaced: whitespace !== "" }
+}
+
+/**
+ * Whether the gap from `from` to `atom` is printed as written for a U+2028 or
+ * U+2029 in it: these characters can end a segment of the line rule or a
+ * direction line, so they are kept unless mermaid.js reads the gap as it reads
+ * spaces.
+ */
+export function keepsSeparatorGap(
+  source: Source,
+  layout: AtomLayout,
+  from: number,
+  atom: Atom,
+): boolean {
+  return (
+    includesLineSeparator(source.text.slice(from, atom.start)) &&
+    layout.joinedBefore?.has(atom.start) !== true &&
+    (layout.keptSeparatorGaps?.has(atom.start) === true ||
+      (layout.spacedSeparatorGaps?.has(atom.start) !== true &&
+        !printsSeparatorGapAsSpaces(
+          source,
+          from,
+          atom.start,
+          atom.doc === undefined
+            ? writtenWithRespellings(source, atom.start, atom.end).charAt(0)
+            : source.text.charAt(atom.start),
+        )))
+  )
+}
+
+/**
+ * The gaps whose rules insert or remove whitespace on a joined graph line.
+ * The line rule reads through directives, so only the presence of whitespace
+ * outside them counts. A U+2028 or U+2029 can disappear with the gap.
+ */
+export function gapEditsOnLine(
+  source: Source,
+  layout: AtomLayout,
+  line: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  const atoms = mergeRespelledAtoms(source, layout.atoms)
+  for (let index = 1; index < atoms.length; index++) {
+    const previous = atoms[index - 1]
+    const atom = atoms[index]
+    if (
+      !layout.rules.has(atom.start) ||
+      layout.writtenGapsBefore?.has(atom.start)
+    )
+      continue
+    const start = previous.end
+    const end = atom.start
+    if (start < line || lineStartOf(source, end) !== line) continue
+    const written = textReadBeforeLineRule(source, start, end)
+    if (![...written].every(isSeparatorGapCharacter)) continue
+    const gap = readGap(source, start, end, true, {
+      omitted: layout.omittedRanges,
+    })
+    const spaced = inlineAtomGap(source, layout, previous, atom, gap)?.spaced
+    if (spaced !== undefined && spaced !== (written !== "")) {
+      edits.push({ range: [start, end], replacement: spaced ? " " : "" })
+    }
+  }
+  return edits
+}
+
 /** The space printed between two atoms on one line with nothing between them. */
-function spaceFor(rule: GapRule | undefined, previous: Atom, next: Atom): Doc {
+function spaceFor(
+  rule: GapRule | undefined,
+  previous: Atom,
+  next: Atom,
+): string {
   if (rule === "space" || rule === "single") return " "
   if (rule === "none" || rule === "after" || rule === "braced-directives") {
     return ""

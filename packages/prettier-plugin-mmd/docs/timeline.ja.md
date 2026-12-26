@@ -198,8 +198,8 @@ event を自分の行に移すと、section の行の末尾にその空白が残
 [fixture: statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 `;` を含む行は、その行の文をまとめて残します。
-mermaid.js の行の規則は、`style` と、その後ろの `:`、
-さらに後ろの `#` を含む行の最後の `;` を取り除きます。
+mermaid.js の行の規則は、`style` と、
+その後ろに空白を挟まずに並ぶ `:` と `#` を含む行の最後の `;` を取り除きます。
 文を自分の行に移すと、対象にするどの版でも、
 図が変わるか変更後の形が拒否されます。
 詳しくは
@@ -497,8 +497,8 @@ mermaid.js が読むとおり、どの period のものかが分かるためで�
 そのテキストが印字で表示されるためです。
 最初の `:` の前にある、行の規則が無視する `;` も、そのテキストの一部で、
 周りの空白を書かれたまま含めて、幅に数えます。
-行の規則が `;` を無視するには、行のその前に `style` と `:#` が要るので、
-period の前に別の文があります。
+行の規則が `;` を無視するには、行のその前に `style` と、
+空白を挟まずに並ぶ `:` と `#` が要るので、period の前に別の文があります。
 `style:#x` を入れた説明ブロックがその例です。
 後ろの行の `:` は、period が行の頭にあるとしたときに最初の `:` が立つ桁に、
 文の字下げを加えて立ち、行は全体を保ちます。
@@ -1686,10 +1686,14 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 その前の空白とタブの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-行の規則が無視する `;` の前と、U+2028 や U+2029 の前の空白とタブは、
-行末にないので、書かれたまま残ります。
-U+2028 と U+2029 は、テキストの行を終わらせません。
-U+2028 か U+2029 を含む行は、書かれたまま残ります。
+U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
+同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+テキストの先頭や末尾のものを落とす場合は、
+[説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+が述べます。
+行の規則が無視する `;` の前の空白とタブは、
+テキストのほかの連なりと同じに印字します。
+ただし、テキストの末尾については、後で述べる例外があります。
 テキストの末尾には例外があります。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
@@ -1698,19 +1702,28 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
 書かれたまま残します。
-整形器は、テキストの最後の行の行末にある、
-ほかの空白（たとえば no-break space）を落とします。
-ほかの行の行末では、それは書かれたまま残ります。
+整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
+テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
+空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-最後のテキスト行の行末の空白は、閉じ括弧が自分の行にあるときは落とし、
+最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 開始行のテキストはその行に残し、テキスト内の空行も空行のまま残します。
 
+[test: accessibility blocks: timeline runs before an ignored semicolon that text follows]
+[test: accessibility blocks: timeline runs before an ignored semicolon in a text of two lines]
+[test: accessibility blocks: timeline runs before an ignored semicolon that only a directive follows]
+[test: accessibility blocks: timeline no-break space before a comment line stays]
+[test: accessibility blocks: timeline no-break space before a directive line after text stays]
+[test: accessibility blocks: timeline no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: timeline no-break space on the line of the brace before a comment line]
+[fixture: timeline/multi-line-values/block-run-before-ignored-semicolon]
 [fixture: timeline/multi-line-values/blank-lines-at-the-ends-dropped]
 [fixture: timeline/multi-line-values/blank-line-run-collapsed]
 [fixture: multi-line-values/description-line-ending-whitespace]
@@ -1723,6 +1736,8 @@ Prettier が関数本体の文を印字する形です。
 [fixture: multi-line-values/block-trailing-semicolon]
 [fixture: multi-line-values/block-trailing-text-on-brace-line]
 [test: accessibility blocks: timeline no-break-space-at-line-ends]
+[test: accessibility blocks: timeline line-separator-at-the-end-of-a-block-on-one-line]
+[test: accessibility blocks: timeline line-separator-after-the-opening-brace]
 [test: accessibility blocks: timeline whitespace-before-line-separators-kept]
 [test: accessibility blocks: timeline whitespace-at-the-end-of-the-text]
 
@@ -2243,7 +2258,9 @@ U+2028 と U+2029 の後ろでも、
 の範囲で、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 
 [test: U+2029 and spaces at the end of a timeline title]
+[test: U+2028 and spaces at the end of a timeline title]
 [test: U+2028 and spaces at the end of the last event of a line]
+[test: U+2029 and spaces at the end of the last event of a line]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
 次の行に文があるときは、その行は最後まで書かれたまま残ります。

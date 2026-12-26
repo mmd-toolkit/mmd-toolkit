@@ -148,7 +148,7 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, 1),
   )
   const header = openingLine(
     printAtoms(source, layoutSequenceHeader(source, keyword), {
@@ -265,7 +265,7 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options),
+    sequenceBlockRules(source, options, depth + 1),
   )
   const header = openingLine(
     printAtoms(
@@ -313,8 +313,10 @@ function holdsStatements(node: MermaidAst): boolean {
 function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  depth: number,
 ): BlockRules<SequenceStatement> {
   return {
+    indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),

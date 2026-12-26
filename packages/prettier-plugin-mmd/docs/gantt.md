@@ -1154,6 +1154,28 @@ lists/blank-next-line-after-separated-comments] [fixture:
 lists/blank-next-line-before-section] [fixture:
 lists/blank-next-line-comment-at-end]
 
+mermaid.js removes a comment line after U+2028 or U+2029
+[together with its line break](./compatibility.md#a-comment-line-after-u2028-or-u2029).
+When such a U+2028 or U+2029 separates the keyword from a list of whitespace
+only that ends the text, the separator and the first whitespace character of the
+list stay, with or without a final line break.
+
+[test: a blank Gantt list at EOF after U+2029 and a comment] [test: a blank
+Gantt list of a tab and a space at EOF after U+2028 and a comment] [test: a
+blank Gantt list before the final LF after U+2028 and a comment] [test: a blank
+Gantt list after a comment on a line of its own] [test: a blank Gantt list after
+a directive line between comments]
+
+Where a statement follows, the lines from the keyword to the list are kept as
+written.
+
+[test: a blank Gantt list between a comment and the next statement]
+
+When U+2028 or U+2029 is itself the first character of the list, the formatter
+drops the whitespace after the comment at the end of the text.
+
+[test: a blank Gantt list starting with U+2029 before the comment]
+
 mermaid.js lowers the case of the whole list text before it splits it. A capital
 sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
@@ -1553,7 +1575,7 @@ accessibility-statements/keyword-and-colon-over-lines-joined]
 A block on one line follows
 [A description block on one line](./compatibility.md#a-description-block-on-one-line).
 A single `%` after its `}` stays after the block: `accDescr {d}%c` is printed
-`accDescr { d }%c`, since the form with the colon, `accDescr: d%c`, holds the
+`accDescr { d } %c`, since the form with the colon, `accDescr: d%c`, holds the
 `%c` in the description, and every version of mermaid.js that counts puts
 another description text in the SVG (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1747,10 +1769,11 @@ lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
 accessibility line statements. Indent later structural parts and any standalone
 comments or directives before them one level inside the statement, also under a
-section. Preserve each gap's first line tail and complete directive interiors;
-quoted strings, call names and arguments remain whole. A directive whose lines
-after the first start with `*` is the exception: the spaces at the start of
-those lines change, as [Directives](./flowchart.md#directives) says.
+section; the comments and directives before a list of whitespace only stand as
+[Lists](#lists) says. Preserve each gap's first line tail and complete directive
+interiors; quoted strings, call names and arguments remain whole. A directive
+whose lines after the first start with `*` is the exception: the spaces at the
+start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]
@@ -1928,22 +1951,38 @@ is an exception of the kind that
 defines. A run of spaces and tabs before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. The spaces and tabs before a `;`
-that the line rule ignores and before a U+2028 or a U+2029, which does not end a
-line of the text, are not at the end of a line and stay as written. A line that
-holds a U+2028 or a U+2029 stays as written. At the end of the text there are
-exceptions. Where only whitespace follows up to a `}` on a line of its own, a
-U+2028 or a U+2029 is dropped with the whitespace beside it, and the whitespace
-before a `;` that the line rule ignores is printed as one space. Where only
-whitespace follows such a `;` up to a `}` on its line, the whitespace before the
-`;` is not printed, and one space stands before the `}` where whitespace stood
-on either side of the `;`; after another `;` with only whitespace and directives
-between them, it stays as written. The formatter drops other whitespace at the
-end of the last line of text, such as a no-break space; at the end of another
-line of text, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+before a comment after something on its line. A U+2028 or a U+2029 does not end
+a line of the text, so one between parts of the text stays as written, with the
+spaces and tabs between it and the text before it on its line.
+[Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
+says when one at the start or the end of the text is dropped. The spaces and
+tabs before a `;` that the line rule ignores are printed as the other runs of
+the text are, with the exceptions at the end of the text below. At the end of
+the text there are exceptions. Where only whitespace follows up to a `}` on a
+line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
+and the whitespace before a `;` that the line rule ignores is printed as one
+space. Where only whitespace follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, and one space stands before the `}`
+where whitespace stood on either side of the `;`; after another `;` with only
+whitespace and directives between them, it stays as written. The formatter keeps
+other whitespace at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere, and where the only line of text stands on
+the line of the `{`, it prints it as it prints spaces and tabs there. At the end
+of a line of text other than the last, a no-break space and a U+3000 change the
+accessible text, so they stay as written.
 
-[fixture: multi-line-values/description-line-trailing-spaces-kept] [fixture:
+[test: accessibility blocks: gantt runs before an ignored semicolon that text
+follows] [test: accessibility blocks: gantt runs before an ignored semicolon in
+a text of two lines] [test: accessibility blocks: gantt runs before an ignored
+semicolon that only a directive follows] [test: accessibility blocks: gantt
+no-break space before a comment line stays] [test: accessibility blocks: gantt
+no-break space before a directive line after text stays] [test: accessibility
+blocks: gantt no-break space in a block printed with the colon is left out]
+[test: accessibility blocks: gantt no-break space on the line of the brace
+before a comment line] [fixture:
+multi-line-values/block-run-before-ignored-semicolon] [fixture:
+multi-line-values/description-line-trailing-spaces-kept] [fixture:
 multi-line-values/block-trailing-tab] [fixture:
 multi-line-values/block-trailing-before-comment-line] [fixture:
 multi-line-values/block-trailing-before-directive-line] [fixture:
@@ -1951,6 +1990,9 @@ multi-line-values/block-trailing-before-closed-directive] [fixture:
 multi-line-values/block-trailing-semicolon] [fixture:
 multi-line-values/block-trailing-text-on-brace-line] [test: accessibility
 blocks: gantt no-break-space-at-line-ends] [test: accessibility blocks: gantt
+no-break-space-before-brace-one-space] [test: accessibility blocks: gantt
+line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
+gantt line-separator-after-the-opening-brace] [test: accessibility blocks: gantt
 whitespace-before-line-separators-kept] [test: accessibility blocks: gantt
 whitespace-at-the-end-of-the-text]
 
