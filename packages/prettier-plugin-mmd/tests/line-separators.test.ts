@@ -52874,6 +52874,53 @@ it("does not count a quote in a comment line after U+2028", async () => {
   )
 })
 
+describe("a line separator after the `{` of a flowchart description block", () => {
+  it.each([
+    [
+      "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "swimlane-beta LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2029  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
+      "flowchart LR\n  accDescr { a  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that is not split",
+      'flowchart TD\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'flowchart TD\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` before spaces around an arrow",
+      'flowchart TD\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'flowchart TD\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "flowchart: reads the line of the `{` only up to an `end` that moves",
+      "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
+      "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("lines that lose a `;` or a line when they are printed", () => {
   it.each([
     [
