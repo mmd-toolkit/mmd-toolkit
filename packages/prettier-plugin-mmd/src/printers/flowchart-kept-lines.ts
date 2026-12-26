@@ -1,5 +1,5 @@
 import { findSemicolonsLeftByContainerBlocks } from "./agentflow-kept-lines.ts"
-import { appendItems, findNodes } from "./collections.ts"
+import { appendItems } from "./collections.ts"
 import type {
   FlowchartAccDescrBlockStatement,
   FlowchartStatement,
@@ -14,14 +14,11 @@ import {
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineEndOf,
   lineStartOf,
-  splitsClosing,
 } from "./kept-lines.ts"
-import { findGraphEndKeyword } from "./graph-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
@@ -33,7 +30,7 @@ import {
 import {
   findStyleLinesWithLineSeparators,
   findSeparatorsAfterWords,
-  findSeparatorsBeforeLineBreaks,
+  completeGraphKeptLines,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
@@ -113,24 +110,7 @@ export function findFlowchartKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  // A gap in a statement can be printed before the subgraph that ends
-  // its line. Decide the closing joins here with the block printer's lines.
-  const splitClosings: number[] = []
-  const lines = completeKeptLines(source, kept)
-  for (const subgraph of findNodes(
-    root.body,
-    (node) => node.type === "FlowchartSubgraphStatement",
-  )) {
-    const start = findGraphEndKeyword(source, subgraph).range[0]
-    if (splitsClosing(source, lines, start)) splitClosings.push(start)
-  }
-  splitClosings.sort((a, b) => a - b)
-  const result: GraphKeptLines<FlowchartStatement> = {
-    ...kept,
-    statements,
-    afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
-    splitClosings,
-  }
+  const result = completeGraphKeptLines(source, statements, kept, separators)
   keptLinesBySource.set(source, result)
   return result
 }

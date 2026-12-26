@@ -1271,10 +1271,10 @@ semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
 columns, with no extra indentation on their inner lines. If a kept line
-constrains a row boundary, preserve the body as written rather than fixing some
-row indents and normalizing others. Indenting a section while keeping its
-child's source column makes mermaid.js draw another figure, so preserving the
-body takes precedence over ordinary line and spacing choices.
+constrains a row boundary, the body stays as written apart from description
+blocks already converted to the colon form. Indenting a section while keeping
+its child's source column makes mermaid.js draw another figure, so preserving
+the body's indentation takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/terminator]
 
@@ -1295,6 +1295,24 @@ body takes precedence over ordinary line and spacing choices.
 [fixture: treemap/semicolons/protected-class-tabs]
 
 [test: treemap/semicolons/protected-later-atom]
+
+When the two spaces before `%% c` in `accDescr {style:}accDescr{# d};  %% c`
+indent the next row, the body keeps that indentation. The preceding line
+`accDescr {%%{init: {}}%%first}` still takes the
+[colon form](./compatibility.md#a-description-block-on-one-line),
+`accDescr: %%{init: {}}%% first`, with
+[one space on each side of the directive](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
+
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
+
+The same colon form puts a directive before the opening brace against the
+keyword. It prints `accDescr %%{init: {}}%% {c}` as `accDescr%%{init: {}}%%: c`.
+In `accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the
+words and those before the last directive each become one space, giving
+`accDescr: %%{init: {}}%% first word %%{x}%%`.
+
+[fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
+[fixture: treemap/description-blocks/text-runs-in-kept-body]
 
 Input (escaped): `"treemap\nclassDef zz\n   color:#navy;;"`.
 

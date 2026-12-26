@@ -1427,6 +1427,31 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A->>B:\u00a0\n",
   ],
   [
+    "U+00A0 before end after a message to title, a comment and a semicolon",
+    "sequenceDiagram\nloop x\nA->>title:\n%% c\n;\n\u00a0end",
+    "sequenceDiagram\n  loop x\n    A ->> title:\n    %% c\n\n  end\n",
+  ],
+  [
+    "U+2028 between a participant with style data and a message to title",
+    'sequenceDiagram\nparticipant P@{ "style":"x:#y" };\u2028;A->>title:;\nP->>A:ok\n',
+    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A->>title:;\n  P ->> A: ok\n',
+  ],
+  [
+    "U+2029 taken by an unclosed directive before a message to title",
+    "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
+    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n\n  # h\n  B ->> A: y\n",
+  ],
+  [
+    "U+2028 before a comment line after a message to title",
+    "sequenceDiagram\nA->>title:\u2028%% c\n# h\nB->>A:y\n",
+    "sequenceDiagram\n  A->>title:\u2028%% c\n# h\n  B ->> A: y\n",
+  ],
+  [
+    "U+00A0 after a message to title before a directive",
+    "sequenceDiagram\nA->>title:\u00a0\n%%{y}%%",
+    "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
+  ],
+  [
     "U+3000 as the entire text of a note",
     "sequenceDiagram\nNote left of A:\u3000\n",
     "sequenceDiagram\n  Note left of A:\u3000\n",
@@ -1531,6 +1556,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "agentflow direction after a U+2029 and a comment line",
     "agentflow-beta TB\naccDescr {D;}\u2029%% c\ndirection TB;\n",
     "agentflow-beta TB\n  accDescr {D;} %% c\n  direction TB;\n",
+  ],
+  [
+    "U+00A0 after a flowchart style before a description block",
+    "flowchart TB\nA-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
+    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
+  ],
+  [
+    "U+00A0 after a style before a subgraph header with a description block",
+    "flowchart TD\nA-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\nend\n",
+    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\n  end\n",
   ],
   [
     "U+2029 after the ignored `;` of an agentflow style on a kept line",
@@ -2071,6 +2106,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "the line rule at U+2028 before classDef with end and a directive on one swimlane line",
     'swimlane-beta LR\nsubgraph S;A["style;"];\u2028B["classDef:#x"];end;%%{x}%%\n',
     'swimlane-beta LR\n  subgraph S;A["style;"];\u2028B["classDef:#x"]; end;%%{x}%%\n',
+  ],
+  [
+    "U+2028 before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028end;B\n',
+  ],
+  [
+    "U+2028 and a space before an `end` that stays on its line, in a flowchart",
+    'flowchart TD\nsubgraph S\nA["style: #z;"];\u2028 end;B\n',
+    'flowchart TD\n  subgraph S\n    A["style: #z;"];\u2028 end;B\n',
   ],
   [
     "the line rule at U+2028 before accDescr with a semicolon after a moved flowchart end",
@@ -6080,6 +6125,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  requirement a\u2028b {\n  }\n",
   ],
   [
+    "U+2028 and a comment in a quoted name before the class title and a hash comment",
+    'requirementDiagram\nclass "a\u2028%% note\nb"\ntitle\n# hash',
+    'requirementDiagram\n  class "a\u2028%% note\nb"\ntitle\n\n  # hash\n',
+  ],
+  [
     "U+2028 inside a class",
     "requirementDiagram\nrequirement r:::a\u2028b {\n}\n",
     "requirementDiagram\n  requirement r:::a\u2028b {\n  }\n",
@@ -6333,9 +6383,9 @@ const requirementLineSeparatorExamples: readonly (readonly [
 
 /**
  * Each example is a requirement diagram with a whitespace character other
- * than a space and a tab, which no file of this package may hold: U+00A0 and
- * U+FEFF. Where the lexer reads whitespace between units, a space stands for
- * it; in a name or a value they are characters of the text, and stay
+ * than a space and a tab (U+000C, U+00A0, or U+FEFF). Where the lexer reads
+ * whitespace between units, a space stands for it. In a name or a value these
+ * characters are part of the text and stay
  * (docs/requirement.md, Whitespace characters).
  */
 const requirementWhitespaceExamples: readonly (readonly [
@@ -6354,6 +6404,11 @@ const requirementWhitespaceExamples: readonly (readonly [
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
   ],
   [
+    "U+00A0 after the field value title before the closing brace",
+    "requirementDiagram\nelement e {\ntype: title\u00a0\n}\n",
+    "requirementDiagram\n  element e {\n    type: title\n\n  }\n",
+  ],
+  [
     "U+00A0 around the colon of a field",
     "requirementDiagram\nrequirement r {\nid\u00a0:\u00a01\n}\n",
     "requirementDiagram\n  requirement r {\n    id: 1\n  }\n",
@@ -6362,6 +6417,21 @@ const requirementWhitespaceExamples: readonly (readonly [
     "U+00A0 around the units of a relationship",
     "requirementDiagram\na\u00a0-\u00a0satisfies\u00a0->\u00a0b\n",
     "requirementDiagram\n  a - satisfies -> b\n",
+  ],
+  [
+    "U+00A0 after the target title before another relationship",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\n\n  b - copies -> c\n',
+  ],
+  [
+    "U+00A0 between the target title and a semicolon",
+    'requirementDiagram\n"a;b" - copies -> title\u00a0;\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title\u00a0;\n  b - copies -> c\n',
+  ],
+  [
+    "a form feed after the semicolon following the target title",
+    'requirementDiagram\n"a;b" - copies -> title;\f\nb - copies -> c',
+    'requirementDiagram\n  "a;b" - copies -> title;\n  b - copies -> c\n',
   ],
   [
     "U+00A0 around the comma of a list of classes",
@@ -53092,6 +53162,93 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart: reads the line of the `{` only up to an `end` that moves",
       "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
       "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a line separator on an agentflow line with semicolons", () => {
+  it.each([
+    [
+      "agentflow: keeps U+2028 after the `{` when a space before `#` goes",
+      'agentflow-beta TB\nA["x;style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;style"];accDescr {\u2028 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after the `{` when an arrow gains spaces",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;style:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr {\u2028 a};B["b;style:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: keeps U+2029 after the `{` on a line with `classDef`",
+      'agentflow-beta TB\nA["x;classDef"];accDescr {\u2029 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["x;classDef"];accDescr {\u2029 a};B:[#z];D\n',
+    ],
+    [
+      "agentflow: keeps U+2028 after an arrow when a label holds `: #`",
+      'agentflow-beta TB\nA["x;style"];B-->\u2028C["a: #z;"]\n',
+      'agentflow-beta TB\n  A["x;style"];B -->\u2028C["a: #z;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before the `;` of a style",
+      "agentflow-beta TB\nA\nstyle A fill:#f00\u2028;\n",
+      "agentflow-beta TB\n  A\n  style A fill:#f00\u2028;\n",
+    ],
+    [
+      "agentflow: prints a space for U+2028 without `style` or `classDef`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;x:"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;x:"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: prints a space for U+2028 when `:` precedes `style`",
+      'agentflow-beta TB\naccDescr {\u2028 a};B["b;:style"]-->C[#z];\n',
+      'agentflow-beta TB\n  accDescr { a};B["b;:style"] --> C[#z];\n',
+    ],
+    [
+      "agentflow: drops U+2028 when the statements move to separate lines",
+      'agentflow-beta TB\nA["style"];accDescr {\u2028 a};B:[ #z];D\n',
+      'agentflow-beta TB\n  A["style"]\n  accDescr: a\n  B:["#z"]\n  D\n',
+    ],
+    [
+      "agentflow: reads only up to an `end` that moves with the `#`",
+      'agentflow-beta TB\nflow F\nA-->\u2028B["x;style:"]; end %% #x;\n',
+      'agentflow-beta TB\n  flow F\n    A --> B["x;style:"];\n  end %% #x;\n',
+    ],
+    [
+      "agentflow: keeps U+2028 when the written line has an ignored `;`",
+      "agentflow-beta TB\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "agentflow-beta TB\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: keeps U+2028 between statements to keep a label's `;`",
+      'agentflow-beta TB\nB["style"];\u2028C[":#x;"]\n',
+      'agentflow-beta TB\n  B["style"];\u2028C[":#x;"]\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of a flow that stays on its line",
+      'agentflow-beta TB\nflow F\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  flow F\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: keeps U+2028 before an `end` of `global` that stays on its line",
+      'agentflow-beta TB\nglobal\nA["style: #z;"];\u2028end;B\n',
+      'agentflow-beta TB\n  global\n    A["style: #z;"];\u2028end;B\n',
+    ],
+    [
+      "agentflow: drops U+2029 at the start of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {\u2029 t: #q;}\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
+    ],
+    [
+      "agentflow: drops U+2028 at the end of a description that loses its braces",
+      'agentflow-beta TB\nA["classDef;"];accDescr {t: #q; \u2028 }\n',
+      'agentflow-beta TB\n  A["classDef;"];accDescr: t: #q;\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

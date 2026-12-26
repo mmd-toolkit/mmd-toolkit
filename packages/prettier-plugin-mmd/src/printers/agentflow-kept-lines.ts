@@ -3,7 +3,6 @@ import { appendItems } from "./collections.ts"
 import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   lineStartOf,
@@ -12,7 +11,7 @@ import {
   findDirectionTextLines,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
-  findSeparatorsBeforeLineBreaks,
+  completeGraphKeptLines,
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
@@ -91,15 +90,7 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result: GraphKeptLines<AgentflowStatement> = {
-    ...kept,
-    statements,
-    afterWords: findSeparatorsBeforeLineBreaks(
-      source,
-      separators,
-      completeKeptLines(source, kept),
-    ),
-  }
+  const result = completeGraphKeptLines(source, statements, kept, separators)
   keptLinesBySource.set(source, result)
   return result
 }

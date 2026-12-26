@@ -2259,16 +2259,16 @@ erDiagram
 
 ### アクセシビリティの文
 
-説明ブロックの後で行の規則が無視する `;` があっても、
-コロンを使う 1 行の形にでき、書かれた `;` は説明の後に残します。
-文を区切るものでも文を終えるものでもない `;` のある行は、
-その `;` を元の場所に残します。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
-ブロックは、例が書くコロンの 1 行の形で印字します。
-詳しくは [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
-を参照してください。
+[行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
+それを
+[コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
+`accDescr: style:#x;` でも、`;` を無視します。
+`A["style:"]accDescr{# d};` では、
+`accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
+そこで、行全体を書かれたままにします。
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: accessibility-statements/block-opening-gap]
 
 `accTitle` と `accDescr` の `:` は、キーワードに接し、後に空白 1 つを置きます。
 キーのコロンがそうだからです。
