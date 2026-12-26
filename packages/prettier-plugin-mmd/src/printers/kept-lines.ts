@@ -2535,10 +2535,10 @@ function findLastKeptSemicolon(
 const omittedEbnfColonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * The offsets of the two `:` of each EBNF `::=` that is printed `=`. Every
- * `::=` on a line stays where dropping the colons changes which `;` the line
- * rule ignores and the text without the colons does not read as written (see
- * `readsAsWritten`). The spelling and the layout
+ * The offsets of the two `:` of each EBNF `::=` that is printed `=`. Where
+ * dropping the colons changes which `;` the line rule ignores and the text
+ * without them does not read as written (see `readsAsWritten`), each `::=` on
+ * a line that needs it stays (see `neededKeeps`). The spelling and the layout
  * ask this before the other respellings are known
  * (common.md, The `style` and `classDef` lines; docs/railroad.md, Assignment).
  */
@@ -2561,15 +2561,26 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
     })
     const changed = changedRailroadSemicolons(written, shortened)
     if (changed.size > 0) {
-      let text = ""
-      let from = 0
-      for (const colon of omitted) {
-        text += source.text.slice(from, colon)
-        from = colon + 1
+      /** Whether the text reads as written with the colons of `lines`. */
+      function reads(lines: ReadonlySet<ReadableSegment>): boolean {
+        const rest = new Set(omitted)
+        for (const { offsets } of lines) {
+          for (const at of offsets) rest.delete(at)
+        }
+        let text = ""
+        let from = 0
+        for (const colon of rest) {
+          text += source.text.slice(from, colon)
+          from = colon + 1
+        }
+        return readsAsWritten(source, text + source.text.slice(from))
       }
-      if (!readsAsWritten(source, text + source.text.slice(from))) {
-        for (const { offsets } of written) {
-          if (!offsets.some((at) => changed.has(at))) continue
+
+      if (!reads(new Set())) {
+        const changedLines = written.filter(({ offsets }) =>
+          offsets.some((at) => changed.has(at)),
+        )
+        for (const { offsets } of neededKeeps(changedLines, reads)) {
           for (const at of offsets) omitted.delete(at)
         }
       }
@@ -2577,6 +2588,34 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   }
   omittedEbnfColonsBySource.set(source, omitted)
   return omitted
+}
+
+/**
+ * The units of `kept` that have to stay as written: each, in order, is given up
+ * where the text then still reads as written (docs/railroad.md, Semicolons).
+ */
+export function neededKeeps<T>(
+  kept: readonly T[],
+  reads: (kept: ReadonlySet<T>) => boolean,
+): Set<T> {
+  const needed = new Set(kept)
+  for (const unit of kept) {
+    needed.delete(unit)
+    if (!reads(needed)) needed.add(unit)
+  }
+  return needed
+}
+
+/**
+ * Whether the diagram with its body printed as `formatted` reads as written
+ * (see `readsAsWritten`).
+ */
+export function printedBodyReadsAsWritten(
+  source: Source,
+  formatted: string,
+): boolean {
+  const prefix = source.text.slice(0, source.root.body.range[0])
+  return readsAsWritten(source, `${prefix}${formatted}\n`)
 }
 
 /**
@@ -2729,8 +2768,7 @@ export function findRereadRanges(
     asLineRule: true,
   }).filter((segment) => segment.offsets.length > 0)
   const changed = changedRailroadSemicolons(written, lines)
-  const prefix = source.text.slice(0, source.root.body.range[0])
-  if (changed.size === 0 || readsAsWritten(source, `${prefix}${printed}\n`)) {
+  if (changed.size === 0 || printedBodyReadsAsWritten(source, printed)) {
     return []
   }
   return lines.flatMap((line) => {

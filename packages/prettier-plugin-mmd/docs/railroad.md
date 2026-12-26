@@ -2416,12 +2416,15 @@ the line rule ignores, comments, the content of
 against `=` are not compared. If the printed text does not parse or its tokens
 differ, keep the rules on both lines as written; otherwise print them. Keeping a
 rule can change what a neighboring line reads, so repeat until no more rules are
-kept. For example, `style=sequence(terminal("v"),terminal("w"));/*:#*/;` is
-printed `style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);`
-on a line of its own mermaid.js would read the last `;` and reject the diagram.
-A `::=` is [shortened](#assignment) by the same comparison: where the text
-without the colons reads differently, each `::=` on a line with such a `;`
-stays.
+kept. Then take the kept rules in order, and print each where the text still
+reads as written with it printed. For example,
+`style=sequence(terminal("v"),terminal("w"));/*:#*/;` is printed
+`style=sequence(terminal("v"),terminal("w")); /*:#*/;`, since with `);` on a
+line of its own mermaid.js would read the last `;` and reject the diagram. A
+`::=` is [shortened](#assignment) by the same comparison: where the text without
+the colons reads differently, keep the `::=` of the lines with such a `;`, then
+take these lines in order and shorten each where the text still reads as
+written.
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break] [fixture:
 railroad/semicolons/ir-call-on-one-line-for-trailing-comment] [fixture:
@@ -2496,9 +2499,11 @@ railroad/semicolons/ir-semicolon-after-line-comment] [fixture:
 railroad/semicolons/ir-hidden-directive-semicolon-allows-join] [fixture:
 railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
 
-Every line with a `;` that is read otherwise is kept together: in the example
-below, `};%%` keeps the first call on one line, and the second call stays too.
-Likewise, after `style::="x#";%%{!x};%%`, `classDef::="y#";(*;*)` keeps `::=`.
+In the example below, `};%%` keeps the first call on one line. The second call
+has a `;` that is read otherwise too, but the text reads as written with it
+broken, so it breaks into argument lines. Likewise, after
+`style::="x#";%%{!x};%%`, `classDef::="y#";(*;*)` is printed
+`classDef = "y#"; (*;*)`.
 
 [fixture: railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
 railroad/semicolons/ebnf-assignment-after-unrelated-directive]
@@ -2512,7 +2517,9 @@ Output
 ```mmd
 railroad-beta
   style=optional(terminal("x")); %%{!:#};%%
-  classDef=optional(terminal("y")); %% :#;
+  classDef = optional(
+    terminal("y")
+  ); %% :#;
 ```
 
 Where a [hidden form](#hidden-boundaries) keeps a line together, the form and

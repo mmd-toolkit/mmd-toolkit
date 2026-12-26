@@ -24274,9 +24274,10 @@ railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
 values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
-printed text does not parse or has other tokens than the written text, the rules
-on its original and printed lines stay as written. Otherwise a rule can lose its
-terminator or an ABNF comment can become part of a rule. The same
+printed text does not parse or has other tokens than the written text, rules on
+its original and printed lines stay as written, as many as are needed for the
+text to read as written. Otherwise a rule can lose its terminator or an ABNF
+comment can become part of a rule. The same
 [semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
 
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]

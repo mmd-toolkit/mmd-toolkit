@@ -6,7 +6,12 @@ import type {
 import { doc } from "prettier"
 import type { FlatHiddenPrinter } from "./flat-hidden-diagram.ts"
 import { createFlatHiddenDiagramPrinter } from "./flat-hidden-diagram.ts"
-import { findRereadRanges, lineStartOf } from "./kept-lines.ts"
+import {
+  findRereadRanges,
+  lineStartOf,
+  neededKeeps,
+  printedBodyReadsAsWritten,
+} from "./kept-lines.ts"
 import {
   layoutRailroadHeader,
   layoutRailroadStatement,
@@ -35,7 +40,9 @@ const ordinary = printerWith(new Set())
  * Print the diagram, read the printed lines with the line rule, and print the
  * rules on a line that it reads otherwise than as written as they are written.
  * Keeping a rule can change what a neighboring line reads, so the lines are
- * read again until no more rules are kept (docs/railroad.md, Semicolons).
+ * read again until no more rules are kept. Then each kept rule, in order, is
+ * printed again where the text still reads as written (docs/railroad.md,
+ * Semicolons).
  */
 export const railroadPrinter: FlatHiddenPrinter = {
   keepsPrefix: ordinary.keepsPrefix,
@@ -54,12 +61,18 @@ export const railroadPrinter: FlatHiddenPrinter = {
     if (rules.length === 0) return candidate
     const start = lineStartOf(source, rules[0].range[0])
     const asWritten = new Set<RailroadRule>()
-    for (;;) {
-      const { formatted } = printDocToString(candidate, {
+
+    /** The text of the document `printed`. */
+    function format(printed: typeof candidate): string {
+      return printDocToString(printed, {
         printWidth: options.printWidth,
         tabWidth: options.tabWidth,
         useTabs: options.useTabs,
-      })
+      }).formatted
+    }
+
+    for (;;) {
+      const formatted = format(candidate)
       const kept = asWritten.size
       for (const [from, to] of findRereadRanges(source, start, formatted)) {
         for (
@@ -69,8 +82,20 @@ export const railroadPrinter: FlatHiddenPrinter = {
         )
           asWritten.add(rules[index])
       }
-      if (asWritten.size === kept) return candidate
+      if (asWritten.size === kept) break
       candidate = printerWith(asWritten).print(path, options, print, source)
     }
+    if (asWritten.size === 0) return candidate
+
+    /** The diagram with the rules of `kept` as written. */
+    function printKeeping(kept: ReadonlySet<RailroadRule>) {
+      return printerWith(kept).print(path, options, print, source)
+    }
+
+    const needed = neededKeeps(
+      rules.filter((rule) => asWritten.has(rule)),
+      (kept) => printedBodyReadsAsWritten(source, format(printKeeping(kept))),
+    )
+    return needed.size === asWritten.size ? candidate : printKeeping(needed)
   },
 }

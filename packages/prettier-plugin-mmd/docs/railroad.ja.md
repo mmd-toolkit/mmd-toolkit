@@ -2537,12 +2537,15 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 同じなら、そのまま印字します。
 規則を残すと隣の行の読みが変わることがあるので、
 書かれたままにする規則が増えなくなるまで繰り返します。
+その後、残した規則を前から順に取り、
+その規則を印字してもテキストが書かれたとおりに読める場合は、印字します。
 たとえば `style=sequence(terminal("v"),terminal("w"));/*:#*/;` は、
 `style=sequence(terminal("v"),terminal("w")); /*:#*/;` と印字します。
 `);` を独立した行に置くと、mermaid.js が最後の `;` を読み、図を拒否します。
 `::=` を[短くする](#代入)かどうかも同じ比べ方で決めます。
 コロンを除いたテキストの読みが違う場合は、
-そのような `;` がある行の `::=` を残します。
+そのような `;` がある行の `::=` を残し、その後、それらの行を前から順に取り、
+書かれたとおりに読める行は `=` にします。
 
 [fixture: railroad/semicolons/ir-kept-rule-after-comment-line-break]
 [fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
@@ -2620,11 +2623,11 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
 [fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]
 
-扱いが変わる `;` がある行は、まとめて残します。
-次の例では、`};%%` のために最初の呼び出しを 1 行に保ち、
-2 つ目の呼び出しも書かれたままにします。
+次の例では、`};%%` の `;` のために、最初の呼び出しを 1 行に保ちます。
+2 つ目の呼び出しにも扱いが変わる `;` がありますが、
+分けても書かれたとおりに読めるので、引数の行に分けます。
 同じように、`style::="x#";%%{!x};%%` の次の行の `classDef::="y#";(*;*)` は、
-`::=` を残します。
+`classDef = "y#"; (*;*)` と印字します。
 
 [fixture: railroad/semicolons/ir-call-after-unrelated-directive]
 [fixture: railroad/semicolons/ebnf-assignment-after-unrelated-directive]
@@ -2638,7 +2641,9 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 ```mmd
 railroad-beta
   style=optional(terminal("x")); %%{!:#};%%
-  classDef=optional(terminal("y")); %% :#;
+  classDef = optional(
+    terminal("y")
+  ); %% :#;
 ```
 
 [hidden form](#hidden-の境界) が行を 1 行に保つ場合は、
