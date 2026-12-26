@@ -15434,17 +15434,20 @@ cynefin のヘッダーは、ディレクティブの前、コロンの前、
 `%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};`
 は変えません。
 2 つ目は、コロンの前に閉じていないディレクティブがあり、
-その間に空白のほかは何もないときです。
-コロンを除くと、そのディレクティブが後ろの閉じたディレクティブの終わりまで続き、
-閉じたほうに接する文が見出しにつながります。
+その間に空白とほかのディレクティブしかないときです。
+mermaid.js はディレクティブをすべて取り除き、
+閉じていないものは後ろの空白も一緒に取り除きます。
+そのため、コロンを除くと、後の文が見出しにつながることがあります。
 `cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` は変えません。
 
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
 [fixture: cynefin/header/colon-before-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-kept]
 [fixture: cynefin/header/colon-between-unclosed-directives-kept]
+[fixture: cynefin/header/colon-after-unclosed-and-closed-directives-kept]
 [fixture: radar/header/colon-kept-for-ignored-semicolon]
 [fixture: radar/header/colon-before-space-and-directive-after-unclosed-kept]
+[fixture: radar/header/colon-after-unclosed-and-closed-directives-kept]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: cynefin/header/colon-after-unclosed-directive-kept]
