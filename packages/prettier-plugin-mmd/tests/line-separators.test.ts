@@ -53944,6 +53944,16 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "erDiagram\nstyle A fill:red \u00a0;\nA\n",
       "erDiagram\n  style A fill: red\n  A\n",
     ],
+    [
+      "ER: keeps a no-break space after a directive and the `;` of a style",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u00a0;\n  B\n",
+    ],
+    [
+      "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u2028;\n  B\n",
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })
