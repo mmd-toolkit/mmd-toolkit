@@ -221,11 +221,19 @@ export function layoutContainerHeader(
         endingDirectives = split.endingDirectives
       }
     }
-    // A whitespace-only name starts after the keyword's one space. The
-    // following gap may already print all the whitespace the name needs.
     if (nameEnd === nameStart) {
       nameStart = endsHeading ? textEnd : name.range[0]
       nameEnd = endsHeading ? end : name.range[1]
+      // A name of whitespace alone keeps all its characters when no item
+      // follows it on the printed line (docs/agentflow.md, Names and headings).
+      // Only the atom extends: moving the start of the gap past U+2028 or
+      // U+2029 would keep the separator (see `isAfterKeptLineSeparator`).
+      if (
+        nameEnd < name.range[1] &&
+        !holdsRemoved(source, textEnd, name.range[1]) &&
+        readNameGap(source, textEnd) === null
+      )
+        nameEnd = name.range[1]
     }
     // The `[` of a title and the `@{` of a data block touch the name, as in a
     // flowchart. A directive or a comment between them keeps the whitespace
@@ -590,9 +598,9 @@ function keepsSeparatorAt(source: Source, offset: number): boolean {
  * The shortest end of the name, in the text before `end`, with which the
  * printed line is still read: after its last character that is no whitespace,
  * then as many of the whitespace characters after it as `readNameNeeds` asks
- * for, less the spaces printed by the gap after it. A text fragment comes
- * after the character that leaves a click context. Without a text fragment,
- * the end of the input ends the click id by itself.
+ * for. A space printed by the gap can stand for a space or tab. A text
+ * fragment comes after the character that leaves a click context. Without
+ * a text fragment, the end of the input ends the click id by itself.
  */
 function findRequiredNameEnd(
   source: Source,
@@ -625,7 +633,12 @@ function findRequiredNameEnd(
         item.type !== "Comment" &&
         (index === 0 ? gap.spaceBefore : spaceBefore),
     )
-    if (spaces !== undefined && spaces.length >= needed) break
+    if (
+      spaces !== undefined &&
+      spaces.length >= needed &&
+      isSpaceOrTab(source.text[next])
+    )
+      break
     position = next + 1
     needed--
   }

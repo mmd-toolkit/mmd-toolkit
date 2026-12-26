@@ -327,11 +327,12 @@ click の id を終わらせる文字と、
 名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
 そのため `connector click F  [T]` は `connector click F ["T"]` に、
 `connector ""  [T]` は `connector "" ["T"]` になります。
-名前が見出しの末尾にあり、その本文の後にディレクティブか `;` が続き、
-同じ行にコメントが続かないときは、
+複数の部分からなる名前が見出しの末尾にあり、
+その本文の後にディレクティブか `;` が続き、同じ行にコメントが続かないときは、
 印字する行を mermaid.js が読むとおりに空白を数えます。
 mermaid.js はディレクティブと行の規則が無視する `;` を読み飛ばします。
-それらの前や文を区切る `;` の前に印字する空白は数えます。
+ディレクティブ、無視される `;`、文を区切る `;` の前に印字する空白は、
+半角空白かタブの代わりになります。
 行末で取り除く空白とタブは数えません。
 足りない分だけ、書かれた順に文字を名前に残します。
 そのため `connector ""  %%{init: {}}%% ;` は `connector "" %%{init: {}}%%`
@@ -381,37 +382,61 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-dropped-separator]
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
 
-click の id とディレクティブに続く区切りを残すときは、
-その手前の U+2028 や改行しない空白も書かれたまま残します。
+click の id にディレクティブが接し、
+残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
+その文字を書かれたまま残します。
 `connector style:#x click F%%{x}%%` に U+2028 と `;B` が続くとき、
 U+2028 を半角空白に変えると、行の規則が `;` を無視します。
 すると mermaid.js は `B` を connector の名前の一部として読みます。
 
 [test: agentflow: U+2028 before a kept separator with style:#x in the name]
 [test: agentflow: U+2028 before a kept separator after a click id and a directive]
+[test: agentflow: U+2028 ending a click id before a separator and a directive]
+[test: agentflow: U+2028 ending a click id before a separator and a comment]
 [test: agentflow: no-break space before a kept separator after a click id and a directive]
 
+`flow` や `connector` から改行かテキストの末尾までが空白だけなら、
+名前を書かれたまま残します。
+文の区切りが改行になるときも同じです。
+U+2028 や U+2029 も、その後の空白も残ります。
+`connector    ;B` の `B` が次の行に移るときは、空白が 4 つとも残ります。
+行の中を整形し、`connector` の後の `;B` や `%%{x}%%` を同じ行に残すときは、
+間の空白 4 つは 2 つになります。
+最初の空白はキーワードと名前を区切り、次の空白が名前です。
+
+[test: agentflow: whitespace-only connector name before a dropped separator]
+[test: agentflow: whitespace-only flow name before a dropped separator]
+[test: agentflow: whitespace-only connector name before a line break]
+[test: agentflow: whitespace-only connector name at the end of the text]
+[test: agentflow: U+2028 in a whitespace-only connector name]
+[test: agentflow: U+2029 and a space in a whitespace-only flow name]
+[test: agentflow: whitespace-only connector name before a kept separator]
+[test: agentflow: whitespace-only connector name before a directive]
+[fixture: names-and-headings/name-heading-whitespace-joined]
+
 文を同じ行に残すとき、`connector ""` と `;B` の間のタブは空白 1 つになります。
-`connector  ;B` の最初の空白はキーワードと名前を区切り、次の空白が名前です。
 行の規則が末尾の `;` を無視するときは、前後どちらの空白も本文に使えます。
 `connector "" ;` では、空白は `;` の前に残ります。
-`connector "";` に空白が 2 つ続くときは、`;` の後ろに 1 つ残ります。
+行の中を整形するときは、`connector "";` に続く空白 2 つのうち、
+1 つが `;` の後ろに残ります。
 `connector click "" ;` に空白が 1 つ続くときは、両方の空白が残ります。
 最初の空白が click の id を終わらせ、次の空白が名前の本文になります。
 
 [fixture: names-and-headings/name-heading-blank-joined-separator-tab]
-[fixture: names-and-headings/name-heading-whitespace-joined]
 [fixture: names-and-headings/name-heading-blank-joined-ignored-semicolon]
 [fixture: names-and-headings/name-heading-blank-joined-space-after-semicolon]
 [fixture: names-and-headings/name-heading-click-blank-joined]
 
-その `;` が click の id とコメントの間に残るときは、
+行を整形し、click の id とコメントの間の無視される `;` を残すときは、
 前のタブや空白 2 つを空白 1 つにして、`connector click F ; %% c` と印字します。
 その空白が id を終わらせます。
 `;` の後ろの空白はコメントが取ります。
+id が `#x` のときのように、`;` の前の空白を詰めると実体参照になる所は、
+その空白を書かれたまま残します。
 
 [fixture: names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
 [test: agentflow: tab after a click id before an ignored semicolon and a comment]
+[test: agentflow: click id that would form an entity before an ignored semicolon and a comment]
 
 `connector ""%%{x}%%` の後では、その `;` の前のタブは空白 1 つになります。
 `connector click ""%%{x}%%` の後では、名前に 2 文字が要ります。
@@ -612,14 +637,11 @@ Prettier は、
 `flow F ;` の後ろに行が続いて `;` が改行になる場合も同じです。
 ディレクティブを含む名前、複数の部分からなる名前、空白だけの名前には、
 上の規則が当てはまります。
-`connector` と `;B` の間に空白が 4 つあり、`;` が改行になるときは、
-キーワードの後の空白と名前の空白が 1 つずつ残ります。
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
-名前の末尾では、U+2028 と U+2029 は空白やタブではなく名前の文字なので、
-その後の空白は落とし、前の空白は残します。
-名前の末尾の U+2028 や U+2029 の後では、空白やタブが行末にあるので、
+通常の名前の末尾では、U+2028 と U+2029 は名前の文字です。
+その後の空白やタブは行末にあるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 その文字の前の空白は、名前の内側に残ります。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
@@ -644,7 +666,6 @@ Prettier は、
 `flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
-[test: agentflow: whitespace-only connector name before a dropped separator]
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [fixture: trailing-whitespace/trailing-name-dropped]
@@ -719,8 +740,8 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 無視される `;` を落とすと、行の規則が代わりに手前の `;` を無視し、
 文の区切りがなくなることがあるためです。
 名前の後のそのような `;` はすべて残します。
-行を整形するときは、`;` を名前に付けて印字し、
-その後の空白はほかの `;` の後と同じにします。
+行を整形し、名前が空白とディレクティブ以外の文字を持つ 1 つの部分のときは、
+`;` を名前に付けて印字し、その後の空白はほかの `;` の後と同じにします。
 ただし、名前に空白が要るときと、
 上に述べたディレクティブの空白が残るときは除きます。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
