@@ -3414,6 +3414,33 @@ erDiagram
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
+削除する `;` が最後のスタイルより後の行にある場合、その間のコメント行は、
+文の後に残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-lines-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
+
+最後のスタイルとその `;` の間に、ディレクティブとコメント行の両方がある場合は、
+その間の内容と `;` を書かれたまま残します。
+文はスタイルも書かれたまま残します。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-before-a-comment-line-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-a-directive-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-before-semicolon-kept]
+
 空の説明ブロックも通常の配置に従い、スタイルの終端は削除します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
@@ -3458,6 +3485,8 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 `#f00;` は実体参照なので、終端を削除すると図が変わるためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
 同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
 `;` を保ちます。

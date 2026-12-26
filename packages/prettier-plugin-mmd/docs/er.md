@@ -3414,6 +3414,33 @@ Blank lines and comment lines keep their usual layout around the statement (see
 
 [fixture: semicolons-at-the-end-of-a-style-statement/blank-and-comment-lines]
 
+Where the `;` that is dropped stands on a later line than the last style, the
+comment lines between them stay, after the statement.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-lines-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/empty-lines-around-a-comment-line-before-semicolon]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-semicolon-on-the-line]
+
+Where a directive and a comment line both stand between the last style and that
+`;`, the gap and the `;` stay as written, and the statement keeps its styles as
+written.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-before-a-comment-line-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-a-directive-before-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-before-semicolon-kept]
+
 An empty description block follows its usual layout while the style terminator
 is dropped.
 
@@ -3458,6 +3485,8 @@ is an entity, so removing its terminator changes the drawing.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
 A directive after the semicolon on the same line keeps the `;`, also where it
 touches the `;`. Where whitespace stands before the directive, the line break
