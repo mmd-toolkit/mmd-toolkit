@@ -64,6 +64,13 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
 
+`%%{` で始まるコメントも同じで、
+コロンのない行ではディレクティブの前に空白が入ります。
+`cynefin-beta%%{x}%%:%%{%%{y}%%z` は `cynefin-beta %%{x}%% %%{%%{y}%%z`
+と印字します。
+
+[fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
+
 見出しの行の文は、
 説明ブロックのためにその行を
 [書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
