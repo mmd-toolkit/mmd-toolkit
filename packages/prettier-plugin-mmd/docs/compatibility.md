@@ -23272,15 +23272,34 @@ spaces and tabs before the first style are left out, except before a `stroke:`
 of a `linkStyle` and a `fill` of one with link numbers (see
 [Single space gaps](./agentflow.md#single-space-gaps)), and the padding before a
 label comment that the label goes on after remains characters. Names keep erased
-click/empty parts and the one whitespace character that ends reading name text
-as a click id. A trailing whitespace-only part drops when replacing its
-separator with LF makes it exterior whitespace. Once the separator becomes a
-line break, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
-the final spaces and tabs, as Prettier prints JavaScript `a = 1; \t\n` as
-`a = 1;\n`.
+`click` and empty parts. A click id needs one whitespace character to end it
+unless the input ends there. When a line break replaces a separator,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
+and tabs that are now outside the name, as Prettier prints JavaScript
+`a = 1; \t\n` as `a = 1;\n`. A flow or connector name with no other text needs
+one whitespace character of its own, in addition to the one after the keyword
+and any that ends a click id. When the line rule ignores a single `;` after the
+name text, the spaces that remain on either side of it count. At the end of a
+line that stays together, `connector click ""%%{x}%%  ;` keeps both spaces
+before the `;`. When `A[style:#x];connector ;` and two spaces are split over two
+lines, `connector` ends its line with two spaces (see
+[Names and headings](./agentflow.md#names-and-headings)).
 
 [fixture: agentflow/single-space-gaps/style-first-spaces] [fixture:
-agentflow/names-and-headings/empty-description-space-flow]
+agentflow/names-and-headings/empty-description-space-flow] [fixture:
+agentflow/names-and-headings/name-heading-needed-space-semicolon] [fixture:
+agentflow/names-and-headings/name-heading-blank-split-ignored-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-blank-joined-separator-tab]
+[fixture:
+agentflow/names-and-headings/name-heading-blank-joined-ignored-semicolon]
+[fixture:
+agentflow/names-and-headings/name-heading-blank-joined-space-after-semicolon]
+[fixture: agentflow/names-and-headings/name-heading-click-blank-joined]
+[fixture:
+agentflow/names-and-headings/name-heading-click-blank-joined-directive-spaces]
+[fixture: agentflow/names-and-headings/name-heading-whitespace-split] [fixture:
+agentflow/names-and-headings/name-heading-click-id-joined-end-of-text] [fixture:
+agentflow/names-and-headings/name-heading-click-id-split]
 
 Click textBeforeUrl/textBeforeTooltip keeps each prefix and its source gaps. No
 reserved-click exception applies.
