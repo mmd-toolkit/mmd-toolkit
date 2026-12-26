@@ -586,10 +586,9 @@ function findLastWordBefore(source: Source, offset: number): Range {
 /**
  * Whether the statement before the `;` at `offset` ends without it before an
  * empty description block that starts at `block`, of which mermaid.js reads
- * nothing. A style reads on to the next separator, unless whitespace stands
- * right after its value. With whitespace left
- * between, a statement that reads on past it needs the `;`. Touching, a text
- * that would run into the keyword of the block needs it (`review-accDescr`).
+ * nothing. With whitespace left between, a statement that reads on past it needs
+ * the `;`. Touching, a style reads on into the block, and a text that would run
+ * into the keyword of the block needs it too (`review-accDescr`).
  * A `;` also counts as needed where the line that `end` leaves would not be
  * printed the same again (see `isSpacedAsIgnored`).
  */
@@ -600,14 +599,10 @@ function endsBeforeEmptyBlock(
 ): boolean {
   const word = findLastWordBefore(source, offset)
   const [, to] = word
-  if (
-    nodesAt(source, to - 1).some(isStyleStatement) &&
-    !isWhitespace(source.text[to])
-  )
-    return false
   if (!isSpacedAsIgnored(source, offset, block)) return false
   if ([...textRead(source, to, block)].some(isWhitespace))
     return !readsOnPastSpace(source, to - 1)
+  if (nodesAt(source, to - 1).some(isStyleStatement)) return false
   // Touching, the keyword of the block has to stay a unit of its own.
   const last = textOfLastNode(source, word)
   return endsWithLastUnit(

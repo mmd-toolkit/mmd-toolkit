@@ -2813,7 +2813,8 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 行の空白で行の規則の一致がなくなるときは、`end` を移します。
 語で終わるだけの ID の後でも、`end` を移します。
 空の説明ブロックの前に `;` が要らないときも、`end` を移します。
-`B["style:#x"]-->click;C-->D; accDescr {} end;` がその例です。
+`B["style:#x"]-->click;C-->D; accDescr {} end;` と、スタイル、クラス定義、
+リンクスタイルの文の後の `style A fill:red; accDescr {}` がその例です。
 `click`、`call`、`href` は、数字の後と、キーワードと `*` の後でも、
 改行を読み取ります。
 `23click` と、`flow` 名の `flow*click` がそうです。
@@ -2822,6 +2823,10 @@ agentflow の `graph*click` は、ただの ID です。
 `flow` やコネクタの題の後でも、`;` が要ります。
 
 [fixture: kept-lines/end-moves-before-spaced-empty-description-after-word]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-class-definition]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-link-style]
+[fixture: kept-lines/end-moves-before-spaced-empty-description-after-default-link-style]
 [fixture: kept-lines/end-kept-after-digits-and-word]
 [fixture: kept-lines/end-kept-after-container-word-in-name]
 [fixture: kept-lines/end-moves-after-flowchart-header-word]
@@ -2831,6 +2836,7 @@ agentflow の `graph*click` は、ただの ID です。
 [fixture: kept-lines/end-kept-before-empty-description-after-data]
 [fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
 [fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-id]
 
 `global` の中の `;` は `flow` のメンバーを増やしません。
 そのため、そこの `accDescr %%{x}%%{style:#x}accDescr {};` は、
