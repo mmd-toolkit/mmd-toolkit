@@ -36,9 +36,13 @@ default.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 
-The structure determines indentation except in a
-[gap after a participant id `title` and a colon](#directives), where mermaid.js
-can read the indentation as title text.
+The indentation written in the input is not kept. Whitespace at the start of a
+line is nothing to mermaid.js, so the printer chooses the indentation from the
+structure alone, and one rule per level prints the same text whatever the input
+was indented with. The one exception is a line that follows a line ending with
+`title:`, where mermaid.js reads that whitespace as the start of a title; the
+empty line printed there (see [Blank lines](#blank-lines)) lets that line be
+indented like any other.
 
 [fixture: indentation/sections]
 
@@ -129,37 +133,6 @@ this removal, as [flowchart](./flowchart.md#semicolons) drops a statement-ending
 `;`.
 
 [fixture: statements-one-per-line/semicolons-dropped]
-
-Two statements stay on one line when the [gap after `title:`](#directives) keeps
-the `;` between them on that line. For example, `A->>title:;A->>B:x` is printed
-`A ->> title:;A ->> B: x`. A `;` before a line break can stay too, as in
-`A ->> TiTle:;` before another message.
-
-[fixture: statements-one-per-line/title-id-mixed-case] [fixture:
-statements-one-per-line/title-id-two-messages-on-one-line]
-
-[fixture: statements-one-per-line/title-id-directive-semicolon-before-end]
-[fixture: statements-one-per-line/title-id-semicolon-space-before-comment]
-[fixture: statements-one-per-line/title-id-semicolon-directive-before-comment]
-[test: U+00A0 before end after a message to title, a comment and a semicolon]
-[fixture: statements-one-per-line/title-id-semicolon-on-message-line] [fixture:
-statements-one-per-line/title-id-directive-semicolon-on-message-line] [fixture:
-statements-one-per-line/title-id-comment-before-kept-semicolon] [fixture:
-statements-one-per-line/title-as-message-destination-before-semicolon] [fixture:
-statements-one-per-line/title-id-comment-after-semicolon] [fixture:
-statements-one-per-line/title-id-comment-before-semicolon] [fixture:
-statements-one-per-line/title-id-semicolon-before-else] [fixture:
-statements-one-per-line/title-id-semicolon-before-option] [fixture:
-statements-one-per-line/title-id-space-before-directive-and-message] [fixture:
-statements-one-per-line/title-id-space-before-kept-semicolon] [fixture:
-statements-one-per-line/title-id-space-before-semicolon] [fixture:
-statements-one-per-line/title-id-space-before-two-directives] [fixture:
-statements-one-per-line/title-id-semicolon-before-hash] [fixture:
-statements-one-per-line/title-id-semicolon-before-message] [fixture:
-statements-one-per-line/title-id-separators-link-trailing-space] [fixture:
-statements-one-per-line/title-id-separators-note] [fixture:
-statements-one-per-line/title-id-separators-space-between] [fixture:
-statements-one-per-line/title-id-separators-trailing-space]
 
 A statement written on the line of the header, or after `end` on its line, moves
 to a line of its own.
@@ -317,33 +290,58 @@ sequenceDiagram
 
 ### Blank lines
 
-As in a flowchart, a run of empty lines becomes one, and empty lines at the
-start and the end of a block are dropped, except in a
-[gap kept after `title:`](#directives). Prettier treats a line of whitespace
-only as a blank line. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-therefore prints a line of spaces and tabs empty and keeps at most one blank
-line between statements.
+As in a flowchart: a run of empty lines becomes one, and empty lines at the
+start and the end of a block are dropped, except as the next paragraphs say.
+Prettier treats a line of whitespace only as a blank line;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) therefore prints a
+line of spaces and tabs empty and keeps at most one blank line between
+statements.
 
 [fixture: blank-lines/collapsed] [fixture:
 blank-lines/around-comments-and-directives] [fixture:
 blank-lines/block-edges-dropped]
 
-[fixture: blank-lines/title-id-note-semicolon-blank-before-directive] [fixture:
-blank-lines/title-id-semicolon-blank-before-directive-on-end] [fixture:
-blank-lines/title-id-semicolon-comment-blank-before-end] [fixture:
-blank-lines/title-as-message-destination-before-comment-and-end] [fixture:
+An empty line is printed after a line that mermaid.js reads as ending with
+`title:`, where it would otherwise read the next line as a title and reject the
+diagram. Such a line ends with the participant id `title`, in any letter case,
+and the colon of a message, note, or `link`, `links`, `properties`, or `details`
+statement with no text. mermaid.js reads `title:`, one whitespace character, a
+line feed included, and a character other than `#`, `;`, or a line feed as a
+title (see
+[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
+rule 14); with the empty line, the character after the first line feed is a line
+feed. The line that follows may be a statement, a `#` comment, a line of
+directives, or the `end`, `else`, `and`, or `option` of a block. mermaid.js
+removes a `%%` comment line together with the empty lines and the lines of
+directives before it, so where such comment lines follow, the empty line stands
+after the last of them.
+
+[fixture: statements-one-per-line/title-id-semicolon-before-message] [fixture:
+statements-one-per-line/title-id-mixed-case] [fixture:
+statements-one-per-line/title-id-separators-note] [fixture:
+directives/title-id-link] [fixture: directives/title-links-directive] [fixture:
+directives/title-properties-directive] [fixture:
+directives/title-details-directive] [fixture:
+directives/title-as-message-destination] [fixture:
+comments/title-as-message-destination-before-hash] [fixture:
 blank-lines/title-as-message-destination-before-end] [fixture:
+statements-one-per-line/title-id-semicolon-before-else] [fixture:
 blank-lines/title-id-before-and] [fixture:
-blank-lines/title-id-directive-before-end] [fixture:
-blank-lines/title-id-directive-on-and] [fixture:
-blank-lines/title-id-directive-on-else] [fixture:
-blank-lines/title-id-directive-on-end] [fixture:
-blank-lines/title-id-directive-on-option] [fixture:
-blank-lines/title-id-note-directive-on-end] [fixture:
-blank-lines/title-id-note-space-before-end] [fixture:
-blank-lines/title-id-space-before-end] [fixture:
-blank-lines/title-id-space-directive-on-end] [fixture:
-blank-lines/title-id-tab-before-end]
+statements-one-per-line/title-id-semicolon-before-option] [fixture:
+blank-lines/title-as-message-destination-before-comment-and-end]
+
+No empty line is added where mermaid.js reads no title without one: where
+whitespace or a `;` that mermaid.js reads stays after `title:` on its line,
+where the line that would follow starts at the first column with a `#` comment
+or a `;`, where that line starts at the first column and holds only directives
+with no whitespace between them, and at the end of the diagram.
+
+[fixture: statements-one-per-line/title-id-space-before-semicolon] [fixture:
+blank-lines/title-before-kept-semicolon] [fixture:
+blank-lines/title-before-hash-at-first-column-zero-width] [fixture:
+blank-lines/title-before-semicolon-at-first-column-zero-width] [fixture:
+directives/title-id-directive-before-end-zero-width] [fixture:
+blank-lines/title-at-end-of-diagram]
 
 Input
 ([blank-lines/collapsed-input.mmd](../tests/fixtures/sequence/blank-lines/collapsed-input.mmd)):
@@ -1322,14 +1320,13 @@ colons/title-id-hash-note-entity] [fixture: colons/title-id-hash-link-entity]
 colons/title-id-hash-comment]
 
 mermaid.js reads the text without the whitespace at its ends. When the text is
-empty, the `:` ends the statement except in a
-[gap kept after `title:`](#directives) or where one whitespace character stays.
-The first whitespace character stays as written where spaces and tabs alone
-follow the `:` up to the end of the line or a `;` that the printer drops.
-`A->>B: ` is a message with an empty text, while some versions that count reject
-`A->>B:` (their text rule needs a character at least, and that of the later
-versions does not), and so they reject a note and a `links`, `link`,
-`properties`, or `details` statement the same way (see
+empty, nothing follows the `:`, except that one whitespace character stays, the
+first one as written, where spaces and tabs only followed the `:` up to the end
+of the line or to a `;` that the printer drops: `A->>B: ` is a message with an
+empty text, while some versions that count reject `A->>B:` (their text rule
+needs a character at least, and that of the later versions does not), and so
+they reject a note and a `links`, `link`, `properties`, or `details` statement
+the same way (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Parsed in Chromium, the text without that character was rejected by some of the
 versions that count and read by the others (see
@@ -1586,26 +1583,19 @@ A comment on a line of its own, `%%`, `#`, or `%`, stands at the level of the
 statements around it, and its text is kept as written.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 comment line inside a block one level deeper than the line that opens it, as
-Prettier prints the lines inside a block. For the exception after a participant
-id `title` and a colon, see [Directives](#directives).
+Prettier prints the lines inside a block.
 
 [fixture: comments/kept] [corpus fixture:
 sequence/lex-single-percent-comment-line] [fixture: comments/percent-line-kept]
 [fixture: comments/block-edges-kept] [fixture: comments/text-whitespace-kept]
 [fixture: comments/line-ending-ignored-semicolon-trailing-whitespace-removed]
 
-[fixture: comments/title-id-hash-before-directive-and-message] [fixture:
-comments/title-as-message-destination-before-hash] [fixture:
-comments/title-id-directive-before-hash] [fixture:
-comments/title-id-directive-touching-hash]
-
 A comment after a statement stays on its line. A comment that touches what
 precedes it has one space before it too, except after the numbers of
 `autonumber` and a `#` after a `title`, where mermaid.js reads it together with
-what precedes it, after a line of one character that mermaid.js does not read,
-and in a [gap kept after `title:`](#directives).
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
+what precedes it, and after a line of one character that mermaid.js does not
+read. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+for spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. A comment stays touching a
 line that holds only `(`, `)`, `/`, `<`, `>`, or `\`: 10.9.8 and 11.7.0 reject a
 space there. The whitespace before a `%%` matters after the numbers of
@@ -2330,9 +2320,64 @@ characters as escapes too (see
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
 
-  A `;` that the formatter drops at the end of a line that starts with a title,
-  an `accTitle:`, or an `accDescr:` and holds no other `;` is not read: in a
-  quadrant chart, `title`, U+2029, and `style:#x;` is printed `title style:#x`.
+  The line that is looked at is the written line without a `;` that the
+  formatter drops at its end; an ER diagram still counts that `;` where one
+  inside a quoted text keeps the statements of the line together. In agentflow,
+  sequence, quadrant, and xychart diagrams, where no `;` keeps the statements of
+  the line together and the formatter prints them on lines of their own, it is
+  only the statement that holds the gap, with what is printed after that
+  statement on its line. So in a quadrant chart, `title`, U+2029, and
+  `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
+  U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
+  `C ->> D: style x:#f00;` on two lines. The line also ends before an `end`, or
+  a section keyword such as `else`, that the formatter puts on a line of its
+  own. So in a loop, `A->>B`, U+2028, and `: #35;; end # style:#x;` is printed
+  `A ->> B: #35;;` with `end # style:#x;` on the next line.
+
+  [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
+  drops U+2029 in a title split from the header] [test: xychart prints a space
+  for U+2029 before the categories of the x-axis] [test: xychart drops U+2029
+  before the title of the y-axis] [test: xychart drops U+2028 before the title
+  of a plot] [test: sequence drops U+2028 before a colon when the next message
+  moves with its comment] [test: sequence drops U+2029 in an accTitle split from
+  a message] [test: sequence keeps U+2028 when a semicolon in the accTitle keeps
+  the statements together] [test: sequence prints a space for U+2028 before an
+  alias when the accTitle moves to another line] [test: sequence prints a space
+  for U+2028 after the comma of a note when the accDescr moves to another line]
+  [test: sequence prints a space for U+2028 in a loop header split from its
+  body] [test: sequence prints a space for U+2029 in a section header split from
+  its body] [test: sequence keeps U+2029 in a box header with a semicolon after
+  a comment] [test: agentflow prints a space for U+2029 after the arrow of a
+  link] [test: agentflow drops U+2028 before the title of a flow] [test:
+  agentflow prints a space for U+2029 after connector] [test: agentflow prints a
+  space for U+2028 before the tooltip of a callback] [test: agentflow prints a
+  space for U+2029 before the tooltip of a URL] [test: agentflow prints a space
+  for U+2028 before the direction value] [test: class prints a space for U+2028
+  after style] [test: class prints a space for U+2029 between class names]
+  [test: er drops U+2029 before the first style] [test: er prints a space for
+  U+2028 after classDef] [test: block prints a space for U+2029 after style]
+  [test: block prints a space for U+2028 before the first style of a classDef]
+  [test: state keeps U+2028 on a style line printed as written] [test: xychart
+  keeps U+2029 when a semicolon and directive stay with the title] [test:
+  quadrant keeps U+2029 when a semicolon and directive stay with the first
+  point] [test: xychart keeps U+2028 before a plot title that continues after a
+  semicolon and a line break] [test: sequence prints a space for U+2028 when a
+  directive stays with the loop header] [test: sequence keeps U+2028 before the
+  colon of a message with a semicolon after its comment] [test: agentflow prints
+  a space for U+2028 in the diagram header split from a vertex] [test: agentflow
+  drops U+2028 before the title of a flow split from its body] [test: agentflow
+  prints a space for U+2029 when a connector name ends with a semicolon and
+  spaces] [test: class prints a space for U+2029 when a directive holds a
+  semicolon and the style loses its own] [test: class prints a space for U+2029
+  when only a directive holds a semicolon] [test: state keeps U+2029 before the
+  colon of a description whose semicolon stays] [test: class keeps U+2029 when
+  an empty description block keeps the line and a directive holds a semicolon]
+  [test: sequence drops U+2028 before a colon when end moves with its comment]
+  [test: sequence drops U+2029 before a colon when else moves with its comment]
+  [test: sequence keeps U+2028 before a colon when the comment keeps end on the
+  message line] [test: agentflow prints a space for U+2028 after the arrow when
+  end moves with its comment] [test: agentflow drops U+2028 before the title of
+  an empty flow when end moves]
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
@@ -2585,8 +2630,7 @@ sequence: a line of a semicolon, U+2029, a directive, two spaces, and a comment]
 ### Directives
 
 A directive on a line of its own stands at the level of the statements around
-it, except in a gap kept after `title:` as described below.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
+it. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a standalone
 directive line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
@@ -2599,107 +2643,6 @@ directive stays as written with it.
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
-
-After the participant id `title` (in any letter case) and the colon of a
-message, note or `link`, `links`, `properties` or `details` statement with no
-text, the gap up to the next statement, closing keyword or end of the text stays
-as written only if the usual formatting would make mermaid.js read `title:` as a
-title and reject the statement. This includes blank lines, `;`, directives,
-comments and trailing whitespace. After removing directives,
-[comment lines](../../spec/docs/common.md#comment-lines) and the `;` that the
-[line rule](../../spec/docs/common.md#style-and-classdef-lines) ignores,
-mermaid.js reads a title if one whitespace character, including a line feed, is
-followed by a character other than `#`, `;` or a line feed (see
-[The statement context](../../spec/docs/diagrams/sequence.md#the-statement-context),
-rule 14). Removing a comment line also removes the blank lines and directive
-lines immediately before it.
-
-[fixture: directives/title-id-semicolon-blank-before-directive] [fixture:
-directives/title-id-directive-semicolon-before-comment] [fixture:
-directives/title-id-directive-comment-before-final-blank] [fixture:
-directives/title-id-comment-before-directive-and-message] [fixture:
-directives/title-id-comment-before-separated-directives] [fixture:
-directives/title-as-message-destination] [fixture:
-directives/title-as-note-participant] [fixture:
-directives/title-id-comment-after-directive] [fixture:
-directives/title-id-comment-before-directive] [fixture:
-directives/title-id-inline-directive] [fixture: directives/title-id-space]
-[fixture: directives/title-id-tab] [test: U+00A0 after a message to title before
-a directive] [fixture: directives/title-id-link] [fixture:
-directives/title-links-directive] [fixture:
-directives/title-properties-directive] [fixture:
-directives/title-details-directive]
-
-The line rule reads the whole segment that contains `title:`, including earlier
-statements and block headers on the same line. In the example below, `style:#x;`
-in the outer loop makes the rule ignore the `;` after `title:` in the inner
-loop. The line break then follows the colon directly, so `# h` stays in the
-first column. With indentation, the spaces would become the text of a title.
-
-[fixture: directives/title-id-after-loop-header] [fixture:
-directives/title-id-after-outer-loop-header] [fixture:
-directives/title-id-after-message-before-loop] [fixture:
-directives/title-id-after-message-before-else] [fixture:
-directives/title-id-after-par-header]
-
-Output
-([directives/title-id-after-outer-loop-header-output.mmd](../tests/fixtures/sequence/directives/title-id-after-outer-loop-header-output.mmd)):
-
-```mmd
-sequenceDiagram
-  loop style:#x;;loop inner;A ->> title:;
-# h
-    end
-  end
-```
-
-A U+2028 or U+2029 outside a directive ends the segment and can be followed by a
-comment line. Before applying the line rule, mermaid.js removes directives,
-including the whitespace that an
-[unclosed directive](../../spec/docs/common.md#where-a-directive-is) takes after
-its argument. Removing a U+2029 this way leaves `style:#35;` and `title:;` in
-the same segment, so the rule ignores the last `;`.
-
-[fixture: directives/title-id-after-style-split-by-directive] [fixture:
-directives/title-id-after-style-in-directive] [test: U+2028 between a
-participant with style data and a message to title] [test: U+2028 before a
-comment line after a message to title] [test: U+2029 taken by an unclosed
-directive before a message to title]
-
-In `A->>title:%%{x y` followed by two spaces and `;`, the directive takes both
-spaces. It also takes a line break before those spaces. In both cases mermaid.js
-reads `title:;`, so the next message takes its usual indentation.
-
-[fixture: directives/title-id-unclosed-directive-and-spaces] [fixture:
-directives/title-id-unclosed-directive-and-line-break]
-
-A space or tab already printed at the end of the line or between two directives
-counts toward that reading. A single such character before the line break leaves
-no text for a title.
-
-[fixture: directives/title-id-trailing-space] [fixture:
-directives/title-id-trailing-tab] [fixture:
-directives/title-id-trailing-space-before-end] [fixture:
-directives/title-id-note-trailing-space] [fixture:
-directives/title-id-link-trailing-space] [fixture:
-directives/title-id-touching-directives-trailing-space] [fixture:
-directives/title-id-space-between-directives] [fixture:
-directives/title-id-link-space-between-directives] [fixture:
-directives/title-id-space-between-directives-before-end] [fixture:
-colons/title-id-ignored-semicolon-before-space]
-
-When a directive starts the line of the next statement or closing keyword, the
-kept gap includes the indentation before the directive. When the statement or
-keyword itself starts the line, the gap stops before the indentation. That line
-takes its own indentation, including the written indentation of participant data
-on several lines. It starts in the first column if that indentation would still
-make a title. With `tabWidth` set to zero, a `;` after a leading directive still
-prevents a title, while an entity such as `#35;` can start the text of one.
-
-[fixture: directives/title-id-before-directive-and-else] [fixture:
-indentation/title-id-before-participant-data-use-tabs] [fixture:
-comments/title-id-before-leading-directive-zero-width] [fixture:
-statements-one-per-line/title-id-before-entity-zero-width]
 
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that

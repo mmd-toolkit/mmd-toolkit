@@ -8,7 +8,6 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
 import { printAtoms } from "./atoms.ts"
-import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import type { BlockRules, PrintedBlock } from "./blocks.ts"
 import {
@@ -29,7 +28,11 @@ import type {
   SequenceBodyBlockStatement,
   SequenceSectionBlockStatement,
 } from "./sequence-statements.ts"
-import { classifySequenceStatement } from "./sequence-statements.ts"
+import {
+  classifySequenceStatement,
+  sequenceStatements,
+  statementListsOf,
+} from "./sequence-statements.ts"
 import {
   findColonWhitespaceEnd,
   findEndOfCommentAfterNameBlock,
@@ -42,15 +45,6 @@ import type { Source } from "./source.ts"
 import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
 
 /**
- * The statements of a sequence diagram (see `DiagramStatements`): no
- * statement is dropped.
- */
-const sequenceStatements: DiagramStatements = {
-  listsOf: statementListsOf,
-  isDroppedAtTopLevel: () => false,
-}
-
-/**
  * Prints the body of a sequence diagram and the nodes below it, to the end
  * of the text (docs/sequence.md).
  *
@@ -60,7 +54,8 @@ const sequenceStatements: DiagramStatements = {
  * flowchart: the `;` that separate statements are dropped, comments and
  * directives on lines of their own stand at the level of the statements
  * around them, runs of empty lines become one, and empty lines at the start
- * and the end of a block are dropped (see `printBlock`).
+ * and the end of a block are dropped, except where mermaid.js would read a
+ * title without one (see `printBlock`).
  */
 export function printSequence(
   path: AstPath<MermaidAst>,
@@ -139,10 +134,6 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
-  const header = printAtoms(source, layoutSequenceHeader(source, keyword), {
-    statement: "",
-    continuation: indentationOf(options, 1),
-  }).doc
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -154,12 +145,15 @@ function printDiagram(
     },
     sequenceBlockRules(source, options, 1),
   )
-  return printDiagramBlock(
-    source,
-    openingLine(header, block, false),
+  const header = openingLine(
+    printAtoms(source, layoutSequenceHeader(source, keyword), {
+      statement: "",
+      continuation: indentationOf(options, 1),
+    }).doc,
     block,
-    options,
+    false,
   )
+  return printDiagramBlock(source, header, block, options)
 }
 
 /**
@@ -262,40 +256,25 @@ function openBlock(
     "the keyword of a block",
   )
   const headerEnd = opening.text?.range[1] ?? keyword.range[1]
-  const header = printAtoms(
-    source,
-    layoutBlockHeader(source, opening.start, headerEnd, opening.text),
-    {
-      statement: indentationOf(options, depth),
-      continuation: indentationOf(options, depth + 1),
-    },
-  ).doc
   const block = printBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
     sequenceBlockRules(source, options, depth + 1),
   )
-  return { header: openingLine(header, block, false), block }
-}
-
-/** The lists of statements that the node holds, the diagram included. */
-function statementListsOf(node: MermaidAst): ReturnType<StatementListsOf> {
-  if (node.type === "SequenceDiagram") {
-    return [{ head: node.range[0], statements: node.body }]
-  }
-  const classified = classifySequenceStatement(node)
-  switch (classified?.kind) {
-    case "body":
-      return [{ head: node.range[0], statements: classified.statement.body }]
-    case "sections":
-      return classified.statement.sections.map((section) => ({
-        head: section.range[0],
-        statements: section.body,
-      }))
-    default:
-      return []
-  }
+  const header = openingLine(
+    printAtoms(
+      source,
+      layoutBlockHeader(source, opening.start, headerEnd, opening.text),
+      {
+        statement: indentationOf(options, depth),
+        continuation: indentationOf(options, depth + 1),
+      },
+    ).doc,
+    block,
+    false,
+  )
+  return { header, block }
 }
 
 /** Whether the node holds statements of its own. */

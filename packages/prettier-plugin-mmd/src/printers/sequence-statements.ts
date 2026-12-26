@@ -1,5 +1,6 @@
 import type { SequenceStatement } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
+import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 
 /** The blocks whose statements are one body, closed by `end`. */
 export type SequenceBodyBlockStatement = Extract<
@@ -100,4 +101,34 @@ export function classifySequenceStatement(
       node satisfies Exclude<MermaidAst, SequenceStatement>
       return null
   }
+}
+
+/** The lists of statements that the node holds, the diagram included. */
+export function statementListsOf(
+  node: MermaidAst,
+): ReturnType<StatementListsOf> {
+  if (node.type === "SequenceDiagram") {
+    return [{ head: node.range[0], statements: node.body }]
+  }
+  const classified = classifySequenceStatement(node)
+  switch (classified?.kind) {
+    case "body":
+      return [{ head: node.range[0], statements: classified.statement.body }]
+    case "sections":
+      return classified.statement.sections.map((section) => ({
+        head: section.range[0],
+        statements: section.body,
+      }))
+    default:
+      return []
+  }
+}
+
+/**
+ * The statements of a sequence diagram (see `DiagramStatements`): no
+ * statement is dropped.
+ */
+export const sequenceStatements: DiagramStatements = {
+  listsOf: statementListsOf,
+  isDroppedAtTopLevel: () => false,
 }

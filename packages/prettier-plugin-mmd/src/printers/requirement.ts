@@ -10,7 +10,11 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { expectToken, layoutKeywordHeader } from "./layout.ts"
+import {
+  expectToken,
+  layoutKeywordHeader,
+  readsIndentationAfterTitle,
+} from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import { indentationOf } from "./lines.ts"
 import {
@@ -48,7 +52,7 @@ const itemDepth = statementDepth + 1
  * is as in an ER diagram: comments and directives on lines of their own stand
  * at the level of the statements around them, runs of empty lines become one,
  * and empty lines at the start and the end of a block are dropped, except
- * where the lexer would read a title (see `printBlock`).
+ * where mermaid.js would read a title without one (see `printBlock`).
  */
 export function printRequirement(
   path: AstPath<MermaidAst>,
@@ -125,12 +129,6 @@ function printDiagram(
     findTokenStartingAt(source, diagram.range[0]),
     "the header keyword",
   )
-  const header = printLine(
-    source,
-    options,
-    layoutKeywordHeader(source, keyword),
-    0,
-  )
   const block = printBlock<RequirementStatement>(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -142,12 +140,12 @@ function printDiagram(
     },
     statementBlockRules(source, options),
   )
-  return printDiagramBlock(
-    source,
-    openingLine(header, block, false),
+  const header = openingLine(
+    printLine(source, options, layoutKeywordHeader(source, keyword), 0),
     block,
-    options,
+    false,
   )
+  return printDiagramBlock(source, header, block, options)
 }
 
 /**
@@ -164,12 +162,6 @@ function printBody(
   statement: RequirementBlockStatement,
 ): Doc {
   const { opening, closing } = findBlockBraces(source, statement)
-  const header = printLine(
-    source,
-    options,
-    layoutBlockOpening(source, statement, opening),
-    statementDepth,
-  )
   const block = printBlock<RequirementBodyItem>(
     narrowPath(path, statement.type).map(print, "body"),
     source,
@@ -181,13 +173,17 @@ function printBody(
     },
     bodyBlockRules(source, options),
   )
-  return printClosedBlock(
-    openingLine(header, block, false),
+  const header = openingLine(
+    printLine(
+      source,
+      options,
+      layoutBlockOpening(source, statement, opening),
+      statementDepth,
+    ),
     block,
-    closing.value,
-    statementDepth,
-    options,
+    false,
   )
+  return printClosedBlock(header, block, closing.value, statementDepth, options)
 }
 
 /**
@@ -201,13 +197,6 @@ function statementBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
 ): BlockRules<RequirementStatement> {
-  /** A direction brought to its colon stands at the first column. */
-  function statementIndentation(
-    statement: RequirementStatement,
-  ): string | undefined {
-    return isDirectionBroughtToTheColon(source, statement) ? "" : undefined
-  }
-
   return {
     indentationAfterTitle: indentationOf(options, statementDepth),
     kept: findRequirementKeptLines(source),
@@ -217,8 +206,12 @@ function statementBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
-    keptIndentationOf: statementIndentation,
-    writtenIndentationOf: statementIndentation,
+    readsDirectiveLineWhitespaceAfter: (statement) =>
+      readsWhitespaceAfterTitleName(source, statement),
+    keptIndentationOf: (statement) =>
+      isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
+    writtenIndentationOf: (statement) =>
+      isDirectionBroughtToTheColon(source, statement) ? "" : undefined,
   }
 }
 
@@ -235,5 +228,48 @@ function bodyBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    readsDirectiveLineWhitespaceAfter: (item) =>
+      readsWhitespaceAfterTitleName(source, item),
+  }
+}
+
+/**
+ * Whether the statement or field ends with the unquoted name or value `title`,
+ * and the whitespace before a directive on a later line would follow it. The
+ * lexer reads `title`, one whitespace character, a line feed included, and
+ * more characters on the next line as a title, which the grammar rejects, so
+ * the directive lines after it stand at the first column
+ * (docs/requirement.md, Directives). The names of a `class`, `classDef`, or
+ * `style` statement are read in another context.
+ */
+function readsWhitespaceAfterTitleName(
+  source: Source,
+  statement: RequirementStatement | RequirementBodyItem,
+): boolean {
+  const last = findClosingName(statement)
+  if (last === undefined) return false
+  const text =
+    last.type === "RequirementIdentifier"
+      ? last.name
+      : last.type === "RequirementLiteral"
+        ? last.value
+        : ""
+  return readsIndentationAfterTitle(source, text, last.range[1])
+}
+
+/** The name or value that the statement context reads at the end of the statement or field. */
+function findClosingName(
+  statement: RequirementStatement | RequirementBodyItem,
+) {
+  switch (statement.type) {
+    case "RequirementRelationshipStatement":
+      return statement.right
+    case "RequirementClassShorthandStatement":
+      return statement.cssClasses.at(-1)
+    case "RequirementValueField":
+    case "RequirementElementField":
+      return statement.value
+    default:
+      return undefined
   }
 }
