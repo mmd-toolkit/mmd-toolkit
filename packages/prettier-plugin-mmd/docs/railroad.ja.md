@@ -2456,8 +2456,8 @@ railroad-peg-beta
 mermaid.js は、`style` か `classDef` を含む行で、
 `:` の後に空白なしで `#` が続くと、行の最後の `;` を無視することがあります。
 railroad では、この `;` が必須の規則終端や ABNF のコメント印になりえます。
-コメントの本文や図固有の隠れたディレクティブの外にある `;` は、
-整形しても、mermaid.js が無視するかどうかを変えません。
+コメントの本文や図固有の隠れたディレクティブの外にある `;` は、整形しても、
+mermaid.js が無視するかどうかを変えません。
 そのような `:` と `#` の間の隙間は、空白の有無を保ちます。
 結合するとそのような `;` の読みが変わる行は、結合しません。
 コメントの前の空白（[コメント](#コメント)を参照）も、間の空白に数えます。
@@ -2618,6 +2618,44 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-comment-semicolon-split-at-line-of-comment]
 [fixture: railroad/semicolons/ir-call-after-multiline-comment]
 
+`%%` のコメントが
+[図固有の隠れたディレクティブ](#hidden-form-の保持)になる場合も数えます。
+`styleclassDef`、改行、`=terminal(":") ;%%{!#;}%% %%;{!x`、
+`b=terminal("y");%%{!tail}%%` では、
+mermaid.js は結合した行の `%%;{!x` の `;` を無視し、
+そこから最後の `}%%` までをディレクティブと読んで、`b` の規則を失います。
+`=terminal(":") ;%%{!#;}%% %%{!x};%% junk` では、
+`junk` の前でディレクティブを閉じ、テキストを拒否します。
+どちらも最初の規則は書かれたままにします。
+
+[fixture: railroad/semicolons/ir-comment-opens-directive-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-comment-closes-directive-by-ignored-semicolon]
+
+ディレクティブになるコメントより後の `;` も関係します。
+`a=terminal("x");%%{!x`、改行、
+`/*style:#}%;% */ b=optional(terminal("y"));/*;*/` では、
+呼び出しを引数の行に分けると、mermaid.js が `}%;%` の `;` を無視して、
+`%%{!x` から `}%%` までを 1 つのディレクティブと読みます。
+そのため 2 つ目の規則は書かれたまま印字します。
+
+[fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
+
+最初の規則より前の行は書かれたまま読みます。
+そこで無視される `;` が、規則に届く隠れたディレクティブを作ることがあります。
+そのため `railroad-beta /*style:#*/%%;{!p`、改行、
+`style:#; }%% a=optional(terminal("x"));%%{!;}%%` は、
+呼び出しを引数の行に分けて印字します。
+ヘッダーの行の `;` は、書かれた形でも印字した形でも、
+このディレクティブを作ります。
+
+[fixture: railroad/semicolons/ir-hidden-directive-from-header-line]
+
+そのような行で閉じるディレクティブも、ディレクティブのままです。
+`railroad-beta /*style:#*/%%;{!p}%%` の後の `a=terminal("style");%%{!}%% b` と
+`=terminal(":") ;%%{!#;}%%` は結合します。
+
+[fixture: railroad/semicolons/ir-hidden-directive-closed-on-header-line]
+
 [図固有の隠れたディレクティブ](#hidden-form-の保持)も、
 この判定では始まりと終わりだけを見ます。
 `a=terminal("style");%%{!}%% b` と `=terminal(":") ;%%{!#;}%%` の 2 行は、
@@ -2628,8 +2666,8 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
 
 `style=optional(terminal("x"));%%{!:#};%%` の次の行に
-`b=terminal("y");%%{!tail}%%` がある場合は、
-`};%%` の `;` を無視すると、最初のディレクティブを閉じる `}%%` ができます。
+`b=terminal("y");%%{!tail}%%` がある場合は、`};%%` の `;` を無視すると、
+最初のディレクティブを閉じる `}%%` ができます。
 呼び出しを引数の行に分けると、mermaid.js がその `;` を読み、
 `b` の規則がディレクティブに取り込まれるので、
 最初の規則を書かれたまま印字します。

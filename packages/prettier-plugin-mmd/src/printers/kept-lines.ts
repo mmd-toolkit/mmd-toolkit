@@ -26,6 +26,7 @@ import {
   isAtLineEnd,
   isClosedDirective,
   isCssWhitespace,
+  findHiddenForms,
   isHiddenForm,
   isSeparatorGapReadAsSpaces,
   isInlineWhitespace,
@@ -2545,22 +2546,88 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   return omitted
 }
 
-/** Closing marks of railroad block comments and native hidden directives. */
+/** Closing marks of railroad block comments. */
 const railroadClosingMarks: ReadonlyMap<string, string> = new Map([
   ["/*", "*/"],
   ["(*", "*)"],
-  ["%%{", "}%%"],
 ])
+
+/**
+ * Where the native hidden directive that the lexer reads at `start` ends, with
+ * the `;` at the offsets in `ignored` removed: after the first `}%%` that
+ * follows its `%%{` and that whitespace or the end of the text follows
+ * (diagrams/railroad.md, Native hidden forms). Undefined where the lexer reads
+ * no directive there.
+ */
+function findHiddenDirectiveEnd(
+  source: Source,
+  start: number,
+  ignored: ReadonlySet<number>,
+): number | undefined {
+  const { text } = source
+
+  /** The first offset at or after `offset` that the lexer reads. */
+  function read(offset: number): number {
+    let at = offset
+    for (;;) {
+      const next = skipRemovedBeforeLineRule(source, at)
+      if (next !== at) at = next
+      else if (ignored.has(at)) at++
+      else return at
+    }
+  }
+
+  let at = start
+  for (const character of "%%{") {
+    at = read(at)
+    if (text[at] !== character) return undefined
+    at++
+  }
+  let lastThree = ""
+  for (at = read(at); at < text.length; at = read(at)) {
+    lastThree = (lastThree + text[at]).slice(-3)
+    at++
+    if (lastThree !== "}%%") continue
+    const next = read(at)
+    if (next >= text.length || isWhitespace(text[next])) return at
+  }
+  return undefined
+}
+
+/**
+ * Whether every `%%` comment and native hidden directive that starts at or
+ * before `offset` is read as written with the `;` at the offsets in `printed`
+ * removed: a comment as a comment, and a directive with the same end. A `;`
+ * can close a directive that an earlier comment opens, and a comment is one
+ * that no `}%%` closes (diagrams/railroad.md, Native hidden forms).
+ */
+function percentFormsReadAsWritten(
+  source: Source,
+  offset: number,
+  printed: ReadonlySet<number>,
+): boolean {
+  const comments = source.trivia.filter(
+    (item) => item.type === "Comment" && item.mark === "%%",
+  )
+  return [...findHiddenForms(source), ...comments].every((form) => {
+    const [start, end] = form.range
+    // The line rule reads no comment line of mermaid.js.
+    if (start > offset || skipRemovedBeforeLineRule(source, start) !== start)
+      return true
+    const directiveEnd = isHiddenForm(form) ? end : undefined
+    return findHiddenDirectiveEnd(source, start, printed) === directiveEnd
+  })
+}
 
 /**
  * Whether the line rule reads the `;` at `offset` as it reads the written text,
  * where it ignores the `;` at the offsets in `written` in the written text and
  * at those in `printed` in the printed lines. Inside a comment or a native
- * hidden directive, only a change to where it begins or ends counts. A line
+ * hidden directive, only a change to where it begins or ends, or to which of
+ * the two it is, counts (see `percentFormsReadAsWritten`). A line
  * comment also holds a `;` after it on its line that the line rule takes away
- * from the written text. A block comment ends at its first closing mark. A
- * hidden directive ends at the first `}%%` followed by whitespace or the end of
- * the text (diagrams/railroad.md, Native comments and Native hidden forms).
+ * from the written text. A block comment ends at its first closing mark
+ * (diagrams/railroad.md, Native comments and Native hidden forms).
  */
 function readsAsWritten(
   source: Source,
@@ -2585,9 +2652,14 @@ function readsAsWritten(
   const closing = railroadClosingMarks.get(mark)
   if (
     offset >= end &&
-    (closing !== undefined || source.text.slice(end, offset).includes("\n"))
+    (closing !== undefined ||
+      mark === "%%{" ||
+      source.text.slice(end, offset).includes("\n"))
   )
     return false
+  if (!percentFormsReadAsWritten(source, offset, printed)) return false
+  // Where a hidden directive begins and ends is read with the others.
+  if (mark === "%%{") return true
   let text = ""
   for (let at = start; at < end; at++) {
     const next = skipRemovedBeforeLineRule(source, at)
@@ -2596,16 +2668,7 @@ function readsAsWritten(
   }
   if (!text.startsWith(mark)) return false
   if (closing === undefined) return true
-  for (
-    let at = text.indexOf(closing, mark.length);
-    at !== -1;
-    at = text.indexOf(closing, at + closing.length)
-  ) {
-    const after = at + closing.length
-    if (after === text.length) return true
-    if (item.type === "Comment" || isWhitespace(text[after])) return false
-  }
-  return false
+  return text.indexOf(closing, mark.length) + closing.length === text.length
 }
 
 /**
@@ -2691,10 +2754,16 @@ export function findRereadRanges(
   }
   endLine()
 
-  const written = readSegments(source, start, source.text.length, {
+  const written = readSegments(source, 0, source.text.length, {
     asLineRule: true,
   }).filter((segment) => segment.offsets.length > 0)
   const writtenIgnored = new Set(ignoredSemicolonsIn(written))
+  // The lines before `start` are not read again: the line rule ignores there
+  // what it ignores as written, and such a `;` can decide where a comment or a
+  // directive that reaches a later line begins or ends.
+  for (const offset of writtenIgnored) {
+    if (offset < start) ignored.add(offset)
+  }
   return lines.flatMap((line) => {
     const inSource = line.offsets.filter((offset) => offset >= 0)
     return line.offsets

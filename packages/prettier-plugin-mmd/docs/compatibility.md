@@ -24167,8 +24167,7 @@ formatting could reject a rule or turn comment text into code. The formatter
 therefore checks how the printed lines read (see
 [Semicolons](./railroad.md#semicolons)). A `;` inside a comment or a native
 hidden directive affects this check only if the comment or directive would begin
-or end elsewhere. Words found only inside removed directives do not protect a
-line.
+or end elsewhere.
 
 [fixture: railroad/semicolons/ir-hidden-directive-semicolon-allows-join]
 [fixture: railroad/semicolons/ir-hidden-directive-closed-by-ignored-semicolon]

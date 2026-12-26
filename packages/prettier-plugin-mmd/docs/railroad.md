@@ -2494,6 +2494,40 @@ railroad/semicolons/ir-semicolon-after-line-comment] [fixture:
 railroad/semicolons/ir-comment-semicolon-split-at-line-of-comment] [fixture:
 railroad/semicolons/ir-call-after-multiline-comment]
 
+A `%%` comment also counts where it would then be a
+[native hidden directive](#hidden-forms). In `styleclassDef`, a line break,
+`=terminal(":") ;%%{!#;}%% %%;{!x`, and `b=terminal("y");%%{!tail}%%`,
+mermaid.js would ignore the `;` of `%%;{!x` on the joined line and read a
+directive from there to the last `}%%`, without the rule of `b`. In
+`=terminal(":") ;%%{!#;}%% %%{!x};%% junk` it would close a directive before
+`junk` and reject the text. The first rule of both stays as written.
+
+[fixture: railroad/semicolons/ir-comment-opens-directive-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-comment-closes-directive-by-ignored-semicolon]
+
+The `;` can also stand after the comment that becomes a directive. In
+`a=terminal("x");%%{!x`, a line break, and
+`/*style:#}%;% */ b=optional(terminal("y"));/*;*/`, breaking the call into
+argument lines would make mermaid.js ignore the `;` in `}%;%` and read one
+directive from `%%{!x` to `}%%`, so the second rule is printed as written.
+
+[fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
+
+The lines before the first rule are read as written, and a `;` that is ignored
+there can make a hidden directive that reaches a rule. So
+`railroad-beta /*style:#*/%%;{!p`, a line break, and
+`style:#; }%% a=optional(terminal("x"));%%{!;}%%` have the call printed in
+argument lines: the `;` of the header line makes the directive, as written and
+as printed.
+
+[fixture: railroad/semicolons/ir-hidden-directive-from-header-line]
+
+A directive that ends on such a line stays one: after
+`railroad-beta /*style:#*/%%;{!p}%%`, the lines `a=terminal("style");%%{!}%% b`
+and `=terminal(":") ;%%{!#;}%%` are joined.
+
+[fixture: railroad/semicolons/ir-hidden-directive-closed-on-header-line]
+
 For a [native hidden directive](#hidden-forms), this check likewise considers
 only where the directive begins and ends. The two lines
 `a=terminal("style");%%{!}%% b` and `=terminal(":") ;%%{!#;}%%` are printed as
