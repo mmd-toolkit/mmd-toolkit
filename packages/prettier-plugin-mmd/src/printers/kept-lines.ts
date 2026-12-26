@@ -23,6 +23,7 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
+import { findRespellings } from "./spelling.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
@@ -371,14 +372,18 @@ export function ignoredSemicolonAtCommentEnd(
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
  * as one after it is. With `start` or `end`, read just that part of the line.
+ * With `edits`, use the spacing of the printed line.
  */
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
   end: number = lineEndOf(source, offset),
+  edits: readonly TextEdit[] = [],
 ): boolean {
-  return ignoredSemicolonsIn(readSegments(source, start, end)).includes(offset)
+  return ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  ).includes(offset)
 }
 
 /**
@@ -2625,6 +2630,24 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * The colons that the printer leaves out of the lines it prints: those of a
+ * `::=` (see `omittedEbnfColonsOf`) and the one of a radar or cynefin header.
+ */
+function printedOmittedColonsOf(source: Source): ReadonlySet<number> {
+  const omitted = omittedEbnfColonsOf(source)
+  const { type } = source.root.body
+  if (type !== "CynefinDiagram" && type !== "RadarDiagram") return omitted
+  const respellings = findRespellings(source)
+  const headerColons = source.root.tokens
+    .filter(
+      (token) =>
+        token.value === ":" && respellings.get(token.range[0])?.text === "",
+    )
+    .map((token) => token.range[0])
+  return new Set([...omitted, ...headerColons])
+}
+
+/**
  * The units of `kept` that have to stay as written: each, in order, is given up
  * where the text then still reads as written (docs/railroad.md, Semicolons).
  */
@@ -2883,7 +2906,7 @@ function findStyleRuleStretches(
     source,
     findPrintedLineCuts(source),
     printedIgnoredSemicolonsOf(source),
-    omittedEbnfColonsOf(source),
+    printedOmittedColonsOf(source),
   )
   styleRuleStretchesBySource.set(source, stretches)
   return stretches
