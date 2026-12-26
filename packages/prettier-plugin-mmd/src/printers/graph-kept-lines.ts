@@ -3,6 +3,7 @@ import {
   isEmptyStatementInBlock,
 } from "./accessibility-form.ts"
 import { appendItems, findNodes } from "./collections.ts"
+import { nameText, subgraphId } from "./flowchart-clusters.ts"
 import type {
   FlowchartStyleStatement,
   AgentflowStyleStatement,
@@ -310,8 +311,7 @@ function isFollowedByColon(source: Source, offset: number): boolean {
   while (
     (tokens[index]?.value === ";" &&
       !isEmptyStatementInBlock(source, tokens[index].range)) ||
-    tokens[index]?.type === "Directive" ||
-    tokens[index]?.type === "IgnoredSemicolon"
+    tokens[index]?.type === "Directive"
   )
     index++
   const next = tokens[index]
@@ -944,10 +944,11 @@ const memberSemicolons = new WeakMap<Source, number | undefined>()
 /**
  * Whether the `;` at `offset` is the empty statement that the member `;` of the
  * Db comes from. mermaid.js keeps each member once, in the subgraph or the flow
- * that closes first with it (db-from-tree/flowchart.md, Subgraphs), so losing
- * any other empty statement leaves the members as they are. A `;` in a `global`
- * takes the member from every flow (db-from-tree/agentflow.md, Names and
- * flows), so that one counts instead.
+ * that closes first with it and is not `;` itself, which is never its own
+ * member (db-from-tree/flowchart.md, Subgraphs), so losing any other empty
+ * statement leaves the members as they are. A `;` in a `global` takes the
+ * member from every flow (db-from-tree/agentflow.md, Names and flows), so that
+ * one counts instead.
  */
 export function givesMemberSemicolon(source: Source, offset: number): boolean {
   if (!memberSemicolons.has(source)) {
@@ -960,6 +961,13 @@ export function givesMemberSemicolon(source: Source, offset: number): boolean {
           statement.type === "AgentflowEmptyStatement",
       )
       if (empty === undefined) continue
+      const isItsOwnMember =
+        (block.type === "FlowchartSubgraphStatement" &&
+          subgraphId(source, block, 0) === ";") ||
+        (block.type === "AgentflowFlowStatement" &&
+          block.name !== null &&
+          nameText(block.name) === ";")
+      if (isItsOwnMember) continue
       if (block.type === "AgentflowGlobalStatement") global ??= empty.range
       else if (block.range[1] < close) {
         member = empty.range
