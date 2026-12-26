@@ -145,6 +145,50 @@ function addDirectionsKeptAsTD(facts: Facts, found: Set<number>): void {
   }
 }
 
+const takenDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets of the direction statements of the subgraphs and the flows whose
+ * value a version that counts takes. In a flowchart, the last one of the first
+ * subgraph with each id that has one: the pinned mermaid.js takes the direction
+ * of the first subgraph with the id (db-from-tree/flowchart.md, Subgraphs), and
+ * 10.9.8 draws that of the first one with a direction statement. 10.9.8 does
+ * not count for a swimlane diagram, where it is the last one of the first
+ * subgraph with each id, if that has one. In an agentflow diagram, the last one
+ * of all the flows with each id
+ * (db-from-tree/agentflow.md, Names and flows). A statement is listed where
+ * either reading of a name after spaces (`SpacedNameId`) gives it, as the
+ * versions that count differ there.
+ */
+export function directionsTaken(source: Source): ReadonlySet<number> {
+  const cached = takenDirectionsBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body } = source.root
+  const found = new Set<number>()
+  if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram") {
+    const isSwimlane = source.root.diagramType === "swimlane"
+    for (const spacedNameId of ["generated", "name"] as const) {
+      // The statement whose value each id takes; of a swimlane diagram, none
+      // where the first subgraph with the id has none.
+      const taken = new Map<string, number | undefined>()
+      for (const { id, directions } of factsOf(source, body, spacedNameId)
+        .clusters) {
+        const last = directions.at(-1)
+        if (body.type === "AgentflowDiagram") {
+          if (last !== undefined) taken.set(id, last)
+        } else if (!taken.has(id) && (last !== undefined || isSwimlane)) {
+          taken.set(id, last)
+        }
+      }
+      for (const offset of taken.values()) {
+        if (offset !== undefined) found.add(offset)
+      }
+    }
+  }
+  takenDirectionsBySource.set(source, found)
+  return found
+}
+
 /**
  * The subgraphs with the members that are nodes of the figure: a member that is
  * no vertex and no subgraph, such as the value of an accessibility statement or
