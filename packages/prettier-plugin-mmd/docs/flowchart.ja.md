@@ -1268,14 +1268,14 @@ subgraph を開く行も、同じように `end` を残します。
 [fixture: semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive]
 [fixture: semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
 
-その `;` がないと、mermaid.js が subgraph に違う member を並べる所でも、
-`end` は行に残ります。
+自分の行に置くと行の規則が member である `;` を無視するようになり、
+その `;` がないと mermaid.js が subgraph に並べる member が、
+順番まで同じにはならない所でも、`end` は行に残ります。
 subgraph の中の `x["style:#x;"];; %%{init: {}}%% end;` は行に残ります。
-mermaid.js は同じ member を 1 度だけ持つので、ほかの何かも `;` を与える所、
-たとえば同じ subgraph の前の行に `;` があるか、
-中に id が `;` の subgraph がある所では、この `;` を失っても何も変わらず、
-`end` は自分の行に移ります。
-いくつかの行の `;` をすべて失うときにだけ member がなくなる所では、
+mermaid.js は同じ member を 1 度だけ持つので、
+そういう `;` がなくても一覧が同じことがあり、
+その `;` は `end` を行に残しません。
+いくつかの行が `;` を失って初めて一覧が変わる所では、
 そのうち最初の行が残ります。
 
 [fixture: semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
@@ -1290,6 +1290,7 @@ mermaid.js は同じ member を 1 度だけ持つので、ほかの何かも `;`
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-later-line-of-its-own-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
 [fixture: semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
+[fixture: semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。

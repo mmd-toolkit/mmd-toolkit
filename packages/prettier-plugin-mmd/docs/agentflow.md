@@ -2664,14 +2664,14 @@ semicolons/end-moved-after-a-bare-connector-name] [fixture:
 semicolons/end-kept-after-a-flow-title-before-a-directive] [fixture:
 semicolons/end-moved-after-a-flow-title-and-data-block]
 
-The `end` also stays on its line where mermaid.js would list other members in
-the flows without the `;`, as [Semicolons](./flowchart.md#semicolons) describes
-for the subgraphs. A `;` statement in a `global` takes that member from every
-flow, so a `global` keeps its `end` where a flow would list the `;` without it,
-as where a flow holds a `flow ";"` and the `global` follows it. Where the only
-`;` statements of the flows stand on lines that could lose them, no flow lists
-the `;` either way, and both the `end` of the `global` and those of the flows go
-to lines of their own.
+The `end` also stays on its line where a line of its own would let the line rule
+ignore a `;` that is a member, and without that `;` the members that mermaid.js
+lists in the flows would not be the same, in the same order, as
+[Semicolons](./flowchart.md#semicolons) describes for the subgraphs. A `;`
+statement in a `global` takes that member from every flow, so where a `global`
+holds one, no `;` of a flow keeps an `end` on its line. The `global` then keeps
+its own `end` where, without its `;`, a flow would list one, as where a flow
+holds a `flow ";"` and the `global` follows it.
 
 [fixture: semicolons/end-moved-after-a-second-member-semicolon] [fixture:
 semicolons/end-kept-after-the-member-semicolon-of-a-global] [fixture:
@@ -2684,6 +2684,8 @@ semicolons/end-moved-after-a-member-semicolon-that-a-redeclaration-gives]
 [fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
 [fixture:
 semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
+[fixture:
+semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

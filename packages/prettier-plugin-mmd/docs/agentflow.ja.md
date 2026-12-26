@@ -2888,15 +2888,15 @@ agentflow でも同じです。
 [fixture: semicolons/end-kept-after-a-flow-title-before-a-directive]
 [fixture: semicolons/end-moved-after-a-flow-title-and-data-block]
 
-`;` の文がないと mermaid.js が flow に違う member を並べる所でも、
-`end` は行に残ります。
+自分の行に置くと行の規則が member である `;` を無視するようになり、
+その `;` がないと mermaid.js が flow に並べる member が、
+順番まで同じにはならない所でも、`end` は行に残ります。
 subgraph については[セミコロン](./flowchart.ja.md#セミコロン)が述べます。
 `global` の中の `;` の文は、すべての flow からその member を除くので、
-それがないと flow が `;` を並べる所では、`global` は `end` を行に残します。
+`global` がそれを持つ所では、flow の `;` は `end` を行に残しません。
+そのうえで `global` は、自分の `;` がないと `;` を並べる flow がある所で、
+自分の `end` を行に残します。
 flow が `flow ";"` を持ち、その後に `global` がある所がその例です。
-flow の `;` の文が、それを失いうる行にしかない所では、
-どちらにしても `;` を並べる flow はないので、
-`global` の `end` も flow の `end` も自分の行に移ります。
 
 [fixture: semicolons/end-moved-after-a-second-member-semicolon]
 [fixture: semicolons/end-kept-after-the-member-semicolon-of-a-global]
@@ -2908,6 +2908,7 @@ flow の `;` の文が、それを失いうる行にしかない所では、
 [fixture: semicolons/end-kept-after-a-global-semicolon-that-keeps-a-member-out]
 [fixture: semicolons/end-moved-after-member-semicolons-of-a-global-and-a-flow]
 [fixture: semicolons/end-kept-after-a-global-semicolon-before-a-flow-line-that-stays]
+[fixture: semicolons/end-kept-after-a-global-semicolon-where-a-child-flow-gives-the-member]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]

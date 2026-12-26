@@ -1227,13 +1227,13 @@ semicolons/end-kept-after-a-subgraph-name-before-a-directive] [fixture:
 semicolons/end-kept-after-a-quoted-subgraph-name-before-a-directive] [fixture:
 semicolons/end-kept-after-a-markdown-subgraph-name-before-a-directive]
 
-It stays too where mermaid.js would list other members in the subgraphs without
-that `;`: `x["style:#x;"];; %%{init: {}}%% end;` in a subgraph stays on its
-line. mermaid.js keeps each member once, so where something else gives the `;`
-as well, such as a `;` on an earlier line of the subgraph or a subgraph with the
-id `;` inside it, losing this one changes nothing, and the `end` goes to a line
-of its own. Where the member is lost only with the `;` of several lines
-together, the first of those lines stays.
+It stays too where a line of its own would let the line rule ignore a `;` that
+is a member, and without that `;` the members that mermaid.js lists in the
+subgraphs would not be the same, in the same order:
+`x["style:#x;"];; %%{init: {}}%% end;` in a subgraph stays on its line.
+mermaid.js keeps each member once, so the lists can be the same without such a
+`;`, which then does not keep the `end` on its line. Where the lists change only
+once several lines have lost their `;`, the first of those lines stays.
 
 [fixture:
 semicolons/end-kept-after-the-first-member-semicolon-before-a-directive]
@@ -1254,6 +1254,8 @@ semicolons/end-moved-after-a-member-semicolon-that-a-later-line-of-its-own-gives
 semicolons/end-moved-after-a-member-semicolon-that-a-line-with-a-value-semicolon-gives]
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-line-printed-as-written-gives]
+[fixture:
+semicolons/end-kept-after-a-member-semicolon-that-a-redeclaration-gives-later-in-the-list]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the
