@@ -2,6 +2,7 @@ import type { Node, Range, Root, Token } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
+import { isDroppedBeforeComment } from "./gap.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
@@ -23,6 +24,7 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
+import { findRespellings } from "./spelling.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
@@ -371,14 +373,18 @@ export function ignoredSemicolonAtCommentEnd(
  * (common.md, The `style` and `classDef` lines), whether or not the tree has it
  * as a token: a `;` inside a comment that the line rule ignores is read through,
  * as one after it is. With `start` or `end`, read just that part of the line.
+ * With `edits`, use the spacing of the printed line.
  */
 export function isIgnoredByLineRule(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
   end: number = lineEndOf(source, offset),
+  edits: readonly TextEdit[] = [],
 ): boolean {
-  return ignoredSemicolonsIn(readSegments(source, start, end)).includes(offset)
+  return ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  ).includes(offset)
 }
 
 /**
@@ -2365,6 +2371,27 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * Whether the edits change which `;` the line rule ignores in the text from
+ * `start` to the end of its line: one that it ignores as written is read, or
+ * one that is read is ignored.
+ */
+export function editsChangeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const end = lineEndOf(source, start)
+  const written = ignoredSemicolonsIn(readSegments(source, start, end))
+  const printed = ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  )
+  return (
+    printed.length !== written.length ||
+    printed.some((offset, index) => offset !== written[index])
+  )
+}
+
+/**
  * The `;` on the line of `start` that the line rule ignores as written and no
  * longer ignores once the edits are made.
  */
@@ -2622,6 +2649,24 @@ export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   }
   omittedEbnfColonsBySource.set(source, omitted)
   return omitted
+}
+
+/**
+ * The colons that the printer leaves out of the lines it prints: those of a
+ * `::=` (see `omittedEbnfColonsOf`) and the one of a radar or cynefin header.
+ */
+function printedOmittedColonsOf(source: Source): ReadonlySet<number> {
+  const omitted = omittedEbnfColonsOf(source)
+  const { type } = source.root.body
+  if (type !== "CynefinDiagram" && type !== "RadarDiagram") return omitted
+  const respellings = findRespellings(source)
+  const headerColons = source.root.tokens
+    .filter(
+      (token) =>
+        token.value === ":" && respellings.get(token.range[0])?.text === "",
+    )
+    .map((token) => token.range[0])
+  return new Set([...omitted, ...headerColons])
 }
 
 /**
@@ -2883,7 +2928,7 @@ function findStyleRuleStretches(
     source,
     findPrintedLineCuts(source),
     printedIgnoredSemicolonsOf(source),
-    omittedEbnfColonsOf(source),
+    printedOmittedColonsOf(source),
   )
   styleRuleStretchesBySource.set(source, stretches)
   return stretches
@@ -3898,7 +3943,10 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
-          (dropsEach && isDroppedSemicolon(source, offset)))
+          (dropsEach &&
+            (isDroppedSemicolon(source, offset) ||
+              (source.root.body.type === "AgentflowDiagram" &&
+                isDroppedBeforeComment(source, offset)))))
       )
         dropped.add(offset)
     }

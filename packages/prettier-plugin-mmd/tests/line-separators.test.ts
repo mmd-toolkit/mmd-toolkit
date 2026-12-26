@@ -1758,6 +1758,36 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  accDescr: a\n  A\n",
   ],
   [
+    "U+2028 before the text of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028 :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2029 before the text of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2029a :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr {\u2029a :#x;}\n',
+  ],
+  [
+    "U+2028 between the keyword and the brace of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr\u2028{ :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr\u2028{ :#x;}\n',
+  ],
+  [
+    "U+2028 before a flowchart description text that holds U+2029 after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028style\u2029:#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr: style\u2029:#x;\n',
+  ],
+  [
+    "U+2028 before the text of a swimlane description block after a style word",
+    'swimlane-beta LR\nA["style;"];accDescr {\u2028 :#x;}\n',
+    'swimlane-beta LR\n  A["style;"];accDescr {\u2028 :#x;}\n',
+  ],
+  [
+    "U+2028 before the text of a sequence diagram description block after a style word",
+    "sequenceDiagram\nparticipant style;accDescr {\u2028 :#x;}\n",
+    "sequenceDiagram\n  participant style;accDescr {\u2028 :#x;}\n",
+  ],
+  [
     "U+2028 after the text of a flowchart description block",
     "flowchart LR\naccDescr {a\u2028}\nA\n",
     "flowchart LR\n  accDescr: a\n  A\n",
@@ -10049,6 +10079,16 @@ describe("an indented line of %% alone", () => {
       "quadrant with U+00A0 before %% alone",
       "quadrantChart\nx-axis a\n\u00a0%% \nP: [0.3, 0.4]\n",
       "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
+    ],
+    [
+      "radar header colon after a tab before an unclosed directive",
+      'radar-beta\t%%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]',
+      'radar-beta\t%%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+    ],
+    [
+      "radar header colon before a U+2028 in a directive that is not closed",
+      'radar-beta %%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
     ],
     [
       "radar with U+00A0 before %% alone",
@@ -53433,5 +53473,28 @@ const boundaryBraces: readonly (readonly [string, string, string])[] = [
 describe("a C4 boundary with a Unicode separator before its brace", () => {
   it.each(boundaryBraces)("joins %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("accessibility lines after an unparsed removal", () => {
+  it("gitgraph: unparsed removal after an empty accessibility line", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n',
+    )
+  })
+
+  it("gitgraph: later statements after an unparsed removal", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\ncommit id: "a"\nbranch   dev\ncommit   id: "b"\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  commit id: "a"\n  branch dev\n  commit id: "b"\n',
+    )
+  })
+
+  it("gitgraph: a statement the second removal takes", async () => {
+    await expectKept(
+      'gitGraph\naccTitle:\n%%{%%{x}%%y z %% c}%% commit id: "a"\ncommit   id: "b"\naccDescr:\n%%{%%{x}%%y: !\u2028Z}%%\n',
+      'gitGraph\n  accTitle:\n  %%{%%{x}%%y z %% c}%% commit id: "a"\n  commit   id: "b"\n  accDescr:\n  %%{%%{x}%%y: !\u2028Z}%%\n',
+    )
   })
 })
