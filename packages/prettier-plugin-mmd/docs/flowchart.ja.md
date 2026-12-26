@@ -351,8 +351,8 @@ mermaid.js はそのすべてを残します。
 並びの中の空白を残します。
 空白を入れると足される `;` が `B` より前になるからです。
 自身の id が `;` の subgraph の中では、
-空白を入れると `;` が増える並びの空白を残します。
-`;` が増えると、対象にする版の一部が図を拒否するからです。
+その id のどの `subgraph` の文も `;` を与えないとき、並びの空白を残します。
+空白を入れると最初の `;` が足され、対象にする版の一部が図を拒否するからです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -406,6 +406,9 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-subgraph]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-after-own-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-before-own-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon-declared-twice-claimed]
 [test: U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart]
 [test: U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart]

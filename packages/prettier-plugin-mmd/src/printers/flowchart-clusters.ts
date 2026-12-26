@@ -463,13 +463,32 @@ function firstLaterMember(
 }
 
 /**
+ * Whether `container` is a subgraph with the id `;` to which one of the
+ * statements of that id gives a `;`. The versions before 12.3.0 reject such a
+ * diagram, and 12.3.0 leaves the `;` out, so one more changes nothing.
+ */
+function hasOwnSemicolon(
+  source: Source,
+  container: FlowchartSubgraphStatement | AgentflowFlowStatement,
+): boolean {
+  if (container.type !== "FlowchartSubgraphStatement") return false
+  const taken = claimsOf(source).get(";") ?? Infinity
+  return clustersOfId(source, container).some(
+    ({ id, members, end }) =>
+      id === ";" && members.includes(";") && taken >= end,
+  )
+}
+
+/**
  * Whether a `;` at `offset` in a subgraph or a flow leaves its members as they
  * are: what mermaid.js keeps of the list with that `;` after the statements
  * that end before it is what it keeps of the list without it, or that list and
  * then the `;`, where the `;` is also the first member that a later statement
- * of the same id adds. Not where one of the statements before it may give
- * `hasOwnProperty`, which no member may follow. The ids are those of the pinned
- * version, which reads a name after spaces as the id (`SpacedNameId`).
+ * of the same id adds. It leaves them too in a subgraph with the id `;` that
+ * already has one (`hasOwnSemicolon`). Not where one of the statements before it
+ * may give `hasOwnProperty`, which no member may follow. The ids are those of
+ * the pinned version, which reads a name after spaces as the id
+ * (`SpacedNameId`).
  */
 export function holdsSemicolonMember(
   source: Source,
@@ -525,7 +544,8 @@ export function holdsSemicolonMember(
   return (
     (isSame(kept, withSemicolon) ||
       (isSame([...kept, ";"], withSemicolon) &&
-        firstLaterMember(source, container) === ";")) &&
+        firstLaterMember(source, container) === ";") ||
+      hasOwnSemicolon(source, container)) &&
     !before.some((member) => member.trim() === "hasOwnProperty")
   )
 }
