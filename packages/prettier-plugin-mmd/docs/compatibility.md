@@ -14892,11 +14892,12 @@ architecture/quotes/tag-quote-pair-after-backward-arrow] [fixture:
 wardley/names-and-quotes/space-after-backward-arrow] [fixture:
 flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
 
-A `"` in a comment line or a directive does not count: mermaid.js removes
-comment lines after it rewrites the quotes, and reads a `'` of a directive as
-`"`. The comments and directives are those of the written text, so a `%%{` that
-starts no directive hides nothing, and a `%%` at the start of a line that an
-unclosed directive takes starts no comment.
+A `"` in a comment or a directive does not count: mermaid.js removes comment
+lines after it rewrites the quotes, draws nothing of a comment at the end of a
+line, and reads a `'` of a directive as `"`. The comments and directives are
+those of the written text, so a `%%{` that starts no directive hides nothing,
+and a `%%` at the start of a line that an unclosed directive takes starts no
+comment.
 
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-comment]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-in-directive]

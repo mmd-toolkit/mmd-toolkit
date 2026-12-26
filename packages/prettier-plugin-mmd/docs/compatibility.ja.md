@@ -15001,9 +15001,9 @@ swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
 [fixture: wardley/names-and-quotes/space-after-backward-arrow]
 [fixture: flowchart/link-label-form/swimlane-tag-quote-pair-kept-equals]
 
-コメント行かディレクティブの中の `"` は数えません。
-mermaid.js は引用符を書き換えた後でコメント行を取り除き、
-ディレクティブの `'` は `"` として読むからです。
+コメントかディレクティブの中の `"` は数えません。
+mermaid.js は、引用符を書き換えた後でコメント行を取り除き、
+行の終わりのコメントは描かず、ディレクティブの `'` は `"` として読むからです。
 コメントとディレクティブは、書かれた文のものです。
 そのため、ディレクティブを始めない `%%{` は何も隠さず、
 閉じていないディレクティブが取り込んだ行頭の `%%` は、コメントを始めません。

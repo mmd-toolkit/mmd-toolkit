@@ -181,8 +181,8 @@ export function chooseQuoteMarks(text: string): QuoteMarks | undefined {
  * Marks where the `"` of each respelling are from. A respelling that changes
  * their number quotes or unquotes a text, so the `"` that it adds or leaves out
  * are the outermost ones, and those inside stay. The marks stand at the ends
- * of the text, so what reads its first or last character removes them first
- * (`removeQuoteMarks`).
+ * of the text, so what reads its first or last character or counts its
+ * characters removes them first (`removeQuoteMarks`).
  */
 export function markRespelledQuotes(
   source: Source,
