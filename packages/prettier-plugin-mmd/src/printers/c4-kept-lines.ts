@@ -152,29 +152,43 @@ function findC4LinesEndedAfterBraces(
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const { comment, start } of source.joiningRegions) {
-    const brace = findStructuralTokenEndingBefore(source, comment.range[0])
-    if (brace === undefined) continue
-    const after = separatorAfterBrace(source, brace)
-    if (after === undefined) continue
-    // An ignored `;` belongs to the printed line. The gap after that
-    // segment can itself stay as written (docs/c4.md, Comments).
-    const gapStart = semicolonSegmentEnd(source, brace.range[1])
-    if (after === "breaks-line" && gapStart > brace.range[1]) {
-      const next = findStructuralToken(source, brace.range[1])
-      if (
-        c4KeptGapEnd(
-          source,
-          gapStart,
-          next?.range[0] ?? source.text.length,
-          next !== undefined,
-          indents,
-        ) !== undefined
-      )
-        continue
-    }
-    lines.add(lineStartOf(source, start))
+    if (
+      c4SeparatorBeforeComment(source, comment.range[0], indents) !== undefined
+    )
+      lines.add(lineStartOf(source, start))
   }
   return lines
+}
+
+/**
+ * The decision of `separatorAfterBrace` for the gap before a comment. An
+ * ignored `;` belongs to the printed line. Where the gap after that segment
+ * stays as written, the ordinary comment rules apply (docs/c4.md, Comments).
+ * Where the next statement takes the directives at the start of its line,
+ * `gapEnd` is the start of those directives.
+ */
+export function c4SeparatorBeforeComment(
+  source: Source,
+  offset: number,
+  indents: boolean,
+  gapEnd?: number,
+): "breaks-line" | "keeps-gap" | undefined {
+  const brace = findStructuralTokenEndingBefore(source, offset)
+  if (brace === undefined) return undefined
+  const after = separatorAfterBrace(source, brace)
+  if (after !== "breaks-line") return after
+  const gapStart = semicolonSegmentEnd(source, brace.range[1])
+  if (gapStart === brace.range[1]) return after
+  const next = findStructuralToken(source, brace.range[1])
+  return c4KeptGapEnd(
+    source,
+    gapStart,
+    gapEnd ?? next?.range[0] ?? source.text.length,
+    next !== undefined,
+    indents,
+  ) === undefined
+    ? after
+    : undefined
 }
 
 /**
