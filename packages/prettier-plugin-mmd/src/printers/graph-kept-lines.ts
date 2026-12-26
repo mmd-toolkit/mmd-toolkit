@@ -305,37 +305,50 @@ export function endsWithWordReadWithLineBreaks(
   end: number,
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
-  const keywords =
-    source.root.body.type === "AgentflowDiagram"
-      ? AGENTFLOW_KEYWORDS
-      : FLOWCHART_KEYWORDS
   return words.some((word) => {
-    const start = text.length - word.length
-    if (!text.endsWith(word) || !startsUnit(text, start, keywords)) return false
+    if (!endsWithUnit(source, text, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(text[start - 1]) ||
+      !isDigit(text[text.length - word.length - 1]) ||
       isFollowedByColon(source, end)
     )
   })
 }
 
+/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
+function endsWithUnit(source: Source, text: string, word: string): boolean {
+  const keywords =
+    source.root.body.type === "AgentflowDiagram"
+      ? AGENTFLOW_KEYWORDS
+      : FLOWCHART_KEYWORDS
+  return (
+    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
+  )
+}
+
 /**
  * Whether the first token from `offset` that is no `;` and no directive begins
  * with a `:`. A `;` that is an empty statement of a block stays printed, so it
- * is that first token.
+ * is that first token. Nor does a `:` follow where a directive on the line of a
+ * `;` comes before another `;`: it stays on the printed line with the first.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
+  let semicolon: number | undefined
+  let followsSemicolonOnItsLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
-  while (
-    (tokens[index]?.value === ";" &&
-      !isEmptyStatementInBlock(source, tokens[index].range)) ||
-    tokens[index]?.type === "Directive"
-  )
-    index++
-  const next = tokens[index]
-  return next !== undefined && source.text[next.range[0]] === ":"
+  for (; index < tokens.length; index++) {
+    const { type, value, range } = tokens[index]
+    if (type === "Directive") {
+      followsSemicolonOnItsLine ||=
+        semicolon !== undefined &&
+        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+    } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
+      if (followsSemicolonOnItsLine) return false
+      semicolon = range[0]
+    } else return source.text[range[0]] === ":"
+  }
+  return false
 }
 
 /** The characters that are a unit of their own (rule 17). */

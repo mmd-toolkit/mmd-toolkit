@@ -850,7 +850,10 @@ of one id, and the line is split. After a number, as in `A-->1accDescr`,
 `A-->1accDescr; B;` is split into lines, while `A-->1accTitle;:` stays on one,
 since mermaid.js rejects it on two. A `;` statement in a subgraph is printed, so
 it is the next statement there: `A-->1accDescr;;:` is split in a subgraph, and
-stays on one line outside, where that `;` is dropped.
+stays on one line outside, where that `;` is dropped. Outside a subgraph,
+`A-->1accDescr;%%{x}%%;:` is split too: the directive between the two `;` stays
+on the line, and so does the `;` before it. With the directive on a later line
+than the first `;`, that `;` stays.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
@@ -870,6 +873,10 @@ statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line
 statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon-kept]
 [fixture:
 statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
+[fixture:
+statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 [fixture:
 statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
 [fixture: semicolons/end-kept-after-a-word-after-a-number] [fixture:

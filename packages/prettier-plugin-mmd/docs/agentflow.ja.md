@@ -2913,6 +2913,9 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 `A --> 1accDescr; B;` は行に分けます。
 flow か `global` の中の `;` の文は印字されるので、それがその次の文で、
 そこでは `A --> 1accDescr;;:` も行に分けます。
+`flow` の外の `A --> 1accDescr;%%{x}%%;:` も行を分けます。
+2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
+ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -2928,6 +2931,7 @@ kept-lines/word-after-a-string-separator-kept]
 [fixture: kept-lines/word-after-a-v-separator-kept]
 [fixture: kept-lines/acc-descr-after-a-number-separator-split]
 [fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
+[fixture: kept-lines/separator-before-directive-between-semicolons-and-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。

@@ -899,6 +899,9 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 subgraph の中の `;` の文は印字されるので、そこではそれが次の文です。
 `A-->1accDescr;;:` は subgraph の中では行に分け、
 その `;` が落ちる外側では 1 行のままにします。
+subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
+2 つの `;` の間のディレクティブは行に残り、その前の `;` も残るからです。
+ディレクティブが 1 つ目の `;` より後の行にあるときは、その `;` は残ります。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
@@ -913,6 +916,8 @@ subgraph の中の `;` の文は印字されるので、そこではそれが次
 [fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-colon-on-a-later-line-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-title-before-a-directive-and-a-colon-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-after-a-number-before-a-member-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-split]
+[fixture: statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 [fixture: statements-one-per-line/semicolon-after-acc-descr-before-a-dropped-semicolon-and-a-colon-kept]
 [fixture: semicolons/end-kept-after-a-word-after-a-number]
 [fixture: semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
