@@ -2508,6 +2508,15 @@ this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
+The `;` of a `classDef` stays, though, where only it keeps a `direction` at the
+end of its line and `TB`, `BT`, `RL`, or `LR` on a later line, in any case, from
+being one direction line: mermaid.js reads `classDef c x:y,:direction;`, a line
+break, and `LR` as a class definition and then a state, and without the `;` as a
+direction, which drops the class.
+
+[test: state: keeps the `;` of a classDef between a direction and its value]
+[test: state: keeps the `;` of a classDef before a lower case direction value]
+
 Whitespace immediately before a dropped `;` is dropped with it. Dropping the
 style terminator leaves the spaces and tabs before it at the end of the line,
 where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them.
@@ -2780,6 +2789,24 @@ reason for that column.
 
 [test: accessibility revisions: state next-line-direction-crlf] [test:
 accessibility revisions: state next-line-direction-nbsp]
+
+The same holds for the other statements that go on to a next line. Where joining
+the lines of a `classDef`, a `style`, or a `state` statement would make a
+direction statement of the line on which it starts, its line breaks stay, with
+the usual continuation indentation: `classDef c`, a line break, and
+`direction LR` is printed so, since mermaid.js reads `classDef c direction LR`
+as a direction statement, and the class is lost.
+
+[test: state: keeps the line break of a classDef before a direction line] [test:
+state: keeps the line break of a style before a direction line] [test: state:
+keeps the line break after classDef before a direction line] [test: state: keeps
+the line break after style before a direction line] [test: state: keeps the line
+break after state before a direction line] [test: state: keeps the line break
+after as before a direction line] [test: state: keeps the line break before as
+where it would end a direction line] [test: state: keeps the line break before a
+lower case direction line] [test: state: keeps the line break before a direction
+whose value stands on the next line] [test: state: keeps the line break before a
+direction line in a composite state]
 
 `classDef c` followed by a line `fill:red` is printed as `classDef c fill: red`,
 since [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)

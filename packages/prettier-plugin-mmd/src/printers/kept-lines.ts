@@ -1493,6 +1493,7 @@ export function isDroppedSemicolon(
     ) ||
     source.root.comments.some((comment) => comment.range[1] === offset) ||
     followsLineSeparator(source, offset) ||
+    separatesDirectionFromValue(source, offset) ||
     keepsStyleTerminatorBeforeComment(source, offset)
   ) {
     return false
@@ -4278,6 +4279,95 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the `;` at `offset` is all that keeps a `direction` before it and a
+ * direction value after it from being read as a direction line, which takes
+ * the whole line (docs/er.md, Semicolons at the end of a style statement). A
+ * U+2028 or a U+2029 before the `direction` ends the reach of that line, except
+ * one right after a `,`, which the spacing of styles drops.
+ */
+function separatesDirectionFromValue(source: Source, offset: number): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  // Most `;` have no value after them, so the line is read only where one does.
+  const value = findDirectionValueEnd(
+    source,
+    offset + 1,
+    rule,
+    (at) => source.text[at] === ";",
+  )
+  if (value === undefined) return false
+  const before = textRead(source, lineStartOf(source, offset), offset)
+  let end = before.trimEnd().length
+  while (before[end - 1] === ";")
+    end = before.slice(0, end - 1).trimEnd().length
+  const read = before.slice(0, end)
+  if (!(rule.ignoresCase ? toAsciiLowerCase(read) : read).endsWith("direction"))
+    return false
+  for (let index = 0; index < read.length; index++) {
+    if (
+      isLineSeparator(read[index]) &&
+      !read.slice(0, index).trimEnd().endsWith(",")
+    )
+      return false
+  }
+  return true
+}
+
+/**
+ * Whether putting the text from `start` to `end`, whose line breaks at
+ * `keptBreaks` stay, on one line makes a direction line of it: a `direction`
+ * and a value at or after `unreadFrom`, which mermaid.js does not read as a
+ * direction where they are written, and reads as one from the first character
+ * of their line once they are on it (docs/er.md, Attribute blocks and
+ * Multi-line statements). A U+2028 or a U+2029 ends the reach of the direction
+ * line, but not one right before one of the `items`, which printing drops.
+ */
+export function joinsIntoUnreadDirectionLine(
+  source: Source,
+  [start, end]: Range,
+  items: readonly { readonly range: Range }[],
+  keptBreaks: ReadonlySet<number>,
+  unreadFrom: number,
+): boolean {
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined) return false
+  const itemStarts = new Set(
+    items.map(({ range }) => {
+      let offset = range[0]
+      while (isWhitespace(source.text[offset])) offset++
+      return offset
+    }),
+  )
+  const joinedEnd = Math.min(
+    end,
+    minOf([...keptBreaks].filter((at) => at > start)),
+  )
+  for (const [index, segment] of readSegments(
+    source,
+    start,
+    joinedEnd,
+  ).entries()) {
+    const { text, offsets } = segment
+    const first = offsets[text.length - text.trimStart().length]
+    if (index > 0 && text.trim() !== "" && !itemStarts.has(first)) break
+    const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+    for (
+      let at = read.indexOf("direction");
+      at !== -1;
+      at = read.indexOf("direction", at + 1)
+    ) {
+      const after = offsets[at + "direction".length - 1] + 1
+      if (
+        offsets[at] >= unreadFrom &&
+        findDirectionValueEnd(source, after, rule) !== undefined
+      )
+        return true
+    }
+  }
+  return false
+}
+
+/**
  * Whether a line that joining the line feed at `lineFeed` makes can hold a
  * `direction` and a value, which mermaid.js reads as a direction line that
  * takes the whole line, with the statements that stand on it
@@ -4598,18 +4688,16 @@ const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
 
 /**
  * The kept lines of a diagram that reads a direction line in a description
- * block, as its printer passes them to `printBlock`. Null for a C4 diagram,
- * whose kept lines depend on an option, and for a state diagram, which prints a
- * line that keeps a U+2028 or U+2029 as written. The lines are found once for a
- * source.
+ * block, as its printer passes them to `printBlock`. Null for a diagram type
+ * that `separatorLineRulesOf` gives none, such as a state diagram, which prints
+ * a line that keeps a U+2028 or U+2029 as written. Those of a C4 diagram are
+ * the ones of the usual options, which indent the lines of a block. The lines
+ * are found once for a source.
  */
 function findStayingLines(source: Source): KeptLines | null {
   let kept = stayingLinesBySource.get(source)
   if (kept === undefined) {
-    const found =
-      source.root.body.type === "C4Diagram"
-        ? undefined
-        : separatorLineRulesOf(source).kept
+    const found = separatorLineRulesOf(source).kept
     kept = found === undefined ? null : completeKeptLines(source, found)
     stayingLinesBySource.set(source, kept)
   }

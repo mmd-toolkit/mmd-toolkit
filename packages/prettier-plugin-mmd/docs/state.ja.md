@@ -2747,6 +2747,16 @@ Prettier が関数本体の文を印字する形です。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
+ただし、`;` だけが行の終わりの `direction` と後の行の `TB`、`BT`、`RL`、
+`LR`（大文字小文字を区別しません）を 1 つの方向の行にしないでいる所では、
+`classDef` の `;` を残します。
+mermaid.js は `classDef c x:y,:direction;`、改行、
+`LR` をクラス定義と次の状態として読み、`;` がないと方向の指定として読んで、
+クラスが失われます。
+
+[test: state: keeps the `;` of a classDef between a direction and its value]
+[test: state: keeps the `;` of a classDef before a lower case direction value]
+
 削除する `;` の直前の空白も一緒に削除します。
 スタイルの終端を削除すると、直前の空白とタブは行末に残るので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
@@ -3031,6 +3041,24 @@ state 図で文が次の行に続けられるのは、`state` の後、`as` の�
 
 [test: accessibility revisions: state next-line-direction-crlf]
 [test: accessibility revisions: state next-line-direction-nbsp]
+
+次の行へ続くほかの文も同じです。
+`classDef`、`style`、`state` の文の行をつなぐと、
+文の始まる行が方向の文になるときは、通常の継続の字下げで改行を残します。
+`classDef c`、改行、`direction LR` はそのまま印字します。
+mermaid.js が `classDef c direction LR` を方向の文として読み、
+クラスが失われるためです。
+
+[test: state: keeps the line break of a classDef before a direction line]
+[test: state: keeps the line break of a style before a direction line]
+[test: state: keeps the line break after classDef before a direction line]
+[test: state: keeps the line break after style before a direction line]
+[test: state: keeps the line break after state before a direction line]
+[test: state: keeps the line break after as before a direction line]
+[test: state: keeps the line break before as where it would end a direction line]
+[test: state: keeps the line break before a lower case direction line]
+[test: state: keeps the line break before a direction whose value stands on the next line]
+[test: state: keeps the line break before a direction line in a composite state]
 
 `classDef c` の次の行の `fill:red` は、最初のスタイルの前に、
 [flowchart](./flowchart.ja.md#トークンの間の空白) と

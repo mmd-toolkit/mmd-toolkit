@@ -287,8 +287,19 @@ there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 inside of braces on one line. The spaces and tabs after a `{` that ends its line
 are dropped. A block written on one line stays on one line, with one space
 before its `}` (`T {int a}` on such a line is `T { int a }`), except on a line
-that holds a `;`, where its `}` goes to a line of its own.
+that holds a `;`, where its `}` goes to a line of its own. The attributes do not
+stay on the line of the `{`, though, where printing them there would make a
+direction line of that line, which mermaid.js rejects: printing drops a U+2028
+or a U+2029 between the `{` and an attribute, and in the written text that
+character ends what a direction line can reach. So `A {`, U+2028,
+`int id "direction LR;"`, U+2028, and `}` are printed with the attribute on a
+line of its own. A U+2028 or a U+2029 that stays before `direction`, as in the
+comment of an attribute, keeps the attributes there.
 
+[test: ER: puts an attribute on a line of its own where the line of its `{`
+would be a direction line] [test: ER: moves two attributes off the line of their
+`{` where the second would make a direction line] [test: ER: keeps an attribute
+on the line of its `{` where U+2028 in its comment stops the direction line]
 [fixture: attribute-blocks/semicolon-line-spaces-after-brace] [fixture:
 attribute-blocks/directive-after-opening-brace] [fixture:
 attribute-blocks/block-on-one-line-space-before-the-closing-brace] [fixture:
@@ -1264,30 +1275,33 @@ behind the comment line, and where it is the last direction statement of a
 diagram or a subgraph and the direction would change without it. Elsewhere this
 rule keeps nothing, and a statement that no other rule keeps goes to a line of
 its own, which draws the same. A direction statement on a line that a comment or
-a directive joins to another line stays there, and counts for that question.
-mermaid.js removes no comment line that starts with `%%{`, so a text that still
-starts so once its directives are removed, as `%%{ }%%` does, keeps nothing
-together. On a line that stays in this way, an empty `accDescr` block that holds
-a U+2028 or a U+2029 is printed as written where `{}` would join the line with a
-direction line (see [Line separators](./sequence.md#line-separators)).
+a directive joins to another line stays there, and counts for that question. A
+direction statement that goes to a line of its own after a description block
+that is printed with the `:` does not count for it. mermaid.js removes no
+comment line that starts with `%%{`, so a text that still starts so once its
+directives are removed, as `%%{ }%%` does, keeps nothing together. On a line
+that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+U+2029 is printed as written where `{}` would join the line with a direction
+line (see [Line separators](./sequence.md#line-separators)).
 
-[test: ER: puts a direction line that starts with %%{ on a line of its own]
-[test: ER: keeps a direction line with TB that a comment line splits on its
-line] [test: ER: puts a direction line on a line of its own where a line that a
-comment joins gives the same direction] [test: ER: keeps U+2028 inside an empty
-description block before a direction line on its line] [test: ER: prints {} for
-an empty description block with U+2028 where the direction line leaves its line]
-[test: ER: keeps a direction line that starts with %% on the line of a
-description block] [test: ER: keeps a direction line that starts with %% after
-an attribute block] [test: ER: keeps a direction line that starts with %% after
-a name with U+2028] [test: ER: keeps a direction line that starts with %% on its
-line in a subgraph] [test: ER: puts a direction line that starts with %% on a
-line of its own where a later direction follows] [test: ER: puts a direction
-line that starts with %% on a line of its own where it gives the direction that
-the diagram has] [test: ER: keeps a direction line with TB that starts with %%
-on its line in a subgraph] [test: ER: keeps a direction line over lines that
-starts with %% before a later direction] [test: ER: keeps the last direction
-line where an earlier one stays at the first column]
+[test: ER: keeps the second of two direction lines where the first block is
+written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
+line of its own] [test: ER: keeps a direction line with TB that a comment line
+splits on its line] [test: ER: puts a direction line on a line of its own where
+a line that a comment joins gives the same direction] [test: ER: keeps U+2028
+inside an empty description block before a direction line on its line] [test:
+ER: prints {} for an empty description block with U+2028 where the direction
+line leaves its line] [test: ER: keeps a direction line that starts with %% on
+the line of a description block] [test: ER: keeps a direction line that starts
+with %% after an attribute block] [test: ER: keeps a direction line that starts
+with %% after a name with U+2028] [test: ER: keeps a direction line that starts
+with %% on its line in a subgraph] [test: ER: puts a direction line that starts
+with %% on a line of its own where a later direction follows] [test: ER: puts a
+direction line that starts with %% on a line of its own where it gives the
+direction that the diagram has] [test: ER: keeps a direction line with TB that
+starts with %% on its line in a subgraph] [test: ER: keeps a direction line over
+lines that starts with %% before a later direction] [test: ER: keeps the last
+direction line where an earlier one stays at the first column]
 
 ### Blank lines
 
@@ -3398,13 +3412,18 @@ is dropped.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-Without a `#` in the statement, its terminating `;` unit is dropped, with any
-whitespace before it. [Flowchart](./flowchart.md#semicolons) and
-[swimlane](./flowchart.md#semicolons) diagrams drop this statement terminator
-too; [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
-gives this form.
+Without a `#` in the statement, its terminating `;` unit is dropped, with the
+whitespace before it. Other whitespace that touches the last style, such as a
+no-break space, stays, as in a statement that no `;` ends.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this statement terminator too;
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
+this form.
 
-[fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators]
+[fixture: semicolons-at-the-end-of-a-style-statement/unit-terminators] [test:
+ER: keeps a no-break space that touches the last style before the dropped `;`]
+[test: ER: keeps U+3000 that touches the last style before the dropped `;`]
+[test: ER: drops a no-break space after a space before the dropped `;`]
 
 Where the directives between the last style and that unit touch the style and
 each other, they stay where they are, the `;` is dropped, and the styles are
@@ -3454,6 +3473,27 @@ An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+
+A `;` also stays where only it keeps a `direction` and its value from being one
+direction line: the line before the `;` ends with `direction`, and `TB`, `BT`,
+`RL`, or `LR` follows on a later line, all in any case. mermaid.js reads
+`style A x:y,:direction;`, a line break, and `LR` as a style and then a
+statement, and without the `;` as a direction, which drops the style. A U+2028
+or a U+2029 before `direction` on that line ends what a direction line can
+reach, so the `;` is dropped there, except where the character stands after a
+`,`, from where the spacing of styles drops it.
+
+[test: ER: keeps the `;` of a style between a direction and its value] [test:
+ER: keeps the `;` of a style before a lower case direction value] [test: ER:
+keeps the `;` of a style that ends with direction after U+2028 after a `,`]
+[test: ER: keeps the `;` of a classDef with U+2028 between the direction and the
+`;`] [test: ER: keeps the `;` of a style with a space before it between a
+direction and its value] [test: ER: keeps the `;` of a style with a directive
+before it between a direction and its value] [test: ER: keeps the `;` of a style
+before empty lines and a direction value] [test: ER: keeps the `;` of a style
+before a comment line and a direction value] [test: ER: drops the `;` of a style
+where U+2028 inside a style stops the direction line] [test: ER: drops the `;`
+of a style where no direction value follows]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
@@ -3563,7 +3603,8 @@ it, also where other whitespace stands between them, and the statement is
 printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 `style A fill: red` whatever follows, a statement, a comment line, or the end of
 the text. This holds also where the statement keeps its styles as written, as on
-a line that a quoted `;` keeps together.
+a line that a quoted `;` keeps together. On such a line, a style that no `;`
+ends keeps the character, also before a comment line.
 
 [test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;`
 keeps together] [test: ER: drops U+2029 with the `;` of a classDef whose style
@@ -3575,7 +3616,10 @@ line before a comment line at the end of the text] [test: ER: prints a space for
 U+2028 after classDef on a kept line whose `;` it drops] [test: ER: prints a
 space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
 [test: ER: keeps U+2029 at the end of a style without `;` on a line that a
-quoted `;` keeps together] [fixture:
+quoted `;` keeps together] [test: ER: prints U+2029 at the end of a style once
+before a comment line] [test: ER: prints U+2028 at the end of a classDef once
+before a comment line] [test: ER: prints U+2029 at the end of a style once
+before an empty line and a comment line] [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines] [test: ER empty lines
 before comments] [test: ER directives on comment lines] [test: ER directives
@@ -3598,19 +3642,19 @@ U+2028 go with the terminator before a comment line and a statement] [test: ER a
 style terminator after U+2028 or U+2029 is dropped with the character before a
 statement and at the end of the text]
 
-The same holds where no `;` ends the style: the U+2028 or U+2029 that ends it is
-dropped, with the spaces, tabs, vertical tabs, and form feeds after it up to the
-line break, and `style A fill:red`, U+2028, and a line break are printed
-`style A fill: red`. Where the line holds more after the character, or the text
-goes on with something other than comment lines, the output depends on what
-stands after the character on its line, and on what follows the line. The table
-gives it for a text that ends there or that comment lines end (E: no statement
-follows, and the last line that is not blank is a comment line, with directive
-lines and blank lines possibly before the comment lines), and for a text that a
-statement follows or that a directive line ends (S: comment lines, directive
-lines, and blank lines may stand before the statement or the directive line that
-ends the text). "Dropped" means that the character, a second one, and the
-whitespace after them are left out; where a character stays and whitespace
+On other lines, the same holds where no `;` ends the style: the U+2028 or U+2029
+that ends it is dropped, with the spaces, tabs, vertical tabs, and form feeds
+after it up to the line break, and `style A fill:red`, U+2028, and a line break
+are printed `style A fill: red`. Where the line holds more after the character,
+or the text goes on with something other than comment lines, the output depends
+on what stands after the character on its line, and on what follows the line.
+The table gives it for a text that ends there or that comment lines end (E: no
+statement follows, and the last line that is not blank is a comment line, with
+directive lines and blank lines possibly before the comment lines), and for a
+text that a statement follows or that a directive line ends (S: comment lines,
+directive lines, and blank lines may stand before the statement or the directive
+line that ends the text). "Dropped" means that the character, a second one, and
+the whitespace after them are left out; where a character stays and whitespace
 stands between it and what follows on its line, that whitespace is printed as
 one space. Where a comment or a directive follows the characters on their line,
 the characters and what follows them stay as written, whatever follows the line,
@@ -3877,6 +3921,26 @@ touches stays as written (see [Colors](#colors)).
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/colon-in-value-kept] [fixture:
 multi-line-statements/semicolon-joined-styles-formatted]
+
+A statement also stays as written where joining its lines would make a direction
+line of the first one. mermaid.js reads the styles of the later lines of a
+`classDef` or `style` statement as styles, and reads `direction` and `TB`, `BT`,
+`RL`, or `LR`, in any case, as a direction once they share the line on which the
+statement starts, which drops the styles. So `classDef c x:y, `, a line break,
+and `:direction LR` stay so. A U+2028 or a U+2029 inside a style before
+`direction` ends what the direction line can reach, so those lines are joined;
+one before a style is dropped with the joining and ends nothing.
+
+[test: ER: keeps a classDef over lines as written where one line would be a
+direction line] [test: ER: keeps a style over lines as written where one line
+would be a direction line] [test: ER: keeps a classDef over lines as written
+where U+2028 stands before the style with the direction] [test: ER: keeps a
+classDef over lines as written where the direction value stands on the next
+line] [test: ER: keeps a classDef over lines as written in a subgraph] [test:
+ER: keeps a classDef over lines as written before a lower case direction value]
+[test: ER: joins a classDef where U+2028 inside a style stops the direction
+line] [test: ER: joins a classDef where no direction value follows the
+direction]
 
 A statement that keeps a line break prints a run of spaces, tabs, no-break
 spaces, and U+3000 after a comma between two styles, and a run of spaces and

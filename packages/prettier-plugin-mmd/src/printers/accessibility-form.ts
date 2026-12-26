@@ -416,6 +416,7 @@ function followingOf(
   statement: Node,
   kept: KeptLines | undefined,
   semicolon: number | undefined,
+  percentLines: ReadonlySet<number> | undefined,
 ): number | "trivia" | undefined {
   const end = statement.range[1]
   const line = lineStartOf(source, end - 1)
@@ -440,7 +441,7 @@ function followingOf(
     return undefined
   // A direction statement that stays on its line would be a comment on the
   // next one (docs/er.md and docs/requirement.md, Statements one per line).
-  if (findPercentLines(source).has(line)) return undefined
+  if ((percentLines ?? findPercentLines(source)).has(line)) return undefined
   if (!findSemicolonLines(source).has(line)) return end
   // Propose a break if the part before the closing can split on its own.
   // rewriteDescriptionBlocks checks the line rule on the resulting lines.
@@ -453,9 +454,15 @@ function followingOf(
 function findPercentLines(source: Source): ReadonlySet<number> {
   switch (source.root.body.type) {
     case "ErDiagram":
-      return findErPercentDirectionLines(source)
+      return findErPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
     case "RequirementDiagram":
-      return findRequirementPercentDirectionLines(source)
+      return findRequirementPercentDirectionLines(
+        source,
+        findLinesSplitAfterBlocks(source),
+      )
     default:
       return new Set()
   }
@@ -681,6 +688,7 @@ export function descriptionFormOf(
   statement: Node,
   start: number,
   kept: KeptLines | undefined,
+  percentLines?: ReadonlySet<number>,
 ): DescriptionForm | undefined {
   const block = readDescriptionBlock(source, statement, [])
   if (block === undefined) return undefined
@@ -701,7 +709,13 @@ export function descriptionFormOf(
           !(kept?.joined ?? findSemicolonLines(source)).has(start)))
     )
       return { edits: [], print: "defer", semicolon }
-    const following = followingOf(source, statement, kept, semicolon)
+    const following = followingOf(
+      source,
+      statement,
+      kept,
+      semicolon,
+      percentLines,
+    )
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
     if (following === "trivia")
@@ -718,6 +732,30 @@ export function descriptionFormOf(
   )
     return undefined
   return { edits: colonEdits(source, block), print: "joined" }
+}
+
+const splitAfterBlocksBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of an ER or a requirement diagram that `rewriteDescriptionBlocks`
+ * would break after a description block, were no line held for its `direction`.
+ * A `%% direction` statement on such a line does not stay on it, so it does not
+ * count among those that keep the direction when the rewriting decides which
+ * line to hold (see `findPercentDirectionLines`).
+ */
+function findLinesSplitAfterBlocks(source: Source): ReadonlySet<number> {
+  let lines = splitAfterBlocksBySource.get(source)
+  if (lines !== undefined) return lines
+  const split = new Set<number>()
+  forEachNode(source.root.body, (node) => {
+    if (!isDescriptionBlock(node)) return
+    const line = lineStartOf(source, node.range[0])
+    const form = descriptionFormOf(source, node, line, undefined, new Set())
+    if (form?.split !== undefined) split.add(line)
+  })
+  lines = split
+  splitAfterBlocksBySource.set(source, lines)
+  return lines
 }
 
 /**

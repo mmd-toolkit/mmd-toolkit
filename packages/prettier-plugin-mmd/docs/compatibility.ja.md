@@ -16696,6 +16696,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: accessibility blocks: flowchart ls-before-direction-without-a-value-converted]
   [test: accessibility blocks: agentflow ls-before-direction-without-a-value-converted]
   [test: accessibility blocks: c4 ls-before-direction-without-a-value-converted]
+  [test: accessibility blocks: c4 ls-before-direction-converted-before-a-statement-with-a-direction-line]
   [test: accessibility blocks: usecase ls-before-direction-without-a-value-converted]
   [test: accessibility blocks: requirement ls-before-a-direction-past-another-converted]
   [test: accessibility blocks: usecase text-between-lines-direction-kept]

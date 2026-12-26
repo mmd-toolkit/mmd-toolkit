@@ -17,7 +17,6 @@ import type { MermaidAst } from "../parser.ts"
 import { Marked, type Token as MarkdownToken } from "marked"
 import type { Doc } from "prettier"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsDirection } from "./accessibility-lines.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -31,6 +30,7 @@ import {
   spansKeptBreaks,
   isInsideStyleRuleStretch,
   keepsBreakBetweenBraces,
+  joinsIntoUnreadDirectionLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -526,19 +526,16 @@ export function layoutStateStatement(
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
   ]
-  // Joining a next-line value exposes state's case-insensitive direction
-  // rule. Keep the previous continuation layout instead (diagrams/state.md,
-  // The direction line; docs/state.md, Multi-line statements).
-  const keepsDirectionValue =
-    (statement.type === "StateAccTitleStatement" ||
-      statement.type === "StateAccDescrStatement") &&
-    statement.value !== null &&
-    source.text.slice(start, statement.value.range[0]).includes("\n") &&
-    holdsDirection(source, {
-      range: statement.range,
-      text: statement.value.value,
-      valueStart: statement.value.range[0],
-    })
+  // Joining the lines of a statement can expose state's case-insensitive
+  // direction rule. Keep the continuation layout then (diagrams/state.md, The
+  // direction line; docs/state.md, Multi-line statements).
+  const keepsDirectionValue = joinsIntoUnreadDirectionLine(
+    source,
+    [start, readEnd],
+    [],
+    keptBreaks,
+    lineEndOf(source, start),
+  )
   const atoms = collectAtoms(
     source,
     start,

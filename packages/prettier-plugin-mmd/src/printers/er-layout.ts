@@ -24,6 +24,7 @@ import {
   holdsJoiningRegion,
   isDroppedSemicolon,
   isFirstOnItsLine,
+  joinsIntoUnreadDirectionLine,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -529,6 +530,20 @@ export function layoutErStatement(
   const keptBreaks = findKeptBreaks(source, start, readEnd, printsColonsSpaced)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, readEnd)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, readEnd)) {
+    return keptAsWritten(start, end)
+  }
+  if (
+    (statement.type === "ErStyleStatement" ||
+      statement.type === "ErClassDefStatement") &&
+    joinsIntoUnreadDirectionLine(
+      source,
+      [start, readEnd],
+      styles,
+      keptBreaks,
+      // The styles of the lines after the first are read as styles there.
+      lineEndOf(source, start),
+    )
+  ) {
     return keptAsWritten(start, end)
   }
   // The text of a statement that is brought to its `:` makes a direction line

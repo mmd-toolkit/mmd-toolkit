@@ -182,6 +182,7 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
 /** `findPercentDirectionLines` of an ER diagram. */
 export function findErPercentDirectionLines(
   source: Source,
+  split: ReadonlySet<number> = new Set(),
 ): ReadonlySet<number> {
   // The lines that stay whatever the direction statements say, with those
   // that a comment joins to them (see `completeKeptLines`).
@@ -194,7 +195,7 @@ export function findErPercentDirectionLines(
     findPercentDirectionLines(
       source,
       diagramOf(source).body,
-      new Set([...joined, ...verbatim]),
+      new Set([...joined, ...verbatim].filter((line) => !split.has(line))),
     ),
   )
 }
