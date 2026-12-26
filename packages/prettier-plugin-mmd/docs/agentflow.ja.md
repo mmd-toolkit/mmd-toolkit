@@ -2981,9 +2981,11 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 無視されるものと扱うのは、値の中の `;` や `click` のような語があるときなど、
 その行の文がまとまって残るときと、`;` が行を終えていて、
 前の文から読んで規則が当たるときです。
-そのとき、`x["style:#x"]-->direction; end; end` のように行末になるなら取り除き、
+その `;` が行末になるときは、
+`x["style:#y"]; c["a;b"]; w; end;` のように文がまとまって残る行では残し、
+`x["style:#x"]-->direction; end; end` のようなほかの行では取り除きます。
 `R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`
-のようにそうでなければ、
+のように行末にならないときは、
 その周りの空白をほかの無視される `;` の周りと同じように印字します。
 `x["style:#y"]; w; %%{init: {}}%% end;` では文がそれぞれの行に移るので、
 `w` の後ろの `;` は文を区切るだけです。
@@ -2993,6 +2995,7 @@ flow が `flow ";"` を持ち、その後に `global` がある所がその例�
 
 [fixture:
 semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
 semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
 semicolons/header-line-block-semicolon-dropped]
 [fixture: semicolons/moved-end-separator-before-directive]
