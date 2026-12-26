@@ -59,14 +59,21 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 コロンの前にあったディレクティブだけが残るときは、
 mermaid.js がディレクティブを取り除いてもつながらないように、
 間に空白を置いて印字します。
-見出しを `cynefin-beta %%{x}%%`
-のようにディレクティブの前の空白つきで印字するときはその空白を使い、
-ほかのときはディレクティブの後に置きます。
+コロンの前にディレクティブがあり、ヘッダーか文にすでに空白が印字されるときは、
+`cynefin-beta %%{x}%%` の空白のように、その空白を使います。
+ほかのときは、空白を書かれたまま残す行のように、
+コロンの前にあったディレクティブの後に置きます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 の次が `"style:""#x;"` の行なら、`cynefin-beta%%{wrap}%% complex` と印字します。
+ヘッダーの語とコロンの間にあったディレクティブも同じです。
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後の
+`cynefin-beta%%{nowrap}%%:%%{wrap}%%complex "#x;"` は
+`cynefin-beta%%{nowrap}%% %%{wrap}%%complex "#x;"` と印字します。
 
 [fixture: cynefin/header/colon-after-directive-on-kept-line]
 [fixture: cynefin/header/colon-after-directive-before-touching-value]
+[fixture: cynefin/header/colon-before-directive-on-style-line-removed]
+[fixture: cynefin/header/colon-after-directive-touching-keyword-removed]
 
 2 行目以降に合わせて文全体を書かれたまま残すときも、空白の位置は同じです。
 `cynefin-beta:complex "style:"accDescr{# d};` は

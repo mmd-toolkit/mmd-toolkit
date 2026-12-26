@@ -9886,6 +9886,11 @@ describe("an indented line of %% alone", () => {
       "quadrantChart\n  x-axis a\n  %%\n  P: [0.3, 0.4]\n",
     ],
     [
+      "radar header colon before a U+2028 in a directive that is not closed",
+      'radar-beta %%{x y\u2028%%{wrap}%%:axis a["style:#x;;"]\n',
+      'radar-beta %%{x y\u2028%%{wrap}%%axis a["style:#x;;"]\n',
+    ],
+    [
       "radar with U+00A0 before %% alone",
       "radar-beta\naxis a, b, c\n\u00a0%% \ncurve x{1,2,3}\n",
       "radar-beta\n  axis a, b, c\n  %%\n  curve x{1, 2, 3}\n",

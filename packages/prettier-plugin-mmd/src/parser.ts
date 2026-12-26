@@ -15,7 +15,6 @@ import {
   trimLineEndsAfterDirectives,
   trimLineEndsAfterWordArguments,
 } from "./printers/source.ts"
-import { lineEndOf, lineStartOf } from "./printers/kept-lines.ts"
 import { respellingsOf } from "./printers/spelling.ts"
 import { chooseQuoteMarks } from "./printers/tag-attributes.ts"
 
@@ -147,43 +146,8 @@ function keepDescriptionLines(
   if (lines === undefined || lines.size === 0) return document
   return {
     ...document,
-    source: {
-      ...document.source,
-      verbatimDescriptionLines: withStatementStarts(document.source, lines),
-    },
+    source: { ...document.source, verbatimDescriptionLines: lines },
   }
-}
-
-/**
- * `lines`, and the first line of each cynefin or radar statement that holds one
- * of them on a later line: the statement is printed as written from that first
- * line, which can be the line of the header (docs/compatibility.md, The colon
- * after a header).
- */
-function withStatementStarts(
-  source: Source,
-  lines: ReadonlySet<number>,
-): ReadonlySet<number> {
-  const { body } = source.root
-  if (body.type !== "CynefinDiagram" && body.type !== "RadarDiagram")
-    return lines
-  const starts = new Set(lines)
-  for (const {
-    range: [start, end],
-  } of body.body) {
-    const first = lineStartOf(source, start)
-    for (
-      let line = lineEndOf(source, first) + 1;
-      line < end;
-      line = lineEndOf(source, line) + 1
-    ) {
-      if (lines.has(line)) {
-        starts.add(first)
-        break
-      }
-    }
-  }
-  return starts
 }
 
 /**

@@ -48,18 +48,26 @@ cynefin/header/colon-before-comment-dropped]
 
 A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where removing the colon leaves nothing, or only directives
-that stood before it, between the header word and a statement that stays on that
-line, the two are printed with a space between them, so that they do not join
-when mermaid.js removes the directives. The space stands before such a directive
-where the header is printed with one there, as `cynefin-beta %%{x}%%` is, and
-after it elsewhere:
+description block. Where removing the colon leaves only directives or nothing
+between the header word and a statement that stays on that line, the two are
+printed with a space between them, so that they do not join when mermaid.js
+removes the directives. Where a directive stood before the colon, a space that
+the header or the statement is already printed with serves, as the one of
+`cynefin-beta %%{x}%%` does. Elsewhere, as on a line that keeps its whitespace
+as written, the space is printed after the directives that stood before the
+colon:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
-`cynefin-beta%%{wrap}%% complex`.
+`cynefin-beta%%{wrap}%% complex`. A directive that stood between the header word
+and the colon is printed the same way, so
+`cynefin-beta%%{nowrap}%%:%%{wrap}%%complex "#x;"` after
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` is printed
+`cynefin-beta%%{nowrap}%% %%{wrap}%%complex "#x;"`.
 
 [fixture: cynefin/header/colon-after-directive-on-kept-line] [fixture:
-cynefin/header/colon-after-directive-before-touching-value]
+cynefin/header/colon-after-directive-before-touching-value] [fixture:
+cynefin/header/colon-before-directive-on-style-line-removed] [fixture:
+cynefin/header/colon-after-directive-touching-keyword-removed]
 
 The same spacing applies when a later line of the statement keeps the whole
 statement as written. `cynefin-beta:complex "style:"accDescr{# d};` is printed

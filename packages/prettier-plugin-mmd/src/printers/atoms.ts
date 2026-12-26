@@ -260,11 +260,6 @@ export interface StatementIndentation {
 export interface PrintedAtoms {
   readonly doc: Doc
   readonly endsWithWhitespace: boolean
-  /**
-   * Whether a gap between two atoms on one line leaves whitespace outside the
-   * directives (see `InlineGap.spaced`).
-   */
-  readonly spaced: boolean
 }
 
 /**
@@ -294,7 +289,6 @@ export function printAtoms(
   let currentEndsWithWhitespace = false
   let currentOutdented = false
   let currentDeeper = false
-  let spacedOnLine = false
   // `openingOutdented` is whether the `{` of a description block that starts a
   // line is outdented; `openingIndentation` is the indentation of such a `{`
   // that stands after a comment or a directive, which its `}` follows.
@@ -609,7 +603,6 @@ export function printAtoms(
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
         if (inline !== null) {
           current.push(inline.doc)
-          spacedOnLine ||= inline.spaced === true
         } else {
           current = [withTrailing(current, gap.trailing)]
           if (gap.leading !== null) {
@@ -643,7 +636,6 @@ export function printAtoms(
       ])
     }),
     endsWithWhitespace: lines[lines.length - 1].endsWithWhitespace,
-    spaced: spacedOnLine,
   }
 }
 

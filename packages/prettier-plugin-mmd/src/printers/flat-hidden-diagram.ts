@@ -1,3 +1,4 @@
+import { printer } from "prettier/doc"
 import { appendItems } from "./collections.ts"
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { Node, Range } from "@mmd-toolkit/ast"
@@ -183,42 +184,61 @@ export function createFlatHiddenDiagramPrinter<
       true,
       headerHiddenEnds,
     )
+    // Where the stretch that the line of the header starts is printed as
+    // written for a later line of it that is kept as written, the line of the
+    // header is one of those lines, which decides its `:`
+    // (docs/compatibility.md, The colon after a header).
+    const headerSource =
+      colon !== undefined &&
+      holdsVerbatimLine(source, colon.offset, block.openingStretchAsWrittenEnd)
+        ? withVerbatimLine(source, lineStartOf(source, colon.offset))
+        : source
+    const printedColon =
+      headerSource === source || firstItem === undefined
+        ? colon
+        : findLeftOutColonBefore(headerSource, firstItem)
+    const printedLayout =
+      headerSource === source
+        ? headerLayout
+        : layouts.header(headerSource, diagram)
     // Where the first statement stays on the line of the header, the directives
     // before a `:` that is left out are spaced as the directives before that
     // statement are, as the next format prints them.
     const spacesBeforeColon =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
-      colon?.followsDirective === true &&
+      printedColon?.followsDirective === true &&
       inlineGapBefore(firstItem) === "space"
     const printedHeader = printAtoms(
-      source,
+      headerSource,
       spacesBeforeColon
         ? {
-            ...headerLayout,
-            rules: new Map(headerLayout.rules).set(colon.offset, "space"),
+            ...printedLayout,
+            rules: new Map(printedLayout.rules).set(
+              printedColon.offset,
+              "space",
+            ),
           }
-        : headerLayout,
+        : printedLayout,
       { statement: "", continuation: "" },
     )
     const opening = openingLine(printedHeader.doc, block, false)
     // Where the first statement stays on the line of the header and nothing
     // but directives stands between it and a `:` that is left out, the header
     // word and the statement must stay apart once mermaid.js removes the
-    // directives. Where the statement is printed as written, the space is
-    // decided on the header as printed: it is added unless one is already
-    // there. Elsewhere a space takes the place of the `:` unless the gap rule
-    // prints one. Where a directive stands before the `:` and none after it,
-    // the header or the gap before the statement holds the space
-    // (docs/cynefin.md, Header).
+    // directives. Where the statement is printed as written and no directive
+    // stands before the `:`, a space always takes its place. Elsewhere a space
+    // is added unless the header or the line of the statement is printed with
+    // one, which the gap rules do not say: a gap that holds a directive keeps
+    // its whitespace (docs/cynefin.md, Header).
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
-      colon !== undefined &&
-      colon.touches &&
-      (block.openingStretchAsWritten
-        ? !colon.followsDirective || !printedHeader.spaced
-        : !colon.followsDirective && inlineGapBefore(firstItem) !== "space") &&
+      printedColon !== undefined &&
+      printedColon.touches &&
+      ((block.openingStretchAsWrittenEnd !== undefined &&
+        !printedColon.followsDirective) ||
+        !staysApart(opening.doc, block.lines[0].doc)) &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
@@ -512,6 +532,34 @@ function findLeftOutColonBefore(
 }
 
 /**
+ * Whether a line that is kept as written starts after `start` and before `end`,
+ * where there is an `end`.
+ */
+function holdsVerbatimLine(
+  source: Source,
+  start: number,
+  end: number | undefined,
+): boolean {
+  return (
+    end !== undefined &&
+    [...(source.verbatimDescriptionLines ?? [])].some(
+      (line) => line > start && line < end,
+    )
+  )
+}
+
+/** The source with the line that starts at `line` printed as written. */
+function withVerbatimLine(source: Source, line: number): Source {
+  return {
+    ...source,
+    verbatimDescriptionLines: new Set([
+      ...(source.verbatimDescriptionLines ?? []),
+      line,
+    ]),
+  }
+}
+
+/**
  * Where the run of directives, and with `whitespace` of whitespace, that ends
  * at `end` starts.
  */
@@ -538,4 +586,30 @@ function hasExactAtom(atoms: readonly Atom[], range: Range): boolean {
     if (atom.end === range[1]) return true
   }
   return false
+}
+
+/**
+ * Whether the printed header and the printed line of the statement after it
+ * have a space between their words once their directives are gone, which
+ * mermaid.js removes before it reads the line.
+ */
+function staysApart(header: Doc, line: Doc): boolean {
+  return (
+    textBesideDirectives(header).includes(" ") ||
+    textBesideDirectives(line).startsWith(" ")
+  )
+}
+
+/** The printed text without its directives. */
+function textBesideDirectives(printed: Doc): string {
+  let rest = printer.printDocToString(printed, {
+    printWidth: Number.POSITIVE_INFINITY,
+    tabWidth: 2,
+    useTabs: false,
+  }).formatted
+  for (let open = rest.indexOf("%%{"); open >= 0; open = rest.indexOf("%%{")) {
+    const close = rest.indexOf("}%%", open)
+    rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
+  }
+  return rest
 }

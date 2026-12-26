@@ -558,8 +558,11 @@ export interface PrintedBlock {
    * `KeptLines`).
    */
   readonly continuesOpeningLine: boolean
-  /** Whether the stretch that continues the opening line was printed as written. */
-  readonly openingStretchAsWritten: boolean
+  /**
+   * Where the stretch that continues the opening line ends, when it was printed
+   * as written.
+   */
+  readonly openingStretchAsWrittenEnd: number | undefined
   readonly lines: readonly Line[]
   /** Items on the line that closes the block, before what closes it. */
   readonly endLeading: ItemRun | null
@@ -700,7 +703,7 @@ export function printBlock<Statement extends Positioned>(
   let offset = bounds.start
   let next = 0
   let continuesOpeningLine = false
-  let openingStretchAsWritten = false
+  let openingStretchAsWrittenEnd: number | undefined
   let spaceLinePending = false
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
@@ -1594,7 +1597,8 @@ export function printBlock<Statement extends Positioned>(
   function printStretch(stretch: Stretch): Line {
     const covered = statements.slice(stretch.first, stretch.after)
     if (printsAsWritten(stretch, covered)) {
-      if (stretch.start === bounds.start) openingStretchAsWritten = true
+      if (stretch.start === bounds.start)
+        openingStretchAsWrittenEnd = stretch.end
       // What stands after the last statement is a gap: the whitespace that
       // the planned indentation of the next statement supplies is not printed.
       const last = covered.at(-1)
@@ -2064,7 +2068,7 @@ export function printBlock<Statement extends Positioned>(
             ],
           }),
     continuesOpeningLine,
-    openingStretchAsWritten,
+    openingStretchAsWrittenEnd,
     lines,
     endLeading: gap.leading,
     endLeadingDirectivesOnly:
