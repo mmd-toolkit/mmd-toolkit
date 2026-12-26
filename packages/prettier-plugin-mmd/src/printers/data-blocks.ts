@@ -201,7 +201,7 @@ export function statementStretchesOf(
  * starts that the printer puts at the start of a line (see
  * `StatementStretches.starts`); undefined where none starts there.
  */
-function findLineStartBetween(
+export function findLineStartBetween(
   source: Source,
   diagramStatements: DiagramStatements,
   start: number,

@@ -2097,7 +2097,7 @@ mermaid.js がその改行を読むときだけです。
 `A->>B: style:#x;;autonumber %%{b}%%; end %% c;` も、`end` を行に残します。
 ほかの文の後の改行は読まれるので、
 `A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` は `end` を残しません。
-ディレクティブが脇にない `;` の前の空白は印字しないので、
+ディレクティブもコメントも脇にない `;` の前の空白は印字しないので、
 `A->>B: style:#x;;autonumber ; end %% c;` も `end` を残しません。
 
 [fixture: statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
@@ -2108,6 +2108,10 @@ mermaid.js がその改行を読むときだけです。
 [fixture: statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace]
 [fixture: statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
 [fixture: statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
+[fixture:
+statements-one-per-line/end-moved-after-a-participant-alias-ending-in-a-brace]
+[fixture:
+statements-one-per-line/autonumber-gap-before-a-comment-kept]
 
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。

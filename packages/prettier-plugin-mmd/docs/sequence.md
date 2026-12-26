@@ -2070,9 +2070,9 @@ an actor, or after the empty description blocks that follow one of them. So
 and `A->>B: style:#x;;autonumber %%{b}%%; end %% c;`, where the line break after
 `autonumber` would be lost, keep their `end`. After other statements the line
 break is read, so `A->>B: style:#x;;accDescr {} %%{b}%%; end %% c;` does not
-keep it. Where no directive stands beside a `;`, the whitespace before it is not
-printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not keep its `end`
-either.
+keep it. Where no directive or comment stands beside a `;`, the whitespace
+before it is not printed, so `A->>B: style:#x;;autonumber ; end %% c;` does not
+keep its `end` either.
 
 [fixture:
 statements-one-per-line/end-kept-where-a-value-would-lose-its-semicolon]
@@ -2090,6 +2090,9 @@ statements-one-per-line/end-moved-where-the-printed-autonumber-has-no-whitespace
 statements-one-per-line/end-kept-where-a-directive-leaves-whitespace-after-a-data-block-or-autonumber]
 [fixture:
 statements-one-per-line/end-moved-after-a-description-block-that-a-semicolon-parts]
+[fixture:
+statements-one-per-line/end-moved-after-a-participant-alias-ending-in-a-brace]
+[fixture: statements-one-per-line/autonumber-gap-before-a-comment-kept]
 
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that

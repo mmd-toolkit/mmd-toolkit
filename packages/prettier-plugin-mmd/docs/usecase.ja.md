@@ -573,6 +573,49 @@ mermaid.js の文書の例 5 件も、`<<...>>` を空白の後に、文字に�
 [test: usecase: a directive beside the text of a stereotype]
 [test: usecase: stereotype-comment-region-padding-removed]
 
+U+2028 と U+2029 は、行の規則が読む区間の境目です。
+詳しくは [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照してください。
+通常の印字で余白からどちらかの文字が消える場合は、
+書かれた行と印字する行を比べます。
+印字する行には、ほかの余白を取る変更や `;` の前の空白を整える変更も、
+すべて一緒に適用します。
+その結果、行の規則が無視する `;` の変化によって残る文字列が変わる場合だけ、
+区切り文字が消えるはずの余白を書かれたまま残します。
+無視される `;` が別の `;` に移っても、残る文字列が同じなら、
+変わったとは数えません。
+
+[test: usecase: stereotype separator between adjacent semicolons]
+[test: usecase: stereotype separator between semicolons with text]
+[test: usecase: stereotype separator between semicolons with a directive]
+
+例えば、`actor A << x style:#a  ;`、空白 2 つ、U+2029、
+`>>, B << y; >>` の順に書いたとします。
+U+2029 を取ると、行の規則は `A` の `;` の代わりに `B` の `;` を無視します。
+最初の `;` の後の余白を残すので、その前の空白 2 つも残ります。
+`B` のステレオタイプは `<<y;>>` と印字します。
+
+[test: usecase: stereotype separator keeps a later semicolon visible]
+
+`actor A <<style`、U+2028、`>>, B@{icon:"#a;"}` の順に書いた場合は、
+`icon:` の後に空白が入るため、行の規則は `;` を無視しません。
+`actor A <<style>>, B@{ icon: "#a;" }` と印字します。
+
+[test: usecase: stereotype separator removed after spacing metadata]
+
+ディレクティブは区間を区切りません。
+`actor A <<y style:#c;>>, B <<`、U+2029、
+`%%{x}%% z>>, C <<style:#d;>>` の順に書いた場合は、
+行の規則が両方の `;` を無視するように U+2029 を残します。
+`A[classDef:#a] <<%%{style}%%;`、U+2029、`x>>` の順に書いた場合は、
+U+2029 を取っても同じ `;` が無視されます。
+この `;` は値の外にあり、`A[classDef:#a] <<%%{style}%%;x>>` と印字します。
+
+[test: usecase: stereotype separator kept before a directive]
+[test: usecase: stereotype separator after a semicolon outside the value]
+
+以下の規則は、ここで残す余白以外に適用します。
+
 `<<` の後の余白を取ると、
 mermaid.js がステレオタイプのどの `"` を `'` と読むかが変わる場合は、
 そこに空白を 1 つ置きます。
@@ -921,8 +964,8 @@ U+2029、`%%{x}%%`、改行、U+2028、`%% c` の順なら、両方の文字が�
 [test: usecase: U+2029 and LF before a directive and a stereotype comment]
 [test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
-内部の `;` は余白を保つ理由にはなりません。
-行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。
+内部に `;` があるだけでは余白を残しません。
+`<<  style:#abc;  worker  >>` では、余白を取っても同じ `;` が無視されます。
 
 [fixture: stereotypes/semicolon-padding-dropped]
 

@@ -724,16 +724,18 @@ flowchart LR
 文を行にまとめ、`;` をその位置に残します。
 id が `A-->call;` のようにリンクの末尾にあるときも同じです。
 数の後の語も同じです。
-`A-->1click` と `A--x1click` の id `1click` の数字はそれだけで数になるので、
-改行の前の `click` はキーワードです。
-`A-->a&1click`、`A-->a-click`、`A-->_click` の語は 1 つの id の一部なので、
-行を分けます。
+`v` と `*` の後の語も同じです。
+`A-->1click`、`A--x1click`、`A-->v*click` の数字、`v`、`*` は、
+それだけで 1 つの単位になるので、改行の前の `click` はキーワードです。
+`A-->a&1click`、`A-->a-click`、`A-->_click`、
+`A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
 [fixture: statements-one-per-line/semicolon-after-word-after-a-number-kept]
+[fixture: statements-one-per-line/semicolon-after-word-after-a-v-kept]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
 [fixture: semicolons/end-kept-after-a-word-after-a-number]
 [fixture: semicolons/end-kept-after-a-word-after-a-number-against-an-arrow]
@@ -815,16 +817,23 @@ flowchart LR
 
 単語が subgraph の名前や、スタイル、クラス定義、
 リンクスタイルのテキストの終わりにあるときも同じです。
-その単語は `end`、`click`、`call`、`href` で、スタイルのテキストでは、
-`fill:click` のように、ASCII の英数字以外の文字の後にあっても終わりの単語です。
+その単語は `end`、`click`、`call`、`href` で、
+名前やテキストを先頭から字句解析器と同じ単位に分けたとき、
+単独の単位になる場合です。
+単位の分け方は [文の文脈](../../spec/docs/diagrams/flowchart.ja.md#文の文脈)
+にあります。
+`fill:click`、`fill:1click`、`end` の前が文字列の名前 `"a"end` がその例です。
 
 [fixture: statements-one-per-line/semicolon-after-style-text-word-kept]
 [fixture: statements-one-per-line/semicolon-after-style-text-not-word-split]
+[fixture: statements-one-per-line/semicolon-after-name-word-after-a-string-kept]
 
-英字（大文字も含む）か数字の後にある単語は、独立した単語ではないので、
+`fillXclick`、`x-click`、`_click`、`a.click` のように、
+単語がより長い単位の終わりの部分でしかない場合は、独立した単語ではないので、
 `style A fillXclick;` の `;` は、`fillclick` の後と同じく落とします。
 
 [fixture: statements-one-per-line/semicolon-after-style-text-after-capital-not-word-split]
+[fixture: statements-one-per-line/semicolon-after-value-or-name-ending-in-a-word-split]
 
 名前の中の `end` は、その後の空白を、改行も含めて取ります。
 そのため、`subgraph Front end` に改行と `A` が続くと、名前は `Front end`、改行、
@@ -1055,7 +1064,9 @@ mermaid.js が代わりの改行を読まないときも、`end` は行に残り
 ディレクティブがその空白を残す所もそうです。
 `x["style:#x;"];class x c; %%{init: {}}%% end;` がその例です。
 そうした文は、class 文、click 文、
-`interpolate` の後の名前で終わるリンクスタイルです。
+`interpolate` の後の名前で終わるリンクスタイル、
+角括弧のタイトルを持つ subgraph を開く行です。
+`x["style:#x;"];subgraph S[T]; %%{init: {}}%% end; end` がその例です。
 ほかの文の後では、`}` の後でも改行が読まれるので、
 `x["style:#x;"]-->b{b} %%{init: {}}%%; end;` の `end` は自分の行に移ります。
 `accTitle` と `accDescr` が改行を読み込むのは、`:` か `{` の前だけなので、
@@ -1066,6 +1077,7 @@ mermaid.js が代わりの改行を読まないときも、`end` は行に残り
 [fixture: semicolons/end-kept-after-whitespace-before-a-directive]
 [fixture: semicolons/end-moved-before-a-directive-after-a-statement-that-takes-whitespace]
 [fixture: semicolons/end-moved-after-an-acc-title-node-id]
+[fixture: semicolons/end-kept-after-a-subgraph-title-before-a-directive]
 
 subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の行に移り、
 先の `end` の行に `;` を残す理由がなくなるときも落とします。

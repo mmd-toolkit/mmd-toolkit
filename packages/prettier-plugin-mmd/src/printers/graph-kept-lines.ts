@@ -53,6 +53,7 @@ import {
   findFirstIndex,
   isInlineWhitespace,
   isWhitespace,
+  isWordCharacter,
   readDiagramText,
   textRead,
 } from "./source.ts"
@@ -224,60 +225,134 @@ function holdsOtherSemicolon(
 }
 
 /**
- * Whether a text ends with one of `words` as a word of its
- * own, or with `direction`: the direction line takes `direction` after any
- * run of characters (diagrams/flowchart.md, The statement context), so
- * `directiondirection ; TB` is two vertices, while `directiondirection` and
- * `TB` on two lines is a direction statement. A word of its own starts the
- * text, or follows a character that is no letter or digit: `fill:click`
- * ends with `click`, and `xclick` does not.
+ * The keywords of both graph diagrams that are a unit where no word character
+ * follows them (diagrams/flowchart.md, The statement context, rules 7, 12, and
+ * 13).
+ */
+const SHARED_KEYWORDS: readonly string[] = [
+  "style",
+  "default",
+  "linkStyle",
+  "interpolate",
+  "classDef",
+  "class",
+  "end",
+  "_self",
+  "_blank",
+  "_parent",
+  "_top",
+]
+
+/** The shared keywords and those of rules 10 and 11, in their order. */
+const FLOWCHART_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "flowchart-elk",
+  "swimlane-beta",
+  "graph",
+  "flowchart",
+  "subgraph",
+]
+
+/**
+ * The shared keywords and those that take the place of rules 10 and 11
+ * (diagrams/agentflow.md, Shared units and ordered contexts).
+ */
+const AGENTFLOW_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "agentflow-beta",
+  "flow",
+  "connector",
+  "global",
+]
+
+/**
+ * Whether a text, which begins where a unit starts, ends with one of `words`
+ * as a unit of its own, or with `direction`: the direction line takes
+ * `direction` after any run of characters (diagrams/flowchart.md, The
+ * statement context), so `directiondirection ; TB` is two vertices, while
+ * `directiondirection` and `TB` on two lines is a direction statement.
+ * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
+ * `_click` do not.
  */
 export function endsWithWordReadWithLineBreaks(
+  source: Source,
   text: string,
   words: readonly string[],
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
+  const keywords =
+    source.root.body.type === "AgentflowDiagram"
+      ? AGENTFLOW_KEYWORDS
+      : FLOWCHART_KEYWORDS
   return words.some(
     (word) =>
-      text.endsWith(word) && startsUnit(text, text.length - word.length),
+      text.endsWith(word) &&
+      startsUnit(text, text.length - word.length, keywords),
   )
 }
 
+/** The characters that are a unit of their own (rule 17). */
+const PUNCTUATION_UNITS: ReadonlySet<string> = new Set("#:&;,*")
+
 /**
  * The characters beside letters and digits that an id run holds; a `-` is one
- * too where no `>`, `-`, or `.` follows it (diagrams/flowchart.md, The
- * statement context, rule 21).
+ * too where no `>`, `-`, or `.` follows it (rule 21).
  */
 const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
 
 /**
- * The characters of an id run that are a unit of their own where a unit starts:
- * the digits of a number, `#`, `&`, and `*` (rules 16 and 17).
+ * Whether a unit starts at `offset` of `text`, which begins where a unit
+ * starts: the lexer reads each unit by the first rule that matches
+ * (diagrams/flowchart.md, The statement context). `-->1click` is the number `1`
+ * and `click`, `a1click` and `a-click` are ids.
  */
-const UNITS_BEFORE_ID_RUN: ReadonlySet<string> = new Set("0123456789#&*")
+function startsUnit(
+  text: string,
+  offset: number,
+  keywords: readonly string[],
+): boolean {
+  let at = 0
+  while (at < offset) at = findLexicalUnitEnd(text, at, keywords)
+  return at === offset
+}
 
 /**
- * Whether a word can start a unit at `start` of `text`, which begins where a
- * unit starts: no id run holds it. `-->1click` is the number `1` and `click`,
- * `a1click` and `a-click` are ids.
+ * Where the unit that starts at `start` ends, by the rules that can read the
+ * characters of a name or a value; any other character is a unit of its own.
  */
-function startsUnit(text: string, start: number): boolean {
-  let run = start
-  while (run > 0 && isIdRunCharacter(text, run - 1)) run--
-  while (run < start && UNITS_BEFORE_ID_RUN.has(text[run])) run++
-  return run === start
+function findLexicalUnitEnd(
+  text: string,
+  start: number,
+  keywords: readonly string[],
+): number {
+  const keyword = keywords.find(
+    (candidate) =>
+      text.startsWith(candidate, start) &&
+      !isWordCharacter(text[start + candidate.length]),
+  )
+  if (keyword !== undefined) return start + keyword.length
+  let end = start
+  // Rule 16: a number.
+  while (isDigit(text[end])) end++
+  if (end > start) return end
+  if (PUNCTUATION_UNITS.has(text[start])) return start + 1
+  // Rule 20: `v` that no word character follows.
+  if (text[start] === "v" && !isWordCharacter(text[start + 1])) return start + 1
+  // Rule 21: an id run, as many characters as possible.
+  while (end < text.length && isIdRunCharacter(text, end)) end++
+  return Math.max(end, start + 1)
+}
+
+/** Whether a character is an ASCII digit. */
+function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
 }
 
 /** Whether an id run holds the character at `index`. */
 function isIdRunCharacter(text: string, index: number): boolean {
   const character = text[index]
   if (character === "-") return !">-.".includes(text[index + 1])
-  return (
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    (character >= "0" && character <= "9") ||
-    ID_RUN_MARKS.has(character)
-  )
+  return isWordCharacter(character) || ID_RUN_MARKS.has(character)
 }
 
 /**
@@ -301,15 +376,28 @@ export function findWordEnd(source: Source, range: Range): number {
 
 /**
  * The text of the node that holds the last word of a range, the innermost one,
- * up to the end of that word (see `findWordEnd`), as mermaid.js reads it. A
- * unit starts where the node does: in `--x1click` the arrow `--x` ends before
- * the id `1click`. A node also holds a word that a directive cuts in two.
+ * up to the end of that word (see `findWordEnd`), as mermaid.js reads it,
+ * without the strings at its start: it begins where a unit starts. A node
+ * does, so in `--x1click` the arrow `--x` ends before the id `1click`, and so
+ * does what follows a string, which is one unit: `end` in the name `"a"end`.
+ * A node also holds a word that a directive cuts in two.
  */
 export function textOfLastNode(source: Source, range: Range): string {
   const end = findWordEnd(source, range)
   const node = nodesAt(source, end - 1).at(0)
   const start = Math.max(node?.range[0] ?? range[0], range[0])
-  return textRead(source, start, end)
+  return textRead(source, findStringsEnd(source, start, end), end)
+}
+
+/** Where the last string between `start` and `end` ends; `start` without one. */
+function findStringsEnd(source: Source, start: number, end: number): number {
+  const { tokens }: Root = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[1] > end) - 1
+  for (; index >= 0 && tokens[index].range[0] >= start; index--) {
+    const { type, range } = tokens[index]
+    if (type === "String" || type === "StringFragment") return range[1]
+  }
+  return start
 }
 
 /** The `;` after a word that keeps its line together. */
@@ -337,7 +425,7 @@ export function findSeparatorsAfterWords(
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
     const text = textOfLastNode(source, range)
-    if (!endsWithWordReadWithLineBreaks(text, words)) continue
+    if (!endsWithWordReadWithLineBreaks(source, text, words)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
