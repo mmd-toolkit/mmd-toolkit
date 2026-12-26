@@ -610,9 +610,10 @@ the text, so `<< x style:#a classDef:#b  ; ;  >>` becomes
 [fixture: stereotypes/semicolons-together] [fixture:
 stereotypes/semicolons-apart]
 
-With a directive at the start of the text, padding after the `;` becomes one
-space and the whitespace before it stays as written. Thus
-`<< %%{x}%% x style:#a  ;  >>` becomes `<< %%{x}%% x style:#a  ; >>`.
+Where whitespace stands between `<<` and a directive at the start of the text,
+padding after the `;` becomes one space and the whitespace before it stays as
+written. Thus `<< %%{x}%% x style:#a  ;  >>` becomes
+`<< %%{x}%% x style:#a  ; >>`.
 
 [fixture: stereotypes/semicolon-leading-directive]
 
@@ -627,8 +628,8 @@ written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 In a statement over several lines, the formatter can keep the start of a segment
 of the line rule as written (see
 [Statements and semicolons](#statements-and-semicolons)). A stereotype that the
-kept text reaches into stays as written as a whole, so a U+2028 or U+2029 after
-its ignored `;` stays: it ends the segment. Without it the line rule would
+kept text reaches into keeps the padding at both its ends, so a U+2028 or U+2029
+after its ignored `;` stays: it ends the segment. Without it the line rule would
 ignore the `;` of a later stereotype or label instead, and that text would
 change.
 
@@ -2071,11 +2072,13 @@ region as the whole interior of an accDescr block] [test: usecase: a comment
 region in label parentheses that hold only spaces] [test: usecase: a comment
 region after U+2029 in a stereotype, spaces around it]
 
-A U+2028 or U+2029 before a directive and a comment line at the start of an
-`accTitle:` or `accDescr:` value stays under the same conditions as at the start
-of a stereotype (see [Stereotypes](#stereotypes)). One space follows the colon.
-In `accTitle:  `, U+2029, `%%{x}%%`, a line break, U+2028, `%% c`, a line break,
-and `foo`, both characters stay and `foo` remains the title.
+Where the directive stands on the line of that character and a value follows the
+comment line, a U+2028 or U+2029 before a directive and a comment line at the
+start of an `accTitle:` or `accDescr:` value stays under the same conditions as
+at the start of a stereotype (see [Stereotypes](#stereotypes)), and one space
+follows the colon. In `accTitle:  `, U+2029, `%%{x}%%`, a line break, U+2028,
+`%% c`, a line break, and `foo`, both characters stay and `foo` remains the
+title.
 
 [test: usecase: U+2029, a directive, and a comment line at the start of the text
 of an accTitle line] [test: usecase: U+2028, a directive, and a comment line at
