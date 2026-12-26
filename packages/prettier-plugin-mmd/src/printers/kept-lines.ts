@@ -2,6 +2,7 @@ import type { Node, Range, Root, Token } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
+import { isDroppedBeforeComment } from "./gap.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
@@ -2404,6 +2405,27 @@ export function isInEmptyDescriptionBlock(
 }
 
 /**
+ * Whether the edits change which `;` the line rule ignores in the text from
+ * `start` to the end of its line: one that it ignores as written is read, or
+ * one that is read is ignored.
+ */
+export function editsChangeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const end = lineEndOf(source, start)
+  const written = ignoredSemicolonsIn(readSegments(source, start, end))
+  const printed = ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  )
+  return (
+    printed.length !== written.length ||
+    printed.some((offset, index) => offset !== written[index])
+  )
+}
+
+/**
  * The `;` on the line of `start` that the line rule ignores as written and no
  * longer ignores once the edits are made.
  */
@@ -3955,7 +3977,10 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
-          (dropsEach && isDroppedSemicolon(source, offset)))
+          (dropsEach &&
+            (isDroppedSemicolon(source, offset) ||
+              (source.root.body.type === "AgentflowDiagram" &&
+                isDroppedBeforeComment(source, offset)))))
       )
         dropped.add(offset)
     }

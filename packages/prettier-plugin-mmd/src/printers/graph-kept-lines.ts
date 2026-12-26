@@ -30,6 +30,7 @@ import {
   completeKeptLines,
   editsChangeSemicolons,
   findSemicolonsReadAfterEdits,
+  editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
   isDroppedBeforeSeparator,
@@ -1095,6 +1096,15 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     edits: readonly TextEdit[],
     rereads?: boolean,
   ) => boolean
+  /**
+   * Whether the spacing that the layouts give the statements from `from` to
+   * `to`, which stand on one line, changes which `;` the line rule ignores.
+   */
+  readonly spacingChangesIgnored: (
+    source: Source,
+    from: number,
+    to: number,
+  ) => boolean
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
 }
@@ -1228,6 +1238,44 @@ export function graphStatementLayout<
     return { ...keptLinesOf(source), splitClosings }
   }
 
+  /**
+   * The statements of the range are the ones at any depth, each in its own
+   * layout, with the edits of its line (docs/agentflow.md, Kept lines).
+   */
+  function spacingChangesIgnored(
+    source: Source,
+    from: number,
+    to: number,
+  ): boolean {
+    const kept = keptLinesOf(source)
+    const members: Statement[] = []
+    const layouts = new Map<GraphStatement, AtomLayout>()
+
+    /** The statements in the range, at any depth. */
+    function collect(items: readonly Statement[], inside: boolean): void {
+      for (const item of items) {
+        if (from <= item.range[0] && item.range[1] <= to) {
+          members.push(item)
+          layouts.set(item, layoutOf(source, item, inside))
+        } else if (item.body !== undefined) collect(item.body, true)
+      }
+    }
+
+    collect(kept.statements, false)
+    const { styles, gaps, colons } = findEditsOnLine(
+      source,
+      lineStartOf(source, from),
+      members,
+      layouts,
+      kept,
+    )
+    return editsChangeIgnoredSemicolons(source, from, [
+      ...styles,
+      ...gaps,
+      ...colons,
+    ])
+  }
+
   return {
     layout: (source, statement, nested) =>
       joinedLines(source).layouts.get(statement) ??
@@ -1236,6 +1284,7 @@ export function graphStatementLayout<
     blockKeptLines,
     changesSemicolons: (source, line, edits, rereads) =>
       changesGraphSemicolons(source, line, edits, keptLinesOf(source), rereads),
+    spacingChangesIgnored,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
