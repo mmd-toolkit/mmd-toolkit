@@ -96,6 +96,13 @@ mermaid.js はディレクティブを読む前に取り除くので、
 [fixture: radar/header/colon-between-directives-before-touching-hidden-form-dropped]
 [fixture: radar/header/colon-before-multiline-directive-and-hidden-form-dropped]
 
+`%%{` で始まるコメントも同じで、
+コロンのない行ではディレクティブの前に空白が入ります。
+`radar-beta%%{x}%%:%%{%%{y}%%z` は `radar-beta %%{x}%% %%{%%{y}%%z`
+と印字します。
+
+[fixture: radar/header/colon-before-percent-brace-comment-dropped]
+
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
@@ -2799,6 +2806,12 @@ Db が字下げを持たないブロックの中の行として、その段を�
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白とタブを残します。
+ただし、独立した行の `}` まで空白しか続かないところは除きます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -2868,6 +2881,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: radar/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: radar/description-blocks/blank-line-run-collapsed]
 [fixture: radar/description-blocks/brace-on-a-later-line]
+[test: accessibility blocks: radar line joined by a comment line keeps its spaces]
+[test: accessibility blocks: radar line joined by a comment line before the brace]
 
 [fixture: radar/description-blocks/block-touching-with-text-fixed]
 [fixture: radar/description-blocks/block-empty-fixed]

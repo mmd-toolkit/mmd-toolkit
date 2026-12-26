@@ -10,6 +10,37 @@ interface RailroadCase {
 
 export const railroadCases: readonly RailroadCase[] = [
   {
+    name: "railroad/description-blocks/ir-separated-style-description-ps",
+    input:
+      'railroad-beta\naccDescr {style} accDescr {\u2029x:#y%%} r=terminal("a");\n',
+    output:
+      'railroad-beta\n  accDescr: style\n  accDescr { x:#y%% }\n  r = terminal("a");\n',
+    options: {},
+  },
+  {
+    name: "railroad/description-blocks/ir-separated-style-description",
+    input:
+      'railroad-beta\naccDescr {style} accDescr {\u2028x:#y%%} r=terminal("a");\n',
+    output:
+      'railroad-beta\n  accDescr: style\n  accDescr { x:#y%% }\n  r = terminal("a");\n',
+    options: {},
+  },
+  {
+    name: "railroad/description-blocks/abnf-opening-gap-ls",
+    input: 'railroad-abnf-beta\n%%{!style}%% accDescr\u2028{x} b=":#" ;;\n;\n',
+    output:
+      'railroad-abnf-beta\n  %%{!style}%% accDescr\u2028{x} b=":#" ;;\n;\n',
+    options: {},
+  },
+  {
+    name: "railroad/description-blocks/ebnf-opening-gap-ls",
+    input:
+      'railroad-ebnf-beta\n%%{!style}%% accDescr\u2028{x} a=":#"; b="x"? (*;?*)\n;\n',
+    output:
+      'railroad-ebnf-beta\n  %%{!style}%% accDescr\u2028{x} a = ":#"; b="x"? (*;?*)\n;\n',
+    options: {},
+  },
+  {
     name: "railroad/comments/ir-call-constructor-break-tabs",
     input:
       'railroad-beta\nr=sequence%% constructor  \n(terminal("a"),terminal("b"));\n',
