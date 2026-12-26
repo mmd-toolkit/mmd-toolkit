@@ -18335,7 +18335,14 @@ spaces and tabs are. There the line break is joined too.
 state/multi-line-statements/brace-after-directive-joined] [fixture:
 flowchart/accessibility-lines/title-after-a-directive-at-line-end] [fixture:
 c4/directives/keyword-before-next-line-joined] [fixture:
-eventmodeling/global-directives/line-end-qualified-name-dot-joined] [test:
+eventmodeling/global-directives/line-end-qualified-name-dot-joined] [fixture:
+architecture/description-blocks/line-break-between-directives-before-the-brace]
+[fixture:
+radar/description-blocks/line-break-between-directives-before-the-brace]
+[fixture: pie/description-blocks/line-break-between-directives-before-the-brace]
+[fixture:
+gitgraph/title-and-common-values/line-break-between-directives-before-the-brace]
+[test: an accDescr block, U+2028 and a line break between directives] [test:
 architecture/description-blocks/keyword-u2028-before-directive] [test: an
 accDescr block of one line, the separator before the directive] [test: an
 accDescr block over lines, the separator after the directive] [test: an empty
@@ -18349,6 +18356,44 @@ diagram] [test: the brace of a composite state] [test: an empty composite state,
 the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
 break]
+
+Where the line of an `accDescr` block holds, before the block, what makes
+mermaid.js ignore a `;`, as `style:#` or `classDef:#` in the label of a
+`radar-beta` axis does, and printing the block in the `:` form would join lines
+and so change which `;` is ignored, the line is broken before `accDescr`,
+without the spaces and tabs before it.
+
+[fixture: radar/description-blocks/broken-before-a-block-after-a-style-line]
+[fixture: radar/description-blocks/broken-before-a-block-after-a-classdef-line]
+[fixture:
+radar/description-blocks/broken-before-a-block-with-two-directive-lines]
+[fixture:
+radar/description-blocks/broken-before-a-block-after-a-semicolon-in-a-style-line]
+[fixture:
+radar/description-blocks/one-line-after-a-style-line-where-the-semicolons-stay]
+[fixture: radar/description-blocks/kept-with-a-line-break-after-the-brace]
+[fixture:
+flowchart/accessibility-lines/broken-before-a-description-after-a-style-line]
+[test: an accDescr block after a style line, a no-break space between
+directives]
+
+Where a statement on that line holds a `;` of its own and a line break stands
+before a directive before the `{`, the lines are kept for that `;`, and no line
+break is added. A grammar that reads only spaces and tabs between `accDescr` and
+the `:` cannot keep that line break there, so in architecture, cynefin,
+gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use case, and
+wardley diagrams the block stays as written. The other diagram types print it in
+the `:` form and keep the line break: in a flowchart,
+`A["style:#x;"];; accDescr %%{x}%%` with `%%{y}%% { D; }` on the next line is
+printed with `%%{y}%%: D;` as the second line.
+
+[fixture:
+radar/description-blocks/kept-after-a-semicolon-in-a-style-line-with-two-directive-lines]
+[fixture: radar/description-blocks/kept-after-a-semicolon-of-another-statement]
+[fixture:
+radar/description-blocks/kept-after-a-semicolon-with-a-line-break-before-the-first-directive]
+[fixture:
+flowchart/accessibility-lines/description-after-a-semicolon-in-a-style-line-with-two-directive-lines]
 
 Other whitespace, such as a no-break space, does not keep the line break where
 it is not printed as written. At the start of the next line it is indentation,
@@ -18374,10 +18419,11 @@ directive] [test: an empty class body, the no-break space before the directive]
 the start of the next line, a no-break space] [test: a C4 title keeps a no-break
 space at the start of the next line] [test: a gantt title keeps a no-break space
 at the start of the next line] [test: a sequence title keeps a no-break space at
-the start of the next line] [test: a gantt accDescr line keeps the no-break
-space and the line break] [test: a state transition keeps the no-break space
-before the directive] [test: a state transition keeps the no-break space after
-the directive]
+the start of the next line] [test: an accDescr block, a no-break space at the
+start of the line of a second directive] [test: a gantt accDescr line keeps the
+no-break space and the line break] [test: a state transition keeps the no-break
+space before the directive] [test: a state transition keeps the no-break space
+after the directive]
 
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the
