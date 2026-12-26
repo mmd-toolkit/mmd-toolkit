@@ -26,7 +26,7 @@ import {
   findSeparatorsAfterWords,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
-import { printsBarePercentsBetween } from "./gap.ts"
+import { isDroppedBeforeComment, printsBarePercentsBetween } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -2566,6 +2566,27 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * Whether the edits change which `;` the line rule ignores in the text from
+ * `start` to the end of its line: one that it ignores as written is read, or
+ * one that is read is ignored.
+ */
+export function editsChangeIgnoredSemicolons(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const end = lineEndOf(source, start)
+  const written = ignoredSemicolonsIn(readSegments(source, start, end))
+  const printed = ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  )
+  return (
+    printed.length !== written.length ||
+    printed.some((offset, index) => offset !== written[index])
+  )
+}
+
+/**
  * The `;` on the line of `start` that the line rule ignores as written and no
  * longer ignores once the edits are made.
  */
@@ -4607,7 +4628,10 @@ function withoutDroppedSemicolons(
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
           ((dropsEach || styleSemicolonsOf(source).terminators.has(offset)) &&
-            isDroppedSemicolon(source, offset)))
+            isDroppedSemicolon(source, offset)) ||
+          (dropsEach &&
+            source.root.body.type === "AgentflowDiagram" &&
+            isDroppedBeforeComment(source, offset)))
       )
         dropped.add(offset)
     }
