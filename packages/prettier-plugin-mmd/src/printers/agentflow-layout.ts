@@ -894,16 +894,6 @@ function readLineAfterName(
   return "empty"
 }
 
-/** Whether only directives stand between `offset` and a `;`. */
-function isTouchedBySemicolon(source: Source, offset: number): boolean {
-  let position = offset
-  for (;;) {
-    const directive = findClosedDirectiveRangeStartingAt(source, position)
-    if (directive === undefined) return source.text[position] === ";"
-    position = directive[1]
-  }
-}
-
 /** Whether a click id is read with the line that `readLineAfterName` tells of. */
 function isReadWithId(line: ReturnType<typeof readLineAfterName>): boolean {
   return line === "text" || line === "comment"
@@ -940,7 +930,7 @@ export function findNeededEndAfterSemicolon(
   // a click id.
   if (
     (endsInClick &&
-      isTouchedBySemicolon(source, textEnd) &&
+      source.text[skipDirectivesAt(source, textEnd)] === ";" &&
       line === "indented") ||
     (!needsText && line !== "text")
   )

@@ -499,8 +499,9 @@ click の id は、上の文が空白を 1 つ残す所で 1 つ残します。
 `connector click "";` は、id を終える分と本文の分の 2 つを残します。
 ただし、ディレクティブだけの行か空の説明ブロックの行の前では残しません。
 そこでは改行が id を終わらせ、その行の字下げが本文になります。
-空白だけの名前は、`;` の前の空白で足りるときは残さず、
+`connector` の空白だけの名前は、`;` の前の空白で足りるときは残さず、
 `;` の前の空白が 1 つの `connector ;` では 1 つ残します。
+`flow` の空白だけの名前の後では、`;` の後の空白を書かれたまま残します。
 
 [test: agentflow: a space after a click id on a line printed as written]
 [test: agentflow: two spaces after a click and an empty string on a line printed as written]
@@ -514,6 +515,7 @@ click の id は、上の文が空白を 1 つ残す所で 1 つ残します。
 [test: agentflow: a space after a click and an empty string that whitespace ends before a directive line on a line printed as written]
 [test: agentflow: no space after a blank connector name of spaces on a line printed as written]
 [test: agentflow: a space after a blank connector name of one space on a line printed as written]
+[test: agentflow: spaces after a blank flow name on a line printed as written]
 
 [fixture: names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
 [test: agentflow: tab after a click id before an ignored semicolon and a comment]

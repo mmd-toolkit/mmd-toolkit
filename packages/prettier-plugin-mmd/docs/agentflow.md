@@ -461,9 +461,10 @@ except before a comment line, where it keeps none. A name whose only text is
 `""` keeps one space, and `connector I "" x%%{d}%%;` keeps none.
 `connector click "";` keeps two, to end the id and for the text, but none before
 a line of directives alone or of an empty description block: the line break ends
-the id there, and the indentation of that line is the text. A name of whitespace
-alone keeps none where the whitespace before the `;` is enough for it, and one
-space in `connector ;`, which has one space before the `;`.
+the id there, and the indentation of that line is the text. A `connector` name
+of whitespace alone keeps none where the whitespace before the `;` is enough for
+it, and one space in `connector ;`, which has one space before the `;`. After a
+`flow` name of whitespace alone, the whitespace after the `;` stays as written.
 
 [test: agentflow: a space after a click id on a line printed as written] [test:
 agentflow: two spaces after a click and an empty string on a line printed as
@@ -479,7 +480,8 @@ description block line on a line printed as written] [test: agentflow: a space
 after a click and an empty string that whitespace ends before a directive line
 on a line printed as written] [test: agentflow: no space after a blank connector
 name of spaces on a line printed as written] [test: agentflow: a space after a
-blank connector name of one space on a line printed as written]
+blank connector name of one space on a line printed as written] [test:
+agentflow: spaces after a blank flow name on a line printed as written]
 
 [fixture:
 names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]

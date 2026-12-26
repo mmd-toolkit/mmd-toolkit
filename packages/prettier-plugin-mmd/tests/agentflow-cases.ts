@@ -208,6 +208,13 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ; \n  B\n",
   },
   {
+    name: "agentflow: spaces after a blank flow name on a line printed as written",
+    input:
+      "agentflow-beta TB\nclassDef c fill:#abc\u00a0; flow ;    \nB\nend\n",
+    output:
+      "agentflow-beta TB\n  classDef c fill:#abc\u00a0; flow ;    \n    B\n  end\n",
+  },
+  {
     name: "agentflow: click id before taken EOF whitespace",
     input: "agentflow-beta\nconnector click A%%{x y\u00a0",
     output: "agentflow-beta\n  connector click A%%{x y\n",
