@@ -3486,8 +3486,9 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 
 `;` だけが `direction` とその値を 1 つの方向の行にしないでいる所でも、
 `;` を残します。
-`;` の前の行が `direction` で終わり、後の行に `TB`、`BT`、`RL`、
-`LR` が続く形で、どれも大文字小文字を区別しません。
+`;` の前の文字が `direction` で終わり (間に空行、コメント行、
+ディレクティブがあっても同じです)、後の行に `TB`、`BT`、`RL`、`LR` が続く形で、
+どれも大文字小文字を区別しません。
 mermaid.js は `style A x:y,:direction;`、改行、
 `LR` を style と次の文として読み、`;` がないと方向の指定として読んで、
 スタイルが失われます。
@@ -3506,6 +3507,12 @@ mermaid.js はそこで方向の行を読まないからです。
 `style A x:y,`、空白、改行、コメントの行、`:direction;`、改行、`LR` は、
 `;` を削除して印字します。
 
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/class-def-semicolon-on-a-later-line-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-empty-lines-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-a-comment-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-after-a-directive-line-between-direction-and-value-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-on-a-later-line-without-a-direction-value-dropped]
 [test: ER: keeps the `;` of a style between a direction and its value]
 [test: ER: keeps the `;` of a style before a lower case direction value]
 [test: ER: keeps the `;` of a style that ends with direction after U+2028 after a `,`]

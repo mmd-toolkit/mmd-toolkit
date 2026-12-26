@@ -4352,9 +4352,26 @@ export function holdsDirectionLine(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the text before `offset` ends, without the whitespace, line breaks,
+ * comments, directives, and `;` that stand after it.
+ */
+function findEndOfTextBefore(source: Source, offset: number): number {
+  let end = offset
+  while (end > 0) {
+    const trivia = findTriviaAt(source, end - 1)
+    if (trivia !== undefined) end = trivia.range[0]
+    else if (source.text[end - 1] === ";" || isWhitespace(source.text[end - 1]))
+      end--
+    else break
+  }
+  return end
+}
+
+/**
  * Whether the `;` at `offset` is all that keeps a `direction` before it and a
  * direction value after it from being read as a direction line, which takes
- * the whole line (docs/er.md, Semicolons at the end of a style statement). A
+ * the whole line (docs/er.md, Semicolons at the end of a style statement). The
+ * `;` can stand on a later line than the `direction`. A
  * U+2028 or a U+2029 before the `direction` that stays in print ends the reach
  * of that line, also on an earlier line of a `style` or a `classDef` statement;
  * one inside a directive or a comment is removed before the line is read. In an
@@ -4372,31 +4389,28 @@ function separatesDirectionFromValue(source: Source, offset: number): boolean {
     (at) => source.text[at] === ";",
   )
   if (value === undefined) return false
-  const before = textRead(source, lineStartOf(source, offset), offset)
-  let end = before.trimEnd().length
-  while (before[end - 1] === ";")
-    end = before.slice(0, end - 1).trimEnd().length
-  const read = before.slice(0, end)
+  const end = findEndOfTextBefore(source, offset)
+  const read = textRead(source, lineStartOf(source, end), end).trimEnd()
   if (!(rule.ignoresCase ? toAsciiLowerCase(read) : read).endsWith("direction"))
     return false
-  const from = findStyleLinesStart(source, offset)
+  const from = findStyleLinesStart(source, end)
   // In an ER diagram a line break of the statement that stays in print ends
   // that reach too: the line after the break goes on in the style context,
   // where no direction line is read (diagrams/er.md, The style context).
   if (
     source.root.body.type === "ErDiagram" &&
-    findBreaksBesideTrivia(source, from, offset).size > 0
+    findBreaksBesideTrivia(source, from, end).size > 0
   )
     return false
-  const directives = findDirectiveRangesBetween(source, from, offset)
-  for (let index = from; index < offset; index++) {
+  const directives = findDirectiveRangesBetween(source, from, end)
+  for (let index = from; index < end; index++) {
     if (
       !isLineSeparator(source.text[index]) ||
       findTriviaAt(source, index) !== undefined ||
       directives.some(([opens, closes]) => opens <= index && index < closes)
     )
       continue
-    const after = textRead(source, index, offset)
+    const after = textRead(source, index, end)
     if (
       (rule.ignoresCase ? toAsciiLowerCase(after) : after).includes(
         "direction",
