@@ -15340,8 +15340,8 @@ reject `switch`; the examples write `checkout` 160 times and never `switch`, so
 `Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
 printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
 diagram reads `::=` as `=`. The examples write `=` 35 times and `::=` never, so
-`::=` is printed `=` except where the line rule needs the colons to ignore a `;`
-outside a comment (see [Assignment](./railroad.md#assignment)). A range of a
+`::=` is printed `=` unless the [semicolon check](./railroad.md#semicolons)
+requires the colons (see [Assignment](./railroad.md#assignment)). A range of a
 packet diagram that starts and ends at the same position is the position alone;
 the examples write the position alone 7 times and the range with equal ends
 never, so `4-4` is printed `4`, unless something other than whitespace and the
@@ -24686,7 +24686,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
+as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
@@ -24717,8 +24717,9 @@ directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
-PEG keep their flat layout. A line is not wrapped
+this layout. An ignored `;` can keep a call on one line (see
+[Semicolons](./railroad.md#semicolons)). EBNF, ABNF and PEG keep their flat
+layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -24822,13 +24823,26 @@ railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
-values/trivia. mermaid.js can ignore the last semicolon of such a line; in
-railroad this can remove a required terminator or an ABNF comment mark, so
-formatting could reject a rule or turn comment text into code. This source
-preservation protects both without predicting the line rule after movement. The
-cost is that names, strings and comments containing these strings leave their
-lines unformatted even without a colon/hash. Other lines format normally; words
-found only inside removed directives do not protect a line.
+values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
+printed text does not parse or has other tokens than the written text, rules on
+its original and printed lines stay as written, as many as are needed for the
+text to read as written. Otherwise a rule can lose its terminator or an ABNF
+comment can become part of a rule. The same
+[semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
+
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
+railroad/semicolons/ebnf-assignment-after-unrelated-directive] [fixture:
+railroad/semicolons/ir-closer-across-directive] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon] [fixture:
+railroad/semicolons/ir-after-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-closer-before-space] [fixture:
+railroad/semicolons/ir-closer-before-letter] [fixture:
+railroad/semicolons/ir-closer-at-end]
 
 [fixture: railroad/comments/ir-positions] [fixture:
 railroad/comments/ebnf-positions] [fixture: railroad/comments/abnf-positions]
