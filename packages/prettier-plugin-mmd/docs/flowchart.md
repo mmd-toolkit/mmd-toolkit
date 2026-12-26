@@ -1403,6 +1403,33 @@ line and a direction line, in a flowchart] [test: U+2028 and U+2029 after a `;`
 before a direction line, in a flowchart] [test: U+2028 after a `;` before a
 description block with an ignored `;` and a direction line, in a flowchart]
 
+Inside a `direction` statement of a subgraph, a U+2028 or U+2029 also stays
+where the text after it, read in the same way, holds `direction` and a value
+that mermaid.js tries before the printed one. It tries `TB`, `BT`, `RL`, `LR`,
+and `TD` in this order, and the first of them that the line holds gives the
+direction. With a space in its place, `direction LR`, U+2028, and
+`[direction TB]` would give the subgraph the direction `TB`. A `TD` that is
+printed `TB` has no value before it, and one that stays `TD` (see
+[Direction](#direction)) has the other four. A `direction` statement outside a
+subgraph changes nothing, so this does not apply to it.
+
+[test: U+2028 in a direction statement of a subgraph before a value that is
+tried first, in a flowchart] [test: U+2029 in a direction statement of a
+subgraph before a value that is tried first, in a flowchart] [test: U+2028 in a
+direction statement of a subgraph before a value that is tried first, in a
+swimlane diagram] [test: U+2028 in a direction statement before a `direction`
+whose value stands after another U+2028, in a flowchart] [test: U+2028 in a
+direction statement before a `direction` that holds a directive, in a flowchart]
+[test: U+2028 in a direction statement before a value that is tried later, in a
+flowchart] [test: U+2028 in a direction statement before the same value, in a
+flowchart] [test: U+2028 in a direction statement with `TD`, in a flowchart]
+[test: U+2028 in a direction statement before a value past the next U+2028, in a
+flowchart] [test: U+2028 in a direction statement outside a subgraph, in a
+flowchart] [test: U+2028 in a direction statement of a subgraph before `BT`, in
+a flowchart] [test: U+2028 in a direction statement of a subgraph before `RL`,
+in a flowchart] [test: U+2028 in a direction statement with a `TD` that stays,
+in a flowchart]
+
 When an `end` moves to a line of its own, the preceding line stops just before
 it. The search for the four starts again at the `end`. This also applies to the
 gap after a `;` that follows the `end` and is a statement of the enclosing

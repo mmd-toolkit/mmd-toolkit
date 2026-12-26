@@ -2,8 +2,9 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep a U+2028 or U+2029 between two statements of a `flowchart`,
-`swimlane-beta`, or `agentflow-beta` line where a space would turn the whole
-line into a direction: `B-->click;`, U+2028, `direction TB` was printed as
-`B --> click; direction TB`, which mermaid.js reads without the link, and is now
-printed as `B --> click;`, U+2028, `direction TB`.
+Keep a U+2028 or U+2029 of a `flowchart`, `swimlane-beta`, or `agentflow-beta`
+line where a space would let a later `direction` decide how mermaid.js reads the
+line: `B-->click;`, U+2028, `direction TB` was printed as
+`B --> click; direction TB`, which is read without the link, and `direction LR`,
+U+2028, `[direction TB]` in a subgraph as `direction LR [direction TB]`, which
+is read as `TB`; both now keep the U+2028.

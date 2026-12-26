@@ -86,6 +86,8 @@ export function hasSubgraphWithoutOuterLink(
   })
 }
 
+const keptDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * The offsets of the direction statements of the subgraphs and the flows whose
  * `TD` is drawn otherwise than `TB` by some versions that count: those of a
@@ -95,8 +97,11 @@ export function hasSubgraphWithoutOuterLink(
  * joins it to the outside (docs/flowchart.md, Direction).
  */
 export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
+  const cached = keptDirectionsBySource.get(source)
+  if (cached !== undefined) return cached
   const { body } = source.root
   const found = new Set<number>()
+  keptDirectionsBySource.set(source, found)
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return found
   const facts = factsOf(source, body)

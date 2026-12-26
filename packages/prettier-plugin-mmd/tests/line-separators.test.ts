@@ -2652,6 +2652,86 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {style:#x;} direction TB\nend\n",
     "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr {style:#x;} direction TB\n  end\n",
   ],
+  [
+    "U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2029 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2029[direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2029[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before a value that is tried first, in a swimlane diagram",
+    "swimlane-beta LR\nsubgraph S\ndirection BT\u2028[direction TB]\nend\n",
+    "swimlane-beta LR\n  subgraph S\n    direction BT\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a `direction` whose value stands after another U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[x direction\u2028TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[x direction\u2028TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a `direction` that holds a directive, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direc%%{x}%%tion TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direc%%{x}%%tion TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a value that is tried later, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TB\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction TB [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before the same value, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement with `TD`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TD\u2028[direction LR]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction TB [direction LR]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement before a value past the next U+2028, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[x\u2028direction TB]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR [x\u2028direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement outside a subgraph, in a flowchart",
+    "flowchart TB\ndirection LR\u2028[direction TB]\nA\n",
+    "flowchart TD\n  direction LR [direction TB]\n  A\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028[direction TB]\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028[direction TB]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before `BT`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection RL\u2028[direction BT]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction RL\u2028[direction BT]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a subgraph before `RL`, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection LR\u2028[direction RL]\nend\n",
+    "flowchart TD\n  subgraph S\n    direction LR\u2028[direction RL]\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement with a `TD` that stays, in a flowchart",
+    "flowchart TB\nsubgraph S\ndirection TD\u2028[direction LR]\nsubgraph I\nA-->B\nend\nend\n",
+    "flowchart TB\n  subgraph S\n    direction TD\u2028[direction LR]\n    subgraph I\n      A --> B\n    end\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow before a word, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\ndirection LR\u2028direction TB\nend\n",
+    "agentflow-beta TB\n  flow S\n    direction LR\u2028direction TB\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a global in a flow, in an agentflow diagram",
+    "agentflow-beta TB\nflow S\nglobal\ndirection LR\u2028[direction TB]\nG\nend\nend\n",
+    "agentflow-beta TB\n  flow S\n    global\n      direction LR [direction TB]\n      G\n    end\n  end\n",
+  ],
 ]
 
 /**

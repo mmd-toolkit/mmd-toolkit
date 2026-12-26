@@ -2598,6 +2598,14 @@ U+2028 と U+2029 を残します。
 [test: U+2028 after a `;` before a direction line, in an agentflow diagram]
 [test: U+2029 after a `;` before a description block and a direction line, in an agentflow diagram]
 
+`flow` の `direction` 文の中でも、空白に替えると向きが変わる場合は、
+[subgraph の中](./flowchart.ja.md#1-行に-1-文)と同じように残ります。
+`global` の `direction` 文は、`flow` の中にあっても何も変えません。
+
+[test: U+2028 in a direction statement of a flow before a value that is tried first, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow before a word, in an agentflow diagram]
+[test: U+2028 in a direction statement of a global in a flow, in an agentflow diagram]
+
 agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、

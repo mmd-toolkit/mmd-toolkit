@@ -2407,6 +2407,16 @@ that stays on it, also stays before a direction line, as in
 [test: U+2029 after a `;` before a description block and a direction line, in an
 agentflow diagram]
 
+So does one inside a `direction` statement of a `flow` where a space would
+change the direction, as inside a
+[subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
+nothing, also inside a `flow`.
+
+[test: U+2028 in a direction statement of a flow before a value that is tried
+first, in an agentflow diagram] [test: U+2028 in a direction statement of a flow
+before a word, in an agentflow diagram] [test: U+2028 in a direction statement
+of a global in a flow, in an agentflow diagram]
+
 Agentflow also keeps the separator if the line rule ignores a `;` on the line as
 written or with each U+2028 and U+2029 replaced by a space (see
 [Line separators](./sequence.md#line-separators)).
