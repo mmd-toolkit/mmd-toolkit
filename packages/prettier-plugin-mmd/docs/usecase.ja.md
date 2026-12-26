@@ -720,6 +720,9 @@ mermaid.js は
 その結果 `;` が `>>` に直接、
 または隙間なく続く閉じたディレクティブを介して接するときは、
 `;` とその前後に接する閉じたディレクティブをひとまとまりとして扱います。
+`;` の後のディレクティブは閉じていないものでもよく、
+それが取り込む空白も含めます。
+`<< x style:#a  ;  %%{x y>>` は `<<x style:#a ;%%{x y>>` になります。
 このまとまりの前に空白があれば、1 つにします。
 `<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
 `<< x style:#a;  >>` は `<<x style:#a;>>` になります。
@@ -734,6 +737,8 @@ mermaid.js は
 [fixture: stereotypes/semicolon-between-directives]
 [fixture: stereotypes/directive-semicolon-no-gap]
 [fixture: stereotypes/semicolon-directive-endpoint]
+[fixture: stereotypes/semicolon-before-unclosed-directive]
+[fixture: stereotypes/semicolon-before-unclosed-directive-and-space]
 
 ディレクティブと後ろの `;` の間に空白があれば、
 ディレクティブはまとまりに含めません。
@@ -774,6 +779,27 @@ mermaid.js が読む `;` も含めません。
 [fixture: stereotypes/semicolon-before-padded-directive]
 [fixture: stereotypes/directive-apart-from-closer]
 [test: usecase: stereotype with U+2029 between a semicolon and a directive]
+
+先頭の無視される `;` の前の余白を取ると、
+`;` とそれに接するディレクティブは値の外になるので、その後の空白も余白です。
+この空白は取り、後ろにディレクティブが続くときは、
+`;` の後に空白を 1 つ残します。
+`A[style:#a] << ; x>>` は `A[style:#a] <<;x>>` になり、
+同じ文の `<< ; %%{y}%%x>>` は `<<; %%{y}%%x>>` になります。
+この空白の中の U+2028 と U+2029 には、上の行の規則を適用します。
+
+[fixture: stereotypes/semicolon-first]
+[fixture: stereotypes/semicolon-first-after-directive]
+[fixture: stereotypes/semicolon-first-before-directive]
+[fixture: stereotypes/semicolon-first-against-directive]
+[fixture: stereotypes/semicolon-first-touching-directive]
+[fixture: stereotypes/semicolon-first-directive-and-directive]
+[fixture: stereotypes/semicolon-first-directive-and-semicolon]
+[fixture: stereotypes/semicolon-first-final-gt]
+[test: usecase: stereotype separator after a leading semicolon]
+[test: usecase: stereotype separator kept after a leading semicolon]
+[test: usecase: stereotype separators after two leading semicolons]
+[test: usecase: stereotype comment line after a leading semicolon]
 
 行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
@@ -848,6 +874,21 @@ LS か PS と `%%` の間に空白を加えません。
 [test: usecase: stereotype closer at the start of the line after a comment]
 [test: usecase: stereotype attribute closed in a comment after U+2029]
 [test: usecase: a comment region in a stereotype, a joined line that holds only the closer]
+
+mermaid.js は行を読む前にディレクティブを取り除くので、
+その行の `>>` の前にディレクティブが立つこともあります。
+`>>` が最後のディレクティブに接するときと、
+間にあるのが閉じていないディレクティブの取り込む空白だけのときは、
+ディレクティブとその前の空白は書かれたままにします。
+`actor A <<x`、U+2028、`%% c`、改行、空白 1 つと `%%{y}%%>>` は空白を保ち、
+空白がなければ、コメントは値の外のままです。
+
+[test: usecase: a directive against the closer after a comment line]
+[test: usecase: a space and a directive against the closer after a comment line]
+[test: usecase: an unclosed directive against the closer after a comment line]
+[test: usecase: a space after a directive before the closer after a comment line]
+[test: usecase: a no-break space before a directive against the closer after a comment line]
+[test: usecase: an unclosed directive that takes a no-break space before the closer]
 
 U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭に立っていても、
 `>>` の前の余白の取り除き方は変わりません。
