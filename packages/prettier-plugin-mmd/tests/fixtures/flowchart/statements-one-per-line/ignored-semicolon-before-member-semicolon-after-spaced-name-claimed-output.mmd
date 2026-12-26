@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph P
+    x
+  end
+  subgraph outer
+    A --> click;style A fill: #f00, stroke: red;accDescr {};
+    subgraph  x
+      C
+    end
+    ;
+  end
