@@ -55,6 +55,12 @@ end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
 [fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
 cynefin/header/colon-before-comment-dropped]
 
+A comment that starts with `%%{` is printed that way too, where the line without
+the colon has a space before the directive: `cynefin-beta%%{x}%%:%%{%%{y}%%z` is
+printed `cynefin-beta %%{x}%% %%{%%{y}%%z`.
+
+[fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
+
 A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
 description block. Where removing the colon leaves only directives or nothing
