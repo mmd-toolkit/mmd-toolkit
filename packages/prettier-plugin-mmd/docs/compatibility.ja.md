@@ -19324,12 +19324,16 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
-文に `#` がない ER では、最後のスタイルとの間に注釈類がない場合と、
-スタイルと互いに接するディレクティブだけがある場合に、
+文に `#` がない ER では、最後のスタイルとの間にディレクティブがない場合と、
+スタイルと互いに接するディレクティブだけがあってコメントがない場合に、
 終端の `;` の単位も削除します。
+ほかに残る場合は
+[Semicolons at the end of a style statement](./er.ja.md#スタイル文の末尾のセミコロン)
+で述べます。
 
 [fixture: er/semicolons-at-the-end-of-a-style-statement/unit-terminators]
 [fixture: er/semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon]
 
 treemap の `classDef` 文は、style があるとき、行末にある終端の `;` の単位を、
 `#` の有無にかかわらず削除します。

@@ -3474,6 +3474,34 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
+削除する `;` が後の行にある場合、
+そのディレクティブのうち最後のものから `;` までの空白と改行は、
+`;` と一緒に削除します。
+行末に残すと、次の行がスタイルの一部になるためです。
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/class-def-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/two-directives-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/multi-line-directive-then-line-break-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-empty-lines-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-holding-a-semicolon-then-empty-line-before-unit]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-comment-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-and-directive-line]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-at-end-of-text]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit-in-subgraph]
+[test: ER: drops U+2028 after a directive with the `;` on a later
+line]
+
 そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
 文はスタイルも書かれたまま残します。

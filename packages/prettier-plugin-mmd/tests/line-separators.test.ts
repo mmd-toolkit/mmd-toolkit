@@ -53719,6 +53719,11 @@ describe("a `;` that keeps a direction and its value apart", () => {
       "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
     ],
     [
+      "ER: drops U+2028 after a directive with the `;` on a later line",
+      "erDiagram\nA\nstyle A fill:red%%{init: {}}%% \u2028\n;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  B\n",
+    ],
+    [
       "ER: keeps the `;` of a style where the statement before it holds U+2028",
       "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
       "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",

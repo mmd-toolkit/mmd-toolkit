@@ -509,6 +509,7 @@ export function layoutErStatement(
   // The line breaks after a U+2028 or U+2029 that the printer drops from the
   // end of the last style are no line breaks of the statement: only whitespace
   // and comment lines that mermaid.js removes follow it (`findDroppedSeparator`).
+  // Neither are those that go with a dropped `;` after directives.
   const written =
     statement.type === "ErStyleStatement" ||
     statement.type === "ErClassDefStatement"
@@ -519,7 +520,10 @@ export function layoutErStatement(
     last === undefined
       ? -1
       : findDroppedSeparator(source, last, statement.range[1])
-  const readEnd = separator < 0 ? end : separator
+  const readEnd =
+    separator < 0
+      ? (findDirectivesEndBeforeDroppedSemicolon(source, statement) ?? end)
+      : separator
   const styles = withoutDroppedSeparator(source, written, statement.range[1])
   const printsColonsSpaced = printsEveryColonSpaced(
     source,
@@ -698,6 +702,33 @@ function findGapBeforeTriviaStretches(
 }
 
 /**
+ * Where the last of the directives between the last style of `statement` and
+ * its dropped `;` ends, or `undefined` where the `;` is kept or no directive
+ * stands there. What follows it goes with the `;`: left at the end of the
+ * line, whitespace makes the next line a part of the style.
+ */
+function findDirectivesEndBeforeDroppedSemicolon(
+  source: Source,
+  statement: ErSimpleStatement | ErEntityStatement,
+): number | undefined {
+  if (
+    statement.type !== "ErClassDefStatement" &&
+    statement.type !== "ErStyleStatement"
+  )
+    return undefined
+  const from = statement.styles.at(-1)?.range[1]
+  const last = findTokenEndingBefore(source, statement.range[1])
+  if (
+    from === undefined ||
+    last?.value !== ";" ||
+    !isDroppedSemicolon(source, last.range[0]) ||
+    findTriviaAt(source, from)?.type !== "Directive"
+  )
+    return undefined
+  return findTriviaBetween(source, from, last.range[0]).at(-1)?.range[1]
+}
+
+/**
  * The `;` that ends a `classDef` or `style` statement, after the last
  * style, as written: it is in the range of the statement, and no token of
  * the structure of the statement (docs/er.md, Styles and classes). The `;`
@@ -715,10 +746,9 @@ function findEndingSemicolonStretches(
   if (isDroppedSemicolon(source, last.range[0])) {
     // Directives between the last style and a dropped `;` are in the range of
     // the statement, and are printed as written where they stand.
-    const from = statement.styles.at(-1)?.range[1] ?? last.range[0]
-    return findTriviaAt(source, from)?.type !== "Directive"
-      ? []
-      : [{ start: from, end: last.range[0] }]
+    const end = findDirectivesEndBeforeDroppedSemicolon(source, statement)
+    const from = statement.styles.at(-1)?.range[1]
+    return end === undefined || from === undefined ? [] : [{ start: from, end }]
   }
   return [
     {
