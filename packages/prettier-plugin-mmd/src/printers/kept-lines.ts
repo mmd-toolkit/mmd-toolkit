@@ -1,4 +1,4 @@
-import type { Comment, Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
@@ -41,8 +41,6 @@ import {
   isAtLineEnd,
   isClosedDirective,
   isCssWhitespace,
-  findHiddenForms,
-  isHiddenForm,
   isSeparatorGapReadAsSpaces,
   isInlineWhitespace,
   isLineSeparator,
@@ -2538,196 +2536,118 @@ const omittedEbnfColonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
  * The offsets of the two `:` of each EBNF `::=` that is printed `=`. Every
- * `::=` of a line stays as written where the line would no longer read as
- * written without them (see `readsAsWritten`). The
- * spelling and the layout ask this before the other respellings are known
+ * `::=` on a line stays where dropping the colons changes which `;` the line
+ * rule ignores (see `changedRailroadSemicolons`). The spelling and the layout
+ * ask this before the other respellings are known
  * (common.md, The `style` and `classDef` lines; docs/railroad.md, Assignment).
  */
 export function omittedEbnfColonsOf(source: Source): ReadonlySet<number> {
   const cached = omittedEbnfColonsBySource.get(source)
   if (cached !== undefined) return cached
-  const assignments = source.root.tokens.filter(
-    (token) => token.type === "Punctuator" && token.value === "::=",
-  )
   const omitted = new Set<number>()
-  for (const { range } of assignments) omitted.add(range[0]).add(range[0] + 1)
-  if (assignments.length > 0) {
-    const lines = readSegments(source, 0, source.text.length, {
+  for (const token of source.root.tokens) {
+    if (token.type !== "Punctuator" || token.value !== "::=") continue
+    omitted.add(token.range[0])
+    omitted.add(token.range[0] + 1)
+  }
+  if (omitted.size > 0) {
+    const written = readSegments(source, 0, source.text.length, {
+      asLineRule: true,
+    })
+    const shortened = readSegments(source, 0, source.text.length, {
       omitted,
       asLineRule: true,
     })
-    const written = new Set(
-      ignoredSemicolonsIn(
-        readSegments(source, 0, source.text.length, { asLineRule: true }),
-      ),
-    )
-    const printed = new Set(ignoredSemicolonsIn(lines))
-    const readOtherwise = new Set<number>()
-    for (const { text, offsets } of lines) {
-      const asWritten = offsets.every(
-        (at, index) =>
-          text[index] !== ";" || readsAsWritten(source, at, written, printed),
-      )
-      if (!asWritten) for (const at of offsets) readOtherwise.add(at)
-    }
-    for (const { range } of assignments) {
-      // The `=` tells which line holds the assignment.
-      if (!readOtherwise.has(range[0] + 2)) continue
-      omitted.delete(range[0])
-      omitted.delete(range[0] + 1)
+    const changed = changedRailroadSemicolons(source, written, shortened)
+    for (const { offsets } of written) {
+      if (!offsets.some((at) => changed.has(at))) continue
+      for (const at of offsets) omitted.delete(at)
     }
   }
   omittedEbnfColonsBySource.set(source, omitted)
   return omitted
 }
 
-/** Closing marks of railroad block comments. */
-const railroadClosingMarks: ReadonlyMap<string, string> = new Map([
-  ["/*", "*/"],
-  ["(*", "*)"],
-])
-
 /**
- * Where the native hidden directive that the lexer reads at `start` ends, with
- * the `;` at the offsets in `ignored` removed: after the first `}%%` that
- * follows its `%%{` and that whitespace or the end of the text follows
- * (diagrams/railroad.md, Native hidden forms). Undefined where the lexer reads
- * no directive there.
+ * The `;` that the line rule ignores on only one side of a change. Inside a
+ * comment or hidden directive, count only a `;` in or at the edge of a mark
+ * (diagrams/railroad.md, Native comments and Native hidden forms;
+ * docs/railroad.md, Semicolons). The written segments already leave out what
+ * mermaid.js removes before the line rule.
  */
-function findHiddenDirectiveEnd(
+function changedRailroadSemicolons(
   source: Source,
-  start: number,
-  ignored: ReadonlySet<number>,
-): number | undefined {
-  const { text } = source
-
-  /** The first offset at or after `offset` that the lexer reads. */
-  function read(offset: number): number {
-    let at = offset
-    for (;;) {
-      const next = skipRemovedBeforeLineRule(source, at)
-      if (next !== at) at = next
-      else if (ignored.has(at)) at++
-      else return at
+  written: readonly ReadableSegment[],
+  printed: readonly ReadableSegment[],
+): Set<number> {
+  const before = new Set(ignoredSemicolonsIn(written))
+  const after = new Set(ignoredSemicolonsIn(printed))
+  const changed = new Set<number>()
+  const { comments } = source.root
+  for (const { text, offsets } of written) {
+    for (const [index, offset] of offsets.entries()) {
+      if (text[index] !== ";" || before.has(offset) === after.has(offset))
+        continue
+      let commentIndex =
+        findFirstIndex(comments, ({ range }) => range[0] > offset) - 1
+      const comment = comments[commentIndex]
+      // An ignored `;` at the end of a line comment is a token just outside
+      // its range. A fragment after a comment line has its own range.
+      const inComment =
+        comment !== undefined &&
+        (offset < comment.range[1] ||
+          (previousRead(source, offset) < comment.range[1] &&
+            (comment.mark === "%%" ||
+              comment.mark === "#" ||
+              comment.mark === ";")))
+      const [node] = nodesAt(source, offset)
+      const inDirective =
+        node?.type === "RailroadIgnoredText" && node.kind === "directive"
+      if (
+        (!inComment && !inDirective) ||
+        (comment?.mark === ";" && comment.range[0] === offset)
+      ) {
+        changed.add(offset)
+        continue
+      }
+      let right = index + 1
+      while (text[right] === ";") right++
+      if (text.endsWith("}%%", index)) {
+        if (right === text.length || isWhitespace(text[right]))
+          changed.add(offset)
+        continue
+      }
+      let left = index - 1
+      while (text[left] === ";") left--
+      const pair = text.charAt(left) + text.charAt(right)
+      // A fragment has no mark. Look back past removed comment lines to
+      // the opening mark of the comment that continues here.
+      let opening = comment
+      while (opening?.mark === null && commentIndex > 0) {
+        const previous = comments[--commentIndex]
+        const start = previous.range[0]
+        if (skipRemovedBeforeLineRule(source, start) === start)
+          opening = previous
+      }
+      // A `;` splitting the opener itself is not inside the block yet.
+      if (
+        inComment &&
+        (opening.mark === "/*" || opening.mark === "(*") &&
+        offsets[left] !== opening.range[0]
+      ) {
+        // mermaid.js reads directives before block comments, so a `}%%`
+        // here can close a directive that started outside the comment.
+        if (
+          pair === (opening.mark === "/*" ? "*/" : "*)") ||
+          (text[index - 1] === "}" && text.startsWith("%%", right)) ||
+          (text.endsWith("}%", index) && text[right] === "%")
+        )
+          changed.add(offset)
+      } else if (["/*", "*/", "(*", "*)", "%%", "%{", "}%"].includes(pair))
+        changed.add(offset)
     }
   }
-
-  let at = start
-  for (const character of "%%{") {
-    at = read(at)
-    if (text[at] !== character) return undefined
-    at++
-  }
-  let lastThree = ""
-  for (at = read(at); at < text.length; at = read(at)) {
-    lastThree = (lastThree + text[at]).slice(-3)
-    at++
-    if (lastThree !== "}%%") continue
-    const next = read(at)
-    if (next >= text.length || isWhitespace(text[next])) return at
-  }
-  return undefined
-}
-
-const lexedCommentsBySource = new WeakMap<Source, readonly Comment[]>()
-
-/**
- * The comments of a diagram as the line rule and the lexer read them: without
- * the comment lines of mermaid.js, and with a comment that such lines cut
- * joined to the text that goes on after them (ast.md, Comment).
- * `Source.trivia` also joins comments before it, which loses where they end and
- * which mark starts them.
- */
-function findLexedComments(source: Source): readonly Comment[] {
-  const found = lexedCommentsBySource.get(source)
-  if (found !== undefined) return found
-  const comments: Comment[] = []
-  for (const comment of source.root.comments) {
-    const [start, end] = comment.range
-    if (skipRemovedBeforeLineRule(source, start) !== start) continue
-    const cut = comment.mark === null ? comments.pop() : undefined
-    comments.push(
-      cut === undefined ? comment : { ...cut, range: [cut.range[0], end] },
-    )
-  }
-  lexedCommentsBySource.set(source, comments)
-  return comments
-}
-
-/**
- * Whether every `%%` comment and native hidden directive that starts at or
- * before `offset` is read as written with the `;` at the offsets in `printed`
- * removed: a comment as a comment, and a directive with the same end. A `;`
- * can close a directive that an earlier comment opens, and a comment is one
- * that no `}%%` closes (diagrams/railroad.md, Native hidden forms).
- */
-function percentFormsReadAsWritten(
-  source: Source,
-  offset: number,
-  printed: ReadonlySet<number>,
-): boolean {
-  /** Whether the form at `start` is the directive that ends at `end`, or none. */
-  function readsAs(start: number, end: number | undefined): boolean {
-    return (
-      start > offset || findHiddenDirectiveEnd(source, start, printed) === end
-    )
-  }
-
-  return (
-    findHiddenForms(source).every(({ range }) => readsAs(range[0], range[1])) &&
-    findLexedComments(source).every(
-      ({ mark, range }) => mark !== "%%" || readsAs(range[0], undefined),
-    )
-  )
-}
-
-/**
- * Whether the line rule reads the `;` at `offset` as it reads the written text,
- * where it ignores the `;` at the offsets in `written` in the written text and
- * at those in `printed` in the printed lines. Inside a comment or a native
- * hidden directive, only a change to where it begins or ends, or to which of
- * the two it is, counts (see `percentFormsReadAsWritten`). A line
- * comment also holds a `;` after it on its line that the line rule takes away
- * from the written text. A block comment ends at its first closing mark
- * (diagrams/railroad.md, Native comments and Native hidden forms).
- */
-function readsAsWritten(
-  source: Source,
-  offset: number,
-  written: ReadonlySet<number>,
-  printed: ReadonlySet<number>,
-): boolean {
-  if (printed.has(offset) === written.has(offset)) return true
-  const comments = findLexedComments(source)
-  const [node] = nodesAt(source, offset)
-  const item =
-    node?.type === "RailroadIgnoredText" && isHiddenForm(node)
-      ? node
-      : comments[findFirstIndex(comments, ({ range }) => range[0] > offset) - 1]
-  if (item === undefined) return false
-  const mark = "mark" in item ? item.mark : "%%{"
-  if (mark === null) return false
-  const [start, end] = item.range
-  const closing = railroadClosingMarks.get(mark)
-  if (
-    offset >= end &&
-    (closing !== undefined ||
-      mark === "%%{" ||
-      source.text.slice(end, offset).includes("\n"))
-  )
-    return false
-  if (!percentFormsReadAsWritten(source, offset, printed)) return false
-  // Where a hidden directive begins and ends is read with the others.
-  if (mark === "%%{") return true
-  let text = ""
-  for (let at = start; at < end; at++) {
-    const next = skipRemovedBeforeLineRule(source, at)
-    if (next !== at) at = next - 1
-    else if (!printed.has(at)) text += source.text[at]
-  }
-  if (!text.startsWith(mark)) return false
-  if (closing === undefined) return true
-  return text.indexOf(closing, mark.length) + closing.length === text.length
+  return changed
 }
 
 /**
@@ -2773,18 +2693,15 @@ export function findRereadRanges(
 ): Range[] {
   const offsetsOfPrinted = printedRuleOffsets(source, start, printed)
   const lines: ReadableSegment[] = []
-  const ignored = new Set<number>()
   let text = ""
   let offsets: number[] = []
   const ranges = source.removedBeforeLineRule
   let removed = 0
   let skipWhitespace = false
 
-  /** Read the printed line collected so far, and start the next one. */
+  /** Finish the printed line collected so far and start the next one. */
   function endLine(): void {
-    const line = { text, offsets }
-    lines.push(line)
-    for (const offset of ignoredSemicolonsIn([line])) ignored.add(offset)
+    lines.push({ text, offsets })
     text = ""
     offsets = []
   }
@@ -2813,21 +2730,14 @@ export function findRereadRanges(
   }
   endLine()
 
-  const written = readSegments(source, 0, source.text.length, {
+  const written = readSegments(source, start, source.text.length, {
     asLineRule: true,
   }).filter((segment) => segment.offsets.length > 0)
-  const writtenIgnored = new Set(ignoredSemicolonsIn(written))
-  // The lines before `start` are not read again, so their `;` count as read as
-  // written. One that is ignored there can decide where a comment or a
-  // directive that reaches a later line begins or ends.
-  for (const offset of writtenIgnored) {
-    if (offset < start) ignored.add(offset)
-  }
+  const changed = changedRailroadSemicolons(source, written, lines)
   return lines.flatMap((line) => {
     const inSource = line.offsets.filter((offset) => offset >= 0)
-    return line.offsets
-      .filter((_, index) => line.text[index] === ";")
-      .filter((at) => !readsAsWritten(source, at, writtenIgnored, ignored))
+    return inSource
+      .filter((at) => changed.has(at))
       .map((at): Range => {
         const { offsets: ofWritten } =
           written[
@@ -3924,7 +3834,9 @@ interface ReadableSegment {
  * source order apply, and the characters at the offsets in `omitted` are
  * skipped. An edit can include the colon between two gaps, which keeps its
  * offset for the gaps it can reach. The replacement whitespace has no source
- * offset and is marked with -1.
+ * offset and is marked with -1. With `asLineRule`, split also at line breaks
+ * and separators inside comments and omit all comment regions, so the
+ * comparison sees each line as the line rule does.
  */
 function readSegments(
   source: Source,

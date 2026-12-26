@@ -1750,7 +1750,7 @@ const hiddenFormsBySource = new WeakMap<Source, readonly Node[]>()
  * The hidden forms that have the shape of a directive (`%%{!x}%%`,
  * `%%{}%%`), which are always closed: nodes of the tree, not directives.
  */
-export function findHiddenForms(source: Source): readonly Node[] {
+function findHiddenForms(source: Source): readonly Node[] {
   const found = hiddenFormsBySource.get(source)
   if (found !== undefined) return found
   const forms: Node[] = []
