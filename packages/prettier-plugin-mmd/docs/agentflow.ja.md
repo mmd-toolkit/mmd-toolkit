@@ -4493,6 +4493,20 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/click-then-empty-description-block-kept]
 [fixture: click-statements/empty-forms-then-empty-description-block-kept]
 
+コンテナの `end` の行にある、互いに接する指令は、独立した行に移ります。
+詳しくは [ディレクティブ](#directives) を参照してください。
+その行が文のすぐ後の行になり、1 列目に置きます。
+そのため、`;` だけの行も、文の後の空白も、指令の前には印字しません。
+`click A href click "/go"`、`;` だけの行、`%%{wrap}%% end` は、
+`;` を除いて印字します。
+空白を挟んで並ぶ指令は空白だけの行を残すので、`;` はその前に残します。
+
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-empty-line-then-directive-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-flow-then-semicolon-line-then-spaced-directives-on-the-line-of-end]
+[fixture: click-statements/erased-click-in-global-then-semicolon-line-then-directive-on-the-line-of-end]
+
 1 列目に置くのは、その行だけです。
 空行、コメント行、指令だけの行、空の説明ブロックだけの行の後では、
 指令や空の説明ブロックが残す空白を mermaid.js が受け付けるので、
