@@ -42,7 +42,7 @@ import {
   statementListsOf,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
-import { expectToken, isLineBreak } from "./layout.ts"
+import { type TextEdit, expectToken, isLineBreak } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
   findGraphHeaderEnd as findHeaderEnd,
@@ -72,10 +72,16 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> = {
   editsOnSplitLine: (source, lineStart, from, to, lineEnd) =>
     [
       ...findSemicolonsIgnoredUpTo(source, lineStart, from, to, lineEnd).map(
-        (offset) => ({ range: [offset, offset + 1], replacement: "\n" }),
+        (offset): TextEdit => ({
+          range: [offset, offset + 1],
+          replacement: "\n",
+        }),
       ),
       ...findSemicolonsReadFrom(source, lineStart, from, to, lineEnd).map(
-        (offset) => ({ range: [offset, offset + 1], replacement: "" }),
+        (offset): TextEdit => ({
+          range: [offset, offset + 1],
+          replacement: "",
+        }),
       ),
     ].toSorted((a, b) => a.range[0] - b.range[0]),
   ...graphStatementLayout<AgentflowStatement>(
