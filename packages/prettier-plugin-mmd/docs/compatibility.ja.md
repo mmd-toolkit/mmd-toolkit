@@ -15462,7 +15462,7 @@ C4 は `Rel_Up`、`Rel_Down`、`Rel_Left`、`Rel_Right` を、`Rel_U`、`Rel_D`�
 長い形は短い形で印字し、`Rel_Back` と `BiRel` は残します。
 railroad 図の EBNF 記法は `::=` を `=` として読みます。
 例は `=` を 35 回書き、`::=` は書かないので、
-行の規則がコメントの外の `;` を無視するのに `:` が必要な場合を除き、
+[セミコロンの判定](./railroad.ja.md#セミコロン)で `:` が必要な場合を除き、
 `::=` は `=` と印字します（[代入](./railroad.ja.md#代入)を参照）。
 packet 図の範囲の始まりと終わりが同じ位置のときは、その位置だけになります。
 例は位置だけを 7 回書き、両端が同じ範囲は書かないので、
@@ -23724,6 +23724,8 @@ use case diagram で対象にするどの版も、長い stereotype を、
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 これらの例では、mermaid.js がテキストの両端の空白を除くので、Db は同じです。
 
+U+2028 や U+2029 と一緒に残す余白を除き、次の規則を適用します。
+詳しくは [Stereotypes](./usecase.ja.md#stereotypes) を参照してください。
 `<<` の後の余白を取ると、mermaid.js がどの `"` を `'` と読むかが変わる場合は、
 そこに空白を 1 つ置きます。
 `<< role key="staff" >>` は、2 つ目の `<` から HTML タグが始まらないように、
@@ -23743,7 +23745,9 @@ use case diagram で対象にするどの版も、長い stereotype を、
 [fixture: usecase/stereotypes/final-gt]
 [fixture: usecase/stereotypes/attribute-final-gt]
 
+U+2028 や U+2029 と一緒に残す余白を除き、
 ディレクティブ（`%%{x}%%`）の隣の空白は、下の表のとおりに印字します。
+詳しくは [Stereotypes](./usecase.ja.md#stereotypes) を参照してください。
 `<<` の前のディレクティブは、前後に空白 1 つずつを置きます。
 `<<` の後では、ディレクティブの前の空白の連なりは空白 1 つになり、
 ディレクティブの後の空白は、ディレクティブの前に空白がなければ除き、
@@ -24900,7 +24904,8 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
 EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
-コメントの外の `;` が無視されるかどうかが変わらなければ `=` と印字します。
+[セミコロンの判定](./railroad.ja.md#セミコロン)で `:` が不要なら `=`
+と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
 正規化した Db が同じでも要素が 1 つの call と group は残します。
@@ -24938,7 +24943,8 @@ IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 引数をさらに1段深く置きます。
 [コメント](./railroad.ja.md#コメント)を参照。
 値の中のセミコロンは、この配置を妨げません。
-無視されるセミコロンは、保護した配置を使います。
+無視される `;` のために、呼び出しを 1 行に保つことがあります。
+詳しくは[セミコロン](./railroad.ja.md#セミコロン)を参照してください。
 EBNF、ABNF、PEG は平坦な配置を保ちます。
 行は折り返しません。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照。
@@ -25060,14 +25066,26 @@ railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従いま�
 [test: railroad/semicolons/peg-classdef-comment-both-ps]
 
 共有の行の保持規則に従い、交差する文や不可分な値・注釈類も全体を保ちます。
-mermaid.js は、そのような行の最後のセミコロンを無視し得ます。
-railroad では規則の必須終端や ABNF のコメントの印がその対象になり得るため、
-行を変えると規則が拒否されたり、コメントがコードとして読まれたりします。
-原文を保つことで、移した後の行規則を予測せずに両方を守ります。
-払うものは、名前、文字列、コメントにこれらの文字列を含む行が、
-コロンや `#` がなくても整形されないことです。
-その他の行は通常どおり整形します。
-除かれるディレクティブの中にしかない語は、行を保つ対象にしません。
+書かれた行と印字した行の片方でだけ mermaid.js が `;` を無視し、
+印字したテキストが読めないか、書かれたテキストとトークンが違う場合は、
+両方の行にかかる規則のうち、
+書かれたとおりに読めるために必要なものを書かれたままにします。
+規則の終端が失われたり、ABNF のコメントが規則の一部になったりするためです。
+EBNF の `::=` にも同じ[判定](./railroad.ja.md#セミコロン)を使います。
+
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark]
+[fixture: railroad/semicolons/ir-call-after-unrelated-directive]
+[fixture: railroad/semicolons/ebnf-assignment-after-unrelated-directive]
+[fixture: railroad/semicolons/ir-closer-across-directive]
+[fixture: railroad/semicolons/ebnf-colons-keep-comment-closed]
+[fixture: railroad/semicolons/ir-comment-semicolon-before-unused-closer]
+[fixture: railroad/semicolons/ir-directive-closer-in-block-comment]
+[fixture: railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon]
+[fixture: railroad/semicolons/ir-after-directive-closer-in-block-comment]
+[fixture: railroad/semicolons/ir-closer-before-space]
+[fixture: railroad/semicolons/ir-closer-before-letter]
+[fixture: railroad/semicolons/ir-closer-at-end]
 
 [fixture: railroad/comments/ir-positions]
 [fixture: railroad/comments/ebnf-positions]

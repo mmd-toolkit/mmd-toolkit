@@ -15340,8 +15340,8 @@ reject `switch`; the examples write `checkout` 160 times and never `switch`, so
 `Rel_U` once and `Rel_R` once and none of the long forms, so the long forms are
 printed short, and `Rel_Back` and `BiRel` stay. The EBNF notation of a railroad
 diagram reads `::=` as `=`. The examples write `=` 35 times and `::=` never, so
-`::=` is printed `=` except where the line rule needs the colons to ignore a `;`
-outside a comment (see [Assignment](./railroad.md#assignment)). A range of a
+`::=` is printed `=` unless the [semicolon check](./railroad.md#semicolons)
+requires the colons (see [Assignment](./railroad.md#assignment)). A range of a
 packet diagram that starts and ends at the same position is the position alone;
 the examples write the position alone 7 times and the range with equal ends
 never, so `4-4` is printed `4`, unless something other than whitespace and the
@@ -23621,8 +23621,10 @@ stereotype with the run otherwise than with one space (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 mermaid.js trims the text in these examples, so the Db is the same.
 
-The formatter prints one space after `<<` where removing it would change which
-`"` mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the following spacing rules apply. The
+formatter prints one space after `<<` where removing it would change which `"`
+mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
 `<< role key="staff">>` so the second `<` cannot start an HTML tag. If a tag is
 already open, as after a comment line `%% <a`, the quotes in this example belong
 to that tag either way, so the formatter removes the padding. At the other end,
@@ -23636,15 +23638,16 @@ usecase/stereotypes/attribute-tag-in-label] [fixture:
 usecase/stereotypes/attribute-tag-in-comment] [fixture:
 usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 
-Beside a directive (`%%{x}%%`), the whitespace is printed as the table below
-gives. A directive before the `<<` has a space on each side. After the `<<`, a
-run before the directive becomes one space, and the whitespace after the
-directive is left out where none stood before the directive, and stays where
-some stood. Before the `>>`, a run after the directive becomes one space, and
-the whitespace before the directive is normally left out where none stood after
-the directive, and stays where some stood. Inside the text, the whitespace
-beside a directive stays. The versions that count draw the written and the
-printed forms the same (see
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
+(`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
+a space on each side. After the `<<`, a run before the directive becomes one
+space, and the whitespace after the directive is left out where none stood
+before the directive, and stays where some stood. Before the `>>`, a run after
+the directive becomes one space, and the whitespace before the directive is
+normally left out where none stood after the directive, and stays where some
+stood. Inside the text, the whitespace beside a directive stays. The versions
+that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the
@@ -24686,7 +24689,7 @@ final-bare-padding] [test: treeview Markdown: rejected]
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
 header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where that keeps which `;` outside a comment mermaid.js ignores (see
+as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 Singleton calls and groups remain even where their normalized Dbs are equal.
 Keep every rule, alternative, repeated metadata assignment and empty reset in
@@ -24717,8 +24720,9 @@ directives inside them, while the grammar around them receives structural
 indentation. After a line break following a constructor, both parentheses use
 continuation indentation, with their arguments one level deeper (see
 [Comments](./railroad.md#comments)). Semicolons inside values do not prevent
-this layout; ignored semicolons retain their protected layout. EBNF, ABNF and
-PEG keep their flat layout. A line is not wrapped
+this layout. An ignored `;` can keep a call on one line (see
+[Semicolons](./railroad.md#semicolons)). EBNF, ABNF and PEG keep their flat
+layout. A line is not wrapped
 ([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture: railroad/comments/ir-leaf-value-comments] [fixture:
@@ -24822,13 +24826,26 @@ railroad/semicolons/peg-classdef-comment-after-ps] [test:
 railroad/semicolons/peg-classdef-comment-both-ps]
 
 Shared kept-line layout also retains whole crossing statements and indivisible
-values/trivia. mermaid.js can ignore the last semicolon of such a line; in
-railroad this can remove a required terminator or an ABNF comment mark, so
-formatting could reject a rule or turn comment text into code. This source
-preservation protects both without predicting the line rule after movement. The
-cost is that names, strings and comments containing these strings leave their
-lines unformatted even without a colon/hash. Other lines format normally; words
-found only inside removed directives do not protect a line.
+values/trivia. If formatting changes whether mermaid.js ignores a `;`, and the
+printed text does not parse or has other tokens than the written text, rules on
+its original and printed lines stay as written, as many as are needed for the
+text to read as written. Otherwise a rule can lose its terminator or an ABNF
+comment can become part of a rule. The same
+[semicolon check](./railroad.md#semicolons) applies to EBNF `::=`.
+
+[fixture: railroad/semicolons/ir-call-on-one-line-for-trailing-comment]
+[fixture: railroad/semicolons/abnf-removed-gap-keeps-comment-mark] [fixture:
+railroad/semicolons/ir-call-after-unrelated-directive] [fixture:
+railroad/semicolons/ebnf-assignment-after-unrelated-directive] [fixture:
+railroad/semicolons/ir-closer-across-directive] [fixture:
+railroad/semicolons/ebnf-colons-keep-comment-closed] [fixture:
+railroad/semicolons/ir-comment-semicolon-before-unused-closer] [fixture:
+railroad/semicolons/ir-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-earlier-comment-closed-by-ignored-semicolon] [fixture:
+railroad/semicolons/ir-after-directive-closer-in-block-comment] [fixture:
+railroad/semicolons/ir-closer-before-space] [fixture:
+railroad/semicolons/ir-closer-before-letter] [fixture:
+railroad/semicolons/ir-closer-at-end]
 
 [fixture: railroad/comments/ir-positions] [fixture:
 railroad/comments/ebnf-positions] [fixture: railroad/comments/abnf-positions]
