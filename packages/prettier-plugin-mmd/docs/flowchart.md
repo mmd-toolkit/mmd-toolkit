@@ -1673,14 +1673,14 @@ line and a direction line, in a flowchart] [test: U+2028 and U+2029 after a `;`
 before a direction line, in a flowchart] [test: U+2028 after a `;` before a
 description block with an ignored `;` and a direction line, in a flowchart]
 
-Inside a `direction` statement of a subgraph whose value is taken, a U+2028 or
-U+2029 also stays where the text after it, read in the same way, holds
-`direction` and a value that mermaid.js tries before the printed one. It tries
-`TB`, `BT`, `RL`, `LR`, and `TD` in this order, and the first of them that the
-line holds gives the direction. With a space in its place, `direction LR`,
-U+2028, and `[direction TB]` would give the subgraph the direction `TB`. A `TD`
-that is printed `TB` has no value before it, and one that stays `TD` (see
-[Direction](#direction)) has the other four.
+Inside a `direction` statement of a subgraph, a U+2028 or U+2029 also stays
+where the value of that statement is taken and the text after it, read in the
+same way, holds `direction` and a value that mermaid.js tries before the printed
+one. It tries `TB`, `BT`, `RL`, `LR`, and `TD` in this order, and the first of
+them that the line holds gives the direction. With a space in its place,
+`direction LR`, U+2028, and `[direction TB]` would give the subgraph the
+direction `TB`. A `TD` that is printed `TB` has no value before it, and one that
+stays `TD` (see [Direction](#direction)) has the other four.
 
 [test: U+2028 in a direction statement of a subgraph before a value that is
 tried first, in a flowchart] [test: U+2029 in a direction statement of a
@@ -1700,11 +1700,17 @@ in a flowchart] [test: U+2028 in a direction statement with a `TD` that stays,
 in a flowchart]
 
 The value of a `direction` statement outside a subgraph changes nothing, so this
-does not apply to it. Nor does it apply to a statement that another `direction`
-statement follows in the same subgraph, or to one of a subgraph that an earlier
-subgraph with the same id and a `direction` statement precedes. The pinned
-mermaid.js gives a subgraph the direction of the first subgraph with its id, and
-10.9.8 draws that of the first one that has a `direction` statement.
+does not apply to it. The value of a statement of a subgraph is not taken where
+another `direction` statement follows it in that subgraph, or where an earlier
+subgraph with the same id has a `direction` statement. Of two subgraphs, the
+earlier one is the one whose `end` comes first, so an inner subgraph is earlier
+than the one around it. Two subgraphs have the same id here only where every
+version of mermaid.js that counts gives them one, and names are compared as
+written, without converting an entity such as `#x;`. The pinned mermaid.js gives
+a subgraph the direction of the first subgraph with its id, and 10.9.8 draws
+that of the first one that has a `direction` statement. 10.9.8 does not count
+for a `swimlane-beta` diagram, so there the value of a statement is not taken
+either where an earlier subgraph with the same id has no `direction` statement.
 
 [test: U+2028 in a direction statement that another follows in its subgraph, in
 a flowchart] [test: U+2028 in a direction statement that follows another in its
@@ -1717,7 +1723,17 @@ subgraph before one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph whose id is the generated
 one that some versions give an earlier subgraph, in a flowchart] [test: U+2028
 in a direction statement of a subgraph after one with the same id without a
-`direction`, in a flowchart]
+`direction`, in a flowchart] [test: U+2028 in a direction statement of a
+subgraph inside one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id
+that has a `direction`, in a flowchart] [test: U+2028 in a direction statement
+of the third subgraph of an id, after a first without a `direction`, in a
+flowchart] [test: U+2028 in a direction statement of a subgraph whose id an
+entity alone tells from that of an earlier one, in a flowchart] [test: U+2028 in
+a direction statement of a subgraph after one with the same id without a
+`direction`, in a swimlane diagram] [test: U+2028 in a direction statement of a
+subgraph before one with the same id without a `direction`, in a swimlane
+diagram]
 
 It does not apply either where a line break outside a directive, or a U+2028 or
 U+2029 that stays, stands between `direction` and the value, since the text

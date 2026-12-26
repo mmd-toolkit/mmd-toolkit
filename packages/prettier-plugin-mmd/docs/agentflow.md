@@ -2424,10 +2424,16 @@ agentflow diagram]
 So does one inside a `direction` statement of a `flow` where a space would
 change the direction, as inside a
 [subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
-nothing, also inside a `flow`. A flow takes the value of the later of two
-`direction` statements in flows with its id, also in one and the same flow, so
-the earlier one keeps nothing. The other cases in which a subgraph keeps nothing
-hold for a flow too.
+nothing, also inside a `flow`. Of the flows with one id that have a `direction`
+statement, the one whose `end` comes last gives the value: of two nested ones,
+the outer flow. Within one flow, the later statement gives it. This does not
+apply to a statement whose value is not taken or to one outside a `flow`, nor
+where a line break outside a directive, or a U+2028 or U+2029 that stays, stands
+between `direction` and the value. Where a later flow of the same id has no
+`direction` statement, the separator of the earlier statement stays with any
+configuration: with `flowchart.inheritDir: true` the later flow gives the
+direction of the diagram, but with the default configuration the earlier
+statement gives it.
 
 [test: U+2028 in a direction statement of a flow before a value that is tried
 first, in an agentflow diagram] [test: U+2028 in a direction statement of a flow
@@ -2439,9 +2445,17 @@ U+2028 in a direction statement of a flow before one with the same id that has a
 a flow before one with the same id without a `direction`, in an agentflow
 diagram] [test: U+2028 in a direction statement of a flow after one with the
 same id that has a `direction`, in an agentflow diagram] [test: U+2028 in a
-direction statement after a line break before its value, in an agentflow
-diagram] [test: U+2028 in a direction statement after a U+2028 before its value
-that is printed as a space, in an agentflow diagram]
+direction statement of a flow around one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement of
+a flow before one of the same id without a `direction`, with
+`flowchart.inheritDir`, in an agentflow diagram] [test: U+2028 in a direction
+statement that follows another in its flow, in an agentflow diagram] [test:
+U+2028 in a direction statement of a flow inside one with the same id that has a
+`direction`, in an agentflow diagram] [test: U+2028 in a direction statement
+outside a flow, in an agentflow diagram] [test: U+2028 in a direction statement
+after a line break before its value, in an agentflow diagram] [test: U+2028 in a
+direction statement after a U+2028 before its value that is printed as a space,
+in an agentflow diagram]
 
 Agentflow also keeps the separator if the line rule ignores a `;` on the line as
 written or with each U+2028 and U+2029 replaced by a space (see
