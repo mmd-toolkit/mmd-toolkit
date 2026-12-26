@@ -310,12 +310,15 @@ A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`, or where a subgraph that closes before it
 has one, since mermaid.js leaves out of a subgraph the members that an earlier
 one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
-is then spaced. A subgraph whose own id is `;` never has it as a member: a list
-in it is spaced too, and one in a later subgraph keeps its spacing. So does a
-list where the last member before that `;` is `hasOwnProperty`, which no member
-may follow. A nested subgraph named `hasOwnProperty` gives no such member where
-whitespace follows the name before a block, a `;`, or the end of the line, or
-stands between two blocks or between a block and a `;`, as in
+is then spaced. In a subgraph whose own id is `;`, a list keeps its spacing,
+since some of the versions that count reject the diagram where the spacing adds
+the `;` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+So does a list in a later subgraph, since that id is no member of the earlier
+one, and a list where the last member before the `;` is `hasOwnProperty`, which
+no member may follow. A nested subgraph named `hasOwnProperty` gives no such
+member where whitespace follows the name before a block, a `;`, or the end of
+the line, or stands between two blocks or between a block and a `;`, as in
 `subgraph "hasOwnProperty"accDescr {} accDescr {}`: it has a generated id, and
 the list is spaced. Whitespace at the end of the line after the last block does
 not count.

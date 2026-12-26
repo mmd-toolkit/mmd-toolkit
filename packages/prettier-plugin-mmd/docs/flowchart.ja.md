@@ -332,9 +332,13 @@ mermaid.js は先の subgraph が持つメンバーを後の subgraph から外�
 先に閉じた subgraph が `;` を持つときも、後の `;` は何も増やしません。
 そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
 スタイルの並びに空白を入れます。
-自身の id が `;` の subgraph は、`;` をメンバーに持ちません。
-その中の並びにも空白を入れ、
-後の subgraph の中の並びは書かれたままの空白を残します。
+自身の id が `;` の subgraph の中では、並びの中の空白を残します。
+空白を入れて `;` が増えると、対象にする版の一部が図を拒否するからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+その id は先の subgraph のメンバーではないので、
+後の subgraph の中の並びの空白も残します。
 その `;` の直前のメンバーが `hasOwnProperty` のときも、
 後にどのメンバーも置けないので、並びの中の空白を残します。
 `hasOwnProperty` という名前の入れ子の subgraph でも、名前の後のブロック、`;`、

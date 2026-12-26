@@ -332,7 +332,7 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
  * own statements give: a subgraph or a flow that closes before it has the
  * member, a `global` block has it, or it is the id of the subgraph or the flow
  * (db-from-tree/flowchart.md and db-from-tree/agentflow.md, Building the
- * summary from the tree).
+ * summary from the tree). The id `;` of a subgraph does not count.
  */
 export function isMemberLeftOut(
   source: Source,
@@ -343,6 +343,10 @@ export function isMemberLeftOut(
     return true
   if (container.type === "AgentflowFlowStatement")
     return isNameOfFlow(container, member)
+  // Before 12.3.0, a subgraph with the id `;` takes a `;` that is added to its
+  // body for itself, and mermaid.js rejects the diagram (docs/flowchart.md,
+  // Statements one per line).
+  if (member === ";") return false
   const { body } = source.root
   return (
     body.type === "FlowchartDiagram" &&
