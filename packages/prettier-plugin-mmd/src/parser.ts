@@ -2,7 +2,7 @@ import type { Parser, ParserOptions } from "prettier"
 import type { Node, Position, Range, Root } from "@mmd-toolkit/ast"
 import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
-import { rewriteDescriptionBlocks } from "./printers/accessibility-form.ts"
+import { prepareDescriptionBlocksAndCynefinLines } from "./printers/accessibility-form.ts"
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
@@ -107,10 +107,10 @@ export function parseDocument(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
-  // Keep the same description lines even when other blocks are rewritten
+  // Keep description and cynefin lines even when other blocks are rewritten
   // before layout (docs/compatibility.md, A description block on one line).
   const { type } = broken.source.root.body
-  const { text: rewritten, verbatim } = rewriteDescriptionBlocks(
+  const { text: rewritten, verbatim } = prepareDescriptionBlocksAndCynefinLines(
     broken.source,
     type === "FlowchartDiagram"
       ? flowchartLayouts
