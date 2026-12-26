@@ -15804,6 +15804,21 @@ accessibility blocks: a form feed between the text and an ignored semicolon]
 brace] [test: accessibility blocks: U+FEFF between the text and an ignored
 semicolon]
 
+A block also stays as written where a U+2028 or U+2029 stands between the `{`
+and the text and the form with the colon would change which `;` the line rule
+ignores. The line rule does not reach across that character, and the form with
+the colon drops it, so the rule would read the text together with what stands
+before it on the line. In a flowchart, `A["style;"];accDescr {`, U+2028, and
+` :#x;}` have the description `:#x;`, where `accDescr: :#x;` on that line gives
+`:#x`. A swimlane diagram, an agentflow, and a sequence diagram after
+`participant style;` keep the block in the same way.
+
+[test: U+2028 before the text of a flowchart description block after a style
+word] [test: U+2029 before the text of a flowchart description block after a
+style word] [test: U+2028 before the text of a swimlane description block after
+a style word] [test: U+2028 before the text of a sequence diagram description
+block after a style word]
+
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text

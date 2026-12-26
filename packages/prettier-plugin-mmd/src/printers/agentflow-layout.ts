@@ -185,14 +185,12 @@ export function layoutContainerHeader(
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
       // are removed before mermaid.js reads the text, so a separator behind
-      // them touches the name as well. A separator is retained on a line that
-      // stays as written, and before a directive on its line.
+      // them touches the name as well. A separator is retained on a kept line,
+      // and before a directive on its line.
       const semicolon = skipDirectivesAt(source, name.range[1])
       if (
         source.text[semicolon] === ";" &&
-        (findAgentflowCompleteKeptLines(source).verbatim.has(
-          lineStartOf(source, name.range[0]),
-        ) ||
+        (isOnKeptLine(source, name.range[0]) ||
           keepsSemicolon(source, name.range[1], semicolon)) &&
         endsEntityName(source, nameEnd)
       )
@@ -245,7 +243,7 @@ export function layoutContainerHeader(
       // A name of whitespace alone keeps all its characters
       // (docs/agentflow.md, Names and headings).
       nameStart = endsHeading ? textEnd : name.range[0]
-      nameEnd = name.range[1]
+      nameEnd = findBlankNameEnd(source, name)
     }
     // The `[` of a title and the `@{` of a data block touch the name, as in a
     // flowchart. A directive or a comment between them keeps the whitespace
@@ -271,7 +269,16 @@ export function layoutContainerHeader(
     } else if (endsHeading) {
       // The directives that end a name of several parts stand as they do
       // after a name of one part (docs/agentflow.md, Names and headings).
-      const split = splitHeadingName(source, nameStart, end)
+      // A `;` that the printed line reads is dropped; `end` of a name that
+      // needs whitespace after its text is past it already.
+      const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+      const split = splitHeadingName(
+        source,
+        nameStart,
+        needsText || endsInClick
+          ? end
+          : trimReadSemicolons(source, nameStart, end, read),
+      )
       nameEnd = split.end
       endingDirectives = split.endingDirectives
     } else {
@@ -296,7 +303,8 @@ export function layoutContainerHeader(
   const nameAtom = { start: nameStart, end: nameEnd }
   const headingAtoms = [nameAtom, ...endingDirectives, ...keptSemicolons]
   // If the name takes whitespace beyond the ignored `;`, the name atom omits
-  // the `;` that the gap omits (docs/agentflow.md, Names and headings).
+  // the `;` that the gap omits, and one that the printed line reads (see
+  // `graphStatementLayout`; docs/agentflow.md, Names and headings).
   const ignored =
     endsHeading && nameEnd > textEnd
       ? findTokensBetween(source, textEnd, nameEnd).find(
@@ -305,16 +313,22 @@ export function layoutContainerHeader(
       : undefined
   if (ignored !== undefined) {
     const run = readNameGap(source, textEnd)
+    // `run` is undefined where the gap is kept as written, with the `;` in it,
+    // and null where the gap prints no item.
+    const gapOmitsIt =
+      run === null ||
+      (run !== undefined &&
+        !run.printedParts.some(
+          ({ item }) => item.range[0] === ignored.range[0],
+        ))
     // One that the printed line still ignores stays where whitespace of the
     // name follows it, so that the next formatting reads it in the name too.
     if (
-      run !== undefined &&
-      !run?.printedParts.some(
-        ({ item }) => item.range[0] === ignored.range[0],
-      ) &&
-      (isBlankName(source, name) ||
-        nameEnd <= ignored.range[1] ||
-        isReadOnSplitLine(source, ignored.range[0]))
+      read.has(ignored.range[0]) ||
+      (gapOmitsIt &&
+        (isBlankName(source, name) ||
+          nameEnd <= ignored.range[1] ||
+          isReadOnSplitLine(source, ignored.range[0])))
     )
       replaceInAtoms(source, headingAtoms, [
         { range: ignored.range, replacement: "" },
@@ -334,6 +348,14 @@ export function layoutContainerHeader(
   )
   return {
     ...layout,
+    omittedRanges: findTokensBetween(source, node.range[0], end)
+      .filter(
+        (token) =>
+          token.type === "IgnoredSemicolon" &&
+          (read.has(token.range[0]) ||
+            isReadOnSplitLine(source, token.range[0])),
+      )
+      .map((token) => token.range),
     atoms: layout.atoms.filter(
       (atom) =>
         headingAtoms.includes(atom) ||
@@ -499,7 +521,23 @@ export function findHeadingNameEnd(
   // gap still starts at the trimmed end, so that a `;` after a U+2028 or
   // U+2029 of the name is dropped with it (see `isAfterKeptLineSeparator`);
   // the line then ends with the name all the same (see `endsWithBlankName`).
-  return readNameGap(source, end) === null ? end : name.range[1]
+  return readNameGap(source, end) === null
+    ? end
+    : findBlankNameEnd(source, name)
+}
+
+/**
+ * Where a name of whitespace alone ends: with all of it, save the spaces and
+ * tabs before a `;` that is dropped before a comment, which go with it, so
+ * that the comment stands after the name as it does without the `;`.
+ */
+function findBlankNameEnd(source: Source, name: AgentflowName): number {
+  const [start, end] = name.range
+  const textEnd = trimSpacesAndTabsBefore(source, start, end)
+  return textEnd > start &&
+    isDroppedBeforeComment(source, skipDirectivesAt(source, end))
+    ? textEnd
+    : end
 }
 
 /** Whether a name has no text but whitespace. */
@@ -616,7 +654,10 @@ function findNeededNameEnd(
   if (run === undefined) return printedEnd
   const parts = run?.printedParts ?? []
   const following = parts.find(({ item }) => item.type !== "Directive")
+  // A click id that the `;` touches has no whitespace before the `;` to keep,
+  // and still needs the one after it.
   if (
+    !(endsInClick && source.text[textEnd] === ";") &&
     parts.some(({ item }) => source.text[item.range[0]] === ";") &&
     endsEntityName(source, textEnd)
   )
@@ -986,6 +1027,25 @@ export function isUnreadBeforeComment(
 }
 
 /**
+ * Whether the printer drops the `;` at `offset`, which separates statements,
+ * before the comment that follows it on its line (see `isUnreadBeforeComment`).
+ */
+export function isDroppedBeforeComment(
+  source: Source,
+  offset: number,
+): boolean {
+  if (source.text[offset] !== ";" || source.ignoredSemicolons.has(offset))
+    return false
+  let position = offset + 1
+  while (isSpaceOrTab(source.text[position]) || source.text[position] === ";")
+    position++
+  const next = findTriviaBetween(source, position, position + 1).at(0)
+  return (
+    next?.type === "Comment" && isUnreadBeforeComment(source, offset, false)
+  )
+}
+
+/**
  * Whether the line that holds `offset` is kept: printed as written, or with
  * its statements together (see `findAgentflowCompleteKeptLines`).
  */
@@ -1032,19 +1092,25 @@ export function findSemicolonsReadFrom(
 }
 
 /**
- * `end` moved back over the `;` that `isReadOnSplitLine` finds at the end of
- * the text from `start`, and the spaces and tabs around them; `end` where no
- * such `;` ends the text.
+ * `end` moved back over the `;` that the printed line reads at the end of the
+ * text from `start` (those of `read`, and those that `isReadOnSplitLine`
+ * finds), and the spaces and tabs around them; `end` where no such `;` ends the
+ * text.
  */
 function trimReadSemicolons(
   source: Source,
   start: number,
   end: number,
+  read: ReadonlySet<number> = new Set(),
 ): number {
   let position = end
   for (;;) {
     const before = trimSpacesAndTabsBefore(source, start, position)
-    if (before === start || !isReadOnSplitLine(source, before - 1)) break
+    if (
+      before === start ||
+      (!read.has(before - 1) && !isReadOnSplitLine(source, before - 1))
+    )
+      break
     position = before - 1
   }
   return position === end

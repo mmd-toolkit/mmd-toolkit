@@ -10,8 +10,15 @@ import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
-import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
-import { lineEndOf, separatorsDecideLineRule } from "./kept-lines.ts"
+import {
+  findAgentflowCompleteKeptLines,
+  findAgentflowKeptLines,
+} from "./agentflow-kept-lines.ts"
+import {
+  lineEndOf,
+  lineStartOf,
+  separatorsDecideLineRule,
+} from "./kept-lines.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -295,6 +302,14 @@ function agentflowBlockRules(
         Math.max(stretchStart, statement.range[0]),
         findPrintedEnd(source, statement),
       ).map((offset) => ({ range: [offset, offset + 1], text: "" })),
+    // The statements before a `flow` or a `global` on a verbatim line stay as
+    // written, as the rest of such a line does: spacing a style there can make
+    // mermaid.js read a `;` that the line rule ignores (docs/agentflow.md,
+    // Kept lines).
+    writtenBeforeBlock: (from) =>
+      findAgentflowCompleteKeptLines(source).verbatim.has(
+        lineStartOf(source, from),
+      ),
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).

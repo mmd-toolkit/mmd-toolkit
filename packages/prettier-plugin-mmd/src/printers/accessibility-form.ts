@@ -12,6 +12,7 @@ import {
   lineStartOf,
   printedLineOf,
   findLineFeedAfterDirective,
+  joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import {
@@ -477,6 +478,22 @@ export function printAccessibilityLine(
       {
         ignoresTrivia: true,
       },
+    )
+  ) {
+    return undefined
+  }
+  // A U+2028 or U+2029 between the `{` and the text ends a part of the line for
+  // the line rule, and the form with the `:` drops it, so that the rule would
+  // read the text with what stands before it.
+  const opening = source.text.slice(statement.range[0], block.value[0])
+  if (
+    (opening.includes("\u2028") || opening.includes("\u2029")) &&
+    joiningChangesIgnoredSemicolon(
+      source,
+      stretch?.start ?? statement.range[0],
+      statement.range[1],
+      new Set(),
+      { acrossSeparators: true },
     )
   ) {
     return undefined

@@ -15970,6 +15970,21 @@ U+2029 でも同じです。
 [test: accessibility blocks: U+FEFF between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+FEFF between the text and an ignored semicolon]
 
+`{` と本文の間に U+2028 か U+2029 があり、
+`:` を使う形にすると行の規則が無視する `;` が変わるときも、
+ブロックは書かれたまま残します。
+行の規則はその文字を越えて読みませんが、`:` を使う形はその文字を落とすので、
+規則が本文を、同じ行の前にあるものと合わせて読むことになります。
+flowchart では、`A["style;"];accDescr {`、U+2028、` :#x;}` の説明は `:#x;` で、
+その行に `accDescr: :#x;` と書くと `:#x` になります。
+swimlane 図、agentflow と、`participant style;` の後の sequence 図でも、
+同じようにブロックを残します。
+
+[test: U+2028 before the text of a flowchart description block after a style word]
+[test: U+2029 before the text of a flowchart description block after a style word]
+[test: U+2028 before the text of a swimlane description block after a style word]
+[test: U+2028 before the text of a sequence diagram description block after a style word]
+
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
 その前に空白を 1 つ置きます。

@@ -1528,11 +1528,18 @@ export function printBlock<Statement extends Positioned>(
    * where the line rule of mermaid.js ignores that `;`, unless the `;` at
    * that place decides where the line that ends at `end` ends, as after a
    * directive that is not closed (docs/compatibility.md, Whitespace at the
-   * end of a style).
+   * end of a style). Nothing before `printedLength`, where the printed text
+   * of its last statement ends, is left out: a name keeps the whitespace
+   * after the `;` that it needs (docs/agentflow.md, Names and headings).
    */
-  function trimAfterSemicolon(written: string, end: number): string {
+  function trimAfterSemicolon(
+    written: string,
+    end: number,
+    printedLength: number,
+  ): string {
     let length = written.length
-    while (length > 0 && " \t\f".includes(written[length - 1])) length--
+    while (length > printedLength && " \t\f".includes(written[length - 1]))
+      length--
     let sourceEnd = end
     while (" \t\f".includes(source.text[sourceEnd - 1])) sourceEnd--
     return written[length - 1] !== ";" ||
@@ -1651,7 +1658,11 @@ export function printBlock<Statement extends Positioned>(
         !source.root.diagramType.startsWith("class") &&
         covered.some(isStyleOrClassDef)
       )
-        written = trimAfterSemicolon(written, stretch.end)
+        written = trimAfterSemicolon(
+          written,
+          stretch.end,
+          written.length - tail.length,
+        )
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,
@@ -2190,6 +2201,12 @@ export function printClosedBlock(
   const lines = movesEndLeading ? linesWithEndLeading(block) : block.lines
   const last = lines.at(-1) ?? header
   const [first] = lines
+  // An empty line before a line of directives that moves off the closing is
+  // the line of its own that the last statement needs, so none is kept before
+  // the closing as well.
+  const keepsBlank =
+    block.keepsBlankBeforeClosing &&
+    !(movesEndLeading && block.endLeading !== null && block.endBlank)
   const body =
     first === undefined
       ? ""
@@ -2204,7 +2221,7 @@ export function printClosedBlock(
     body,
     block.writtenEnd === undefined
       ? (block.closingJoin ??
-        (block.keepsBlankBeforeClosing
+        (keepsBlank
           ? lineBreakBetween(
               last,
               { blankBefore: true },

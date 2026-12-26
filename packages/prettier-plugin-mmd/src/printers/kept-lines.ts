@@ -1,5 +1,6 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { isDroppedBeforeComment } from "./agentflow-layout.ts"
 import { agentflowStatements } from "./agentflow-layout.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -3145,8 +3146,11 @@ export function joiningChangesIgnoredSemicolon(
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
+  // Also decide where only U+2028 or U+2029 part the statement, for a caller
+  // that drops them.
+  { acrossSeparators = false } = {},
 ): boolean {
-  if (!spansLines(source, start, end)) return false
+  if (!acrossSeparators && !spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
@@ -3647,7 +3651,10 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
-          (dropsEach && isDroppedSemicolon(source, offset)))
+          (dropsEach &&
+            (isDroppedSemicolon(source, offset) ||
+              (source.root.body.type === "AgentflowDiagram" &&
+                isDroppedBeforeComment(source, offset)))))
       )
         dropped.add(offset)
     }
