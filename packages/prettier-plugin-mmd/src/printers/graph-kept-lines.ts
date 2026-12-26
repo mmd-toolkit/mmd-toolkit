@@ -1,4 +1,7 @@
-import { colonEditsOf, isEmptyStatementInBlock } from "./accessibility-form.ts"
+import {
+  descriptionFormOf,
+  isEmptyStatementInBlock,
+} from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import type {
   FlowchartStyleStatement,
@@ -469,7 +472,8 @@ export function graphStatementLayout<
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
-    const { joined, statements, afterWords } = keptLinesOf(source)
+    const kept = keptLinesOf(source)
+    const { joined, statements } = kept
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
@@ -503,7 +507,7 @@ export function graphStatementLayout<
     if (joined.size > 0) collect(statements, false)
     const result = { layouts, edits }
     for (const [line, members] of lines) {
-      protectJoinedLine(source, line, members, result, afterWords)
+      protectJoinedLine(source, line, members, result, kept)
     }
     bySource.set(source, result)
     return result
@@ -529,7 +533,7 @@ function protectJoinedLine(
   line: number,
   statements: readonly GraphStatement[],
   { layouts, edits: lineEdits }: JoinedGraphLines,
-  afterWords: ReadonlySet<number>,
+  kept: GraphKeptLines<GraphStatement>,
 ): void {
   const styles: TextEdit[] = []
   const gaps: TextEdit[] = []
@@ -538,12 +542,14 @@ function protectJoinedLine(
   // colon form is written so, in place of its own layout.
   const colons: TextEdit[] = []
   const accessibility = statements.find(isAccessibilityLineStatement)
+  let printedStart = line
   let block: GraphStatement | undefined
   for (const statement of statements) {
-    const colon = colonEditsOf(source, statement, line)
-    if (colon !== undefined) {
-      appendItems(colons, colon)
-      block ??= statement
+    const form = descriptionFormOf(source, statement, printedStart, kept)
+    if (form !== undefined) {
+      appendItems(colons, form.edits)
+      printedStart = form.split ?? printedStart
+      block = form.print === "defer" ? undefined : statement
       continue
     }
     const layout = layouts.get(statement)!
@@ -594,7 +600,7 @@ function protectJoinedLine(
    * outside the grammar).
    */
   function needsTerminator(offset: number): boolean {
-    if (afterWords.has(offset) || keepsNameTerminator(source, offset))
+    if (kept.afterWords.has(offset) || keepsNameTerminator(source, offset))
       return true
     const [node, parent] = nodesAt(source, offset)
     return (

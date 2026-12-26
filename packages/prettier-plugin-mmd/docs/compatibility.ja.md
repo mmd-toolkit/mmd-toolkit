@@ -16061,7 +16061,7 @@ ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
 [フローチャートやスイムレーン](./flowchart.ja.md#1-行に-1-文)と
 [agentflow 図](./agentflow.ja.md#kept-lines)では、
 [行の規則](#-を含む行)が同じ `;` を無視し、要素になる `;` を残すように、
-必要な間隔を保ちます。
+スタイルの並び全体を書かれたままにすることがあります。
 それでもブロックの後の `;` が説明に入るときは、
 字下げを除いて行全体を書かれたままにします。
 
@@ -16089,6 +16089,20 @@ ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
 [fixture: agentflow/kept-lines/description-before-flow-end]
 [fixture: agentflow/kept-lines/description-before-global-end]
 
+[フローチャート](./flowchart.ja.md#1-行に-1-文)で説明ブロックが 1 行に 2
+つあるときは、前のブロックをコロンの形にすると、前の説明の後で行が分かれます。
+行の規則は分かれた後の行ごとに働きます。
+`A-->click;B["style:"];` に続く `accDescr{%%{init: {}}%%# a};accDescr {d};`
+は行を分け、`accDescr: d` を独立した行に印字します。
+`A-->click;style A fill:#f00,stroke:red;` に続く
+`accDescr %%{x}%%{a};accDescr %%{x}%%{d};` で行を分けると、
+最初の行ではスタイルを終える `;` が無視され、
+次の行では最後の `;` が説明に入ります。
+そこで、行を書かれたままにします。
+
+[fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
+[fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
+
 ER 図の `A["style:"]accDescr{# d};` では、
 `style:` の `:` が空白を挟まずに `#` に届きます。
 `A["style:"]accDescr: # d;` と書くと、説明が `# d` から `# d;` に変わります。
@@ -16113,13 +16127,17 @@ treemap や treeView では、`accDescr {style:}accDescr{# d};%% c` のように
 その `;` に付いたコメントも付けたままにします。
 treemap でこの行の `%% c` の前に空白が 2 つあるときは、そのまま残します。
 この空白が[次の行の字下げ](./treemap.ja.md#carried-indentation)になるので、
-[本文を書かれたまま](./treemap.ja.md#semicolons)にし、
+[本文の字下げ](./treemap.ja.md#semicolons)を保ち、
 `"a": 1` を行頭から印字します。
 この行をさらに字下げすると、字下げが 2 つになり、mermaid.js が拒否します。
+このときも、
+前の行の `accDescr {%%{init: {}}%%first}` は `accDescr: %%{init: {}}%% first`
+と印字します。
 
 [fixture: treemap/description-blocks/block-opening-gap-before-comment]
 [fixture: treeview/description-blocks/block-opening-gap-before-comment]
 [fixture: treemap/description-blocks/block-opening-gap-before-spaced-comment]
+[fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
 コメントの中の `;` は説明に入りません。
 radar 図の `axis a["style:"]accDescr{# d} %% note;` の行末は

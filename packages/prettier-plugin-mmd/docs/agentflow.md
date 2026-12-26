@@ -2131,12 +2131,15 @@ kept-lines/titled-flow-description-kept] [fixture:
 kept-lines/flow-description-after-data-kept] [fixture:
 kept-lines/flow-description-with-directive]
 
-When `A-->click;flow f` opens a flow and a line of its body ends in
-`style B fill:#f00,stroke:red;accDescr {d};`, the formatter indents the body and
-spaces the arrows. It prints `X-->Y` as `X --> Y` and the next line as
-`B --> click;style B fill:#f00,stroke:red;accDescr: d;`.
+When `A-->click;flow f` opens a flow, the formatter indents the body and prints
+`X-->Y` as `X --> Y`. On the next line, `B-->click;` keeps the style and the
+description together in `B-->click;style B fill:#f00,stroke:red;accDescr {d};`.
+The formatter prints `B --> click;style B fill:#f00,stroke:red;accDescr: d;`.
+Without `B-->click;`, the two statements go on separate lines,
+`style B fill: #f00, stroke: red` and `accDescr: d`.
 
-[fixture: kept-lines/joined-header-and-body-description]
+[fixture: kept-lines/joined-header-and-body-description] [fixture:
+kept-lines/joined-header-and-split-body-description]
 
 In `A-->click;style A fill:red;flow;accDescr{# d};`, the space after the colon
 in `accDescr: # d` would itself break the match between `:` and `#`. The line
