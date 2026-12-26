@@ -799,6 +799,7 @@ Prettier は、何も入っていない波括弧を、
 
 [fixture: gitgraph/title-and-common-values/title-trim]
 [fixture: gitgraph/title-and-common-values/acc-value-on-next-line-kept]
+[fixture: gitgraph/option-colons/statement-after-unread-acc-descr-and-space-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-percent-gap-kept]
 [fixture: gitgraph/title-and-common-values/block-then-comment-kept]
 [corpus fixture: gitgraph/title-next-line]
