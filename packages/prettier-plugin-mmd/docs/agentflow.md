@@ -777,11 +777,11 @@ Where mermaid.js reads the whitespace after a directive that follows an ignored
 `;` as part of the name, that `;` stands inside the text of the name, which is
 printed as written: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` is
 not changed, and neither is the line that ends `; %%{y}%% %% c`. Spaces and tabs
-that end the line are not counted so. Where only directives that touch one
-another follow the `;`, after a name that holds a directive after its first
-character, the line is printed as it is without that whitespace:
-`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
-printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once.
+that end the line are not counted so. Where spaces or tabs and then only
+directives that touch one another follow the `;`, after a name that holds a
+directive after its first character, the line is printed as it is without that
+whitespace: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two
+spaces is printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once.
 
 [test: agentflow: spaces at the end of a line after a directive, after a
 connector name that ends in end] [test: agentflow: spaces at the end of a line
@@ -946,14 +946,14 @@ printed `A[style:#x] --> direction; connector I %%{x}%% end;`. Where a `;` that
 separates statements as written is dropped after such a name, the spaces and
 tabs before it stay, and one space for it stands before a comment that follows:
 `connector I %%{x}%% end  ;%% c` is printed `connector I %%{x}%% end   %% c`,
-and `connector I %%{x}%% end  ;` at the end of a line keeps its two spaces. An
-ignored `;` that the printed line reads, with spaces or tabs after it, goes with
-the spaces and tabs before it: `A[style:#x]; connector I %%{x}%% end  ;`
-followed by two spaces and, on the next line, `B` is printed
-`connector I %%{x}%% end`. A statement that is printed as written keeps such a
-`;`, as `flow I %%{x}%% end  ;  ` does where the next line is
-`end;C[style:#z];;`. Where the directive touches the keyword, a comment after a
-dropped `;`, or one that touches the keyword, has one space before it:
+and `connector I %%{x}%% end  ;` at the end of a line keeps its two spaces.
+After such a name of one part, an ignored `;` that the printed line reads, with
+spaces or tabs after it, goes with the spaces and tabs before it:
+`A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
+next line, `B` is printed `connector I %%{x}%% end`. A statement that is printed
+as written keeps such a `;`, as `flow I %%{x}%% end  ;  ` does where the next
+line is `end;C[style:#z];;`. Where the directive touches the keyword, a comment
+after a dropped `;`, or one that touches the keyword, has one space before it:
 `connector I %%{x}%%end ;  %% c` and `connector I %%{x}%%end%% c` are printed
 `connector I %%{x}%%end %% c`. At the end of a line, the spaces before that `;`
 go with it.
