@@ -1454,7 +1454,13 @@ function readsAsEmptyStatement(
     before.node?.type === "AgentflowGlobalStatement"
   )
     return !breaks.includes(findGraphEndKeyword(source, before.node).range[0])
-  return isDescriptionBlockNode(before.node)
+  // A block with a value on a line that a break starts is printed without the
+  // `;`.
+  const { node } = before
+  return (
+    isDescriptionBlockNode(node) &&
+    !breaks.some((start) => start <= node.range[0])
+  )
 }
 
 /**

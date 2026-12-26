@@ -454,9 +454,16 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 後ろの文の空白を整えてから、下の行を分けます。
 subgraph のヘッダーも、説明ブロックが独立した行に移り、
 その後の `;` がメンバーになるときは、このような行に当たります。
-`subgraph S[T]accDescr {`、改行、
-`};B;%%x` より下にある `subgraph S` の中の行は、
-分けると `;` を失う場合も分けます。
+たとえば、`A`、`B`、`click`、`%%x` を前の subgraph がすでに持ち、
+`subgraph S[T]accDescr {`、改行、`};B;%%x` が続くとします。
+その下の `subgraph S` にある
+`A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` は、
+分けると 2 つ目の `;` を失いますが、分けます。
+説明ブロックが文の後から独立した行に移るときも、
+その後の `;` がメンバーになることがあります。
+後の `subgraph S[T]` に `A accDescr {`、改行、`};A-->click;` があるときは、
+前の `subgraph S[T]` で `d;A-->click;` の下にある
+`A["style:#x"];;accDescr {%%{b}%%d} A;` の行を分けます。
 メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
@@ -471,6 +478,7 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
 [fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
+[fixture: statements-one-per-line/split-after-block-balanced-by-statement-block]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept]
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
@@ -1538,6 +1546,14 @@ style の並びの後の `accDescr {x};end;` がそうです。
 [fixture:
 semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 
+整形が印字しない `;` は、メンバーを与えません。
+`B["style:#x"];end accDescr {x} ;` では、`end` の後のブロックを、
+`;` を付けずに `accDescr: x` と印字するので、`end` は自分の行に移ります。
+
+[fixture: semicolons/end-moved-before-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
+[fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
+
 書かれたまま印字する部分は、行の終わりより前で終わることがあります。
 `%%` の文が、内側の subgraph の `end` までの行を保つときがその例です。
 その位置で改行しても、その後ろの `;` を落としても、
@@ -1557,6 +1573,8 @@ mermaid.js が読むほかの `;` もそのメンバーを与えるときがそ�
 そのような部分のすぐ後ろにあり、書かれた行で規則が無視する `;` は、
 改行と一緒になくなるので、行を残す理由になりません。
 `B;accDescr {style:#x}end ;` は、この `;` なしで印字します。
+`;` なしで印字する説明ブロックの後の `;` も、行を残す理由になりません。
+`B;accDescr {style:#x}end accDescr {a} ;` は、`end` の後で分けます。
 subgraph の `end` の後の `;` は、ディレクティブを除いて、
 その `end` と後ろに続くものの間に空白が残るなら、何も区切っていません。
 `end; end` の `;` は失ってよく、`end;end` の `;` は失えません。
@@ -1574,8 +1592,10 @@ subgraph の `end` の後の `;` は、ディレクティブを除いて、
 [fixture: semicolons/end-moved-after-what-is-written-without-a-style-match]
 [fixture: semicolons/end-moved-after-a-written-member-that-another-subgraph-has]
 [fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
-[fixture:
-semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-a-block-after-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-a-directive-after-what-is-written]
+[fixture: semicolons/line-split-where-an-ignored-semicolon-follows-an-empty-block-after-what-is-written]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
 [fixture: semicolons/line-kept-for-a-separator-that-is-written]
@@ -1727,7 +1747,7 @@ mermaid.js の向きの指定の行は、この文字をさかのぼって読み
 [test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
 [test: U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart]
 
-subgraph の `direction` 文の中の U+2028 か U+2029 は、
+subgraph の `direction` 文の中の U+2028 か U+2029 は、その文の値が使われ、
 後ろの文字列を同じように読んで、`direction` と、
 印字する値より先に mermaid.js が試す値がある場合も残ります。
 mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
@@ -1736,7 +1756,6 @@ mermaid.js は `TB`、`BT`、`RL`、`LR`、`TD` の順に試し、
 subgraph の向きが `TB` になります。
 `TB` と印字する `TD` より先に試す値はなく、
 `TD` のまま残る `TD`（[方向](#方向) を参照）より先に試す値は、ほかの 4 つです。
-subgraph の外の `direction` 文は何も変えないので、これは当たりません。
 
 [test: U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
 [test: U+2029 in a direction statement of a subgraph before a value that is tried first, in a flowchart]
@@ -1751,6 +1770,42 @@ subgraph の外の `direction` 文は何も変えないので、これは当た�
 [test: U+2028 in a direction statement of a subgraph before `BT`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph before `RL`, in a flowchart]
 [test: U+2028 in a direction statement with a `TD` that stays, in a flowchart]
+
+subgraph の外の `direction` 文の値は何も変えないので、これは当たりません。
+subgraph の文の値は、同じ subgraph で後に別の `direction` 文がある場合と、
+同じ id を持つ前の subgraph に `direction` 文がある場合は、使われません。
+2 つの subgraph のうち前にあるのは `end` が先に来る方で、
+入れ子では内側の subgraph が外側より前です。
+ここで 2 つの subgraph が同じ id なのは、
+数えるどの版の mermaid.js でも同じ id になる場合だけです。
+名前は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
+10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
+10.9.8 は `swimlane-beta` の図では数えないので、その図では、
+同じ id を持つ前の subgraph に `direction` 文がない場合も使われません。
+
+[test: U+2028 in a direction statement that another follows in its subgraph, in a flowchart]
+[test: U+2028 in a direction statement that follows another in its subgraph, in a flowchart]
+[test: two direction statements with a U+2028 that a third follows in a subgraph, in a flowchart]
+[test: U+2028 in a direction statement that another with a U+2028 follows, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph before one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id is the generated one that some versions give an earlier subgraph, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
+[test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
+
+`direction` と値の間に、ディレクティブの外の改行か、
+残る U+2028 か U+2029 がある場合も当たりません。
+値の後ろの文字列を、向きの行として読めないためです。
+
+[test: U+2028 in a direction statement after a line break before its value, in a flowchart]
+[test: U+2028 in a direction statement after a line break in a directive before its value, in a flowchart]
+[test: U+2028 in a direction statement after a kept U+2028 before its value, in a flowchart]
 
 `end` が独立した行に移るときは、その直前で前の行が終わります。
 移った `end` から改めて 4 つを探します。
