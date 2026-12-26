@@ -725,11 +725,11 @@ blocks: gitgraph whitespace-at-the-end-of-the-text]
 Comment/directive-only blocks keep their trivia. Keep every repeated, empty and
 interleaved assignment, including frontmatter fallback. The pinned grammar reads
 no line form on the next physical line, even across blanks/comments/directives,
-and the oldest version that counts reads the statement after an empty
-`accTitle:` or `accDescr:` as its value, so that statement and the whitespace
-before a `%%` or a `%%{}%%` after an `accTitle` value, and on both sides of a
-`;` that the line rule ignores at its end where such a `%%` follows, stay as
-written (see
+and the oldest version that counts reads the next line after an empty
+`accTitle:` or `accDescr:`, past blank lines, comment lines, and directives, as
+its value, so that line of the statement and the whitespace before a `%%` or a
+`%%{}%%` after an `accTitle` value, and on both sides of a `;` that the line
+rule ignores at its end where such a `%%` follows, stay as written (see
 [Accessibility lines that the oldest version reads to the end](./compatibility.md#accessibility-lines-that-the-oldest-version-reads-to-the-end)
 and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
@@ -788,6 +788,14 @@ gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-bare-opening-d
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-comment-kept]
 [fixture:
 gitgraph/title-and-common-values/acc-title-tab-before-ignored-semicolon-then-directive-blanks-dropped]
+
+In `accTitle:%% note`, 10.9.8 reads `%% note` as the title. An `accDescr:` on
+the next line therefore starts a description. The following `commit  id:"c"`
+keeps both spaces before `id` and the quote touching the colon because that
+whole line is the description.
+
+[fixture: title-and-common-values/acc-descr-after-inline-comment-keeps-commit]
+[fixture: title-and-common-values/acc-title-after-unread-line-keeps-commit]
 
 An `accTitle:` or an `accDescr:` line whose value ends at a U+2028 or U+2029,
 with a comment region after it and a line of `%%` and nothing else after the
