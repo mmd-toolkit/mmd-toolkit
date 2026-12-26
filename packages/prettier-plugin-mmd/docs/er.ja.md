@@ -1153,14 +1153,16 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 `;` が `}` と一緒に別の行へ移らないように、行に残します。
 そのほかは、ほかのブロックと同じく単独の行に移ります。
 `}` の後の、行の規則が無視する `;` は、それがその行で唯一の `;` で、
-`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、ディレクティブ、
-U+2028、U+2029 のどれもなければ、消します（`"Alpha" { int x "style:#x" };`）。
+`}` との間にあるのが空白とタブだけで、行の上でその後ろに、文、`end`、
+ディレクティブ、U+2028、U+2029 のどれもなければ、
+消します（`"Alpha" { int x "style:#x" };`）。
 
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-line-directive-after-closing-brace]
 [fixture: statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-brace]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-second-on-line-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-dropped]

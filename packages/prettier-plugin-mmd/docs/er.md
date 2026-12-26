@@ -1207,8 +1207,8 @@ directive stays after it, as in `"Alpha" { int x "style:#x" }; %%{a}%%`, so that
 the `;` does not move to another line with it. Otherwise it goes to a line of
 its own, as in any block. A `;` after the `}` that the line rule ignores is
 dropped where it is the only `;` of its line, only spaces and tabs stand between
-the `}` and it, and no statement, directive, U+2028, or U+2029 follows it on the
-line (`"Alpha" { int x "style:#x" };`).
+the `}` and it, and no statement, `end`, directive, U+2028, or U+2029 follows it
+on the line (`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-directive-after-closing-brace] [fixture:
@@ -1217,6 +1217,8 @@ statements-one-per-line/semicolon-line-directive-with-semicolon-after-closing-br
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture:
 statements-one-per-line/semicolon-after-block-closing-after-a-directive-kept]
 [fixture:
