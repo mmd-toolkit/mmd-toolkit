@@ -12,6 +12,7 @@ import {
   layoutRailroadHeader,
   layoutRailroadStatement,
 } from "./railroad-layout.ts"
+import { removeQuoteMarks } from "./tag-attributes.ts"
 
 const { printDocToString } = doc.printer
 
@@ -58,13 +59,17 @@ export const railroadPrinter: FlatHiddenPrinter = {
     )
     if (units.length === 0) return candidate
 
-    /** The text of the document `printed`. */
+    /**
+     * The text of the document `printed`, without the marks of its quotes,
+     * which are no characters of the diagram.
+     */
     function format(printed: typeof candidate): string {
-      return printDocToString(printed, {
+      const { formatted } = printDocToString(printed, {
         printWidth: options.printWidth,
         tabWidth: options.tabWidth,
         useTabs: options.useTabs,
-      }).formatted
+      })
+      return removeQuoteMarks(formatted, source.quoteMarks)
     }
 
     if (printedBodyReadsAsWritten(source, format(candidate))) return candidate
