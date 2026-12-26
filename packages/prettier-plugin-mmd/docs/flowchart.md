@@ -4813,11 +4813,14 @@ rule is one space, the directive stands between two spaces, as Prettier prints a
 block comment between two operators (`x = a/*c*/+b` is printed
 `x = a /*c*/ + b;`): `A  %%{init: {}}%%  --> B`, `A %%{init: {}}%%--> B`, and
 `A%%{init: {}}%%-->B` are all printed `A %%{init: {}}%% --> B`. A directive that
-is not closed takes the whitespace after it, which is printed with it, so no
-space is added between it and a directive that follows:
-`A %%{wrap:x %%{wrap}%% --> B` is not changed.
+is not closed takes the whitespace after it, which is printed with it. Where it
+took some, no space is added between it and a directive that follows:
+`A %%{wrap:x %%{wrap}%% --> B` is not changed. Where it touches that directive,
+one space is added: `A %%{wrap:x%%{wrap}%% --> B` is printed
+`A %%{wrap:x %%{wrap}%% --> B`.
 
-[fixture: directives/space-after-unclosed-directive-kept]
+[fixture: directives/space-after-unclosed-directive-kept] [fixture:
+directives/space-added-after-touching-unclosed]
 
 A unit such as `note for` or the `href` of `click A href` reads exactly one
 whitespace character, and a space on each side of a directive would leave two.

@@ -15588,10 +15588,16 @@ mermaid.js は、閉じていないディレクティブの後ろの空白も取
 
 cynefin の図では、ディレクティブの後ろの見出しの行に文が続くとき、
 ディレクティブの前に空白を置きます。
-そのため、そのディレクティブの後の `;` はコロンに接せず、コロンは除きます。
+空白を置いたときは、そのディレクティブの後の `;` があっても、コロンを除きます。
 `%%{%%{wrap}%%style:#k}%%` の後の `cynefin-beta:%%{wrap}%%;complex` は
 `cynefin-beta %%{wrap}%%; complex` と印字します。
-`;` の後で行が終わるか、コメントが続くときは、コロンを残します。
+コロンを除いて印字した行で、
+mermaid.js がディレクティブを取り除いた後に `;` がヘッダーの語に続くときは、
+コロンを残します。
+そのとき mermaid.js は図の種類を読み取れないためです。
+同じディレクティブの後では、`cynefin-beta:%%{wrap}%%;`、
+`cynefin-beta:%%{wrap:x ;complex`、
+`"style:#x;;"` の行の前の `cynefin-beta:%%{wrap}%%;complex` は変わりません。
 この空白は、ディレクティブが閉じていないときも、ヘッダーの語と文を離します。
 `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` は
 `cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"` と印字します。
@@ -15610,6 +15616,10 @@ cynefin の図では、ディレクティブの後ろの見出しの行に文が
 [fixture: cynefin/header/colon-before-directives-and-semicolon-removed]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-tab-removed]
 [fixture: cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept]
+[fixture: cynefin/header/colon-before-space-and-unclosed-directive-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
+[fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
 [fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
 
 [fixture: radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]

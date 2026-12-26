@@ -5075,10 +5075,13 @@ Prettier は 2 つの演算子の間のブロックコメントを、
 どれも `A %%{init: {}}%% --> B` と印字します。
 閉じていないディレクティブは後ろの空白を取り込み、
 その空白はディレクティブと一緒に印字します。
-そのため、次のディレクティブとの間に空白を足しません。
+取り込んだ空白があるときは、次のディレクティブとの間に空白を足しません。
 `A %%{wrap:x %%{wrap}%% --> B` は変わりません。
+次のディレクティブに接しているときは、空白を 1 つ足します。
+`A %%{wrap:x%%{wrap}%% --> B` は `A %%{wrap:x %%{wrap}%% --> B` と印字します。
 
 [fixture: directives/space-after-unclosed-directive-kept]
+[fixture: directives/space-added-after-touching-unclosed]
 
 `note for` のような単位や `click A href` の `href` は、
 空白をちょうど 1 文字読みます。

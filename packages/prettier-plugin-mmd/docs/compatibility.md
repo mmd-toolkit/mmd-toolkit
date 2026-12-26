@@ -15443,12 +15443,16 @@ is judged on the line without it: after `%%{%%{wrap}%%style}%%`,
 `cynefin-beta %%{wrap}%% complex "#x;"`.
 
 In a cynefin diagram a space is printed before a directive where a statement
-follows it on the header line. A `;` after that directive therefore does not
-touch the colon, which is removed: after `%%{%%{wrap}%%style:#k}%%`,
+follows it on the header line, and a `;` after that directive then does not stop
+the colon from being removed: after `%%{%%{wrap}%%style:#k}%%`,
 `cynefin-beta:%%{wrap}%%;complex` is printed `cynefin-beta %%{wrap}%%; complex`.
-Where the line ends after the `;`, or a comment follows it, the colon stays. The
-space also keeps the header word apart from the statement where the directive is
-not closed, so `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` is printed
+The colon stays where, on the line printed without it, a `;` would follow the
+header word once mermaid.js has removed the directives, since mermaid.js then
+reads no diagram type: after the same directive, `cynefin-beta:%%{wrap}%%;`,
+`cynefin-beta:%%{wrap:x ;complex`, and `cynefin-beta:%%{wrap}%%;complex` before
+the line `"style:#x;;"` are not changed. The space also keeps the header word
+apart from the statement where the directive is not closed, so
+`cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;"` is printed
 `cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;"`, and
 `cynefin-beta%%{x y: %%{wrap}%%complex "A;"` before the line `"style:#x;;"` is
 printed with `cynefin-beta %%{x y %%{wrap}%%complex "A;"`. The whitespace after
@@ -15468,7 +15472,11 @@ cynefin/header/colon-before-tab-directive-and-ignored-semicolons-after-unclosed-
 cynefin/header/colon-before-directives-and-semicolon-removed] [fixture:
 cynefin/header/colon-before-directive-semicolon-and-tab-removed] [fixture:
 cynefin/header/colon-before-directive-and-semicolon-at-line-end-kept] [fixture:
-cynefin/header/colon-before-directive-semicolon-and-comment-kept]
+cynefin/header/colon-before-space-and-unclosed-directive-semicolon-kept]
+[fixture: cynefin/header/colon-before-directive-and-semicolon-on-kept-line-kept]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-hidden-form-kept]
+[fixture: cynefin/header/colon-before-spaced-semicolon-at-line-end-removed]
+[fixture: cynefin/header/colon-before-directive-semicolon-and-comment-kept]
 
 [fixture:
 radar/header/colon-before-directive-and-kept-statement-after-unclosed-kept]
