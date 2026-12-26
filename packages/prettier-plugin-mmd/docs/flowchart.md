@@ -297,20 +297,27 @@ since some of the versions that count reject the diagram with that extra member
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
 
-In a flowchart, so is a `;` after the empty description blocks that follow the
-`end` of a nested subgraph: the subgraph around it reads it as a member. In
+So is a `;` after the empty description blocks that follow the `end` of a nested
+subgraph: the subgraph around it reads it as a member. In
 `A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
-closes the inner of two subgraphs, the style list keeps its spacing, since some
-of the versions that count reject the diagram with that extra member. Where `;`
+closes the inner of two subgraphs, the style list keeps its spacing. Where `;`
 is the first new member that the statements after that `end` give the outer
-subgraph, as where a line of only `;` follows it, the list is spaced.
+subgraph, as where a line of only `;` follows it, the list is spaced. The list
+is also spaced where another line of the outer subgraph then loses a `;`, as
+where `A[style:#x];; accDescr {%%{b}%%d} B;` follows it and is split.
 
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-block-swimlane]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
 [fixture:
 statements-one-per-line/ignored-semicolon-after-nested-end-directive-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-split-line]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-split-line-swimlane]
 
 The ignored `;` after `end`, as in `end;` or `accDescr {} end;`, is not printed
 once `end` stands on a line of its own. In `subgraph s;;accDescr {};` the second

@@ -853,11 +853,14 @@ function readsAsEmptyStatement(source: Source, offset: number): boolean {
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
-  // A subgraph that ends before a block leaves the `;` after the block to start
-  // a statement too. The versions that draw a swimlane diagram draw it the same
-  // with that member, so its lines are spaced.
-  if (before.node?.type === "FlowchartSubgraphStatement")
-    return before.beforeBlock && source.root.diagramType !== "swimlane"
+  // A subgraph or a flow that ends before a block leaves the `;` after the
+  // block to start a statement too.
+  if (
+    before.node?.type === "FlowchartSubgraphStatement" ||
+    before.node?.type === "AgentflowFlowStatement" ||
+    before.node?.type === "AgentflowGlobalStatement"
+  )
+    return before.beforeBlock
   return isDescriptionBlockNode(before.node)
 }
 
