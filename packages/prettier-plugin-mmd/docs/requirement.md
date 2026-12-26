@@ -2385,13 +2385,14 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-A line of only directives stands at the first column where a line before it ends
-with the unquoted name or value `title`, in any letter case, with nothing after
-it but directives that touch it and then spaces and tabs: the name after a
-relationship, a class after `:::`, or an `id`, `text`, `type`, or `docRef`
-value. mermaid.js removes the directives and the comment lines before it reads
-the text, and reads `title`, the line feed, and the indentation of the directive
-line as a title, which it rejects (see
+A line that holds only directives, with no whitespace between them, stands at
+the first column where a line before it ends with the unquoted name or value
+`title`, in any letter case, with nothing after it but directives that touch it
+and then spaces and tabs: the name after a relationship, a class after `:::`, or
+an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
+and the comment lines before it reads the text, and reads `title`, the line
+feed, and the indentation of the directive line as a title, which it rejects
+(see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
 
 [fixture: directives/after-relationship-to-title] [fixture:
@@ -2407,8 +2408,11 @@ directives/after-title-directive-and-trailing-space]
 Such a line is indented as any other directive line where a directive on the
 line of `title` has whitespace before it, or where the line that mermaid.js then
 reads is empty, also after a comment at the end of the text, since the
-indentation is not read with `title` there. It is also indented after `title` in
-quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
+indentation is not read with `title` there. A line of directives before a
+comment line is indented too, as mermaid.js removes it with the comment. A line
+with whitespace between its directives gets an empty line before it (see
+[Blank lines](#blank-lines)) and is indented. It is also indented after `title`
+in quotes, and after a `title` on the line of a `class`, `classDef`, or `style`
 keyword: mermaid.js does not read the next line with either.
 
 [fixture: directives/after-spaced-directive-after-title] [fixture:
@@ -2417,7 +2421,12 @@ directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/spaced-directives-after-title-before-brace] [fixture:
 directives/spaced-directives-after-title-before-relationship] [fixture:
 directives/directive-after-title-before-comment] [fixture:
+directives/directives-after-title-around-comment] [fixture:
 directives/spaced-directives-after-title-and-comment] [fixture:
+directives/title-blank-and-directive-before-brace] [fixture:
+directives/title-blank-and-directive-at-end] [fixture:
+directives/title-comment-blank-and-directive-before-brace] [fixture:
+directives/title-directive-comment-blank-and-directive-at-end] [fixture:
 directives/after-quoted-title] [fixture:
 directives/after-class-statement-with-title] [fixture:
 directives/after-class-definition-value-title] [fixture:

@@ -2171,7 +2171,9 @@ export function printBlock<Statement extends Positioned>(
       ? null
       : {
           doc: gap.leading.doc,
-          blankBefore: false,
+          // Directives that move to a line of their own keep the empty line
+          // before them (see `linesWithEndLeading`).
+          blankBefore: endLeadingDirectivesOnly && lines.length > 0 && endBlank,
           endsWithWhitespace: gap.leading.endsWithWhitespace,
           writtenIndentation: endLeadingIndentation,
           ...itemLineFacts(

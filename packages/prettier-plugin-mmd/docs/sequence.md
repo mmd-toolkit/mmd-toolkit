@@ -39,7 +39,8 @@ default.
 Whitespace at the start of a statement normally has no effect on how mermaid.js
 reads it. The printer therefore chooses the indentation from the structure of
 the diagram, so the same statement at the same level gets the same indentation
-however it was indented in the input.
+however it was indented in the input, except in a data block that is printed as
+written.
 
 [fixture: indentation/sections]
 

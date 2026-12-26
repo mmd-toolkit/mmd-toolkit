@@ -2493,7 +2493,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
 
-ディレクティブだけの行の前の行が、
+空白を挟まないディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
@@ -2519,6 +2519,10 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
+コメント行の前にあるディレクティブの行も、
+mermaid.js がコメントと一緒に取り除くので字下げします。
+ディレクティブの間に空白がある行は、前に空行を置き ([空行](#空行)を参照)、
+字下げします。
 引用符で囲んだ `title` の後と、`class`、`classDef`、
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
@@ -2529,7 +2533,12 @@ mermaid.js が次に読む行が空の場合 (テキストの末尾のコメン�
 [fixture: directives/spaced-directives-after-title-before-brace]
 [fixture: directives/spaced-directives-after-title-before-relationship]
 [fixture: directives/directive-after-title-before-comment]
+[fixture: directives/directives-after-title-around-comment]
 [fixture: directives/spaced-directives-after-title-and-comment]
+[fixture: directives/title-blank-and-directive-before-brace]
+[fixture: directives/title-blank-and-directive-at-end]
+[fixture: directives/title-comment-blank-and-directive-before-brace]
+[fixture: directives/title-directive-comment-blank-and-directive-at-end]
 [fixture: directives/after-quoted-title]
 [fixture: directives/after-class-statement-with-title]
 [fixture: directives/after-class-definition-value-title]
