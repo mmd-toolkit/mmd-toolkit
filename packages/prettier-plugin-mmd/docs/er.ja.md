@@ -467,10 +467,10 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 空白とタブについては、mermaid.js が一覧を同じに読む所では、
 Prettier がコンマをそう印字するからです。
 詳しくは [規則 1](./printed-form.ja.md#1-記号の横の空白) を参照してください。
-キーは、大文字小文字を変えると図が変わるため、書かれた大文字小文字を保ちます。
-詳しくは
+キーは、大文字小文字を変えると図が変わるため、
+書かれた大文字小文字を保ちます（詳しくは
 [大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)
-を参照してください。
+を参照）。
 
 [fixture: attribute-spacing/keys-comma-space]
 [fixture: attribute-spacing/keys-case-kept]
@@ -495,11 +495,12 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 名前は、バッククォートで囲んだものも、書かれたまま残します。
+コメントのテキストも、書かれたまま残します。
 バッククォートで囲んだ名前は、内側の連なりも含めて描かれます。
-連なりを空白 1 つにすると、名前を読む対象の版は、別の図を描きます。
-詳しくは次の節を参照してください。
+連なりを空白 1 つにすると、名前を読む対象の版は、
+別の図を描きます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-コメントのテキストは書かれたまま残します。
+を参照）。
 
 [fixture: attribute-spacing/tilde-word-runs-collapsed]
 [fixture: attribute-spacing/backquoted-word-runs-collapsed]
@@ -2258,16 +2259,16 @@ erDiagram
 
 ### アクセシビリティの文
 
-説明ブロックの後で行の規則が無視する `;` があっても、
-コロンを使う 1 行の形にでき、書かれた `;` は説明の後に残します。
-文を区切るものでも文を終えるものでもない `;` のある行は、
-その `;` を元の場所に残します。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
-ブロックは、例が書くコロンの 1 行の形で印字します。
-詳しくは [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
-を参照してください。
+[行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
+それを
+[コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
+`accDescr: style:#x;` でも、`;` を無視します。
+`A["style:"]accDescr{# d};` では、
+`accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
+そこで、行全体を書かれたままにします。
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: accessibility-statements/block-opening-gap]
 
 `accTitle` と `accDescr` の `:` は、キーワードに接し、後に空白 1 つを置きます。
 キーのコロンがそうだからです。

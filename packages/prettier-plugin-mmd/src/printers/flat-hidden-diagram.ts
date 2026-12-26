@@ -210,18 +210,23 @@ export function createFlatHiddenDiagramPrinter<
       block,
       false,
     )
-    // Where a hidden form keeps the first statement on the line of the header
-    // and nothing but directives stood between it and a `:` that is left out,
-    // a space takes the place of the `:`, so that the statement does not join
-    // the keyword. A directive before the `:` already has that space before it
-    // (docs/compatibility.md, The colon after a header).
+    // Where the first statement stays on the line of the header and nothing
+    // but directives stood between it and a `:` that is left out, a space
+    // takes the place of the `:` unless the gap rule prints one, so that the
+    // statement does not join the keyword. A line written as it is gets no
+    // space from that rule. A directive before the `:` already has one before
+    // it (docs/compatibility.md, The colon after a header).
+    const headerLine = lineStartOf(source, first.start)
+    const isHeaderLineWritten =
+      kept.verbatim.has(headerLine) ||
+      source.verbatimDescriptionLines?.has(headerLine) === true
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
       colon !== undefined &&
       !colon.followsDirective &&
       colon.touches &&
-      inlineGapBefore(firstItem) !== "space" &&
+      (isHeaderLineWritten || inlineGapBefore(firstItem) !== "space") &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
