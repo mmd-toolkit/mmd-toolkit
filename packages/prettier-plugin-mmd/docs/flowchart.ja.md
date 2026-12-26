@@ -459,6 +459,11 @@ subgraph のヘッダーも、説明ブロックが独立した行に移り、
 その下の `subgraph S` にある
 `A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` は、
 分けると 2 つ目の `;` を失いますが、分けます。
+説明ブロックが文の後から独立した行に移るときも、
+その後の `;` がメンバーになることがあります。
+後の `subgraph S[T]` に `A accDescr {`、改行、`};A-->click;` があるときは、
+前の `subgraph S[T]` で `d;A-->click;` の下にある
+`A["style:#x"];;accDescr {%%{b}%%d} A;` の行を分けます。
 メンバーを保つ行がほかになければ、
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
@@ -473,6 +478,7 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
 [fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
 [fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
+[fixture: statements-one-per-line/split-after-block-balanced-by-statement-block]
 [fixture: statements-one-per-line/swimlane-split-after-block-kept]
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
