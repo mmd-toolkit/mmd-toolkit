@@ -139,6 +139,14 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly writtenBeforeBlock?: (from: number, to: number) => boolean
   /**
+   * Where the statement, the last of a line printed as written, needs the
+   * whitespace after the last `;` of the line up to, or undefined where it
+   * needs none (see `trimAfterSemicolon`).
+   */
+  readonly neededEndAfterSemicolon?: (
+    statement: Statement,
+  ) => number | undefined
+  /**
    * A statement that follows a stretch printed as written on its line and
    * that is printed on its own, as the block that it holds: the stretch ends
    * before it, and `writtenGapBefore` attaches it to the line with the gap
@@ -1524,25 +1532,24 @@ export function printBlock<Statement extends Positioned>(
    * where the line rule of mermaid.js ignores that `;`, unless the `;` at
    * that place decides where the line that ends at `end` ends, as after a
    * directive that is not closed (docs/compatibility.md, Whitespace at the
-   * end of a style). Nothing before `printedLength`, where the printed text
-   * of its last statement ends, is left out: a name keeps the whitespace
-   * after the `;` that it needs (docs/agentflow.md, Names and headings).
+   * end of a style). The first `neededLength` characters stay: a name keeps
+   * the whitespace after the `;` that it needs (docs/agentflow.md, Names and
+   * headings).
    */
   function trimAfterSemicolon(
     written: string,
     end: number,
-    printedLength: number,
+    neededLength: number,
   ): string {
     let length = written.length
-    while (length > printedLength && " \t\f".includes(written[length - 1]))
-      length--
+    while (length > 0 && " \t\f".includes(written[length - 1])) length--
     let sourceEnd = end
     while (" \t\f".includes(source.text[sourceEnd - 1])) sourceEnd--
     return written[length - 1] !== ";" ||
       !source.ignoredSemicolons.has(sourceEnd - 1) ||
       findLinesWithEndDecidedBySemicolon(source).has(lineStartOf(source, end))
       ? written
-      : written.slice(0, length)
+      : written.slice(0, Math.max(length, neededLength))
   }
 
   /**
@@ -1651,12 +1658,17 @@ export function printBlock<Statement extends Positioned>(
       if (
         !source.root.diagramType.startsWith("class") &&
         covered.some(isStyleOrClassDef)
-      )
+      ) {
+        const neededEnd =
+          last === undefined ? undefined : rules.neededEndAfterSemicolon?.(last)
         written = trimAfterSemicolon(
           written,
           stretch.end,
-          written.length - tail.length,
+          neededEnd === undefined
+            ? 0
+            : written.length - tail.length - (tailStart - neededEnd),
         )
+      }
       return {
         doc: replaceEndOfLine(written),
         blankBefore: false,

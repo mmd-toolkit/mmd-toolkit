@@ -32,7 +32,9 @@ import {
   classifyAgentflowStatement,
   endsWithBlankName,
   findHeadingNameEnd,
+  findNeededEndAfterSemicolon,
   isDroppedAtTopLevel,
+  isEmptyDescriptionBlock,
   layoutStatement,
   layoutContainerHeader,
   statementListsOf,
@@ -293,13 +295,14 @@ function agentflowBlockRules(
         ? end
         : start,
     // The statements before a `flow` or a `global` on a verbatim line stay as
-    // written, as the rest of such a line does: spacing a style there can make
-    // mermaid.js read a `;` that the line rule ignores (docs/agentflow.md,
-    // Kept lines).
-    writtenBeforeBlock: (from) =>
+    // written where spacing them would change which `;` the line rule ignores
+    // (docs/agentflow.md, Kept lines).
+    writtenBeforeBlock: (from, to) =>
       findAgentflowCompleteKeptLines(source).verbatim.has(
         lineStartOf(source, from),
-      ),
+      ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
+    neededEndAfterSemicolon: (statement) =>
+      findNeededEndAfterSemicolon(source, statement),
     keepsWhitespaceLineAfterComment: false,
     // A real comment after a separator needs no retained semicolon, unlike
     // flowchart's percent-as-vertex text (docs/agentflow.md, Comments).
@@ -333,21 +336,6 @@ function holdsErasedClick(statement: AgentflowStatement): boolean {
 }
 
 /**
- * Whether a statement is a closed description block with no text: mermaid.js
- * removes it before it reads the lines, with the directives and the line
- * breaks that it holds, so the line that holds it is empty where it starts at
- * the first column, and a line of whitespace where it is indented
- * (docs/agentflow.md, Click statements).
- */
-function isEmptyDescriptionBlock(statement: AgentflowStatement): boolean {
-  return (
-    statement.type === "AgentflowAccDescrBlockStatement" &&
-    statement.closed &&
-    statement.value === null
-  )
-}
-
-/**
  * Reuse flowchart's null-style end rule: required whitespace can lie outside
  * the AST range (docs/agentflow.md, Trailing whitespace).
  */
@@ -355,7 +343,7 @@ function findPrintedEnd(source: Source, statement: AgentflowStatement): number {
   switch (statement.type) {
     case "AgentflowConnectorStatement":
       return statement.title === null && statement.data.length === 0
-        ? findHeadingNameEnd(source, statement.name)
+        ? findHeadingNameEnd(source, statement.name, false)
         : statement.range[1]
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":
@@ -420,7 +408,11 @@ function findContainerHeaderEnd(
   // Agentflow end/global take ASCII spaces and tabs only, never LF. Names
   // with erased click/empty parts keep their entire span and continuation
   // columns (diagrams/agentflow.md, Names; docs/agentflow.md, Names and headings).
-  return findHeadingNameEnd(source, container.name)
+  return findHeadingNameEnd(
+    source,
+    container.name,
+    container.type === "AgentflowFlowStatement",
+  )
 }
 
 /**

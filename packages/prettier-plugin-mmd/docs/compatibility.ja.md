@@ -6268,6 +6268,9 @@ treemap でその文字が `;` の後にある行と、
 スタイル末尾の空白の中で指令の前か後にある行、
 class 図で別の `;` が残る行です（[`;` を含む行](#-を含む行)を参照）。
 class 図では、mermaid.js がその空白をスタイルの値に残して描くためです。
+agentflow 図の名前も、
+その空白のうち名前に要る分は残します（詳しくは
+[Names and headings](./agentflow.ja.md#names-and-headings) を参照）。
 treemap でその文字が `;` の後にあるときは、それがない形と、
 スタイルシートのクラスの規則が違い、
 画素は同じです（[対象にする版で描いた記録](#対象にする版で描いた記録)を参照）。
@@ -15970,17 +15973,23 @@ U+2029 でも同じです。
 [test: accessibility blocks: U+FEFF between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+FEFF between the text and an ignored semicolon]
 
-`{` と本文の間に U+2028 か U+2029 があり、
-`:` を使う形にすると行の規則が無視する `;` が変わるときも、
-ブロックは書かれたまま残します。
-行の規則はその文字を越えて読みませんが、`:` を使う形はその文字を落とすので、
-規則が本文を、同じ行の前にあるものと合わせて読むことになります。
+本文の前にディレクティブがないブロックは、
+`:` を使う形が U+2028 か U+2029 を落とし、
+そのために行の規則が無視する `;` が変わるときも、ブロックのまま残します。
+行の規則はその文字を越えて読まないので、落とすと規則が本文を、
+同じ行の前にあるものと合わせて読むことになります。
 flowchart では、`A["style;"];accDescr {`、U+2028、` :#x;}` の説明は `:#x;` で、
 その行に `accDescr: :#x;` と書くと `:#x` になります。
+`accDescr` と `{` の間の U+2028 でも、同じようにブロックを残します。
+本文の中のものはどちらの形にも残るので、判断に使うのは落とすものだけです。
+同じ行の `{`、U+2028、`style`、U+2029、`:#x;}` は、`accDescr: style`、U+2029、
+`:#x;` と印字します。
 swimlane 図、agentflow と、`participant style;` の後の sequence 図でも、
 同じようにブロックを残します。
 
 [test: U+2028 before the text of a flowchart description block after a style word]
+[test: U+2028 between the keyword and the brace of a flowchart description block after a style word]
+[test: U+2028 before a flowchart description text that holds U+2029 after a style word]
 [test: U+2029 before the text of a flowchart description block after a style word]
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]

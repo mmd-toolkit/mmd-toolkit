@@ -1743,6 +1743,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["style;"];accDescr {\u2029a :#x;}\n',
   ],
   [
+    "U+2028 between the keyword and the brace of a flowchart description block after a style word",
+    'flowchart LR\nA["style;"];accDescr\u2028{ :#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr\u2028{ :#x;}\n',
+  ],
+  [
+    "U+2028 before a flowchart description text that holds U+2029 after a style word",
+    'flowchart LR\nA["style;"];accDescr {\u2028style\u2029:#x;}\n',
+    'flowchart LR\n  A["style;"];accDescr: style\u2029:#x;\n',
+  ],
+  [
     "U+2028 before the text of a swimlane description block after a style word",
     'swimlane-beta LR\nA["style;"];accDescr {\u2028 :#x;}\n',
     'swimlane-beta LR\n  A["style;"];accDescr {\u2028 :#x;}\n',

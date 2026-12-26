@@ -12,7 +12,7 @@ import {
   lineStartOf,
   printedLineOf,
   findLineFeedAfterDirective,
-  joiningChangesIgnoredSemicolon,
+  editsChangeIgnoredSemicolons,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import {
@@ -482,25 +482,24 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
-  // A U+2028 or U+2029 between the `{` and the text ends a part of the line for
-  // the line rule, and the form with the `:` drops it, so that the rule would
-  // read the text with what stands before it.
-  const opening = source.text.slice(statement.range[0], block.value[0])
+  // A U+2028 or U+2029 ends a part of the line for the line rule, and one that
+  // the form with the `:` drops, as between the `{` and the text, would let the
+  // rule read the text with what stands before it.
+  const edits = printedColonEdits(source, block)
+  const written = source.text.slice(...statement.range)
   if (
-    (opening.includes("\u2028") || opening.includes("\u2029")) &&
-    joiningChangesIgnoredSemicolon(
+    (written.includes("\u2028") || written.includes("\u2029")) &&
+    editsChangeIgnoredSemicolons(
       source,
       stretch?.start ?? statement.range[0],
-      statement.range[1],
-      new Set(),
-      { acrossSeparators: true },
+      edits,
     )
   ) {
     return undefined
   }
   let text = printedToken(source, block.keyword)
   let from = block.keyword.range[1]
-  for (const { range, replacement } of printedColonEdits(source, block)) {
+  for (const { range, replacement } of edits) {
     text += source.text.slice(from, range[0]) + replacement
     from = range[1]
   }
