@@ -2225,17 +2225,18 @@ characters as escapes too (see
   diagrams read their accessibility lines and attribute comments, and
   requirement diagrams their accessibility lines, before the direction line, so
   the gaps before a mark there are printed as any other. The gaps in an
-  `accDescr` block are not among them: the block stands on an indented line,
-  where the direction line comes first. So in a flowchart, a swimlane diagram,
-  an agentflow diagram, an ER diagram, and a requirement diagram, a gap in the
-  block, before a mark or a word, stays where a direction line follows it on the
-  printed line with no other U+2028 or U+2029 between. A statement that follows
-  the block moves to a line of its own, unless its line keeps its statements
-  together, and its direction line then does not count. Nor does the gap stay
-  for this where a line break, a U+2028, or a U+2029 stands before the `{`, past
-  which the direction line does not reach. With a space, `accDescr {`, U+2028,
-  and `"direction LR"}` is drawn differently by some of the versions that count
-  in an ER and a requirement diagram, and `accDescr {`, U+2028, and
+  `accDescr` block are not among them: a block is printed on an indented line
+  unless its line keeps the first column, and there the direction line comes
+  first. So in a flowchart, a swimlane diagram, an agentflow diagram, an ER
+  diagram, and a requirement diagram, a gap in the block, before a mark or a
+  word, stays where a direction line follows it on the printed line with no
+  other U+2028 or U+2029 between. A statement that follows the block moves to a
+  line of its own, unless its line keeps its statements together, and its
+  direction line then does not count. Nor does the gap stay for this where a
+  line break, a U+2028, or a U+2029 stands before the `{`, past which the
+  direction line does not reach. With a space, `accDescr {`, U+2028, and
+  `"direction LR"}` is drawn differently by some of the versions that count in
+  an ER and a requirement diagram, and `accDescr {`, U+2028, and
   `"D;"} direction LR` by every version that counts in a flowchart, as is `D;}`
   in place of `"D;"}` in an agentflow diagram. A flowchart keeps as a whole a
   line that holds such a text and is not a direction statement (see
@@ -2247,20 +2248,21 @@ characters as escapes too (see
   ` direction TB]` in a flowchart, are drawn differently with a space in every
   version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
   is rejected with a space by every version that counts. For a gap in an
-  `accDescr` block only the line as printed counts, so `accDescr {`, U+2028, and
-  `direction} direction LR` is printed `accDescr: direction`, with
-  `direction LR` on the next line. In flowcharts and swimlane diagrams, the
-  [rule for semicolons](./flowchart.md#semicolons) also applies to gaps before
-  marks and words. In other diagrams, such a gap stays as written on a line
-  where the line rule ignores a `;`, as the line is written or with a space in
-  place of each U+2028 and U+2029: `class style`, U+2028, and `["a:#f;b"]` loses
-  the `;` of its label with a space, and `A->>B`, U+2028, and `: style x:#f00;`
-  stays as well. The keyword of `title`, `accTitle:`, or `accDescr:` in a pie
-  chart, a radar chart, a treemap, a gitGraph, or an info, packet, architecture,
-  Cynefin, Wardley, railroad, or treeView diagram, and of `accTitle:` or
-  `accDescr:` in a use case or an agentflow diagram, is an exception: the gap
-  after it is printed as any other, so `title`, a space, U+2029, and `style:#x;`
-  is printed `title style:#x;`.
+  `accDescr` block of a class, ER, flowchart, or requirement diagram only the
+  line as printed counts, so in an ER, a flowchart, or a requirement diagram
+  `accDescr {`, U+2028, and `direction} direction LR` is printed
+  `accDescr: direction`, with `direction LR` on the next line. In flowcharts and
+  swimlane diagrams, the [rule for semicolons](./flowchart.md#semicolons) also
+  applies to gaps before marks and words. In other diagrams, such a gap stays as
+  written on a line where the line rule ignores a `;`, as the line is written or
+  with a space in place of each U+2028 and U+2029: `class style`, U+2028, and
+  `["a:#f;b"]` loses the `;` of its label with a space, and `A->>B`, U+2028, and
+  `: style x:#f00;` stays as well. The keyword of `title`, `accTitle:`, or
+  `accDescr:` in a pie chart, a radar chart, a treemap, a gitGraph, or an info,
+  packet, architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
+  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
+  exception: the gap after it is printed as any other, so `title`, a space,
+  U+2029, and `style:#x;` is printed `title style:#x;`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]

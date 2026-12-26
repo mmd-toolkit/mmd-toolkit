@@ -16362,7 +16362,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [fixture: pie/description-blocks/block-columns]
 
 - `direction` を含む行を図の方向として読む図種（flowchart、swimlane、agentflow、
-  class、state、ER、requirement、C4、ユースケースの図）で、
+  class、state、ER、requirement、C4 の図）で、
   本文の `direction` にその規則が届かない場合です。
   字句解析器は、行の先頭から `.*direction\s+RL[^\n]*` で行を読み、
   この規則は行終端（LF、CR、U+2028、U+2029）を越えては届きません。
@@ -16371,6 +16371,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   説明は `direction RL` です（mermaid.js
   は行を読む前にディレクティブを除きます）。
   コロンの形は、本文をキーワードの行に置きます。
+  ユースケース図でも、キーワードの後か `}` の前に改行がある場合は、
+  波括弧のままです。
   ブロックの印字が空白にする U+2028 と U+2029 は、
   この行終端に数えません（[行区切り](./sequence.ja.md#行区切り)）。
   ブロックの後に方向の値が続かなければ（次の項目）、`accDescr {`、U+2028、
@@ -16421,13 +16423,28 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   コロンの形の本文は行末で終わり、方向の行は `direction` と値の間の空白を、
   改行を越えて読むので、説明が消えて方向が設定されます。
   ブロックと値の間には、`;`、コメント行、ディレクティブがあってもかまいません。
-  subgraph の中でそれだけの行に書いた `;` のように、`;` が出力に残る場合は、
+  subgraph の中でそれだけの行に書いた `;` や、
+  `;LR[x;]` のように `;` を保つ行の `;` が出力に残る場合は、
   コロンの形に印字します。
-  コメント行が `%%` と空白だけの場合も同じです。
-  この行は `%%` と印字され、mermaid.js はそれを取り除かないので、
-  値は読まれません。
+  state 図の `;LR` のように、`;` が id の始まりである場合も同じです。
+  これは値ではありません。
+  コメント行が、ディレクティブを除くと `%%` だけに印字される場合も同じです。
+  mermaid.js はその行を取り除かないので、値は読まれません。
+  整形ツールは ER 図、flowchart、swimlane 図では `%%` の後の空白を保つので、
+  そこではブロックは波括弧のままです。
+  agentflow 図はコメント行を取り除かないので、どのコメント行を越える場合も、
+  コロンの形に印字します。
   本文に U+2028 か U+2029 がある場合も、方向の行はそれを越えないので、
   コロンの形に印字します。
+  ただし state 図は、そのようなブロックを波括弧のままにします。
+  `{` の前か本文の前にディレクティブがある場合は別です。
+  ブロックの行が 1 桁目から始まる場合も、コロンの形に印字します。
+  そこでは字句解析器が方向の行より先に `accDescr:` を読みます。
+  当たるのは、ER 図と requirement 図で、
+  `accDescr {direction TB x direction}` のように、
+  ブロックの最初の行が `direction` と値を含む場合と、ER、requirement、
+  flowchart、swimlane、agentflow の図で、
+  `{` の前か本文の前にディレクティブがある場合です。
 
   [test: accessibility blocks: er ls-before-direction-before-a-value-kept]
   [test: accessibility blocks: flowchart direction-before-a-value-kept]
@@ -16446,6 +16463,29 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: accessibility blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted]
   [test: accessibility blocks: class direction-before-a-value-past-a-percent-line-converted]
   [test: accessibility blocks: er direction-after-a-ls-before-a-value-converted]
+  [test: accessibility blocks: er ls-before-direction-before-a-spaced-percent-line-kept]
+  [test: accessibility blocks: flowchart ps-before-direction-before-a-spaced-percent-line-kept]
+  [test: accessibility blocks: class direction-before-a-percent-line-with-a-no-break-space-kept]
+  [test: accessibility blocks: er direction-before-a-value-past-a-spaced-percent-line-kept]
+  [test: accessibility blocks: class direction-before-a-percent-line-with-a-directive-converted]
+  [test: accessibility blocks: class direction-before-a-percent-and-directive-line-kept]
+  [test: accessibility blocks: flowchart direction-before-a-value-past-a-semicolon-on-a-kept-line-converted]
+  [test: accessibility blocks: er direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: er direction-line-at-the-first-column-converted]
+  [test: accessibility blocks: requirement direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: requirement direction-line-at-the-first-column-converted]
+  [test: accessibility blocks: flowchart direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: swimlane direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: agentflow direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: er direction-directive-after-an-indentation-kept]
+  [test: accessibility blocks: state ls-before-direction-before-a-value-kept]
+  [test: accessibility blocks: class direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted]
+  [test: accessibility blocks: class direction-before-a-percent-and-directive-line-after-a-ps-converted]
+  [test: accessibility blocks: state direction-before-an-id-that-starts-with-a-semicolon-converted]
+  [test: accessibility blocks: agentflow direction-before-a-value-past-a-comment-line-converted]
+  [test: accessibility blocks: state ls-before-direction-after-a-directive-converted]
+  [test: accessibility blocks: usecase direction-after-a-line-break-after-the-brace-kept]
+  [test: accessibility blocks: usecase direction-before-a-line-break-and-the-closing-brace-kept]
 
 - `{` の前か `{` と本文の間にディレクティブがあり、
   ブロック内の図のテキストが複数行にまたがるか、

@@ -16364,27 +16364,28 @@ block is:
   pie/description-blocks/block-columns]
 
 - The diagram type reads a line with `direction` as the direction of the diagram
-  (a flowchart, swimlane, agentflow, class, state, ER, requirement, C4, or use
-  case diagram), and the text holds `direction` out of the reach of that rule.
-  The lexer reads a line from its start with `.*direction\s+RL[^\n]*`, and the
-  rule does not reach past a line terminator (LF, CR, U+2028, or U+2029). A
-  block whose text stands after a line terminator that follows the keyword, or
+  (a flowchart, swimlane, agentflow, class, state, ER, requirement, or C4
+  diagram), and the text holds `direction` out of the reach of that rule. The
+  lexer reads a line from its start with `.*direction\s+RL[^\n]*`, and the rule
+  does not reach past a line terminator (LF, CR, U+2028, or U+2029). A block
+  whose text stands after a line terminator that follows the keyword, or
   precedes the `}`, has the description `direction RL`, as has a block whose
   word `direction` a directive splits (mermaid.js removes a directive before it
   reads the line); the form with the colon puts the text on the line of the
-  keyword. A U+2028 or U+2029 that the block prints as spaces is no such line
-  terminator (see [Line separators](./sequence.md#line-separators)):
-  `accDescr {`, U+2028, and `direction}` is printed `accDescr: direction` where
-  no direction value follows the block (see the next item). In a class diagram,
-  a state diagram, and a C4 diagram the rule comes before `accDescr`, so
-  `accDescr: direction RL` sets the direction and has an empty description, or,
-  in a C4 diagram, is rejected. In a flowchart, an agentflow diagram, an ER
-  diagram, and a requirement diagram it comes after, so `accDescr: direction RL`
-  is the description at the start of a line and a direction line when the line
-  is indented, which the printer does for the statements of a body. Statements
-  in an agentflow body stand one level below the header;
-  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
-  placement, as Prettier prints the lines inside a block.
+  keyword. A use case diagram, too, keeps the braces where a line break follows
+  the keyword or precedes the `}`. A U+2028 or U+2029 that the block prints as
+  spaces is no such line terminator (see
+  [Line separators](./sequence.md#line-separators)): `accDescr {`, U+2028, and
+  `direction}` is printed `accDescr: direction` where no direction value follows
+  the block (see the next item). In a class diagram, a state diagram, and a C4
+  diagram the rule comes before `accDescr`, so `accDescr: direction RL` sets the
+  direction and has an empty description, or, in a C4 diagram, is rejected. In a
+  flowchart, an agentflow diagram, an ER diagram, and a requirement diagram it
+  comes after, so `accDescr: direction RL` is the description at the start of a
+  line and a direction line when the line is indented, which the printer does
+  for the statements of a body. Statements in an agentflow body stand one level
+  below the header; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+  gives this placement, as Prettier prints the lines inside a block.
 
   [fixture: class/multi-line-values/block-direction-on-its-own-line-kept]
   [fixture: class/multi-line-values/block-brace-on-the-next-line-direction-kept]
@@ -16424,10 +16425,22 @@ block is:
   description would be lost and the direction set. A `;`, a comment line, or a
   directive can stand between the block and the value. The colon form is printed
   where the `;` stays in the output, as one on a line of its own in a subgraph
-  does, or where a comment line holds only `%%` and whitespace, which is printed
-  `%%`: mermaid.js does not remove that line, so the value is not read. So it is
-  where the text holds a U+2028 or a U+2029, past which the direction line does
-  not reach.
+  does, and one on a line that keeps its `;`, as in `;LR[x;]`, and where the `;`
+  starts an id of a state diagram, as in `;LR`, which is no value. It is also
+  printed where a comment line is printed as `%%` alone once directives are
+  removed: mermaid.js does not remove that line, so the value is not read. The
+  formatter keeps the spaces after a `%%` in an ER diagram, a flowchart, and a
+  swimlane diagram, so there the block keeps its braces. An agentflow diagram
+  does not remove comment lines, so there the colon form is printed past any of
+  them. The colon form is printed where the text holds a U+2028 or a U+2029,
+  past which the direction line does not reach, except in a state diagram, which
+  keeps the braces there too, unless a directive stands before the `{` or before
+  the text. It is also printed where the line of the block starts at the first
+  column, where the lexer reads `accDescr:` before a direction line: in an ER or
+  a requirement diagram where the first line of the block holds `direction` and
+  a value, as `accDescr {direction TB x direction}` does, and in an ER,
+  requirement, flowchart, swimlane, or agentflow diagram where a directive
+  stands before the `{` or before the text.
 
   [test: accessibility blocks: er ls-before-direction-before-a-value-kept]
   [test: accessibility blocks: flowchart direction-before-a-value-kept] [test:
@@ -16448,7 +16461,42 @@ block is:
   blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted]
   [test: accessibility blocks: class
   direction-before-a-value-past-a-percent-line-converted] [test: accessibility
-  blocks: er direction-after-a-ls-before-a-value-converted]
+  blocks: er direction-after-a-ls-before-a-value-converted] [test: accessibility
+  blocks: er ls-before-direction-before-a-spaced-percent-line-kept] [test:
+  accessibility blocks: flowchart
+  ps-before-direction-before-a-spaced-percent-line-kept] [test: accessibility
+  blocks: class direction-before-a-percent-line-with-a-no-break-space-kept]
+  [test: accessibility blocks: er
+  direction-before-a-value-past-a-spaced-percent-line-kept] [test: accessibility
+  blocks: class direction-before-a-percent-line-with-a-directive-converted]
+  [test: accessibility blocks: class
+  direction-before-a-percent-and-directive-line-kept] [test: accessibility
+  blocks: flowchart
+  direction-before-a-value-past-a-semicolon-on-a-kept-line-converted] [test:
+  accessibility blocks: er direction-directive-at-the-first-column-converted]
+  [test: accessibility blocks: er direction-line-at-the-first-column-converted]
+  [test: accessibility blocks: requirement
+  direction-directive-at-the-first-column-converted] [test: accessibility
+  blocks: requirement direction-line-at-the-first-column-converted] [test:
+  accessibility blocks: flowchart
+  direction-directive-at-the-first-column-converted] [test: accessibility
+  blocks: swimlane direction-directive-at-the-first-column-converted] [test:
+  accessibility blocks: agentflow
+  direction-directive-at-the-first-column-converted] [test: accessibility
+  blocks: er direction-directive-after-an-indentation-kept] [test: accessibility
+  blocks: state ls-before-direction-before-a-value-kept] [test: accessibility
+  blocks: class
+  direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted] [test:
+  accessibility blocks: class
+  direction-before-a-percent-and-directive-line-after-a-ps-converted] [test:
+  accessibility blocks: state
+  direction-before-an-id-that-starts-with-a-semicolon-converted] [test:
+  accessibility blocks: agentflow
+  direction-before-a-value-past-a-comment-line-converted] [test: accessibility
+  blocks: state ls-before-direction-after-a-directive-converted] [test:
+  accessibility blocks: usecase
+  direction-after-a-line-break-after-the-brace-kept] [test: accessibility
+  blocks: usecase direction-before-a-line-break-and-the-closing-brace-kept]
 
 - A directive stands before the `{` or between the `{` and the text, and the
   diagram text of the block is over several lines, or another statement follows

@@ -1178,6 +1178,126 @@ const cases = [
     output: "erDiagram\n  accDescr: label\u2028direction\n  LRname\n",
   },
   {
+    name: "accessibility blocks: er ls-before-direction-before-a-spaced-percent-line-kept",
+    input: "erDiagram\naccDescr {\u2028direction}\n%% \nLR {\nint id\n}\n",
+    output:
+      "erDiagram\n  accDescr { direction }\n  %% \n  LR {\n    int id\n  }\n",
+  },
+  {
+    name: "accessibility blocks: flowchart ps-before-direction-before-a-spaced-percent-line-kept",
+    input: "flowchart TD\naccDescr {\u2029direction}\n%% \nLR\n",
+    output: "flowchart TD\n  accDescr { direction }\n  %% \n  LR\n",
+  },
+  {
+    name: "accessibility blocks: class direction-before-a-percent-line-with-a-no-break-space-kept",
+    input: "classDiagram\naccDescr {direction}\n%%\u00a0\nLR\n",
+    output: "classDiagram\n  accDescr { direction }\n  %%\u00a0\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: er direction-before-a-value-past-a-spaced-percent-line-kept",
+    input: "erDiagram\naccDescr {direction}\n%% \nLR\n",
+    output: "erDiagram\n  accDescr { direction }\n  %% \n  LR\n",
+  },
+  {
+    name: "accessibility blocks: class direction-before-a-percent-line-with-a-directive-converted",
+    input: "classDiagram\naccDescr {direction}\n%%%%{x}%% \nBTItem\n",
+    output: "classDiagram\n  accDescr: direction\n  %%%%{x}%%\n  BTItem\n",
+  },
+  {
+    name: "accessibility blocks: class direction-before-a-percent-and-directive-line-kept",
+    input: "classDiagram\naccDescr {direction}\n%%{x}%% %% \nBTItem\n",
+    output: "classDiagram\n  accDescr { direction }\n  %%{x}%% %% \n  BTItem\n",
+  },
+  {
+    name: "accessibility blocks: flowchart direction-before-a-value-past-a-semicolon-on-a-kept-line-converted",
+    input: "flowchart TD\naccDescr {direction}\n;LR[x;]\n",
+    output: "flowchart TD\n  accDescr: direction\n  ;LR[x;]\n",
+  },
+  {
+    name: "accessibility blocks: class direction-before-a-percent-line-after-a-ls-with-a-blank-line-converted",
+    input: "classDiagram\naccDescr {direction}\u2028%% \n\nBTItem\n",
+    output: "classDiagram\n  accDescr: direction\n  %%\n\n  BTItem\n",
+  },
+  {
+    name: "accessibility blocks: class direction-before-a-percent-and-directive-line-after-a-ps-converted",
+    input: "classDiagram\naccDescr {direction}\u2029%%%%{x}%% \n\nBTItem\n",
+    output: "classDiagram\n  accDescr: direction\n  %%%%{x}%%\n\n  BTItem\n",
+  },
+  {
+    name: "accessibility blocks: state direction-before-an-id-that-starts-with-a-semicolon-converted",
+    input: "stateDiagram-v2\naccDescr {direction}\n;LR\n",
+    output: "stateDiagram-v2\n  accDescr: direction\n  ;LR\n",
+  },
+  {
+    name: "accessibility blocks: agentflow direction-before-a-value-past-a-comment-line-converted",
+    input: "agentflow-beta TB\naccDescr {direction}\n%% note\nLR\n",
+    output: "agentflow-beta TB\n  accDescr: direction\n  %% note\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: state ls-before-direction-after-a-directive-converted",
+    input: "stateDiagram-v2\naccDescr {%%{x}%%a\u2028direction}\nLR\n",
+    output: "stateDiagram-v2\n  accDescr: %%{x}%%a\u2028direction\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: usecase direction-after-a-line-break-after-the-brace-kept",
+    input: "usecase-beta\naccDescr {\ndirection RL}\nactor a\n",
+    output: "usecase-beta\n  accDescr {\n    direction RL}\n  actor a\n",
+  },
+  {
+    name: "accessibility blocks: usecase direction-before-a-line-break-and-the-closing-brace-kept",
+    input: "usecase-beta\naccDescr {direction RL\n}\nactor a\n",
+    output: "usecase-beta\n  accDescr {direction RL\n  }\n  actor a\n",
+  },
+  {
+    name: "accessibility blocks: er direction-directive-at-the-first-column-converted",
+    input: "erDiagram\naccDescr {%%{init: {}}%%direction}\nLR",
+    output: "erDiagram\naccDescr: %%{init: {}}%% direction\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: er direction-line-at-the-first-column-converted",
+    input: "erDiagram\naccDescr {direction TB x direction}\nLR",
+    output: "erDiagram\naccDescr: direction TB x direction\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: requirement direction-directive-at-the-first-column-converted",
+    input:
+      "requirementDiagram\naccDescr {%%{init: {}}%%direction}\nLR - contains -> b\n",
+    output:
+      "requirementDiagram\naccDescr: %%{init: {}}%% direction\n  LR - contains -> b\n",
+  },
+  {
+    name: "accessibility blocks: requirement direction-line-at-the-first-column-converted",
+    input:
+      "requirementDiagram\naccDescr {direction TB x direction}\nLR - contains -> b\n",
+    output:
+      "requirementDiagram\naccDescr: direction TB x direction\n  LR - contains -> b\n",
+  },
+  {
+    name: "accessibility blocks: flowchart direction-directive-at-the-first-column-converted",
+    input: "flowchart TD\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "flowchart TD\naccDescr: %%{x}%%direction\nLR\n",
+  },
+  {
+    name: "accessibility blocks: swimlane direction-directive-at-the-first-column-converted",
+    input: "swimlane-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "swimlane-beta TB\naccDescr: %%{x}%%direction\nLR\n",
+  },
+  {
+    name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
+    input: "agentflow-beta\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "agentflow-beta\naccDescr: %%{x}%%direction\nLR\n",
+  },
+  {
+    name: "accessibility blocks: er direction-directive-after-an-indentation-kept",
+    input: "erDiagram\n  accDescr {%%{init: {}}%%direction}\nLR",
+    output: "erDiagram\n  accDescr {%%{init: {}}%%direction}\n  LR\n",
+  },
+  {
+    name: "accessibility blocks: state ls-before-direction-before-a-value-kept",
+    input: "stateDiagram-v2\naccDescr {a\u2028direction}\nLR",
+    output: "stateDiagram-v2\n  accDescr {a\u2028direction}\n  LR\n",
+  },
+  {
     name: "accessibility blocks: er ls-before-a-direction-statement-that-moves-converted",
     input: 'erDiagram\naccDescr {\u2028"direction"} direction LR\nA',
     output: 'erDiagram\n  accDescr: "direction"\n  direction LR\n  A\n',

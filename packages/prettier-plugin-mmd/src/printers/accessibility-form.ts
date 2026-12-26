@@ -8,8 +8,10 @@ import {
   findLineFeedAfterDirective,
   printsSeparatorGapAsSpaces,
   joinsTextWithDirectionValue,
+  printsBlockAtFirstColumn,
   holdsLineTerminator,
 } from "./kept-lines.ts"
+import { readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
 import {
@@ -300,9 +302,17 @@ function readBlockText(
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||
-    joinsTextWithDirectionValue(source, spelled, statement.range[1], (offset) =>
-      isEmptyStatementInBlock(source, [offset, offset + 1]),
-    ) ||
+    (joinsTextWithDirectionValue(
+      source,
+      spelled,
+      statement.range[1],
+      (offset) => isEmptyStatementInBlock(source, [offset, offset + 1]),
+    ) &&
+      !printsBlockAtFirstColumn(
+        source,
+        statement.range[0],
+        beforeBrace.length > 0 || beforeText.length > 0,
+      )) ||
     (source.root.diagramType === "treeView" &&
       [...spelled].some((character) =>
         treeviewBoxCharacters.includes(character),
@@ -469,24 +479,16 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
 }
 
 /**
- * Whether the `;` at `range` is an empty statement of a block, which the
- * printer prints as a statement on a line of its own, so that it stays no `;`
- * on the line of the description block: an empty statement of the body of the
- * diagram is dropped, and the `;` stays with the line.
+ * The ranges of the empty statements that stand deeper than the body of the
+ * diagram, found once for a diagram, as a run of `;` asks for each of them.
  */
-export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
-  let found = false
+const findEmptyStatementsInBlocks = readOnce((diagram) => {
+  const ranges = new Set<string>()
 
-  /** Looks for the empty statement below `node`, whose depth is `depth`. */
+  /** Looks for the empty statements below `node`, whose depth is `depth`. */
   function visit(node: Node, depth: number): void {
-    if (
-      depth > 1 &&
-      node.type.endsWith("EmptyStatement") &&
-      node.range[0] === range[0] &&
-      node.range[1] === range[1]
-    ) {
-      found = true
-    }
+    if (depth > 1 && node.type.endsWith("EmptyStatement"))
+      ranges.add(String(node.range))
     for (const key of visitorKeys[node.type]) {
       const value = (node as unknown as Record<string, unknown>)[key]
       for (const child of Array.isArray(value) ? value : [value]) {
@@ -496,8 +498,18 @@ export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
     }
   }
 
-  visit(source.root.body, 0)
-  return found
+  visit(diagram, 0)
+  return ranges
+})
+
+/**
+ * Whether the `;` at `range` is an empty statement of a block, which the
+ * printer prints as a statement on a line of its own, so that it stays no `;`
+ * on the line of the description block: an empty statement of the body of the
+ * diagram is dropped, and the `;` stays with the line.
+ */
+export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
+  return findEmptyStatementsInBlocks(source.root.body).has(String(range))
 }
 
 /**

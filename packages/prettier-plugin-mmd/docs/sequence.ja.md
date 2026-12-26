@@ -2286,7 +2286,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   requirement はアクセシビリティの行を、方向の行より先に読むので、
   そこの記号の前の隙間はほかと同じに印字します。
   `accDescr` ブロックの中の隙間は、これに当たりません。
-  ブロックは字下げした行にあり、そこでは方向の行が先に読まれます。
+  ブロックは、行が 1 桁目を保つ場合を除いて字下げした行に印字され、
+  そこでは方向の行が先に読まれます。
   そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
   ブロックの中の隙間は、記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
@@ -2308,9 +2309,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
-  `accDescr` ブロックの中の隙間では、印字する行だけを数えます。
-  そのため `accDescr {`、U+2028、`direction} direction LR` は、
-  `accDescr: direction` と、次の行の `direction LR` に印字します。
+  class、ER、flowchart、requirement の図の `accDescr` ブロックの中の隙間では、
+  印字する行だけを数えます。
+  そのため ER、flowchart、requirement の図では、`accDescr {`、U+2028、
+  `direction} direction LR` は、`accDescr: direction` と、
+  次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
   [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
   ほかの図では、行の規則が `;` を無視する行でも、

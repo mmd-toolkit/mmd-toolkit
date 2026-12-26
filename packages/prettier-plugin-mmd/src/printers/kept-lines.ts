@@ -12,6 +12,7 @@ import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { printsBarePercentsBetween } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -4219,9 +4220,10 @@ function findStayingLines(source: Source): KeptLines | null {
  * what follows the block starts with a direction value, which the direction line
  * reads across the line break that ends the text. A U+2028 or U+2029 in the text
  * stops the direction line before the `direction`. Between the block and the
- * value, a `;` is dropped or keeps the block as written, unless `staysPrinted`
- * says that it is printed, and a comment of `%%` and whitespace is printed `%%`,
- * which mermaid.js does not remove.
+ * value, a `;` is dropped or keeps the block as written, unless it is a
+ * character of an id, its line is a kept line, or `staysPrinted` says that it
+ * is printed, and a comment that is printed as `%%` alone stops the direction
+ * line.
  */
 export function joinsTextWithDirectionValue(
   source: Source,
@@ -4238,18 +4240,55 @@ export function joinsTextWithDirectionValue(
     read.includes("\u2029")
   )
     return false
+  const kept = findStayingLines(source)
   let position = skipRemoved(source, end)
-  while (
-    position < source.text.length &&
-    (isWhitespace(source.text[position]) ||
-      (source.text[position] === ";" && !staysPrinted(position)))
-  )
+  while (position < source.text.length) {
+    if (source.text[position] === ";") {
+      const line = lineStartOf(source, position)
+      if (
+        findTokenStartingAt(source, position)?.type === "Identifier" ||
+        kept?.joined.has(line) === true ||
+        kept?.verbatim.has(line) === true ||
+        staysPrinted(position)
+      )
+        break
+    } else if (!isWhitespace(source.text[position])) break
     position = skipRemoved(source, position + 1)
+  }
   return (
     findDirectionValueAt(source, position, rule) !== undefined &&
-    !findTriviaBetween(source, end, position).some(
-      (item) => source.text.slice(...item.range).trim() === "%%",
-    )
+    !printsBarePercentsBetween(source, end, position)
+  )
+}
+
+/**
+ * The diagram types whose printers keep a line that reads as a direction line
+ * at the first column, where the lexer reads `accDescr:` before it.
+ */
+const diagramTypesKeepingFirstColumn: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "ErDiagram",
+  "FlowchartDiagram",
+  "RequirementDiagram",
+])
+
+/**
+ * Whether the line of the description block at `start` is printed at the first
+ * column, where the lexer tries the rules of `accDescr` before a direction
+ * line: it is written there, and it is a kept line with an indentation of its
+ * own, or the block is written with the `:` before the text is read
+ * (`isRewritten`, see `rewriteDirectiveBlocks`), which makes its line one.
+ */
+export function printsBlockAtFirstColumn(
+  source: Source,
+  start: number,
+  isRewritten: boolean,
+): boolean {
+  if (!diagramTypesKeepingFirstColumn.has(source.root.body.type)) return false
+  const line = lineStartOf(source, start)
+  return (
+    textRead(source, line, start) === "" &&
+    (isRewritten || findStayingLines(source)?.ownIndentation.has(line) === true)
   )
 }
 
