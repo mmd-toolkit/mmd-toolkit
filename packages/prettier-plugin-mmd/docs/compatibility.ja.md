@@ -16373,8 +16373,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   コロンの形は、本文をキーワードの行に置きます。
   ブロックの印字が空白にする U+2028 と U+2029 は、
   この行終端に数えません（[行区切り](./sequence.ja.md#行区切り)）。
-  ブロックの後に方向の値が続かなければ（次の項目）、
-  `accDescr {`、U+2028、`direction}` は `accDescr: direction` に印字します。
+  ブロックの後に方向の値が続かなければ（次の項目）、`accDescr {`、U+2028、
+  `direction}` は `accDescr: direction` に印字します。
   class 図、state 図、C4 図では、この規則が `accDescr` より前にあるため、
   `accDescr: direction RL` は方向を設定し、説明が空になるか、
   C4 図では拒否されます。
@@ -16411,22 +16411,23 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [test: accessibility blocks: usecase ls-before-direction-without-a-value-converted]
   [test: accessibility blocks: requirement ls-before-a-direction-past-another-converted]
 
-- 本文が `direction` で終わり、ブロックの後が方向の値で始まる場合です
-  （flowchart、swimlane、agentflow、class、state、ER、requirement の図）。
-  値は `TB`、`BT`、`RL`、`LR` で、
-  flowchart、swimlane、agentflow の図では `TD` も含みます。
+- 本文が `direction` で終わり、
+  ブロックの後が方向の値で始まる場合です（flowchart、swimlane、agentflow、
+  class、state、ER、requirement の図）。
+  値は `TB`、`BT`、`RL`、`LR` で、flowchart、swimlane、
+  agentflow の図では `TD` も含みます。
   ER、requirement、state の図は、
   `direction` と値を大文字と小文字の区別なく読みます。
   コロンの形の本文は行末で終わり、方向の行は `direction` と値の間の空白を、
   改行を越えて読むので、説明が消えて方向が設定されます。
   ブロックと値の間には、`;`、コメント行、ディレクティブがあってもかまいません。
-  subgraph の中でそれだけの行に書いた `;` のように、
-  `;` が出力に残る場合は、コロンの形に印字します。
+  subgraph の中でそれだけの行に書いた `;` のように、`;` が出力に残る場合は、
+  コロンの形に印字します。
   コメント行が `%%` と空白だけの場合も同じです。
-  この行は `%%` と印字され、
-  mermaid.js はそれを取り除かないので、値は読まれません。
-  本文に U+2028 か U+2029 がある場合も、
-  方向の行はそれを越えないので、コロンの形に印字します。
+  この行は `%%` と印字され、mermaid.js はそれを取り除かないので、
+  値は読まれません。
+  本文に U+2028 か U+2029 がある場合も、方向の行はそれを越えないので、
+  コロンの形に印字します。
 
   [test: accessibility blocks: er ls-before-direction-before-a-value-kept]
   [test: accessibility blocks: flowchart direction-before-a-value-kept]
