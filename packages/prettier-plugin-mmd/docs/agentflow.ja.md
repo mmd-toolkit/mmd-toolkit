@@ -2850,11 +2850,17 @@ mermaid.js は `global` のメンバーを、すべての `flow` から除きま
 行を分けても何も増えません。
 id が `;` の内側の `flow` かコネクタが、
 すでにそのメンバーを加えているときも同じです。
+空の説明ブロックの後の `;` を、出力する文だけが `flow` の文として持つときも、
+フローチャートと同じく、
+そのメンバーを加えたことになります
+([1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照)。
 
 [fixture: kept-lines/description-before-global-member]
 [fixture: kept-lines/end-moves-after-global-member]
 [fixture: kept-lines/end-moves-after-inner-flow-id-member]
 [fixture: kept-lines/end-moves-after-connector-id-member]
+[fixture: kept-lines/end-moves-after-header-semicolon-member]
+[fixture: kept-lines/end-moves-after-member-semicolon-after-statement-block]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。

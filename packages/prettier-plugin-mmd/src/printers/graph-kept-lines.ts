@@ -555,7 +555,7 @@ function changesGraphSemicolons(
       findValueHolder(source, offset) !== undefined ||
       (source.ignoredSemicolons.has(offset) &&
         (followsAccessibilityLine(offset) ||
-          becomesMember(source, offset, rereads))),
+          becomesMember(source, offset, rereads, kept))),
     (offset) =>
       readsWordBefore(source, offset, kept) ||
       // The printer keeps a `;` after a text that ends like a word. Where the
@@ -567,7 +567,8 @@ function changesGraphSemicolons(
         !followsStayingSemicolon(offset) &&
         !precedesEmptyBlock(source, offset)) ||
       keepsNameTerminator(source, offset) ||
-      (isMemberSemicolon(source, offset) && !repeatsMember(source, offset)),
+      (isMemberSemicolon(source, offset) &&
+        !repeatsMember(source, offset, kept)),
     (offset, block) => endsBeforeEmptyBlock(source, offset, block),
   )
 }
@@ -767,8 +768,8 @@ interface MemberSemicolons {
   readonly firstClosing: number
 }
 
-/** The members `;` of each source. */
-const memberSemicolonsBySource = new WeakMap<Source, MemberSemicolons>()
+/** The members `;` of each source, by its kept lines. */
+const memberSemicolonsByKept = new WeakMap<KeptLines, MemberSemicolons>()
 
 /**
  * Whether the id of a statement is `;`: a subgraph, a flow, or a connector can
@@ -789,14 +790,19 @@ function hasSemicolonId(source: Source, node: Node): boolean {
 }
 
 /**
- * Find the statements that add the member `;`: an empty statement, an
- * accessibility statement whose text is `;`, and a subgraph, flow, or
+ * Find the statements of the printed text that add the member `;`: an empty
+ * statement, written or made by the printed text (see
+ * `findUnwrittenEmptyStatement`),
+ * an accessibility statement whose text is `;`, and a subgraph, flow, or
  * connector whose id is `;`. mermaid.js leaves the id of a subgraph or flow out
  * of its own members, and the members of a `global` out of every flow
  * (diagrams/flowchart.md, Subgraph members).
  */
-function findMemberSemicolons(source: Source): MemberSemicolons {
-  let found = memberSemicolonsBySource.get(source)
+function findMemberSemicolons(
+  source: Source,
+  kept: KeptLines,
+): MemberSemicolons {
+  let found = memberSemicolonsByKept.get(kept)
   if (found !== undefined) return found
   const first = new Map<Node, number>()
   let firstClosing = Infinity
@@ -813,7 +819,7 @@ function findMemberSemicolons(source: Source): MemberSemicolons {
   )[]
   for (const block of blocks) {
     if (hasSemicolonId(source, block)) continue
-    const member = block.body.find(
+    const written = block.body.find(
       (statement) =>
         hasSemicolonId(source, statement) ||
         statement.type === "FlowchartEmptyStatement" ||
@@ -822,16 +828,72 @@ function findMemberSemicolons(source: Source): MemberSemicolons {
           statement.value !== null &&
           textRead(source, ...statement.value.range).trim() === ";"),
     )
-    if (member === undefined) continue
-    first.set(block, member.range[0])
+    const member = Math.min(
+      written?.range[0] ?? Infinity,
+      findUnwrittenEmptyStatement(source, block, kept) ?? Infinity,
+    )
+    if (member === Infinity) continue
+    first.set(block, member)
     firstClosing = Math.min(
       firstClosing,
       block.type === "AgentflowGlobalStatement" ? 0 : block.range[1],
     )
   }
   found = { first, firstClosing }
-  memberSemicolonsBySource.set(source, found)
+  memberSemicolonsByKept.set(kept, found)
   return found
+}
+
+/**
+ * The first `;` that is an empty statement of a block in the printed text and
+ * none as written: it follows a run of empty description blocks, where it ends
+ * the header or the statement before the run, and the printer breaks the line
+ * before one of them and keeps the line of the `;`, as it does where a
+ * statement follows the `;` there. A `;` that the block leaves behind is not
+ * printed (see `findSemicolonLeftByBlock`).
+ */
+function findUnwrittenEmptyStatement(
+  source: Source,
+  container:
+    | FlowchartSubgraphStatement
+    | AgentflowFlowStatement
+    | AgentflowGlobalStatement,
+  kept: KeptLines,
+): number | undefined {
+  /** Whether the line of the offset is printed as it was written together. */
+  function isKept(offset: number): boolean {
+    const line = lineStartOf(source, offset)
+    return kept.joined.has(line) || kept.verbatim.has(line)
+  }
+
+  const { tokens } = source.root
+  /** Whether the printer breaks the line before a block of the run. */
+  let breaks = false
+  for (const [index, block] of container.body.entries()) {
+    if (
+      (block.type !== "FlowchartAccDescrBlockStatement" &&
+        block.type !== "AgentflowAccDescrBlockStatement") ||
+      block.value !== null
+    ) {
+      breaks = false
+      continue
+    }
+    breaks ||= !isKept(block.range[0])
+    let at = findFirstIndex(tokens, (token) => token.range[0] >= block.range[1])
+    while (tokens[at]?.type === "Directive") at++
+    const semicolon = tokens[at]
+    if (semicolon?.value !== ";") continue
+    const offset = semicolon.range[0]
+    if (
+      breaks &&
+      container.body[index + 1]?.range[0] !== offset &&
+      isKept(offset) &&
+      findSemicolonLeftByBlock(source, block, container.body) === undefined
+    )
+      return offset
+    breaks = false
+  }
+  return undefined
 }
 
 /**
@@ -840,11 +902,15 @@ function findMemberSemicolons(source: Source): MemberSemicolons {
  * closes before it, or in a `global`, and mermaid.js then leaves it out of this
  * one, as it does where `;` is the id of this one.
  */
-function repeatsMember(source: Source, offset: number): boolean {
+function repeatsMember(
+  source: Source,
+  offset: number,
+  kept: KeptLines,
+): boolean {
   const block = findMemberBlock(source, offset)
   if (block === undefined) return false
   if (hasSemicolonId(source, block)) return true
-  const { first, firstClosing } = findMemberSemicolons(source)
+  const { first, firstClosing } = findMemberSemicolons(source, kept)
   return firstClosing < block.range[1] || (first.get(block) ?? offset) < offset
 }
 
@@ -858,6 +924,7 @@ function becomesMember(
   source: Source,
   offset: number,
   rereads: boolean,
+  kept: KeptLines,
 ): boolean {
   const previous = findReadTokenBefore(source, offset)
   if (previous === undefined) return false
@@ -866,7 +933,7 @@ function becomesMember(
       (rereads && previous.value === "end") ||
       findDescriptionBlockClosedBy(source, previous) !== undefined) &&
     findMemberBlock(source, offset) !== undefined &&
-    !repeatsMember(source, offset)
+    !repeatsMember(source, offset, kept)
   )
 }
 
@@ -1355,7 +1422,7 @@ function protectJoinedLine(
    */
   function readsAsValue(offset: number): boolean {
     return (
-      becomesMember(source, offset, false) ||
+      becomesMember(source, offset, false, kept) ||
       (accessibility !== undefined && accessibility.range[0] < offset) ||
       (block !== undefined &&
         block.range[0] < offset &&

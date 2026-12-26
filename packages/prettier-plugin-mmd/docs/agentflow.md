@@ -2636,12 +2636,16 @@ first block of `accDescr %%{x}%%{style:#x}accDescr {};` there.
 mermaid.js takes the members of a `global` out of every `flow`, so where a
 `global` holds the member `;`, before or after the `flow`, the split adds
 nothing. Nor does it where an inner `flow` or a connector with the id `;` makes
-it a member already.
+it a member already. So does a `;` after an empty description block that only
+the printed text holds as a statement of a `flow`, as in a flowchart (see
+[Statements one per line](./flowchart.md#statements-one-per-line)).
 
 [fixture: kept-lines/description-before-global-member] [fixture:
 kept-lines/end-moves-after-global-member] [fixture:
 kept-lines/end-moves-after-inner-flow-id-member] [fixture:
-kept-lines/end-moves-after-connector-id-member]
+kept-lines/end-moves-after-connector-id-member] [fixture:
+kept-lines/end-moves-after-header-semicolon-member] [fixture:
+kept-lines/end-moves-after-member-semicolon-after-statement-block]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
