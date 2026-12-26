@@ -689,3 +689,34 @@ describe("whitespace before a comment or a directive after a directive", () => {
     await expectKept(input, output)
   })
 })
+
+/**
+ * The whitespace that a directive that is not closed takes after a word
+ * argument, where the closing that follows it on its line is printed on the
+ * next line (docs/compatibility.md, A line that a directive that is not closed
+ * joins). After free text, only a U+2028 or U+2029 lets the closing follow.
+ */
+describe("a directive that is not closed before a closing on its line", () => {
+  /** A subgraph whose `end` stands on the line of an unclosed directive. */
+  function written(rest: string): string {
+    return `flowchart TB\nsubgraph s\nA\n%%{wrap${rest}end\n`
+  }
+
+  /** The same subgraph with `end` on the next line. */
+  function printed(rest: string): string {
+    return `flowchart TB\n  subgraph s\n    A\n    %%{wrap${rest}\n  end\n`
+  }
+
+  it("a no-break space that a directive takes before an end", () =>
+    expectKept(written(" x\u00a0"), printed(" x")))
+  it("a form feed that a directive takes before an end", () =>
+    expectKept(written(" x\f"), printed(" x")))
+  it("a U+2028 that a directive takes before an end", () =>
+    expectKept(written(" x\u2028"), printed(" x")))
+  it("a U+2028 after free text before an end", () =>
+    expectKept(written(": [1\u2028"), printed(": [1\u2028")))
+  it("a U+2029 that a directive takes before an end", () =>
+    expectKept(written(" x\u2029"), printed(" x")))
+  it("a U+2029 after free text before an end", () =>
+    expectKept(written(": [1\u2029"), printed(": [1\u2029")))
+})

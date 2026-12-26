@@ -7,6 +7,7 @@ import {
   includesLineSeparator,
   printAbsentItems,
   readGap,
+  beforeLineBreak,
 } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -577,8 +578,9 @@ export function printAtoms(
           )
           // Nothing follows the directive on its line, so it takes no space
           // after it.
-          current = [gap.leading.doc]
-          currentEndsWithWhitespace = gap.leading.endsWithWhitespace
+          const directiveLine = beforeLineBreak(gap.leading)
+          current = [directiveLine.doc]
+          currentEndsWithWhitespace = directiveLine.endsWithWhitespace
         }
         breakCurrentLine(
           !followsDirective && gap.blankAfter && limit !== 0,
