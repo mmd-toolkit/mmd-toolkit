@@ -33,11 +33,14 @@ import {
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
+  holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
   findSemicolonsIgnoredAfterEdits,
+  isKeptTogetherAfterBreaks,
+  isStartReadAfter,
   lineStartOf,
   splitsClosing,
 } from "./kept-lines.ts"
@@ -49,10 +52,16 @@ import { gapEditsOnLine } from "./atoms.ts"
 import {
   agentflowValueNodeTypes,
   keepsNameTerminator,
+  agentflowStatements,
 } from "./agentflow-layout.ts"
+import { findLineStartBetween } from "./data-blocks.ts"
+import { printsSeparator } from "./gap.ts"
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import type { MemberEffect } from "./flowchart-clusters.ts"
-import { valueNodeTypes as flowchartValueNodeTypes } from "./flowchart-layout.ts"
+import {
+  flowchartStatements,
+  valueNodeTypes as flowchartValueNodeTypes,
+} from "./flowchart-layout.ts"
 import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
 import { findGraphEndKeyword } from "./graph-layout.ts"
 import { findSemicolonTail } from "./text-runs.ts"
@@ -63,6 +72,7 @@ import {
   findTokenStartingAt,
   isInlineWhitespace,
   isWhitespace,
+  isWordCharacter,
   readDiagramText,
   findStructuralToken,
   findTokensBetween,
@@ -78,12 +88,19 @@ export interface GraphKeptLines<
 > extends KeptLines {
   readonly statements: readonly Statement[]
   readonly afterWords: ReadonlySet<number>
+  /**
+   * The closings that can start a new line. Where one would change the
+   * members, the layouts leave it on its line (see `protectJoinedLine`).
+   */
   readonly splitClosings: readonly number[]
   /**
-   * The line breaks before the description blocks of the headers whose `;` is
-   * a member once the blocks stand on lines of their own.
+   * The members that the `;` after empty description blocks that move add,
+   * printed as empty statements outside what is printed as written (see
+   * `joinBlocksBeforeMemberSemicolons`).
    */
-  readonly headerBreaks?: readonly TextEdit[]
+  readonly unwrittenMembers: MemberEffect
+  /** Where the printed text makes the breaks that add `unwrittenMembers`. */
+  readonly unwrittenBreaks: readonly number[]
 }
 
 type FlowchartStyles =
@@ -101,10 +118,11 @@ type StyleStatement =
 
 /**
  * The token index of the `;` after an empty description block and any
- * directives on its last line. A `;` that is already a member of the
- * container belongs to the body and does not end the header.
+ * directives on its last line, where it ends what stands before the block: the
+ * header of the container, or the statement before. A `;` that is already a
+ * member of the container is a statement of its own.
  */
-export function findHeaderSemicolonIndex(
+export function findTerminatorAfterBlockIndex(
   source: Source,
   block: { readonly range: Range },
   members: readonly GraphStatement[],
@@ -142,7 +160,7 @@ export function findSemicolonLeftByBlock(
   block: { readonly range: Range },
   members: readonly GraphStatement[],
 ): number | undefined {
-  const index = findHeaderSemicolonIndex(source, block, members)
+  const index = findTerminatorAfterBlockIndex(source, block, members)
   if (index === undefined) return undefined
   const { tokens } = source.root
   const lineEnd = lineEndOf(source, block.range[1] - 1)
@@ -160,6 +178,240 @@ export function findSemicolonLeftByBlock(
       return undefined
   }
   return tokens[index].range[0]
+}
+
+/**
+ * Whether the printer keeps the `;` at `offset`, which follows the empty
+ * description block `block`, so that it is an empty statement once the block
+ * is printed on a line of its own.
+ */
+function printsTerminator(
+  source: Source,
+  block: { readonly range: Range },
+  offset: number,
+  kept: Pick<KeptLines, "joined" | "verbatim">,
+): boolean {
+  if (source.ignoredSemicolons.has(offset)) return false
+  const line = lineStartOf(source, offset)
+  // A verbatim line keeps every separator. On a joined line printInlineGap
+  // keeps them together only where the line has a semicolon of its own.
+  if (kept.verbatim.has(line)) return true
+  if (kept.joined.has(line))
+    return holdsKeptSemicolon(source, line, lineEndOf(source, offset))
+  // On a line that is split, the gap after the block prints it or drops it,
+  // as before a comment or a statement.
+  const statements =
+    source.root.body.type === "AgentflowDiagram"
+      ? agentflowStatements(source)
+      : flowchartStatements(source)
+  return printsSeparator(
+    source,
+    block.range[1],
+    offset,
+    findLineStartBetween(source, statements, offset, lineEndOf(source, offset)),
+    statements.dropsSeparatorsBeforeComments,
+  )
+}
+
+/**
+ * Whether the `;` at `offset`, which follows the empty description block
+ * `block` that is printed on a line of its own, adds a member there: the
+ * printer keeps it, and mermaid.js then lists other members.
+ */
+export function addsMemberAfterMovedBlock(
+  source: Source,
+  block: { readonly range: Range },
+  offset: number,
+  kept: Pick<KeptLines, "joined" | "verbatim">,
+): boolean {
+  return (
+    printsTerminator(source, block, offset, kept) &&
+    changesMemberLists(source, [{ lost: [], gained: [offset] }])
+  )
+}
+
+/** A run of empty description blocks that moves and leaves its `;`. */
+export interface MovedRun {
+  /** The `;` that the run leaves as an empty statement. */
+  readonly semicolon: number
+  /** Where the printed text breaks the line before the run. */
+  readonly break: number
+}
+
+/** Empty description blocks, one after the other, and the `;` after them. */
+interface BlockRun {
+  readonly blocks: readonly GraphStatement[]
+  readonly semicolon: number
+}
+
+/**
+ * The runs of empty description blocks among the statements of a container
+ * that a `;` follows which is no statement as written: it ends the header or
+ * the statement before the run.
+ */
+function findBlockRunsBeforeSemicolon(
+  source: Source,
+  members: readonly GraphStatement[],
+): BlockRun[] {
+  const runs: BlockRun[] = []
+  let blocks: GraphStatement[] = []
+  for (const member of members) {
+    if (
+      (member.type !== "FlowchartAccDescrBlockStatement" &&
+        member.type !== "AgentflowAccDescrBlockStatement") ||
+      member.value !== null
+    ) {
+      blocks = []
+      continue
+    }
+    blocks.push(member)
+    const { tokens } = source.root
+    let at = findFirstIndex(
+      tokens,
+      (token) => token.range[0] >= member.range[1],
+    )
+    while (tokens[at]?.type === "Directive") at++
+    if (tokens[at]?.value !== ";") continue
+    const index = findTerminatorAfterBlockIndex(source, member, members)
+    if (index !== undefined)
+      runs.push({ blocks, semicolon: tokens[index].range[0] })
+    blocks = []
+  }
+  return runs
+}
+
+/**
+ * Adds to `joined`, the set of `kept`, the lines of each run of empty
+ * description blocks that stays on the line of what precedes it: where the
+ * printer breaks the line before one of them and keeps the `;` after them, the
+ * `;` becomes an empty statement, which can add a `;` member
+ * (docs/flowchart.md, Statements one per line, and docs/agentflow.md,
+ * Semicolons). `joinOthers` adds the other lines whose decision reads the kept
+ * lines. A line that one decision keeps can hold the `;` of another, which the
+ * printer then keeps there, so all are made again until none adds a line,
+ * which ends since lines are only added. Returns the runs which move and leave
+ * their `;` as empty statements.
+ */
+export function joinBlocksBeforeMemberSemicolons(
+  source: Source,
+  kept: KeptLines,
+  joined: Set<number>,
+  joinOthers?: (lines: KeptLines, join: (line: number) => void) => void,
+): MovedRun[] {
+  const globalRuns: BlockRun[] = []
+  const otherRuns: BlockRun[] = []
+  for (const container of findNodes(source.root.body, holdsStatements)) {
+    appendItems(
+      container.type === "AgentflowGlobalStatement" ? globalRuns : otherRuns,
+      findBlockRunsBeforeSemicolon(source, container.body),
+    )
+  }
+  globalRuns.sort((a, b) => b.semicolon - a.semicolon)
+  otherRuns.sort((a, b) => b.semicolon - a.semicolon)
+
+  /** The lines that are kept as far as they are decided. */
+  let lines = kept
+  let decided = new Set<number>()
+
+  /** The lines that stay only for the blocks that are kept on them. */
+  const heldForBlocks = new Set<number>()
+
+  /** Keeps the line that starts at `line`. */
+  function join(line: number): void {
+    if (!isKept(line)) heldForBlocks.add(line)
+    joined.add(line)
+    decided.add(line)
+  }
+
+  /** Whether the line of `offset` keeps its statements together. */
+  function isKept(offset: number): boolean {
+    const line = lineStartOf(source, offset)
+    return decided.has(line) || lines.verbatim.has(line)
+  }
+
+  /** Whether the blocks of the run move away and leave the `;` after them. */
+  function leavesStatement({ blocks, semicolon }: BlockRun): boolean {
+    return (
+      !blocks.every((block) => isKept(block.range[0])) &&
+      printsTerminator(source, blocks[blocks.length - 1], semicolon, {
+        joined: decided,
+        verbatim: lines.verbatim,
+      })
+    )
+  }
+
+  /**
+   * Keeps the blocks of each run on the line of what precedes it where its `;`
+   * would be printed on a line that is split, or would change the members
+   * beside the `;` at the offsets `taking`. A run of a `global` also stays
+   * where its `;` is printed only because the line stays for blocks.
+   */
+  function joinMemberRuns(
+    runs: readonly BlockRun[],
+    taking: readonly number[],
+  ): void {
+    for (const run of runs) {
+      if (!leavesStatement(run)) continue
+      // On a line that is split, the printed `;` is a statement, which the next
+      // formatting puts on a line of its own, so the blocks stay whatever the
+      // members are.
+      // A `;` of a `global` that is printed only since the line stays for blocks
+      // was not there when those blocks were decided. The next formatting
+      // would read it as a statement, which takes `;` out of the flows, and
+      // decide them otherwise, so its own blocks stay too.
+      const printedForOtherBlocks =
+        runs === globalRuns &&
+        heldForBlocks.has(lineStartOf(source, run.semicolon))
+      const gained = [...taking, run.semicolon]
+      if (
+        isKept(run.semicolon) &&
+        !printedForOtherBlocks &&
+        !changesMemberLists(source, [{ lost: [], gained }])
+      )
+        continue
+      for (
+        let line = lineStartOf(source, run.blocks[0].range[0]);
+        line <= run.semicolon;
+        line = lineEndOf(source, line) + 1
+      )
+        join(line)
+    }
+  }
+
+  let size: number
+  do {
+    size = joined.size
+    lines = completeKeptLines(source, kept)
+    decided = new Set(lines.joined)
+    // A `;` of a `global` takes `;` from every flow (docs/agentflow.md, Kept
+    // lines), so the runs of the `global` blocks are decided first, and those
+    // of the flows beside the `;` that one of them leaves where it moves.
+    joinMemberRuns(globalRuns, [])
+    const taking = globalRuns.find(leavesStatement)
+    joinMemberRuns(otherRuns, taking === undefined ? [] : [taking.semicolon])
+    joinOthers?.({ ...lines, joined: decided }, join)
+  } while (joined.size > size)
+
+  return [...globalRuns, ...otherRuns]
+    .filter(leavesStatement)
+    .map(({ blocks, semicolon }) => ({
+      semicolon,
+      break: findBreakBeforeBlock(source, blocks[0]),
+    }))
+}
+
+/**
+ * Where the printed text breaks the line before the block: after the header or
+ * the statement before it. Directives between them go with the block.
+ */
+function findBreakBeforeBlock(
+  source: Source,
+  block: { readonly range: Range },
+): number {
+  const { tokens } = source.root
+  let at = findFirstIndex(tokens, (token) => token.range[0] >= block.range[0])
+  while (tokens[at - 1].type === "Directive") at--
+  return tokens[at - 1].range[1]
 }
 
 /** The style-bearing family shared by both graph line rules. */
@@ -260,33 +512,173 @@ function holdsOtherSemicolon(
 }
 
 /**
- * Whether a text ends with one of `words` as a word of its
- * own, or with `direction`: the direction line takes `direction` after any
- * run of characters (diagrams/flowchart.md, The statement context), so
- * `directiondirection ; TB` is two vertices, while `directiondirection` and
- * `TB` on two lines is a direction statement. A word of its own starts the
- * text, or follows a character that is no letter or digit: `fill:click`
- * ends with `click`, and `xclick` does not.
+ * The keywords of both graph diagrams that are a unit where no word character
+ * follows them (diagrams/flowchart.md, The statement context, rules 7, 12, and
+ * 13).
+ */
+const SHARED_KEYWORDS: readonly string[] = [
+  "style",
+  "default",
+  "linkStyle",
+  "interpolate",
+  "classDef",
+  "class",
+  "end",
+  "_self",
+  "_blank",
+  "_parent",
+  "_top",
+]
+
+/** The shared keywords and those of rules 10 and 11, in their order. */
+const FLOWCHART_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "flowchart-elk",
+  "swimlane-beta",
+  "graph",
+  "flowchart",
+  "subgraph",
+]
+
+/**
+ * The shared keywords and those that take the place of rules 10 and 11
+ * (diagrams/agentflow.md, Shared units and ordered contexts).
+ */
+const AGENTFLOW_KEYWORDS: readonly string[] = [
+  ...SHARED_KEYWORDS,
+  "agentflow-beta",
+  "flow",
+  "connector",
+  "global",
+]
+
+/**
+ * Whether a text, which begins where a unit starts, ends with one of `words`
+ * as a unit of its own, or with `direction`: the direction line takes
+ * `direction` after any run of characters (diagrams/flowchart.md, The
+ * statement context), so `directiondirection ; TB` is two vertices, while
+ * `directiondirection` and `TB` on two lines is a direction statement.
+ * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
+ * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
+ * `accDescr` take the line break only where a `:` follows the text, which ends
+ * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
+ * as the `;` did.
  */
 export function endsWithWordReadWithLineBreaks(
+  source: Source,
   text: string,
   words: readonly string[],
+  end: number,
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
   return words.some((word) => {
-    if (!text.endsWith(word)) return false
-    const before = text.at(-word.length - 1)
-    return before === undefined || !isLetterOrDigit(before)
+    if (!endsWithUnit(source, text, word)) return false
+    return (
+      (word !== "accTitle" && word !== "accDescr") ||
+      !isDigit(text[text.length - word.length - 1]) ||
+      isFollowedByColon(source, end)
+    )
   })
 }
 
-/** Whether a character is an ASCII letter or digit. */
-function isLetterOrDigit(character: string): boolean {
+/** Whether a text, which begins where a unit starts, ends with a `word` unit. */
+function endsWithUnit(source: Source, text: string, word: string): boolean {
+  const keywords =
+    source.root.body.type === "AgentflowDiagram"
+      ? AGENTFLOW_KEYWORDS
+      : FLOWCHART_KEYWORDS
   return (
-    (character >= "a" && character <= "z") ||
-    (character >= "A" && character <= "Z") ||
-    (character >= "0" && character <= "9")
+    text.endsWith(word) && startsUnit(text, text.length - word.length, keywords)
   )
+}
+
+/**
+ * Whether the first token from `offset` that is no `;` and no directive begins
+ * with a `:`. A `;` that is an empty statement of a block stays printed, so it
+ * is that first token. Nor does a `:` follow where a directive on the line of a
+ * `;` comes before another `;`: it stays on the printed line with the first.
+ */
+function isFollowedByColon(source: Source, offset: number): boolean {
+  const { tokens }: Root = source.root
+  let semicolon: number | undefined
+  let followsSemicolonOnItsLine = false
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
+  for (; index < tokens.length; index++) {
+    const { type, value, range } = tokens[index]
+    if (type === "Directive") {
+      followsSemicolonOnItsLine ||=
+        semicolon !== undefined &&
+        lineStartOf(source, semicolon) === lineStartOf(source, range[0])
+    } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
+      if (followsSemicolonOnItsLine) return false
+      semicolon = range[0]
+    } else return source.text[range[0]] === ":"
+  }
+  return false
+}
+
+/** The characters that are a unit of their own (rule 17). */
+const PUNCTUATION_UNITS: ReadonlySet<string> = new Set("#:&;,*")
+
+/**
+ * The characters beside letters and digits that an id run holds; a `-` is one
+ * too where no `>`, `-`, or `.` follows it (rule 21).
+ */
+const ID_RUN_MARKS: ReadonlySet<string> = new Set("!\"#$%&'*+.`?\\_/")
+
+/**
+ * Whether a unit starts at `offset` of `text`, which begins where a unit
+ * starts: the lexer reads each unit by the first rule that matches
+ * (diagrams/flowchart.md, The statement context). `-->1click` is the number `1`
+ * and `click`, `a1click` and `a-click` are ids.
+ */
+function startsUnit(
+  text: string,
+  offset: number,
+  keywords: readonly string[],
+): boolean {
+  let at = 0
+  while (at < offset) at = findLexicalUnitEnd(text, at, keywords)
+  return at === offset
+}
+
+/**
+ * Where the unit that starts at `start` ends, by the rules that can read the
+ * characters of a name or a value; any other character is a unit of its own.
+ */
+function findLexicalUnitEnd(
+  text: string,
+  start: number,
+  keywords: readonly string[],
+): number {
+  const keyword = keywords.find(
+    (candidate) =>
+      text.startsWith(candidate, start) &&
+      !isWordCharacter(text[start + candidate.length]),
+  )
+  if (keyword !== undefined) return start + keyword.length
+  let end = start
+  // Rule 16: a number.
+  while (isDigit(text[end])) end++
+  if (end > start) return end
+  if (PUNCTUATION_UNITS.has(text[start])) return start + 1
+  // Rule 20: `v` that no word character follows.
+  if (text[start] === "v" && !isWordCharacter(text[start + 1])) return start + 1
+  // Rule 21: an id run, as many characters as possible.
+  while (end < text.length && isIdRunCharacter(text, end)) end++
+  return Math.max(end, start + 1)
+}
+
+/** Whether a character is an ASCII digit. */
+function isDigit(character: string | undefined): boolean {
+  return character !== undefined && character >= "0" && character <= "9"
+}
+
+/** Whether an id run holds the character at `index`. */
+function isIdRunCharacter(text: string, index: number): boolean {
+  const character = text[index]
+  if (character === "-") return !">-.".includes(text[index + 1])
+  return isWordCharacter(character) || ID_RUN_MARKS.has(character)
 }
 
 /**
@@ -308,9 +700,30 @@ export function findWordEnd(source: Source, range: Range): number {
   return end
 }
 
-/** The text of a range up to the end of its last word (see `findWordEnd`). */
-export function textUpToLastWord(source: Source, range: Range): string {
-  return textRead(source, range[0], findWordEnd(source, range))
+/**
+ * The text of the node that holds the last word of a range, the innermost one,
+ * up to the end of that word (see `findWordEnd`), as mermaid.js reads it,
+ * without the strings at its start: it begins where a unit starts. A node
+ * does, so in `--x1click` the arrow `--x` ends before the id `1click`, and so
+ * does what follows a string, which is one unit: `end` in the name `"a"end`.
+ * A node also holds a word that a directive cuts in two.
+ */
+export function textOfLastNode(source: Source, range: Range): string {
+  const end = findWordEnd(source, range)
+  const node = nodesAt(source, end - 1).at(0)
+  const start = Math.max(node?.range[0] ?? range[0], range[0])
+  return textRead(source, findStringsEnd(source, start, end), end)
+}
+
+/** Where the last string between `start` and `end` ends; `start` without one. */
+function findStringsEnd(source: Source, start: number, end: number): number {
+  const { tokens }: Root = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[1] > end) - 1
+  for (; index >= 0 && tokens[index].range[0] >= start; index--) {
+    const { type, range } = tokens[index]
+    if (type === "String" || type === "StringFragment") return range[1]
+  }
+  return start
 }
 
 /** The `;` after a word that keeps its line together. */
@@ -337,8 +750,9 @@ export function findSeparatorsAfterWords(
   const { tokens }: Root = source.root
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
-    const text = textUpToLastWord(source, range)
-    if (!endsWithWordReadWithLineBreaks(text, words)) continue
+    const text = textOfLastNode(source, range)
+    const end = findWordEnd(source, range)
+    if (!endsWithWordReadWithLineBreaks(source, text, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -369,10 +783,23 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
   statements: readonly Statement[],
   kept: KeptLines,
   separators: readonly WordSeparator[],
+  movedRuns: readonly MovedRun[],
+  findWrittenRanges: (lines: KeptLines) => readonly Range[],
 ): GraphKeptLines<Statement> {
   const lines = completeKeptLines(source, kept)
   const splitClosings: number[] = []
-  for (const container of findNodes(source.root.body, holdsStatements)) {
+  const containers = findNodes(source.root.body, holdsStatements)
+  // Nothing is broken or counted in what is printed as written.
+  const written = findWrittenRanges(lines)
+  let unwritten = movedRuns
+  for (const container of containers) {
+    const [from, to] = container.range
+    if (written.some(([start, end]) => start <= from && to <= end)) {
+      unwritten = unwritten.filter(
+        ({ semicolon }) => semicolon < from || to <= semicolon,
+      )
+      continue
+    }
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
   }
@@ -381,6 +808,11 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     statements,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
+    unwrittenMembers: {
+      lost: [],
+      gained: unwritten.map(({ semicolon }) => semicolon),
+    },
+    unwrittenBreaks: unwritten.map((run) => run.break),
   }
 }
 
@@ -528,16 +960,23 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
   /**
+   * The kept lines of the block printer, with the closings that start a new
+   * line (see `protectJoinedLine`).
+   */
+  readonly blockKeptLines: (source: Source) => GraphKeptLines<Statement>
+  /**
    * The joined lines whose spacing changes which `;` are members, keeping the
    * members of the diagram as they are together with the changes of other
    * lines.
    */
   readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
   /**
-   * The line breaks before the description blocks of the headers whose `;` is a
-   * member once the blocks stand on lines of their own.
+   * What the breaks of the printed text add to the members, whatever else
+   * changes.
    */
-  readonly headerBreaks: (source: Source) => readonly TextEdit[]
+  readonly addedMembers: (source: Source) => MemberEffect
+  /** Where the printed text makes the breaks that add `addedMembers`. */
+  readonly addedBreaks: (source: Source) => readonly number[]
 }
 
 /** The spacing of a joined line and what it does to the members. */
@@ -554,6 +993,8 @@ export interface MemberSpacing {
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
+  /** The closings that start a new line. */
+  readonly splitClosings: readonly number[]
   readonly spacing: Map<number, MemberSpacing>
 }
 
@@ -580,7 +1021,12 @@ export function graphStatementLayout<
   function joinedLines(source: Source): JoinedGraphLines {
     const cached = bySource.get(source)
     if (cached !== undefined) return cached
-    const kept = keptLinesOf(source)
+    const written = keptLinesOf(source)
+    // A line that only the completion keeps is printed as written too.
+    const kept = {
+      ...written,
+      verbatim: completeKeptLines(source, written).verbatim,
+    }
     const { joined, statements } = kept
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
@@ -618,12 +1064,49 @@ export function graphStatementLayout<
     }
 
     if (joined.size > 0) collect(statements, false)
+    // A closing that can start a new line is judged with its line, also
+    // where nothing else stands on it.
+    const closing = new Set<number>()
+    for (const offset of kept.splitClosings) {
+      const line = lineStartOf(source, offset)
+      closing.add(line)
+      if (!lines.has(line)) lines.set(line, [])
+    }
     const spacing = new Map<number, MemberSpacing>()
-    const result = { layouts, edits, spacing }
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
-    const decisions = decideByMembers([...lines.keys()], (line, others) =>
-      protectJoinedLine(source, line, lines.get(line)!, layouts, kept, others),
+    const staying = new Set<number>()
+    const decisions = decideByMembers([...lines.keys()], (line, others) => {
+      const members = lines.get(line)!
+      const decision = protectJoinedLine(
+        source,
+        line,
+        members,
+        layouts,
+        kept,
+        others,
+      )
+      staying.delete(line)
+      if (!decision.movesChangeMembers || !closing.has(line)) return decision
+      // The closings of the line stay on it, and the rest is decided again.
+      staying.add(line)
+      const splitClosings = kept.splitClosings.filter(
+        (offset) => lineStartOf(source, offset) !== line,
+      )
+      return {
+        ...protectJoinedLine(
+          source,
+          line,
+          members,
+          layouts,
+          { ...kept, splitClosings },
+          others,
+        ),
+        blocked: true,
+      }
+    })
+    const splitClosings = kept.splitClosings.filter(
+      (offset) => !staying.has(lineStartOf(source, offset)),
     )
     for (const [line, members] of lines) {
       const decision = decisions.get(line)!
@@ -643,7 +1126,7 @@ export function graphStatementLayout<
         line,
         members,
         layouts,
-        kept,
+        { ...kept, splitClosings },
       )
       const { effect } = decision
       if (effect.lost.length > 0 || effect.gained.length > 0) {
@@ -670,6 +1153,7 @@ export function graphStatementLayout<
       const layout = layoutOf(source, item, inside, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
+    const result = { layouts, edits, splitClosings, spacing }
     bySource.set(source, result)
     return result
   }
@@ -717,9 +1201,14 @@ export function graphStatementLayout<
       joinedLines(source).layouts.get(statement) ??
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
+    blockKeptLines: (source) => {
+      const { splitClosings } = joinedLines(source)
+      return { ...keptLinesOf(source), splitClosings }
+    },
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
-    headerBreaks: (source) => keptLinesOf(source).headerBreaks ?? [],
+    addedMembers: (source) => keptLinesOf(source).unwrittenMembers,
+    addedBreaks: (source) => keptLinesOf(source).unwrittenBreaks,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -820,20 +1309,15 @@ function isDescriptionBlockNode(
 
 /**
  * The innermost node before the `;` at `offset` on its line, past the empty
- * description blocks, which give no unit, the offset where it ends, and
- * whether such a block stands between; null where nothing stands before the
- * `;`. A block can start on an earlier line.
+ * description blocks, which give no unit, and the offset where it ends; null
+ * where nothing stands before the `;`. A block can start on an earlier line.
  * Only a line break outside the blocks separates statements
  * (diagrams/flowchart.md, Empty description blocks before a separator).
  */
 function findUnitBefore(
   source: Source,
   offset: number,
-): {
-  readonly node: Node | undefined
-  readonly end: number
-  readonly beforeBlock: boolean
-} | null {
+): { readonly node: Node | undefined; readonly end: number } | null {
   let before = offset
   for (;;) {
     const start = lineStartOf(source, before)
@@ -841,7 +1325,7 @@ function findUnitBefore(
     if (end === start) return null
     const [node] = nodesAt(source, end - 1)
     if (!isDescriptionBlockNode(node) || node.value !== null)
-      return { node, end, beforeBlock: before !== offset }
+      return { node, end }
     before = node.range[0]
   }
 }
@@ -849,9 +1333,13 @@ function findUnitBefore(
 /**
  * Whether the `;` at `offset`, which the line rule ignores, is an empty
  * statement of a subgraph, a flow, or a `global` once it is read, which gives
- * it the member `;`.
+ * it the member `;`. `moved` are the closings that go to lines of their own.
  */
-function readsAsEmptyStatement(source: Source, offset: number): boolean {
+function readsAsEmptyStatement(
+  source: Source,
+  offset: number,
+  moved: readonly number[],
+): boolean {
   const [container] = nodesAt(source, offset)
   if (
     container?.type !== "FlowchartSubgraphStatement" &&
@@ -864,42 +1352,59 @@ function readsAsEmptyStatement(source: Source, offset: number): boolean {
   // A separator belongs to the container. After the header, a `;` ends it.
   if (before.node === container)
     return findTokenStartingAt(source, before.end - 1)?.value === ";"
-  // A subgraph or a flow that ends before a block leaves the `;` after the
-  // block to start a statement too.
+  // Neither a block nor the `end` of a subgraph or a flow takes a separator.
   if (
     before.node?.type === "FlowchartSubgraphStatement" ||
     before.node?.type === "AgentflowFlowStatement" ||
     before.node?.type === "AgentflowGlobalStatement"
   )
-    return before.beforeBlock
+    return !moved.includes(findGraphEndKeyword(source, before.node).range[0])
   return isDescriptionBlockNode(before.node)
 }
 
 /**
  * What the line that starts at `line` adds to or takes from the members once
- * `edits` apply to it.
+ * `edits` apply to it and the closings that `kept` splits off it start lines
+ * of their own, which the line rule reads apart. A `;` that the line rule then
+ * ignores on a line of its own stays a member.
  */
 export function findMemberEffect(
   source: Source,
   line: number,
   edits: readonly TextEdit[],
+  kept: GraphKeptLines<GraphStatement> | undefined,
 ): MemberEffect {
+  const end = lineEndOf(source, line)
+  const starts = (kept?.splitClosings ?? []).filter(
+    (start) => start > line && start < end,
+  )
+  // Where only the closings cut the line, the rest of it can be printed one
+  // statement to a line. The pieces that `edits` cut are read as joined lines.
+  const splits = edits.some(({ replacement }) => replacement.includes("\n"))
+  const onlyClosingsCut = starts.length > 0 && !splits
+  // A `;` after an `end` that moves is not printed. Where the split stage
+  // rewrites the text, the `;` stays and is read anew.
+  const moved = splits ? [] : starts
   const written = findSemicolonsIgnoredAfterEdits(source, line, [])
-  const printed = new Set(findSemicolonsIgnoredAfterEdits(source, line, edits))
+  const printed = new Set(
+    findSemicolonsIgnoredAfterEdits(source, line, edits, starts),
+  )
   return {
     lost: [...printed].filter((offset) => {
       const type = nodesAt(source, offset).at(0)?.type
       return (
         !written.includes(offset) &&
         (type === "FlowchartEmptyStatement" ||
-          type === "AgentflowEmptyStatement")
+          type === "AgentflowEmptyStatement") &&
+        (!onlyClosingsCut ||
+          isKeptTogetherAfterBreaks(source, offset, starts, kept!.joined))
       )
     }),
     gained: written.filter(
       (offset) =>
         !printed.has(offset) &&
         !edits.some(({ range }) => range[0] <= offset && offset < range[1]) &&
-        readsAsEmptyStatement(source, offset),
+        readsAsEmptyStatement(source, offset, moved),
     ),
   }
 }
@@ -950,6 +1455,11 @@ interface LineDecision extends MemberDecision {
   readonly protectedGaps: ReadonlySet<number>
   /** The spacing that a line with a description block is left with. */
   readonly edits: readonly TextEdit[] | undefined
+  /**
+   * Whether the closings of the line, on lines of their own, change the
+   * members with and without the spacing.
+   */
+  readonly movesChangeMembers: boolean
 }
 
 /**
@@ -982,33 +1492,53 @@ function protectJoinedLine(
     item.type.endsWith("AccDescrBlockStatement"),
   )
   let blocked = false
+  const lineEnd = lineEndOf(source, line)
+  // The closings that start lines of their own, which the line rule reads apart.
+  const starts = kept.splitClosings.filter(
+    (start) => start > line && start < lineEnd,
+  )
 
   /** Would the members be other than written with these changes? */
   function changesMembers(edits: readonly TextEdit[]): boolean {
     // A line that is printed as written changes nothing.
     if (kept.verbatim.has(line)) return false
-    const changed = changesMemberLists(source, [
-      ...others,
-      findMemberEffect(source, line, [...edits, ...colons]),
-    ])
+    const changed = changesMemberLists(
+      source,
+      [...others, findMemberEffect(source, line, [...edits, ...colons], kept)],
+      kept.unwrittenMembers,
+    )
     blocked ||= changed
     return changed
+  }
+
+  /** Would the members change with the blocks in their written form? */
+  function changesAsBlock(edits: readonly TextEdit[]): boolean {
+    return changesMemberLists(
+      source,
+      [...others, findMemberEffect(source, line, edits, kept)],
+      kept.unwrittenMembers,
+    )
   }
 
   /** The decision that keeps the gaps at `protectedGaps` as written. */
   function decide(protectedGaps: ReadonlySet<number>): LineDecision {
     const left = spacing.filter((edit) => !protectedGaps.has(edit.range[1]))
+    let movesChangeMembers = false
     if (changesMembers(left)) {
       // Keeping some gaps was not enough.
       const all = new Set(spacing.map((edit) => edit.range[1]))
       if (all.size > protectedGaps.size) return decide(all)
+      // Nor is keeping them all. A description block stays as it is written
+      // here; the split stage judges its other forms.
+      movesChangeMembers = [[], spacing].every((edits) => changesAsBlock(edits))
     }
     return {
+      movesChangeMembers,
       protectedGaps,
       edits: holdsBlock ? left : undefined,
       effect: kept.verbatim.has(line)
         ? { lost: [], gained: [] }
-        : findMemberEffect(source, line, [...left, ...colons]),
+        : findMemberEffect(source, line, [...left, ...colons], kept),
       blocked,
     }
   }
@@ -1016,23 +1546,13 @@ function protectJoinedLine(
   if (spacing.length === 0) return decide(new Set())
 
   /**
-   * A subgraph or flow counts an empty statement as a member, so each one
-   * stays. A `;` that ends a subgraph header with blanks after its empty
-   * blocks decides the id of the subgraph: the blanks before it stay in the
-   * name and those after it leave it, and some version reads another id either
-   * way (docs/flowchart.md, Subgraph header).
+   * A `;` that ends a subgraph header with blanks after its empty blocks
+   * decides the id of the subgraph: the blanks before it stay in the name and
+   * those after it leave it, and some version reads another id either way
+   * (docs/flowchart.md, Subgraph header).
    */
-  function affectsNameOrStatement(offset: number): boolean {
-    const [node, parent] = nodesAt(source, offset)
-    if (
-      node?.type === "FlowchartEmptyStatement" ||
-      node?.type === "AgentflowEmptyStatement"
-    ) {
-      return (
-        parent?.type === "FlowchartSubgraphStatement" ||
-        parent?.type === "AgentflowFlowStatement"
-      )
-    }
+  function affectsSubgraphName(offset: number): boolean {
+    const [node] = nodesAt(source, offset)
     return (
       node?.type === "FlowchartSubgraphStatement" &&
       node.name !== null &&
@@ -1054,16 +1574,22 @@ function protectJoinedLine(
         block.range[0] < offset &&
         source.ignoredSemicolons.has(offset)) ||
       findValueHolder(source, offset) !== undefined ||
-      affectsNameOrStatement(offset)
+      affectsSubgraphName(offset)
     )
   }
 
   /**
    * A word can take the line break, and a comment the whitespace that an
-   * agentflow name needs.
+   * agentflow name needs. A line break before a closing has to end the
+   * statement in the place of the `;`.
    */
   function needsTerminator(offset: number): boolean {
-    return kept.afterWords.has(offset) || keepsNameTerminator(source, offset)
+    return (
+      kept.afterWords.has(offset) ||
+      keepsNameTerminator(source, offset) ||
+      (starts.some((start) => start > offset) &&
+        !isStartReadAfter(source, offset, starts))
+    )
   }
 
   /** Would the proposed spacing change the reading of the line? */
@@ -1075,6 +1601,7 @@ function protectJoinedLine(
         [...edits, ...colons],
         readsAsContent,
         needsTerminator,
+        starts,
       ) || changesMembers(edits)
     )
   }
