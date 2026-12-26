@@ -21,7 +21,7 @@ import {
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findSeparatorsAfterWords,
-  isMemberSemicolon,
+  givesMemberSemicolon,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
 import { printsBarePercentsBetween } from "./gap.ts"
@@ -3563,14 +3563,14 @@ function breaksChangeSemicolons(
  * Whether mermaid.js still ends a statement at the line break that `reading`
  * puts after `offset` once the `;` there is gone, removed by the line rule or
  * dropped. It does not where a word of a flowchart or an agentflow diagram
- * takes the break or an agentflow name needs the `;`, where the `;` is a member
- * of a line that stays together (see `isKeptTogether`; on a line of its own it
- * stays a member), or where the printed line keeps whitespace before the break
- * after a statement that takes none there (see
- * `takesWhitespaceBeforeLineBreak`). In a flowchart or an agentflow diagram the
- * whitespace after a `}` is read with the line break (diagrams/flowchart.md,
- * Whitespace after `}`), so a statement whose last style is that whitespace
- * loses it.
+ * takes the break or an agentflow name needs the `;`, where losing the `;`
+ * would change the member `;` (see `givesMemberSemicolon`) on a line that stays
+ * together (see `isKeptTogether`; on a line of its own it stays a member), or
+ * where the printed line keeps whitespace before the break after a statement
+ * that takes none there (see `takesWhitespaceBeforeLineBreak`). In a flowchart
+ * or an agentflow diagram the whitespace after a `}` is read with the line
+ * break (diagrams/flowchart.md, Whitespace after `}`), so a statement whose
+ * last style is that whitespace loses it.
  */
 function isLineBreakReadAfter(
   source: Source,
@@ -3581,7 +3581,7 @@ function isLineBreakReadAfter(
   if (
     separatorsAfterWordsOf(source).has(offset) ||
     keepsNameTerminator(source, offset) ||
-    (isMemberSemicolon(source, offset) &&
+    (givesMemberSemicolon(source, offset) &&
       isKeptTogether(source, offset, reading))
   )
     return false
@@ -3619,9 +3619,12 @@ function isLineBreakReadAfter(
     )
   // The printer removes the whitespace before a `;`, but not beside a directive
   // or a comment.
+  const unit = findTokenStartingAt(source, last - 1)
   return (
     trivia.length === 0 ||
     !keepsWhitespace ||
+    // Whitespace after a `;` belongs to no statement.
+    (unit?.type === "Punctuator" && unit.value === ";") ||
     takesWhitespaceBeforeLineBreak(statement, last)
   )
 }
@@ -3729,6 +3732,10 @@ function takesWhitespaceBeforeLineBreak(
       // A bare name holds the whitespace after it; a title does not.
       return statement.title === null
     case "FlowchartSubgraphStatement":
+      // The `end` of a block takes the whitespace; its heading does not: a
+      // name without a title runs over it (ast/flowchart.md,
+      // FlowchartSubgraphStatement).
+      return statement.range[1] === last
     case "AgentflowFlowStatement":
       // The `end` of a block takes the whitespace; the title of its heading
       // does not.

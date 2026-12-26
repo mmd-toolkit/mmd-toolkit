@@ -272,23 +272,50 @@ const AGENTFLOW_KEYWORDS: readonly string[] = [
  * statement context), so `directiondirection ; TB` is two vertices, while
  * `directiondirection` and `TB` on two lines is a direction statement.
  * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
- * `_click` do not.
+ * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
+ * `accDescr` take the line break only where a `:` follows the text, which ends
+ * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
+ * as the `;` did.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
   text: string,
   words: readonly string[],
+  end: number,
 ): boolean {
   if (text.endsWith(DIRECTION)) return true
   const keywords =
     source.root.body.type === "AgentflowDiagram"
       ? AGENTFLOW_KEYWORDS
       : FLOWCHART_KEYWORDS
-  return words.some(
-    (word) =>
-      text.endsWith(word) &&
-      startsUnit(text, text.length - word.length, keywords),
+  return words.some((word) => {
+    const start = text.length - word.length
+    if (!text.endsWith(word) || !startsUnit(text, start, keywords)) return false
+    return (
+      (word !== "accTitle" && word !== "accDescr") ||
+      !isDigit(text[start - 1]) ||
+      isFollowedByColon(source, end)
+    )
+  })
+}
+
+/**
+ * Whether the first token from `offset` that is no `;` and no directive begins
+ * with a `:`. A `;` that is an empty statement of a block stays printed, so it
+ * is that first token.
+ */
+function isFollowedByColon(source: Source, offset: number): boolean {
+  const { tokens }: Root = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
+  while (
+    (tokens[index]?.value === ";" &&
+      !isEmptyStatementInBlock(source, tokens[index].range)) ||
+    tokens[index]?.type === "Directive" ||
+    tokens[index]?.type === "IgnoredSemicolon"
   )
+    index++
+  const next = tokens[index]
+  return next !== undefined && source.text[next.range[0]] === ":"
 }
 
 /** The characters that are a unit of their own (rule 17). */
@@ -425,7 +452,8 @@ export function findSeparatorsAfterWords(
   const separators: WordSeparator[] = []
   for (const range of collectLineRanges(statements)) {
     const text = textOfLastNode(source, range)
-    if (!endsWithWordReadWithLineBreaks(source, text, words)) continue
+    const end = findWordEnd(source, range)
+    if (!endsWithWordReadWithLineBreaks(source, text, words, end)) continue
     const last = findFirstIndex(tokens, (token) => token.range[1] >= range[1])
     let after = tokens[last]?.range[1] === range[1] ? last + 1 : 0
     while (
@@ -908,6 +936,39 @@ export function isMemberSemicolon(source: Source, offset: number): boolean {
     (parent?.type === "FlowchartSubgraphStatement" ||
       parent?.type === "AgentflowFlowStatement")
   )
+}
+
+/** The offset that `givesMemberSemicolon` found in each source. */
+const memberSemicolons = new WeakMap<Source, number | undefined>()
+
+/**
+ * Whether the `;` at `offset` is the empty statement that the member `;` of the
+ * Db comes from. mermaid.js keeps each member once, in the subgraph or the flow
+ * that closes first with it (db-from-tree/flowchart.md, Subgraphs), so losing
+ * any other empty statement leaves the members as they are. A `;` in a `global`
+ * takes the member from every flow (db-from-tree/agentflow.md, Names and
+ * flows), so that one counts instead.
+ */
+export function givesMemberSemicolon(source: Source, offset: number): boolean {
+  if (!memberSemicolons.has(source)) {
+    let member: Range | undefined, global: Range | undefined
+    let close = Infinity
+    for (const block of findNodes(source.root.body, holdsStatements)) {
+      const empty = block.body.find(
+        (statement) =>
+          statement.type === "FlowchartEmptyStatement" ||
+          statement.type === "AgentflowEmptyStatement",
+      )
+      if (empty === undefined) continue
+      if (block.type === "AgentflowGlobalStatement") global ??= empty.range
+      else if (block.range[1] < close) {
+        member = empty.range
+        close = block.range[1]
+      }
+    }
+    memberSemicolons.set(source, member && (global ?? member)[0])
+  }
+  return memberSemicolons.get(source) === offset
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */

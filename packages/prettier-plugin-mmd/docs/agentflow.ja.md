@@ -2709,7 +2709,7 @@ agentflow でも同じです。
 角括弧のタイトルで終わる connector
 文の後でディレクティブが空白を残す所も同じです。
 `x["style:#x;"];connector c[t]; %%{init: {}}%% end;` がその例です。
-角括弧のタイトルを持つ `flow` を開く行の後も同じで、
+角括弧のタイトルで終わる `flow` を開く行の後も同じで、
 `x["style:#x;"];flow F[T]; %%{init: {}}%% end; end` がその例です。
 裸の名前はその空白を名前の一部として読めるので、
 `connector C; %%{init: {}}%% end;` の `end` は移します。
@@ -2718,6 +2718,16 @@ agentflow でも同じです。
 [fixture: semicolons/end-kept-after-whitespace-before-a-directive]
 [fixture: semicolons/end-moved-after-a-bare-connector-name]
 [fixture: semicolons/end-kept-after-a-flow-title-before-a-directive]
+[fixture: semicolons/end-moved-after-a-flow-title-and-data-block]
+
+[セミコロン](./flowchart.ja.md#セミコロン)が述べる member の `;` の文では、
+flow が subgraph に当たります。
+`global` の中の `;` の文は、すべての flow からその member を除くので、
+`global` に `;` の文があれば、代わりにその最初のものを数えます。
+
+[fixture: semicolons/end-moved-after-a-second-member-semicolon]
+[fixture: semicolons/end-kept-after-the-member-semicolon-of-a-global]
+[fixture: semicolons/end-moved-after-a-member-semicolon-that-a-global-takes]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]
@@ -2832,6 +2842,10 @@ IDがdirectionで終わる場合は、その後の区切りセミコロンを保
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+数の後の `accTitle` と `accDescr` は、次の文が `:` で始まるときだけ数えるので、
+`A --> 1accDescr; B;` は行に分けます。
+flow か `global` の中の `;` の文は印字されるので、それがその次の文で、
+そこでは `A --> 1accDescr;;:` も行に分けます。
 最後のstyleが空で、その行に空の説明ブロックが続く場合も同じ行に保ちます。
 `linkStyle 0 interpolate basis accDescr {} ;` のような、番号でリンクを指し、
 `interpolate` のほかにスタイルを持たない `linkStyle` 文は、
@@ -2844,6 +2858,9 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 [fixture: kept-lines/word-separator-kept]
 [fixture: kept-lines/word-after-a-number-separator-kept] [fixture:
 kept-lines/word-after-a-string-separator-kept]
+[fixture: kept-lines/word-after-a-v-separator-kept]
+[fixture: kept-lines/acc-descr-after-a-number-separator-split]
+[fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
