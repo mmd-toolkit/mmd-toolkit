@@ -19755,10 +19755,10 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   その上の空の `accTitle:` は、除去で消える部分を越えた行を値にするので、
   そこにある空白を伴う `%%` の行は、空白を残します。
   1 回の除去で残る文章を構文解析できない pie と gitGraph では、
-  空の `accTitle:` または `accDescr:` があれば、その最初の行より後に始まる文を、
+  値のない `accTitle:` か `accDescr:` の行ごとに、その次の文を、
   文の始まりから終わりまで書かれたまま残します。
-  その後の `%%` と行末の空白だけの行も、その行末の空白を残します。
-  周りの字下げ、空行、コメント行、ディレクティブ行は、通常どおり印字します。
+  その間の `%%` と空白だけの行は、行末の空白を残します。
+  空の行 1 つが値に取るのは 1 行なので、ほかの文と行は通常どおり印字します。
   1 回の除去で残る文章から、どの後続行が値になるかは決めません。
   `%%{%%{x}%%y: !`、U+2028、`Z}%%` では、残るディレクティブが U+2028 で終わり、
   その後の `Z}%%` は構文解析できません。
@@ -19780,8 +19780,8 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   固定した文法では値が `%%` の前で終わります。
   `accDescr` のブロックと、その文法で空の値と同じように組になる文は、
   末尾まで書かれたまま残します。
-  pie で複数行のラベルの 1 行目がそうした値であり、
-  ラベルの後続行が `accTitle:` または `accDescr:` で始まるときも、
+  pie で複数行のラベルの 1 行目がそうした値であり、ラベルの後続行が、
+  字下げを除いて `accTitle:` または `accDescr:` で始まるときも、
   閉じの引用符の後のコロンと数を含め、区分の末尾まで残します。
   対象にする版の一部は後続行を別のアクセシビリティの値として読むので、
   そのコロンの空白を変えると、アクセシビリティのテキストが変わります。
@@ -19799,6 +19799,11 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [test: pie/accessibility-lines/unparsed-removal-nonempty-spaced]
   [fixture: pie/accessibility-lines/parsed-removal-row-kept]
   [test: gitgraph: unparsed removal after an empty accessibility line]
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced]
+  [test: pie/accessibility-lines/unparsed-removal-later-title-spaced]
+  [test: gitgraph: later statements after an unparsed removal]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]

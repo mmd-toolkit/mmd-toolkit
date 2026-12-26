@@ -19710,29 +19710,29 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
   it takes its value from a line past what the removal takes, so a `%%` line
   with spaces there keeps them. Where what one removal leaves does not parse, a
-  pie chart or a gitGraph keeps statements that start on later lines after its
-  first empty `accTitle:` or `accDescr:` line as written from their start to
-  their end. Later lines that contain only `%%` and trailing whitespace keep
-  that trailing whitespace too. The surrounding indentation, blank lines,
-  comment lines and directive lines use their usual formatting. The formatter
-  does not decide which later line supplies the value from the text left after
-  one removal: of `%%{%%{x}%%y: !`, U+2028, and `Z}%%`, one removal leaves a
-  directive that ends at the U+2028, and the `Z}%%` after it does not parse.
-  Where that text parses, the value-line rules apply as usual; without an empty
-  accessibility line, ordinary formatting applies. A statement after a value on
-  the same line is no such statement. A `%%` left on the line after mermaid.js
-  removes directives can itself start the value. In `accDescr: %% note`, the
-  description is `%% note`, so an `accTitle:` below it reads the next line as
-  its title. A line taken as a value starts no statement. A line is the value
-  whether the tree has a statement on it or not: a line of `%%` alone, of
-  `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed `%%{! x` is taken so. A `%%`
-  that is still before an `accTitle:` or `accDescr:` on its line once the
-  directives are removed, as of `pie %%{}%% accDescr:`, makes that version read
-  the rest of the line as a comment, so that statement takes no value from a
-  later line. The formatter also keeps, to their end, an `accDescr` block and
-  the statements paired in the same way with empty values in the pinned grammar,
-  which ends the value before the `%%`. In a pie chart where the first line of a
-  label over several lines is such a value, a later label line that starts with
+  pie chart or a gitGraph keeps, for each empty `accTitle:` or `accDescr:` line,
+  the statement after it as written from its start to its end, and the trailing
+  whitespace of a line between them that holds only `%%` and whitespace. An
+  empty line takes one line as its value, so the other statements and lines use
+  their usual formatting. The formatter does not decide which later line
+  supplies the value from the text left after one removal: of `%%{%%{x}%%y: !`,
+  U+2028, and `Z}%%`, one removal leaves a directive that ends at the U+2028,
+  and the `Z}%%` after it does not parse. Where that text parses, the value-line
+  rules apply as usual; without an empty accessibility line, ordinary formatting
+  applies. A statement after a value on the same line is no such statement. A
+  `%%` left on the line after mermaid.js removes directives can itself start the
+  value. In `accDescr: %% note`, the description is `%% note`, so an `accTitle:`
+  below it reads the next line as its title. A line taken as a value starts no
+  statement. A line is the value whether the tree has a statement on it or not:
+  a line of `%%` alone, of `%%{}%% %% c`, of `%%%%{x}%%`, or of an unclosed
+  `%%{! x` is taken so. A `%%` that is still before an `accTitle:` or
+  `accDescr:` on its line once the directives are removed, as of
+  `pie %%{}%% accDescr:`, makes that version read the rest of the line as a
+  comment, so that statement takes no value from a later line. The formatter
+  also keeps, to their end, an `accDescr` block and the statements paired in the
+  same way with empty values in the pinned grammar, which ends the value before
+  the `%%`. In a pie chart where the first line of a label over several lines is
+  such a value, a later label line that, after its indentation, starts with
   `accTitle:` or `accDescr:` also keeps the section to its end, including the
   colon and number after the closing quote. Some of the versions that count read
   the later line as another accessibility value, so changing that colon's
@@ -19749,6 +19749,11 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   pie/accessibility-lines/unparsed-removal-nonempty-spaced] [fixture:
   pie/accessibility-lines/parsed-removal-row-kept] [test: gitgraph: unparsed
   removal after an empty accessibility line]
+
+  [fixture: pie/accessibility-lines/label-acc-title-continuation-indented-kept]
+  [test: pie/accessibility-lines/unparsed-removal-later-rows-spaced] [test:
+  pie/accessibility-lines/unparsed-removal-later-title-spaced] [test: gitgraph:
+  later statements after an unparsed removal]
 
   [fixture: pie/accessibility-lines/acc-title-after-inline-comment-keeps-row]
   [fixture: pie/accessibility-lines/acc-title-after-hidden-form-keeps-row]

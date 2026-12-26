@@ -461,6 +461,20 @@ export const pieCases: readonly PieCase[] = [
     options: {},
   },
   {
+    name: "pie/accessibility-lines/unparsed-removal-later-rows-spaced",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\n"b":2\n"c" :  3\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  "a":1\n  "b": 2\n  "c": 3\n',
+    options: {},
+  },
+  {
+    name: "pie/accessibility-lines/unparsed-removal-later-title-spaced",
+    input: 'pie\naccTitle:\n%%{%%{x}%%y: !\u2028Z}%%\n"a":1\ntitle   T\n',
+    output:
+      'pie\n  accTitle:\n  %%{%%{x}%%y: !\u2028Z}%%\n  "a":1\n  title T\n',
+    options: {},
+  },
+  {
     name: "pie/blank-lines/hidden-before-percents-and-nbsp",
     input: 'pie\n"a":1%%{!x}%% \n%%\u00a0\n"b":2',
     output: 'pie\n  "a": 1 %%{!x}%% \n  %%\u00a0\n  "b": 2\n',
