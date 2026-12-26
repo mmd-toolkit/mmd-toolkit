@@ -2,7 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Print EBNF sequences and IR calls in a `railroad` rule whose `)` stands on a
-line of its own in one pass where the line holds `style`: `(*style*)b=(":""#"`
-followed by `);` is printed `(*style*)b = (":" "#");`, where the `);` first
-stayed on its line.
+Print EBNF, ABNF and PEG sequences and choices, EBNF exceptions and IR calls in
+a `railroad` rule whose `)` stands on a line of its own in one pass where the
+line holds `style`: `(*style*)b=(":"|"#"` followed by `);` becomes
+`(*style*)b = (":" | "#");`, where 0.11.0 first left `);` on its line.
