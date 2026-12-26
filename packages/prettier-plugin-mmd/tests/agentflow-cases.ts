@@ -63,6 +63,33 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta\n  A[style:#x]; flow Front e%%{x}%%nd; %% c\n  end\n",
   },
   {
+    name: "agentflow: a directive and a semicolon that the split line reads after a connector name",
+    input: 'agentflow-beta TB\nA[style:#x]; connector I "" J %%{y}%%;  \nB\n',
+    output:
+      'agentflow-beta TB\n  A["style:#x"]\n  connector I "" J %%{y}%%\n  B\n',
+  },
+  {
+    name: "agentflow: a directive and a semicolon that the split line reads after a flow name",
+    input: 'agentflow-beta TB\nA[style:#x]; flow I "" J %%{y}%%;  \nA\nend\n',
+    output:
+      'agentflow-beta TB\n  A["style:#x"]\n  flow I "" J %%{y}%%\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: a semicolon that the split line reads after a name of several parts",
+    input: 'agentflow-beta TB\nA[style:#x]; connector I "" J;  \nB\n',
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector I "" J\n  B\n',
+  },
+  {
+    name: "agentflow: a semicolon that the split line reads after a name that ends in an empty string",
+    input: 'agentflow-beta TB\nA[style:#x]; connector I "";  \nB\n',
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector I ""\n  B\n',
+  },
+  {
+    name: "agentflow: a semicolon that the split line reads after a quoted name",
+    input: 'agentflow-beta TB\nA[style:#x]; connector "s";  \nB\n',
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n  B\n',
+  },
+  {
     name: "agentflow: a flow name whose directive splits an entity before an ignored semicolon",
     input:
       "agentflow-beta\nstyle A fill:#abc,stroke:red; A-->click; flow x%%{d}%%#f00 ;  \nB\nend\n",

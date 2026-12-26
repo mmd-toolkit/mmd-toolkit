@@ -10,6 +10,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
@@ -100,6 +101,31 @@ function withoutClosedDirectives(
     position = end
   }
   return text + source.text.slice(position, to)
+}
+
+/**
+ * The text from `from` to `to`, which follows the string of an agentflow name,
+ * without what is no part of the printed name: the closed directives, and the
+ * `;` that the printed line reads, which the printer drops (see
+ * `isReadOnSplitLine`).
+ */
+function withoutDroppedTail(source: Source, from: number, to: number): string {
+  let text = ""
+  let position = from
+
+  /** Appends the source up to `end`, without its dropped `;`. */
+  function append(end: number): void {
+    for (; position < end; position++) {
+      if (!isReadOnSplitLine(source, position)) text += source.text[position]
+    }
+  }
+
+  for (const [start, end] of closedDirectivesBetween(source, from, to)) {
+    append(start)
+    position = end
+  }
+  append(to)
+  return text
 }
 
 /**
@@ -2070,7 +2096,7 @@ function respell(
         const token = findTokenStartingAt(source, start)
         if (token?.type === "String")
           written =
-            token.value + withoutClosedDirectives(source, token.range[1], end)
+            token.value + withoutDroppedTail(source, token.range[1], end)
       }
       const closing = written.lastIndexOf(written[0])
       const tail = written.slice(closing + 1)
