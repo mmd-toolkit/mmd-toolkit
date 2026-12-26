@@ -53171,6 +53171,21 @@ describe("a no-break space beside a line break after a directive", () => {
       "stateDiagram-v2\n  A %%{x}%% --> B\n",
     ],
     [
+      "a C4 title keeps a no-break space at the start of the next line",
+      "C4Context\ntitle%%{x}%%\n\u00a0hi\n",
+      "C4Context\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
+      "a gantt title keeps a no-break space at the start of the next line",
+      "gantt\ntitle%%{x}%%\n\u00a0hi\n",
+      "gantt\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
+      "a sequence title keeps a no-break space at the start of the next line",
+      "sequenceDiagram\ntitle%%{x}%%\n\u00a0hi\n",
+      "sequenceDiagram\n  title%%{x}%%\n\u00a0hi\n",
+    ],
+    [
       "a gantt accDescr line keeps the no-break space and the line break",
       "gantt\naccDescr:\u00a0%%{x}%%\nT\n",
       "gantt\n  accDescr:\u00a0%%{x}%%\n    T\n",

@@ -186,9 +186,9 @@ function findJoinedSeparators(
       source,
       from,
       to,
-      (character, isAfterLineFeed) =>
-        "\u2028\u2029".includes(character) ||
-        isBlankBesideJoin(source, from, to, character, isAfterLineFeed),
+      (offset, isAfterLineFeed) =>
+        "\u2028\u2029".includes(source.text[offset]) ||
+        isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
       dropsEmptyLinesBefore,
     ) !== undefined
   return isJoined ? separators : []

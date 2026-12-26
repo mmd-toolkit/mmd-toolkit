@@ -3611,18 +3611,18 @@ export function linesHoldKeptSemicolon(
  * U+2028 or a U+2029, which is printed as written (but see
  * `spaceSeparatorsBeforeJoins`). Undefined too where mermaid.js would not read
  * the joined line the same (see `joinsIntoDirectionLine` and
- * `joinsTimelineComment`). `isBlank` says which characters may stand beside the
- * line feed and the directives; `isAfterLineFeed` is true for those after the
- * line feed.
+ * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
+ * beside the line feed and the directives, leaves the line joined;
+ * `isAfterLineFeed` is true for those after the line feed.
  */
 export function findLineFeedAfterDirective(
   source: Source,
   from: number,
   to: number,
-  isBlank: (character: string, isAfterLineFeed: boolean) => boolean = (
-    character,
+  isBlank: (offset: number, isAfterLineFeed: boolean) => boolean = (
+    offset,
     isAfterLineFeed,
-  ) => isBlankBesideJoin(source, from, to, character, isAfterLineFeed),
+  ) => isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): number | undefined {
   let lineFeed: number | undefined
@@ -3645,7 +3645,7 @@ export function findLineFeedAfterDirective(
         if (index === 0 || (lineFeed !== undefined && !droppedEmptyLine))
           return undefined
         lineFeed ??= offset
-      } else if (!isBlank(character, lineFeed !== undefined)) {
+      } else if (!isBlank(offset, lineFeed !== undefined)) {
         return undefined
       }
     }
@@ -3661,27 +3661,35 @@ export function findLineFeedAfterDirective(
 }
 
 /**
- * Whether `character` beside a line feed that is joined after a directive, in
- * the gap from `from` to `to`, leaves the line joined. Whitespace other than a
- * space or a tab does so after the line feed, where it is indentation that is
- * not printed, and before it where the printed form has a space for it: before
- * a brace, in an eventmodeling, and on an accessibility line of a flowchart or
- * an agentflow. Elsewhere the line before the line feed is printed as written,
- * with that character, and stays a line of its own (docs/compatibility.md, Line
- * breaks after a directive).
+ * Whether the character at `offset` beside a line feed that is joined after a
+ * directive, in the gap from `from` to `to`, leaves the line joined. Whitespace
+ * other than a space or a tab does so after the line feed, where it is
+ * indentation that is not printed; where a token holds it there, it is a
+ * character of the text, and the line break stays. Before the line feed it
+ * does so where the printed form has a space for it: before a brace, in an
+ * eventmodeling, and on an accessibility line of a flowchart or an agentflow.
+ * Elsewhere the line before the line feed is printed as written, with that
+ * character, and stays a line of its own (docs/compatibility.md, Line breaks
+ * after a directive).
  */
 export function isBlankBesideJoin(
   source: Source,
   from: number,
   to: number,
-  character: string,
+  offset: number,
   isAfterLineFeed: boolean,
 ): boolean {
+  const character = source.text[offset]
   if (isSpaceOrTab(character) || character === "\r") return true
   if (!isInlineWhitespace(character)) return false
-  const next = source.text[to]
+  if (isAfterLineFeed) {
+    const { tokens } = source.root
+    const token =
+      tokens[findFirstIndex(tokens, (item) => item.range[1] > offset)]
+    return token === undefined || token.range[0] > offset
+  }
+  const next = findTokenStartingAt(source, to)?.value
   return (
-    isAfterLineFeed ||
     next === "{" ||
     next === "}" ||
     source.root.body.type === "EventmodelingDiagram" ||

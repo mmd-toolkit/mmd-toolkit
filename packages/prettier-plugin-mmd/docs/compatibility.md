@@ -18371,10 +18371,13 @@ directive] [test: the brace of a C4 boundary, the no-break space after the
 directive] [test: the brace of an accDescr block, the no-break space before the
 directive] [test: an empty class body, the no-break space before the directive]
 [test: an eventmodeling frame, the no-break space before the directive] [test:
-the start of the next line, a no-break space] [test: a gantt accDescr line keeps
-the no-break space and the line break] [test: a state transition keeps the
-no-break space before the directive] [test: a state transition keeps the
-no-break space after the directive]
+the start of the next line, a no-break space] [test: a C4 title keeps a no-break
+space at the start of the next line] [test: a gantt title keeps a no-break space
+at the start of the next line] [test: a sequence title keeps a no-break space at
+the start of the next line] [test: a gantt accDescr line keeps the no-break
+space and the line break] [test: a state transition keeps the no-break space
+before the directive] [test: a state transition keeps the no-break space after
+the directive]
 
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the

@@ -1548,15 +1548,8 @@ function findJoinedLeadingLineFeed(
     } else if (isWhitespace(source.text[textStart])) textStart++
     else break
   }
-  // A no-break space after the line feed is a character of the text here, so
-  // only spaces and tabs stand beside the joined line feed.
   return textStart < to
-    ? findLineFeedAfterDirective(
-        source,
-        from,
-        textStart,
-        (character) => isSpaceOrTab(character) || character === "\r",
-      )
+    ? findLineFeedAfterDirective(source, from, textStart)
     : undefined
 }
 
