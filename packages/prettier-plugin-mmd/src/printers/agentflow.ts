@@ -23,6 +23,7 @@ import {
   agentflowDropsSeparatorsBeforeComments,
   agentflowStatements,
   classifyAgentflowStatement,
+  endsWithBlankName,
   findHeadingNameEnd,
   isDroppedAtTopLevel,
   layoutStatement,
@@ -55,7 +56,7 @@ import {
 export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
   graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
-    (source, statement, nested) => {
+    (source, statement, nested, read) => {
       const classified = classifyAgentflowStatement(statement)
       if (classified.kind === "container") {
         const container = classified.statement
@@ -63,6 +64,7 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
           source,
           container,
           findContainerHeaderEnd(source, container),
+          read,
         )
       }
       return layoutStatement(
@@ -70,6 +72,7 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
         classified.statement,
         findPrintedEnd(source, statement),
         nested,
+        read,
       )
     },
   )
@@ -248,7 +251,8 @@ function printContainer(
   const header = openingLine(
     headerDoc,
     block,
-    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)),
+    endsWithSpaceOrTab(source.text.slice(container.range[0], headerEnd)) ||
+      endsWithBlankName(source, container),
   )
   return printClosedBlock(header, block, endKeyword.value, depth, options)
 }
@@ -265,6 +269,7 @@ function agentflowBlockRules(
   return {
     kept: agentflowLayouts.blockKeptLines(source),
     printedEnd: (statement) => findPrintedEnd(source, statement),
+    endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,

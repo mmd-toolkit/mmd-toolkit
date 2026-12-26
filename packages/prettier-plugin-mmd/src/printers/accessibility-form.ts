@@ -12,8 +12,12 @@ import {
   lineStartOf,
   printedLineOf,
   findLineFeedAfterDirective,
+  printsSeparatorGapAsSpaces,
+  joinsTextWithDirectionValue,
+  printsBlockAtFirstColumn,
+  holdsLineTerminator,
 } from "./kept-lines.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
   type GraphStatement,
@@ -302,9 +306,13 @@ function readBlockText(
   // direction where the text of the block stood out of the reach of that rule:
   // after a line terminator that is no part of a line (LF, CR, U+2028, U+2029),
   // or with a directive inside the word, which mermaid.js takes away first.
-  const apart =
-    holdsLineTerminator(textRead(source, statement.range[0], textRange[0])) ||
-    holdsLineTerminator(textRead(source, textRange[1], statement.range[1]))
+  const apart = (
+    [
+      [parts[0].range[1], parts[open].range[0]],
+      [parts[open].range[1], textRange[0]],
+      [textRange[1], close.range[0]],
+    ] as const
+  ).some(([from, to]) => keepsLineTerminator(source, from, to))
   const endsAtPercent = diagramTypesEndingTextAtPercent.has(
     source.root.diagramType,
   )
@@ -323,6 +331,17 @@ function readBlockText(
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||
+    (joinsTextWithDirectionValue(
+      source,
+      spelled,
+      statement.range[1],
+      (offset) => isEmptyStatementInBlock(source, [offset, offset + 1]),
+    ) &&
+      !printsBlockAtFirstColumn(
+        source,
+        statement.range[0],
+        beforeBrace.length > 0 || beforeText.length > 0,
+      )) ||
     (source.root.diagramType === "treeView" &&
       [...spelled].some((character) =>
         treeviewBoxCharacters.includes(character),
@@ -566,24 +585,16 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
 }
 
 /**
- * Whether the `;` at `range` is an empty statement of a block, which the
- * printer prints as a statement on a line of its own, so that it stays no `;`
- * on the line of the description block: an empty statement of the body of the
- * diagram is dropped, and the `;` stays with the line.
+ * The ranges of the empty statements that stand deeper than the body of the
+ * diagram, found once for a diagram, as a run of `;` asks for each of them.
  */
-export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
-  let found = false
+const findEmptyStatementsInBlocks = readOnce((diagram) => {
+  const ranges = new Set<string>()
 
-  /** Looks for the empty statement below `node`, whose depth is `depth`. */
+  /** Looks for the empty statements below `node`, whose depth is `depth`. */
   function visit(node: Node, depth: number): void {
-    if (
-      depth > 1 &&
-      node.type.endsWith("EmptyStatement") &&
-      node.range[0] === range[0] &&
-      node.range[1] === range[1]
-    ) {
-      found = true
-    }
+    if (depth > 1 && node.type.endsWith("EmptyStatement"))
+      ranges.add(String(node.range))
     for (const key of visitorKeys[node.type]) {
       const value = (node as unknown as Record<string, unknown>)[key]
       for (const child of Array.isArray(value) ? value : [value]) {
@@ -593,8 +604,18 @@ export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
     }
   }
 
-  visit(source.root.body, 0)
-  return found
+  visit(diagram, 0)
+  return ranges
+})
+
+/**
+ * Whether the `;` at `range` is an empty statement of a block, which the
+ * printer prints as a statement on a line of its own, so that it stays no `;`
+ * on the line of the description block: an empty statement of the body of the
+ * diagram is dropped, and the `;` stays with the line.
+ */
+export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
+  return findEmptyStatementsInBlocks(source.root.body).has(String(range))
 }
 
 /**
@@ -919,11 +940,23 @@ function isBlank(token: Token): boolean {
 }
 
 /**
- * Whether a text holds a character that ends a line for a rule that reads from
- * the start of a line to its end: LF, CR, U+2028, or U+2029.
+ * Whether the block printed from the source holds a line terminator in the gap
+ * from `from` to `to`: a U+2028 or U+2029 that is printed as spaces
+ * (`printsSeparatorGapAsSpaces`) is none, as the next formatting reads the
+ * printed block.
  */
-function holdsLineTerminator(text: string): boolean {
-  return [...text].some((character) => "\n\r\u2028\u2029".includes(character))
+function keepsLineTerminator(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const text = textRead(source, from, to)
+  return (
+    holdsLineTerminator(text) &&
+    (holdsLineBreak(text) ||
+      findTriviaBetween(source, from, to).length > 0 ||
+      !printsSeparatorGapAsSpaces(source, from, to))
+  )
 }
 
 /**
