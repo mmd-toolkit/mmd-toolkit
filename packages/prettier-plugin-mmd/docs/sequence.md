@@ -2226,23 +2226,30 @@ characters as escapes too (see
   requirement diagrams their accessibility lines, before the direction line, so
   the gaps before a mark there are printed as any other. The gaps in an
   `accDescr` block are not among them: the block stands on an indented line,
-  where the direction line comes first. So in a flowchart, an agentflow diagram,
-  an ER diagram, and a requirement diagram, a gap in the block, before a mark or
-  a word, stays where a direction line follows it with no other U+2028 or U+2029
-  between. With a space, `accDescr {`, U+2028, and `"direction LR"}` is drawn
-  differently by some of the versions that count in an ER and a requirement
-  diagram, and `accDescr {`, U+2028, and `"D;"} direction LR` by every version
-  that counts in a flowchart, as is `D;}` in place of `"D;"}` in an agentflow
-  diagram. A flowchart keeps as a whole a line that holds such a text and is not
-  a direction statement (see [Indentation](./flowchart.md#indentation)). A gap
-  before a word stays as written on every line of a C4, class, ER, flowchart,
-  and requirement diagram that holds a direction line, which is `direction`,
-  whitespace, and a direction value of the diagram type, also inside words and
-  where a directive splits `direction`: `class A`, U+2028, and ` direction LR`,
-  and `A[`, U+2028, and ` direction TB]` in a flowchart, are drawn differently
-  with a space in every version that counts, and `title`, U+2028, and
-  ` direction LR` in a C4 diagram is rejected with a space by every version that
-  counts. In flowcharts and swimlane diagrams, the
+  where the direction line comes first. So in a flowchart, a swimlane diagram,
+  an agentflow diagram, an ER diagram, and a requirement diagram, a gap in the
+  block, before a mark or a word, stays where a direction line follows it on the
+  printed line with no other U+2028 or U+2029 between. A statement that follows
+  the block moves to a line of its own, unless its line keeps its statements
+  together, and its direction line then does not count. Nor does the gap stay
+  for this where a line break, a U+2028, or a U+2029 stands before the `{`, past
+  which the direction line does not reach. With a space, `accDescr {`, U+2028,
+  and `"direction LR"}` is drawn differently by some of the versions that count
+  in an ER and a requirement diagram, and `accDescr {`, U+2028, and
+  `"D;"} direction LR` by every version that counts in a flowchart, as is `D;}`
+  in place of `"D;"}` in an agentflow diagram. A flowchart keeps as a whole a
+  line that holds such a text and is not a direction statement (see
+  [Indentation](./flowchart.md#indentation)). A gap before a word stays as
+  written on every line of a C4, class, ER, flowchart, and requirement diagram
+  that holds a direction line, which is `direction`, whitespace, and a direction
+  value of the diagram type, also inside words and where a directive splits
+  `direction`: `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and
+  ` direction TB]` in a flowchart, are drawn differently with a space in every
+  version that counts, and `title`, U+2028, and ` direction LR` in a C4 diagram
+  is rejected with a space by every version that counts. For a gap in an
+  `accDescr` block only the line as printed counts, so `accDescr {`, U+2028, and
+  `direction} direction LR` is printed `accDescr: direction`, with
+  `direction LR` on the next line. In flowcharts and swimlane diagrams, the
   [rule for semicolons](./flowchart.md#semicolons) also applies to gaps before
   marks and words. In other diagrams, such a gap stays as written on a line
   where the line rule ignores a `;`, as the line is written or with a space in
@@ -2439,7 +2446,28 @@ characters as escapes too (see
   agentflow ls-before-a-direction-statement-on-its-line-kept] [test:
   accessibility blocks: requirement ls-after-a-directive-before-direction-kept]
   [test: accessibility blocks: requirement
-  ls-on-a-later-line-before-direction-kept]
+  ls-on-a-later-line-before-direction-kept] [test: accessibility blocks: er
+  ls-before-a-direction-statement-that-moves-converted] [test: accessibility
+  blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: flowchart
+  ls-before-a-word-and-a-direction-statement-that-moves-converted] [test:
+  accessibility blocks: requirement
+  ls-before-a-word-and-a-direction-statement-that-moves-converted] [test:
+  accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept]
+  [test: accessibility blocks: requirement
+  ls-before-a-string-on-the-line-after-the-keyword-converted] [test:
+  accessibility blocks: er
+  ls-between-the-keyword-and-the-brace-before-a-direction-string] [test:
+  accessibility blocks: er
+  line-break-between-the-keyword-and-the-brace-before-a-direction-string] [test:
+  accessibility blocks: er ls-twice-before-a-direction-statement-on-its-line]
+  [test: accessibility blocks: er
+  ls-before-a-direction-statement-on-a-line-kept-for-a-direction-text] [test:
+  accessibility blocks: flowchart ls-before-a-word-on-a-line-kept-after-a-word]
+  [test: accessibility blocks: er
+  ls-before-a-word-after-a-direction-statement-that-moves-converted] [test:
+  accessibility blocks: er
+  ls-before-a-string-before-a-direction-on-the-next-line-converted]
 
   [test: quadrant drops U+2028 at the start of a title before a point] [test:
   quadrant drops U+2029 at the start of a title before a point] [test: quadrant

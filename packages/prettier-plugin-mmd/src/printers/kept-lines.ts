@@ -4,6 +4,10 @@ import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { findClassKeptLines } from "./class-kept-lines.ts"
+import { findErKeptLines } from "./er-kept-lines.ts"
+import { findRequirementKeptLines } from "./requirement-kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
@@ -4088,31 +4092,168 @@ function segmentHoldsDirection(
   return false
 }
 
+/** Whether a text holds an LF, a CR, a U+2028, or a U+2029. */
+export function holdsLineTerminator(text: string): boolean {
+  return [...text].some((character) => "\n\r\u2028\u2029".includes(character))
+}
+
+/**
+ * The direction line of a statement of an `accDescr` block. An agentflow
+ * diagram has the direction line of a flowchart, which the other separator
+ * rules of this module do not read in it.
+ */
+function descriptionDirectionRule(
+  source: Source,
+): DirectionLineRule | undefined {
+  const type = source.root.body.type
+  return directionLineRules.get(
+    type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
+  )
+}
+
 /**
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
  * `to` makes a direction line of a line of an `accDescr` block: the gap stands
- * in the block, and a direction line follows `to` with no other such character
- * between. The block is printed on an indented line, where the lexer tries the
- * direction line first, also in the diagram types whose marks it reads before a
- * direction line elsewhere. An agentflow diagram has the direction line of a
- * flowchart.
+ * in the block, and a direction line follows `to` on the printed line with no
+ * other such character between. The block is printed on an indented line, where
+ * the lexer tries the direction line first, also in the diagram types whose
+ * marks it reads before a direction line elsewhere. A line terminator before the
+ * `{` stays, so a direction line that starts before it does not reach the gap.
  */
 function joinsDescriptionIntoDirectionLine(
   source: Source,
   from: number,
   to: number,
 ): boolean {
+  const rule = descriptionDirectionRule(source)
+  if (rule === undefined) return false
+  const block = findHoldingStatement(source, from)
+  if (!block?.type.endsWith("AccDescrBlockStatement")) return false
+  const read = textRead(source, block.range[0], from)
+  const brace = read.indexOf("{")
+  if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
+  const [, end] = findPrintedLine(source, block, to)
+  const [segment] = readSegments(source, to, end)
+  return segmentHoldsDirection(source, segment, rule)
+}
+
+/**
+ * Whether a direction line keeps the gap from `from` to `to`, which a word
+ * follows: the line of `to` holds one. A statement that follows an `accDescr`
+ * block on its line moves away with the direction lines that it holds, so for a
+ * gap of the block only the printed line counts. A state diagram prints a line
+ * that keeps a U+2028 or U+2029 as written, so there the whole line counts.
+ */
+function holdsDirectionLineBeforeWord(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
   const type = source.root.body.type
-  const rule = directionLineRules.get(
-    type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
+  const rule = directionLineRules.get(type)
+  const block =
+    rule === undefined || type === "StateDiagram"
+      ? undefined
+      : findHoldingStatement(source, from)
+  if (rule === undefined || !block?.type.endsWith("AccDescrBlockStatement"))
+    return directionStretchesOf(source, to).length > 0
+  return readSegments(source, ...findPrintedLine(source, block, to)).some(
+    (segment) => segmentHoldsDirection(source, segment, rule),
   )
+}
+
+/**
+ * The part of the line of `offset` that is printed on one line with the
+ * statement `block`: from the statement, up to its end and the comments and
+ * directives after it, as another statement on the line moves to a line of its
+ * own. A kept line, whose statements stay together, counts whole, and so does
+ * a line of a diagram type whose kept lines `findStayingLines` does not find.
+ */
+function findPrintedLine(source: Source, block: Node, offset: number): Range {
+  const start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const kept = findStayingLines(source)
+  if (kept === null || kept.joined.has(start) || kept.verbatim.has(start))
+    return [start, end]
+  const next = findTokensBetween(source, block.range[1], end).find(
+    (token) => token.type !== "Directive",
+  )
+  return [Math.max(start, block.range[0]), next?.range[0] ?? end]
+}
+
+const stayingLinesBySource = new WeakMap<Source, KeptLines | null>()
+
+/**
+ * The kept lines of a diagram that reads a direction line in a description
+ * block, as its printer passes them to `printBlock`, or null for a C4 diagram,
+ * whose kept lines depend on an option. The lines are found once for a source.
+ */
+function findStayingLines(source: Source): KeptLines | null {
+  let kept = stayingLinesBySource.get(source)
+  if (kept === undefined) {
+    const found = findOwnKeptLines(source)
+    kept = found === null ? null : completeKeptLines(source, found)
+    stayingLinesBySource.set(source, kept)
+  }
+  return kept
+}
+
+/** The kept lines of the diagram type of a source (see `findStayingLines`). */
+function findOwnKeptLines(source: Source): KeptLines | null {
+  switch (source.root.body.type) {
+    case "AgentflowDiagram":
+      return findAgentflowKeptLines(source)
+    case "ClassDiagram":
+      return findClassKeptLines(source)
+    case "ErDiagram":
+      return findErKeptLines(source)
+    case "FlowchartDiagram":
+      return findFlowchartKeptLines(source)
+    case "RequirementDiagram":
+      return findRequirementKeptLines(source)
+    default:
+      return null
+  }
+}
+
+/**
+ * Whether the form with the `:` of a description block that ends at `end`, with
+ * the text `text`, makes a direction line: the text ends with `direction`, and
+ * what follows the block starts with a direction value, which the direction line
+ * reads across the line break that ends the text. A U+2028 or U+2029 in the text
+ * stops the direction line before the `direction`. Between the block and the
+ * value, a `;` is dropped or keeps the block as written, unless `staysPrinted`
+ * says that it is printed, and a comment of `%%` and whitespace is printed `%%`,
+ * which mermaid.js does not remove.
+ */
+export function joinsTextWithDirectionValue(
+  source: Source,
+  text: string,
+  end: number,
+  staysPrinted: (offset: number) => boolean,
+): boolean {
+  const rule = descriptionDirectionRule(source)
+  if (rule === undefined) return false
+  const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
   if (
-    rule === undefined ||
-    !findHoldingStatement(source, from)?.type.endsWith("AccDescrBlockStatement")
+    !read.endsWith("direction") ||
+    read.includes("\u2028") ||
+    read.includes("\u2029")
   )
     return false
-  const [segment] = readSegments(source, to, lineEndOf(source, to))
-  return segmentHoldsDirection(source, segment, rule)
+  let position = skipRemoved(source, end)
+  while (
+    position < source.text.length &&
+    (isWhitespace(source.text[position]) ||
+      (source.text[position] === ";" && !staysPrinted(position)))
+  )
+    position = skipRemoved(source, position + 1)
+  return (
+    findDirectionValueAt(source, position, rule) !== undefined &&
+    !findTriviaBetween(source, end, position).some(
+      (item) => source.text.slice(...item.range).trim() === "%%",
+    )
+  )
 }
 
 /**
@@ -4180,7 +4321,15 @@ export function findDirectionValueEnd(
     else if (!isDropped(position)) break
     position = skipRemoved(source, position + 1)
   }
-  if (!separated) return undefined
+  return separated ? findDirectionValueAt(source, position, rule) : undefined
+}
+
+/** Where a direction value of the rule that starts at `position` ends. */
+function findDirectionValueAt(
+  source: Source,
+  position: number,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+): number | undefined {
   const second = skipRemoved(source, position + 1)
   const value = textRead(
     source,
@@ -4295,7 +4444,7 @@ export function printsSeparatorGapAsSpaces(
     !joinsDescriptionIntoDirectionLine(source, from, to) &&
     (!(startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
-      : directionStretchesOf(source, to).length > 0) ||
+      : holdsDirectionLineBeforeWord(source, from, to)) ||
       keepsDirectionReading(source, from, to))
   )
 }

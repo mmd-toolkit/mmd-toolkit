@@ -7,6 +7,8 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
   printsSeparatorGapAsSpaces,
+  joinsTextWithDirectionValue,
+  holdsLineTerminator,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { findTriviaBetween, isWhitespace, textRead } from "./source.ts"
@@ -298,6 +300,9 @@ function readBlockText(
     (apart &&
       bodiesReadingDirectionLines.has(source.root.body.type) &&
       spelled.toLowerCase().includes("direction")) ||
+    joinsTextWithDirectionValue(source, spelled, statement.range[1], (offset) =>
+      isEmptyStatementInBlock(source, [offset, offset + 1]),
+    ) ||
     (source.root.diagramType === "treeView" &&
       [...spelled].some((character) =>
         treeviewBoxCharacters.includes(character),
@@ -638,14 +643,6 @@ function isWhitespaceBetween(
 /** Whether a token is a text of whitespace only. */
 function isBlank(token: Token): boolean {
   return token.type === "RawText" && token.value.trim() === ""
-}
-
-/**
- * Whether a text holds a character that ends a line for a rule that reads from
- * the start of a line to its end: LF, CR, U+2028, or U+2029.
- */
-function holdsLineTerminator(text: string): boolean {
-  return [...text].some((character) => "\n\r\u2028\u2029".includes(character))
 }
 
 /**

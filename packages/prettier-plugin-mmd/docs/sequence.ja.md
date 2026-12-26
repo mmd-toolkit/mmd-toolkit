@@ -2287,9 +2287,13 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   そこの記号の前の隙間はほかと同じに印字します。
   `accDescr` ブロックの中の隙間は、これに当たりません。
   ブロックは字下げした行にあり、そこでは方向の行が先に読まれます。
-  そのため flowchart、agentflow 図、ER 図、requirement 図では、
-  ブロックの中の隙間は、記号の前も語の前も、
+  そのため flowchart、swimlane 図、agentflow 図、ER 図、requirement 図では、
+  ブロックの中の隙間は、記号の前も語の前も、印字する行で、
   ほかの U+2028 か U+2029 を挟まずに方向の行が続くときに残します。
+  ブロックの後ろの文は、行が文をまとめて保つ場合を除いて別の行に移るので、
+  その方向の行は数えません。
+  `{` より前に改行、U+2028、U+2029 がある場合も、方向の行はそれを越えないので、
+  このためには残しません。
   空白にすると、ER 図と requirement 図の `accDescr {`、U+2028、
   `"direction LR"}` は、数える版の一部で違う図になります。
   flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
@@ -2304,6 +2308,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction TB]` は、空白に替えると、対象の版すべてで描きが変わります。
   C4 の `title`、U+2028、` direction LR` は、空白に替えると、
   対象のどの版も拒否します。
+  `accDescr` ブロックの中の隙間では、印字する行だけを数えます。
+  そのため `accDescr {`、U+2028、`direction} direction LR` は、
+  `accDescr: direction` と、次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
   [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
   ほかの図では、行の規則が `;` を無視する行でも、
@@ -2525,6 +2532,19 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: accessibility blocks: agentflow ls-before-a-direction-statement-on-its-line-kept]
   [test: accessibility blocks: requirement ls-after-a-directive-before-direction-kept]
   [test: accessibility blocks: requirement ls-on-a-later-line-before-direction-kept]
+  [test: accessibility blocks: er ls-before-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: flowchart ls-before-a-word-and-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: requirement ls-before-a-word-and-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: state ls-before-a-word-and-a-direction-statement-kept]
+  [test: accessibility blocks: requirement ls-before-a-string-on-the-line-after-the-keyword-converted]
+  [test: accessibility blocks: er ls-between-the-keyword-and-the-brace-before-a-direction-string]
+  [test: accessibility blocks: er line-break-between-the-keyword-and-the-brace-before-a-direction-string]
+  [test: accessibility blocks: er ls-twice-before-a-direction-statement-on-its-line]
+  [test: accessibility blocks: er ls-before-a-direction-statement-on-a-line-kept-for-a-direction-text]
+  [test: accessibility blocks: flowchart ls-before-a-word-on-a-line-kept-after-a-word]
+  [test: accessibility blocks: er ls-before-a-word-after-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: er ls-before-a-string-before-a-direction-on-the-next-line-converted]
 
   [test: quadrant drops U+2028 at the start of a title before a point]
   [test: quadrant drops U+2029 at the start of a title before a point]
