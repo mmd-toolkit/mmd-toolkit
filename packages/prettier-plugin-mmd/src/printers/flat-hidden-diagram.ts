@@ -268,10 +268,21 @@ export function createFlatHiddenDiagramPrinter<
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
-    return [
-      printAsWritten(source, diagram.range[0], first.start),
-      printDiagramBlock(source, header, block, options, bodyDepth),
-    ]
+    const printed = printDiagramBlock(source, header, block, options, bodyDepth)
+    // Without its colon, the header word must not meet a `;` once mermaid.js
+    // removes the directives, or it reads no diagram type. The printed text
+    // says so, whatever printed the line (docs/compatibility.md, The colon
+    // after a header).
+    if (
+      source.root.body.type === "CynefinDiagram" &&
+      source.keepsHeaderColon !== true &&
+      meetsSemicolon(source, printed, [first.start, first.end])
+    )
+      return print(path, options, _print, {
+        ...source,
+        keepsHeaderColon: true,
+      })
+    return [printAsWritten(source, diagram.range[0], first.start), printed]
 
     /**
      * The rule of the gap before an item that stays on the line of another.
@@ -627,13 +638,51 @@ function staysApart(header: Doc, line: Doc): boolean {
   return isSpaceOrTab(next) || next === "\n" || next === "\r"
 }
 
-/** The printed text without its directives. */
-function textBesideDirectives(printed: Doc): string {
-  let rest = printer.printDocToString(printed, {
+/**
+ * Whether a `;` follows the header word, which starts at `range`, in the
+ * printed text once mermaid.js has removed the directives. It removes them
+ * twice: first those of the tree, each found by its text, since no mark ends
+ * one that is not closed, which also takes the whitespace after it; then what
+ * that brings together, as around a nested directive.
+ */
+function meetsSemicolon(source: Source, printed: Doc, range: Range): boolean {
+  const word = source.text.slice(...range)
+  const text = printDoc(printed)
+  if (!text.startsWith(word)) return false
+  let rest = text.slice(word.length)
+  let from = 0
+  for (const directive of source.root.directives) {
+    // One before the header is not in the printed text, and its text may be
+    // that of a later one.
+    if (directive.range[0] < range[1]) continue
+    const written = source.text.slice(...directive.range)
+    const found = rest.indexOf(written, from)
+    if (found < 0) continue
+    let end = found + written.length
+    while (
+      !directive.closed &&
+      end < rest.length &&
+      isWhitespace(rest.charAt(end))
+    )
+      end++
+    rest = rest.slice(0, found) + rest.slice(end)
+    from = found
+  }
+  return textBesideDirectives(rest).startsWith(";")
+}
+
+/** The printed text on lines of any width. */
+function printDoc(printed: Doc): string {
+  return printer.printDocToString(printed, {
     printWidth: Number.POSITIVE_INFINITY,
     tabWidth: 2,
     useTabs: false,
   }).formatted
+}
+
+/** The printed text without its directives. */
+function textBesideDirectives(printed: Doc): string {
+  let rest = printDoc(printed)
   for (let open = rest.indexOf("%%{"); open >= 0; open = rest.indexOf("%%{")) {
     const close = rest.indexOf("}%%", open)
     rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))

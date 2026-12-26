@@ -1,6 +1,6 @@
 import type { Node, Range, VennStatement } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsKeptSemicolon, lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -128,6 +128,22 @@ export function isImplicitVennUnit(unit: VennUnit): boolean {
 }
 
 /**
+ * Whether only spaces, tabs, and `;` stand from `from` to `end`, beside what
+ * mermaid.js removes before it reads the line.
+ */
+function holdsOnlyBlanks(source: Source, from: number, end: number): boolean {
+  for (
+    let offset = skipRemoved(source, from);
+    offset < end;
+    offset = skipRemoved(source, offset + 1)
+  ) {
+    const character = source.text[offset]
+    if (!isSpaceOrTab(character) && character !== ";") return false
+  }
+  return true
+}
+
+/**
  * Values are indivisible. Punctuation uses the tree's complete name, label,
  * number and style units, never a second lexer (docs/venn.md, Name lists,
  * Labels, Sizes and numbers, Style properties and Title).
@@ -135,9 +151,19 @@ export function isImplicitVennUnit(unit: VennUnit): boolean {
 export function layoutVennStatement(
   source: Source,
   statement: VennStatement,
+  printedLineEnd: number,
 ): AtomLayout {
   const [start, end] = statement.range
   if (statement.type === "VennIgnoredText") return keptAsWritten(start, end)
+  // A title of spaces and tabs only stays as written, also where a `;` that the
+  // line rule ignores, or a directive beside it, stands among them
+  // (docs/venn.md, Title).
+  if (
+    statement.type === "VennTitleStatement" &&
+    holdsKeptSemicolon(source, start, end) &&
+    holdsOnlyBlanks(source, start + "title".length, end)
+  )
+    return keptAsWritten(start, end)
   if (
     statement.type === "VennTitleStatement" &&
     hasTriviaBesidesTrailingDirectives(source, start, end)
@@ -230,15 +256,18 @@ export function layoutVennStatement(
         ? []
         : [sizeStart],
   )
-  // A `;` on the line is read by the line rule of mermaid.js, which ignores
-  // it or not by whether whitespace lies between a `:` and a `#`: the gap
-  // after the colon of a property or of a size keeps whether it holds
+  // A `;` on the printed line is read by the line rule of mermaid.js, which
+  // ignores it or not by whether whitespace lies between a `:` and a `#`: the
+  // gap after the colon of a property or of a size keeps whether it holds
   // whitespace (docs/venn.md, Style properties and Line rule and kept lines).
-  const keepsColonGap = holdsKeptSemicolon(
-    source,
-    start,
-    lineEndOf(source, start),
-  )
+  const keepsColonGap = holdsKeptSemicolon(source, start, printedLineEnd)
+  // A `;` between `title` and its text is one that the line rule ignores, and
+  // the whitespace beside it can be part of the title (docs/venn.md, Title).
+  const textAfterSemicolon =
+    statement.type === "VennTitleStatement" &&
+    holdsKeptSemicolon(source, start, statement.value.range[0])
+      ? statement.value
+      : null
   for (let index = 1; index < atoms.length; index++) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
@@ -247,6 +276,21 @@ export function layoutVennStatement(
     const afterColon = colonValueStarts.has(atom.start)
     const beforeSizeColon =
       text === ":" && atoms[index + 1]?.start === sizeStart
+    if (textAfterSemicolon !== null) {
+      // Each gap there keeps whether it holds whitespace. The blanks that start
+      // the text are printed as one space, unless a declared `white-space`
+      // draws them: then they stay as written.
+      const [from, to] = textAfterSemicolon.range
+      const startsWithRun =
+        atom.start === from &&
+        isSpaceOrTab(source.text[from]) &&
+        !isReachedByWhiteSpace(source, from, to)
+      rules.set(
+        atom.start,
+        previous.end === atom.start && !startsWithRun ? "none" : "space",
+      )
+      continue
+    }
     // The text of a title stands after one space (docs/venn.md, Title).
     if (
       statement.type === "VennTitleStatement" &&
