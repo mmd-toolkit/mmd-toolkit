@@ -210,7 +210,7 @@ end of a statement or of a subgraph name, that the rule ignores only once an
 `end` after it goes to a line of its own, with only whitespace between the two:
 in `x["style:#y"]; w-->direction; end;` in a subgraph, the line is split at the
 first formatting. Where a directive or an empty description block stands between
-them, the line stays as it was.
+them, the line keeps its statements together.
 
 [fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
@@ -1343,10 +1343,11 @@ it as two lines. Where the `;` that the rule ignores goes to the other line with
 the `end`, a `;` before the `end` can be the one that it ignores on the line
 that is left. It is taken for ignored where the statements of that line stay
 together, as they do for a `;` in a value or a word such as `click`, or where
-the `;` ends its line and the rule matches from the statement before it. It is
-then dropped where it ends that line, as in
-`x["style:#x"]-->direction; end; end`, and otherwise the whitespace beside it is
-printed as around any ignored `;`, as in
+the `;` ends its line and the rule matches from the statement before it. At the
+end of that line, it stays where the statements stay together, as in
+`x["style:#y"]; c["a;b"]; w; end;`, and is dropped elsewhere, as in
+`x["style:#x"]-->direction; end; end`. Before the end of the line, the
+whitespace beside it is printed as around any ignored `;`, as in
 `R["style:#x"]-->click;V[review];%%{init: {}}%% accDescr {} end;`. In
 `x["style:#y"]; w; %%{init: {}}%% end;` the statements go to lines of their own,
 so the `;` after `w` only separates statements. Where the ignored `;` stays
@@ -1354,6 +1355,7 @@ before the `end`, no other `;` is taken for ignored in its place, as in
 `accDescr {};accDescr {};end`.
 
 [fixture: semicolons/moved-end-ignored-semicolon-at-line-end-dropped] [fixture:
+semicolons/moved-end-ignored-semicolon-at-end-of-kept-line-kept] [fixture:
 semicolons/moved-end-ignored-semicolon-before-directive-and-block] [fixture:
 semicolons/moved-end-ignored-semicolon-stays-before-end] [fixture:
 semicolons/moved-end-ignored-semicolon-swimlane-at-line-end-dropped] [fixture:
