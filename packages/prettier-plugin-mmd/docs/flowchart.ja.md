@@ -5828,6 +5828,10 @@ markdown 文字列や swimlane 図でも同じで、
 
 [fixture: subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]
 [fixture: subgraph-header/name-several-words-blanks-around-ignored-semicolon-dropped]
+[fixture: subgraph-header/name-several-words-tab-after-ignored-semicolon-dropped]
+[fixture: subgraph-header/name-quoted-ignored-semicolon-and-blanks-dropped]
+[fixture: subgraph-header/name-markdown-ignored-semicolon-and-blanks-dropped]
+[fixture: subgraph-header/name-swimlane-ignored-semicolon-and-blanks-dropped]
 [fixture: subgraph-header/name-several-words-ignored-semicolon-before-directive-kept]
 
 行の規則が無視する `;` がタイトルのない 1 語の名前の終わりにある行では、

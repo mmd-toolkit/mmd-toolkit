@@ -16560,8 +16560,8 @@ and no directive stands before it, it takes the colon in the same formatting
 that moves `end` to the next line. A block that keeps its braces, with a
 directive before its text or with text on two lines, loses the `;`, which then
 ends the line, as where `end` is written on a later line. That `;` stays where a
-directive follows it, and where its line holds another `;`, which the line rule
-would ignore instead.
+directive follows it, and where its line holds another `;`. Where that one
+stands after `style:#`, the line rule would ignore it instead.
 
 [fixture:
 flowchart/statements-one-per-line/multiline-description-before-subgraph-end-takes-colon]
@@ -16573,6 +16573,8 @@ agentflow/kept-lines/global-body-multiline-description-before-end-takes-colon]
 agentflow/kept-lines/flow-header-multiline-description-before-end-takes-colon]
 [fixture:
 flowchart/statements-one-per-line/multiline-directive-description-before-subgraph-end]
+[fixture:
+flowchart/statements-one-per-line/multiline-two-line-description-before-later-end]
 [fixture:
 agentflow/kept-lines/global-header-multiline-directive-description-before-end]
 [fixture:
@@ -16591,6 +16593,8 @@ agentflow/kept-lines/global-header-multiline-description-directive-before-semico
 agentflow/kept-lines/global-header-multiline-description-directive-after-semicolon-kept]
 [fixture:
 agentflow/kept-lines/global-header-multiline-description-second-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/multiline-description-semicolon-before-style-kept]
 
 With two [flowchart](./flowchart.md#statements-one-per-line) description blocks
 on one line, printing the first with a colon ends the line after its text. The

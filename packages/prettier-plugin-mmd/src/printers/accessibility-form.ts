@@ -753,9 +753,9 @@ export function printDescriptionBeforeSemicolon(
  * which keeps its braces over several lines, where only spaces and tabs follow
  * it up to `end`, the closing of the enclosing block, which moves off the line.
  * It then ends the printed line and is dropped, as where the closing is written
- * on a later line. It stays where its line holds another `;`, which the line
- * rule would ignore instead (docs/compatibility.md, A description block on one
- * line).
+ * on a later line. It stays where its line holds another `;`: after `style:#`,
+ * the line rule would ignore that one instead (docs/compatibility.md, A
+ * description block on one line).
  */
 export function findSemicolonBeforeMovedClosing(
   source: Source,

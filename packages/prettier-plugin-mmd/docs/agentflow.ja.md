@@ -2856,6 +2856,7 @@ click で終わる名前が読むことになる所では印字しません。
 [fixture: kept-lines/global-body-description-before-end-takes-colon]
 [fixture: kept-lines/global-header-empty-description-space-before-semicolon-dropped]
 [fixture: kept-lines/global-header-description-directive-before-brace-kept-spacing]
+[fixture: kept-lines/global-header-description-directive-in-braces-kept-spacing]
 
 `A-->click;flow f` でフローが始まるときも、本文を字下げし、
 `X-->Y` を `X --> Y` と印字します。

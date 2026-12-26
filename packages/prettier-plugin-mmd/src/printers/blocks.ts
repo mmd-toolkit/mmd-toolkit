@@ -1654,7 +1654,7 @@ export function printBlock<Statement extends Positioned>(
    * here, and the rule that ignores a `;` of this part ignores it on the whole
    * line.
    */
-  function printedLineOf(stretch: Stretch, last: Statement): Range {
+  function lineRuleRangeOf(stretch: Stretch, last: Statement): Range {
     const opensBlock = !bounds.isTopLevel && stretch.start === bounds.start
     return [
       opensBlock ? stretch.start : lineStartOf(source, last.range[0]),
@@ -1884,7 +1884,7 @@ export function printBlock<Statement extends Positioned>(
             covered.at(-2),
             last,
             rules.editsBefore,
-            printedLineOf(stretch, last),
+            lineRuleRangeOf(stretch, last),
           )
     const leftSemicolon =
       rules.editsBefore !== undefined &&

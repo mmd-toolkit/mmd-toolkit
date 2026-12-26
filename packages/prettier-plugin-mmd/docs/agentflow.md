@@ -2648,6 +2648,7 @@ kept-lines/global-header-description-directive-after-semicolon-takes-colon]
 kept-lines/global-header-empty-description-space-before-semicolon-dropped]
 [fixture:
 kept-lines/global-header-description-directive-before-brace-kept-spacing]
+[fixture: kept-lines/global-header-description-directive-in-braces-kept-spacing]
 
 When `A-->click;flow f` opens a flow, the formatter indents the body and prints
 `X-->Y` as `X --> Y`. On the next line, `B-->click;` keeps the style and the
