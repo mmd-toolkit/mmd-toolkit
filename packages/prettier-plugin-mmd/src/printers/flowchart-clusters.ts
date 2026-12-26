@@ -392,7 +392,7 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-export function nameText(name: AgentflowName): string {
+function nameText(name: AgentflowName): string {
   return name.parts
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
@@ -425,7 +425,7 @@ function collectSubgraph(
  * no title and the name text holds whitespace, also at its ends, or whitespace
  * stands before a name of one word (see `hasSpaceBeforeOneWordName`).
  */
-export function subgraphId(
+function subgraphId(
   source: Source,
   statement: FlowchartSubgraphStatement,
   closed: number,

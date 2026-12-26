@@ -965,7 +965,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const breaks = rewrites.some(({ replacement }) => replacement === "\n")
     if (
       (semicolon !== undefined || breaks) &&
-      graph?.changesSemicolons(source, line, spacing, breaks)
+      graph?.changesSemicolons(source, line, spacing)
     ) {
       verbatim.set(line, text.length + (line - from))
       continue

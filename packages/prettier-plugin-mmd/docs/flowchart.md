@@ -580,16 +580,6 @@ statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
 statements-one-per-line/block-opening-gap-with-label]
 
-In a subgraph, a `;` that the space would start reading can also add a member.
-With `classDef k fill:#f00,stroke:red;style A fill:red;` before
-`accDescr {a:};accDescr{# d};`, the line ends in the text as written, since the
-`;` after `{a:}` would be read with `accDescr: # d`. The styles before an empty
-block stay as written for the same reason, as in
-`A-->click;style A fill:#f00,stroke:red;accDescr {};` in a subgraph.
-
-[fixture: statements-one-per-line/description-gap-before-member] [fixture:
-statements-one-per-line/style-before-empty-description-member]
-
 With `C["q:"];accDescr%%{wrap}%%{# d};` after `B:[ #z]` on that line, the
 directive puts the colon on the line before the label is spaced. The `;` would
 already be part of the description at that point, so keep the line as written.
@@ -659,76 +649,6 @@ statements-one-per-line/directive-between-descriptions-before-end] [fixture:
 statements-one-per-line/two-descriptions-after-label-before-end] [fixture:
 statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
-The same holds where `end` is on a later line and the last block ends its line
-with a `;`, with only whitespace or a directive between the blocks, as in
-`accDescr{%%{init: {}}%%# a} accDescr {d};` after `B["style:"];`: the split
-would make mermaid.js read the last `;`, a member of the subgraph. With a `;`
-between the blocks, or where the subgraph holds that member already, the line
-splits.
-
-[fixture: statements-one-per-line/two-descriptions-before-new-member] [fixture:
-statements-one-per-line/two-adjacent-descriptions-before-new-member] [fixture:
-statements-one-per-line/two-descriptions-with-directive-before-new-member]
-[fixture:
-statements-one-per-line/two-descriptions-after-semicolon-before-later-end]
-[fixture:
-statements-one-per-line/two-descriptions-after-member-before-later-end]
-
-A `;` adds a member where mermaid.js reads a `;`, the `}` of a description block
-with a text, or the `end` of an inner subgraph before it. A directive or an
-empty block between them does not count. So the line stays as written with
-`accDescr %%{x}%%{style:#x}end;` in a nested subgraph, and with `;` after
-`accDescr {}%%{init: {}}%%`. The split goes ahead where the `;` ends a vertex,
-as in `B accDescr {};`.
-
-[fixture: statements-one-per-line/description-before-inner-end] [fixture:
-statements-one-per-line/description-before-member-after-directive] [fixture:
-statements-one-per-line/description-before-empty-block-separator]
-
-It also goes ahead where the member adds nothing. The subgraph may hold it
-already, from an earlier `;`, as after `A-->click;;`, from a text that is `;`,
-as in `accTitle: ;` and `accDescr {;}`, or from an inner subgraph whose id is
-`;`. Or a subgraph that ends before this one does may hold it, an inner one or
-an earlier one, since mermaid.js lists a member only in the first subgraph that
-gets it. A subgraph whose id is `;` never lists the member, since mermaid.js
-leaves the id of a subgraph out of its own members, and a `;` in it does not
-keep a later subgraph from listing it. The printed text may also give the member
-to a subgraph. A `;` right after empty description blocks that follow the
-header, or a statement with no `;` between, ends that header or statement as
-written and is no empty statement. Where the printer breaks the line before one
-of these blocks and the `;` stays after them, as before `A-->click;`, the
-printed text holds that `;` as a statement of the subgraph. A `;` that the block
-leaves behind, as before `end`, or that stays on the line where the blocks start
-is no member, and neither is one after a description block with a text.
-
-[fixture: statements-one-per-line/description-before-repeated-member] [fixture:
-statements-one-per-line/end-moves-after-title-member] [fixture:
-statements-one-per-line/end-moves-after-description-line-member] [fixture:
-statements-one-per-line/end-moves-after-block-member] [fixture:
-statements-one-per-line/description-before-inner-member] [fixture:
-statements-one-per-line/description-before-earlier-subgraph-member] [fixture:
-statements-one-per-line/end-moves-after-inner-subgraph-id-member] [fixture:
-statements-one-per-line/end-moves-in-subgraph-with-semicolon-id] [fixture:
-statements-one-per-line/end-kept-after-subgraph-with-semicolon-id] [fixture:
-statements-one-per-line/description-split-after-title-member] [fixture:
-statements-one-per-line/description-split-after-description-line-member]
-[fixture: statements-one-per-line/description-split-after-block-member]
-[fixture: statements-one-per-line/end-moves-after-header-semicolon-member]
-[fixture:
-statements-one-per-line/end-moves-after-header-semicolon-member-after-directive]
-[fixture:
-statements-one-per-line/end-moves-after-member-semicolon-after-statement-block]
-[fixture:
-statements-one-per-line/end-moves-after-member-semicolon-on-multiline-header]
-[fixture:
-statements-one-per-line/end-moves-after-member-semicolon-after-adjacent-blocks]
-[fixture:
-statements-one-per-line/end-kept-after-semicolon-after-description-with-text]
-[fixture: statements-one-per-line/end-kept-before-later-header-semicolon-member]
-[fixture: statements-one-per-line/end-kept-after-header-semicolon-left-behind]
-[fixture:
-statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
-
 A line also stays as written where the split would let an `accTitle:` or
 `accDescr:` line, with or without a directive before its `:`, take a `;` that
 the rule had ignored, as in `accDescr %%{x}%%{style:#x}accTitle: label;`.
@@ -757,12 +677,6 @@ as the separator. At the top level the formatter prints
 lines.
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
-
-In a subgraph the second `;` of the two is a member, which ending the line after
-`a` would lose, so the line stays as written.
-
-[fixture:
-statements-one-per-line/two-descriptions-after-double-semicolon-in-subgraph]
 
 After `A-->click;style A fill:#f00,stroke:red;`, the formatter prints
 `accDescr {a};accDescr {d};` as `accDescr { a };accDescr: d;`. With a directive
@@ -793,27 +707,23 @@ The line also stays as written where a statement follows the first block, as
 [fixture: statements-one-per-line/description-before-statement-after-style]
 
 The `end` of a subgraph stays on a kept line where ending the line before it
-would change how a `;` is read. The line rule could then ignore a `;` that
-separates two statements: in
+would make the line rule ignore a `;` that the text needs. It may separate two
+statements: in
 `B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;`,
-mermaid.js rejects the text without the `;` before `accDescr`. It could also
-ignore a `;` of a value, as in `accDescr {x;y}end;`, or a `;` that is a member
-of the subgraph.
+mermaid.js rejects the text without the `;` before `accDescr`. It may also be
+part of a value, as in `accDescr {x;y}end;`.
 
 [fixture: statements-one-per-line/end-kept-before-separator-after-style]
 [fixture: statements-one-per-line/end-kept-before-separator-after-label]
 [fixture: statements-one-per-line/end-kept-before-semicolon-in-value] [fixture:
-statements-one-per-line/swimlane-end-kept-before-semicolon-in-value] [fixture:
-statements-one-per-line/end-kept-before-member]
+statements-one-per-line/swimlane-end-kept-before-semicolon-in-value]
 
 Where the only `;` that the split makes the rule ignore ends the line and no
-statement needs it, as in `B["style:#x"];C;end;`, the `end` moves. So it does
-where the `;` is a member that adds nothing, as above.
+statement needs it, as in `B["style:#x"];C;end;`, the `end` moves.
 
 [fixture: statements-one-per-line/end-moves-after-ignored-semicolon-at-line-end]
 [fixture: statements-one-per-line/end-moves-on-line-kept-for-click] [fixture:
-statements-one-per-line/end-moves-after-vertex-shape] [fixture:
-statements-one-per-line/end-moves-after-repeated-member]
+statements-one-per-line/end-moves-after-vertex-shape]
 
 It moves too where the spacing that the line gets ends the match of the line
 rule, so that no `;` is ignored. In
