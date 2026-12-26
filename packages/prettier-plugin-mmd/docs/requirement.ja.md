@@ -2519,10 +2519,13 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 字下げは `title` と一緒には読まれないので、
 ほかのディレクティブの行と同じく字下げします。
-コメント行の前にあるディレクティブの行も、
-mermaid.js がコメントと一緒に取り除くので字下げします。
-ディレクティブの間に空白がある行は、前に空行を置き ([空行](#空行)を参照)、
-字下げします。
+mermaid.js が取り除くコメント行 (`%% c` など) の前では、
+ディレクティブの行もコメントと一緒に取り除かれるので字下げします。
+mermaid.js が `title` の後に読む最初の行で、
+ディレクティブの間に空白がある場合は、
+その行の前に空行を置き ([空行](#空行)を参照)、字下げします。
+1 桁目に置いたディレクティブの行の下では、そうした行も 1 桁目に置き、
+ディレクティブの行の段をそろえます。
 引用符で囲んだ `title` の後と、`class`、`classDef`、
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
@@ -2534,6 +2537,8 @@ mermaid.js がコメントと一緒に取り除くので字下げします。
 [fixture: directives/spaced-directives-after-title-before-relationship]
 [fixture: directives/directive-after-title-before-comment]
 [fixture: directives/directives-after-title-around-comment]
+[fixture: directives/directive-after-title-before-hash-comment]
+[fixture: directives/spaced-directives-below-first-column]
 [fixture: directives/spaced-directives-after-title-and-comment]
 [fixture: directives/title-blank-and-directive-before-brace]
 [fixture: directives/title-blank-and-directive-at-end]
