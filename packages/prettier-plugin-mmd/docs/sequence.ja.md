@@ -2368,6 +2368,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   quadrant chart の `title`、U+2029、`style:#x;` は `title style:#x` と印字し、
   sequence 図の `A->>B`、U+2028、`: foo; C->>D: style x:#f00;` は、
   `A ->> B: foo` と `C ->> D: style x:#f00;` の 2 行に印字します。
+  整形が `end` や、`else` などの区分のキーワードを別の行に置くときは、
+  見る行はその前で終わります。
+  loop の中の `A->>B`、U+2028、`: #35;; end # style:#x;` は、
+  `A ->> B: #35;;` と、次の行の `end # style:#x;` に印字します。
 
   [test: quadrant drops U+2029 before the colon of a point]
   [test: quadrant drops U+2029 in a title split from the header]
@@ -2407,6 +2411,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: class prints a space for U+2029 when only a directive holds a semicolon]
   [test: state keeps U+2029 before the colon of a description whose semicolon stays]
   [test: class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon]
+  [test: sequence drops U+2028 before a colon when end moves with its comment]
+  [test: sequence drops U+2029 before a colon when else moves with its comment]
+  [test: sequence keeps U+2028 before a colon when the comment keeps end on the message line]
+  [test: agentflow prints a space for U+2028 after the arrow when end moves with its comment]
+  [test: agentflow drops U+2028 before the title of an empty flow when end moves]
 
   行の最初の部分より前の U+2028 と U+2029 は、2 つの部分の間にないので、
   この項目では印字しません。

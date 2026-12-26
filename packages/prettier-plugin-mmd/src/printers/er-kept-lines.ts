@@ -1,5 +1,7 @@
 import { appendItems } from "./collections.ts"
-import type { ErStatement } from "@mmd-toolkit/ast"
+import type { ErStatement, Node } from "@mmd-toolkit/ast"
+import type { BlockRules } from "./blocks.ts"
+import { classifyErStatement, hasAttributeBlock } from "./er-layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
@@ -31,6 +33,27 @@ const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/** The lines and blocks that the block printer and the separator rule share. */
+export function erStatementLines(
+  source: Source,
+): Pick<BlockRules<Node>, "kept" | "holdsStatements" | "keptClosingJoin"> {
+  return {
+    kept: findErKeptLines(source),
+    // An ignored `;` after `end` still needs the line's `style` and `:#`
+    // trigger (diagrams/er.md, The statement context; docs/er.md,
+    // Statements one per line).
+    keptClosingJoin: " ",
+    holdsStatements: (node) => {
+      const classified = classifyErStatement(node)
+      return (
+        classified?.kind === "subgraph" ||
+        (classified?.kind === "entity" &&
+          hasAttributeBlock(source, classified.statement))
+      )
+    },
+  }
+}
 
 /** The starts of names that keep their gap after an older `class` keyword. */
 const classNameGapsBySource = new WeakMap<Source, ReadonlySet<number>>()

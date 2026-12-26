@@ -228,6 +228,27 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: U+2029, a directive, and a comment line at the start of the text of an accTitle line",
+    id: "usecase/comments/comment-region-acc-title-start-directive",
+    input: "usecase-beta\naccTitle :  \u2029%%{x}%% %% c\nfoo\n",
+    output: "usecase-beta\n  accTitle: \u2029%%{x}%% %% c\nfoo\n",
+    options: {},
+  },
+  {
+    name: "usecase: accTitle comment after U+2029, a directive, LF and U+2028",
+    id: "usecase/comments/acc-title-directive-lf-separator",
+    input: "usecase-beta\naccTitle:  \u2029%%{x}%%\n\u2028%% c\nfoo\n",
+    output: "usecase-beta\n  accTitle: \u2029%%{x}%%\n\u2028%% c\nfoo\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028, a directive, and a comment line at the start of the text of an accDescr line",
+    id: "usecase/comments/comment-region-acc-descr-start-directive",
+    input: "usecase-beta\naccDescr :  \u2028%%{x}%% %% c\nfoo\n",
+    output: "usecase-beta\n  accDescr: \u2028%%{x}%% %% c\nfoo\n",
+    options: {},
+  },
+  {
     name: "usecase: a comment region in the metadata of an actor, spaces around it",
     id: "usecase/comments/comment-region-08",
     input:
@@ -365,6 +386,48 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/comments/comment-region-stereotype-start-use-case",
     input: "usecase-beta\nA[a] <<   \u2029\n%% c\nlast    >>\n",
     output: "usecase-beta\n  A[a] <<   \u2029\n%% c\nlast>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2029, a directive, and a comment line at the start of the stereotype of an actor",
+    id: "usecase/comments/comment-region-stereotype-start-directive-actor",
+    input: "usecase-beta\nactor A <<  \u2029%%{x}%% %% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<\u2029%%{x}%% %% c\nrole>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2028, a directive, and a comment line at the start of the stereotype of a use case",
+    id: "usecase/comments/comment-region-stereotype-start-directive-use-case",
+    input: "usecase-beta\nA[a] <<   \u2028%%{x}%% %% c\nlast    >>\n",
+    output: "usecase-beta\n  A[a] <<\u2028%%{x}%% %% c\nlast>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 and a directive before a line break and a comment line at the start of the stereotype of an actor",
+    id: "usecase/comments/comment-region-stereotype-start-directive-line",
+    input: "usecase-beta\nactor A <<  \u2029  %%{x}%%\n%% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<\u2029  %%{x}%%\n%% c\nrole>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: a directive between two U+2029 before a stereotype comment",
+    id: "usecase/stereotypes/directive-between-separators",
+    input: "usecase-beta\nactor A <<  \u2029%%{x}%%\u2029%% c\nrole >>\n",
+    output: "usecase-beta\n  actor A << %%{x}%%\u2029 %% c\nrole >>\n",
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 and LF before a directive and a stereotype comment",
+    id: "usecase/stereotypes/line-break-before-directive",
+    input: "usecase-beta\nactor A <<  \u2029\n%%{x}%% %% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<  \u2029\n%%{x}%% %% c\nrole >>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype comment after U+2029, a directive, LF and U+2028",
+    id: "usecase/stereotypes/directive-lf-separator",
+    input: "usecase-beta\nactor A <<  \u2029%%{x}%%\n\u2028%% c\nrole >>\n",
+    output: "usecase-beta\n  actor A <<\u2029%%{x}%%\n\u2028 %% c\nrole>>\n",
     options: {},
   },
   {
@@ -659,6 +722,32 @@ export const usecaseCases: readonly UsecaseCase[] = [
       'usecase-beta\nactor A << role key="staff" >>\nactor A << role key="staff"\u2028%% c\n>>\n',
     output:
       'usecase-beta\n  actor A << role key="staff">>\n  actor A << role key="staff"\u2028%% c\n>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 after an ignored semicolon before a repeated actor",
+    id: "usecase/stereotypes/semicolon-u2029-repeated-actor",
+    input:
+      'usecase-beta\nactor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\nactor B <<y;>>\n',
+    output:
+      'usecase-beta\n  actor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n  actor B <<y;>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 after an ignored semicolon in an actor list",
+    id: "usecase/stereotypes/semicolon-u2029-actor-list",
+    input:
+      'usecase-beta\nactor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n',
+    output:
+      'usecase-beta\n  actor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2028 after an ignored semicolon before a target label",
+    id: "usecase/stereotypes/semicolon-u2028-target-label",
+    input: 'usecase-beta\nA("`a\nb`") << x style:#a  ;  \u2028>> --> B[y;]\n',
+    output:
+      'usecase-beta\n  A("`a\nb`") << x style:#a  ;  \u2028>> --> B[y;]\n',
     options: {},
   },
   {

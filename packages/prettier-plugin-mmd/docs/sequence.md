@@ -2304,7 +2304,10 @@ characters as escapes too (see
   statement on its line. So in a quadrant chart, `title`, U+2029, and
   `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
   U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
-  `C ->> D: style x:#f00;` on two lines.
+  `C ->> D: style x:#f00;` on two lines. The line also ends before an `end`, or
+  a section keyword such as `else`, that the formatter puts on a line of its
+  own. So in a loop, `A->>B`, U+2028, and `: #35;; end # style:#x;` is printed
+  `A ->> B: #35;;` with `end # style:#x;` on the next line.
 
   [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
   drops U+2029 in a title split from the header] [test: xychart prints a space
@@ -2344,6 +2347,12 @@ characters as escapes too (see
   when only a directive holds a semicolon] [test: state keeps U+2029 before the
   colon of a description whose semicolon stays] [test: class keeps U+2029 when
   an empty description block keeps the line and a directive holds a semicolon]
+  [test: sequence drops U+2028 before a colon when end moves with its comment]
+  [test: sequence drops U+2029 before a colon when else moves with its comment]
+  [test: sequence keeps U+2028 before a colon when the comment keeps end on the
+  message line] [test: agentflow prints a space for U+2028 after the arrow when
+  end moves with its comment] [test: agentflow drops U+2028 before the title of
+  an empty flow when end moves]
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
