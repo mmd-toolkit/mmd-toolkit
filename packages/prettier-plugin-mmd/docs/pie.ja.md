@@ -610,10 +610,15 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
+その `;` が `{` の行にあるときは、同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
 `;` の前の空白を印字しません。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-この限りではありません。
+ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
+その `;` の後に U+2028 か U+2029 があるときと、
+`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
+ブロックを書かれたまま残します。
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
 ただし、`}` の行に、行の規則が無視する `;` があり、
@@ -661,6 +666,8 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: pie/description-blocks/brace-on-a-later-line]
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
+[test: accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept]
+[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
 
 [fixture: pie/description-blocks/block-runs]
 [fixture: pie/description-blocks/blank-line-run-collapsed]

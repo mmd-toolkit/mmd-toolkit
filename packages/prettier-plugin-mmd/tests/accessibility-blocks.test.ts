@@ -1243,6 +1243,88 @@ const cases = [
     input: "quadrantChart\naccDescr {\u2028a b}; %% c\n",
     output: "quadrantChart\n  accDescr { a b }; %% c\n",
   },
+  {
+    name: "accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-kept",
+    input: "classDiagram\naccDescr {a style:#x  ;  \u2028\n}\n",
+    output: "classDiagram\n  accDescr {a style:#x  ;  \u2028\n}\n",
+  },
+  {
+    name: "accessibility blocks: class two-ignored-semicolons-on-the-brace-line-kept",
+    input: "classDiagram\naccDescr {a style:#x  ;  ;\n}\n",
+    output: "classDiagram\n  accDescr {a style:#x  ;  ;\n}\n",
+  },
+  {
+    name: "accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept",
+    input: "treeView-beta\naccDescr {a style:#x  ;  \u2028\n}\n",
+    output: "treeView-beta\n  accDescr {a style:#x  ;  \u2028\n}\n",
+  },
+  {
+    name: "accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept",
+    input: "usecase-beta\naccDescr {a style:#x  ;  \u2028\n}\n",
+    output: "usecase-beta\n  accDescr {a style:#x  ;  \u2028\n}\n",
+  },
+  {
+    name: "accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace",
+    input: "classDiagram\naccDescr {a style:#x  ;  \u2029}\n",
+    output: "classDiagram\n  accDescr {a style:#x  ;  \u2029}\n",
+  },
+  {
+    name: "accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept",
+    input: "classDiagram\naccDescr {\na style:#x  ; %%{x}%%}\n",
+    output: "classDiagram\n  accDescr {\n    a style:#x  ; %%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line",
+    input: "classDiagram\naccDescr {x\na style:#x  ; %%{x}%%}\n",
+    output: "classDiagram\n  accDescr {x\n    a style:#x; %%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept",
+    input: "pie\naccDescr {a style:#x  ;  \u2029}\n",
+    output: "pie\n  accDescr {a style:#x  ;  \u2029}\n",
+  },
+  {
+    name: "accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    input: "pie\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "pie\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    input: "treeView-beta\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "treeView-beta\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: c4 no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    input: "C4Context\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "C4Context\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    input: "usecase-beta\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "usecase-beta\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+  },
+  {
+    name: "accessibility blocks: usecase two-ignored-semicolons-before-the-brace-on-the-brace-line-kept",
+    input: "usecase-beta\naccDescr {a style:#x  ;  ;  }\n",
+    output: "usecase-beta\n  accDescr {a style:#x  ;  ;  }\n",
+  },
+  {
+    name: "accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace",
+    input: "usecase-beta\naccDescr {\na style:#x  ;\u2029}\n",
+    output: "usecase-beta\n  accDescr {\n    a style:#x ;\u2029}\n",
+  },
+  {
+    name: "accessibility blocks: er run-before-a-directive-in-a-subgraph-kept",
+    input: "erDiagram\nsubgraph S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
+    output:
+      "erDiagram\n  subgraph S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+  },
+  {
+    name: "accessibility blocks: agentflow run-before-a-directive-in-a-flow-kept",
+    input: "agentflow-beta TB\nflow S\naccDescr {\nb  %%{x}%%\na\n}\nend\n",
+    output:
+      "agentflow-beta TB\n  flow S\n    accDescr {\n      b  %%{x}%%\na\n    }\n  end\n",
+  },
 ]
 
 /** Formats the input to the output, again to the same, with the Db kept. */

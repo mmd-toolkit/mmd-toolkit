@@ -1422,23 +1422,28 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace and directives follow such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed, except after another `;`
-with only whitespace and directives between them. One space stands before the
-`}` where whitespace stood before it, and none where none did, except where the
-line of the `}` holds a `;` that the line rule ignores after another `;` with
-only whitespace and directives between them: the block then stays as written.
-The formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there. Rule 1 keeps the line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The spaces and tabs at the
-end of the last line of text are dropped where the closer stands on a line of
-its own and printed as one space where the closer follows on that same line. A
-separate `}` aligns with the line that holds the `{`.
+space. Where such a `;` stands on the line of the `{`, the block stays as
+written if a U+2028 or a U+2029 follows it on that line, or if another `;`, with
+only whitespace and directives between them, stands before it. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed. The block stays as written, though,
+after another `;` with only whitespace and directives between them, and where a
+U+2028 or a U+2029 follows the `;`, or a whitespace character other than a space
+or a tab stands between the `;` and a directive after it. One space stands
+before the `}` where whitespace stood before it, and none where none did, except
+where the line of the `}` holds a `;` that the line rule ignores after another
+`;` with only whitespace and directives between them: the block then stays as
+written. The formatter keeps other whitespace at the end of a line of text, such
+as a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere it prints it as it
+prints spaces and tabs there. Rule 1 keeps the line breaks between the lines of
+text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty
+lines among the lines of text, as it does for the statements of a block: a run
+of them is one empty line, and none stands at the start or at the end of the
+block, as Prettier prints the statements of a function body. The spaces and tabs
+at the end of the last line of text are dropped where the closer stands on a
+line of its own and printed as one space where the closer follows on that same
+line. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,

@@ -1606,15 +1606,21 @@ the text are, with the exceptions at the end of the text below. At the end of
 the text there are exceptions. Where only whitespace follows up to a `}` on a
 line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
 and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where only whitespace follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, and one space stands before the `}`
-where whitespace stood on either side of the `;`; after another `;` with only
-whitespace and directives between them, it stays as written. The formatter keeps
-other whitespace at the end of a line of text, such as a no-break space, as
-written where the block keeps its braces and something other than whitespace
-follows it before the `}`. Elsewhere, and where the only line of text stands on
-the line of the `{`, it prints it as it prints spaces and tabs there. Rule 1
-keeps the line breaks between the lines of text.
+space. Where such a `;` stands on the line of the `{`, the block stays as
+written if a U+2028 or a U+2029 follows it on that line, or if another `;`, with
+only whitespace and directives between them, stands before it. Where only
+whitespace other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed; the same holds where
+directives stand among that whitespace and text or a comment stands on the line
+of the `{`. The block stays as written, though, after another `;` with only
+whitespace and directives between them. Where the block does not stay as written
+and no directive follows the `;`, one space stands before the `}` where
+whitespace stood on either side of the `;`. The formatter keeps other whitespace
+at the end of a line of text, such as a no-break space, as written where the
+block keeps its braces and something other than whitespace follows it before the
+`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
+it prints it as it prints spaces and tabs there. Rule 1 keeps the line breaks
+between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as

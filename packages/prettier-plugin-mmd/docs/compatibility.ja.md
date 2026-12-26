@@ -5955,10 +5955,16 @@ U+2028 や U+2029 を横の空白とともに落とし、
 空白 1 つにします。
 最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
 書かれたまま残します。
-その `;` の行の `}` まで空白しか続かないところでは、
+そうした `;` が `{` の行にあるときは、
+同じ行でその後に U+2028 か U+2029 があるか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
+ブロックを書かれたまま残します。
+その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
 `;` の前の空白を印字しません。
-ただし、C4 で `;` のために書かれたまま残すブロックは、
-除きます（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
+ただし、ブロックを書かれたまま残すところは除きます。
+一部の図種でもう 1 つの `;` が前にあるブロックや、
+C4 で `;` のために書かれたまま残すブロックです。
+C4 については[説明ブロック](./c4.ja.md#説明ブロック)を参照してください。
 `}` の前に何が来るか、ディレクティブやもう 1 つの `;` があるとどうなるかは、
 各図種の規則に書いています。
 
@@ -5967,6 +5973,9 @@ U+2028 や U+2029 を横の空白とともに落とし、
 [test: accessibility blocks: c4 whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
+[test: accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-kept]
+[test: accessibility blocks: class two-ignored-semicolons-on-the-brace-line-kept]
+[test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
 | 場所                                                        | 書かれた形                                        | 印字した形                   |
 | ----------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
@@ -15576,10 +15585,14 @@ flowchart のラベルは書かれたまま残します。
 これは
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
-ラベルは、文字、数字、空白、`_`、`,`、`?`、
-`!` の通常のテキストでなければなりません。
-`|` や `%%` があるラベル、文字列、Markdown のラベル、空白だけのラベル、
-空のラベルは、書かれたまま残します。
+ラベルは、文字、数字、空白、`_`、`,`、`?`、`!`、
+`%%` の通常のテキストでなければなりません。
+引用符を外す文字列として書いたものも含みます。
+`|` があるラベル、引用符の残る文字列、空白だけのラベル、空のラベルは、
+書かれたまま残します。
+Markdown のラベルも書かれたまま残しますが、
+swimlane 図では `|` の間に印字します（
+[辺のラベルの書き方](./flowchart.ja.md#辺のラベルの書き方)を参照）。
 ディレクティブを含む swimlane のラベルでは、ラベルは矢印の間に残し、
 ディレクティブは両側に空白 1 つずつを置きます。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりです。
@@ -15591,6 +15604,9 @@ flowchart のラベルは書かれたまま残します。
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 [fixture: flowchart/link-label-form/kept]
 [fixture: flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+[fixture: agentflow/quotes/edge-labels-with-percent]
+[fixture: flowchart/link-label-form/swimlane-markdown-label-to-pipes]
+[fixture: flowchart/link-label-form/swimlane-percent-labels-to-pipes]
 
 ### 1 行の説明ブロック
 

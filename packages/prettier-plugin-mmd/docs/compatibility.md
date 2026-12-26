@@ -5897,9 +5897,13 @@ with no such line before it, it is one space too where only whitespace and `;`
 follow the `;` on its line, only comment lines, directive lines, and empty lines
 follow that line, the last of them holds a comment, and the `}` stands at the
 start of the line right after it. A directive line or an empty line between the
-last comment line and the `}` keeps it as written there. Where only whitespace
-follows such a `;` up to a `}` on its line, the whitespace before the `;` is not
-printed, except in the C4 blocks that stay as written for a `;` (see
+last comment line and the `}` keeps it as written there. Where such a `;` stands
+on the line of the `{`, the block stays as written if a U+2028 or a U+2029
+follows it on that line, or if another `;`, with only whitespace and directives
+between them, stands before it. Where only whitespace other than a U+2028 or a
+U+2029 follows such a `;` up to a `}` on its line, the whitespace before the `;`
+is not printed, except where the block stays as written: after another `;` in
+some diagram types, and in the C4 blocks that stay as written for a `;` (see
 [Description blocks](./c4.md#description-blocks)). The rules of each diagram
 type say what stands before the `}`, and what a directive or another `;`
 changes.
@@ -5908,7 +5912,10 @@ changes.
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
-usecase whitespace-at-the-end-of-the-text]
+usecase whitespace-at-the-end-of-the-text] [test: accessibility blocks: class
+ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
+blocks: class two-ignored-semicolons-on-the-brace-line-kept] [test:
+accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
 | Place                                                                   | Written                                                     | Printed                       |
 | ----------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------- |
@@ -15423,19 +15430,25 @@ the second, so its label is printed between `|`, for the eight arrows of a
 flowchart. In a flowchart, the label stays as written, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
-label must be plain text (letters, digits, spaces, `_`, `,`, `?`, and `!`); a
-label with a `|` or a `%%`, a string, a Markdown label, a label of blanks only,
-and an empty label stay as written. For a swimlane label containing a directive,
-the label stays between the arrows, and the directive has a space on each side,
-as under [Directives](./flowchart.md#directives): `A -- text %%{x}%% --> B` is
-printed as it is.
+label must be plain text (letters, digits, spaces, `_`, `,`, `?`, `!`, and
+`%%`), also where it is written as a string whose quotes are removed. A label
+with a `|`, a string that keeps its quotes, a label of blanks only, and an empty
+label stay as written. A Markdown label stays as written too, except in a
+swimlane diagram, which prints it between `|` (see
+[Link label form](./flowchart.md#link-label-form)). For a swimlane label
+containing a directive, the label stays between the arrows, and the directive
+has a space on each side, as under [Directives](./flowchart.md#directives):
+`A -- text %%{x}%% --> B` is printed as it is.
 
 [fixture: agentflow/edge-labels/pipes-to-arrows] [fixture:
 agentflow/edge-labels/blank-pipe-label-kept] [fixture:
 flowchart/link-label-form/swimlane-arrows-to-pipes] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept] [fixture:
 flowchart/link-label-form/kept] [fixture:
-flowchart/link-label-form/swimlane-label-directive-touches-arrow]
+flowchart/link-label-form/swimlane-label-directive-touches-arrow] [fixture:
+agentflow/quotes/edge-labels-with-percent] [fixture:
+flowchart/link-label-form/swimlane-markdown-label-to-pipes] [fixture:
+flowchart/link-label-form/swimlane-percent-labels-to-pipes]
 
 ### A description block on one line
 

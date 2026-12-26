@@ -1868,15 +1868,21 @@ before it, it is one space too where only whitespace and `;` follow the `;` on
 its line, only comment lines, directive lines, and empty lines follow that line,
 the last of them holds a comment, and the `}` stands at the start of the line
 right after it. A directive line or an empty line between the last comment line
-and the `}` keeps it as written. Where only whitespace and directives follow
-such a `;` up to a `}` on its line, the whitespace before the `;` is not
-printed. One space stands before the `}` where whitespace stood before it, and
-none where none did. The formatter keeps other whitespace at the end of a line
-of text, such as a no-break space, as written where the block keeps its braces
-and something other than whitespace follows it before the `}`. Elsewhere it
-prints it as it prints spaces and tabs there. At the end of a line of text other
-than the last, a no-break space and a U+3000 change the accessible text, so they
-stay as written.
+and the `}` keeps it as written. Where such a `;` stands on the line of the `{`,
+the block stays as written if a U+2028 or a U+2029 follows it on that line, or
+if another `;`, with only whitespace and directives between them, stands before
+it. Where only whitespace and directives follow such a `;` up to a `}` on its
+line, the whitespace before the `;` is not printed, except where a U+2028 or a
+U+2029 follows the `;`. The block stays as written where a whitespace character
+other than a space or a tab stands between the `;` and a directive after it, and
+where another `;`, with only whitespace and directives between them, stands
+before it on the line of the `{`. One space stands before the `}` where
+whitespace stood before it, and none where none did. The formatter keeps other
+whitespace at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere it prints it as it prints spaces and tabs there. At
+the end of a line of text other than the last, a no-break space and a U+3000
+change the accessible text, so they stay as written.
 
 [test: accessibility blocks: usecase runs before an ignored semicolon that text
 follows] [test: accessibility blocks: usecase runs before an ignored semicolon
@@ -1899,7 +1905,15 @@ accessibility blocks: usecase no-break-space-at-line-ends] [test: accessibility
 blocks: usecase line-separator-at-the-end-of-a-block-on-one-line] [test:
 accessibility blocks: usecase line-separator-after-the-opening-brace] [test:
 accessibility blocks: usecase whitespace-before-line-separators-kept] [test:
-accessibility blocks: usecase whitespace-at-the-end-of-the-text]
+accessibility blocks: usecase whitespace-at-the-end-of-the-text] [test:
+accessibility blocks: usecase
+ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
+blocks: usecase
+no-break-space-between-an-ignored-semicolon-and-a-directive-kept] [test:
+accessibility blocks: usecase
+two-ignored-semicolons-before-the-brace-on-the-brace-line-kept] [test:
+accessibility blocks: usecase
+U+2029-after-an-ignored-semicolon-before-the-brace]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
