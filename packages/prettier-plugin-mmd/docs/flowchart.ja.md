@@ -590,7 +590,8 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 `accDescr {a:};accDescr{# d};` は、書かれたままにします。
 `accDescr: # d` にすると、`{a:}` の後の `;` が読まれるからです。
 空のブロックの前のスタイルも、同じ理由で書かれたままにします。
-サブグラフの中の `style A fill:#f00,stroke:red;accDescr {};` がその例です。
+サブグラフの中の `A-->click;style A fill:#f00,stroke:red;accDescr {};`
+がその例です。
 
 [fixture: statements-one-per-line/description-gap-before-member]
 [fixture: statements-one-per-line/style-before-empty-description-member]
@@ -653,11 +654,18 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/two-descriptions-after-label-before-end]
 [fixture: statements-one-per-line/two-semicolons-between-descriptions-before-end]
 
-`end` が後の行にあり、ブロックの行が `;` で終わるときも同じです。
+`end` が後の行にあり、後のブロックの行が `;` で終わって、
+ブロックの間が空白かディレクティブだけのときも同じです。
 `B["style:"];` の後の `accDescr{%%{init: {}}%%# a} accDescr {d};` では、
 行を分けると mermaid.js が最後の `;` を読み、サブグラフのメンバーが増えます。
+ブロックの間に `;` があるときと、サブグラフがそのメンバーをすでに持つときは、
+行を分けます。
 
 [fixture: statements-one-per-line/two-descriptions-before-new-member]
+[fixture: statements-one-per-line/two-adjacent-descriptions-before-new-member]
+[fixture: statements-one-per-line/two-descriptions-with-directive-before-new-member]
+[fixture: statements-one-per-line/two-descriptions-after-semicolon-before-later-end]
+[fixture: statements-one-per-line/two-descriptions-after-member-before-later-end]
 
 `;` がメンバーを増やすのは、mermaid.js がその前に読むものが、`;` か、
 本文のある説明ブロックの `}` か、内側のサブグラフの `end` のときです。
@@ -665,20 +673,44 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 そのため、入れ子のサブグラフの `accDescr %%{x}%%{style:#x}end;` と、
 `accDescr {}%%{init: {}}%%` の後の `;` がある行は、書かれたままにします。
 `B accDescr {};` のように `;` が頂点を終えるときは、行を分けます。
-サブグラフの前の `;` がすでに同じメンバーを持つときも分けます。
-`A-->click;;` の後がその例です。
 
 [fixture: statements-one-per-line/description-before-inner-end]
 [fixture: statements-one-per-line/description-before-member-after-directive]
 [fixture: statements-one-per-line/description-before-empty-block-separator]
+
+メンバーが何も増やさないときも分けます。
+同じサブグラフがすでに持つ場合は、`A-->click;;` の後のような先の `;` か、
+`accTitle: ;` や `accDescr {;}` のような本文が `;` の文か、
+id が `;` の内側のサブグラフからです。
+このサブグラフより先に閉じる内側か前のサブグラフが持つ場合も同じです。
+mermaid.js はメンバーを、最初に受け取ったサブグラフにだけ並べるからです。
+id が `;` のサブグラフは、このメンバーを並べません。
+mermaid.js がサブグラフ自身の id をメンバーから除くからです。
+その中の `;` があっても、後のサブグラフはこのメンバーを並べます。
+
 [fixture: statements-one-per-line/description-before-repeated-member]
+[fixture: statements-one-per-line/end-moves-after-title-member]
+[fixture: statements-one-per-line/end-moves-after-description-line-member]
+[fixture: statements-one-per-line/end-moves-after-block-member]
+[fixture: statements-one-per-line/description-before-inner-member]
+[fixture: statements-one-per-line/description-before-earlier-subgraph-member]
+[fixture: statements-one-per-line/end-moves-after-inner-subgraph-id-member]
+[fixture: statements-one-per-line/end-moves-in-subgraph-with-semicolon-id]
+[fixture: statements-one-per-line/end-kept-after-subgraph-with-semicolon-id]
+[fixture: statements-one-per-line/description-split-after-title-member]
+[fixture: statements-one-per-line/description-split-after-description-line-member]
+[fixture: statements-one-per-line/description-split-after-block-member]
 
 分けると、
 規則が無視していた `;` が `accTitle:` や `accDescr:` の行に取り込まれる場合も、
 行を書かれたままにします。
+その行の `:` の前にディレクティブがあってもなくても同じです。
 `accDescr %%{x}%%{style:#x}accTitle: label;` がその例です。
 
 [fixture: statements-one-per-line/description-before-accessibility-title]
+[fixture: statements-one-per-line/description-before-accessibility-title-after-directive]
+[fixture: statements-one-per-line/description-before-accessibility-description]
+[fixture: statements-one-per-line/description-before-accessibility-description-after-directive]
 
 `A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};` では、
 ラベルの中だけで行の規則の `:` が `#` に届きます。
@@ -737,8 +769,8 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 サブグラフの `end` は、その前で行を終えると `;` の読みが変わる場合、
 まとめた行に残します。
 行を終えると、規則が 2 つの文を区切る `;` を無視することがあります。
-ラベル `B["style:#x"]` の後の `style A fill:#f00,stroke:red;accDescr {} end;`
-では、`accDescr` の前の `;` がないと mermaid.js がテキストを拒否します。
+`B["style:#x"]-->click;style A fill:#f00,stroke:red;accDescr {} end;` では、
+`accDescr` の前の `;` がないと mermaid.js がテキストを拒否します。
 `accDescr {x;y}end;` のような値の中の `;` や、
 サブグラフのメンバーである `;` を無視することもあります。
 
@@ -751,16 +783,67 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 分けることで無視される `;` が行の終わりのものだけで、
 どの文もそれを必要としないときは、`end` を次の行に移します。
 `B["style:#x"];C;end;` がその例です。
-その `;` がメンバーで、
-サブグラフの前の `;` がすでに同じメンバーを持つときも移します。
-改行を読む語は `;` を必要とするので、
-`B["style:#x"]-->click;end;` の `end` は残します。
+その `;` が、上で述べた何も増やさないメンバーであるときも移します。
 
 [fixture: statements-one-per-line/end-moves-after-ignored-semicolon-at-line-end]
 [fixture: statements-one-per-line/end-moves-on-line-kept-for-click]
 [fixture: statements-one-per-line/end-moves-after-vertex-shape]
 [fixture: statements-one-per-line/end-moves-after-repeated-member]
+
+行に入る空白で行の規則の一致がなくなり、`;` が無視されなくなるときも移します。
+`A-->click;style A fill:#f00,stroke:red;accDescr {x};end;` ではスタイルの値に、
+`A-->click;B["style:"]-->C[#z];accDescr {} end;`
+では矢印の前後に空白が入ります。
+
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-style-match]
+[fixture: statements-one-per-line/end-moves-where-spacing-ends-arrow-match]
+
+空の説明ブロックは何も読まれないので、その前の `;` は要りません。
+`A-->click;B["style:#x"];accDescr {} end;` の `end` は移します。
+改行を読む語の後と、スタイル、クラス定義、リンクスタイルの文の後では、
+`;` が要ります。
+これらの文は、そのままブロックまで読み進めるからです。
+文とブロックの間に空白があるときは、間にディレクティブがあっても、
+`class` 文や `click` 文と、サブグラフの見出しの後でも `;` が要ります。
+これらは空白の先まで読み進めます。
+`B["style:#x"]-->click;click B href "u"; accDescr {} end;` では、
+`"u"` の後の `;` がないと mermaid.js がテキストを拒否します。
+`click B href "u";accDescr {} end;` のように空白がないときは、`end` を移します。
+
+[fixture: statements-one-per-line/end-moves-before-empty-description]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-word]
+[fixture: statements-one-per-line/end-kept-before-separator-after-style]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-class-definition]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-link-style]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-click]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-click-call]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-directive-and-space]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-class]
+[fixture: statements-one-per-line/end-kept-before-empty-description-after-subgraph-title]
+[fixture: statements-one-per-line/end-moves-before-empty-description-touching-click]
+
+`;` の代わりの改行を読み取る語には `;` が必要です。
+そのため、`B["style:#x"]-->click;end;` の後と、
+数字だけのトークンの後に `click` が続く `1click` の後と、
+`*` が単独のトークンになる `*click` の後では、`end` を残します。
+mermaid.js は `a-click`、`a*click`、
+`fill:x-click` の中にそのような語を読みません。
+行の中の前の `;` が残るときは、これらの後の `end` を移し、
+行はまとめたままにします。
+残る `;` は、値の中のものか、そのような語の後のものです。
+`x["style:#x;"]-->a-click; end;` がその例です。
+残る `;` がない `B["style:#x"]-->a-click;end;` では、行を書かれたままにします。
+`end` を移すと、`a-click` の後に、2 回目の整形で落ちる `;` が残るからです。
+
 [fixture: statements-one-per-line/end-kept-after-word]
+[fixture: statements-one-per-line/end-kept-after-number-and-word]
+[fixture: statements-one-per-line/end-moves-after-id-ending-with-word]
+[fixture: statements-one-per-line/swimlane-end-moves-after-id-ending-with-word]
+[fixture: statements-one-per-line/end-moves-after-style-text-ending-with-id]
+[fixture: statements-one-per-line/end-kept-after-mark-word]
+[fixture: statements-one-per-line/end-moves-after-id-holding-mark]
+[fixture: statements-one-per-line/end-moves-after-id-ending-with-word-behind-word]
+[fixture: statements-one-per-line/end-kept-after-id-ending-with-word-without-staying-semicolon]
 
 入力
 ([statements-one-per-line/separated-by-semicolons-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/separated-by-semicolons-input.mmd)):

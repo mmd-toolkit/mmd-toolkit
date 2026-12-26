@@ -263,7 +263,7 @@ function agentflowBlockRules(
   options: ParserOptions<MermaidAst>,
 ): BlockRules<AgentflowStatement> {
   return {
-    kept: findAgentflowKeptLines(source),
+    kept: agentflowLayouts.blockKeptLines(source),
     printedEnd: (statement) => findPrintedEnd(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(

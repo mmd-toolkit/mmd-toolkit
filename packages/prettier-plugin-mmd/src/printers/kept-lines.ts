@@ -12,6 +12,7 @@ import {
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
 } from "./flowchart-kept-lines.ts"
+import { isStyleStatement } from "./graph-kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -2285,9 +2286,8 @@ export function editsChangeSemicolons(
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
-  const printed = readSegments(source, start, end, {
-    edits: edits.toSorted(compareEdits),
-  })
+  const sorted = edits.toSorted(compareEdits)
+  const printed = readSegments(source, start, end, { edits: sorted })
 
   /**
    * The line rule sees an inline comment, but its `;` contributes nothing to
@@ -2309,7 +2309,7 @@ export function editsChangeSemicolons(
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
     const next = breaksEndStatements
-      ? edits.find(
+      ? sorted.find(
           ({ range, replacement }) => replacement === "\n" && range[0] > offset,
         )
       : undefined
@@ -2321,18 +2321,41 @@ export function editsChangeSemicolons(
     )
       return true
     const [node] = nodesAt(source, offset)
+    const previous = previousRead(source, offset)
+    const afterWord = isWordCharacter(source.text[previous])
     if (
       (node?.type === "FlowchartEmptyStatement" ||
         node?.type === "AgentflowEmptyStatement") &&
-      !isWordCharacter(source.text[previousRead(source, offset)])
+      !afterWord
     )
       return false
+    // An empty description block reads nothing, so it needs no `;` before it
+    // where the statement there ends without one: not after a word, which
+    // would run into its keyword, nor after a style, which reads on to the
+    // next separator, nor, with whitespace left there, after a statement that
+    // reads on past it.
+    const following = findTokensBetween(source, offset + 1, limit)
+    const nextRead = following.find(
+      (token) =>
+        token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+    )
+    const endsWithoutIt =
+      breaksEndStatements &&
+      !afterWord &&
+      !nodesAt(source, previous).some(isStyleStatement) &&
+      !(
+        readsOnPastSpace(source, previous) &&
+        [...textRead(source, previous + 1, nextRead?.range[0] ?? limit)].some(
+          isWhitespace,
+        )
+      )
     return (
-      findTokensBetween(source, offset + 1, limit).some(
+      following.some(
         (token) =>
           token.type !== "Directive" &&
           token.type !== "IgnoredSemicolon" &&
-          token.value.trim() !== "",
+          token.value.trim() !== "" &&
+          !(endsWithoutIt && isInEmptyDescriptionBlock(source, token)),
       ) || statementContinuesAfter(source, offset)
     )
   }
@@ -2362,6 +2385,55 @@ export function editsChangeSemicolons(
     }
   }
   return false
+}
+
+/**
+ * Whether the statement that ends at `offset` takes whitespace after it as part
+ * of itself, so that no other statement can follow it without a `;` or a line
+ * break: a `class` or `click` statement, the header of a subgraph, the title of
+ * a flow or connector, and in agentflow a data block (diagrams/flowchart.md,
+ * Diagram and statements).
+ */
+function readsOnPastSpace(source: Source, offset: number): boolean {
+  const [node, parent] = nodesAt(source, offset)
+  switch (node?.type) {
+    case "AgentflowDataBlock":
+      return true
+    case "FlowchartSubgraphStatement":
+      return !source.text.slice(0, offset + 1).endsWith("end")
+    case "AgentflowFlowStatement":
+    case "AgentflowConnectorStatement":
+      return source.text[offset] === "]"
+    case "FlowchartLabel":
+      if (parent?.type === "FlowchartSubgraphStatement") return true
+      break
+    default:
+  }
+  return nodesAt(source, offset).some(
+    ({ type }) =>
+      type === "FlowchartClassStatement" ||
+      type === "FlowchartClickCallbackStatement" ||
+      type === "FlowchartClickUrlStatement" ||
+      type === "AgentflowClassStatement" ||
+      type === "AgentflowClickCallbackStatement" ||
+      type === "AgentflowClickUrlStatement",
+  )
+}
+
+/**
+ * Whether a token is in an empty description block, of which mermaid.js reads
+ * nothing.
+ */
+export function isInEmptyDescriptionBlock(
+  source: Source,
+  token: Token,
+): boolean {
+  return nodesAt(source, token.range[0]).some(
+    (node) =>
+      (node.type === "FlowchartAccDescrBlockStatement" ||
+        node.type === "AgentflowAccDescrBlockStatement") &&
+      node.value === null,
+  )
 }
 
 /**

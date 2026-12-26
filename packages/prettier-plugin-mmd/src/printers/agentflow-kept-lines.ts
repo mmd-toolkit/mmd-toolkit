@@ -27,6 +27,15 @@ const keptLinesBySource = new WeakMap<
   GraphKeptLines<AgentflowStatement>
 >()
 
+/** The words of Agentflow that read a line break after them. */
+const wordsReadWithLineBreaks: readonly string[] = [
+  "accTitle",
+  "accDescr",
+  "click",
+  "call",
+  "href",
+]
+
 /** Flowchart's textual selection and priority rules, with Agentflow's vocabulary. */
 export function findAgentflowKeptLines(
   source: Source,
@@ -62,13 +71,11 @@ export function findAgentflowKeptLines(
   // end/global never take LF, and %% after a separator is a real comment
   // (diagrams/agentflow.md, Shared units and Preserved comments;
   // docs/agentflow.md, Kept lines and Comments).
-  const separators = findSeparatorsAfterWords(source, statements, [
-    "accTitle",
-    "accDescr",
-    "click",
-    "call",
-    "href",
-  ])
+  const separators = findSeparatorsAfterWords(
+    source,
+    statements,
+    wordsReadWithLineBreaks,
+  )
   const joined = new Set([
     ...findLinesWithOwnSemicolons(source),
     ...findLinesWithIgnoredSemicolonsInValues(source),
@@ -90,7 +97,13 @@ export function findAgentflowKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
+  const result = completeGraphKeptLines(
+    source,
+    statements,
+    kept,
+    separators,
+    wordsReadWithLineBreaks,
+  )
   keptLinesBySource.set(source, result)
   return result
 }

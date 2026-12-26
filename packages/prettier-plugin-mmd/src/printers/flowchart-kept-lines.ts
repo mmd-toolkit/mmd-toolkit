@@ -110,7 +110,13 @@ export function findFlowchartKeptLines(
     verbatim,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
-  const result = completeGraphKeptLines(source, statements, kept, separators)
+  const result = completeGraphKeptLines(
+    source,
+    statements,
+    kept,
+    separators,
+    wordsReadWithLineBreaks,
+  )
   keptLinesBySource.set(source, result)
   return result
 }

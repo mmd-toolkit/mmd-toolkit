@@ -2425,11 +2425,35 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 
 [fixture: kept-lines/end-kept-before-semicolon-in-value]
 
+その節のほかの場合は `flow` にも当てはまります。
+行の空白で行の規則の一致がなくなるときと、行の中の前の `;` が残って、
+語で終わるだけの ID の後に続くときは、`end` を移します。
+空の説明ブロックの前の `;` は、文が空白の先まで読み進めるときに要ります。
+agentflow では、データブロックの後と、`flow` やコネクタの題の後でも要ります。
+
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match]
+[fixture: kept-lines/end-moves-after-id-ending-with-word]
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match-for-flow]
+[fixture: kept-lines/end-kept-before-empty-description-after-data]
+[fixture: kept-lines/end-kept-before-empty-description-after-connector-title]
+[fixture: kept-lines/end-kept-before-empty-description-after-flow-title]
+
 `global` の中の `;` は `flow` のメンバーを増やしません。
 そのため、そこの `accDescr %%{x}%%{style:#x}accDescr {};` は、
 前のブロックの後で行を分けます。
 
 [fixture: kept-lines/description-before-global-semicolon]
+
+mermaid.js は `global` のメンバーを、すべての `flow` から除きます。
+そのため、`flow` の前か後の `global` がメンバー `;` を持つときは、
+行を分けても何も増えません。
+id が `;` の内側の `flow` かコネクタが、
+すでにそのメンバーを加えているときも同じです。
+
+[fixture: kept-lines/description-before-global-member]
+[fixture: kept-lines/end-moves-after-global-member]
+[fixture: kept-lines/end-moves-after-inner-flow-id-member]
+[fixture: kept-lines/end-moves-after-connector-id-member]
 
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。

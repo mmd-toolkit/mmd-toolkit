@@ -2230,10 +2230,33 @@ change how a `;` is read, as in `A["style:#x"];accDescr {x;y}end;`.
 
 [fixture: kept-lines/end-kept-before-semicolon-in-value]
 
+The other cases of that section hold in a `flow` too: `end` moves where the
+spacing of the line ends the match of the line rule, and after an id that only
+ends with a word where an earlier `;` of the line stays. The `;` before an empty
+description block is needed where the statement reads on past the whitespace, in
+agentflow also after a data block and after the title of a `flow` or connector.
+
+[fixture: kept-lines/end-moves-where-spacing-ends-style-match] [fixture:
+kept-lines/end-moves-after-id-ending-with-word] [fixture:
+kept-lines/end-moves-where-spacing-ends-style-match-for-flow] [fixture:
+kept-lines/end-kept-before-empty-description-after-data] [fixture:
+kept-lines/end-kept-before-empty-description-after-connector-title] [fixture:
+kept-lines/end-kept-before-empty-description-after-flow-title]
+
 A `;` in a `global` adds no member to its `flow`, so the line splits after the
 first block of `accDescr %%{x}%%{style:#x}accDescr {};` there.
 
 [fixture: kept-lines/description-before-global-semicolon]
+
+mermaid.js takes the members of a `global` out of every `flow`, so where a
+`global` holds the member `;`, before or after the `flow`, the split adds
+nothing. Nor does it where an inner `flow` or a connector with the id `;` makes
+it a member already.
+
+[fixture: kept-lines/description-before-global-member] [fixture:
+kept-lines/end-moves-after-global-member] [fixture:
+kept-lines/end-moves-after-inner-flow-id-member] [fixture:
+kept-lines/end-moves-after-connector-id-member]
 
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a

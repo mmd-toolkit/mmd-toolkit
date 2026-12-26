@@ -811,21 +811,25 @@ export function rewriteDescriptionBlocks(
   let from = 0
   for (const [line, { spacing, rewrites, semicolon }] of lines) {
     if (
-      (semicolon !== undefined &&
-        (kept?.verbatim.has(line) ||
-          editsChangeSemicolons(
-            source,
-            line,
-            spacing,
-            (offset) =>
-              semicolon.mustStayIgnored && offset === semicolon.offset,
-            () => false,
-          ) ||
-          graph?.changesSemicolons(source, line, spacing))) ||
-      // The rewritten text is read anew, so a break must keep the reading of
-      // the `;` of a graph, also of a statement before the block.
-      (rewrites.some(({ replacement }) => replacement === "\n") &&
-        graph?.changesSemicolons(source, line, rewrites, true))
+      semicolon !== undefined &&
+      (kept?.verbatim.has(line) ||
+        editsChangeSemicolons(
+          source,
+          line,
+          spacing,
+          (offset) => semicolon.mustStayIgnored && offset === semicolon.offset,
+          () => false,
+        ))
+    ) {
+      verbatim.set(line, text.length + (line - from))
+      continue
+    }
+    // A rewritten text that has a new break is read anew, so it must keep the
+    // reading of the `;` of a graph, also of a statement before the block.
+    const breaks = rewrites.some(({ replacement }) => replacement === "\n")
+    if (
+      (semicolon !== undefined || breaks) &&
+      graph?.changesSemicolons(source, line, spacing, breaks)
     ) {
       verbatim.set(line, text.length + (line - from))
       continue
