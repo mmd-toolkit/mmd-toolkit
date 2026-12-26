@@ -18500,8 +18500,8 @@ state 図では、次の所です。
 行をつなぐと mermaid.js が無視する `;` が変わる所では、
 `accDescr` の前で改行します。
 そのうち、前の文が自分の `;` を持ち、
-`{` の前のディレクティブの前に改行がある所では、
-行はその `;` のために保つので、書かれたまま残します。
+`{` の前のディレクティブの前に改行がある所では、行はその `;` のために保つので、
+書かれたまま残します。
 
 [fixture: radar/description-blocks/broken-before-a-block-after-a-style-line]
 [fixture: radar/description-blocks/broken-before-a-block-with-two-directive-lines]
