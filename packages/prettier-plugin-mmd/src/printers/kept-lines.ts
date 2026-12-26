@@ -2272,6 +2272,8 @@ export function touchesStyleRuleStretch(
  * The `style` and `classDef` lines). A newly read separator is harmless unless
  * it completes an entity or becomes part of a value. A gap can lose a U+2028
  * or U+2029 and join two segments, so compare the source offsets of the `;`.
+ * `breaksEndStatements` says that a line break of the edits ends a statement,
+ * as in a graph, so that no `;` is needed before it.
  */
 export function editsChangeSemicolons(
   source: Source,
@@ -2279,6 +2281,7 @@ export function editsChangeSemicolons(
   edits: readonly TextEdit[],
   readsAsValue: (offset: number) => boolean,
   needsTerminator: (offset: number) => boolean,
+  breaksEndStatements = false,
 ): boolean {
   const end = lineEndOf(source, start)
   const before = new Set(ignoredSemicolonsIn(readSegments(source, start, end)))
@@ -2305,6 +2308,12 @@ export function editsChangeSemicolons(
    */
   function changesIfLost(offset: number): boolean {
     if (inComment(offset)) return false
+    const next = breaksEndStatements
+      ? edits.find(
+          ({ range, replacement }) => replacement === "\n" && range[0] > offset,
+        )
+      : undefined
+    const limit = next?.range[0] ?? end
     if (
       readsAsValue(offset) ||
       endsEntityName(source, offset) ||
@@ -2319,7 +2328,7 @@ export function editsChangeSemicolons(
     )
       return false
     return (
-      findTokensBetween(source, offset + 1, end).some(
+      findTokensBetween(source, offset + 1, limit).some(
         (token) =>
           token.type !== "Directive" &&
           token.type !== "IgnoredSemicolon" &&

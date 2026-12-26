@@ -2413,6 +2413,24 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [fixture: kept-lines/two-descriptions-before-flow-end]
 [fixture: kept-lines/two-descriptions-after-style-in-flow]
 
+前のブロックの後に文が続くときも、行を書かれたままにします。
+同じスタイルの後の `accDescr %%{x}%%{a};B;` の `B;` がその例です。
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+`flow` の `end` は、その前で行を終えると `;` の読みが変わる場合、
+まとめた行に残します。
+[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と同じです。
+`A["style:#x"];accDescr {x;y}end;` がその例です。
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+`global` の中の `;` は `flow` のメンバーを増やしません。
+そのため、そこの `accDescr %%{x}%%{style:#x}accDescr {};` は、
+前のブロックの後で行を分けます。
+
+[fixture: kept-lines/description-before-global-semicolon]
+
 `style` の規則が数えるのは `style` より後ろの `:` だけなので、
 `B["q:#"]-->click;style A fill:#f00;` のラベルの `:` は数えません。
 `fill:red:x,#f00;` では、コンマの後に空白を入れると、

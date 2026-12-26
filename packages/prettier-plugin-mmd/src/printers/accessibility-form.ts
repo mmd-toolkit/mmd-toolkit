@@ -170,7 +170,7 @@ interface DescriptionBlockParts {
  * the end). The characters in the `omitted` ranges are not
  * printed (the drawing of a box in a treeView), and count as whitespace.
  */
-function readDescriptionBlock(
+export function readDescriptionBlock(
   source: Source,
   statement:
     | {
@@ -660,7 +660,8 @@ export function descriptionFormOf(
       semicolon !== undefined &&
       (kept?.verbatim.has(start) ||
         (!directive &&
-          !(kept?.joined ?? findSemicolonLines(source)).has(start)))
+          !(kept?.joined ?? findSemicolonLines(source)).has(start) &&
+          !keepsSemicolonAfterBreak(source, kept, start, semicolon)))
     )
       return { edits: [], print: "defer", semicolon }
     const following = followingOf(source, statement, kept, semicolon)
@@ -680,6 +681,25 @@ export function descriptionFormOf(
   )
     return undefined
   return { edits: colonEdits(source, block), print: "joined" }
+}
+
+/**
+ * Whether `start`, where an earlier block ends the line early, is inside a kept
+ * line of a graph and the line rule still ignores `semicolon` on the part from
+ * there, so that the block is rewritten as on a kept line of its own.
+ */
+function keepsSemicolonAfterBreak(
+  source: Source,
+  kept: KeptLines | undefined,
+  start: number,
+  semicolon: number,
+): boolean {
+  const line = lineStartOf(source, start)
+  return (
+    start !== line &&
+    kept?.joined.has(line) === true &&
+    isIgnoredByLineRule(source, semicolon, start)
+  )
 }
 
 /**
@@ -726,7 +746,11 @@ interface DescriptionLine {
 export function rewriteDescriptionBlocks(
   source: Source,
   graph:
-    Pick<GraphLayouts<GraphStatement>, "keptLines" | "editsOnLine"> | undefined,
+    | Pick<
+        GraphLayouts<GraphStatement>,
+        "keptLines" | "editsOnLine" | "changesSemicolons"
+      >
+    | undefined,
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
@@ -787,15 +811,21 @@ export function rewriteDescriptionBlocks(
   let from = 0
   for (const [line, { spacing, rewrites, semicolon }] of lines) {
     if (
-      semicolon !== undefined &&
-      (kept?.verbatim.has(line) ||
-        editsChangeSemicolons(
-          source,
-          line,
-          spacing,
-          (offset) => semicolon.mustStayIgnored && offset === semicolon.offset,
-          () => false,
-        ))
+      (semicolon !== undefined &&
+        (kept?.verbatim.has(line) ||
+          editsChangeSemicolons(
+            source,
+            line,
+            spacing,
+            (offset) =>
+              semicolon.mustStayIgnored && offset === semicolon.offset,
+            () => false,
+          ) ||
+          graph?.changesSemicolons(source, line, spacing))) ||
+      // The rewritten text is read anew, so a break must keep the reading of
+      // the `;` of a graph, also of a statement before the block.
+      (rewrites.some(({ replacement }) => replacement === "\n") &&
+        graph?.changesSemicolons(source, line, rewrites, true))
     ) {
       verbatim.set(line, text.length + (line - from))
       continue

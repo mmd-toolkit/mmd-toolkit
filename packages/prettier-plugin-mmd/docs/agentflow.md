@@ -2219,6 +2219,22 @@ first description.
 [fixture: kept-lines/two-descriptions-before-flow-end] [fixture:
 kept-lines/two-descriptions-after-style-in-flow]
 
+The line also stays as written where a statement follows the first block, as
+`B;` does in `accDescr %%{x}%%{a};B;` after the same style.
+
+[fixture: kept-lines/description-before-statement-after-style]
+
+As in [Statements one per line](./flowchart.md#statements-one-per-line), the
+`end` of a `flow` stays on a kept line where ending the line before it would
+change how a `;` is read, as in `A["style:#x"];accDescr {x;y}end;`.
+
+[fixture: kept-lines/end-kept-before-semicolon-in-value]
+
+A `;` in a `global` adds no member to its `flow`, so the line splits after the
+first block of `accDescr %%{x}%%{style:#x}accDescr {};` there.
+
+[fixture: kept-lines/description-before-global-semicolon]
+
 Only a `:` after `style` counts for the `style` rule, so the `:` in the label of
 `B["q:#"]-->click;style A fill:#f00;` does not count. In `fill:red:x,#f00;`, a
 space after the comma would separate even the second `:` from the `#`. In
