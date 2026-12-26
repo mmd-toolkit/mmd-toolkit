@@ -2432,6 +2432,72 @@ kept-lines/label-before-comment] [fixture: kept-lines/empty-name-before-comment]
 kept-lines/empty-statement-in-flow] [fixture:
 kept-lines/empty-statement-in-global]
 
+An empty description block gives mermaid.js no token. In
+`A-->click;style A fill:#f00,stroke:red;flow f;accDescr {};`, the `;` after `f`
+already ends the header. A space after `fill:` would make the last `;` a member
+of the flow, so the style list keeps its spacing.
+
+[fixture: kept-lines/ignored-semicolon-after-body-block]
+
+The ignored `;` after the `end` of a nested flow, as in `accDescr {} end;`, is
+not printed once `end` stands on a line of its own. It adds no member, so the
+style list is spaced as usual.
+
+[fixture: kept-lines/ignored-semicolon-after-end]
+
+A later `;` adds nothing either where the flow already has a `;` as a member
+before it, as from a line of only `;`, or where a flow that closes before it or
+a `global` block holds one, since mermaid.js leaves that member out of the flow.
+The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};` is then
+spaced. It is spaced too where `;` is the first new member that the statements
+after the list give the flow, as where a line of only `;` follows it. The
+statements of a later `flow` of the same id count among those after the list,
+since mermaid.js gives their members to the same flow. A member that the flow
+already has, or that mermaid.js leaves out of it, as its own name or a member of
+a flow that closes before it or of a `global` block, is not a new one. The one
+exception is a `__proto__` that the `flow` statement of an id that closes first
+gives more than once: mermaid.js keeps each of them, unless a `global` block or
+a flow that closed before it has one. Where another new member comes first, as
+from a line of `B` between the two, the list keeps its spacing. A flow whose own
+id is `;` never has it as a member: a list in it is spaced too, and one in a
+later flow keeps its spacing. So does a list where the last member before that
+`;` is `hasOwnProperty`, which no member may follow.
+
+[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-has-own-property] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-earlier-statement]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-global]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-of-closed-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-later-flow]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-proto-written-twice-in-a-nested-flow]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon-declared-twice]
+[fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-closed-member-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-global-semicolon] [fixture:
+kept-lines/ignored-semicolon-in-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-after-flow-named-semicolon] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-member] [fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-closed-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-global-member]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-own-name]
+[fixture: kept-lines/ignored-semicolon-before-member-semicolon-after-new-member]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-generated-own-id]
+[fixture:
+kept-lines/ignored-semicolon-before-member-semicolon-after-repeated-proto]
+[test: U+2028 after a `;` that follows the styles of a line in a flow]
+
 The whitespace in the style lists stays as written (color digits still take
 lower case) where spacing them would change the reading and keeping the other
 gaps does not prevent that. `A-->click;style A fill:#f00;` is printed

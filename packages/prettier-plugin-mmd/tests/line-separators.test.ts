@@ -2487,6 +2487,31 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n%%{x\u2028 * a\n * b\n}%%\nA\n",
     "flowchart LR\n  %%{x\u2028 * a\n * b\n}%%\n  A\n",
   ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
+    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\n",
+    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
+  [
+    "U+2028 after a `;` that follows the styles of a line in a flow",
+    "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
+    "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+  ],
 ]
 
 /**
