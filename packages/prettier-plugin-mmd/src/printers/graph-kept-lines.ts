@@ -1189,7 +1189,7 @@ function isAccessibilityStatement(
 }
 
 /** Whether a statement is `accTitle:` or `accDescr:`, which read their line. */
-function isAccessibilityLineStatement(statement: GraphStatement): boolean {
+function isAccessibilityLineStatement(statement: Node): boolean {
   return (
     statement.type === "FlowchartAccTitleStatement" ||
     statement.type === "FlowchartAccDescrStatement" ||
