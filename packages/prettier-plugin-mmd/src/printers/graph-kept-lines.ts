@@ -974,7 +974,7 @@ export interface GraphLayouts<Statement extends GraphStatement> {
    * What the breaks of the printed text add to the members, whatever else
    * changes.
    */
-  readonly addedMembers: (source: Source) => readonly MemberEffect[]
+  readonly addedMembers: (source: Source) => MemberEffect
   /** Where the printed text makes the breaks that add `addedMembers`. */
   readonly addedBreaks: (source: Source) => readonly number[]
 }
@@ -1207,7 +1207,7 @@ export function graphStatementLayout<
     },
     spacingChangesIgnored,
     memberSpacing: (source) => joinedLines(source).spacing,
-    addedMembers: (source) => [keptLinesOf(source).unwrittenMembers],
+    addedMembers: (source) => keptLinesOf(source).unwrittenMembers,
     addedBreaks: (source) => keptLinesOf(source).unwrittenBreaks,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
@@ -1505,7 +1505,7 @@ function protectJoinedLine(
     const changed = changesMemberLists(
       source,
       [...others, findMemberEffect(source, line, [...edits, ...colons], kept)],
-      [kept.unwrittenMembers],
+      kept.unwrittenMembers,
     )
     blocked ||= changed
     return changed
@@ -1516,7 +1516,7 @@ function protectJoinedLine(
     return changesMemberLists(
       source,
       [...others, findMemberEffect(source, line, edits, kept)],
-      [kept.unwrittenMembers],
+      kept.unwrittenMembers,
     )
   }
 
