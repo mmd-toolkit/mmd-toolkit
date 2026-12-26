@@ -755,7 +755,7 @@ function findNeededNameEnd(
     !(
       endsInClick &&
       source.text[textEnd] === ";" &&
-      readLineAfterName(source, tailEnd, isFlow) !== "apart"
+      isReadWithId(readLineAfterName(source, tailEnd, isFlow))
     ) &&
     parts.some(({ item }) => source.text[item.range[0]] === ";") &&
     endsEntityName(source, textEnd)
@@ -823,20 +823,22 @@ function findEmptyDescriptionBlockStartingAt(
 /**
  * How the line after the text of a name is read, where only whitespace and `;`
  * that the line rule ignores stand between that text and the line break at
- * `offset` (docs/agentflow.md, Names and headings). "text": a click id is read
- * together with it. "apart": it is not, since the printed text has an empty
- * line or a line that mermaid.js empties there (of directives or of empty
- * description blocks), or ends. "comment": mermaid.js reads it
- * apart, but a line that is laid out needs the whitespace before it for the
- * comment to be printed alike a second time. An empty line is printed between
- * statements; none is at the start of the body of a `flow` (`isFlow`) or
- * before an `end`.
+ * `offset` (docs/agentflow.md, Names and headings). A `;` of a later line that is
+ * an empty statement of a `flow` or a `global` is printed, so it is a statement
+ * there. "text": a click id is read together with that line. "comment":
+ * mermaid.js reads it apart, but a line that is laid out needs the whitespace
+ * before it for the comment to be printed alike a second time. The two others
+ * are read apart. "indented": the printed line is of directives or of empty
+ * description blocks, which mermaid.js empties down to its indentation.
+ * "empty": the printed line is empty, or the text ends. An empty line is
+ * printed between statements; none is at the start of the body of a `flow`
+ * (`isFlow`) or before an `end`.
  */
 function readLineAfterName(
   source: Source,
   offset: number,
   isFlow: boolean,
-): "text" | "apart" | "comment" {
+): "text" | "comment" | "indented" | "empty" {
   if (!isLineBreak(source.text[offset])) return "text"
   let isAfterEmptyLine = false
   let position = lineEndOf(source, offset) + 1
@@ -855,22 +857,28 @@ function readLineAfterName(
         end = removed[1]
       } else if (isSpaceOrTab(source.text[end]) || source.text[end] === "\r") {
         end++
-      } else if (source.text[end] === ";") {
+      } else if (
+        source.text[end] === ";" &&
+        !isEmptyStatementInBlock(source, [end, end + 1])
+      ) {
         holdsSemicolon = true
         end++
       } else break
     }
+    const printedAfterEmptyLine = isAfterEmptyLine && !isFlow
     if (end < source.text.length && source.text[end] !== "\n") {
-      // What follows an empty description block is printed on a line after
-      // the block, unless the line is kept.
-      if (holdsBlock && !isOnKeptLine(source, position)) return "apart"
       const isEnd =
         source.text.startsWith("end", end) &&
         !isWordCharacter(source.text[end + "end".length])
-      if (isEnd && holdsRemovedUnit) return "apart"
+      // What follows an empty description block is printed on a line after
+      // the block, unless the line is kept.
+      if (
+        (holdsBlock && !isOnKeptLine(source, position)) ||
+        (isEnd && holdsRemovedUnit)
+      )
+        return printedAfterEmptyLine ? "empty" : "indented"
       // A `;` keeps the empty line before it from standing at the `end`.
-      if (isAfterEmptyLine && !isFlow && (holdsSemicolon || !isEnd))
-        return "apart"
+      if (printedAfterEmptyLine && (holdsSemicolon || !isEnd)) return "empty"
       return !holdsRemovedUnit && source.text.startsWith("%%", end)
         ? "comment"
         : "text"
@@ -878,12 +886,27 @@ function readLineAfterName(
     // A line of directives or of empty description blocks stays wherever it
     // stands, and one of `;` alone is dropped between statements, after which
     // the empty line before it stays.
-    if (holdsRemovedUnit) return "apart"
+    if (holdsRemovedUnit) return printedAfterEmptyLine ? "empty" : "indented"
     if (!holdsSemicolon) isAfterEmptyLine = true
-    else if (isAfterEmptyLine && !isFlow) return "apart"
+    else if (printedAfterEmptyLine) return "empty"
     position = lineEndOf(source, end) + 1
   }
-  return "apart"
+  return "empty"
+}
+
+/** Whether only directives stand between `offset` and a `;`. */
+function isTouchedBySemicolon(source: Source, offset: number): boolean {
+  let position = offset
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive === undefined) return source.text[position] === ";"
+    position = directive[1]
+  }
+}
+
+/** Whether a click id is read with the line that `readLineAfterName` tells of. */
+function isReadWithId(line: ReturnType<typeof readLineAfterName>): boolean {
+  return line === "text" || line === "comment"
 }
 
 /**
@@ -905,14 +928,22 @@ export function findNeededEndAfterSemicolon(
   )
     return undefined
   const { name } = statement
-  if (isBlankName(source, name)) return name.range[1]
   const textEnd = findNameTextEnd(source, ...name.range)
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
   if (!needsText && !endsInClick) return undefined
   const tailEnd = findNameTailEnd(source, textEnd)
   const isFlow = statement.type === "AgentflowFlowStatement"
-  // A name that has its text needs whitespace only to end a click id.
-  if (!needsText && readLineAfterName(source, tailEnd, isFlow) !== "text")
+  const line = readLineAfterName(source, tailEnd, isFlow)
+  // Where the `;` touches a name that ends in a click context, the line break
+  // ends that context, and the indentation of an emptied line is then the text
+  // that the name needs. A name that has its text needs whitespace only to end
+  // a click id.
+  if (
+    (endsInClick &&
+      isTouchedBySemicolon(source, textEnd) &&
+      line === "indented") ||
+    (!needsText && line !== "text")
+  )
     return undefined
   return findRequiredNameEnd(source, name, tailEnd)
 }

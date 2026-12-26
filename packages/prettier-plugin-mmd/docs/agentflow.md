@@ -428,15 +428,16 @@ entity, as after the id `#x`, that whitespace stays as written.
 
 The `;` can stand against such an id, with only whitespace after it on its line.
 One space then stays after the `;`, to end the id, where the next printed line
-would be read with it: where that line holds a statement or an `end`. An empty
-line that is not printed, at the start of the body of a `flow` or right before
-an `end`, does not change this. A comment on that line keeps the space too, so
-that a second formatting prints the comment the same. No space stays where an
-empty line, a line of directives, or a line of an empty description block is
-printed there, or where the text ends. `A[style:#x]-->click;connector click #x;`
-and two spaces keep one of the spaces when `B` is on the next line, and none
-when an empty line stands before `B`. Where whitespace ends the id before the
-`;`, as in `click #x ;`, none stays after it.
+would be read with it: where that line holds a statement or an `end`, and a `;`
+that a `flow` or a `global` prints is a statement there. An empty line that is
+not printed, at the start of the body of a `flow` or right before an `end`, does
+not change this. A comment on that line keeps the space too, so that a second
+formatting prints the comment the same. No space stays where an empty line, a
+line of directives alone, or a line of an empty description block is printed
+there, or where the text ends. `A[style:#x]-->click;connector click #x;` and two
+spaces keep one of the spaces when `B` is on the next line, and none when an
+empty line stands before `B`. Where whitespace ends the id before the `;`, as in
+`click #x ;`, none stays after it.
 
 [test: agentflow: a space after an ignored semicolon that ends a click id]
 [test: agentflow: a space after an ignored semicolon that ends a click id in a
@@ -449,14 +450,20 @@ comment line] [test: agentflow: no space after a click id before an empty line]
 agentflow: no space after a click id before an empty description block line]
 [test: agentflow: no space after a click id at the end of the text] [test:
 agentflow: no space added after a click id that whitespace ends before the
-semicolon]
+semicolon] [test: agentflow: a space after a click id before a directive and a
+semicolon that a flow prints] [test: agentflow: a space after a click id before
+a semicolon and a directive that a global prints]
 
 On a line printed as written, the whitespace after its last `;` goes as after a
 [style](./compatibility.md#whitespace-at-the-end-of-a-style), but for what a
 name needs. A click id keeps one space where the sentences above keep one,
 except before a comment line, where it keeps none. A name whose only text is
-`""` keeps one space, `connector click "";` keeps two, to end the id and for the
-text, and `connector I "" x%%{d}%%;` keeps none.
+`""` keeps one space, and `connector I "" x%%{d}%%;` keeps none.
+`connector click "";` keeps two, to end the id and for the text, but none before
+a line of directives alone or of an empty description block: the line break ends
+the id there, and the indentation of that line is the text. A name of whitespace
+alone keeps none where the whitespace before the `;` is enough for it, and one
+space in `connector ;`, which has one space before the `;`.
 
 [test: agentflow: a space after a click id on a line printed as written] [test:
 agentflow: two spaces after a click and an empty string on a line printed as
@@ -465,7 +472,14 @@ line printed as written] [test: agentflow: no space after a click id before a
 comment line on a line printed as written] [test: agentflow: spaces after a
 directive that holds U+2028 before a connector] [test: agentflow: a blank
 connector name before two semicolons] [test: agentflow: no space after a name
-that needs none on a line printed as written]
+that needs none on a line printed as written] [test: agentflow: no space after a
+click and an empty string before a directive line on a line printed as written]
+[test: agentflow: no space after a click and an empty string before an empty
+description block line on a line printed as written] [test: agentflow: a space
+after a click and an empty string that whitespace ends before a directive line
+on a line printed as written] [test: agentflow: no space after a blank connector
+name of spaces on a line printed as written] [test: agentflow: a space after a
+blank connector name of one space on a line printed as written]
 
 [fixture:
 names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]

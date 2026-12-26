@@ -463,10 +463,11 @@ id が `#x` のときのように、`;` の前の空白を詰めると実体参�
 このときは、印字する次の行が id と一緒に読まれる場合に、
 id を終わらせる空白を `;` の後に 1 つ残します。
 次の行に文か `end` があるときです。
+`flow` や `global` が印字する `;` も、そこでは文です。
 `flow` の本体の始めや `end` の直前の、印字しない空行があっても同じです。
 次の行がコメントのときも残します。
 2 回目の整形でコメントが同じに印字されるようにするためです。
-空行、ディレクティブの行、空の説明ブロックの行をそこに印字するときと、
+空行、ディレクティブだけの行、空の説明ブロックの行をそこに印字するときと、
 テキストがそこで終わるときは、残しません。
 `A[style:#x]-->click;connector click #x;` と空白 2 つは、
 次の行に `B` があれば空白を 1 つ残し、`B` の前に空行があれば残しません。
@@ -484,6 +485,8 @@ id を終わらせる空白を `;` の後に 1 つ残します。
 [test: agentflow: no space after a click id before an empty description block line]
 [test: agentflow: no space after a click id at the end of the text]
 [test: agentflow: no space added after a click id that whitespace ends before the semicolon]
+[test: agentflow: a space after a click id before a directive and a semicolon that a flow prints]
+[test: agentflow: a space after a click id before a semicolon and a directive that a global prints]
 
 書かれたまま印字する行では、最後の `;` の後の空白は、
 スタイルの後と同じようになくします（詳しくは
@@ -491,8 +494,13 @@ id を終わらせる空白を `;` の後に 1 つ残します。
 ただし、名前に要る分は残します。
 click の id は、上の文が空白を 1 つ残す所で 1 つ残します。
 コメントの行の前だけは残しません。
-本文が `""` だけの名前は空白を 1 つ残し、`connector click "";` は、
-id を終える分と本文の分の 2 つを残し、`connector I "" x%%{d}%%;` は残しません。
+本文が `""` だけの名前は空白を 1 つ残し、
+`connector I "" x%%{d}%%;` は残しません。
+`connector click "";` は、id を終える分と本文の分の 2 つを残します。
+ただし、ディレクティブだけの行か空の説明ブロックの行の前では残しません。
+そこでは改行が id を終わらせ、その行の字下げが本文になります。
+空白だけの名前は、`;` の前の空白で足りるときは残さず、
+`;` の前の空白が 1 つの `connector ;` では 1 つ残します。
 
 [test: agentflow: a space after a click id on a line printed as written]
 [test: agentflow: two spaces after a click and an empty string on a line printed as written]
@@ -501,6 +509,11 @@ id を終える分と本文の分の 2 つを残し、`connector I "" x%%{d}%%;`
 [test: agentflow: spaces after a directive that holds U+2028 before a connector]
 [test: agentflow: a blank connector name before two semicolons]
 [test: agentflow: no space after a name that needs none on a line printed as written]
+[test: agentflow: no space after a click and an empty string before a directive line on a line printed as written]
+[test: agentflow: no space after a click and an empty string before an empty description block line on a line printed as written]
+[test: agentflow: a space after a click and an empty string that whitespace ends before a directive line on a line printed as written]
+[test: agentflow: no space after a blank connector name of spaces on a line printed as written]
+[test: agentflow: a space after a blank connector name of one space on a line printed as written]
 
 [fixture: names-and-headings/name-heading-click-id-joined-ignored-semicolon-comment]
 [test: agentflow: tab after a click id before an ignored semicolon and a comment]

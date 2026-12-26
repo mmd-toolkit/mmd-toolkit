@@ -159,6 +159,55 @@ export const agentflowCases: readonly AgentflowCase[] = [
       'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \n',
   },
   {
+    name: "agentflow: a space after a click id before a directive and a semicolon that a flow prints",
+    input:
+      "agentflow-beta TB\nflow F\nA[style:#x]-->click;connector click #x;  \n%%{wrap}%% ;\nB\nend\n",
+    output:
+      "agentflow-beta TB\n  flow F\n    A[style:#x] --> click;connector click #x; \n    %%{wrap}%% ;\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: a space after a click id before a semicolon and a directive that a global prints",
+    input:
+      "agentflow-beta TB\nglobal\nA[style:#x]-->click;connector click #x;  \n; %%{wrap}%%\nB\nend\n",
+    output:
+      "agentflow-beta TB\n  global\n    A[style:#x] --> click;connector click #x; \n    ; %%{wrap}%%\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: no space after a click and an empty string before a directive line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \n%%{wrap}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";\n  %%{wrap}%%\n  B\n',
+  },
+  {
+    name: "agentflow: no space after a click and an empty string before an empty description block line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";  \naccDescr {}\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "";\n  accDescr {}\n  B\n',
+  },
+  {
+    name: "agentflow: a space after a click and an empty string that whitespace ends before a directive line on a line printed as written",
+    input:
+      'agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "" ;  \n%%{wrap}%%\nB\n',
+    output:
+      'agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector click "" ; \n  %%{wrap}%%\n  B\n',
+  },
+  {
+    name: "agentflow: no space after a blank connector name of spaces on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector \u00a0  ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector \u00a0  ;\n  B\n",
+  },
+  {
+    name: "agentflow: a space after a blank connector name of one space on a line printed as written",
+    input:
+      "agentflow-beta TB\nA-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ;  \nB\n",
+    output:
+      "agentflow-beta TB\n  A-->click;style A fill: red;B:[#z];%%{x\u2028}%%connector ; \n  B\n",
+  },
+  {
     name: "agentflow: click id before taken EOF whitespace",
     input: "agentflow-beta\nconnector click A%%{x y\u00a0",
     output: "agentflow-beta\n  connector click A%%{x y\n",
