@@ -390,6 +390,8 @@ id は自動で作られ、並びに空白を入れます。
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
 [fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-member-semicolon]
+[fixture:
 statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-subgraph-named-semicolon]
