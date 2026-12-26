@@ -493,9 +493,8 @@ mermaid.js が名前を読む前にディレクティブを取り除き、名前
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 隙間の U+2028 と U+2029 には、空白とタブと同じ規則を適用します。
-ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
-そこで、`flow style:` と `[#x;]` の間の U+2028 は、
-タイトルのエンティティの `;` を残すために空白 1 つにします。
+ただし、`flow style:` と `[#x;]` の間のように、
+[Semicolons](#semicolons) の規則が残す所は除きます。
 
 [test: agentflow: U+2028 between a flow name and its title]
 [test: agentflow: U+2029 between a connector name and its title]

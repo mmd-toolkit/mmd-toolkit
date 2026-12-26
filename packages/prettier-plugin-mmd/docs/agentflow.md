@@ -460,9 +460,7 @@ and
 [fixture: names-and-headings/name-heading-title-after-colon-before-hash]
 
 A U+2028 or U+2029 in the gap follows the same rule as spaces and tabs, except
-where [Line separators](./sequence.md#line-separators) keeps it. Between
-`flow style:` and `[#x;]`, a U+2028 therefore becomes one space to keep the `;`
-of the entity in the title.
+where [Semicolons](#semicolons) keeps it, as between `flow style:` and `[#x;]`.
 
 [test: agentflow: U+2028 between a flow name and its title] [test: agentflow:
 U+2029 between a connector name and its title] [test: agentflow: U+2028 before a
