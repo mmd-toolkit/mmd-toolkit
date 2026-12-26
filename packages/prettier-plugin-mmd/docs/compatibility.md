@@ -15322,7 +15322,24 @@ with whitespace before the directive, before the colon, or on both sides
 (`cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and `cynefin-beta :`) is
 rejected by every version that counts (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-and `cynefin-beta %%{x}%%` with no colon is not changed.
+and `cynefin-beta %%{x}%%` with no colon is not changed. The colon stays too in
+two cases where the header line is kept as written for a description block. In
+the first, without the colon the line rule would read a `;` that it ignores:
+`%%{%%{wrap}%%init: {"label":"style"}}%% cynefin-beta:accDescr{# d};` is not
+changed. In the second, a directive that is not closed stands before the colon,
+with at most whitespace and other directives between them. mermaid.js removes
+every directive, and with one that is not closed the whitespace after it, so
+without the colon a statement could join the header:
+`cynefin-beta%%{x y:%%{wrap}%%complex "style:"accDescr{# d};` is not changed.
+
+[fixture: cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
+cynefin/header/colon-before-directive-after-unclosed-kept] [fixture:
+cynefin/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
+cynefin/header/colon-between-unclosed-directives-kept] [fixture:
+cynefin/header/colon-after-unclosed-and-closed-directives-kept] [fixture:
+radar/header/colon-kept-for-ignored-semicolon] [fixture:
+radar/header/colon-before-space-and-directive-after-unclosed-kept] [fixture:
+radar/header/colon-after-unclosed-and-closed-directives-kept]
 
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 cynefin/header/colon-after-unclosed-directive-kept] [fixture:
@@ -16256,24 +16273,145 @@ A common comment region after the closing brace is removed before the diagram
 reads the statement, so it does not prevent the colon form that
 [rule 3](./printed-form.md#3-a-spelling) gives as the spelling used at least
 twice as often as any other in the examples counted above. A `;` that the line
-rule ignores after the brace does not count as a following statement either; its
-written source is retained after the description. In C4, where U+2028 or U+2029
-before the comment prints as a line break, the next statement is on a separate
-line for this decision, even with a directive before the text or a line break
-after the opening brace (see [Comments](./c4.md#comments)). When the block alone
-becomes an `accDescr:` line, the
-[spacing of the ignored `;`](#lines-that-hold-a-) is the same as on a line
+rule ignores after the brace does not count as a following statement either. It
+stays after the description in `accDescr {style:#x};` in an ER diagram. It drops
+when the statements of `style A fill:red;accDescr{# d};` in a
+[flowchart](./flowchart.md#statements-one-per-line) split onto separate lines.
+In C4, where U+2028 or U+2029 before the comment prints as a line break, the
+next statement is on a separate line for this decision, even with a directive
+before the text or a line break after the opening brace (see
+[Comments](./c4.md#comments)). When the block alone becomes an `accDescr:` line,
+the [spacing of the ignored `;`](#lines-that-hold-a-) is the same as on a line
 written with the colon, even with a directive before or after the `;`.
 
 [test: accessibility blocks: flowchart removed-comment-after-block-converted]
 [test: flowchart description block before a removed comment after U+2029]
-[fixture: er/accessibility-statements/block-trailing-ignored-semicolon] [test:
-c4: ls-comment-after-description-semicolon] [test: c4:
+[fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: flowchart/statements-one-per-line/block-opening-gap-split] [test: c4:
+ls-comment-after-description-semicolon] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
 ls-comment-after-description-text-on-next-line] [test: c4:
 ls-directive-before-spaced-description-semicolon] [test: c4:
 ls-directive-after-spaced-description-semicolon] [test: c4:
 lf-spaced-semicolon-after-colon-description]
+
+When a block followed by an ignored `;` stays on the line of a preceding
+statement, the formatter checks the line as it will be printed, with the block
+in the colon form. In a
+[flowchart or swimlane](./flowchart.md#statements-one-per-line) or an
+[agentflow diagram](./agentflow.md#kept-lines), it can keep a whole list of
+styles as written so the [line rule](#lines-that-hold-a-) still ignores that `;`
+and reads a `;` that counts as a member. If the last `;` would still enter the
+description, the whole line stays as written apart from its indentation.
+
+[fixture:
+flowchart/statements-one-per-line/classdef-before-style-and-description]
+[fixture: agentflow/kept-lines/classdef-before-style-and-description] [fixture:
+flowchart/statements-one-per-line/block-opening-gap] [fixture:
+agentflow/kept-lines/block-opening-gap]
+
+For example, in
+`A-->click;style A fill:#f00,stroke:red;subgraph s;accDescr {d};`, the formatter
+keeps the styles together. The `:` still reaches the `#`, so the line can end in
+`accDescr: d;` without adding the `;` to the description. This holds on the
+header line of a `subgraph`, `flow` or `global` both when `end` stands on a
+later line and when it moves to its own line from `accDescr {d};end`. The same
+split can occur in the body.
+
+[fixture:
+flowchart/statements-one-per-line/style-before-subgraph-description-kept]
+[fixture: agentflow/kept-lines/style-before-flow-description-kept] [fixture:
+agentflow/kept-lines/style-before-global-description-kept] [fixture:
+flowchart/statements-one-per-line/style-before-subgraph-description-block]
+[fixture: flowchart/statements-one-per-line/description-before-subgraph-end]
+[fixture: agentflow/kept-lines/style-before-flow-description-block] [fixture:
+agentflow/kept-lines/style-before-global-description-block] [fixture:
+agentflow/kept-lines/description-before-flow-end] [fixture:
+agentflow/kept-lines/description-before-global-end]
+
+With two [flowchart](./flowchart.md#statements-one-per-line) description blocks
+on one line, printing the first with a colon ends the line after its text. The
+line rule applies to each resulting line. After `A-->click;B["style:"];`, the
+formatter splits `accDescr{%%{init: {}}%%# a};accDescr {d};` and prints
+`accDescr: d` on its own line. After `A-->click;style A fill:#f00,stroke:red;`,
+splitting `accDescr %%{x}%%{a};accDescr %%{x}%%{d};` would make the first line
+lose the `;` that ends the style and the second read the last `;` into the
+description. The line stays as written.
+
+[fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
+[fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
+
+In a [flowchart or swimlane subgraph](./flowchart.md#statements-one-per-line) or
+an [agentflow `flow` or `global`](./agentflow.md#kept-lines), the whole line
+`A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
+written. Splitting after `a` would make mermaid.js read the `;` before `end` on
+a line without `style`. It would then count as a member of the subgraph or
+`flow`.
+
+[fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
+[fixture:
+flowchart/statements-one-per-line/swimlane-adjacent-descriptions-before-end]
+[fixture: agentflow/kept-lines/adjacent-descriptions-before-flow-end] [fixture:
+agentflow/kept-lines/adjacent-descriptions-before-global-end]
+
+In a `flow` with `A-->click;style A fill:#f00,stroke:red;` followed by
+`accDescr {%%{init: {}}%%a};accDescr {d};end`, splitting after `a` would make
+the line rule ignore the `;` after `stroke:red`. The style would take in the
+first description.
+
+[fixture: agentflow/kept-lines/two-descriptions-before-flow-end]
+
+In the ER diagram `A["style:"]accDescr{# d};`, the `:` of `style:` reaches the
+`#` without crossing whitespace. Printing `A["style:"]accDescr: # d;` would
+change the description from `# d` to `# d;`. The same holds in
+`accDescr {style:}accDescr{%%{init: {}}%%# d};` in a user journey. mermaid.js
+removes the directive before applying the line rule.
+
+In a cynefin diagram, even a space before `accDescr` in
+`complex "style:"accDescr{# d};` or between the quoted items in
+`complex "style:""x"accDescr{# d};` would make mermaid.js read the `;` and
+reject the line. In `complex "style:"%%{init: {}}%%"#x"accDescr{d};`, the
+directive stays against both items. The `:` still reaches the `#` when
+mermaid.js removes the directive, so the line ends in `"#x" accDescr: d;`.
+
+[fixture: cynefin/description-blocks/block-opening-gap] [fixture:
+cynefin/description-blocks/block-opening-gap-after-items] [fixture:
+cynefin/description-blocks/directive-between-items]
+
+In a treemap or treeView, a comment touching that `;` stays there, as in
+`accDescr {style:}accDescr{# d};%% c`. In a treemap, two spaces before `%% c` on
+this line stay there too. They supply the
+[indentation of the next row](./treemap.md#carried-indentation), so the
+[body keeps its indentation](./treemap.md#semicolons) and `"a": 1` starts at the
+first column. Indenting that row again would give it two runs of indentation,
+which mermaid.js rejects. A preceding `accDescr {%%{init: {}}%%first}` still
+prints as `accDescr: %%{init: {}}%% first`. A block `accDescr {style:#x};` after
+the row keeps its braces.
+
+[fixture: treemap/description-blocks/block-opening-gap-before-comment] [fixture:
+treeview/description-blocks/block-opening-gap-before-comment] [fixture:
+treemap/description-blocks/block-opening-gap-before-spaced-comment] [fixture:
+treemap/description-blocks/directive-before-text-in-kept-body] [fixture:
+treemap/description-blocks/block-after-row-in-kept-body]
+
+A `;` in the comment itself does not enter the description. In a radar diagram,
+`axis a["style:"]accDescr{# d} %% note;` ends in `accDescr: # d %% note;`.
+
+[fixture: radar/description-blocks/semicolon-in-comment]
+
+[fixture: er/accessibility-statements/block-opening-gap] [fixture:
+journey/accessibility-statements/block-opening-gap-with-directive] [fixture:
+gantt/accessibility-statements/block-opening-gap] [fixture:
+quadrant/titles-and-accessibility-statements/block-opening-gap] [fixture:
+radar/description-blocks/block-opening-gap] [fixture:
+railroad/description-blocks/block-opening-gap] [fixture:
+requirement/accessibility-statements/block-opening-gap] [fixture:
+sequence/multi-line-values/block-opening-gap] [fixture:
+state/multi-line-values/block-opening-gap] [fixture:
+timeline/accessibility-statements/block-opening-gap] [fixture:
+treemap/description-blocks/block-opening-gap] [fixture:
+treeview/description-blocks/block-opening-gap] [fixture:
+xychart/accessibility-statements/block-opening-gap]
 
 A comment that starts with a `%%` after the `}` stays after the text in the
 diagram types that end the text of the form with the colon before a `%%`, as the
