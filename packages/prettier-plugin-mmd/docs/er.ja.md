@@ -2030,6 +2030,31 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-kept]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
+向きの指定の行の中の U+2028 か U+2029 は、次の場合に残ります。
+後ろの文字列が、次の U+2028、U+2029、改行までに `direction` を持ち、
+その後の値を mermaid.js が行の値より先に試す場合です。
+`direction` と値の間の空白が U+2028 や U+2029 を含んでいても同じです。
+ディレクティブは除いて読みます。
+mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の順に試し、
+行にあるもののうち最初の値が向きになります。
+この文字を空白に替えると、`direction LR`、U+2028、
+`[direction TB]` は向きが `TB` になります。
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 in a direction line before `BT`, in an ER diagram]
+[test: U+2028 in a direction line before `RL`, in an ER diagram]
+[test: U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after another U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` that holds a directive, in an ER diagram]
+[test: U+2028 in a direction line before a value that is tried later, in an ER diagram]
+[test: U+2028 in a direction line before the same value, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2028, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next U+2029, in an ER diagram]
+[test: U+2028 in a direction line before a value past the next line break, in an ER diagram]
+[test: U+2028 in a direction line of a subgraph before a value that is tried first, in an ER diagram]
+
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。

@@ -2021,6 +2021,32 @@ direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
 [fixture: direction/case-bt-rl-kept]
 
+A U+2028 or U+2029 in a direction line stays where the text after it, up to the
+next U+2028, U+2029, or line break, holds `direction` and then a value that
+mermaid.js tries before the value of the line, also where the whitespace between
+the two holds a U+2028 or a U+2029. Directives are left out. mermaid.js tries
+`TB`, `BT`, `RL`, and `LR` in this order, in any case, and the first of them
+that the line holds gives the direction. With a space in place of the character,
+`direction LR`, U+2028, and `[direction TB]` would give the direction `TB`.
+
+[test: U+2028 in a direction line before a value that is tried first, in an ER
+diagram] [test: U+2029 in a direction line before a value that is tried first,
+in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
+diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
+U+2028 in a direction line before a value in lower case, in an ER diagram]
+[test: U+2028 in a direction line before a `direction` whose value stands after
+another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
+direction line before a value that is tried later, in an ER diagram] [test:
+U+2028 in a direction line before the same value, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next U+2028, in an ER
+diagram] [test: U+2028 in a direction line before a `direction` whose value
+stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
+before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next line break, in an ER diagram] [test:
+U+2028 in a direction line of a subgraph before a value that is tried first, in
+an ER diagram]
+
 A value written on a later line is printed after `direction` on one line. Rules
 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).

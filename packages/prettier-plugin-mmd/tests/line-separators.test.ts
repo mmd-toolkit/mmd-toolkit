@@ -5827,6 +5827,76 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\nT {\nint\u2029%%{x}%% a\n}\n",
     "erDiagram\n  T {\n    int\u2029 %%{x}%% a\n  }\n",
   ],
+  [
+    "U+2028 in a direction line before a value that is tried first, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2029 in a direction line before a value that is tried first, in an ER diagram",
+    "erDiagram\ndirection LR\u2029[direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2029[direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before `BT`, in an ER diagram",
+    "erDiagram\ndirection RL\u2028[direction BT]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction RL\u2028[direction BT]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before `RL`, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction RL]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direction RL]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a value in lower case, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[DIRECTION tb]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[DIRECTION tb]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a `direction` whose value stands after another U+2028, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x direction\u2028TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[x direction\u2028TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a `direction` that holds a directive, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direc%%{x}%%tion TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[direc%%{x}%%tion TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a value that is tried later, in an ER diagram",
+    "erDiagram\ndirection TB\u2028[direction LR]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction TB [direction LR]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before the same value, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[direction LR]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [direction LR]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a value past the next U+2028, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x\u2028direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [x\u2028direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line of a subgraph before a value that is tried first, in an ER diagram",
+    "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\n",
+    "erDiagram\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 in a direction line before a `direction` whose value stands after a U+2029, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x direction\u2029TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR\u2028[x direction\u2029TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a value past the next U+2029, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x\u2029direction TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [x\u2029direction TB]\n  A ||--o{ B : x\n",
+  ],
+  [
+    "U+2028 in a direction line before a value past the next line break, in an ER diagram",
+    "erDiagram\ndirection LR\u2028[x\ndirection TB]\nA ||--o{ B : x\n",
+    "erDiagram\n  direction LR [x\n  direction TB]\n  A ||--o{ B : x\n",
+  ],
 ]
 
 /**
@@ -6658,6 +6728,71 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirement: U+2028, a directive, a comment, and an empty line inside a relationship, with the name in quotes that ends it",
     'requirementDiagram\nrequirement \nr {\nid: 1\n}\n"r" - satisfies ->\u2028 %%{x}%%  %% c  \n\n"r"\n',
     'requirementDiagram\n  requirement r {\n    id: 1\n  }\n  "r" - satisfies ->\u2028 %%{x}%%  %% c  \n\nr\n',
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value that is tried first, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2029 in a direction line before a value that is tried first, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2029[direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2029[direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before `BT`, in a requirement diagram",
+    "requirementDiagram\ndirection RL\u2028[direction BT]\nelement a {\n}\n",
+    "requirementDiagram\n  direction RL\u2028[direction BT]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before `RL`, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction RL]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direction RL]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value in lower case, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[DIRECTION tb]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[DIRECTION tb]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `direction` whose value stands after another U+2028, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x direction\u2028TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[x direction\u2028TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `direction` that holds a directive, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direc%%{x}%%tion TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[direc%%{x}%%tion TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value that is tried later, in a requirement diagram",
+    "requirementDiagram\ndirection TB\u2028[direction LR]\nelement a {\n}\n",
+    "requirementDiagram\n  direction TB [direction LR]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before the same value, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[direction LR]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [direction LR]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value past the next U+2028, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x\u2028direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [x\u2028direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a `direction` whose value stands after a U+2029, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x direction\u2029TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR\u2028[x direction\u2029TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value past the next U+2029, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x\u2029direction TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [x\u2029direction TB]\n  element a {\n  }\n",
+  ],
+  [
+    "requirement: U+2028 in a direction line before a value past the next line break, in a requirement diagram",
+    "requirementDiagram\ndirection LR\u2028[x\ndirection TB]\nelement a {\n}\n",
+    "requirementDiagram\n  direction LR [x\n  direction TB]\n  element a {\n  }\n",
   ],
 ]
 

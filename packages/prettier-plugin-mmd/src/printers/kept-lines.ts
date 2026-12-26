@@ -4577,12 +4577,11 @@ export function holdsLineTerminator(text: string): boolean {
 }
 
 /**
- * The direction line of the diagram type, for a line of an `accDescr` block
- * and for the statements of a graph line. An agentflow diagram has the
+ * The direction line of the diagram type. An agentflow diagram has the
  * direction line of a flowchart, which the other separator rules of this
  * module do not read in it.
  */
-function graphDirectionRule(source: Source): DirectionLineRule | undefined {
+function directionRuleOf(source: Source): DirectionLineRule | undefined {
   const type = source.root.body.type
   return directionLineRules.get(
     type === "AgentflowDiagram" ? "FlowchartDiagram" : type,
@@ -4625,7 +4624,7 @@ export function startsDirectionSegment(
   end: number = lineEndOf(source, to),
   values?: readonly string[],
 ): boolean {
-  const rule = graphDirectionRule(source)
+  const rule = directionRuleOf(source)
   if (rule === undefined) return false
   const [segment] = readSegments(source, to, end)
   return segmentHoldsDirection(source, segment, {
@@ -4636,14 +4635,15 @@ export function startsDirectionSegment(
 
 /**
  * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
- * `to`, in a direction line of a subgraph or a flow, changes the direction
- * that mermaid.js reads. The lexer tries the values in their order, so a
- * direction line after the gap takes the whole line where its value is tried
- * before the printed one (the specification's flowchart.md, The direction
- * line). A `TD` is printed `TB`, which no value is tried before, except where
- * it stays (docs/flowchart.md, Direction). A direction line outside a subgraph
- * and a flow, or in a `global`, changes nothing (ast/flowchart.md,
- * FlowchartDirectionStatement; diagrams/agentflow.md).
+ * `to`, in a direction line, changes the direction that mermaid.js reads. The
+ * lexer tries the values in their order, so a direction line after the gap
+ * takes the whole line where its value is tried before the printed one (the
+ * specification of each diagram type, The direction line). A `TD` of a
+ * flowchart or an agentflow diagram is printed `TB`, which no value is tried
+ * before, except where it stays (docs/flowchart.md, Direction). In these two,
+ * a direction line outside a subgraph and a flow, or in a `global`, changes
+ * nothing (ast/flowchart.md, FlowchartDirectionStatement;
+ * diagrams/agentflow.md).
  */
 function changesDirectionValue(
   source: Source,
@@ -4654,22 +4654,26 @@ function changesDirectionValue(
   const statement = nodes.find(
     (node) =>
       node.type === "FlowchartDirectionStatement" ||
-      node.type === "AgentflowDirectionStatement",
+      node.type === "AgentflowDirectionStatement" ||
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement",
   )
-  const block = nodes.find(
-    (node) =>
-      node.type === "FlowchartSubgraphStatement" ||
-      node.type === "AgentflowFlowStatement" ||
-      node.type === "AgentflowGlobalStatement",
-  )
+  if (statement === undefined) return false
   if (
-    statement === undefined ||
-    block === undefined ||
-    block.type === "AgentflowGlobalStatement"
+    statement.type === "FlowchartDirectionStatement" ||
+    statement.type === "AgentflowDirectionStatement"
   ) {
-    return false
+    const block = nodes.find(
+      (node) =>
+        node.type === "FlowchartSubgraphStatement" ||
+        node.type === "AgentflowFlowStatement" ||
+        node.type === "AgentflowGlobalStatement",
+    )
+    if (block === undefined || block.type === "AgentflowGlobalStatement") {
+      return false
+    }
   }
-  const { values } = graphDirectionRule(source)!
+  const { values } = directionRuleOf(source)!
   const { direction } = statement
   const followsEarlierValue = startsDirectionSegment(
     source,
@@ -4766,7 +4770,7 @@ export function joinsTextWithDirectionValue(
   end: number,
   staysPrinted: (offset: number) => boolean,
 ): boolean {
-  const rule = graphDirectionRule(source)
+  const rule = directionRuleOf(source)
   if (rule === undefined) return false
   const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
   if (
@@ -5223,9 +5227,8 @@ export function separatorsDecideLineRule(
  *   (`holdsDirectionLine`), before a word any direction line of the line. A
  *   gap of an `accDescr` block also stays where a direction line follows it
  *   with no other separator between (`joinsDescriptionIntoDirectionLine`), and
- *   so does a gap of a direction line of a subgraph or a flow where a
- *   direction line after it would change the direction
- *   (`changesDirectionValue`).
+ *   so does a gap of a direction line where a direction line after it would
+ *   change the direction that is read (`changesDirectionValue`).
  * - The line rule must not read the line segment by segment
  *   (`separatorsDecideLineRule`).
  */

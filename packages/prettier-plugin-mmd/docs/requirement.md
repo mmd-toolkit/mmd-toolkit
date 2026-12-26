@@ -1070,6 +1070,34 @@ direction/text-kept] [fixture: direction/text-inner-whitespace-kept] [fixture:
 direction/text-both-sides-inner-whitespace-kept] [fixture:
 direction/case-one-form]
 
+A U+2028 or U+2029 in a direction line stays where the text after it, up to the
+next U+2028, U+2029, or line break, holds `direction` and then a value that
+mermaid.js tries before the value of the line, also where the whitespace between
+the two holds a U+2028 or a U+2029. Directives are left out. mermaid.js tries
+`TB`, `BT`, `RL`, and `LR` in this order, in any case, and the first of them
+that the line holds gives the direction. With a space in place of the character,
+`direction LR`, U+2028, and `[direction TB]` would give the direction `TB`.
+
+[test: requirement: U+2028 in a direction line before a value that is tried
+first, in a requirement diagram] [test: requirement: U+2029 in a direction line
+before a value that is tried first, in a requirement diagram] [test:
+requirement: U+2028 in a direction line before `BT`, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before `RL`, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a value in lower
+case, in a requirement diagram] [test: requirement: U+2028 in a direction line
+before a `direction` whose value stands after another U+2028, in a requirement
+diagram] [test: requirement: U+2028 in a direction line before a `direction`
+that holds a directive, in a requirement diagram] [test: requirement: U+2028 in
+a direction line before a value that is tried later, in a requirement diagram]
+[test: requirement: U+2028 in a direction line before the same value, in a
+requirement diagram] [test: requirement: U+2028 in a direction line before a
+value past the next U+2028, in a requirement diagram] [test: requirement: U+2028
+in a direction line before a `direction` whose value stands after a U+2029, in a
+requirement diagram] [test: requirement: U+2028 in a direction line before a
+value past the next U+2029, in a requirement diagram] [test: requirement: U+2028
+in a direction line before a value past the next line break, in a requirement
+diagram]
+
 A value written on a later line is printed after `direction` on one line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `direction` and its value, as Prettier prints
