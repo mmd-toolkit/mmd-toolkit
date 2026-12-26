@@ -297,6 +297,21 @@ since some of the versions that count reject the diagram with that extra member
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
 
+In a flowchart, so is a `;` after the empty description blocks that follow the
+`end` of a nested subgraph: the subgraph around it reads it as a member. In
+`A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
+closes the inner of two subgraphs, the style list keeps its spacing, since some
+of the versions that count reject the diagram with that extra member. Where `;`
+is the first new member that the statements after that `end` give the outer
+subgraph, as where a line of only `;` follows it, the list is spaced.
+
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-directive-block]
+
 The ignored `;` after `end`, as in `end;` or `accDescr {} end;`, is not printed
 once `end` stands on a line of its own. In `subgraph s;;accDescr {};` the second
 `;` is already a member. Neither `;` adds a member, so the style list is spaced
@@ -338,6 +353,8 @@ the list is spaced. Whitespace at the end of the line after the last block does
 not count.
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-member-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon]
@@ -5368,9 +5385,12 @@ around it, so its vertices are inside both), except that the value of an
 specification holds too, are no node of the figure: a subgraph that holds only
 them is empty, also where a `click` names the same id as such a value. A link to
 the id of the subgraph itself, or from it, does not join it to the outside, and
-a `subgraph` in a label, an id, or a comment is no subgraph. Every other version
-that counts draws the figure the same with the two, with the layout that each
-version uses by default and with the other one where it has two (see
+a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
+one word, without a title or quotes, after more than one whitespace character
+(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
+versions that draw the two headers differently read it. Every other version that
+counts draws the figure the same with the two, with the layout that each version
+uses by default and with the other one where it has two (see
 [Layouts that the versions were drawn with](./compatibility.md#layouts-that-the-versions-were-drawn-with),
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
@@ -5389,6 +5409,9 @@ direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:
 direction/header-tb-link-to-nested-subgraph-id] [fixture:
 direction/header-tb-link-from-inside-to-subgraph-id-kept] [fixture:
+direction/header-tb-link-from-inside-to-spaced-name] [fixture:
+direction/header-tb-link-from-inside-to-spaced-titled-name] [fixture:
+direction/header-tb-link-from-inside-to-spaced-quoted-name] [fixture:
 direction/header-graph-tb-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-tb-nested-inner-unlinked-kept] [fixture:
 direction/header-tb-nested-inner-linked] [fixture:
@@ -5437,10 +5460,20 @@ that count lay the inner one out differently with `TD` than with `TB` (see
 In this sentence, a link between the id of a subgraph and a node inside it, as
 `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
 outside: every version that counts and accepts the `TD` then draws it the same
-as `TB`. The other values, and the text that mermaid.js does not read, stay as
-written.
+as `TB`. A subgraph name of one word, without a title or quotes, after more than
+one whitespace character (see [Subgraph header](#subgraph-header)) is a
+generated id in some of the versions that count and the id itself in 12.x, so
+the `TD` stays where the above holds with either of the two. Where `subgraph P`
+holds `subgraph  S` and `direction TD`, and `subGraph0 --> Z` follows, the link
+joins `P` to the outside only where the id is generated, and some of the layouts
+that count lay `S` out differently with `TD`. The other values, and the text
+that mermaid.js does not read, stay as written.
 
+[fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
+[fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
 [fixture: direction/statement-td-holding-subgraph-linked-to-its-id] [fixture:
+direction/statement-td-holding-spaced-name-generated-id-edge-kept] [fixture:
+direction/statement-td-holding-spaced-name-linked-inside-kept] [fixture:
 direction/statement-td-printed-tb] [fixture:
 direction/swimlane-statement-td-printed-tb] [fixture:
 direction/statement-td-holding-empty-subgraph] [fixture:
@@ -5691,7 +5724,11 @@ Formatting can change the id of such a line, and of a line with more than one
 whitespace character before its name (below). These lines are decided together,
 once for the whole diagram. Their headers stay as written where another
 statement names the name of one of them, or `subGraph` followed by digits alone,
-or where one of them has such a name itself. A vertex, the id of a link, a
+or where one of them has such a name itself. In a flowchart, they stay as
+written also where the name of one of them is a property that every JavaScript
+object has, such as `constructor` or `hasOwnProperty`: with that name as the id,
+some of the versions that count draw no diagram. The versions that draw a
+swimlane diagram draw it the same with that id. A vertex, the id of a link, a
 `style`, a `class`, a `click`, a `:::`, a `@{ }` and the name of another
 subgraph name an id, wherever they stand. The value of an accessibility
 statement inside a subgraph also names an id, since it is a member of that
@@ -5699,12 +5736,11 @@ subgraph. With `accDescr: subGraph0` in `subgraph T`, changing the earlier
 `subgraph  S` to `subgraph S` makes some of the versions that count reject the
 diagram and others draw it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where nothing names such an id, all of the lines are formatted. The rule reads
-which ids the diagram names, not the order in which mermaid.js takes the
-statements, so it also keeps some lines that would draw the same formatted, such
-as one whose id only a `click` before the subgraph names. The lines are not
-decided one by one, since formatting one of them alone can give two subgraphs
-one id.
+Where none of these holds, all of the lines are formatted. The rule reads which
+ids the diagram names, not the order in which mermaid.js takes the statements,
+so it also keeps some lines that would draw the same formatted, such as one
+whose id only a `click` before the subgraph names. The lines are not decided one
+by one, since formatting one of them alone can give two subgraphs one id.
 
 [fixture: subgraph-header/blanks-after-block-click-kept] [fixture:
 subgraph-header/blanks-after-block-class-kept] [fixture:
@@ -5727,8 +5763,12 @@ subgraph-header/name-leading-space-generated-id-vertex-data-kept] [fixture:
 subgraph-header/name-leading-space-generated-id-description-kept] [fixture:
 subgraph-header/blanks-after-block-and-before-name-dropped] [fixture:
 subgraph-header/blanks-after-block-swimlane-dropped] [fixture:
-subgraph-header/blanks-after-block-two-words-dropped] [test: blanks after the
-blocks of a subgraph line that a click names]
+subgraph-header/blanks-after-block-two-words-dropped] [fixture:
+subgraph-header/blanks-after-block-object-property-kept] [fixture:
+subgraph-header/name-leading-space-object-property-kept] [fixture:
+subgraph-header/name-leading-space-object-property-nested-kept] [fixture:
+subgraph-header/name-leading-space-object-property-swimlane-collapsed] [test:
+blanks after the blocks of a subgraph line that a click names]
 
 In `style A fill:#f00,stroke:red;subgraph "S"accDescr {} ;`, the line rule
 ignores the last `;`, so the space before it counts as whitespace at the end of
@@ -6241,19 +6281,28 @@ quotes would take the word into itself, as does a name of two spaces in a
 subgraph that has a title, since there the name is an id, and two ids that
 differ by a run are two ids (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A name whose first part is in quotes, with a space or a tab after it, is printed
-without them where that part and the words after it are words of the names
-above, or a `%%` starts what follows, which is then part of the name and no
-comment: `subgraph "A" B` is printed `subgraph A B`, and `subgraph "C" %% note`
-`subgraph C %% note`, since mermaid.js reads the same name without the quotes,
-as [rule 3](./printed-form.md#3-a-spelling) gives. Any other name that is partly
-in quotes, such as `"A"B`, is printed as written. A `;` or a directive after a
-name takes nothing into it, so a name that is printed without quotes loses them
-there: `subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A
-name that keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%`
-stays as written.
+A name that touches such a block also keeps its quotes where its line is printed
+as written, since the block stays on it, as in `subgraph "S"accDescr {` followed
+by `};;B` and `end;%%z`. A name whose first part is in quotes, with a space or a
+tab after it, is printed without them where that part and the words after it are
+words of the names above, or a `%%` starts what follows, which is then part of
+the name and no comment: `subgraph "A" B` is printed `subgraph A B`, and
+`subgraph "C" %% note` `subgraph C %% note`, since mermaid.js reads the same
+name without the quotes, as [rule 3](./printed-form.md#3-a-spelling) gives. Any
+other name that is partly in quotes, such as `"A"B`, is printed as written. A
+`;` or a directive after a name takes nothing into it, so a name that is printed
+without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
+`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
+`subgraph "f.g"%%{init: {}}%%` stays as written.
 
-[fixture: quotes/subgraph-names-without-quotes] [fixture:
+[fixture: subgraph-header/name-before-kept-block-line-quotes-kept] [fixture:
+subgraph-header/name-before-kept-end-line-quotes-kept] [fixture:
+subgraph-header/name-inside-kept-subgraph-quotes-kept] [fixture:
+subgraph-header/name-before-joined-end-line-quotes-kept] [fixture:
+subgraph-header/name-before-joined-end-line-quotes-dropped] [fixture:
+subgraph-header/name-inside-header-only-subgraph-quotes-dropped] [fixture:
+subgraph-header/name-beside-header-only-subgraph-quotes-dropped] [fixture:
+quotes/subgraph-names-without-quotes] [fixture:
 quotes/subgraph-names-with-hyphens] [fixture:
 quotes/swimlane-lane-names-without-quotes] [fixture:
 quotes/subgraph-names-that-need-quotes] [fixture:
