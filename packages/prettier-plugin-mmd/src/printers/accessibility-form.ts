@@ -28,8 +28,9 @@ import {
   isStyleStatement,
   decideByMembers,
   findMemberEffect,
+  type MemberDecision,
 } from "./graph-kept-lines.ts"
-import { changesMemberLists } from "./flowchart-clusters.ts"
+import { changesMemberLists, type MemberEffect } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -872,7 +873,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   graph:
     | Pick<
         GraphLayouts<GraphStatement>,
-        "keptLines" | "editsBefore" | "editsOnSplitLine"
+        "keptLines" | "editsBefore" | "editsOnSplitLine" | "memberSpacing"
       >
     | undefined,
 ): {
@@ -997,32 +998,80 @@ export function prepareDescriptionBlocksAndCynefinLines(
     )
   }
 
-  // Splitting a line after a block can also leave an empty statement to the
-  // line rule, or let it read one, where mermaid.js would then list other
-  // members. Such a line stays as written.
-  const members =
-    graph === undefined
-      ? undefined
-      : decideByMembers([...lines.keys()], (line, others) => {
-          const none = { lost: [], gained: [] }
-          if (changesSemicolonReading(line))
-            return { effect: none, blocked: false }
-          const effect = findMemberEffect(source, line, [
-            ...lines.get(line)!.rewrites,
-          ])
-          const blocked = changesMemberLists(source, [...others, effect])
-          return { effect: blocked ? none : effect, blocked }
-        })
+  /** What the rewrites of a line add to or take from the members. */
+  function findRewritesEffect(line: number): MemberEffect {
+    return changesSemicolonReading(line)
+      ? { lost: [], gained: [] }
+      : findMemberEffect(source, line, lines.get(line)!.rewrites)
+  }
+
+  /**
+   * Splitting a line after a block can also leave an empty statement to the
+   * line rule, or let it read one, where mermaid.js would then list other
+   * members. Such a line stays as written. `spaced` are the changes of the
+   * spacing of other lines to the members.
+   */
+  function decideLines(spaced: readonly MemberEffect[]) {
+    return decideByMembers([...lines.keys()], (line, others) => {
+      const effect = findRewritesEffect(line)
+      const blocked = changesMemberLists(source, [...spaced, ...others, effect])
+      return { effect: blocked ? { lost: [], gained: [] } : effect, blocked }
+    })
+  }
+
+  let members = graph === undefined ? undefined : decideLines([])
+  const spacingEdits = new Map<number, readonly TextEdit[]>()
+
+  // The spacing of another line can keep the members where the rewrites alone
+  // would not. It is then written here with them, so that the text that is
+  // parsed again has the members of the written one.
+  if ([...(members?.values() ?? [])].some(({ blocked }) => blocked)) {
+    const spaced = [...graph!.memberSpacing(source)].filter(([line]) => {
+      const changes = lines.get(line)
+      return (
+        changes === undefined ||
+        (changes.rewrites.length === 0 && !changesSemicolonReading(line))
+      )
+    })
+    const effects = spaced.map(([, { effect }]) => effect)
+    if (effects.length > 0) {
+      // All lines together first: deciding them one by one compares the whole
+      // diagram for each. A line that no spacing balances needs that.
+      const rewritten = [...lines.keys()].map(findRewritesEffect)
+      let decided = new Map<number, MemberDecision>()
+      let keeps = !changesMemberLists(source, [...effects, ...rewritten])
+      if (!keeps) {
+        decided = new Map(decideLines(effects))
+        keeps = !changesMemberLists(source, [
+          ...effects,
+          ...[...decided.values()].map(({ effect }) => effect),
+        ])
+      }
+      if (keeps) {
+        members = decided
+        for (const [line, { edits }] of spaced) spacingEdits.set(line, edits)
+      }
+    }
+  }
 
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
-  for (const [line, { rewrites }] of lines) {
-    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
-      verbatim.set(line, text.length + (line - from))
-      continue
+  for (const line of [
+    ...new Set([...lines.keys(), ...spacingEdits.keys()]),
+  ].sort((a, b) => a - b)) {
+    let edits = spacingEdits.get(line)
+    if (edits === undefined) {
+      if (
+        members?.get(line)?.blocked === true ||
+        changesSemicolonReading(line)
+      ) {
+        verbatim.set(line, text.length + (line - from))
+        continue
+      }
+      edits = lines.get(line)!.rewrites
     }
-    for (const { range, replacement } of rewrites) {
+    for (const { range, replacement } of edits) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }

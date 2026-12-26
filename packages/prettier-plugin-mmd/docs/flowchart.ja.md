@@ -421,7 +421,12 @@ statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 どの行の空白を整えても、説明ブロックで行を分けても、
 行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
 行を分けると mermaid.js が subgraph に載せるメンバーが変わる行は、
-書かれたままにします。
+ほかの行の空白でメンバーが保たれる場合を除き、書かれたままにします。
+subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
+`A-->click;style A fill:#f00,stroke:red;accDescr {};` があるときは、
+どちらの行も整形します。
+上の行の空白を整えると、mermaid.js がブロックの後の `;` を読むようになり、
+下の行を分けて失われるメンバーが保たれるためです。
 subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 ブロックの後で分けると、
 メンバーである 2 つ目の `;` を行の規則が無視するようになるので、
@@ -429,6 +434,8 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};` も、
 分けると行の規則が最後の `;` を読むようになるので、書かれたままにします。
 
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept]
 [fixture: statements-one-per-line/member-semicolon-before-split-description]
 [fixture: statements-one-per-line/read-semicolon-after-split-description]
 

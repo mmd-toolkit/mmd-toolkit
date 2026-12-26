@@ -25,6 +25,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  compareEdits,
   nodesAt,
   completeKeptLines,
   editsChangeSemicolons,
@@ -521,12 +522,26 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   ) => boolean
   /** Printing a block with a colon replaces its own layout. */
   readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
+  /**
+   * The joined lines whose spacing changes which `;` are members, keeping the
+   * members of the diagram as they are together with the changes of other
+   * lines.
+   */
+  readonly memberSpacing: (source: Source) => ReadonlyMap<number, MemberSpacing>
+}
+
+/** The spacing of a joined line and what it does to the members. */
+export interface MemberSpacing {
+  readonly effect: MemberEffect
+  /** The whitespace that it adds or drops, in source order. */
+  readonly edits: readonly TextEdit[]
 }
 
 /** The layouts and the spacing left after protecting each joined line. */
 interface JoinedGraphLines {
   readonly layouts: Map<GraphStatement, AtomLayout>
   readonly edits: Map<number, readonly TextEdit[]>
+  readonly spacing: Map<number, MemberSpacing>
 }
 
 /**
@@ -590,7 +605,8 @@ export function graphStatementLayout<
     }
 
     if (joined.size > 0) collect(statements, false)
-    const result = { layouts, edits }
+    const spacing = new Map<number, MemberSpacing>()
+    const result = { layouts, edits, spacing }
     const protectedGaps = new Set<number>()
     const read = new Set<number>()
     const decisions = decideByMembers([...lines.keys()], (line, others) =>
@@ -616,6 +632,13 @@ export function graphStatementLayout<
         layouts,
         kept,
       )
+      const { effect } = decision
+      if (effect.lost.length > 0 || effect.gained.length > 0) {
+        spacing.set(line, {
+          effect,
+          edits: [...styles, ...gaps].toSorted(compareEdits),
+        })
+      }
       for (const offset of findSemicolonsReadAfterEdits(source, line, [
         ...styles,
         ...gaps,
@@ -682,6 +705,7 @@ export function graphStatementLayout<
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     spacingChangesIgnored,
+    memberSpacing: (source) => joinedLines(source).spacing,
     editsBefore: (source, offset) => {
       const line = lineStartOf(source, offset)
       const edits = joinedLines(source).edits.get(line) ?? []
@@ -854,7 +878,7 @@ export function findMemberEffect(
 }
 
 /** What was decided about the changes of a line. */
-interface MemberDecision {
+export interface MemberDecision {
   /** What the changes that the line gets add to or take from the members. */
   readonly effect: MemberEffect
   /** Whether the members keep the line from some of its changes. */

@@ -2708,7 +2708,10 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
 その `;` の直前のメンバーが `hasOwnProperty` のときも、
 後にどのメンバーも置けないので、並びの中の空白を残します。
+`global` はどのメンバーも受け付けるので、
+その中の `hasOwnProperty` の後の並びには空白を入れます。
 
+[fixture: kept-lines/global-has-own-property-spaced]
 [fixture: kept-lines/ignored-semicolon-after-member-semicolon]
 [fixture: kept-lines/ignored-semicolon-after-has-own-property]
 [fixture: kept-lines/ignored-semicolon-before-member-semicolon]
@@ -2785,7 +2788,13 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 図全体でまとめて判断します。
 どの行の空白を整えても、説明ブロックで行を分けても、
 行の規則が無視するようになる `;` と、読むようになる `;` がこれに当たります。
-そのため、ほかの行の変更でメンバーが保たれる行は、空白を入れます。
+そのため、ほかの行の変更でメンバーが保たれる行は、空白を入れるか、
+ブロックの後で分けます。
+`flow` に `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`、
+その下の `global` に `C-->click;style C fill:#0f0,stroke:blue;accDescr {};`
+があるときは、どちらの行も整形します。
+`global` の行の空白を整えて増える `;` が、
+もう一方の行を分けて増える `;` を外すためです。
 `A-->click;style A fill:#f00,stroke:red;accDescr {};` を `global` に書き、
 その下の `flow` にもう一度書くと、どちらの行にも空白を入れます。
 `global` が得る `;` が、`flow` の `;` を外すためです。
@@ -2798,6 +2807,8 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 [test: agentflow: a flow keeps its spacing beside a global line that loses its semicolon]
 [test: agentflow: a global is spaced where another global gives the semicolon]
 [test: agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon]
+[fixture: kept-lines/split-after-block-balanced-by-global-spacing]
+[fixture: kept-lines/split-after-block-balanced-by-line-of-same-flow]
 
 書かれたまま印字する文は、原文では行頭でなかった所が、
 印字では行頭になることがあります。

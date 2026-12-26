@@ -427,14 +427,20 @@ The `;` that printing takes from the members or adds to them are judged
 together, for the whole diagram: those that spacing any line, or splitting it at
 a description block, would let the line rule ignore or read. A line whose
 splitting would change the members that mermaid.js lists in a subgraph is
-printed as written. In a subgraph, `A[style:#x];; accDescr {%%{b}%%d} B;` is
-kept, since splitting after the block would make the rule ignore the second `;`,
-a member, and so is
+printed as written, unless the spacing of another line keeps them: in a subgraph
+with `A-->click;style A fill:#f00,stroke:red;accDescr {};` above
+`A[style:#x];; accDescr {%%{b}%%d} B;`, both lines are formatted, since spacing
+the first one makes mermaid.js read the `;` after its block, which keeps the
+member that splitting the second one takes. In a subgraph,
+`A[style:#x];; accDescr {%%{b}%%d} B;` is kept, since splitting after the block
+would make the rule ignore the second `;`, a member, and so is
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
 split would let the rule read the last `;`.
 
-[fixture: statements-one-per-line/member-semicolon-before-split-description]
-[fixture: statements-one-per-line/read-semicolon-after-split-description]
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept] [fixture:
+statements-one-per-line/member-semicolon-before-split-description] [fixture:
+statements-one-per-line/read-semicolon-after-split-description]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In

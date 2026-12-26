@@ -2494,9 +2494,11 @@ a flow that closed before it has one. Where another new member comes first, as
 from a line of `B` between the two, the list keeps its spacing. A flow whose own
 id is `;` never has it as a member: a list in it is spaced too, and one in a
 later flow keeps its spacing. So does a list where the last member before that
-`;` is `hasOwnProperty`, which no member may follow.
+`;` is `hasOwnProperty`, which no member may follow. A `global` block takes
+every member, so a list after `hasOwnProperty` in one is spaced.
 
-[fixture: kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
+[fixture: kept-lines/global-has-own-property-spaced] [fixture:
+kept-lines/ignored-semicolon-after-member-semicolon] [fixture:
 kept-lines/ignored-semicolon-after-has-own-property] [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon] [fixture:
 kept-lines/ignored-semicolon-before-member-semicolon-in-later-flow] [fixture:
@@ -2582,8 +2584,13 @@ its own spacing]
 
 The `;` that printing takes from the members or adds to them are judged
 together, for the whole diagram: those that spacing any line, or splitting it at
-a description block, would let the line rule ignore or read. So a line is spaced
-where the changes of another line keep the members. In
+a description block, would let the line rule ignore or read. So a line is
+spaced, or split after a block, where the changes of another line keep the
+members. With `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`
+in a `flow` above a `global` that holds
+`C-->click;style C fill:#0f0,stroke:blue;accDescr {};`, both lines are
+formatted, since the `;` that spacing the `global` line adds takes the one that
+splitting the other line adds. In
 `A-->click;style A fill:#f00,stroke:red;accDescr {};`, written in a `global` and
 again in a `flow` below it, both lines are spaced, since the `;` that the
 `global` gets takes the one of the `flow`. With
@@ -2595,7 +2602,9 @@ its style list.
 [test: agentflow: a flow keeps its spacing beside a global line that loses its
 semicolon] [test: agentflow: a global is spaced where another global gives the
 semicolon] [test: agentflow: spacing kept where a later flow of the same id
-gives another member and then a semicolon]
+gives another member and then a semicolon] [fixture:
+kept-lines/split-after-block-balanced-by-global-spacing] [fixture:
+kept-lines/split-after-block-balanced-by-line-of-same-flow]
 
 A statement that is printed as written can start a printed line where it started
 no written one: a `flow` whose `end` stands on a line that stays as written
