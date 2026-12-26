@@ -746,8 +746,22 @@ names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 上に述べたディレクティブの空白が残るときは除きます。
 `A[style:#x]; flow Front end ; %% c` は `A[style:#x]; flow Front end; %% c`
 と印字し、`A[style:#x]; flow Front x; %%{y}%%` は書かれたまま印字します。
+例外が 1 つあります。
+`fill:#abc` のような style の値に空白を入れる行で、ディレクティブを持ち、
+実体参照の形で終わる名前の後では、名前から離して書いた `;` は、
+後ろに空白かタブが続くときに落とします。
+名前に付けると実体参照 `#f00;` ができ、
+空白を入れた行では行の規則がその `;` を無視しないので、
+mermaid.js がそれを読むためです。
+`style A fill:#abc,stroke:red; A --> click; connector x#f00%%{d}%% ;`
+の後に空白が 2 つ続くときは `;` を落とします。
+同じ行を `x#f00%%{d}%%;` と書いたときは、
+`;` と `fill:#abc` を書かれたまま残します。
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
+[fixture: kept-lines/ignored-semicolon-apart-from-entity-name-dropped]
+[fixture: kept-lines/ignored-semicolon-against-entity-name-kept]
+[fixture: kept-lines/ignored-semicolon-after-directive-that-ends-a-name]
 [fixture: kept-lines/ignored-semicolon-after-connector-name-ending-in-directive-kept-for-click]
 [fixture: kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive]
 [fixture: names-and-headings/heading-end-keyword-after-kept-semicolon-comment]
@@ -896,7 +910,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 そのキーワードより前にディレクティブを持ち、
 キーワードの後には持たない名前には当てません。
 `I %%{x}%% end` がその例です。
-コメントの前、残る `;` の前、行末では、
+コメントの前、行の規則が無視しない残る `;` の前、行末では、
 このような名前の後の空白を書かれたまま印字します。
 `connector I %%{x}%% end  %% c`、`connector I %%{x}%%end  %% c`、
 `connector I %%{x}%% end ; %%{y}%%`、`connector I %%{x}%% end ; %% style:#x;`、

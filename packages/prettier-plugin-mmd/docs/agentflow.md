@@ -694,10 +694,19 @@ directives, that `;` touches the name and what follows it is spaced as after any
 `;`, unless the name needs whitespace there or a directive keeps the gap as
 described above. `A[style:#x]; flow Front end ; %% c` is printed
 `A[style:#x]; flow Front end; %% c`, and `A[style:#x]; flow Front x; %%{y}%%` is
-printed as written.
+printed as written. There is one exception, on a line where the printer spaces a
+style value such as `fill:#abc`: after a name that holds a directive and ends
+like an entity, a `;` written apart from the name is dropped where spaces or
+tabs follow it. Against the name it would complete the entity `#f00;`, which
+mermaid.js reads on the spaced line, where the line rule no longer ignores that
+`;`. In `style A fill:#abc,stroke:red; A --> click; connector x#f00%%{d}%% ;`
+followed by two spaces, the `;` goes. The same line with `x#f00%%{d}%%;` keeps
+the `;`, and `fill:#abc` as written.
 
 [fixture: kept-lines/ignored-semicolon-after-connector-name-kept-for-click]
-[fixture:
+[fixture: kept-lines/ignored-semicolon-apart-from-entity-name-dropped] [fixture:
+kept-lines/ignored-semicolon-against-entity-name-kept] [fixture:
+kept-lines/ignored-semicolon-after-directive-that-ends-a-name] [fixture:
 kept-lines/ignored-semicolon-after-connector-name-ending-in-directive-kept-for-click]
 [fixture:
 kept-lines/ignored-semicolon-after-flow-name-on-line-joined-by-directive]
@@ -850,11 +859,12 @@ and a comment]
 
 The rules above for a name that ends with `end` or `global` do not apply to one
 that holds a directive before that keyword and none after the keyword, as
-`I %%{x}%% end`. Before a comment, before a `;` that stays, and at the end of a
-line, the whitespace after such a name is printed as written:
-`connector I %%{x}%% end  %% c`, `connector I %%{x}%%end  %% c`,
-`connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
-and `connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
+`I %%{x}%% end`. Before a comment, before a `;` that stays and that the line
+rule does not ignore, and at the end of a line, the whitespace after such a name
+is printed as written: `connector I %%{x}%% end  %% c`,
+`connector I %%{x}%%end  %% c`, `connector I %%{x}%% end ; %%{y}%%`,
+`connector I %%{x}%% end ; %% style:#x;`, and
+`connector style:#%%{x}%% end; %% c`. Where the `;` after such a name is
 dropped, the spaces and tabs before it stay, and one space for it stands before
 a comment that follows: `connector I %%{x}%% end  ;%% c` is printed
 `connector I %%{x}%% end   %% c`, and `connector I %%{x}%% end  ;` at the end of
