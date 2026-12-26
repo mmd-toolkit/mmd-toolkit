@@ -191,11 +191,10 @@ export function findErPercentDirectionLines(
     ownIndentation: new Set(),
   })
   return new Set(
-    findPercentDirectionLines(
-      source,
-      diagramOf(source).body,
-      new Set([...joined, ...verbatim]),
-    ),
+    findPercentDirectionLines(source, diagramOf(source).body, {
+      joined,
+      verbatim,
+    }),
   )
 }
 

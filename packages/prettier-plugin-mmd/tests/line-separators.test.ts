@@ -54077,6 +54077,76 @@ describe("a direction line that starts with %% after another statement on its li
       "requirementDiagram\naccDescr {a} %% direction LR\naccDescr {\u2028b} %% direction LR\n",
       "requirementDiagram\naccDescr { a } %% direction LR\n  accDescr: b\n  %% direction LR\n",
     ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before",
+      "erDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "requirement: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before",
+      "requirementDiagram\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nelement a {\ntype: x\n}\n",
+      "requirementDiagram\n  direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  element a {\n    type: x\n  }\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before in a subgraph",
+      "erDiagram\nsubgraph S\ndirection LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nend\nA ||--o{ B : x\n",
+      "erDiagram\n  subgraph S\n    direction LR [direction TB]\n    accDescr: a\n    %% direction TB\n  end\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before whose value stands after a line break",
+      "erDiagram\ndirection\nLR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where a word follows the U+2028 of the line before",
+      "erDiagram\ndirection LR\u2028x direction TB\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\u2028x direction TB\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before",
+      "erDiagram\ndirection LR\u2028[direction TB] style a:#x;\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\u2028[direction TB] style a:#x;\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where the value of the line before stands on another line",
+      "erDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where a space gives another value to the line before",
+      "erDiagram\ndirection LR\u2028[direction BT]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR [direction BT]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% that a line break beside a directive splits",
+      "erDiagram\ndirection LR\naccDescr {\na} %% direction %%{x}%%\nLR\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\n  accDescr {\n    a} %% direction %%{x}%%\n    LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own",
+      "erDiagram\ndirection LR\naccDescr {\na} %% direction %%{x\n}%% LR\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\n  accDescr: a\n  %% direction %%{x\n  }%% LR\n  A ||--o{ B : x\n",
+    ],
+    [
+      "requirement: keeps a direction line that starts with %% that a line break beside a directive splits",
+      "requirementDiagram\ndirection LR\naccDescr {\na} %% direction %%{x}%%\nLR\nelement a {\n}\n",
+      "requirementDiagram\n  direction LR\n  accDescr {\n    a} %% direction %%{x}%%\n    LR\n  element a {\n  }\n",
+    ],
+    [
+      "requirement: puts a direction line that starts with %% and holds a directive with a line break on a line of its own",
+      "requirementDiagram\ndirection LR\naccDescr {\na} %% direction %%{x\n}%% LR\nelement a {\n}\n",
+      "requirementDiagram\n  direction LR\n  accDescr: a\n  %% direction %%{x\n  }%% LR\n  element a {\n  }\n",
+    ],
+    [
+      "ER: keeps a direction line that starts with %% where the line before is printed as written",
+      "erDiagram\ndirection LR\u2028[direction TB]\u2028%% c\nX\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\u2028[direction TB]\u2028%% c\nX\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+    ],
+    [
+      "requirement: keeps a direction line that starts with %% where the line before is printed as written",
+      'requirementDiagram\nclass r\n"c;\u2028d" %% direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nelement r {\n}\n',
+      'requirementDiagram\n  class r\n"c;\u2028d" %% direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  element r {\n  }\n',
+    ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
   })

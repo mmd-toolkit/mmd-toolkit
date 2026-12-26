@@ -69,6 +69,7 @@ import {
   isAtLineEnd,
   isClosedDirective,
   isCssWhitespace,
+  isSeparatorGapBeforeMark,
   isSeparatorGapReadAsSpaces,
   isInlineWhitespace,
   isLineSeparator,
@@ -4848,17 +4849,19 @@ const directionStretchesBySource = new WeakMap<Source, Map<number, Range[]>>()
  * The lines of the direction statements among `statements`, and in their
  * subgraphs, that the printer keeps as written because the text before them
  * starts with `%%`: moved to a line of its own, such a statement is a comment.
- * A statement over several lines is kept, since only its first line would be
- * the comment, and so is the last direction statement of a diagram or subgraph
- * where the direction would change without it (docs/er.md, Statements one per
- * line, and docs/requirement.md, Statements one per line). Without a direction
- * statement the direction is `unset`, and `kept` holds the lines that stay
- * whatever these statements say. A `%%{` starts a directive.
+ * A statement printed over several lines is kept, since only its first line
+ * would be the comment, and so is the last direction statement of a diagram or
+ * subgraph where the direction would change without it (docs/er.md, Statements
+ * one per line, and docs/requirement.md, Statements one per line): the other
+ * direction statements give its value neither as written nor as printed with
+ * spaces (`spacedDirection`). Without a direction statement the direction is
+ * `unset`, and `kept` holds the lines that stay whatever these statements say.
+ * A `%%{` starts a directive.
  */
 export function findPercentDirectionLines(
   source: Source,
   statements: readonly (ErStatement | RequirementStatement)[],
-  kept: ReadonlySet<number>,
+  kept: KeptLines,
   unset: string | null = "TB",
 ): number[] {
   const lines = statements.flatMap((statement) =>
@@ -4880,20 +4883,20 @@ export function findPercentDirectionLines(
 
   /**
    * Whether the value would stay behind where the first line of the printed
-   * statement is a comment. A line break between the words is printed as a
-   * space, so the printed statement takes more than one line only where a
-   * comment line or a directive with a line break stands between them.
+   * statement is a comment, as where a line break between `direction` and the
+   * value stays. A line break inside a directive does not leave it behind, since
+   * mermaid.js removes the directive before the comment.
    */
   function isSplitByItsComment(
     direction: (typeof directions)[number],
   ): boolean {
-    return (
-      startsWithPercents(source, direction) &&
-      findTriviaBetween(source, ...direction.range).some(
-        (item) =>
-          item.type === "Comment" ||
-          source.text.slice(...item.range).includes("\n"),
-      )
+    if (!startsWithPercents(source, direction)) return false
+    const [keyword, value] = keywordAndValueOf(source, direction)
+    return staysOnLines(
+      source,
+      direction.range,
+      keyword.range[1],
+      value.range[0],
     )
   }
 
@@ -4905,13 +4908,104 @@ export function findPercentDirectionLines(
         statement !== last &&
         (!startsWithPercents(source, statement) ||
           isSplitByItsComment(statement) ||
-          kept.has(lineOf(statement))),
+          kept.joined.has(lineOf(statement)) ||
+          kept.verbatim.has(lineOf(statement))),
     )
-    if (last.direction !== (others?.direction ?? unset)) {
-      lines.push(lineOf(last))
-    }
+    // A line that is printed as written keeps its separators.
+    const spaced =
+      others !== undefined &&
+      !kept.verbatim.has(lineOf(others)) &&
+      !holdsJoiningRegion(
+        source,
+        lineOf(others),
+        lineEndOf(source, others.range[0]),
+      )
+    const given =
+      others === undefined
+        ? [unset]
+        : [
+            others.direction,
+            spaced ? spacedDirection(source, others) : others.direction,
+          ]
+    if (!given.includes(last.direction)) lines.push(lineOf(last))
   }
   return lines
+}
+
+/** The `direction` of a direction statement, and its value. */
+function keywordAndValueOf(source: Source, statement: Node): Token[] {
+  return findTokensBetween(source, ...statement.range).filter(
+    (token) => token.type === "Keyword",
+  )
+}
+
+/**
+ * Whether the line break between `from` and `to`, inside the ER or requirement
+ * statement at `statement`, stays where the statement is printed.
+ */
+function staysOnLines(
+  source: Source,
+  statement: Range,
+  from: number,
+  to: number,
+): boolean {
+  return (
+    holdsLineBreakReadAsOne(source, from, to) &&
+    gapKeepsLineBreak(source, findKeptBreaks(source, ...statement), from, to)
+  )
+}
+
+/**
+ * Whether the text between `from` and `to` holds a line break once its
+ * directives are removed.
+ */
+function holdsLineBreakReadAsOne(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const read = textRead(source, from, to)
+  return read.includes("\n") || read.includes("\r")
+}
+
+/**
+ * The value that mermaid.js takes from an ER or a requirement direction
+ * statement that is printed where its value need not stay (`lastDirections`): a
+ * space in place of the U+2028 or U+2029 after the value lets a value that the
+ * lexer tries before it take the line. The space is not printed where a word
+ * follows the gap or a `;` of the line is ignored, and a line that stays between
+ * `direction` and the value cannot be read across. This answers without the
+ * kept lines, which `printsSeparatorGapAsSpaces` reads and which ask it.
+ */
+function spacedDirection(
+  source: Source,
+  statement: ErDirectionStatement | RequirementDirectionStatement,
+): string {
+  const { direction, textAfter, range } = statement
+  if (textAfter === null) return direction
+  const [keyword, value] = keywordAndValueOf(source, statement)
+  const from = value.range[1]
+  const to = textAfter.range[0]
+  const line = readSegments(
+    source,
+    lineStartOf(source, range[0]),
+    lineEndOf(source, to),
+  )
+  if (
+    !isSeparatorGapBeforeMark(source, from, to) ||
+    isInsideStyleRuleStretch(source, from, to) ||
+    ignoredSemicolonsIn([joinSegments(line, " ")]).length > 0 ||
+    staysBeforeValue(source, range, keyword.range[1], value.range[0], false)
+  ) {
+    return direction
+  }
+  const { values } = directionRuleOf(source)!
+  const read = values
+    .slice(0, values.indexOf(direction))
+    .find((tried) =>
+      startsDirectionSegment(source, to, lineEndOf(source, to), [tried]),
+    )
+  return read ?? direction
 }
 
 /** Whether the text before `direction` starts with `%%` and no directive. */
@@ -5241,14 +5335,15 @@ export function startsDirectionSegment(
 const lastDirectionsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
- * The offsets of the last direction statement of an ER or a requirement
- * diagram, and of each subgraph of an ER diagram, that the printed text holds
- * as a statement: the statements whose value mermaid.js takes (db-from-tree/er.md,
- * Direction and Subgraphs; db-from-tree/requirement.md). Which statements
- * become comment lines is decided first, from the values as written
- * (`findPercentDirectionLines`): that decision takes the values before them to
- * be read as written, which the separators of the statements found here are
- * then kept for.
+ * The offsets of the direction statements of an ER or a requirement diagram
+ * whose value the printed text must keep: in the diagram, and in each subgraph
+ * of an ER diagram, the last one that stays a statement, since mermaid.js takes
+ * its value (db-from-tree/er.md, Direction and Subgraphs;
+ * db-from-tree/requirement.md). Which statements become comment lines is decided
+ * first (`findPercentDirectionLines`). Where the last statement becomes one and
+ * has another value than the one found here, it was moved for the value that a
+ * space gives the one found here (`spacedDirection`), which need not stay as
+ * written then.
  */
 function lastDirections(source: Source): ReadonlySet<number> {
   const cached = lastDirectionsBySource.get(source)
@@ -5263,13 +5358,17 @@ function lastDirections(source: Source): ReadonlySet<number> {
       continue
     const statements: readonly (ErStatement | RequirementStatement)[] =
       node.body
-    const last = statements.findLast(
+    const directions = statements.filter(
       (statement) =>
-        (statement.type === "ErDirectionStatement" ||
-          statement.type === "RequirementDirectionStatement") &&
-        !isPrintedAsComment(source, statement),
+        statement.type === "ErDirectionStatement" ||
+        statement.type === "RequirementDirectionStatement",
     )
-    if (last !== undefined) found.add(last.range[0])
+    const kept = directions.findLast(
+      (statement) => !isPrintedAsComment(source, statement),
+    )
+    if (kept !== undefined && kept.direction === directions.at(-1)!.direction) {
+      found.add(kept.range[0])
+    }
   }
   lastDirectionsBySource.set(source, found)
   return found
@@ -5309,15 +5408,15 @@ function staysBeforeValue(
   to: number,
   isGraph: boolean,
 ): boolean {
-  const read = textRead(source, from, to)
-  if (read.includes("\n") || read.includes("\r")) {
-    return (
-      isGraph ||
-      gapKeepsLineBreak(source, findKeptBreaks(source, ...statement), from, to)
-    )
+  if (holdsLineBreakReadAsOne(source, from, to)) {
+    return isGraph || staysOnLines(source, statement, from, to)
   }
+  // The value is a word, and a separator before a word stays on a direction line
+  // of an ER and a requirement diagram. An agentflow diagram, whose direction
+  // line the other separator rules do not read, can print one as a space.
   return (
-    includesLineSeparator(read) && !printsSeparatorGapAsSpaces(source, from, to)
+    includesLineSeparator(textRead(source, from, to)) &&
+    !(isGraph && printsSeparatorGapAsSpaces(source, from, to))
   )
 }
 
