@@ -18357,11 +18357,10 @@ the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
 break]
 
-Where the line of an `accDescr` block holds, before the block, what makes
-mermaid.js ignore a `;`, as `style:#` or `classDef:#` in the label of a
-`radar-beta` axis does, and printing the block in the `:` form would join lines
-and so change which `;` is ignored, the line is broken before `accDescr`,
-without the spaces and tabs before it.
+Where `style` or `classDef` stands before an `accDescr` block on its line, as in
+the label of a `radar-beta` axis, and printing the block in the `:` form would
+join lines and so change which `;` mermaid.js ignores, the line is broken before
+`accDescr`, without the spaces and tabs before it.
 
 [fixture: radar/description-blocks/broken-before-a-block-after-a-style-line]
 [fixture: radar/description-blocks/broken-before-a-block-after-a-classdef-line]
@@ -18369,6 +18368,8 @@ without the spaces and tabs before it.
 radar/description-blocks/broken-before-a-block-with-two-directive-lines]
 [fixture:
 radar/description-blocks/broken-before-a-block-after-a-semicolon-in-a-style-line]
+[fixture:
+radar/description-blocks/broken-before-a-block-that-holds-the-rest-of-a-style-line]
 [fixture:
 radar/description-blocks/one-line-after-a-style-line-where-the-semicolons-stay]
 [fixture: radar/description-blocks/kept-with-a-line-break-after-the-brace]
@@ -18382,8 +18383,9 @@ before a directive before the `{`, the lines are kept for that `;`, and no line
 break is added. A grammar that reads only spaces and tabs between `accDescr` and
 the `:` cannot keep that line break there, so in architecture, cynefin,
 gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use case, and
-wardley diagrams the block stays as written. The other diagram types print it in
-the `:` form and keep the line break: in a flowchart,
+wardley diagrams the block stays as written, as every such block does in
+eventmodeling. The others keep the line break, a state diagram with the braces
+and the rest in the `:` form: in a flowchart,
 `A["style:#x;"];; accDescr %%{x}%%` with `%%{y}%% { D; }` on the next line is
 printed with `%%{y}%%: D;` as the second line.
 
@@ -18392,6 +18394,10 @@ radar/description-blocks/kept-after-a-semicolon-in-a-style-line-with-two-directi
 [fixture: radar/description-blocks/kept-after-a-semicolon-of-another-statement]
 [fixture:
 radar/description-blocks/kept-after-a-semicolon-with-a-line-break-before-the-first-directive]
+[fixture:
+eventmodeling/description-blocks/kept-after-a-semicolon-in-a-label-with-two-directive-lines]
+[fixture:
+state/statements-one-per-line/description-block-after-a-semicolon-in-a-label-with-two-directive-lines]
 [fixture:
 flowchart/accessibility-lines/description-after-a-semicolon-in-a-style-line-with-two-directive-lines]
 

@@ -654,8 +654,9 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
 }
 
 /**
- * The diagram types whose grammar reads only spaces and tabs between the
- * keyword of a description and its `:`. The others read a line break there.
+ * The diagram types with a block printed in the `:` form whose grammar reads
+ * only spaces and tabs between the keyword of a description and its `:`. The
+ * others with such a block read a line break there.
  */
 const bodyTypesEndingKeywordLineAtColon: ReadonlySet<string> = new Set([
   "ArchitectureDiagram",
