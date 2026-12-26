@@ -992,10 +992,10 @@ subgraph, the second `;` of `A-->1accDescr;;:` is an empty statement, which
 stays printed, so the next statement does not start with `:` and the line is
 split. So is `A-->1accDescr;%%{x}%%;:` outside a subgraph: the directive between
 the two `;` stays on the line of the word, and so does the `;` before it. A
-directive on a later line does not, so the first `;` after the word stays,
-whatever stands before the directive on its line. In `A-->a&1click`,
-`A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part of one id, and
-the line is split.
+directive on a later line does not, so the first `;` that mermaid.js reads after
+the word stays, whatever stands before the directive on its line. In
+`A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part
+of one id, and the line is split.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
@@ -1020,6 +1020,8 @@ statements-one-per-line/semicolon-before-directive-between-semicolons-and-colon-
 [fixture:
 statements-one-per-line/semicolon-before-directive-on-the-next-line-kept]
 [fixture:
+statements-one-per-line/ignored-semicolon-before-directive-on-a-later-line-split]
+[fixture:
 statements-one-per-line/semicolon-before-directive-on-a-later-line-between-semicolons-kept]
 [fixture:
 statements-one-per-line/semicolon-before-directive-on-a-later-line-and-a-semicolon-line-kept]
@@ -1043,7 +1045,8 @@ statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept
 statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
 [fixture:
 statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
-[test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
+[test: flowchart: keeps the ; after 1accDescr with U+2028 after it] [test:
+flowchart: keeps the ; after 1accDescr with U+2029 after it]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
