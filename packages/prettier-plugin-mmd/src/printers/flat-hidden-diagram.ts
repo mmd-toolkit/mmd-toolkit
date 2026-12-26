@@ -1,3 +1,4 @@
+import { printer } from "prettier/doc"
 import { appendItems } from "./collections.ts"
 import type { AstPath, Doc, ParserOptions } from "prettier"
 import type { Node, Range } from "@mmd-toolkit/ast"
@@ -206,20 +207,21 @@ export function createFlatHiddenDiagramPrinter<
       false,
     )
     // Where the first statement stays on the line of the header and nothing
-    // but directives stood between it and a `:` that is left out, a space
-    // takes the place of the `:` unless the gap rule prints one, so that the
-    // statement does not join the keyword. A stretch printed as written gets
-    // no space from that rule, even when a later line is what keeps it as
-    // written. A directive before the `:` already has a space before it
+    // but directives stands between it and a `:` that is left out, the header
+    // word and the statement must stay apart once mermaid.js removes the
+    // directives. Where the statement is printed as written, the space is
+    // decided on the header as printed: it is added unless one is already
+    // there. Elsewhere a space takes the place of the `:` unless the gap rule
+    // prints one, and a directive before the `:` already has a space before it
     // (docs/compatibility.md, The colon after a header).
     const header =
       block.continuesOpeningLine &&
       firstItem !== undefined &&
       colon !== undefined &&
-      !colon.followsDirective &&
       colon.touches &&
-      (block.openingStretchAsWritten ||
-        inlineGapBefore(firstItem) !== "space") &&
+      (block.openingStretchAsWritten
+        ? !colon.followsDirective || !holdsSpaceBesideDirectives(opening.doc)
+        : !colon.followsDirective && inlineGapBefore(firstItem) !== "space") &&
       !isHiddenForm(firstItem)
         ? { ...opening, doc: [opening.doc, " "] }
         : opening
@@ -539,4 +541,21 @@ function hasExactAtom(atoms: readonly Atom[], range: Range): boolean {
     if (atom.end === range[1]) return true
   }
   return false
+}
+
+/**
+ * Whether the printed header holds a space outside its directives, which
+ * mermaid.js removes before it reads the line.
+ */
+function holdsSpaceBesideDirectives(header: Doc): boolean {
+  let rest = printer.printDocToString(header, {
+    printWidth: Number.POSITIVE_INFINITY,
+    tabWidth: 2,
+    useTabs: false,
+  }).formatted
+  for (let open = rest.indexOf("%%{"); open >= 0; open = rest.indexOf("%%{")) {
+    const close = rest.indexOf("}%%", open)
+    rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
+  }
+  return rest.includes(" ")
 }

@@ -48,12 +48,20 @@ cynefin/header/colon-before-comment-dropped]
 
 A statement on the line of the header stays there where its line is
 [kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where a statement stays on the header line, one space is
-printed right after `cynefin-beta` if removing the colon leaves only directives
-or nothing between the header word and the statement. This keeps the words apart
-when mermaid.js removes the directives. The same spacing applies when a later
-line of the statement keeps the whole statement as written.
-`cynefin-beta:complex "style:"accDescr{# d};` is printed
+description block. Where removing the colon leaves only directives or nothing
+between the header word and a statement that stays on that line, the two are
+printed with a space between them, so that they do not join when mermaid.js
+removes the directives. On a line kept as written that holds no such space, it
+is printed after a directive that stood before the colon:
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
+before the line `"style:""#x;"` is printed with
+`cynefin-beta%%{wrap}%% complex`.
+
+[fixture: cynefin/header/colon-after-directive-on-kept-line] [fixture:
+cynefin/header/colon-after-directive-before-touching-value]
+
+The same spacing applies when a later line of the statement keeps the whole
+statement as written. `cynefin-beta:complex "style:"accDescr{# d};` is printed
 `cynefin-beta complex "style:"accDescr{# d};`. Both
 `cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` and
 `cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` are printed
@@ -1313,8 +1321,9 @@ opening and closing lines of a YAML block. For example,
 `complex   "style:""#x" %%{!note;}%%` is printed
 `complex "style:" "#x" %%{!note;}%%`. In `%%;{!x}%%` and `%%{!x};%%`, the line
 rule must remove the `;` to complete the opening or closing mark. A YAML block
-also needs the rule to remove the `;` in `-;--` or `---;` on its opening line. A
-`;` in a value keeps items together, as in `cynefin-beta:complex "style:""#x;"`.
+also needs the rule to remove the `;` in `-;--` or `---;` on its opening line.
+In `cynefin-beta:complex "style:""#x;"`, the `;` in the value keeps the items
+together.
 
 [fixture: semicolons/semicolon-in-dropped-text] [fixture:
 semicolons/header-colon-before-semicolon-in-dropped-text] [fixture:
@@ -1366,9 +1375,13 @@ the spacing on the first line, as in `complex   "plain""next"`. If more items
 follow on a later line, the two items share a line with what follows them on
 their line. The items on later lines follow
 [Domains and items](#domains-and-items). For example, `"after"   "next"` splits
-across two lines, but `"a" "b;"` stays on one line because of the `;`.
+across two lines. Where another line of the same statement holds a `;` too,
+every later line stays as written, without indentation: `"after"   "next"`
+before the line `"tail;"` is not split, and `"a" "b;"` stays on one line.
 
-[fixture: semicolons/touching-items-on-next-line] [fixture:
+[fixture: semicolons/later-lines-before-second-semicolon] [fixture:
+semicolons/later-line-with-second-semicolon] [fixture:
+semicolons/touching-items-on-next-line] [fixture:
 semicolons/touching-items-after-first-line] [fixture:
 semicolons/touching-items-before-later-items] [fixture:
 semicolons/touching-items-with-follower-before-later-items] [fixture:
