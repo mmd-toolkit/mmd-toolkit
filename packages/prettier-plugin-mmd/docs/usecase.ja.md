@@ -666,12 +666,49 @@ mermaid.js は
 [fixture: stereotypes/final-gt-around-semicolon]
 [fixture: stereotypes/final-gt-wide-around-semicolon]
 
-`>` で終わらないテキストの後で、ステレオタイプの終わりにある `;` も同じです。
-後の空白は余白なので取り除き、前のスペースとタブは空白 1 つにします。
+`>` で終わらないテキストでは、通常、末尾の無視される `;` の後の余白を取ります。
+その結果 `;` が `>>` に接するとき、`;` の前の空白を空白 1 つにします。
 `<< x style:#a  ;  >>` は `<<x style:#a ;>>` に、
 `<< x style:#a;  >>` は `<<x style:#a;>>` になります。
 
 [fixture: stereotypes/semicolon-after-text]
+
+行の規則が連続する 2 つの `;` を無視するときは、2 つをまとめて扱います。
+`<< x style:#a classDef:#b  ;;  >>` は `<<x style:#a classDef:#b ;;>>` です。
+間に空白があると、最初の `;` はテキストの中に残ります。
+`<< x style:#a classDef:#b  ; ;  >>` は `<<x style:#a classDef:#b  ; ;>>` です。
+
+[fixture: stereotypes/semicolons-together]
+[fixture: stereotypes/semicolons-apart]
+
+先頭にディレクティブがあれば、`;` の後の余白は空白 1 つになります。
+そのとき、`;` の前の空白は書かれたまま残ります。
+`<< %%{x}%% x style:#a  ;  >>` は `<< %%{x}%% x style:#a  ; >>` になります。
+
+[fixture: stereotypes/semicolon-leading-directive]
+
+行の規則が `>>` の前の隙間を保つ場合は、そこに空白 1 つを残します。
+詳しくは [Statements and semicolons](#statements-and-semicolons)
+を参照してください。
+このとき `;` はテキストの中に残るので、その前の空白は書かれたままです。
+例えば、次の文では `;` の前に空白が 2 つ残ります。
+入力は `<< x style:q classDef:#b  ;  >> --> B[c#];` で、
+出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
+
+[fixture: stereotypes/semicolon-kept-gap]
+
+複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
+詳しくは [Statements and semicolons](#statements-and-semicolons)
+を参照してください。
+残す範囲がかかるステレオタイプは、全体を書かれたまま残します。
+そのため、無視される `;` の後の U+2028 や U+2029 も残ります。
+この文字は区間の境目です。
+取ると、行の規則は後ろのステレオタイプやラベルの `;` を代わりに無視し、
+そのテキストが変わります。
+
+[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
+[test: usecase: U+2029 after an ignored semicolon in an actor list]
+[test: usecase: U+2028 after an ignored semicolon before a target label]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
@@ -686,7 +723,8 @@ mermaid.js は
 [fixture: stereotypes/attribute-boundary]
 [fixture: stereotypes/attribute-endpoint]
 
-内部のテキストは、下に書くコメント行の前の空白 1 つを除き、書かれたままです。
+内部のテキストは書かれたまま残します。
+例外は、上に挙げた末尾の `;` の前の空白と、下に挙げるコメント行の前の空白です。
 語の間の隙間、入れ子の開始記号、引用、バックスラッシュ、句読点、
 ディレクティブを保ちます。
 actor のステレオタイプでは、`<<service  user>>` を保ちます。
@@ -730,8 +768,8 @@ U+2028 か U+2029 と改行の後で、コメント行がテキストの先頭�
 [test: usecase: U+2028 and a line break before a comment line at the start of the stereotype of an actor]
 [test: usecase: U+2029 and a line break before a comment line at the start of the stereotype of a use case]
 
-コメント行が U+2028 か U+2029 の後ろからステレオタイプを横切る形は、その文字と、
-その前の空白を書かれたまま残します。
+テキストの途中で U+2028 か U+2029 に続いてコメント行が始まる場合があります。
+その文字と直前の空白は書かれたまま残します。
 `actor A << x`、U+2028、`%% c`、改行、`  y >>` がその例です。
 mermaid.js はコメント行を取り除いて、
 2 つの行を 1 つのステレオタイプとして読みます。
@@ -771,12 +809,6 @@ actor のステレオタイプでも use case のステレオタイプでも同�
 を参照してください。
 2 つ目のコメント行の前の空白、その文字とコメント行の間の改行、
 その間にあるディレクティブは、書かれたまま残します。
-その文字で始まるステレオタイプは、
-その文字とコメント行の間にディレクティブがあっても、その文字を残します。
-mermaid.js はディレクティブを取り除いてからコメント行を探すためです。
-その文字の前の余白は、ほかの所と同じく取り除きます。
-そのため `actor A <<  `、U+2029、`%%{x}%% %% c`、改行、`role >>` は、
-`actor A <<`、U+2029、`%%{x}%% %% c`、改行、`role>>` になります。
 
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line]
 [test: usecase: U+2029 in the stereotype of an actor, before a comment line]
@@ -823,9 +855,25 @@ mermaid.js はディレクティブを取り除いてからコメント行を探
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with one space before the text]
 [test: usecase: U+2028 in the stereotype of an actor, before a comment line and a line with a tab before the text]
 [test: usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text]
+
+ステレオタイプの先頭で U+2028 か U+2029 に同じ行でディレクティブが続くとします。
+コメント行の前の最後の U+2028 か U+2029 なら、直前の余白だけを取ります。
+mermaid.js はディレクティブを取り除いてからコメント行を探すためです。
+例えば、入力は `actor A <<  `、U+2029、`%%{x}%% %% c`、改行、`role >>` です。
+出力は `actor A <<`、U+2029、`%%{x}%% %% c`、改行、`role>>` です。
+
 [test: usecase: U+2029, a directive, and a comment line at the start of the stereotype of an actor]
 [test: usecase: U+2028, a directive, and a comment line at the start of the stereotype of a use case]
 [test: usecase: U+2029 and a directive before a line break and a comment line at the start of the stereotype of an actor]
+
+`%% c` と同じ行で `%%{x}%%` の両側に U+2029 があれば、後の U+2029 だけ残ります。
+U+2029 とディレクティブの間に改行があれば、U+2029 の前の余白も残ります。
+U+2029、`%%{x}%%`、改行、U+2028、`%% c` の順なら、両方の文字が残ります。
+コメント領域が改行の前で始まるため、mermaid.js は全体を 1 行として読みます。
+
+[test: usecase: a directive between two U+2029 before a stereotype comment]
+[test: usecase: U+2029 and LF before a directive and a stereotype comment]
+[test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
 内部の `;` は余白を保つ理由にはなりません。
 行の規則が読むのは `:` から `#` までの範囲だけで、余白はその外にあるからです。
@@ -2171,8 +2219,17 @@ U+2028 と U+2029 がないブロックと同じに、コメント行を独立�
 [test: usecase: a comment region as the whole interior of an accDescr block]
 [test: usecase: a comment region in label parentheses that hold only spaces]
 [test: usecase: a comment region after U+2029 in a stereotype, spaces around it]
+
+`accTitle:` と `accDescr:` の値の先頭にある U+2028 や U+2029 で、
+後ろにディレクティブとコメント行があるものは、
+ステレオタイプの先頭と同じ条件で残します（[Stereotypes](#stereotypes)）。
+コロンの後には空白を 1 つ置きます。
+`accTitle:  `、U+2029、`%%{x}%%`、改行、U+2028、`%% c`、改行、`foo` では、
+両方の文字が残り、題は `foo` のままです。
+
 [test: usecase: U+2029, a directive, and a comment line at the start of the text of an accTitle line]
 [test: usecase: U+2028, a directive, and a comment line at the start of the text of an accDescr line]
+[test: usecase: accTitle comment after U+2029, a directive, LF and U+2028]
 
 入力（エスケープ表記）: `"usecase-beta\n%%\n%%{}%%\nA"`
 

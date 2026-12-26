@@ -13,7 +13,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
-import { semicolonSegmentEnd } from "./kept-lines.ts"
+import { isInsideStyleRuleStretch, semicolonSegmentEnd } from "./kept-lines.ts"
 import {
   emptyBracesRule,
   collectAtoms,
@@ -41,11 +41,12 @@ import {
   findTriviaBetween,
   findTokensBetween,
   isInlineWhitespace,
-  skipBlanks,
   isLineSeparator,
   isStructural,
   isWhitespace,
+  lineTerminatorLengthAt,
   previousRead,
+  skipBlanks,
   skipRemoved,
 } from "./source.ts"
 import {
@@ -82,6 +83,8 @@ export const usecaseValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
 interface StereotypeLayout {
   readonly value: UsecaseLiteral
   readonly range: Range
+  /** Whether removing the padding puts the end of `range` against `>>`. */
+  readonly touchesCloser: boolean
 }
 
 /** What `classifyUsecaseStatement` tells of a statement. */
@@ -355,25 +358,15 @@ export function layoutUsecaseStatement(
   const values = collectValueNodes(statement, usecaseValueNodeTypes).filter(
     (value) => value.range[1] <= end,
   )
-  const parts = collectAtoms(source, start, end, values, kept)
-  // A stereotype is printed as its trimmed text, without a `;` that the line
-  // rule ignores and that ends it. The tree has that `;` in the value or after
-  // it by what follows it, and mermaid.js reads one text, so it is treated as
-  // one after the value is (docs/usecase.md, Stereotypes).
-  for (const { value, range } of stereotypes) {
-    const index = parts.findIndex(
-      (atom) => atom.start === value.range[0] && atom.end === value.range[1],
-    )
-    if (index === -1) continue
-    const [from] = range
-    let [, to] = range
-    if (to - 1 > from && source.ignoredSemicolons.has(to - 1)) {
-      to--
-      while (isWhitespace(source.text[to - 1])) to--
-    }
-    parts[index] = { start: from, end: to }
-  }
-  const atoms = protectSemicolonPrefixes(source, start, end, parts)
+  // Protect the whole value before trimming it. A U+2028 or U+2029 after
+  // an ignored `;` ends the segment that the line rule reads (common.md,
+  // The `style` and `classDef` lines).
+  const atoms = protectSemicolonPrefixes(
+    source,
+    start,
+    end,
+    collectAtoms(source, start, end, values, kept),
+  )
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System
   // boundaries).
@@ -383,7 +376,31 @@ export function layoutUsecaseStatement(
     statement.type === "UsecaseStyleStatement"
   )
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
-  replaceInAtoms(source, atoms, stereotypeCommentGapEdits(source, statement))
+  const edits = stereotypeCommentGapEdits(source, statement)
+  // A stereotype that no `;` prefix holds is printed as its trimmed text.
+  for (const { value, range, touchesCloser } of stereotypes) {
+    const index = atoms.findIndex(
+      (atom) =>
+        !atom.protectedPrefix &&
+        atom.start === value.range[0] &&
+        atom.end === value.range[1],
+    )
+    if (index === -1) continue
+    const [from, to] = range
+    atoms[index] = { start: from, end: to }
+    // When the padding goes, the consecutive ignored `;` against `>>` fall
+    // outside the value. Print the gap before them as one space now. A
+    // space between two `;` keeps the first inside (docs/usecase.md,
+    // Stereotypes).
+    if (!touchesCloser) continue
+    let first = to
+    while (first > from && source.ignoredSemicolons.has(first - 1)) first--
+    if (first === to) continue
+    let before = first
+    while (before > from && isWhitespace(source.text[before - 1])) before--
+    if (before < first) edits.push({ range: [before, first], replacement: " " })
+  }
+  replaceInAtoms(source, atoms, edits)
   return {
     atoms,
     rules,
@@ -741,13 +758,11 @@ function trimmedLiteralRange(
 }
 
 /**
- * Whether the character at `offset` is the last U+2028 or U+2029 before a
- * comment line of a comment region, with only whitespace and directives between
- * them: mermaid.js removes the directives before it looks for comment lines,
- * and takes the whitespace and the line breaks after that character with the
- * comment line. A character that ends its line is whitespace of the gap before
- * the comment line, which keeps it, so a line break counts only after a
- * directive.
+ * Whether the U+2028 or U+2029 at `offset` must stay with the value. A later
+ * separator on the same line can start the comment region instead. But once
+ * a directive is followed by a line break that the region removes, the region
+ * must start before that line break (common.md, Comment lines). A line break
+ * before the directive leaves the character in the gap, which keeps it.
  */
 function startsCommentLine(source: Source, offset: number): boolean {
   if (!isLineSeparator(source.text[offset])) return false
@@ -760,8 +775,15 @@ function startsCommentLine(source: Source, offset: number): boolean {
       source,
       trivia.range[1],
       source.text.length,
-      (character) => isWhitespace(character) && !isLineSeparator(character),
+      isInlineWhitespace,
     )
+    if (lineTerminatorLengthAt(source.text, at) > 0) {
+      const lineBreak = at
+      return source.joiningRegions.some(
+        (region) =>
+          region.start <= lineBreak && lineBreak < region.comment.range[0],
+      )
+    }
   }
   return source.joiningRegions.some((region) => region.comment.range[0] === at)
 }
@@ -863,9 +885,19 @@ function addElementRules(
     // it the first `>>` would start at that `>`, since mermaid.js removes
     // directives and ignored semicolons first (diagrams/usecase.md, Stereotype
     // context). The gap's own layout keeps it, also beside one of those.
-    if (!edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">")
-      rules.set(closing.range[0], "none")
-    stereotypes.push({ value: stereotype, range: trimmed })
+    const trimsEnd =
+      !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
+    if (trimsEnd) rules.set(closing.range[0], "none")
+    stereotypes.push({
+      value: stereotype,
+      range: trimmed,
+      // A `;` already outside the value or a gap that the line rule keeps
+      // still separates the trimmed text from the closer.
+      touchesCloser:
+        trimsEnd &&
+        stereotype.range[1] === closing.range[0] &&
+        !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
+    })
     joinedBefore.add(trimmed[0])
     joinedBefore.add(closing.range[0])
   }
