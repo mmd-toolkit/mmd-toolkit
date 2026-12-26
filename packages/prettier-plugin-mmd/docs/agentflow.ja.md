@@ -2313,7 +2313,9 @@ mermaid.js は、
 そのどちらかが `;` を持つときも、後の `;` は何も増やしません。
 そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
 スタイルの並びに空白を入れます。
-その `;` の直前のメンバーが `hasOwnProperty` のときは、
+自身の id が `;` の flow は、`;` をメンバーに持ちません。
+その中の並びにも空白を入れ、後の flow の中の並びは書かれたままの空白を残します。
+その `;` の直前のメンバーが `hasOwnProperty` のときも、
 後にどのメンバーも置けないので、並びの中の空白を残します。
 
 [fixture: kept-lines/ignored-semicolon-after-member-semicolon]
@@ -2322,6 +2324,8 @@ mermaid.js は、
 [fixture: kept-lines/ignored-semicolon-after-nested-member-semicolon]
 [fixture: kept-lines/ignored-semicolon-before-closed-member-semicolon]
 [fixture: kept-lines/ignored-semicolon-before-global-semicolon]
+[fixture: kept-lines/ignored-semicolon-in-flow-named-semicolon]
+[fixture: kept-lines/ignored-semicolon-after-flow-named-semicolon]
 
 スタイルを整えると読み方が変わり、
 ほかの隙間を書かれたままにしてもそれを防げないときは、

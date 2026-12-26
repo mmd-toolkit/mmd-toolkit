@@ -310,17 +310,22 @@ A later `;` adds nothing either where the subgraph already has a `;` as a member
 before it, as from a line of only `;`, or where a subgraph that closes before it
 has one, since mermaid.js leaves out of a subgraph the members that an earlier
 one has. The style list of `A-->click;style A fill:#f00,stroke:red;accDescr {};`
-is then spaced. It keeps its spacing where the last member before that `;` is
-`hasOwnProperty`, which no member may follow. A nested subgraph named
-`hasOwnProperty` gives no such member where whitespace follows the name before a
-block, a `;`, or the end of the line, or stands between two blocks or between a
-block and a `;`, as in `subgraph "hasOwnProperty"accDescr {} accDescr {}`: it
-has a generated id, and the list is spaced. Whitespace at the end of the line
-after the last block does not count.
+is then spaced. A subgraph whose own id is `;` never has it as a member: a list
+in it is spaced too, and one in a later subgraph keeps its spacing. So does a
+list where the last member before that `;` is `hasOwnProperty`, which no member
+may follow. A nested subgraph named `hasOwnProperty` gives no such member where
+whitespace follows the name before a block, a `;`, or the end of the line, or
+stands between two blocks or between a block and a `;`, as in
+`subgraph "hasOwnProperty"accDescr {} accDescr {}`: it has a generated id, and
+the list is spaced. Whitespace at the end of the line after the last block does
+not count.
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-subgraph-named-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
 [fixture:
@@ -5639,12 +5644,14 @@ of the subgraph. Some of the versions that count reject that form (see
 
 Moving the block adds no member where mermaid.js leaves every `;` out of the
 subgraph, or where the first member that it keeps is a `;` already. It leaves
-out the id of the subgraph and the members that a subgraph closed before it has.
-The block then stands on a line of its own.
+out the id of the subgraph and the members that a subgraph closed before it has,
+which does not have its own id as one. The block then stands on a line of its
+own.
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
-[fixture: subgraph-header/multiline-block-own-id-semicolon-first]
+[fixture: subgraph-header/multiline-block-own-id-semicolon-first] [fixture:
+subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans

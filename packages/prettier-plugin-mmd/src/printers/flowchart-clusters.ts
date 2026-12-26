@@ -280,9 +280,10 @@ const claimsBySource = new WeakMap<Source, ReadonlyMap<string, number>>()
 
 /**
  * For each member, the offset from which it is taken: where the first subgraph
- * or flow that has it closes, or 0 for a member of a `global` block. For a
- * flow only the `;` is to be asked for: the generated id of a flow without a
- * name is not the one that mermaid.js gives.
+ * or flow that has it closes, or 0 for a member of a `global` block. A subgraph
+ * or a flow does not have its own id as a member, so it takes that from no
+ * other. For a flow only the `;` is to be asked for: the generated id of a flow
+ * without a name is not the one that mermaid.js gives.
  */
 function claimsOf(source: Source): ReadonlyMap<string, number> {
   const cached = claimsBySource.get(source)
@@ -298,8 +299,12 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
 
   const { body } = source.root
   if (body.type === "FlowchartDiagram") {
-    for (const { members, end } of factsOf(source, body).clusters)
-      claim(members, end)
+    for (const { id, members, end } of factsOf(source, body).clusters) {
+      claim(
+        members.filter((member) => member !== id),
+        end,
+      )
+    }
   } else {
     const containers = findNodes(
       body,
@@ -308,10 +313,14 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
         node.type === "AgentflowGlobalStatement",
     ) as (AgentflowFlowStatement | AgentflowGlobalStatement)[]
     for (const container of containers) {
-      claim(
-        findFlowMembers(container.body),
-        container.type === "AgentflowGlobalStatement" ? 0 : container.range[1],
-      )
+      const members = findFlowMembers(container.body)
+      if (container.type === "AgentflowGlobalStatement") claim(members, 0)
+      else {
+        claim(
+          members.filter((member) => !isNameOfFlow(container, member)),
+          container.range[1],
+        )
+      }
     }
   }
   claimsBySource.set(source, claims)
@@ -321,7 +330,7 @@ function claimsOf(source: Source): ReadonlyMap<string, number> {
 /**
  * Whether mermaid.js leaves `member` out of a subgraph or a flow, whatever its
  * own statements give: a subgraph or a flow that closes before it has the
- * member, a `global` block has it, or it is the id of the subgraph
+ * member, a `global` block has it, or it is the id of the subgraph or the flow
  * (db-from-tree/flowchart.md and db-from-tree/agentflow.md, Building the
  * summary from the tree).
  */
@@ -332,6 +341,8 @@ export function isMemberLeftOut(
 ): boolean {
   if ((claimsOf(source).get(member) ?? Infinity) < container.range[1])
     return true
+  if (container.type === "AgentflowFlowStatement")
+    return isNameOfFlow(container, member)
   const { body } = source.root
   return (
     body.type === "FlowchartDiagram" &&
@@ -517,6 +528,11 @@ function nameText(name: AgentflowName): string {
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
     .trim()
+}
+
+/** Whether `member` is the id that the name of the flow gives it. */
+function isNameOfFlow(flow: AgentflowFlowStatement, member: string): boolean {
+  return flow.name !== null && nameText(flow.name) === member
 }
 
 /** Records a subgraph after its body, and returns its id. */

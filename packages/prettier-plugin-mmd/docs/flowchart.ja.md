@@ -332,7 +332,10 @@ mermaid.js は先の subgraph が持つメンバーを後の subgraph から外�
 先に閉じた subgraph が `;` を持つときも、後の `;` は何も増やしません。
 そのときの `A-->click;style A fill:#f00,stroke:red;accDescr {};` は、
 スタイルの並びに空白を入れます。
-その `;` の直前のメンバーが `hasOwnProperty` のときは、
+自身の id が `;` の subgraph は、`;` をメンバーに持ちません。
+その中の並びにも空白を入れ、
+後の subgraph の中の並びは書かれたままの空白を残します。
+その `;` の直前のメンバーが `hasOwnProperty` のときも、
 後にどのメンバーも置けないので、並びの中の空白を残します。
 `hasOwnProperty` という名前の入れ子の subgraph でも、名前の後のブロック、`;`、
 行末の前に空白があるときや、2 つのブロックの間、
@@ -344,6 +347,8 @@ id は自動で作られ、並びに空白を入れます。
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-subgraph-named-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-has-own-property]
 [fixture: statements-one-per-line/ignored-semicolon-before-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-after-nested-member-semicolon]
@@ -5977,11 +5982,13 @@ mermaid.js がその subgraph からどの `;` も外すときや、
 ブロックを移してもメンバーは増えません。
 mermaid.js が外すのは、subgraph 自身の id と、
 先に閉じた subgraph が持つメンバーです。
-そのときは、ブロックを独立した行に置きます。
+先に閉じた subgraph は、自身の id をメンバーに持ちません。
+メンバーが増えないときは、ブロックを独立した行に置きます。
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
 [fixture: subgraph-header/multiline-block-own-id-semicolon-first]
+[fixture: subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。
