@@ -149,6 +149,16 @@ mermaid.js の行単位の規則が無視する `;` を含む行は、flowchart 
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
+値の `;` がディレクティブで残りの値から切り離されていて、
+印字した行がその後で終わると行の規則がその `;` を無視するときも、
+行の文は残します。
+`loop style:#x%%{a}%%;;A->>B:hi;` は 1 行のままにします。
+`loop style:#x%%{a}%%;` だけの行にすると、
+実体参照 `#x;` の `;` が失われるからです。
+
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
+[fixture: statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
 
@@ -1938,6 +1948,20 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separator-semicolon]
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 
+そうした `end` の後ろの、文を区切る `;` も、
+コメントもディレクティブも続かなければ落とします。
+`A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字します。
+
+[fixture: statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+
+自分の行に移る分かれ目は、その前の `end` を同じ行に残しません。
+`A->>B: #35;; end; else` は、`A ->> B: #35;;`、`end`、`else` に印字します。
+テキストを持つ分かれ目のように行に残るものは、`end` も残します。
+`A->>B: #35;; end; else y;` は 1 行のままです。
+
+[fixture: statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
+[fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+
 次の行の分かれ目（`else`、`and`、`option`）は、どの文とも同じく、
 それ自身の文です。
 前の行の値ではないので、その行を終わらせる `;` は、その行の最後の `;` です。
@@ -2313,8 +2337,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
   ここで見るのは、書かれた行から、整形がその末尾で落とす `;` を除いたものです。
-  ただし ER 図では、引用符の中の `;` が行の文をまとめて残すとき、
-  末尾で落とす `;` も数えます。
   agentflow、sequence、quadrant、xychart の図で、`;` が行の文をまとめて残さず、
   文をそれぞれの行に印字するときは、隙間を持つ文と、
   その行でその文の後に印字するものだけを見ます。

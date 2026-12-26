@@ -136,6 +136,13 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 [fixture: composites/end-on-a-line-of-its-own]
 [fixture: composites/head-over-lines-joined]
 
+`end` の後の、行の規則が無視する `;` の後ろに、
+外側の複合の `end` だけが続くときは、その `;` を落とします。
+`x["style:#x"] end; end` は、`end` をそれぞれ単独の行に置いて、
+`;` なしで印字します。
+
+[fixture: composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
+
 入力
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):
 

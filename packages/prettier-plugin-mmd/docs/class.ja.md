@@ -222,6 +222,12 @@ Prettier は、入れ子のブロックの閉じる行をそう印字します�
 [fixture: member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
+その `;` の後ろに、外側の namespace の `}` だけが続くときも、同じに落とします。
+`namespace N { namespace M { class A["style:#x"] }; }` は、
+`}` をそれぞれ単独の行に置いて、`;` なしで印字します。
+
+[fixture: member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+
 入力
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
 

@@ -314,7 +314,7 @@ function visitOwnSemicolons(
       isClosedDirective(findDirectiveEndingAt(source, token.range[1]))
     )
       continue
-    if (token.value !== ";") {
+    if (token.value !== ";" || isValueSemicolonAtRisk(source, token)) {
       visitSemicolonsIn(token.range[0], token.range[1])
     } else if (
       !rules.grammatical.has(token.range[0]) &&
@@ -344,6 +344,23 @@ function visitOwnSemicolons(
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the token, a `;`, is a character of a value that directives cut from
+ * the rest of it, as in `style:#x%%{a}%%;`, and the line rule would ignore it
+ * in a printed line that ended after it: the line then keeps what follows it,
+ * as a line that holds the value in one token does.
+ */
+function isValueSemicolonAtRisk(source: Source, token: Token): boolean {
+  const [start, end] = token.range
+  return (
+    token.type !== "Punctuator" &&
+    token.type !== "IgnoredSemicolon" &&
+    ignoredSemicolonsIn(
+      readSegments(source, lineStartOf(source, start), end),
+    ).includes(start)
+  )
 }
 
 /**
@@ -1479,6 +1496,7 @@ export function isDroppedSemicolon(
   if (
     !(
       isLastOnItsLine(source, offset) ||
+      isBeforeMovedClosing(source, offset) ||
       isDroppedBeforeSeparator(source, offset) ||
       (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
     ) ||
@@ -1542,6 +1560,29 @@ function closesBlock(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the `;` at `offset` follows the closing of a block and ends the line
+ * that the printer prints: on its line there follow only closings of blocks
+ * around that one, with no comment or directive, so that they go to lines of
+ * their own (see `keepsClosingOnItsLine`, which is not asked here: it asks
+ * about this `;`). The closings of an ER diagram and of a C4 diagram stay on a
+ * kept line (see `BlockRules.keptClosingJoin`).
+ */
+function isBeforeMovedClosing(source: Source, offset: number): boolean {
+  const { type } = source.root.body
+  if (type === "ErDiagram" || type === "C4Diagram") return false
+  if (!closesBlock(source, offset)) return false
+  const closer = findTokenEndingBefore(source, offset)
+  const lineEnd = lineEndOf(source, offset)
+  const rest = findTokensBetween(source, offset + 1, lineEnd)
+  return (
+    closer !== undefined &&
+    rest.length > 0 &&
+    findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
+    rest.every((token) => closesEnclosingBlock(source, closer, token))
+  )
+}
+
+/**
  * Whether the printer keeps the `;` at `offset` that separates statements and
  * ends a `classDef` or `style` statement, which the printer drops otherwise as
  * it drops a `;` that separates statements: one after U+2028 or U+2029 that
@@ -1585,14 +1626,33 @@ export function holdsKeptSemicolon(
  * one it selects (docs/class.md, Semicolons at the end of a style statement).
  * A `;` of a directive counts too, though the line rule does not read it. The
  * line starts at `start`: what follows a closing that moved to a line of its
- * own is a line of its own.
+ * own is a line of its own. A second formatting reads that line as any other,
+ * so it keeps its `;` only where it holds one that keeps a line (see
+ * `holdsOwnSemicolonIn`), or where a comment or a directive follows the `;`,
+ * which keeps it on any line.
  */
 export function keepsLineSemicolons(
   source: Source,
   offset: number,
   start: number = lineStartOf(source, offset),
 ): boolean {
-  return holdsKeptSemicolon(source, start, lineEndOf(source, offset))
+  const end = lineEndOf(source, offset)
+  return start > lineStartOf(source, offset) &&
+    !isFollowedByTriviaInGap(source, offset)
+    ? holdsOwnSemicolonIn(source, start, end)
+    : holdsKeptSemicolon(source, start, end)
+}
+
+/**
+ * Whether a comment or a directive stands after `offset` on its line before
+ * the next token that is neither a `;` nor a directive.
+ */
+function isFollowedByTriviaInGap(source: Source, offset: number): boolean {
+  const end = lineEndOf(source, offset)
+  const next = findTokensBetween(source, offset, end).find(
+    (token) => token.value !== ";" && token.type !== "Directive",
+  )
+  return findTriviaBetween(source, offset, next?.range[0] ?? end).length > 0
 }
 
 /**
@@ -2880,7 +2940,9 @@ export function splitsClosing(
 /**
  * Whether the closing keeps the line before it, which the block of the closing
  * ends on, as the line of the closing: something follows the closing on its
- * line, or the text before it needs the closing on its line. A `;` that the
+ * line, or the text before it needs the closing on its line. That line ends
+ * before a section that goes to a line of its own (see
+ * `findEndOfClosingLine`). A `;` that the
  * line rule ignores stays with the text on the line that makes it ignored
  * (`style:#x` before the closing) where a line of its own would make it read:
  * it ends a comment as an entity (`end #a;`, see `ignoredSemicolonNeedsItsLine`),
@@ -2904,7 +2966,7 @@ export function splitsClosing(
 function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
   const closingStart = closing.range[0]
   const closingLine = lineStartOf(source, closingStart)
-  const lineEnd = lineEndOf(source, closingStart)
+  const lineEnd = findEndOfClosingLine(source, closing)
   return (
     findTokensBetween(source, closing.range[1], lineEnd).some(
       (token) =>
@@ -2941,6 +3003,52 @@ function keepsClosingOnItsLine(source: Source, closing: Token): boolean {
         source.ignoredSemicolons,
       ))
   )
+}
+
+/**
+ * Where the line that follows the closing ends: at the end of its line, or
+ * before the first section of a block of a sequence diagram (`else`, `and`,
+ * `option`) after it that goes to a line of its own, as a closing does.
+ */
+function findEndOfClosingLine(source: Source, closing: Token): number {
+  const lineEnd = lineEndOf(source, closing.range[0])
+  const starts = findSectionStarts(source)
+  for (
+    let index = findFirstIndex(starts, (start) => start >= closing.range[1]);
+    index < starts.length && starts[index] < lineEnd;
+    index++
+  ) {
+    const keyword = findTokenStartingAt(source, starts[index])
+    if (keyword !== undefined && !keepsClosingOnItsLine(source, keyword))
+      return starts[index]
+  }
+  return lineEnd
+}
+
+/** The starts of the sections of each source, found once. */
+const sectionStartsBySource = new WeakMap<Source, readonly number[]>()
+
+/**
+ * Where the sections of the blocks of a sequence diagram start, without the
+ * first of each block, which the header of the block opens.
+ */
+function findSectionStarts(source: Source): readonly number[] {
+  const cached = sectionStartsBySource.get(source)
+  if (cached !== undefined) return cached
+  const starts: number[] = []
+  if (source.root.body.type === "SequenceDiagram") {
+    for (const node of findNodes(source.root.body, isSequenceBlock)) {
+      const block = classifySequenceStatement(node)
+      if (block?.kind !== "sections") continue
+      appendItems(
+        starts,
+        block.statement.sections.slice(1).map((section) => section.range[0]),
+      )
+    }
+  }
+  starts.sort((a, b) => a - b)
+  sectionStartsBySource.set(source, starts)
+  return starts
 }
 
 /** The first of the two literal words used by the common line rule. */
@@ -3605,7 +3713,8 @@ function joinSegments(
  * The segments of the line as printed: without a `;` dropped right before a
  * U+2028 or U+2029, and without the others that the printer drops where it
  * drops each `;` on its own, which a joined line does not where it keeps them
- * all (`keepsLineSemicolons`) (docs/sequence.md, Line separators).
+ * all (`keepsLineSemicolons`), except the `;` that ends a `classDef` or `style`
+ * statement (docs/sequence.md, Line separators).
  */
 function withoutDroppedSemicolons(
   source: Source,
@@ -3621,7 +3730,8 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
-          (dropsEach && isDroppedSemicolon(source, offset)))
+          ((dropsEach || styleSemicolonsOf(source).terminators.has(offset)) &&
+            isDroppedSemicolon(source, offset)))
       )
         dropped.add(offset)
     }

@@ -148,6 +148,17 @@ statements and its `;`, as in a flowchart (see
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
+A line also keeps its statements where a directive parts a `;` of a value from
+the rest of the value and the line rule would ignore that `;` in a printed line
+that ended after it: `loop style:#x%%{a}%%;;A->>B:hi;` stays one line, since on
+a line of its own `loop style:#x%%{a}%%;` would lose the `;` of the entity
+`#x;`.
+
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-header]
+[fixture:
+statements-one-per-line/entity-semicolon-parted-by-a-directive-kept-in-a-message]
+
 Input
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/sequence/statements-one-per-line/split-input.mmd)):
 
@@ -1902,6 +1913,22 @@ statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-a-separ
 [fixture:
 statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 
+A `;` that separates statements after such an `end` is dropped too, unless a
+comment or a directive follows it: `A->>B: #35;; end; end` is printed
+`A ->> B: #35;;`, `end`, and `end`.
+
+[fixture:
+statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
+
+A divider that goes to a line of its own does not keep the `end` before it on
+its line: `A->>B: #35;; end; else` is printed `A ->> B: #35;;`, `end`, and
+`else`. A divider that stays on the line, as one with a text does, keeps the
+`end`: `A->>B: #35;; end; else y;` stays one line.
+
+[fixture:
+statements-one-per-line/end-before-a-divider-that-goes-to-its-own-line]
+[fixture: statements-one-per-line/end-kept-before-a-divider-that-stays]
+
 A divider on the next line (`else`, `and`, `option`) is a statement of its own,
 as any statement is: it holds no value of the line before it, so the `;` that
 ends that line is the last of it. `end #a;` followed by whitespace and `else` on
@@ -2250,18 +2277,17 @@ characters as escapes too (see
   a `;` that the line rule ignores]
 
   The line that is looked at is the written line without a `;` that the
-  formatter drops at its end; an ER diagram still counts that `;` where one
-  inside a quoted text keeps the statements of the line together. In agentflow,
-  sequence, quadrant, and xychart diagrams, where no `;` keeps the statements of
-  the line together and the formatter prints them on lines of their own, it is
-  only the statement that holds the gap, with what is printed after that
-  statement on its line. So in a quadrant chart, `title`, U+2029, and
-  `style:#x;` is printed `title style:#x`, and in a sequence diagram, `A->>B`,
-  U+2028, and `: foo; C->>D: style x:#f00;` is printed `A ->> B: foo` and
-  `C ->> D: style x:#f00;` on two lines. The line also ends before an `end`, or
-  a section keyword such as `else`, that the formatter puts on a line of its
-  own. So in a loop, `A->>B`, U+2028, and `: #35;; end # style:#x;` is printed
-  `A ->> B: #35;;` with `end # style:#x;` on the next line.
+  formatter drops at its end. In agentflow, sequence, quadrant, and xychart
+  diagrams, where no `;` keeps the statements of the line together and the
+  formatter prints them on lines of their own, it is only the statement that
+  holds the gap, with what is printed after that statement on its line. So in a
+  quadrant chart, `title`, U+2029, and `style:#x;` is printed `title style:#x`,
+  and in a sequence diagram, `A->>B`, U+2028, and `: foo; C->>D: style x:#f00;`
+  is printed `A ->> B: foo` and `C ->> D: style x:#f00;` on two lines. The line
+  also ends before an `end`, or a section keyword such as `else`, that the
+  formatter puts on a line of its own. So in a loop, `A->>B`, U+2028, and
+  `: #35;; end # style:#x;` is printed `A ->> B: #35;;` with `end # style:#x;`
+  on the next line.
 
   [test: quadrant drops U+2029 before the colon of a point] [test: quadrant
   drops U+2029 in a title split from the header] [test: xychart prints a space

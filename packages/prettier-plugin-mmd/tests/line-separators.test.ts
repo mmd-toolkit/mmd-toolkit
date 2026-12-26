@@ -52873,3 +52873,35 @@ it("does not count a quote in a comment line after U+2028", async () => {
     'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\u2028%% flag="x">\n --> D\n',
   )
 })
+
+describe("lines that lose a `;` or a line when they are printed", () => {
+  it.each([
+    [
+      "er name: a `;` in a quoted name",
+      'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\n',
+      'erDiagram\n  "A;style:#x" classDef c fill:red\n',
+    ],
+    [
+      "er alias: a `;` in an alias",
+      'erDiagram\nA["a;style:#x"] classDef\u2028c fill:red;\n',
+      'erDiagram\n  A["a;style:#x"] classDef c fill:red\n',
+    ],
+    [
+      "namespaces on one line",
+      'classDiagram\nnamespace N { namespace M { class\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "namespaces over lines",
+      'classDiagram\nnamespace N {\nnamespace M {\nclass\u2028A["style:#x"] }; }\n',
+      'classDiagram\n  namespace N {\n    namespace M {\n      class A["style:#x"]\n    }\n  }\n',
+    ],
+    [
+      "loop end before a divider",
+      "sequenceDiagram\nalt a\nloop x\nA->>B\u2029: #35;; end; else # style:#x;\nend\n",
+      "sequenceDiagram\n  alt a\n    loop x\n      A ->> B: #35;;\n    end\n  else # style:#x;\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})

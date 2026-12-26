@@ -198,6 +198,13 @@ the member before it where that line holds another `;` as well.
 member-bodies/namespace-closing-brace-before-ignored-semicolon-dropped]
 [fixture: member-bodies/nested-closing-braces-after-ignored-semicolon]
 
+The `;` is dropped in the same way where only the `}` of the namespaces around
+it follow it on its line: `namespace N { namespace M { class A["style:#x"] }; }`
+is printed with each `}` on a line of its own and without the `;`.
+
+[fixture:
+member-bodies/namespace-closing-braces-around-ignored-semicolon-dropped]
+
 Input
 ([member-bodies/split-input.mmd](../tests/fixtures/class/member-bodies/split-input.mmd)):
 

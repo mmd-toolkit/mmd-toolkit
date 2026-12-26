@@ -123,6 +123,13 @@ composites/composite-between-rows] [fixture:
 composites/end-on-a-line-of-its-own] [fixture:
 composites/head-over-lines-joined]
 
+A `;` that the line rule ignores after an `end` is dropped where only the `end`
+of the composites around it follow it on its line: `x["style:#x"] end; end` is
+printed with each `end` on a line of its own and without the `;`.
+
+[fixture:
+composites/ignored-semicolon-before-the-end-of-the-composite-around-dropped]
+
 Input
 ([composites/space-after-the-colon-input.mmd](../tests/fixtures/block/composites/space-after-the-colon-input.mmd)):
 
