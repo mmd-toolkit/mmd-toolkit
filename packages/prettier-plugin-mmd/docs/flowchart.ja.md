@@ -949,6 +949,15 @@ swimlane では `A -->|a| B`
 [test: U+2028 before a swimlane label when style moves to another line]
 [test: U+2028 before a style statement that moves to another line]
 
+行をまたぐ説明ブロックの `{` の後の U+2028 と U+2029 も、
+`{` の行で行の規則が `;` を無視するときは残ります。
+
+[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+
 文の終わりの `;` も、同じ行でその後にディレクティブが続くときは残します。
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
 `style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。

@@ -4353,13 +4353,32 @@ const separatorLineRulesBySource = new WeakMap<
   Source,
   { rules: SeparatorLineRules; decisions: Map<string, boolean> }
 >()
+/** The ranges of the description blocks of each flowchart, in source order. */
+const descriptionBlocksBySource = new WeakMap<Source, readonly Range[]>()
+
+/** Whether `offset` stands inside a description block of a flowchart. */
+function isInsideDescriptionBlock(source: Source, offset: number): boolean {
+  let blocks = descriptionBlocksBySource.get(source)
+  if (blocks === undefined) {
+    blocks = findNodes(
+      source.root,
+      (node) => node.type === "FlowchartAccDescrBlockStatement",
+    ).map((node) => node.range)
+    descriptionBlocksBySource.set(source, blocks)
+  }
+  // Description blocks do not nest.
+  const next = findFirstIndex(blocks, ([start]) => start >= offset)
+  return next > 0 && offset < blocks[next - 1][1]
+}
 
 /**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
  * `style` and `classDef` lines). In flowcharts and swimlane diagrams, only
- * lines kept together can keep a `;` across statements. Look for the parts
- * of the rule in order, since printing spaces around an arrow can change
- * whether the colon reaches the hash (docs/flowchart.md, Semicolons).
+ * lines kept together can keep a `;` across statements; a gap inside a
+ * description block, which is not split into statements, is read as in the
+ * other diagrams (docs/flowchart.md, Semicolons). Look for the parts of the
+ * rule in order, since printing spaces around an arrow can change whether the
+ * colon reaches the hash (docs/flowchart.md, Semicolons).
  * Read only as far as the next split closing (see `printedLineOf`).
  * Other diagrams keep the gap if the rule ignores a `;` with or without
  * the separators (docs/sequence.md, Line separators).
@@ -4373,12 +4392,19 @@ export function separatorsDecideLineRule(
     found = { rules: separatorLineRulesOf(source), decisions: new Map() }
     separatorLineRulesBySource.set(source, found)
   }
-  const line = printedLineOf(source, offset, found.rules)
-  const key = `${line.first}:${line.end}`
+  const insideBlock = isInsideDescriptionBlock(source, offset)
+  const kept = insideBlock ? undefined : found.rules.kept
+  const line: PrintedLine = insideBlock
+    ? {
+        first: lineStartOf(source, offset),
+        end: lineEndOf(source, offset),
+        semicolons: "written",
+      }
+    : printedLineOf(source, offset, found.rules)
+  const key = `${line.first}:${line.end}:${insideBlock}`
   let decides = found.decisions.get(key)
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
-    const { kept } = found.rules
     if (kept?.splitClosings !== undefined) {
       const text = segments.map((segment) => segment.text).join(" ")
       decides =

@@ -52834,3 +52834,35 @@ describe("ishikawa whitespace after the directives of a line with a `;`", () => 
     await expectKept(input, output)
   })
 })
+
+describe("a line separator after the `{` of a flowchart description block", () => {
+  it.each([
+    [
+      "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
+      "swimlane-beta LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
+      "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
+      "flowchart LR\n  accDescr {\u2029  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
+      "flowchart LR\n  accDescr {\u2028  a style:#x  ;\n    c}\n",
+    ],
+    [
+      "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
+      "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
+      "flowchart LR\n  accDescr { a  ;\n    c}\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
