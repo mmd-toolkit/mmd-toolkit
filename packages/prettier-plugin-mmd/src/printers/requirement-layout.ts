@@ -400,7 +400,7 @@ function findClassBreak(
  * first line break are strings or read as `style-word` units; otherwise it
  * keeps its line break (docs/requirement.md, Styles and classes).
  */
-function joinsClassStatement(
+export function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
   gap = findClassBreak(source, statement),

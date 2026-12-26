@@ -1154,6 +1154,28 @@ lists/blank-next-line-after-separated-comments] [fixture:
 lists/blank-next-line-before-section] [fixture:
 lists/blank-next-line-comment-at-end]
 
+mermaid.js removes a comment line after U+2028 or U+2029
+[together with its line break](./compatibility.md#a-comment-line-after-u2028-or-u2029).
+When such a U+2028 or U+2029 separates the keyword from a list of whitespace
+only that ends the text, the separator and the first whitespace character of the
+list stay, with or without a final line break.
+
+[test: a blank Gantt list at EOF after U+2029 and a comment] [test: a blank
+Gantt list of a tab and a space at EOF after U+2028 and a comment] [test: a
+blank Gantt list before the final LF after U+2028 and a comment] [test: a blank
+Gantt list after a comment on a line of its own] [test: a blank Gantt list after
+a directive line between comments]
+
+Where a statement follows, the lines from the keyword to the list are kept as
+written.
+
+[test: a blank Gantt list between a comment and the next statement]
+
+When U+2028 or U+2029 is itself the first character of the list, the formatter
+drops the whitespace after the comment at the end of the text.
+
+[test: a blank Gantt list starting with U+2029 before the comment]
+
 mermaid.js lowers the case of the whole list text before it splits it. A capital
 sigma becomes the final `ς` when the characters before it that the conversion
 does not ignore end in a letter and no letter follows it, and U+FEFF is ignored:
@@ -1747,10 +1769,11 @@ lists/blank-next-line-includes] [fixture: lists/blank-next-line-excludes]
 Keep trivia line breaks in click, weekday/weekend, includes/excludes and
 accessibility line statements. Indent later structural parts and any standalone
 comments or directives before them one level inside the statement, also under a
-section. Preserve each gap's first line tail and complete directive interiors;
-quoted strings, call names and arguments remain whole. A directive whose lines
-after the first start with `*` is the exception: the spaces at the start of
-those lines change, as [Directives](./flowchart.md#directives) says.
+section; the comments and directives before a list of whitespace only stand as
+[Lists](#lists) says. Preserve each gap's first line tail and complete directive
+interiors; quoted strings, call names and arguments remain whole. A directive
+whose lines after the first start with `*` is the exception: the spaces at the
+start of those lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
 click-statements/trivia-continuation-under-section]
