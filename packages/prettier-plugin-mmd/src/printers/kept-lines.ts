@@ -2684,22 +2684,25 @@ function printedOmittedColonsOf(source: Source): ReadonlySet<number> {
  * The units of `kept` that have to stay as written: in order, those are given
  * up that the text still reads as written without (docs/railroad.md,
  * Semicolons). `reads` prints the whole diagram, so units are given up
- * together, and in halves only where one of them has to stay.
+ * together: all at first, and then one, and twice as many after each time that
+ * none of them has to stay.
  */
 export function neededKeeps<T>(
   kept: readonly T[],
   reads: (kept: ReadonlySet<T>) => boolean,
 ): Set<T> {
   let needed = new Set(kept)
-  const groups = [kept]
-  for (let group = groups.pop(); group !== undefined; group = groups.pop()) {
+  let size = kept.length
+  for (let start = 0; start < kept.length;) {
     const rest = new Set(needed)
-    for (const unit of group) rest.delete(unit)
+    for (const unit of kept.slice(start, start + size)) rest.delete(unit)
     if (reads(rest)) {
       needed = rest
-    } else if (group.length > 1) {
-      const middle = Math.ceil(group.length / 2)
-      groups.push(group.slice(middle), group.slice(0, middle))
+      start += size
+      size *= 2
+    } else {
+      if (size === 1) start++
+      size = 1
     }
   }
   return needed
@@ -3214,6 +3217,20 @@ function styleRuleStretch(text: string, semicolon: number): Range | undefined {
   const colon = text.indexOf(":", word)
   const hash = text.lastIndexOf("#", semicolon)
   return colon !== -1 && colon < hash ? [colon, hash] : undefined
+}
+
+/**
+ * Whether the line rule can ignore a `;` of the text from `start` to `end`,
+ * wherever its lines are broken and its gaps are spaced: the text holds `style`
+ * or `classDef`, later a `:`, later a `#`, and later a `;`.
+ */
+export function canIgnoreSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { text } = joinSegments(readSegments(source, start, end), " ")
+  return styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
 }
 
 /**
