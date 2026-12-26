@@ -315,10 +315,17 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   }
   return offsets
 
+  /** Whether the token is written as the closing of a block. */
+  function isClosing({ value }: Root["tokens"][number]): boolean {
+    return value === "}" || value.toLowerCase() === "end"
+  }
+
   /**
    * Whether the `;` at `offset` follows the `}` or the `end` that closes a
-   * block and is the only `;` token of its line (docs/state.md, Composite
-   * states; docs/er.md, Statements one per line).
+   * block and is the only `;` token of its line, leaving out the directives
+   * after a later closing of the line: the formatter prints that closing on a
+   * line of its own (docs/state.md, Composite states; docs/er.md, Statements
+   * one per line).
    */
   function closesBlock(offset: number): boolean {
     const line = text.lastIndexOf("\n", offset) + 1
@@ -327,13 +334,21 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     const onLine = root.tokens.filter(
       (token) => line <= token.range[0] && token.range[0] < lineEnd,
     )
-    if (onLine.filter((token) => token.value.includes(";")).length !== 1)
-      return false
-    const closer = onLine.findLast((token) => token.range[1] <= offset)
-    return (
-      closer !== undefined &&
-      (closer.value === "}" || closer.value.toLowerCase() === "end")
+    const laterClosing = onLine.find(
+      (token) => token.range[0] > offset && isClosing(token),
     )
+    const semicolons = onLine.filter(
+      (token) =>
+        token.value.includes(";") &&
+        !(
+          token.type === "Directive" &&
+          laterClosing !== undefined &&
+          laterClosing.range[0] < token.range[0]
+        ),
+    )
+    if (semicolons.length !== 1) return false
+    const closer = onLine.findLast((token) => token.range[1] <= offset)
+    return closer !== undefined && isClosing(closer)
   }
 }
 

@@ -26,6 +26,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
   findJoiningRegionEndInLine,
+  isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
   keepsTrailingLineSeparators,
@@ -35,6 +36,7 @@ import {
   completeKeptLines,
   isDroppedBeforeSeparator,
   findLinesWithEndDecidedBySemicolon,
+  printsSeparatorGapAsSpaces,
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import { printWithEdits, type TextEdit, toAsciiLowerCase } from "./layout.ts"
@@ -57,6 +59,7 @@ import {
   findCoveringRange,
   findFirstIndex,
   findTokenEndingBefore,
+  findTokenStartingAt,
   findTriviaBetween,
   findTriviaAt,
   isSpaceOrTab,
@@ -1065,7 +1068,7 @@ export function printBlock<Statement extends Positioned>(
       run === null ||
       !run.printsOnlyAbsentItems ||
       run.startsWithIgnoredSemicolon ||
-      isKept(end - 1) ||
+      (isKept(end - 1) && !isPlainPartOfLine(source, end - 1)) ||
       includesLineSeparator(source.text.slice(end, run.range[0]))
     )
       return run
@@ -1696,6 +1699,28 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * Where the gap `[from, to)` after the last statement of a printed line ends
+   * without the `;` that end a plain part of a written line (see
+   * `isPlainPartOfLine`): nothing follows them, so a second formatting would
+   * drop them, also where a directive before them keeps the other `;` of the
+   * gap. A `;` that the line rule ignores is not one of them.
+   */
+  function findTailEnd(from: number, to: number): number {
+    let end = to
+    for (let at = to; at > from; at--) {
+      if (isSpaceOrTab(source.text[at - 1])) continue
+      if (
+        findTokenStartingAt(source, at - 1)?.value !== ";" ||
+        source.ignoredSemicolons.has(at - 1) ||
+        !isPlainPartOfLine(source, at - 1)
+      )
+        break
+      end = at - 1
+    }
+    return end
+  }
+
+  /**
    * The start of the first directive in `[from, to)` that takes a space before
    * it at the end of a line split after `last`: only `;`, spaces, and tabs
    * stand before it in the range, and only directives follow it.
@@ -1712,6 +1737,11 @@ export function printBlock<Statement extends Positioned>(
     let rest = directive?.[1] ?? position
     for (;;) {
       rest = skipSpacesAndTabs(source, rest)
+      // A `;` that the line does not keep is dropped, and ends nothing.
+      if (source.text[rest] === ";" && !keepsLineSemicolons(source, rest)) {
+        rest++
+        continue
+      }
       const following = findClosedDirectiveRangeStartingAt(source, rest)
       if (rest >= to || following === undefined) break
       rest = following[1]
@@ -1874,19 +1904,22 @@ export function printBlock<Statement extends Positioned>(
         rules.writtenGapBefore?.(statement) === true
           ? printAsWritten(source, position, printedStartOf(statement))
           : (textGap ??
-              printInlineGap(
-                source,
-                position,
-                printedStartOf(statement),
-                {
-                  atLineStart: position === stretch.start && !followsOpening,
-                  atLineEnd:
-                    beforeSemicolon !== undefined && statement === last,
-                },
-                keptInlineGapEnd,
-                rules.inlineGapBefore?.(statement),
-                rules.omittedRanges,
-              )),
+              (keepsSeparatorsOfGap(source, position, printedStartOf(statement))
+                ? printAsWritten(source, position, printedStartOf(statement))
+                : printInlineGap(
+                    source,
+                    position,
+                    printedStartOf(statement),
+                    {
+                      atLineStart:
+                        position === stretch.start && !followsOpening,
+                      atLineEnd:
+                        beforeSemicolon !== undefined && statement === last,
+                    },
+                    keptInlineGapEnd,
+                    rules.inlineGapBefore?.(statement),
+                    rules.omittedRanges,
+                  ))),
         (index === covered.length - 1
           ? descriptionLine
           : index === covered.length - 2
@@ -1919,6 +1952,12 @@ export function printBlock<Statement extends Positioned>(
         !covered.every((item) => item.type === "FlowchartEmptyStatement"))
         ? undefined
         : findSplitLineEndDirective(position, stretch.end, last)
+    // A directive after the stretch is among the items that follow on the
+    // line, which print the space.
+    const spacesTrailing =
+      spacedDirective !== undefined && spacedDirective >= stretch.end
+
+    const tailEnd = findTailEnd(position, stretch.end)
 
     /** The gap after the closing, from `from` to `to` on a printed line. */
     function printTail(from: number, to: number, atLineEnd: boolean): Doc {
@@ -1929,7 +1968,6 @@ export function printBlock<Statement extends Positioned>(
         {
           atLineStart: false,
           atLineEnd,
-          printedLineStart: splitStart,
           // A C4 block printed as `accDescr: text` already ends in a text
           // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
           followsTextLine:
@@ -1947,15 +1985,14 @@ export function printBlock<Statement extends Positioned>(
 
     const trailing =
       textTrailing ??
-      (rules.dropsTrailingLineSeparators !== true &&
-      keepsTrailingLineSeparators(source, position, stretch.end)
+      (keepsWrittenTail(position, stretch.end)
         ? printAsWritten(source, position, stretch.end)
-        : spacedDirective === undefined
-          ? printTail(position, stretch.end, true)
+        : spacedDirective === undefined || spacesTrailing
+          ? printTail(position, tailEnd, true)
           : [
               printTail(position, spacedDirective, false),
               " ",
-              printTail(spacedDirective, stretch.end, true),
+              printTail(spacedDirective, tailEnd, true),
             ])
     // A comment that stays as written with the rest of the line still has one
     // space before it.
@@ -1972,6 +2009,7 @@ export function printBlock<Statement extends Positioned>(
       position === stretch.end || [...written].every(isSpaceOrTab)
     return {
       doc: [...parts, commentSpace, trailing],
+      spacesTrailing,
       blankBefore: false,
       endsAtTitleWord:
         endsAtTitleWordAt(position) &&
@@ -1987,6 +2025,17 @@ export function printBlock<Statement extends Positioned>(
               item.range[1] === stretch.end && keepsEndWhitespace(source, item),
           )),
     }
+  }
+
+  /**
+   * Whether the whitespace after the last statement of a kept line stays as
+   * written for the U+2028 or U+2029 that it holds.
+   */
+  function keepsWrittenTail(from: number, to: number): boolean {
+    return (
+      rules.dropsTrailingLineSeparators !== true &&
+      keepsTrailingLineSeparators(source, from, to)
+    )
   }
 
   /**
@@ -2006,19 +2055,25 @@ export function printBlock<Statement extends Positioned>(
     )
       return null
     // The gap before the closing, where it is printed as written, holds the
-    // whitespace that stands there.
+    // whitespace that stands there, as the last line does where it ends with a
+    // U+2028 or U+2029 as written.
     const last = statements.at(-1)
     const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
     const keepsGap =
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&
-      keptInlineGapEnd(gapStart, bounds.end) >= bounds.end
+      (keptInlineGapEnd(gapStart, bounds.end) >= bounds.end ||
+        keepsWrittenTail(gapStart, bounds.end))
     return keepsGap || kept.verbatim.has(lineStartOf(source, bounds.end))
       ? ""
       : (rules.keptClosingJoin ?? " ")
   }
 
-  if (rules.keepsOpeningLine !== false && isKept(bounds.start - 1)) {
+  if (
+    rules.keepsOpeningLine !== false &&
+    isKept(bounds.start - 1) &&
+    !isPlainPartOfLine(source, bounds.start - 1)
+  ) {
     const stretch = findStretch(bounds.start, 0, 0, bounds.start)
     if (stretch.end > bounds.start) {
       pushLine(printStretch(stretch, true))
@@ -2492,18 +2547,27 @@ export function printOpenBlock(
   ]
 }
 
+/**
+ * Whether the gap between two statements of a kept line is whitespace with a
+ * U+2028 or U+2029 that cannot be a space, so that it stays as written.
+ */
+function keepsSeparatorsOfGap(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return (
+    keepsTrailingLineSeparators(source, start, end) &&
+    !printsSeparatorGapAsSpaces(source, start, end)
+  )
+}
+
 /** Where a gap within a kept line lies on the line. */
 interface InlinePlace {
   /** Whether nothing is printed before the gap on its line. */
   readonly atLineStart: boolean
   /** Whether nothing is printed after the gap on its line. */
   readonly atLineEnd: boolean
-  /**
-   * Where the printed line starts where it starts after the line of the source
-   * does, as a closing that goes to a line of its own; only the `;` of that
-   * part decide whether the line keeps its `;`.
-   */
-  readonly printedLineStart?: number
   /**
    * Whether the statement before the gap is a `title`, `accTitle:`, or
    * `accDescr:` line, which ends with a text (see `isTextLine`): the gap holds
@@ -2578,11 +2642,7 @@ export function readInlineRun(
   | Pick<ItemRun, "printedParts" | "spaceBefore" | "doc" | "spaceAfter">
   | null
   | undefined {
-  const keepsSeparators = keepsLineSemicolons(
-    source,
-    start,
-    place.printedLineStart,
-  )
+  const keepsSeparators = keepsLineSemicolons(source, start)
   const gap = readGap(source, start, end, keepsSeparators, {
     omitted: omittedRanges,
     relocatedWhitespace,
@@ -2781,7 +2841,10 @@ function appendTrailing(lines: Line[], run: ItemRun | null): void {
   const last = lines.pop() as Line
   lines.push({
     ...last,
-    doc: withTrailing(last.doc, run),
+    doc: withTrailing(
+      last.doc,
+      last.spacesTrailing === true ? { ...run, spaceBefore: true } : run,
+    ),
     endsWithWhitespace: run.endsWithWhitespace,
   })
 }

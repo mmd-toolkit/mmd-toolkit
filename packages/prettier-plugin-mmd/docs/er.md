@@ -1185,7 +1185,10 @@ ignores right after it, where it is the only `;` of its line, is dropped
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-kept] [fixture:
-statements-one-per-line/semicolon-after-block-closing-dropped]
+statements-one-per-line/semicolon-after-block-closing-dropped] [fixture:
+statements-one-per-line/semicolon-after-block-closing-beside-a-directive-kept]
+[fixture:
+statements-one-per-line/semicolon-after-an-end-kept-after-a-block-closing-and-a-directive]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

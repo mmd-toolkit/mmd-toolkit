@@ -2055,12 +2055,23 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/end-kept-with-the-semicolon-of-its-comment-after-two-statements]
 [fixture: statements-one-per-line/end-kept-after-a-parted-value-and-a-separator]
 
-そうした `end` の後ろの、間が空白だけの、文を区切る `;` も、
+そうした `end` や、単独の行に移る区切りの後ろの、間が空白、ディレクティブ、
+ほかのそういう `;` だけの、文を区切る `;` も、
 `;` の後にコメントもディレクティブも続かなければ落とします。
-`A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字します。
+`A->>B: #35;; end; end` は、`A ->> B: #35;;`、`end`、`end` に印字し、
+`end%%{a}%%;` は `end %%{a}%%` に、
+`end; %%{a}%%;` は `end; %%{a}%%` に印字します。
 
 [fixture: statements-one-per-line/separator-semicolon-after-an-end-before-an-end-dropped]
 [fixture: statements-one-per-line/separator-semicolon-before-a-directive-after-an-end-kept]
+[fixture: statements-one-per-line/separator-semicolon-after-a-directive-after-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-directive-with-a-semicolon-after-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-divider-on-its-own-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-divider-before-an-end-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-else-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
+[fixture: statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
 
 自分の行に移る分かれ目は、間が `;` と空白だけの前の `end` を、
 同じ行に残しません。
@@ -2890,6 +2901,8 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 空白を 1 つ置くからです（`x = 1;/* c */` は `x = 1; /* c */` と印字されます）。
 
 [fixture: directives/line-end-touching-spaced]
+[fixture: directives/line-end-after-a-divider-on-its-own-line-spaced]
+[fixture: directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

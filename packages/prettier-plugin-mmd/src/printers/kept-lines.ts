@@ -1649,7 +1649,8 @@ export function isDroppedSemicolon(
     return (
       kind === "separators" ||
       (kind === "text" &&
-        (endsStyleStatement(source, offset) || closesBlock(source, offset)))
+        (endsStyleStatement(source, offset) ||
+          closesBlock(source, offset, reading)))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
@@ -1670,18 +1671,23 @@ function accDescrBlocksOf(source: Source): readonly Node[] {
 }
 
 /**
- * Whether the `;` at `offset`, which the line rule ignores, is the only `;`
- * token of its line and follows the `}` or the `end` that closes a block, so
- * that dropping it makes the line rule ignore no other `;` (docs/state.md,
- * Composite states; docs/er.md, Statements one per line). The `}` of an
- * `accDescr` block closes no block: the `;` after it stays.
+ * Whether the `;` at `offset`, which the line rule ignores, follows the `}` or
+ * the `end` that closes a block and is the only `;` token from the start of its
+ * line to where the printed line ends, so that dropping it makes the line rule
+ * ignore no other `;` (docs/state.md, Composite states; docs/er.md, Statements
+ * one per line). A `;` of a directive counts too: it keeps that line as it is.
+ * The `}` of an `accDescr` block closes no block: the `;` after it stays.
  */
-function closesBlock(source: Source, offset: number): boolean {
+function closesBlock(
+  source: Source,
+  offset: number,
+  reading: LineReading,
+): boolean {
   const line = lineStartOf(source, offset)
   const semicolons = findTokensBetween(
     source,
     line,
-    lineEndOf(source, offset),
+    reading.endOf(offset),
   ).filter((token) => token.value.includes(";"))
   if (semicolons.length !== 1) return false
   const closer = findTokenEndingBefore(source, offset)
@@ -1756,7 +1762,7 @@ export function holdsKeptSemicolon(
 export function keepsLineSemicolons(
   source: Source,
   offset: number,
-  start: number = lineStartOf(source, offset),
+  start: number = printedLineStartOf(source, offset),
 ): boolean {
   const end = printedLineEndOf(source, offset)
   return start > lineStartOf(source, offset) &&
@@ -1766,15 +1772,34 @@ export function keepsLineSemicolons(
 }
 
 /**
- * Whether a comment or a directive stands after `offset` on its line before
- * the next token that is neither a `;` nor a directive.
+ * Whether the printed line of `offset` is a part of its written line, after a
+ * closing or a divider that goes to a line of its own, that holds no `;` that
+ * keeps a line: a second formatting reads it as any other line.
+ */
+export function isPlainPartOfLine(source: Source, offset: number): boolean {
+  const start = printedLineStartOf(source, offset)
+  return (
+    start > lineStartOf(source, offset) &&
+    !holdsOwnSemicolonIn(source, start, printedLineEndOf(source, offset))
+  )
+}
+
+/**
+ * Whether a comment or a directive stands after the first `;` from `offset` on,
+ * before the next token of the line that is neither a `;` nor a directive.
  */
 function isFollowedByTriviaInGap(source: Source, offset: number): boolean {
   const end = lineEndOf(source, offset)
-  const next = findTokensBetween(source, offset, end).find(
+  const tokens = findTokensBetween(source, offset, end)
+  const semicolon = tokens.find((token) => token.value === ";")
+  if (semicolon === undefined) return false
+  const next = tokens.find(
     (token) => token.value !== ";" && token.type !== "Directive",
   )
-  return findTriviaBetween(source, offset, next?.range[0] ?? end).length > 0
+  return (
+    findTriviaBetween(source, semicolon.range[1], next?.range[0] ?? end)
+      .length > 0
+  )
 }
 
 /**
@@ -3882,6 +3907,13 @@ function separatorsAfterWordsOf(source: Source): ReadonlySet<number> {
     separatorsAfterWordsBySource.set(source, found)
   }
   return found
+}
+
+/** Where the printed line of `offset` starts (see `findMovedStartsOfLine`). */
+function printedLineStartOf(source: Source, offset: number): number {
+  const starts = findMovedStartsOfLine(source, offset)
+  const next = findFirstIndex(starts, (start) => start > offset)
+  return starts[next - 1] ?? lineStartOf(source, offset)
 }
 
 /** Where the printed line of `offset` ends (see `findMovedStartsOfLine`). */

@@ -28,6 +28,12 @@ export interface Line {
    */
   readonly endsWithWhitespace: boolean
   /**
+   * Whether the items that follow on the line take one space before them: the
+   * first of them is a directive that ends a line split after a closing (see
+   * `findSplitLineEndDirective` in blocks.ts).
+   */
+  readonly spacesTrailing?: boolean
+  /**
    * The indentation that the line keeps as written, or undefined when it is
    * indented as its block (see `findDirectionTextLines`).
    */

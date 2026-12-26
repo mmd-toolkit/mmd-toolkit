@@ -5437,6 +5437,8 @@ mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を
 [fixture: directives/line-end-swimlane-touching-spaced]
 [fixture: directives/line-end-semicolon-touching-kept]
 [fixture: directives/line-end-subgraph-touching-kept]
+[fixture: directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-spaced]
+[fixture: directives/line-end-after-a-closing-on-its-own-line-before-a-semicolon-and-a-directive-spaced]
 
 印字する行の初めのディレクティブは、
 後ろの単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。
