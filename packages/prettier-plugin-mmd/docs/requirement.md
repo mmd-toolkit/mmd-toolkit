@@ -1356,6 +1356,58 @@ requirementDiagram
   a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g
 ```
 
+A direction statement whose text before `direction` starts with `%%`, as the
+`%% direction LR` after a description block does, is a comment at the start of a
+line, which mermaid.js removes. Such a statement stays on the line of the
+statement before it, and that line keeps its statements together, in two cases:
+where its printed form takes more than one line, as where a comment line or a
+directive with a line break stands between its words, since the value would stay
+behind the comment line, and where it is the last direction statement of the
+diagram and the direction would change without it. Elsewhere this rule keeps
+nothing, and a statement that no other rule keeps goes to a line of its own,
+which draws the same where no description block that holds a directive is
+printed with the `:` before it. A direction statement on a line that a comment
+or a directive joins to another line stays there, and counts for that question,
+except after a description block that is printed with the `:`. mermaid.js
+removes no comment line that starts with `%%{`, so a text that still starts so
+once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
+line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
+U+2029 is printed as written where `{}` would join the line with a direction
+line (see [Line separators](./sequence.md#line-separators)), and a name keeps
+its quotes, as on every line that is kept.
+
+[test: requirement: keeps a direction line that a directive with a line break
+splits on its line] [test: requirement: puts a direction line over lines that
+starts with %% on a line of its own where it gives the direction that the
+diagram has] [test: requirement: keeps a direction line where a line that a
+comment joins gives another direction] [test: requirement: keeps U+2029 inside
+an empty description block after a closing brace before a direction line] [test:
+requirement: keeps the quotes of a name on the line of a direction line that
+stays] [test: requirement: keeps a direction line that starts with %% on the
+line of a description block] [test: requirement: keeps a direction line that
+starts with %% after a description block over lines] [test: requirement: keeps a
+direction line that starts with %% after a relationship] [test: requirement:
+keeps a direction line with a directive before %% on its line] [test:
+requirement: keeps a direction line that starts with %% after a description
+block with a directive] [test: requirement: puts a direction line that starts
+with %%{ on a line of its own] [test: requirement: puts a direction line with a
+word before it on a line of its own] [test: requirement: puts a direction line
+that starts with %% on a line of its own where a later direction follows] [test:
+requirement: puts a direction line that starts with %% on a line of its own
+where it gives the direction that the diagram has] [test: requirement: keeps
+only the last of two direction lines that start with %% on its line] [test:
+requirement: keeps a direction line over lines that starts with %%] [test:
+requirement: keeps the last direction line where an earlier one stays by a `;`]
+[test: requirement: puts a direction line on a line of its own where an earlier
+one that stays gives the same direction]
+
+Where a `class` statement that starts on an earlier line ends on such a line,
+the lines are printed as written: joined into one line, mermaid.js rejects the
+text.
+
+[test: requirement: keeps as written a class statement over lines that a
+direction line starting with %% follows]
+
 ### Blank lines
 
 Runs of empty lines become one empty line, and empty lines at the start and the
