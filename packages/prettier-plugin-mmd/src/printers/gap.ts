@@ -172,6 +172,16 @@ export interface ItemRun {
   readonly tail: string
 }
 
+/**
+ * `run` as it is printed where a line break follows it (see
+ * `ItemRun.docBeforeLineBreak`).
+ */
+export function beforeLineBreak(run: ItemRun): ItemRun {
+  return run.docBeforeLineBreak === run.doc
+    ? run
+    : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
+}
+
 /** An item that mermaid.js reads as not there. */
 export interface AbsentItem {
   readonly range: readonly [number, number]

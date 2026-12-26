@@ -4193,17 +4193,18 @@ the `end` is the next line after it, they are printed right after it, at the
 first column, and the whitespace after the statement is not printed. So it is
 where a line of one `;` stands between the two, and the statement's line has no
 whitespace at its end: `click A href click "/go"`, a line of only a `;`, and
-`%%{wrap}%% end` are printed without the `;`. So it is too where such directives
-stand on the statement's line, after a `;`:
-`click A href click "/go" ;%%{wrap}%% end` is printed without the `;` and the
-space before it. Where an empty line stands there, the directives are indented
-as the statements are, and the whitespace after the statement is not printed
-either. With whitespace between the directives, their line is one of whitespace
-once mermaid.js removes them, so a `;` line right before it, or the whitespace
-before a `;` on the statement's line, stays. Where the last of the directives is
-not closed, it takes the line feed after it, and their line leaves no empty
-line: a `;` line, or the whitespace of the statement's line, right before them
-stays, and the whitespace that the directive takes is not printed (see
+`%%{wrap}%% end` are printed without the `;`. Where an empty line stands between
+the statement and the line of the `end`, the directives are indented as the
+statements are, and the whitespace after the statement is not printed either.
+Such directives on the statement's line, after a `;`, are printed as the ones on
+the next line are: `click A href click "/go" ;%%{wrap}%% end` is printed without
+the `;` and the space before it. With whitespace between the directives, their
+line is one of whitespace once mermaid.js removes them, so a `;` line right
+before it, or the whitespace before a `;` on the statement's line, stays. Where
+the last of the directives is not closed, it takes the line feed after it, and
+their line leaves no empty line: a `;` line, or the whitespace of the
+statement's line, right before them stays, and the whitespace that the directive
+takes is not printed (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 Where the last one is closed, as in `%%{wrap x %%{wrap}%% end`, an earlier one
 that is not closed changes nothing.
@@ -4257,21 +4258,32 @@ such a line there stands at the indentation of the statements, as everywhere in
 a block (see [Directives](#directives)). Of two such lines after the statement,
 the first stands at the first column and the second is indented, whichever of a
 directive and an empty description block each is, since the first leaves an
-empty line. A `;` that is dropped at the start or at the end of the line does
-not count, so `%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a
-directive. A comment line, and a directive with a comment after it on its line,
-are read at the indentation of the statements and stay there. A block stands at
-the first column with the directives that touch it, as
-`%%{init: {}}%%accDescr {}` does, on one line, and a comment after it on its
-line stays on that line, also a comment that ends with a `;`, as in
-`accDescr {}%% c;`. A block that stands on the line of the statement, after
-whitespace, is a statement of its own and is printed on the next line, at the
-first column, with the whitespace before it dropped.
+empty line. Where the first ends with a directive that is not closed, that
+directive takes the line feed, so the two are one line, which starts at the
+first column and is otherwise printed as written (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+A `;` that is dropped at the start or at the end of the line does not count, so
+`%%{init: {}}%%;` and `;%%{init: {}}%%` are lines of only a directive. A comment
+line, and a directive with a comment after it on its line, are read at the
+indentation of the statements and stay there. A block stands at the first column
+with the directives that touch it, as `%%{init: {}}%%accDescr {}` does, on one
+line, and a comment after it on its line stays on that line, also a comment that
+ends with a `;`, as in `accDescr {}%% c;`. A block that stands on the line of
+the statement, after whitespace, is a statement of its own and is printed on the
+next line, at the first column, with the whitespace before it dropped.
 
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line]
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines] [fixture:
 click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture:
+click-statements/erased-click-then-unclosed-directive-line-then-directive-line]
+[fixture:
+click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
+[fixture:
+click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
+[fixture:
+click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
 [fixture:
 click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]

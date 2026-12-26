@@ -21,6 +21,7 @@ import {
   printAbsentItems,
   readGap,
   readGapElement,
+  beforeLineBreak,
 } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -2284,16 +2285,6 @@ export function printBlock<Statement extends Positioned>(
             endsAfterTakingComment && gap.leadingDirectivesOnly,
             gap.leadingIndentation,
           )
-
-  /**
-   * `run` as it is printed where a line break follows it (see
-   * `ItemRun.docBeforeLineBreak`).
-   */
-  function beforeLineBreak(run: ItemRun): ItemRun {
-    return run.docBeforeLineBreak === run.doc
-      ? run
-      : { ...run, doc: run.docBeforeLineBreak, endsWithWhitespace: false }
-  }
 
   let endBlank = gap.blankAfter
   const endLine: Line | null =

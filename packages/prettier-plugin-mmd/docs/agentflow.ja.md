@@ -4501,11 +4501,12 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文と `end` の行の間に `;` 1 つだけの行があり、
 文の行の終わりに空白がないときも同じで、`click A href click "/go"`、
 `;` だけの行、`%%{wrap}%% end` は、`;` を除いて印字します。
-そのような指令が文の行の `;` の後にあるときも同じで、
+文と `end` の行の間に空行があるときは、指令を文と同じ字下げにし、
+文の後の空白はやはり印字しません。
+そのような指令が文の行の `;` の後にあるときは、
+次の行にあるときと同じように印字します。
 `click A href click "/go" ;%%{wrap}%% end` は、
 `;` とその前の空白を除いて印字します。
-間に空行があるときは、指令を文と同じ字下げにし、
-文の後の空白はやはり印字しません。
 指令の間に空白があると、指令を取り除いた行が空白だけの行になるので、
 直前の `;` の行や、文の行の `;` の前の空白は残します。
 最後の指令が閉じていないときは、後ろの改行も取り除くので、
@@ -4548,6 +4549,12 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 文の後にそれらの行が 2 行続くときは、指令と空の説明ブロックのどちらの行でも、
 1 行目を 1 列目に、2 行目を字下げに置きます。
 1 行目が取り除かれると、空の行になるからです。
+1 行目が閉じていない指令で終わるときは、その指令が改行も取り除くので、
+2 行は 1 つの行になります。
+その行は 1 列目から始め、ほかは書かれたままに印字します。
+詳しくは
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 行の初めか終わりで落とされる `;` は数えないので、
 `%%{init: {}}%%;` も `;%%{init: {}}%%` も指令だけの行です。
 コメント行と、後ろにコメントが続く指令の行は、文の字下げのままでも読まれるので、
@@ -4562,6 +4569,10 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-lines]
 [fixture: click-statements/erased-click-then-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-indented-directive-line]
+[fixture: click-statements/erased-click-then-unclosed-directive-line-then-empty-description-block]
+[fixture: click-statements/erased-click-then-block-and-unclosed-directive-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-empty-line-then-directive-line]
 [fixture: click-statements/erased-click-then-comment-line-then-directive-line]
 [fixture: click-statements/erased-click-then-directive-line-then-comment-line-then-directive-line]
