@@ -638,6 +638,13 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 
 [fixture: statements-one-per-line/style-and-label-before-block-with-directive]
 
+`A-->click;style A fill:red;accDescr{# note}` でも `:` は `#` に届きますが、
+その `#` の後に `;` がありません。
+行の規則は `red` の後の `;` を無視しないので、
+`A --> click;style A fill: red;accDescr: # note` と印字します。
+
+[fixture: statements-one-per-line/block-opening-gap-without-final-semicolon]
+
 `style A fill:red;accDescr{# d};` では文が別々の行に分かれるので、`;` を落とし、
 説明を `accDescr: # d` と印字します。
 `style A fill:red;accDescr{%%{init: {}}%%# d};` では、
@@ -662,6 +669,24 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/two-descriptions-after-label]
 [fixture: statements-one-per-line/two-descriptions-in-body]
 [fixture: statements-one-per-line/two-descriptions-on-header]
+
+サブグラフの本文で同じ行が `accDescr {d};end` で終わるときも、行を分けます。
+`end` を独立した行に移すと、無視される `;` が行末に来るので、
+2 つのブロックを同じ行に置く必要がなくなります。
+`;` だけの行の間に `accDescr: d` を置き、その次の行に `end` を印字します。
+
+[fixture: statements-one-per-line/two-descriptions-after-label-before-end]
+
+`A-->click;B["style:#x"];accDescr %%{x}%%{a};accDescr {d};` では、
+ラベルの中だけで行の規則の `:` が `#` に届きます。
+`a` の後で行を分けると、頂点と前の説明を区切る `;` が無視されます。
+そこで、前のブロックの波かっこを残して同じ行に置き、
+`A --> click;B["style:#x"];accDescr %%{x}%% { a };accDescr: d;` と印字します。
+最後の `;` は無視されたままです。
+ツールチップの中で一致する `click A "style:#x";` の後でも同じです。
+
+[fixture: statements-one-per-line/two-descriptions-after-label-with-hash]
+[fixture: statements-one-per-line/two-descriptions-after-tooltip-with-hash]
 
 `A-->click;style A fill:#f00,stroke:red;` に続く `accDescr {a};accDescr {d};`
 は、`accDescr { a };accDescr: d;` と印字します。

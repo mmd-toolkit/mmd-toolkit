@@ -16298,6 +16298,21 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 [fixture: flowchart/statements-one-per-line/two-descriptions-after-label]
 [fixture: flowchart/statements-one-per-line/two-descriptions-with-directives]
 
+サブグラフや [`global`](./agentflow.ja.md#kept-lines) で、
+後のブロックに同じ行で `end` が続くときも、
+`A-->click;B["style:"];` の後の説明を同じように分けます。
+`end` を移した後に残る行に行の規則が働きます。
+[`flow`](./agentflow.ja.md#kept-lines) で、
+`A-->click;style A fill:#f00,stroke:red;` に
+`accDescr {%%{init: {}}%%a};accDescr {d};end` が続く場合は、
+`end` だけを移すと次の整形で `a` の後で行が分かれ、
+`stroke:red` の後の `;` が無視されます。
+そこで、行全体を書かれたままにします。
+
+[fixture: flowchart/statements-one-per-line/two-descriptions-after-label-before-end]
+[fixture: agentflow/kept-lines/two-descriptions-before-global-end]
+[fixture: agentflow/kept-lines/two-descriptions-before-flow-end]
+
 ER 図の `A["style:"]accDescr{# d};` では、
 `style:` の `:` が空白を挟まずに `#` に届きます。
 `A["style:"]accDescr: # d;` と書くと、説明が `# d` から `# d;` に変わります。

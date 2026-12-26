@@ -1436,6 +1436,15 @@ style のない `classDef` でも同じです。
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
+同じコロンの形で、開き波かっこの前のディレクティブはキーワードに付けます。
+`accDescr %%{init: {}}%% {c}` は `accDescr%%{init: {}}%%: c` と印字します。
+`accDescr {%%{init: {}}%%first  word   %%{x}%%}` では、
+単語の間と最後のディレクティブの前の空白をそれぞれ 1 つにして、
+`accDescr: %%{init: {}}%% first word %%{x}%%` と印字します。
+
+[fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
+[fixture: treemap/description-blocks/text-runs-in-kept-body]
+
 入力（エスケープ表記）: `"treemap\nclassDef zz\n   color:#navy;;"`
 
 出力
