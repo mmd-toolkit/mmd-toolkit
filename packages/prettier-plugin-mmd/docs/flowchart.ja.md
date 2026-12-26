@@ -5171,6 +5171,24 @@ Prettier は 2 つの演算子の間のブロックコメントを、
 同じ形で印字します（`x = a/*c*/+b` は `x = a /*c*/ + b;` になります）。
 `A  %%{init: {}}%%  --> B`、`A %%{init: {}}%%--> B`、`A%%{init: {}}%%-->B` は、
 どれも `A %%{init: {}}%% --> B` と印字します。
+閉じていないディレクティブは後ろの空白を取り込み、
+その空白はディレクティブと一緒に印字します。
+取り込んだ空白があるときは、次のディレクティブとの間に空白を足しません。
+`A %%{wrap:x %%{wrap}%% --> B` は変わりません。
+各ディレクティブの横に空白を置く隙間で次のディレクティブに接しているときは、
+空白を 1 つ足します。
+`A %%{wrap:x%%{wrap}%% --> B` は `A %%{wrap:x %%{wrap}%% --> B` と印字します。
+そのほかの場所では、2 つは接したままです。
+`click A` と `href` の間では、
+隙間の空白 1 つは最初のディレクティブの前に置きます。
+呼び出しのかっこの中には、空白を置きません。
+`click A %%{wrap:x%%{wrap}%%href "u"` と `click C call m(%%{wrap:x%%{wrap}%%)`
+は変わりません。
+
+[fixture: directives/space-after-unclosed-directive-kept]
+[fixture: directives/space-added-after-touching-unclosed]
+[fixture: directives/touching-unclosed-before-href-kept]
+[fixture: directives/touching-unclosed-in-call-kept]
 
 `note for` のような単位や `click A href` の `href` は、
 空白をちょうど 1 文字読みます。
