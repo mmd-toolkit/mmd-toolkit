@@ -2391,11 +2391,13 @@ indentation. Columns have no grammatical meaning on the first line.
 
 Whether a comment or the header stays with a rule is decided from the lines
 after the IR calls take their argument layout. A leaf call that stays on one
-line retains the protection of that line. The same holds for a rule after such a
-call on its written line: where the closing `)` of the call takes a line of its
-own, the rule is read from that `)`.
+line retains the protection of that line. A rule written on the same line after
+a broken call is decided the same way: where the closing `)` of that call takes
+a line of its own, the rule is read from that `)`.
 
-[fixture: railroad/semicolons/ir-rule-after-expanded-call]
+[fixture: railroad/semicolons/ir-rule-after-expanded-call] [fixture:
+railroad/semicolons/ir-rule-after-expanded-and-leaf-calls] [fixture:
+railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
 
 A rule whose argument lines would read otherwise is not laid out so for this
 decision; the other rules are. The quotes of a string are decided as for any
