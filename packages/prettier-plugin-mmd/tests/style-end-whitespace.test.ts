@@ -708,3 +708,72 @@ describe("style ends before directives", () => {
     )
   })
 })
+
+/**
+ * A closing `end` after a line that is printed as written for the whitespace at
+ * the end of a style. It moves only where the members stay, with the `;` that
+ * become members once the text is printed (docs/flowchart.md, Statements one
+ * per line, and docs/agentflow.md, Kept lines).
+ */
+const closingsAfterKeptStyleLines: readonly Case[] = [
+  [
+    "a subgraph whose line with a description block is printed as written",
+    'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph S\nstyle A fill:red\u00a0accDescr {\n};A-->click;\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n};A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n',
+  ],
+  [
+    "a `;` that becomes a member on a line kept for a style",
+    'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    accDescr {\n};style A fill:red\u000b\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+  ],
+  [
+    "such a `;` in a subgraph inside another",
+    'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph O\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph O\n    subgraph S\n      accDescr {\n};style A fill:red\u000b\n    end\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+  ],
+  [
+    "such a `;` in a `global` of an agentflow diagram",
+    "agentflow-beta\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
+    "agentflow-beta\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n",
+  ],
+  [
+    "such a `;` of a `global` in a `flow` printed as written",
+    'agentflow-beta\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+    'agentflow-beta\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+  ],
+  [
+    "a subgraph that follows a stretch printed as written on its last line",
+    'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\n',
+    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\n',
+  ],
+]
+
+describe("a closing after a line kept for the end of a style", () => {
+  it.each(closingsAfterKeptStyleLines)("%s", async (_name, input, output) => {
+    const formatted = await formatMermaid(input)
+    expect(formatted).toBe(output)
+    expect(await formatMermaid(formatted)).toBe(formatted)
+    const embedded = defaultEmbedded()
+    const before = dbOfText(input, embedded)
+    const after = dbOfText(formatted, embedded)
+    expect(dbForFormattingComparison(before, after, input, formatted)).toEqual(
+      before,
+    )
+  })
+})
+
+it("a block whose move would give a member to another subgraph stays, with the closing that depends on it", async () => {
+  const input =
+    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};B[";"]\nstyle A fill:red\u00a0\nC[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\n'
+  const formatted = await formatMermaid(input)
+  expect(formatted).toBe(
+    'flowchart TB\n  subgraph S accDescr {};\n    A accDescr {\n    };B[";"]\n    style A fill:red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n',
+  )
+  expect(await formatMermaid(formatted)).toBe(formatted)
+  const embedded = defaultEmbedded()
+  const before = dbOfText(input, embedded)
+  const after = dbOfText(formatted, embedded)
+  expect(dbForFormattingComparison(before, after, input, formatted)).toEqual(
+    before,
+  )
+})

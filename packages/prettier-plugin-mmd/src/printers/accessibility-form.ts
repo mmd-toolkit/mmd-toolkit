@@ -877,7 +877,12 @@ export function prepareDescriptionBlocksAndCynefinLines(
   graph:
     | Pick<
         GraphLayouts<GraphStatement>,
-        "keptLines" | "editsBefore" | "editsOnSplitLine" | "blockKeptLines"
+        | "keptLines"
+        | "editsBefore"
+        | "editsOnSplitLine"
+        | "blockKeptLines"
+        | "addedMembers"
+        | "addedBreaks"
       >
     | undefined,
 ): {
@@ -1021,21 +1026,53 @@ export function prepareDescriptionBlocksAndCynefinLines(
       ? undefined
       : decideByMembers([...lines.keys()], (line, others) => {
           const none = { lost: [], gained: [] }
-          const { rewrites } = lines.get(line)!
+          const { spacing, rewrites, semicolon } = lines.get(line)!
           // A line that no block splits is left to the layouts, which judge its
-          // closings together with its spacing.
-          if (rewrites.length === 0 || changesSemicolonReading(line))
+          // closings together with its spacing, save a colon form before an
+          // ignored `;`, which they cannot take back.
+          const edits =
+            rewrites.length > 0
+              ? rewrites
+              : semicolon === undefined
+                ? []
+                : spacing
+          if (edits.length === 0 || changesSemicolonReading(line))
             return { effect: none, blocked: false }
-          const effect = findMemberEffect(source, line, rewrites, closings)
-          const blocked = changesMemberLists(source, [...others, effect])
+          const effect = findMemberEffect(source, line, edits, closings)
+          const blocked = changesMemberLists(
+            source,
+            [...others, effect],
+            graph.addedMembers(source),
+          )
           return { effect: blocked ? none : effect, blocked }
         })
+
+  /** Whether the line is printed as written. */
+  function isVerbatim(line: number): boolean {
+    return members?.get(line)!.blocked === true || changesSemicolonReading(line)
+  }
+
+  // What a line was decided beside must be in the rewritten text: read again,
+  // its `;` would else be taken for one that is no member, and a block that
+  // the decision moved could stay (docs/agentflow.md, Kept lines).
+  const breaks = [...lines].some(
+    ([line, { rewrites }]) => rewrites.length > 0 && !isVerbatim(line),
+  )
+    ? (graph?.addedBreaks(source) ?? [])
+    : []
+  for (const at of breaks) {
+    const changes = lines.get(lineStartOf(source, at))!
+    if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
+      continue
+    changes.rewrites.push({ range: [at, at], replacement: "\n" })
+    changes.rewrites.sort(compareEdits)
+  }
 
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
   for (const [line, changes] of lines) {
-    if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
+    if (isVerbatim(line)) {
       verbatim.set(line, text.length + (line - from))
       continue
     }
