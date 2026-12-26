@@ -1554,6 +1554,9 @@ mermaid.js が読むその部分の `;` を行の規則が無視しないとき�
 行の規則が無視する `;` がメンバーを与えるだけで、
 mermaid.js が読むほかの `;` もそのメンバーを与えるときがそうです。
 ほかの `;` は、ほかの subgraph の `;` や、見出しの整形で増える `;` です。
+そのような部分のすぐ後ろにあり、書かれた行で規則が無視する `;` は、
+改行と一緒になくなるので、行を残す理由になりません。
+`B;accDescr {style:#x}end ;` は、この `;` なしで印字します。
 subgraph の `end` の後の `;` は、ディレクティブを除いて、
 その `end` と後ろに続くものの間に空白が残るなら、何も区切っていません。
 `end; end` の `;` は失ってよく、`end;end` の `;` は失えません。
@@ -1571,6 +1574,8 @@ subgraph の `end` の後の `;` は、ディレクティブを除いて、
 [fixture: semicolons/end-moved-after-what-is-written-without-a-style-match]
 [fixture: semicolons/end-moved-after-a-written-member-that-another-subgraph-has]
 [fixture: semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+[fixture:
+semicolons/line-split-where-an-ignored-semicolon-follows-what-is-written]
 [fixture: semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
 semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
 [fixture: semicolons/line-kept-for-a-separator-that-is-written]
