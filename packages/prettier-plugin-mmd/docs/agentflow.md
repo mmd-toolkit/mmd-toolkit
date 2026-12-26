@@ -3080,10 +3080,14 @@ So does the rest of a line that goes on after what is printed as written, where
 a line break there, or a `;` left out after it, would lose a member (see
 [Statements one per line](./flowchart.md#statements-one-per-line)): after
 `flow O` and `A["style:#x"];;flow I`, the line `B["style:#x"];;end end;` stays
-as written, and so it does after `global`.
+as written, and so it does after `global`. The end of such a part inside another
+one breaks no line there either: in a `flow P`, after `A["style:#x"];;flow O`
+and `C["style:#x"];;flow I`, the line `B["style:#x"];;end; end end;` is split
+after the `end` of `flow O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
-semicolons/end-kept-after-a-written-member-of-a-global]
+semicolons/end-kept-after-a-written-member-of-a-global] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-after-style-space-kept-line-dropped] [fixture:

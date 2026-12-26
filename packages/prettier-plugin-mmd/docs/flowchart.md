@@ -1528,7 +1528,11 @@ member. So after `subgraph O` and `A;%%x;subgraph I`, the line
 before a line of `end`. The line is split as usual where no member is lost:
 where the rule ignores no `;` that gives one, as in `B;;end end;`, or where
 another `;` that mermaid.js reads gives the member, as one of another subgraph
-or one that formatting a header adds.
+or one that formatting a header adds. Where such a part lies inside another one,
+the outer part is printed as written as a whole, so no line breaks at the end of
+the inner one: in a `subgraph P`, after `A;%%outer;subgraph O` and
+`C;%%inner;subgraph I`, the line `B["style:#x"];;end; end end;` is split after
+the `end` of `subgraph O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
@@ -1536,7 +1540,9 @@ semicolons/end-kept-after-a-written-member-and-a-directive] [fixture:
 semicolons/line-kept-for-a-semicolon-after-what-is-written] [fixture:
 semicolons/end-moved-after-what-is-written-without-a-style-match] [fixture:
 semicolons/end-moved-after-a-written-member-that-another-subgraph-has] [fixture:
-semicolons/end-moved-after-a-written-member-that-a-header-split-gives]
+semicolons/end-moved-after-a-written-member-that-a-header-split-gives] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts] [fixture:
+semicolons/line-split-after-the-outer-of-two-written-parts-under-a-description]
 
 A `;` after the `end` of a subgraph is dropped too where the `end` of the
 subgraph around it goes to a line of its own, so that nothing is left for the

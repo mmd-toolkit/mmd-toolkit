@@ -3314,9 +3314,15 @@ semicolons/end-moved-after-a-member-semicolon-that-a-body-line-break-gives]
 同じように残ります ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
 `flow O` と `A["style:#x"];;flow I` の後の `B["style:#x"];;end end;` の行は、
 書かれたまま残り、`global` の後でも同じです。
+そのような部分が別のそのような部分の内側にあるときは、
+そこでも内側の部分の終わりで行を分けません。
+`flow P` の中の、
+`A["style:#x"];;flow O` と `C["style:#x"];;flow I` の後の
+`B["style:#x"];;end; end end;` の行は、`flow O` の `end` の後で分けます。
 
 [fixture: semicolons/end-kept-after-a-written-member]
 [fixture: semicolons/end-kept-after-a-written-member-of-a-global]
+[fixture: semicolons/line-split-after-the-outer-of-two-written-parts]
 
 [fixture: semicolons/closing-semicolon-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-after-style-space-kept-line-dropped]

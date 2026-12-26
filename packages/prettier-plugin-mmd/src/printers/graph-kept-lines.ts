@@ -96,6 +96,11 @@ export interface GraphKeptLines<
   /** The ranges that the printer prints as written. */
   readonly writtenRanges: readonly Range[]
   /**
+   * The ends of those ranges inside a line where the line can break: those
+   * inside no other range.
+   */
+  readonly writtenEnds: readonly number[]
+  /**
    * The members that the `;` after empty description blocks that move add,
    * printed as empty statements outside what is printed as written (see
    * `joinBlocksBeforeMemberSemicolons`).
@@ -805,12 +810,24 @@ export function completeGraphKeptLines<Statement extends GraphStatement>(
     const start = findGraphEndKeyword(source, container).range[0]
     if (splitsClosing(source, lines, start)) splitClosings.push(start)
   }
+  // What is printed as written can end before its line does, and a line can
+  // break there. An end inside another such part is no such place, since the
+  // outer part is printed as one.
+  const writtenEnds = writtenRanges
+    .map(([, end]) => end)
+    .filter(
+      (end) =>
+        lineStartOf(source, end) < end &&
+        end < lineEndOf(source, end) &&
+        !writtenRanges.some(([from, to]) => from < end && end < to),
+    )
   return {
     ...kept,
     statements,
     afterWords: findSeparatorsBeforeLineBreaks(source, separators, lines),
     splitClosings: splitClosings.sort((a, b) => a - b),
     writtenRanges,
+    writtenEnds,
     unwrittenMembers: {
       lost: [],
       gained: unwritten.map(({ semicolon }) => semicolon),
@@ -1079,9 +1096,9 @@ export function graphStatementLayout<
     }
     // So is a line that goes on after what is printed as written.
     const goingOn = new Set<number>()
-    for (const [, end] of kept.writtenRanges) {
+    for (const end of kept.writtenEnds) {
       const line = lineStartOf(source, end)
-      if (joined.has(line) || end === lineEndOf(source, line)) continue
+      if (joined.has(line)) continue
       goingOn.add(line)
       if (!lines.has(line)) lines.set(line, [])
     }
@@ -1418,7 +1435,7 @@ export function findMemberEffect(
   const written = kept?.writtenRanges ?? []
   const writtenEnds = kept?.joined.has(line)
     ? []
-    : written.map(([, to]) => to).filter(isWithinLine)
+    : (kept?.writtenEnds ?? []).filter(isWithinLine)
   const starts = [...closings, ...writtenEnds].sort((a, b) => a - b)
   // Where only the closings cut the line, the rest of it can be printed one
   // statement to a line. The pieces that `edits` cut are read as joined lines.
