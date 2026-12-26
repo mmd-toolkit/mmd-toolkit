@@ -815,7 +815,6 @@ export interface GraphLayouts<Statement extends GraphStatement> {
   readonly keptLines: (source: Source) => KeptLines
   /** The kept lines of the block printer, with the closings that it moves. */
   readonly blockKeptLines: (source: Source) => GraphKeptLines<Statement>
-  readonly editsOnLine: (source: Source, line: number) => readonly TextEdit[]
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
     source: Source,
@@ -823,6 +822,8 @@ export interface GraphLayouts<Statement extends GraphStatement> {
     edits: readonly TextEdit[],
     rereads?: boolean,
   ) => boolean
+  /** Printing a block with a colon replaces its own layout. */
+  readonly editsBefore: (source: Source, offset: number) => readonly TextEdit[]
 }
 
 /** The layouts and the spacing left after protecting each joined line. */
@@ -960,9 +961,13 @@ export function graphStatementLayout<
       layoutOf(source, statement, nested),
     keptLines: (source) => completeKeptLines(source, keptLinesOf(source)),
     blockKeptLines,
-    editsOnLine: (source, line) => joinedLines(source).edits.get(line) ?? [],
     changesSemicolons: (source, line, edits, rereads) =>
       changesGraphSemicolons(source, line, edits, keptLinesOf(source), rereads),
+    editsBefore: (source, offset) => {
+      const line = lineStartOf(source, offset)
+      const edits = joinedLines(source).edits.get(line) ?? []
+      return edits.filter((edit) => edit.range[0] < offset)
+    },
   }
 }
 

@@ -19,7 +19,7 @@ import {
 } from "./common-layout.ts"
 import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
-import { findLeadingDirectives } from "./indentation-lines.ts"
+import { findLeadingDirectives, fitDirectiveGaps } from "./indentation-lines.ts"
 import {
   type TextEdit,
   collectAtoms,
@@ -29,6 +29,7 @@ import {
   protectSemicolonPrefixes,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
+import { holdsVerbatimLine } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   endingSemicolonOf,
@@ -254,6 +255,115 @@ export function treemapLines(
       } else items.push(item)
     }
   }
+}
+
+/**
+ * Whether the section that stands on the line of the header moves to a line of
+ * its own: that line is kept, and a row printed at `columnOf` would be read as
+ * a child of the section there without being one, or as none while being one
+ * (docs/treemap.md, Header).
+ */
+export function movesOffHeaderLine(
+  source: Source,
+  lines: readonly TreemapLine[],
+  headerEnd: number,
+  kept: KeptLines,
+  columnOf: (line: TreemapLine) => string,
+): boolean {
+  const [first, ...rest] = lines
+  const section = first?.statements[0]
+  const headerLine = lineStartOf(source, headerEnd)
+  if (
+    section?.type !== "TreemapSection" ||
+    !(kept.joined.has(headerLine) || kept.verbatim.has(headerLine))
+  )
+    return false
+  const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
+  if (gap.includes("\n")) return false
+  // Where one of the lines printed with that of the header is printed as
+  // written, they all are, with the whitespace before the section; a line that
+  // is laid out has one space there, or none where the two touch.
+  const sectionColumns = holdsVerbatimLine(
+    source,
+    kept,
+    headerEnd,
+    findKeptStretchEnd(source, lines, kept),
+  )
+    ? gap.length
+    : Math.min(gap.length, 1)
+  for (const line of rest) {
+    const row = line.statements.find(
+      (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",
+    )
+    if (row === undefined) continue
+    // The range of a section ends with its last descendant.
+    const isChild = treemapStatementRange(row)[0] < section.range[1]
+    // A row that touches the class definition before it has no indentation.
+    const columns = row === line.statements[0] ? columnOf(line).length : 0
+    if (isChild !== columns > sectionColumns) return true
+    // The first row after the children closes the section.
+    if (!isChild) return false
+  }
+  return false
+}
+
+/**
+ * Where the lines end that are printed together with the first one: while the
+ * source line that the last of them ends on is kept, a line that starts there
+ * belongs to them, as in the stretch that `printBlock` prints.
+ */
+function findKeptStretchEnd(
+  source: Source,
+  lines: readonly TreemapLine[],
+  kept: KeptLines,
+): number {
+  let end = lines[0].range[1]
+  for (const { range } of lines.slice(1)) {
+    const last = lineStartOf(source, end - 1)
+    if (
+      !(kept.joined.has(last) || kept.verbatim.has(last)) ||
+      range[0] >= lineEndOf(source, end)
+    )
+      break
+    end = range[1]
+  }
+  return end
+}
+
+/**
+ * The line with the directives that stand before its row from `from` on, as a
+ * line that starts with them has them.
+ */
+export function withLeadingDirectives(
+  source: Source,
+  line: TreemapLine,
+  from: number,
+): TreemapLine {
+  const start = treemapStatementRange(line.statements[0])[0]
+  if (findTriviaBetween(source, from, start).length === 0) return line
+  const leading = findLeadingDirectives(source, from, start)
+  return {
+    ...line,
+    range: [leading?.directives[0]?.[0] ?? start, line.range[1]],
+    leading,
+  }
+}
+
+/**
+ * What a moved line that is printed as written has in place of the whitespace
+ * after each of its leading directives: it is cut to fit the column of the
+ * line, as in a line that is laid out (docs/treemap.md, Header).
+ */
+export function findFittedDirectiveGaps(
+  { directives, gaps, textStart }: LeadingDirectives,
+  column: number,
+  character: string,
+): { readonly range: Range; readonly text: string }[] {
+  const fitted = fitDirectiveGaps(gaps, column)
+  return directives.map(([, end], index) => ({
+    range: [end, directives[index + 1]?.[0] ?? textStart],
+    text: character.repeat(fitted[index]),
+  }))
 }
 
 /**

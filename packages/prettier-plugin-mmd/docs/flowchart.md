@@ -516,13 +516,60 @@ statements-one-per-line/subgraph-description-block-split]
 
 The styles are spaced as usual where `a:#x` in the description still makes the
 rule ignore the `;`, and where a newly read `;` after an empty block adds
-nothing to the description. A `;` that mermaid.js already reads after the block
-on the same kept line keeps the braces, as in
+nothing to the description. If mermaid.js still reads the `;` after the block on
+the printed line, the block keeps its braces, as in
 `style A fill: red;accDescr { d };`.
 
 [fixture: statements-one-per-line/style-before-block-with-colon-and-hash]
 [fixture: statements-one-per-line/style-before-empty-description-block]
 [fixture: statements-one-per-line/description-block-before-read-semicolon]
+
+At the top level, printing `B:[#z]` in
+`A-->click;style A fill:red;B:[ #z];accDescr {d};` makes the line rule ignore
+the last `;`. The formatter prints `accDescr: d;` in the same pass, even with a
+space before the `;` or a directive after it. Removing the space before `)` in
+`call f(style:x );B[#z]` or before the comma in `stroke:red:x ,fill#f00` in a
+swimlane diagram has the same effect.
+
+[fixture: statements-one-per-line/label-before-description-block] [fixture:
+statements-one-per-line/space-before-description-semicolon] [fixture:
+statements-one-per-line/directive-after-description-semicolon] [fixture:
+statements-one-per-line/call-before-description-block] [fixture:
+statements-one-per-line/swimlane-link-style-before-description-block]
+
+When a directive touches the end of the text inside the block, the colon form
+puts one space between them, as in `accDescr: d %%{init: {}}%%;`.
+
+[fixture: statements-one-per-line/directive-touching-description-text]
+
+When both `classDef` and `style` precede `B:[ #z]`, printing `B:[#z]` can make
+the two rules ignore both the final `;` and the one before `accDescr`. In
+`style B stroke: red;accDescr {d};` the description would then become part of
+the style. Keep the space before `#z` and the braces. This choice is made
+separately for each line. On the next line,
+`C-->click;style C fill: red;D:[ #y];accDescr {last};` prints as
+`C --> click;style C fill: red;D:[#y];accDescr: last;`.
+
+[fixture: statements-one-per-line/class-and-style-before-description] [fixture:
+statements-one-per-line/two-lines-with-description-blocks]
+
+In a subgraph, the last `;` is a member. Keep the space before `#z` and print
+`accDescr { d };` both in the body and with `subgraph s;` just before the
+description. In both places `end` stands on the next line, even when written
+right after the `;`. A swimlane subgraph also keeps the member.
+
+[fixture: statements-one-per-line/label-before-description-block-in-subgraph]
+[fixture: statements-one-per-line/label-before-subgraph-description] [fixture:
+statements-one-per-line/label-and-description-before-end] [fixture:
+statements-one-per-line/label-before-subgraph-on-one-line] [fixture:
+statements-one-per-line/swimlane-label-in-subgraph]
+
+In `A-->click;style A fill:red;B:[ #z];accDescr {};`, where the block is empty,
+and in `A-->click;style A fill:red;B:[ #z];accDescr {d};;`, where a second `;`
+follows it, the block keeps its braces and `B:[#z]` is printed.
+
+[fixture: statements-one-per-line/label-before-empty-description-block]
+[fixture: statements-one-per-line/two-semicolons-after-description-block]
 
 In `A-->click;style A fill:red;accDescr{# d};`, the `:` of `fill:red` reaches
 the `#` through the opening brace. The space in `accDescr: # d` would break that
@@ -549,6 +596,21 @@ block stay as written for the same reason, as in
 
 [fixture: statements-one-per-line/description-gap-before-member] [fixture:
 statements-one-per-line/style-before-empty-description-member]
+
+With `C["q:"];accDescr%%{wrap}%%{# d};` after `B:[ #z]` on that line, the
+directive puts the colon on the line before the label is spaced. The `;` would
+already be part of the description at that point, so keep the line as written.
+With a directive after the text, the label and the block are spaced together and
+the line ends in `accDescr: # d %%{wrap}%%;`.
+
+[fixture: statements-one-per-line/label-before-block-with-brace-directive]
+[fixture: statements-one-per-line/label-before-block-with-trailing-directive]
+
+Where `fill:#f00,stroke:red` makes the rule ignore the `;` before spacing and
+`B:[#z]` makes it ignore the same `;` afterwards, print the colon even with a
+directive before the text.
+
+[fixture: statements-one-per-line/style-and-label-before-block-with-directive]
 
 In `A-->click;style A fill:red;accDescr{# note}`, the `:` still reaches the `#`,
 but there is no `;` after that `#`. The line rule leaves the `;` after `red` in
