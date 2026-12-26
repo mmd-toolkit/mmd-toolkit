@@ -17,6 +17,7 @@ import {
   printsBlockAtFirstColumn,
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
+  compareEdits,
 } from "./kept-lines.ts"
 import { findErPercentDirectionLines } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
@@ -866,6 +867,9 @@ function inCynefinHiddenBody(source: Source, offset: number): boolean {
  *
  * Return the starts of the verbatim lines in both texts: a rewrite earlier
  * in the diagram moves them, and the parser can decline the rewritten text.
+ *
+ * The members are judged on `source` as it is, so the parser calls this again
+ * on the rewritten text while a line stays unsplit for them.
  */
 export function prepareDescriptionBlocksAndCynefinLines(
   source: Source,
@@ -878,6 +882,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
 ): {
   text: string | undefined
   verbatim: ReadonlyMap<number, number>
+  /** Whether the members keep a line from being split. */
+  keptByMembers: boolean
 } {
   const { body } = source.root
   const checkCynefinGaps =
@@ -997,9 +1003,9 @@ export function prepareDescriptionBlocksAndCynefinLines(
     )
   }
 
-  // Splitting a line after a block can also leave an empty statement to the
-  // line rule, or let it read one, where mermaid.js would then list other
-  // members. Such a line stays as written.
+  // A break after a block can also leave an empty statement to the line rule,
+  // or let it read one, where mermaid.js would then list other members. Such a
+  // line stays as written.
   const members =
     graph === undefined
       ? undefined
@@ -1017,12 +1023,12 @@ export function prepareDescriptionBlocksAndCynefinLines(
   const verbatim = new Map<number, number>()
   let text = ""
   let from = 0
-  for (const [line, { rewrites }] of lines) {
+  for (const [line, changes] of lines) {
     if (members?.get(line)!.blocked === true || changesSemicolonReading(line)) {
       verbatim.set(line, text.length + (line - from))
       continue
     }
-    for (const { range, replacement } of rewrites) {
+    for (const { range, replacement } of changes.rewrites) {
       text += source.text.slice(from, range[0]) + replacement
       from = range[1]
     }
@@ -1030,7 +1036,37 @@ export function prepareDescriptionBlocksAndCynefinLines(
   return {
     text: from === 0 ? undefined : text + source.text.slice(from),
     verbatim,
+    keptByMembers: [...(members?.values() ?? [])].some(
+      ({ blocked }) => blocked,
+    ),
   }
+}
+
+/**
+ * The text with what the layouts write on the joined lines whose spacing
+ * changes the members, and with the blocks of the headers that add a member on
+ * lines of their own, or `undefined` where the layouts write neither. A line
+ * that the members keep from being split can be split once this is read
+ * (docs/flowchart.md, Statements one per line).
+ */
+export function writeMemberSpacing(
+  source: Source,
+  graph: Pick<GraphLayouts<GraphStatement>, "memberSpacing" | "headerBreaks">,
+): string | undefined {
+  const edits = [
+    ...[...graph.memberSpacing(source).values()].flatMap(
+      (spacing) => spacing.edits,
+    ),
+    ...graph.headerBreaks(source),
+  ].toSorted(compareEdits)
+  if (edits.length === 0) return undefined
+  let text = ""
+  let from = 0
+  for (const { range, replacement } of edits) {
+    text += source.text.slice(from, range[0]) + replacement
+    from = range[1]
+  }
+  return text + source.text.slice(from)
 }
 
 /**

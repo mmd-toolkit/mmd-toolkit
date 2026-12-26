@@ -526,7 +526,11 @@ function writeMemberLists(
       (a, b) => a.start - b.start,
     )) {
       if (lost.has(item.start)) continue
-      rejected ||= isClosed && gained.has(item.start)
+      // `addGlobal` puts a string in a set and refuses nothing.
+      rejected ||=
+        block.type !== "AgentflowGlobalStatement" &&
+        isClosed &&
+        gained.has(item.start)
       isClosed ||= item.members.some(
         (member) => member.trim() === "hasOwnProperty",
       )

@@ -297,6 +297,29 @@ since some of the versions that count reject the diagram with that extra member
 
 [fixture: statements-one-per-line/ignored-semicolon-after-body-block]
 
+So is a `;` after the empty description blocks that follow the `end` of a nested
+subgraph: the subgraph around it reads it as a member. In
+`A-->click;style A fill:#f00,stroke:red;end accDescr {};`, where that `end`
+closes the inner of two subgraphs, the style list keeps its spacing for the same
+reason. Where `;` is the first new member that the statements after that `end`
+give the outer subgraph, as where a line of only `;` or
+`A[style:#x];; accDescr {%%{b}%%d} B;` follows it, the list is spaced.
+
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-later-member-semicolon]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-block-swimlane]
+[fixture: statements-one-per-line/ignored-semicolon-after-nested-end-two-blocks]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-directive-block]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-split-line]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-before-split-line-swimlane]
+
 The ignored `;` after `end`, as in `end;` or `accDescr {} end;`, is not printed
 once `end` stands on a line of its own. In `subgraph s;;accDescr {};` the second
 `;` is already a member. Neither `;` adds a member, so the style list is spaced
@@ -338,6 +361,8 @@ the list is spaced. Whitespace at the end of the line after the last block does
 not count.
 
 [fixture: statements-one-per-line/ignored-semicolon-after-member-semicolon]
+[fixture:
+statements-one-per-line/ignored-semicolon-after-nested-end-member-semicolon]
 [fixture:
 statements-one-per-line/ignored-semicolon-before-closed-member-semicolon]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-named-semicolon]
@@ -427,14 +452,32 @@ The `;` that printing takes from the members or adds to them are judged
 together, for the whole diagram: those that spacing any line, or splitting it at
 a description block, would let the line rule ignore or read. A line whose
 splitting would change the members that mermaid.js lists in a subgraph is
-printed as written. In a subgraph, `A[style:#x];; accDescr {%%{b}%%d} B;` is
-kept, since splitting after the block would make the rule ignore the second `;`,
-a member, and so is
+printed as written, unless the spacing of another line keeps them: in a subgraph
+with `A-->click;style A fill:#f00,stroke:red;accDescr {};` above
+`A[style:#x];; accDescr {%%{b}%%d} B;`, both lines are formatted, since spacing
+the first one makes mermaid.js read the `;` after its block, which keeps the
+member that splitting the second one takes. The other line can have a block that
+is split too: with `accDescr {%%{b}%%d2} C;` before the statements of that first
+line, it is split after that block, the statements after it are spaced, and then
+the second line is split. The header of a subgraph is such a line too where its
+description block moves to a line of its own and the `;` after the block becomes
+a member: where an earlier subgraph already holds `A`, `B`, `click`, and `%%x`,
+below `subgraph S[T]accDescr {`, a line break, and `};B;%%x`, the line
+`A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` of a later
+`subgraph S` is split though that takes its second `;`. Where no other line
+keeps the members, `A[style:#x];; accDescr {%%{b}%%d} B;` in a subgraph is kept,
+since splitting after the block would make the rule ignore the second `;`, a
+member, and so is
 `style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};`, where the
 split would let the rule read the last `;`.
 
-[fixture: statements-one-per-line/member-semicolon-before-split-description]
-[fixture: statements-one-per-line/read-semicolon-after-split-description]
+[fixture: statements-one-per-line/split-after-block-balanced-by-header]
+[fixture: statements-one-per-line/split-after-block-balanced-by-quoted-header]
+[fixture: statements-one-per-line/split-after-block-balanced-by-spacing]
+[fixture: statements-one-per-line/split-after-block-balanced-by-split-line]
+[fixture: statements-one-per-line/swimlane-split-after-block-kept] [fixture:
+statements-one-per-line/member-semicolon-before-split-description] [fixture:
+statements-one-per-line/read-semicolon-after-split-description]
 
 Where the reading would change, the gaps between a `:` and a `#` that would
 change it keep whether whitespace was written there. In
