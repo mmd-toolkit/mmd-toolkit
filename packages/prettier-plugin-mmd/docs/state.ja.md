@@ -179,22 +179,32 @@ U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行�
 [fixture: composite-states/divider-on-own-line]
 [fixture: composite-states/split-directive-in-body]
 
-`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなければ消し、
+`}` の直後の、行の規則が無視する `;` は、その行にほかの `;` がなく、
+`;` の後ろに U+2028 と U+2029 以外の空白しかなければ消し、
 `}` は単独の行に置きます。
 `state "style:#x" as S { B --> C };` は `;` なしで印字します。
 対象にするどの版も、2 つのテキストを同じに描きます。
-ディレクティブの中の `;` も数えます。
+`state "style:#x" as S { B --> C }; %%{a}%%` のように、
+`;` の後ろに同じ行でディレクティブ、コメント、文、U+2028、
+U+2029 が続くところでは、`}` と `;` を行に残します。
+ディレクティブの中の `;` もほかの `;` です。
 その `;` が行をまとめて残すためです。
 詳しくは[`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 `state "style:#x" as S { B --> C %%{a;}%% };` は `;` を残します。
-後に続く閉じが自分の行に移るときは、
-その閉じより後の `;` は別の行にあるので数えません。
+後に続く閉じが自分の行に移るときは、そこで行が終わるので、
+その閉じより後ろにあるものは数えません。
 `}; } %%{a;}%%` では、1 つ目の `;` を消します。
 
 [fixture: composite-states/closing-brace-before-ignored-semicolon-dropped]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: composite-states/closing-brace-before-ignored-semicolon-kept-after-a-directive-before-the-state]
 [fixture: composite-states/closing-braces-before-a-directive-with-a-semicolon]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-directive]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-comment]
+[fixture: composite-states/closing-brace-before-ignored-semicolon-kept-before-a-statement]
+[test: a form feed after the `;` that follows the `}` of a composite state]
+[test: U+2028 after the `;` that follows the `}` of a composite state]
+[test: U+2029 after the `;` that follows the `}` of a composite state]
 
 入力
 ([composite-states/split-input.mmd](../tests/fixtures/state/composite-states/split-input.mmd)):

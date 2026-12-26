@@ -1929,9 +1929,17 @@ mermaid.js は `#a;` をコメントの終わりではなく文字参照とし�
 `accDescr: …` の形に印字します。
 外側のブロックの `else` や `and` の前にあるブロックでも同じです。
 `end` が行に残るときは、書いたままにします。
+`A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;` のように、
+`end` の前の行に、ブロックの後ろの行の規則が読む `;` が残るときも、
+書いたままにします。
+`:` の形にすると、その `;` が説明に入るためです。
 `accDescr {style:#x} end #a;` に空白 2 つが続いてテキストが終わる形は、
 1 行に残します。
 
+[fixture: statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
+[fixture: statements-one-per-line/description-block-before-a-directive-and-a-moved-end-takes-the-colon]
+[fixture: statements-one-per-line/description-block-before-a-semicolon-after-a-directive-takes-the-colon]
+[fixture: statements-one-per-line/description-block-before-a-read-semicolon-keeps-its-braces]
 [fixture: statements-one-per-line/end-comment-ignored-semicolon-no-gaps-in-style-rule-stretch-without-whitespace]
 [fixture: statements-one-per-line/end-comment-two-spaces-after-separator]
 [fixture: statements-one-per-line/end-comment-tab-after-separator]
@@ -2072,6 +2080,12 @@ mermaid.js の行の規則が読むかもしれない範囲に空白を含むと
 [fixture: statements-one-per-line/separator-semicolon-after-an-and-after-a-style-line-dropped]
 [fixture: statements-one-per-line/separator-semicolon-after-an-option-after-a-style-line-dropped]
 [fixture: statements-one-per-line/separator-semicolon-after-a-kept-semicolon-before-a-directive-dropped]
+[test: a form feed after the `;` that follows an `end` and a directive]
+[test: a no-break space after the `;` that follows an `end` and a directive]
+[test: a form feed between two `;` after an `end` and a directive]
+[test: U+2028 after the `;` that follows an `end` and a directive]
+[test: U+2029 after the `;` that follows an `end` and a directive]
+[test: U+2028 between two `;` after an `end` and a directive]
 
 自分の行に移る分かれ目は、間が `;` と空白だけの前の `end` を、
 同じ行に残しません。
@@ -2903,6 +2917,8 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 [fixture: directives/line-end-touching-spaced]
 [fixture: directives/line-end-after-a-divider-on-its-own-line-spaced]
 [fixture: directives/line-end-after-a-divider-on-its-own-line-before-a-semicolon-spaced]
+[test: a form feed after a directive that touches an `end`]
+[test: U+2028 after a directive that touches an `end`]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
