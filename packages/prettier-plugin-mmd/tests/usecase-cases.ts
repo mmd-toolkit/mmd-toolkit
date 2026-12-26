@@ -725,6 +725,36 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype separator keeps a later semicolon visible",
+    id: "usecase/stereotypes/separator-before-later-semicolon",
+    input: "usecase-beta\nactor A << x style:#a  ;  \u2029>>, B << y; >>\n",
+    output: "usecase-beta\n  actor A <<x style:#a  ;  \u2029>>, B <<y;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype separator removed after spacing metadata",
+    id: "usecase/stereotypes/separator-before-metadata",
+    input: 'usecase-beta\nactor A <<style\u2028>>, B@{icon:"#a;"}\n',
+    output: 'usecase-beta\n  actor A <<style>>, B@{ icon: "#a;" }\n',
+    options: {},
+  },
+  {
+    name: "usecase: stereotype separator kept before a directive",
+    id: "usecase/stereotypes/separator-before-directive",
+    input:
+      "usecase-beta\nactor A <<y style:#c;>>, B <<\u2029%%{x}%% z>>, C <<style:#d;>>\n",
+    output:
+      "usecase-beta\n  actor A <<y style:#c;>>, B <<\u2029%%{x}%% z>>, C <<style:#d;>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype separator after a semicolon outside the value",
+    id: "usecase/stereotypes/separator-after-exterior-semicolon",
+    input: "usecase-beta\nA[classDef:#a] <<%%{style}%%;\u2029x>>\n",
+    output: "usecase-beta\n  A[classDef:#a] <<%%{style}%%;x>>\n",
+    options: {},
+  },
+  {
     name: "usecase: stereotype with U+2029 between a semicolon and a directive",
     id: "usecase/stereotypes/semicolon-u2029-before-directive",
     input: "usecase-beta\nactor A <<x style:#a  ;\u2029%%{x}%%>>\n",

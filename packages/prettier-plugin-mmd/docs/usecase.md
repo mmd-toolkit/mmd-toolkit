@@ -515,6 +515,38 @@ stereotypes/opener-gap-sides] [test: usecase: stereotype-opener-tab] [test:
 usecase: a directive beside the text of a stereotype] [test: usecase:
 stereotype-comment-region-padding-removed]
 
+U+2028 and U+2029 end a segment of the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines). When the usual
+spacing would remove either character from the padding, the formatter compares
+the written line with the line it would print. It applies all the spacing
+changes together, including the removal of other padding and the spacing before
+a `;`. The affected padding stays as written only if this changes which
+semicolons the rule ignores.
+
+In `actor A << x style:#a  ;`, two spaces, U+2029 and `>>, B << y; >>`, removing
+U+2029 would shift the ignored `;` from `A` to `B`. The padding after the first
+`;` stays, so the two spaces before it stay too. The stereotype of `B` is
+printed `<<y;>>`.
+
+[test: usecase: stereotype separator keeps a later semicolon visible]
+
+In `actor A <<style`, U+2028 and `>>, B@{icon:"#a;"}`, the space added after
+`icon:` prevents a match. The formatter prints
+`actor A <<style>>, B@{ icon: "#a;" }`.
+
+[test: usecase: stereotype separator removed after spacing metadata]
+
+A directive does not end a segment. In `actor A <<y style:#c;>>, B <<`, U+2029
+and `%%{x}%% z>>, C <<style:#d;>>`, U+2029 stays so the rule still ignores both
+`;`. In `A[classDef:#a] <<%%{style}%%;`, U+2029 and `x>>`, the same `;` is
+ignored either way. It stands outside the value, and the formatter prints
+`A[classDef:#a] <<%%{style}%%;x>>`.
+
+[test: usecase: stereotype separator kept before a directive] [test: usecase:
+stereotype separator after a semicolon outside the value]
+
+The following spacing rules apply to the remaining padding.
+
 The formatter prints one space after `<<` if removing the padding there would
 change which `"` in the stereotype mermaid.js reads as `'`. Thus
 `<< role key="staff" >>` and `<<  role key="staff"  >>` both become
@@ -845,8 +877,8 @@ one line.
 [test: usecase: U+2029 and LF before a directive and a stereotype comment]
 [test: usecase: stereotype comment after U+2029, a directive, LF and U+2028]
 
-A `;` in the interior is no reason to keep the padding: the line rule reads only
-the stretch from a `:` to a `#`, and the padding is outside it.
+An interior `;` alone does not keep the padding. In
+`<<  style:#abc;  worker  >>`, trimming the padding leaves the same `;` ignored.
 
 [fixture: stereotypes/semicolon-padding-dropped]
 
