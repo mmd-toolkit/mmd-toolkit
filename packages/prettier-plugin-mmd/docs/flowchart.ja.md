@@ -949,10 +949,9 @@ swimlane では `A -->|a| B`
 [test: U+2028 before a swimlane label when style moves to another line]
 [test: U+2028 before a style statement that moves to another line]
 
-説明ブロックの `{` の後の U+2028 と U+2029 も、
-上に書いたとおり、文が同じ行に残る行では残ります。
-行をまたぐブロックでは、
-`{` の行で行の規則が `;` を無視するときも残ります。
+説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
+文が同じ行に残る行では残ります。
+行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
 別の行に移る `end` とその後は、その行に含めません。
 
 [test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
