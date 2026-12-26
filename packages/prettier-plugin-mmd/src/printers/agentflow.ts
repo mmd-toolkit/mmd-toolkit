@@ -31,6 +31,7 @@ import {
   agentflowStatements,
   classifyAgentflowStatement,
   endsWithBlankName,
+  needsSpaceAfterName,
   findHeadingNameEnd,
   findNeededEndAfterSemicolon,
   isDroppedAtTopLevel,
@@ -280,6 +281,8 @@ function agentflowBlockRules(
     editsBefore: agentflowLayouts.editsBefore,
     printedEnd: (statement) => findPrintedEnd(source, statement),
     endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
+    needsSpaceBeforeSemicolon: (statement) =>
+      needsSpaceAfterName(source, statement),
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,

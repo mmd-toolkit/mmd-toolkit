@@ -2258,6 +2258,21 @@ before it stays ([Line separators](./sequence.md#line-separators)):
 semicolons/semicolons-drop-member-unsafe] [fixture: semicolons/semicolons-flow]
 [fixture: semicolons/semicolons-global]
 
+A `;` that ends a line before an `end` that leaves it is spaced as
+[Semicolons](./flowchart.md#semicolons) of flowchart says. It keeps its space
+after `linkStyle default style:#f00`, which is printed `style: #f00`, and where
+mermaid.js needs the space after a name or a click id, as in `connector "" ;`,
+`flow "" ;`, and `connector click F ;`, but not after `connector c ;` or
+`connector "  " ;`.
+
+[fixture: semicolons/before-split-closing-link-style-color-space-kept] [fixture:
+semicolons/before-split-closing-empty-connector-name-ignored-semicolon-space-kept]
+[fixture:
+semicolons/before-split-closing-empty-flow-name-ignored-semicolon-space-kept]
+[fixture: semicolons/before-split-closing-click-id-space-kept] [fixture:
+semicolons/before-split-closing-connector-name-without-space] [fixture:
+semicolons/before-split-closing-blank-connector-name-without-space]
+
 A `;` after an empty description block on the line of the header of a `global`,
 or of a `flow` that has a title or a data block, is not printed where only
 directives, comments, and `end` follow it on the line. mermaid.js reads no

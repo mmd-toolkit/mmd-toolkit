@@ -656,6 +656,28 @@ export function endsWithBlankName(
   )
 }
 
+/**
+ * Whether the name that ends a statement has no text of its own, so that the
+ * space after it is its text, or ends a click id, and stays before a `;` that
+ * the line rule ignores (docs/agentflow.md, Names and headings).
+ */
+export function needsSpaceAfterName(
+  source: Source,
+  statement: AgentflowStatement,
+): boolean {
+  if (
+    (statement.type !== "AgentflowConnectorStatement" &&
+      statement.type !== "AgentflowFlowStatement") ||
+    statement.name === null ||
+    statement.title !== null ||
+    statement.data.length > 0
+  )
+    return false
+  const textEnd = findNameTextEnd(source, ...statement.name.range)
+  const needs = readNameNeeds(source, statement.name, textEnd)
+  return needs.needsText || needs.endsInClick
+}
+
 /** `findHeadingNameEnd` before the rule for a name of whitespace alone. */
 function findTrimmedNameEnd(
   source: Source,

@@ -1169,19 +1169,31 @@ semicolons/closing-semicolons-after-ignored-semicolon-at-end-of-text-kept-as-wri
 
 A `;` ends the printed line where only spaces, tabs, and such an `end` follow it
 on its line, and only spaces, tabs, and directives stand between the statement
-and it. Where the line rule ignores it on that line and no directive stands
-before it, it stands with no space before it, as at the end of a written line:
-`x["style:#x;"]-->b@{ shape: rect } ; end;` ends its line with
-`b@{ shape: rect };`. Otherwise it is printed as at the end of a written line:
-`B#35 ;` keeps its space, without which mermaid.js reads an entity, so does
-`x["style: #x;"]-->b@{ shape: rect } ;`, on whose line the rule ignores no `;`,
-and so does a `;` after a directive, as in `b@{ shape: rect } %%{x}%% ;`.
+and it. The line rule is then read on the printed line without its directives,
+with the opening of the block where it shares the line, since a style written as
+`fill:#f00` is printed `fill: #f00`. Where the rule ignores the `;` there, and
+mermaid.js needs no space before it, it stands with no space before it, as at
+the end of a written line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its
+line with `b@{ shape: rect };`. Otherwise a space written before it stays. The
+space stays in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no
+`;` of the printed line and `#f00;` would read as an entity. So it does in
+`B#35 ;`, in `x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as
+in `b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
+`style B fill:red, ;`, is part of the statement. In an agentflow diagram,
+`connector ""`, `flow ""`, and `connector click F` keep the space that
+mermaid.js needs after the name or the click id.
 
 [fixture: semicolons/before-split-closing-without-space] [fixture:
 semicolons/before-split-closing-entity-name-space-kept] [fixture:
 semicolons/before-split-closing-spaced-label-space-kept] [fixture:
 semicolons/before-split-closing-after-directive-space-kept] [fixture:
-semicolons/before-split-closing-swimlane-without-space]
+semicolons/before-split-closing-swimlane-without-space] [fixture:
+semicolons/before-split-closing-style-color-space-kept] [fixture:
+semicolons/before-split-closing-swimlane-classdef-color-space-kept] [fixture:
+semicolons/before-split-closing-empty-style-value-space-kept] [fixture:
+semicolons/before-split-closing-after-header-without-space] [fixture:
+semicolons/before-split-closing-after-header-directive-space-kept] [fixture:
+semicolons/before-split-closing-link-style-number-color-space-kept]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does

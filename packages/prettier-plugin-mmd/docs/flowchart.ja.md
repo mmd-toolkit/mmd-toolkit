@@ -1212,22 +1212,34 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 
 `;` の後ろに、行で空白、タブ、そのような `end` だけが続き、文と `;` の間に空白、
 タブ、ディレクティブしかないとき、`;` は印字した行を終えます。
-行の規則がその行でこの `;` を無視し、前にディレクティブがないときは、
+行の規則は、印字した行からディレクティブを除いた文字に当てます。
+`fill:#f00` と書いたスタイルは `fill: #f00` と印字するからです。
+ブロックを開く部分が同じ行にあるときは、それも含めます。
+規則がそこで `;` を無視し、mermaid.js がその前の空白を必要としないときは、
 書かれた行の終わりと同じく、前に空白を置きません。
 `x["style:#x;"]-->b@{ shape: rect } ; end;` の行は `b@{ shape: rect };`
 で終わります。
-そうでなければ、書かれた行の終わりと同じように印字します。
-`B#35 ;` の空白は残ります。
-ないと mermaid.js は文字参照として読むからです。
-行の規則がどの `;` も無視しない行の `x["style: #x;"]-->b@{ shape: rect } ;` も、
-`b@{ shape: rect } %%{x}%% ;` のようなディレクティブの後の `;` も、
-空白を残します。
+そうでなければ、前に書かれた空白は残ります。
+`A-->click;style A fill:#f00 ; end;` の空白は残ります。
+印字した行では規則がどの `;` も無視せず、
+`#f00;` は文字参照として読まれるからです。
+`B#35 ;`、`x["style: #x;"]-->b@{ shape: rect } ;`、
+`b@{ shape: rect } %%{x}%% ;` のようなディレクティブの後でも、空白を残します。
+`style B fill:red, ;` のように文の末尾にある空白は、文の一部です。
+agentflow では、`connector ""`、`flow ""`、`connector click F` の後ろに、
+mermaid.js が名前や click の id のために必要とする空白を残します。
 
 [fixture: semicolons/before-split-closing-without-space] [fixture:
 semicolons/before-split-closing-entity-name-space-kept] [fixture:
 semicolons/before-split-closing-spaced-label-space-kept] [fixture:
 semicolons/before-split-closing-after-directive-space-kept] [fixture:
 semicolons/before-split-closing-swimlane-without-space]
+[fixture: semicolons/before-split-closing-style-color-space-kept]
+[fixture: semicolons/before-split-closing-swimlane-classdef-color-space-kept]
+[fixture: semicolons/before-split-closing-empty-style-value-space-kept]
+[fixture: semicolons/before-split-closing-after-header-without-space]
+[fixture: semicolons/before-split-closing-after-header-directive-space-kept]
+[fixture: semicolons/before-split-closing-link-style-number-color-space-kept]
 
 subgraph の `end` の後ろに、同じ行で、
 外側の subgraph の `end` だけが続くときは、内側の `end` も自分の行に移ります。
