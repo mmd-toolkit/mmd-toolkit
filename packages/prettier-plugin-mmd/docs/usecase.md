@@ -520,8 +520,13 @@ U+2028 and U+2029 end a segment of the
 spacing would remove either character from the padding, the formatter compares
 the written line with the line it would print. It applies all the spacing
 changes together, including the removal of other padding and the spacing before
-a `;`. The affected padding stays as written only if this changes which
-semicolons the rule ignores.
+a `;`. The affected padding stays as written only if the change in ignored
+semicolons changes the remaining text. An ignored `;` moving to another `;` does
+not count as a change if the remaining text is the same.
+
+[test: usecase: stereotype separator between adjacent semicolons] [test:
+usecase: stereotype separator between semicolons with text] [test: usecase:
+stereotype separator between semicolons with a directive]
 
 In `actor A << x style:#a  ;`, two spaces, U+2029 and `>>, B << y; >>`, removing
 U+2029 would shift the ignored `;` from `A` to `B`. The padding after the first

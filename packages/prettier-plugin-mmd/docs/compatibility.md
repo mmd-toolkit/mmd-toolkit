@@ -23244,8 +23244,10 @@ stereotype with the run otherwise than with one space (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 mermaid.js trims the text in these examples, so the Db is the same.
 
-The formatter prints one space after `<<` where removing it would change which
-`"` mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the following spacing rules apply. The
+formatter prints one space after `<<` where removing it would change which `"`
+mermaid.js reads as `'`. It prints `<< role key="staff" >>` as
 `<< role key="staff">>` so the second `<` cannot start an HTML tag. If a tag is
 already open, as after a comment line `%% <a`, the quotes in this example belong
 to that tag either way, so the formatter removes the padding. At the other end,
@@ -23259,15 +23261,16 @@ usecase/stereotypes/attribute-tag-in-label] [fixture:
 usecase/stereotypes/attribute-tag-in-comment] [fixture:
 usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 
-Beside a directive (`%%{x}%%`), the whitespace is printed as the table below
-gives. A directive before the `<<` has a space on each side. After the `<<`, a
-run before the directive becomes one space, and the whitespace after the
-directive is left out where none stood before the directive, and stays where
-some stood. Before the `>>`, a run after the directive becomes one space, and
-the whitespace before the directive is normally left out where none stood after
-the directive, and stays where some stood. Inside the text, the whitespace
-beside a directive stays. The versions that count draw the written and the
-printed forms the same (see
+Except for padding kept with U+2028 or U+2029 (see
+[Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
+(`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
+a space on each side. After the `<<`, a run before the directive becomes one
+space, and the whitespace after the directive is left out where none stood
+before the directive, and stays where some stood. Before the `>>`, a run after
+the directive becomes one space, and the whitespace before the directive is
+normally left out where none stood after the directive, and stays where some
+stood. Inside the text, the whitespace beside a directive stays. The versions
+that count draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the

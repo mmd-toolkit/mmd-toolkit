@@ -732,6 +732,27 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: stereotype separator between adjacent semicolons",
+    id: "usecase/stereotypes/separator-between-adjacent-semicolons",
+    input: "usecase-beta\nA[style:#a] <<;\u2029;x>>\n",
+    output: "usecase-beta\n  A[style:#a] <<;;x>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype separator between semicolons with text",
+    id: "usecase/stereotypes/separator-between-semicolons-with-text",
+    input: "usecase-beta\nA[style:#a] <<;\u2029x;x>>\n",
+    output: "usecase-beta\n  A[style:#a] <<;\u2029x;x>>\n",
+    options: {},
+  },
+  {
+    name: "usecase: stereotype separator between semicolons with a directive",
+    id: "usecase/stereotypes/separator-between-semicolons-with-directive",
+    input: "usecase-beta\nA[style:#a] <<;\u2029%%{x}%%;x>>\n",
+    output: "usecase-beta\n  A[style:#a] <<;\u2029%%{x}%%;x>>\n",
+    options: {},
+  },
+  {
     name: "usecase: stereotype separator removed after spacing metadata",
     id: "usecase/stereotypes/separator-before-metadata",
     input: 'usecase-beta\nactor A <<style\u2028>>, B@{icon:"#a;"}\n',

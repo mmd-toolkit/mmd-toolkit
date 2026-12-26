@@ -580,8 +580,14 @@ U+2028 と U+2029 は、行の規則が読む区間の境目です。
 書かれた行と印字する行を比べます。
 印字する行には、ほかの余白を取る変更や `;` の前の空白を整える変更も、
 すべて一緒に適用します。
-その結果、行の規則が無視する `;` が変わる場合だけ、
+その結果、行の規則が無視する `;` の変化によって残る文字列が変わる場合だけ、
 区切り文字が消えるはずの余白を書かれたまま残します。
+無視される `;` が別の `;` に移っても、残る文字列が同じなら、
+変わったとは数えません。
+
+[test: usecase: stereotype separator between adjacent semicolons]
+[test: usecase: stereotype separator between semicolons with text]
+[test: usecase: stereotype separator between semicolons with a directive]
 
 例えば、`actor A << x style:#a  ;`、空白 2 つ、U+2029、
 `>>, B << y; >>` の順に書いたとします。

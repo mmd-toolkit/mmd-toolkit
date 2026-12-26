@@ -23365,6 +23365,8 @@ use case diagram で対象にするどの版も、長い stereotype を、
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 これらの例では、mermaid.js がテキストの両端の空白を除くので、Db は同じです。
 
+U+2028 や U+2029 と一緒に残す余白を除き、次の規則を適用します。
+詳しくは [Stereotypes](./usecase.ja.md#stereotypes) を参照してください。
 `<<` の後の余白を取ると、mermaid.js がどの `"` を `'` と読むかが変わる場合は、
 そこに空白を 1 つ置きます。
 `<< role key="staff" >>` は、2 つ目の `<` から HTML タグが始まらないように、
@@ -23384,7 +23386,9 @@ use case diagram で対象にするどの版も、長い stereotype を、
 [fixture: usecase/stereotypes/final-gt]
 [fixture: usecase/stereotypes/attribute-final-gt]
 
+U+2028 や U+2029 と一緒に残す余白を除き、
 ディレクティブ（`%%{x}%%`）の隣の空白は、下の表のとおりに印字します。
+詳しくは [Stereotypes](./usecase.ja.md#stereotypes) を参照してください。
 `<<` の前のディレクティブは、前後に空白 1 つずつを置きます。
 `<<` の後では、ディレクティブの前の空白の連なりは空白 1 つになり、
 ディレクティブの後の空白は、ディレクティブの前に空白がなければ除き、
